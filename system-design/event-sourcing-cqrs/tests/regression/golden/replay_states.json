@@ -1,0 +1,22 @@
+[ {
+  "balanceCents" : 0,
+  "version" : 1
+}, {
+  "balanceCents" : 1000,
+  "version" : 2
+}, {
+  "balanceCents" : 500,
+  "version" : 3
+}, {
+  "balanceCents" : 750,
+  "version" : 4
+}, {
+  "balanceCents" : 625,
+  "version" : 5
+}, {
+  "balanceCents" : 4625,
+  "version" : 6
+}, {
+  "balanceCents" : 2625,
+  "version" : 7
+} ]

@@ -1,0 +1,36 @@
+[ {
+  "command" : "Deposit[accountId=acc, amountCents=100, expectedVersion=null]",
+  "result" : "NOT_FOUND"
+}, {
+  "command" : "OpenAccount[accountId=acc, owner=Ada]",
+  "result" : "ok",
+  "version" : 1
+}, {
+  "command" : "OpenAccount[accountId=acc, owner=Eve]",
+  "result" : "ALREADY_EXISTS"
+}, {
+  "command" : "Deposit[accountId=acc, amountCents=0, expectedVersion=null]",
+  "result" : "INVALID_ARGUMENT"
+}, {
+  "command" : "Deposit[accountId=acc, amountCents=700, expectedVersion=null]",
+  "result" : "ok",
+  "version" : 2
+}, {
+  "command" : "Withdraw[accountId=acc, amountCents=701, expectedVersion=null]",
+  "result" : "INSUFFICIENT_FUNDS"
+}, {
+  "command" : "Withdraw[accountId=acc, amountCents=700, expectedVersion=null]",
+  "result" : "ok",
+  "version" : 3
+}, {
+  "command" : "Withdraw[accountId=acc, amountCents=1, expectedVersion=null]",
+  "result" : "INSUFFICIENT_FUNDS"
+}, {
+  "command" : "Deposit[accountId=acc, amountCents=5, expectedVersion=3]",
+  "result" : "ok",
+  "version" : 4
+}, {
+  "command" : "Deposit[accountId=acc, amountCents=5, expectedVersion=4]",
+  "result" : "ok",
+  "version" : 5
+} ]

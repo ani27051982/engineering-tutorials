@@ -1,0 +1,76 @@
+{
+  "capacity": 3,
+  "ops": [
+    [
+      "set",
+      "a",
+      1
+    ],
+    [
+      "set",
+      "b",
+      2
+    ],
+    [
+      "set",
+      "c",
+      3
+    ],
+    [
+      "get",
+      "a"
+    ],
+    [
+      "set",
+      "d",
+      4
+    ],
+    [
+      "get",
+      "b"
+    ],
+    [
+      "get",
+      "c"
+    ],
+    [
+      "set",
+      "a",
+      10
+    ],
+    [
+      "set",
+      "e",
+      5
+    ],
+    [
+      "keys"
+    ],
+    [
+      "get",
+      "d"
+    ],
+    [
+      "size"
+    ]
+  ],
+  "expected": [
+    null,
+    null,
+    null,
+    1,
+    null,
+    null,
+    3,
+    null,
+    null,
+    [
+      "c",
+      "a",
+      "e"
+    ],
+    null,
+    3
+  ],
+  "evictions": 2
+}

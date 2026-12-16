@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1040" viewBox="0 0 1800 1040" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Rate limiting: token bucket over time and the window edge">
+<title>Rate limiting: token bucket over time and the window edge</title>
+<rect x="0" y="0" width="1800" height="1040" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Rate limiting: token bucket over time and the window edge</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Illustrative timelines, simulated with the same rules as tokenbucket.go, fixedwindow.go and slidinglog.go.</text>
+<rect x="20" y="140" width="1760" height="440" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Token bucket: capacity 5, refill 1 token per second</text>
+<polyline points="150,480 1730,480" fill="none" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="130" y="485" font-size="17" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<polyline points="150,432 1730,432" fill="none" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="130" y="437" font-size="17" fill="#4b5563" text-anchor="end" xml:space="preserve">1</text>
+<polyline points="150,384 1730,384" fill="none" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="130" y="389" font-size="17" fill="#4b5563" text-anchor="end" xml:space="preserve">2</text>
+<polyline points="150,336 1730,336" fill="none" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="130" y="341" font-size="17" fill="#4b5563" text-anchor="end" xml:space="preserve">3</text>
+<polyline points="150,288 1730,288" fill="none" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="130" y="293" font-size="17" fill="#4b5563" text-anchor="end" xml:space="preserve">4</text>
+<polyline points="150,240 1730,240" fill="none" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="130" y="245" font-size="17" fill="#4b5563" text-anchor="end" xml:space="preserve">5</text>
+<text x="40" y="212" font-size="17" fill="#4b5563" xml:space="preserve">tokens</text>
+<polyline points="150,240 1730,240" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="150,240 150,240 308,240 308,288 323.8,283.2 323.8,331.2 339.6,326.4 339.6,374.4 355.4,369.6 355.4,417.6 371.2,412.8 371.2,460.8 387,456 402.8,451.2 560.8,403.2 560.8,451.2 624,432 624,480 671.4,465.6 1019,360 1019,408 1050.6,398.4 1050.6,446.4 1082.2,436.8 1113.8,427.2 1113.8,475.2 1540.4,345.6 1540.4,393.6 1730,336" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="150,480 150,488" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="150" y="507.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">0 s</text>
+<polyline points="308,480 308,488" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="308" y="507.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">1 s</text>
+<polyline points="466,480 466,488" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="466" y="507.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">2 s</text>
+<polyline points="624,480 624,488" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="624" y="507.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">3 s</text>
+<polyline points="782,480 782,488" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="782" y="507.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">4 s</text>
+<polyline points="940,480 940,488" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="940" y="507.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">5 s</text>
+<polyline points="1098,480 1098,488" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1098" y="507.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">6 s</text>
+<polyline points="1256,480 1256,488" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1256" y="507.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">7 s</text>
+<polyline points="1414,480 1414,488" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1414" y="507.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">8 s</text>
+<polyline points="1572,480 1572,488" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1572" y="507.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">9 s</text>
+<polyline points="1730,480 1730,488" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1730" y="507.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
+<circle cx="308" cy="545" r="7" fill="#059669"/>
+<circle cx="323.8" cy="545" r="7" fill="#059669"/>
+<circle cx="339.6" cy="545" r="7" fill="#059669"/>
+<circle cx="355.4" cy="545" r="7" fill="#059669"/>
+<circle cx="371.2" cy="545" r="7" fill="#059669"/>
+<polyline points="380,538 394,552" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="380,552 394,538" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="395.8,538 409.8,552" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="395.8,552 409.8,538" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="560.8" cy="545" r="7" fill="#059669"/>
+<circle cx="624" cy="545" r="7" fill="#059669"/>
+<polyline points="664.4,538 678.4,552" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="664.4,552 678.4,538" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1019" cy="545" r="7" fill="#059669"/>
+<circle cx="1050.6" cy="545" r="7" fill="#059669"/>
+<polyline points="1075.2,538 1089.2,552" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1075.2,552 1089.2,538" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1113.8" cy="545" r="7" fill="#059669"/>
+<circle cx="1540.4" cy="545" r="7" fill="#059669"/>
+<text x="40" y="550" font-size="17" fill="#4b5563" xml:space="preserve">requests</text>
+<rect x="444.2" y="204" width="535.3" height="26" rx="6" fill="#ffffff"/>
+<text x="450.2" y="223" font-size="18" fill="#1f2937" xml:space="preserve">Burst of 7 at 1.0-1.6 s: 5 pass (bucket was full), 2 rejected</text>
+<rect x="1186.8" y="252" width="263.9" height="26" rx="6" fill="#ffffff"/>
+<text x="1192.8" y="271" font-size="18" fill="#1f2937" xml:space="preserve">Idle time refills at 1 token/s,</text>
+<rect x="1186.8" y="278" width="241.5" height="26" rx="6" fill="#ffffff"/>
+<text x="1192.8" y="297" font-size="18" fill="#1f2937" xml:space="preserve">never above the capacity</text>
+<rect x="20" y="610" width="1760" height="350" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="638" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Window-edge burst: limit 3 requests per 1 s window</text>
+<text x="40" y="665" font-size="18" fill="#4b5563" xml:space="preserve">Fixed window lets 6 requests through between 0.80 s and 1.15 s, twice the limit; the sliding log never allows more than 3 in any 1 s.</text>
+<rect x="420" y="700" width="520" height="70" rx="0" fill="#f3f4f6"/>
+<rect x="940" y="700" width="520" height="70" rx="0" fill="#f9fafb"/>
+<rect x="1460" y="700" width="260" height="70" rx="0" fill="#f3f4f6"/>
+<polyline points="940,690 940,880" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1460,690 1460,880" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="40" y="729" font-size="19" fill="#1f2937" font-weight="bold" xml:space="preserve">Fixed window</text>
+<text x="40" y="753" font-size="17" fill="#4b5563" xml:space="preserve">fixedwindow.go</text>
+<circle cx="836" cy="735" r="9" fill="#059669"/>
+<circle cx="862" cy="735" r="9" fill="#059669"/>
+<circle cx="888" cy="735" r="9" fill="#059669"/>
+<circle cx="966" cy="735" r="9" fill="#059669"/>
+<circle cx="992" cy="735" r="9" fill="#059669"/>
+<circle cx="1018" cy="735" r="9" fill="#059669"/>
+<polyline points="1191,726 1209,744" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1191,744 1209,726" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1564" cy="735" r="9" fill="#059669"/>
+<text x="40" y="819" font-size="19" fill="#1f2937" font-weight="bold" xml:space="preserve">Sliding window log</text>
+<text x="40" y="843" font-size="17" fill="#4b5563" xml:space="preserve">slidinglog.go</text>
+<circle cx="836" cy="825" r="9" fill="#059669"/>
+<circle cx="862" cy="825" r="9" fill="#059669"/>
+<circle cx="888" cy="825" r="9" fill="#059669"/>
+<polyline points="957,816 975,834" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="957,834 975,816" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="983,816 1001,834" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="983,834 1001,816" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1009,816 1027,834" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1009,834 1027,816" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1191,816 1209,834" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1191,834 1209,816" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1564" cy="825" r="9" fill="#059669"/>
+<text x="680" y="795.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">window 0</text>
+<text x="1200" y="795.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">window 1</text>
+<polyline points="420,880 1720,880" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="420,880 420,888" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="420" y="907.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">0.0 s</text>
+<polyline points="680,880 680,888" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="680" y="907.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">0.5 s</text>
+<polyline points="940,880 940,888" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="940" y="907.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">1.0 s</text>
+<polyline points="1200,880 1200,888" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1200" y="907.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">1.5 s</text>
+<polyline points="1460,880 1460,888" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1460" y="907.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">2.0 s</text>
+<polyline points="1720,880 1720,888" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1720" y="907.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">2.5 s</text>
+<rect x="20" y="976" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1006" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<circle cx="150.5" cy="1000" r="8" fill="#059669"/>
+<text x="168.5" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">allowed</text>
+<polyline points="269.7,992 285.7,1008" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="269.7,1008 285.7,992" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="295.7" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">rejected</text>
+<polyline points="399.4,1000 439.4,1000" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="451.4" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">tokens in the bucket</text>
+<polyline points="664.8,1000 700.8,1000" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="710.8,1000 696.2,1006.5 696.2,993.5" fill="#646e7d"/>
+<text x="722.8" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">capacity / window boundary</text>
+</svg>

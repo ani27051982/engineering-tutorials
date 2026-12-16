@@ -1,0 +1,7 @@
+# Nothing is ever installed (zero dependencies), but keep the usual Node outputs out of git.
+node_modules/
+coverage/
+.nyc_output/
+*.log
+npm-debug.log*
+.DS_Store

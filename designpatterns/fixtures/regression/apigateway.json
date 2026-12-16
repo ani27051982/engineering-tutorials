@@ -1,0 +1,110 @@
+{
+  "cases": [
+    {
+      "name": "with catch-all root",
+      "routes": [
+        [
+          "/users",
+          "user-service"
+        ],
+        [
+          "/users/admin",
+          "admin-service"
+        ],
+        [
+          "/orders",
+          "order-service"
+        ],
+        [
+          "/",
+          "web-frontend"
+        ]
+      ],
+      "requests": [
+        {
+          "path": "/users",
+          "expected": "user-service"
+        },
+        {
+          "path": "/users/42",
+          "expected": "user-service"
+        },
+        {
+          "path": "/users/admin",
+          "expected": "admin-service"
+        },
+        {
+          "path": "/users/admin/audit",
+          "expected": "admin-service"
+        },
+        {
+          "path": "/usersx",
+          "expected": "web-frontend"
+        },
+        {
+          "path": "/orders/7/items",
+          "expected": "order-service"
+        },
+        {
+          "path": "/",
+          "expected": "web-frontend"
+        },
+        {
+          "path": "/about",
+          "expected": "web-frontend"
+        }
+      ]
+    },
+    {
+      "name": "without root route",
+      "routes": [
+        [
+          "/users",
+          "user-service"
+        ],
+        [
+          "/users/admin",
+          "admin-service"
+        ],
+        [
+          "/orders",
+          "order-service"
+        ]
+      ],
+      "requests": [
+        {
+          "path": "/users",
+          "expected": "user-service"
+        },
+        {
+          "path": "/users/42",
+          "expected": "user-service"
+        },
+        {
+          "path": "/users/admin",
+          "expected": "admin-service"
+        },
+        {
+          "path": "/users/admin/audit",
+          "expected": "admin-service"
+        },
+        {
+          "path": "/usersx",
+          "expected": "404"
+        },
+        {
+          "path": "/orders/7/items",
+          "expected": "order-service"
+        },
+        {
+          "path": "/",
+          "expected": "404"
+        },
+        {
+          "path": "/about",
+          "expected": "404"
+        }
+      ]
+    }
+  ]
+}

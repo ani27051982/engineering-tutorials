@@ -1,0 +1,152 @@
+/**
+ * Storage layer: a slow durable store with an LRU cache in front of it,
+ * using the cache-aside pattern.
+ *
+ * Cache-aside (lazy loading): reads check the cache first; on a miss they
+ * read the store and populate the cache. Writes go to the store first and
+ * then invalidate the cache entry. URL shorteners are read-heavy (100:1)
+ * and links rarely change, so a small cache of hot links absorbs most
+ * reads: link popularity follows a power law.
+ * @module store
+ */
+
+import { LRUCache } from './lru.js';
+
+/** Thrown when inserting a code that already exists. */
+export class DuplicateKeyError extends Error {
+  /** @param {string} code */
+  constructor(code) {
+    super(`code already exists: ${code}`);
+    this.name = 'DuplicateKeyError';
+    this.code = code;
+  }
+}
+
+/**
+ * Stand-in for the database (DynamoDB, Cassandra, Postgres...). Async like
+ * a real client, with an optional artificial latency, and it counts reads
+ * and writes so tests can prove the cache is doing its job.
+ */
+export class SlowStore {
+  /** @param {{latencyMs?: number}} [options] */
+  constructor({ latencyMs = 0 } = {}) {
+    this.latencyMs = latencyMs;
+    this.rows = new Map();
+    this.reads = 0;
+    this.writes = 0;
+  }
+
+  async #pause() {
+    if (this.latencyMs > 0) await new Promise((resolve) => setTimeout(resolve, this.latencyMs));
+  }
+
+  /**
+   * @param {string} code
+   * @returns {Promise<object|null>} a copy of the record, or null
+   */
+  async get(code) {
+    this.reads++;
+    await this.#pause();
+    const row = this.rows.get(code);
+    return row ? { ...row } : null;
+  }
+
+  /**
+   * Inserts a new record; fails if the code exists (a conditional put,
+   * like DynamoDB's attribute_not_exists or a SQL primary key).
+   * @param {object} record must have a `code`
+   * @returns {Promise<void>}
+   */
+  async insert(record) {
+    this.writes++;
+    await this.#pause();
+    if (this.rows.has(record.code)) throw new DuplicateKeyError(record.code);
+    this.rows.set(record.code, { ...record });
+  }
+
+  /**
+   * Replaces fields of an existing record.
+   * @param {string} code
+   * @param {object} fields
+   * @returns {Promise<boolean>} false if the code does not exist
+   */
+  async update(code, fields) {
+    this.writes++;
+    await this.#pause();
+    const row = this.rows.get(code);
+    if (!row) return false;
+    this.rows.set(code, { ...row, ...fields });
+    return true;
+  }
+}
+
+/**
+ * Cache-aside wrapper around a store. Counts hits and misses.
+ *
+ * Only found records are cached. Caching "not found" would make a code
+ * that is looked up just before it is created (or a custom alias someone
+ * probed) stay invisible until it is evicted.
+ */
+export class CachedStore {
+  /**
+   * @param {SlowStore} store the source of truth
+   * @param {{capacity?: number}} [options] cache size in entries
+   */
+  constructor(store, { capacity = 1000 } = {}) {
+    this.store = store;
+    this.cache = new LRUCache(capacity);
+    this.hits = 0;
+    this.misses = 0;
+  }
+
+  /**
+   * @param {string} code
+   * @returns {Promise<object|null>}
+   */
+  async get(code) {
+    const cached = this.cache.get(code);
+    if (cached !== undefined) {
+      this.hits++;
+      return { ...cached };
+    }
+    this.misses++;
+    const row = await this.store.get(code);
+    if (row) this.cache.set(code, row);
+    return row;
+  }
+
+  /**
+   * Writes through to the store. The new record is not put in the cache:
+   * most links are never clicked, so caching on write would push hot links
+   * out for cold ones.
+   * @param {object} record
+   */
+  async insert(record) {
+    await this.store.insert(record);
+  }
+
+  /**
+   * Updates the store, then deletes the cached copy (invalidate, never
+   * update-in-place: if two writers race, the next read reloads the truth).
+   * @param {string} code
+   * @param {object} fields
+   * @returns {Promise<boolean>}
+   */
+  async update(code, fields) {
+    const ok = await this.store.update(code, fields);
+    this.cache.delete(code);
+    return ok;
+  }
+
+  /** @returns {{hits: number, misses: number, hitRatio: number, size: number, evictions: number}} */
+  stats() {
+    const total = this.hits + this.misses;
+    return {
+      hits: this.hits,
+      misses: this.misses,
+      hitRatio: total === 0 ? 0 : this.hits / total,
+      size: this.cache.size,
+      evictions: this.cache.evictions,
+    };
+  }
+}

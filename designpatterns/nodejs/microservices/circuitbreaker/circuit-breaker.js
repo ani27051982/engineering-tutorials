@@ -1,0 +1,147 @@
+/**
+ * Circuit Breaker pattern: stop calling a failing dependency for a while so
+ * it can recover, and fail fast instead of piling up slow, doomed calls.
+ *
+ *  CLOSED    calls pass through; consecutive failures are counted.
+ *            `failureThreshold` failures in a row -> OPEN.
+ *            A success resets the count.
+ *  OPEN      calls are rejected immediately with {@link CircuitOpenError}
+ *            until `resetTimeoutMs` has passed since the circuit opened.
+ *  HALF_OPEN the first call after the timeout is a trial: success -> CLOSED,
+ *            failure -> OPEN again (with a fresh timeout).
+ *
+ * The OPEN -> HALF_OPEN move happens lazily, on the next call, so there are
+ * no timers to clean up. Time comes from an injected `now()` function, which
+ * makes the breaker fully deterministic in tests
+ * (`fixtures/regression/circuitbreaker.json`).
+ *
+ * @module microservices/circuitbreaker/circuit-breaker
+ */
+
+/** Breaker states. */
+export const CircuitState = Object.freeze({
+  CLOSED: 'CLOSED',
+  OPEN: 'OPEN',
+  HALF_OPEN: 'HALF_OPEN',
+});
+
+/**
+ * Thrown (as a rejection) when the breaker refuses a call. Carries
+ * `statusCode = 503` so an API gateway can map it to "Service Unavailable".
+ */
+export class CircuitOpenError extends Error {
+  /** @param {number} retryAfterMs how long until a trial call is allowed */
+  constructor(retryAfterMs) {
+    super(`circuit is open; retry after ${retryAfterMs} ms`);
+    this.name = 'CircuitOpenError';
+    this.statusCode = 503;
+    this.retryAfterMs = retryAfterMs;
+  }
+}
+
+/** The breaker. */
+export class CircuitBreaker {
+  #state = CircuitState.CLOSED;
+  #failures = 0;
+  #openedAt = 0;
+  #trialInFlight = false;
+  #threshold;
+  #timeoutMs;
+  #now;
+
+  /**
+   * @param {object} options
+   * @param {number} options.failureThreshold consecutive failures that open the circuit (>= 1)
+   * @param {number} options.resetTimeoutMs how long to stay OPEN before a trial (>= 0)
+   * @param {() => number} [options.now] clock in milliseconds; defaults to Date.now
+   */
+  constructor({ failureThreshold, resetTimeoutMs, now = Date.now }) {
+    if (!Number.isInteger(failureThreshold) || failureThreshold < 1) {
+      throw new RangeError('failureThreshold must be a positive integer');
+    }
+    if (!Number.isInteger(resetTimeoutMs) || resetTimeoutMs < 0) {
+      throw new RangeError('resetTimeoutMs must be a non-negative integer');
+    }
+    this.#threshold = failureThreshold;
+    this.#timeoutMs = resetTimeoutMs;
+    this.#now = now;
+  }
+
+  /** @returns {string} current state name (OPEN stays OPEN until the next call) */
+  get state() {
+    return this.#state;
+  }
+
+  /** @returns {number} consecutive failures counted while CLOSED */
+  get failureCount() {
+    return this.#failures;
+  }
+
+  /**
+   * Runs `operation` through the breaker.
+   *
+   * While HALF_OPEN, only one trial may be in flight. Without this rule, a
+   * burst of concurrent requests would all hit the recovering service at
+   * once, which is exactly what the breaker exists to prevent.
+   *
+   * @template T
+   * @param {() => T | Promise<T>} operation the protected call
+   * @returns {Promise<T>} its result
+   * @throws {CircuitOpenError} when the call is rejected without running
+   * @throws {unknown} whatever `operation` throws (after it is counted)
+   */
+  async call(operation) {
+    this.#beforeCall();
+    const isTrial = this.#state === CircuitState.HALF_OPEN;
+    if (isTrial) {
+      this.#trialInFlight = true;
+    }
+    try {
+      const result = await operation();
+      this.#onSuccess();
+      return result;
+    } catch (err) {
+      this.#onFailure();
+      throw err;
+    } finally {
+      if (isTrial) {
+        this.#trialInFlight = false;
+      }
+    }
+  }
+
+  /** Decides whether a call may proceed; throws when it may not. */
+  #beforeCall() {
+    if (this.#state === CircuitState.OPEN) {
+      const elapsed = this.#now() - this.#openedAt;
+      if (elapsed < this.#timeoutMs) {
+        throw new CircuitOpenError(this.#timeoutMs - elapsed);
+      }
+      this.#state = CircuitState.HALF_OPEN;
+    }
+    if (this.#state === CircuitState.HALF_OPEN && this.#trialInFlight) {
+      throw new CircuitOpenError(0);
+    }
+  }
+
+  #onSuccess() {
+    this.#failures = 0;
+    this.#state = CircuitState.CLOSED;
+  }
+
+  #onFailure() {
+    if (this.#state === CircuitState.HALF_OPEN) {
+      this.#trip();
+      return;
+    }
+    this.#failures += 1;
+    if (this.#failures >= this.#threshold) {
+      this.#trip();
+    }
+  }
+
+  #trip() {
+    this.#state = CircuitState.OPEN;
+    this.#openedAt = this.#now();
+  }
+}

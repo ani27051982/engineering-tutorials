@@ -1,0 +1,23 @@
+# Project metadata and pytest configuration for the Python DSA tutorials.
+#
+# There is nothing to install: the packages `datastructures` and `algorithms`
+# are imported straight from this folder because pytest puts "." on the path.
+
+[project]
+name = "tutorials-dsa"
+version = "0.1.0"
+description = "Data structures and algorithms, taught in plain, typed Python."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+# Make `import datastructures...` / `import algorithms...` work without installing.
+pythonpath = ["."]
+testpaths = ["tests"]
+# --strict-markers turns a typo such as @pytest.mark.unti into an error instead
+# of a silently unselected test.
+addopts = "--strict-markers -ra"
+markers = [
+    "unit: one topic in isolation, including edge cases and error paths",
+    "integration: several topics used together",
+    "regression: shared JSON fixtures and named bug regressions",
+]

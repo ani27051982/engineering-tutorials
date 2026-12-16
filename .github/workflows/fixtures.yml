@@ -1,0 +1,26 @@
+name: Fixtures
+
+# The shared regression fixtures must always match tools/generate_fixtures.py.
+on:
+  push:
+    branches: [main]
+    paths: ["tools/**", "dsa/fixtures/**", "designpatterns/fixtures/**", ".github/workflows/fixtures.yml"]
+  pull_request:
+    paths: ["tools/**", "dsa/fixtures/**", "designpatterns/fixtures/**", ".github/workflows/fixtures.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  up-to-date:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Regenerate fixtures and check nothing changed
+        run: |
+          python tools/generate_fixtures.py
+          git diff --exit-code -- dsa/fixtures designpatterns/fixtures

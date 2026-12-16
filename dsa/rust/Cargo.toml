@@ -1,0 +1,30 @@
+[package]
+name = "dsa"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.82"
+description = "Teaching implementations of classic data structures and algorithms"
+publish = false
+
+# The library lives at the folder root (not in src/) so that every topic folder
+# sits next to the Java, Python, Node.js, Go and R versions of the same lesson:
+# dsa/rust/datastructures/array/mod.rs <-> dsa/python/datastructures/array/...
+[lib]
+path = "lib.rs"
+
+# Cargo would discover these on its own (tests/<name>/main.rs), but listing them
+# makes the three suites explicit and lets the Makefile select one by name.
+[[test]]
+name = "integration"
+path = "tests/integration/main.rs"
+
+[[test]]
+name = "regression"
+path = "tests/regression/main.rs"
+
+[dependencies]
+# None: the library uses only the standard library.
+
+[dev-dependencies]
+# Used only by the regression suite to read the shared JSON fixtures.
+serde_json = "1"

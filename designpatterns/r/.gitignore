@@ -1,0 +1,7 @@
+# R session artefacts
+.Rhistory
+.RData
+.Rproj.user/
+Rplots.pdf
+# testthat snapshot scratch output
+tests/**/_snaps/*.new.md

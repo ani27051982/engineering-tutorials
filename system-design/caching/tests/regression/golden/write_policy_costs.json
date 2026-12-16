@@ -1,0 +1,23 @@
+{
+  "costs": {
+    "cache_aside": {
+      "reads": 831,
+      "writes": 628
+    },
+    "final_state_equal": true,
+    "write_back": {
+      "reads": 845,
+      "writes": 569
+    },
+    "write_through": {
+      "reads": 845,
+      "writes": 628
+    }
+  },
+  "workload": {
+    "cache_capacity": 16,
+    "keys": 40,
+    "operations": 2000,
+    "write_share": 0.3
+  }
+}

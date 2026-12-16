@@ -1,0 +1,89 @@
+{
+  "capacity": 3,
+  "expected": [
+    null,
+    null,
+    null,
+    1,
+    null,
+    null,
+    [
+      "c",
+      "a",
+      "d"
+    ],
+    null,
+    null,
+    [
+      "d",
+      "c",
+      "e"
+    ],
+    true,
+    false,
+    2
+  ],
+  "ops": [
+    [
+      "put",
+      "a",
+      1
+    ],
+    [
+      "put",
+      "b",
+      2
+    ],
+    [
+      "put",
+      "c",
+      3
+    ],
+    [
+      "get",
+      "a"
+    ],
+    [
+      "put",
+      "d",
+      4
+    ],
+    [
+      "get",
+      "b"
+    ],
+    [
+      "keys"
+    ],
+    [
+      "put",
+      "c",
+      30
+    ],
+    [
+      "put",
+      "e",
+      5
+    ],
+    [
+      "keys"
+    ],
+    [
+      "delete",
+      "c"
+    ],
+    [
+      "delete",
+      "zz"
+    ],
+    [
+      "len"
+    ]
+  ],
+  "stats": {
+    "evictions": 2,
+    "expirations": 0,
+    "hits": 1,
+    "misses": 1
+  }
+}

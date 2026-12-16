@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="900" viewBox="0 0 1800 900" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Caching: TTL cache, single-flight loads, write policies">
+<title>Caching: TTL cache, single-flight loads, write policies</title>
+<rect x="0" y="0" width="1800" height="900" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Caching: TTL cache, single-flight loads, write policies</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">caching/ (Python). Reads go through a TTL cache, a miss is loaded once per key, writes go to the database and then invalidate.</text>
+<rect x="30" y="220" width="180" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="120" y="269" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Client</text>
+<text x="120" y="297" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">browser / API</text>
+<rect x="290" y="205" width="330" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="455" y="255.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP service</text>
+<text x="455" y="283.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">http_service.py</text>
+<text x="455" y="310.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET/PUT /products/&lt;id&gt;</text>
+<rect x="720" y="205" width="320" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="880" y="255.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">TTLCache</text>
+<text x="880" y="283.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">ttl.py, injected clock</text>
+<text x="880" y="310.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">expiry with +/- jitter</text>
+<rect x="720" y="450" width="320" height="140" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="880" y="500.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">SingleFlight</text>
+<text x="880" y="528.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">stampede.py</text>
+<text x="880" y="555.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">one load per key at a time</text>
+<rect x="1150" y="450" width="300" height="140" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1300" y="500.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">FakeDatabase</text>
+<text x="1300" y="528.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">source of truth,</text>
+<text x="1300" y="555.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">counts reads / writes</text>
+<rect x="1520" y="450" width="250" height="140" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1645" y="500.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Stats</text>
+<text x="1645" y="528.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">stats.py: hits,</text>
+<text x="1645" y="555.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">misses, evictions</text>
+<rect x="1150" y="160" width="630" height="220" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="1168" y="188" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Eviction policies (same get / put interface)</text>
+<rect x="1180" y="210" width="280" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1320" y="260.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">LRU</text>
+<text x="1320" y="288.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">lru.py</text>
+<text x="1320" y="315.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">evict least recent</text>
+<rect x="1490" y="210" width="270" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1625" y="260.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">LFU</text>
+<text x="1625" y="288.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">lfu.py, O(1)</text>
+<text x="1625" y="315.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">evict least frequent</text>
+<rect x="290" y="660" width="1480" height="160" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="308" y="688" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Write policies (write_policies.py)</text>
+<rect x="320" y="705" width="460" height="95" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="550" y="746.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Cache-aside</text>
+<text x="550" y="774.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">write DB, then delete the key</text>
+<rect x="810" y="705" width="460" height="95" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1040" y="746.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Write-through</text>
+<text x="1040" y="774.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">write cache and DB together</text>
+<rect x="1300" y="705" width="450" height="95" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1525" y="746.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Write-back</text>
+<text x="1525" y="774.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">cache only, flush later (max_dirty)</text>
+<polyline points="210,275 280,275" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="290,275 275.4,281.5 275.4,268.5" fill="#646e7d"/>
+<polyline points="620,275 710,275" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="720,275 705.4,281.5 705.4,268.5" fill="#646e7d"/>
+<rect x="626.4" y="262" width="87.1" height="26" rx="6" fill="#ffffff"/>
+<text x="670" y="281" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">get(key)</text>
+<polyline points="880,345 880,440" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="880,450 873.5,435.4 886.5,435.4" fill="#646e7d"/>
+<rect x="810.9" y="385" width="138.1" height="26" rx="6" fill="#ffffff"/>
+<text x="880" y="404" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">miss / expired</text>
+<polyline points="1040,520 1140,520" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1150,520 1135.4,526.5 1135.4,513.5" fill="#646e7d"/>
+<rect x="1060.1" y="507" width="69.7" height="26" rx="6" fill="#ffffff"/>
+<text x="1095" y="526" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">1 read</text>
+<polyline points="455,345 455,620 1300,620 1300,600" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1300,590 1306.5,604.6 1293.5,604.6" fill="#646e7d"/>
+<rect x="727" y="607" width="286.1" height="26" rx="6" fill="#ffffff"/>
+<text x="870" y="626" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">PUT: write DB, then delete key</text>
+<polyline points="1040,275 1140,275" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1150,275 1135.4,281.5 1135.4,268.5" fill="#646e7d"/>
+<rect x="20" y="836" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="866" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="849" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="866" font-size="18" fill="#4b5563" xml:space="preserve">read path</text>
+<rect x="299.7" y="849" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="341.7" y="866" font-size="18" fill="#4b5563" xml:space="preserve">stampede protection</text>
+<rect x="559.3" y="849" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="601.3" y="866" font-size="18" fill="#4b5563" xml:space="preserve">source of truth</text>
+<rect x="764.3" y="849" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="806.3" y="866" font-size="18" fill="#4b5563" xml:space="preserve">eviction</text>
+<rect x="907.4" y="849" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="949.4" y="866" font-size="18" fill="#4b5563" xml:space="preserve">write policy</text>
+<polyline points="1083.3,860 1119.3,860" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1129.3,860 1114.7,866.5 1114.7,853.5" fill="#646e7d"/>
+<text x="1141.3" y="866" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1202.3,860 1238.3,860" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1248.3,860 1233.7,866.5 1233.7,853.5" fill="#646e7d"/>
+<text x="1260.3" y="866" font-size="18" fill="#4b5563" xml:space="preserve">pluggable policy</text>
+</svg>

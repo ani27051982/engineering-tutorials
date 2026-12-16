@@ -1,0 +1,65 @@
+{
+  "cases": [
+    {
+      "strategy": "regular",
+      "params": {},
+      "unit_price_cents": 1999,
+      "quantity": 3,
+      "expected_cents": 5997
+    },
+    {
+      "strategy": "percentage",
+      "params": {
+        "percent": 10
+      },
+      "unit_price_cents": 1999,
+      "quantity": 3,
+      "expected_cents": 5397
+    },
+    {
+      "strategy": "percentage",
+      "params": {
+        "percent": 0
+      },
+      "unit_price_cents": 500,
+      "quantity": 1,
+      "expected_cents": 500
+    },
+    {
+      "strategy": "percentage",
+      "params": {
+        "percent": 15
+      },
+      "unit_price_cents": 333,
+      "quantity": 1,
+      "expected_cents": 283
+    },
+    {
+      "strategy": "bulk",
+      "params": {
+        "threshold": 10,
+        "discount_cents": 100
+      },
+      "unit_price_cents": 1000,
+      "quantity": 9,
+      "expected_cents": 9000
+    },
+    {
+      "strategy": "bulk",
+      "params": {
+        "threshold": 10,
+        "discount_cents": 100
+      },
+      "unit_price_cents": 1000,
+      "quantity": 10,
+      "expected_cents": 9000
+    },
+    {
+      "strategy": "regular",
+      "params": {},
+      "unit_price_cents": 0,
+      "quantity": 5,
+      "expected_cents": 0
+    }
+  ]
+}

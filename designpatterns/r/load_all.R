@@ -1,0 +1,52 @@
+# Source every design-pattern topic file in a fixed, documented order.
+#
+# Usage (from this folder):
+#   source("load_all.R")                 # into the global environment
+#   env <- new.env(); source("load_all.R", local = env)
+#
+# Files are self-contained (no topic depends on another), but a stable order
+# keeps any accidental name clash deterministic: later files win.
+
+library(R6)
+
+#' Topic files, relative to this folder, in load order.
+DESIGN_PATTERN_FILES <- c(
+  "creational/singleton/singleton.R",
+  "creational/factorymethod/factorymethod.R",
+  "creational/builder/builder.R",
+  "creational/prototype/prototype.R",
+  "structural/adapter/adapter.R",
+  "structural/decorator/decorator.R",
+  "structural/facade/facade.R",
+  "structural/proxy/proxy.R",
+  "behavioral/strategy/strategy.R",
+  "behavioral/observer/observer.R",
+  "behavioral/command/command.R",
+  "behavioral/state/state.R",
+  "microservices/apigateway/apigateway.R",
+  "microservices/circuitbreaker/circuitbreaker.R",
+  "microservices/retry/retry.R",
+  "microservices/saga/saga.R",
+  "microservices/outbox/outbox.R"
+)
+
+# Folder containing this file. source() keeps the file name in a local
+# variable `ofile` of its own call frame; we look for the innermost such frame
+# and fall back to the working directory when the file was run another way.
+DESIGN_PATTERNS_ROOT <- local({
+  root <- normalizePath(".")
+  for (i in rev(seq_len(sys.nframe()))) {
+    ofile <- sys.frame(i)$ofile
+    if (is.character(ofile)) {
+      root <- dirname(normalizePath(ofile))
+      break
+    }
+  }
+  root
+})
+
+for (.dp_file in DESIGN_PATTERN_FILES) {
+  # environment() is the env this script is being sourced into.
+  source(file.path(DESIGN_PATTERNS_ROOT, .dp_file), local = environment())
+}
+rm(.dp_file)

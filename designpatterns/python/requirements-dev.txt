@@ -1,0 +1,2 @@
+# Test-only dependency. The tutorial code itself uses the standard library only.
+pytest>=8.0

@@ -1,0 +1,74 @@
+{
+  "initial_state": "NEW",
+  "cases": [
+    {
+      "name": "happy path",
+      "events": [
+        "pay",
+        "ship",
+        "deliver"
+      ],
+      "expected": [
+        "PAID",
+        "SHIPPED",
+        "DELIVERED"
+      ]
+    },
+    {
+      "name": "cancel before payment",
+      "events": [
+        "cancel",
+        "pay"
+      ],
+      "expected": [
+        "CANCELLED",
+        "error"
+      ]
+    },
+    {
+      "name": "cannot ship unpaid",
+      "events": [
+        "ship",
+        "pay",
+        "ship"
+      ],
+      "expected": [
+        "error",
+        "PAID",
+        "SHIPPED"
+      ]
+    },
+    {
+      "name": "cannot cancel after shipping",
+      "events": [
+        "pay",
+        "ship",
+        "cancel",
+        "deliver"
+      ],
+      "expected": [
+        "PAID",
+        "SHIPPED",
+        "error",
+        "DELIVERED"
+      ]
+    },
+    {
+      "name": "terminal state rejects everything",
+      "events": [
+        "pay",
+        "ship",
+        "deliver",
+        "pay",
+        "cancel"
+      ],
+      "expected": [
+        "PAID",
+        "SHIPPED",
+        "DELIVERED",
+        "error",
+        "error"
+      ]
+    }
+  ]
+}

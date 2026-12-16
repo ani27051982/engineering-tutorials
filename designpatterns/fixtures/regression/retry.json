@@ -1,0 +1,112 @@
+{
+  "cases": [
+    {
+      "name": "first try succeeds",
+      "config": {
+        "max_attempts": 4,
+        "base_delay_ms": 100,
+        "multiplier": 2,
+        "max_delay_ms": 300
+      },
+      "outcomes": [
+        "ok"
+      ],
+      "expected": {
+        "result": "ok",
+        "attempts": 1,
+        "delays_ms": []
+      }
+    },
+    {
+      "name": "succeeds on third attempt",
+      "config": {
+        "max_attempts": 4,
+        "base_delay_ms": 100,
+        "multiplier": 2,
+        "max_delay_ms": 300
+      },
+      "outcomes": [
+        "fail",
+        "fail",
+        "ok"
+      ],
+      "expected": {
+        "result": "ok",
+        "attempts": 3,
+        "delays_ms": [
+          100,
+          200
+        ]
+      }
+    },
+    {
+      "name": "gives up after max attempts",
+      "config": {
+        "max_attempts": 4,
+        "base_delay_ms": 100,
+        "multiplier": 2,
+        "max_delay_ms": 300
+      },
+      "outcomes": [
+        "fail",
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "expected": {
+        "result": "error",
+        "attempts": 4,
+        "delays_ms": [
+          100,
+          200,
+          300
+        ]
+      }
+    },
+    {
+      "name": "single attempt never sleeps",
+      "config": {
+        "max_attempts": 1,
+        "base_delay_ms": 100,
+        "multiplier": 2,
+        "max_delay_ms": 300
+      },
+      "outcomes": [
+        "fail"
+      ],
+      "expected": {
+        "result": "error",
+        "attempts": 1,
+        "delays_ms": []
+      }
+    },
+    {
+      "name": "delay is capped",
+      "config": {
+        "max_attempts": 6,
+        "base_delay_ms": 50,
+        "multiplier": 3,
+        "max_delay_ms": 1000
+      },
+      "outcomes": [
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "ok"
+      ],
+      "expected": {
+        "result": "ok",
+        "attempts": 6,
+        "delays_ms": [
+          50,
+          150,
+          450,
+          1000,
+          1000
+        ]
+      }
+    }
+  ]
+}

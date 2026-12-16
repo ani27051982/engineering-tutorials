@@ -1,0 +1,90 @@
+{
+  "events" : [ {
+    "owner" : "Ada",
+    "position" : 1,
+    "recordedAt" : "2026-01-01T09:00:00Z",
+    "stream" : "acc-ada",
+    "type" : "AccountOpened",
+    "version" : 1
+  }, {
+    "owner" : "Bob",
+    "position" : 2,
+    "recordedAt" : "2026-01-01T09:00:01Z",
+    "stream" : "acc-bob",
+    "type" : "AccountOpened",
+    "version" : 1
+  }, {
+    "amountCents" : 10000,
+    "position" : 3,
+    "recordedAt" : "2026-01-01T09:00:02Z",
+    "stream" : "acc-ada",
+    "type" : "MoneyDeposited",
+    "version" : 2
+  }, {
+    "amountCents" : 2500,
+    "position" : 4,
+    "recordedAt" : "2026-01-01T09:00:03Z",
+    "stream" : "acc-bob",
+    "type" : "MoneyDeposited",
+    "version" : 2
+  }, {
+    "amountCents" : 1999,
+    "position" : 5,
+    "recordedAt" : "2026-01-01T09:00:04Z",
+    "stream" : "acc-ada",
+    "type" : "MoneyWithdrawn",
+    "version" : 3
+  }, {
+    "amountCents" : 1,
+    "position" : 6,
+    "recordedAt" : "2026-01-01T09:00:05Z",
+    "stream" : "acc-ada",
+    "type" : "MoneyDeposited",
+    "version" : 4
+  }, {
+    "amountCents" : 2500,
+    "position" : 7,
+    "recordedAt" : "2026-01-01T09:00:06Z",
+    "stream" : "acc-bob",
+    "type" : "MoneyWithdrawn",
+    "version" : 3
+  }, {
+    "amountCents" : 50,
+    "position" : 8,
+    "recordedAt" : "2026-01-01T09:00:07Z",
+    "stream" : "acc-ada",
+    "type" : "MoneyDeposited",
+    "version" : 5
+  } ],
+  "readModel" : [ {
+    "accountId" : "acc-ada",
+    "balanceCents" : 8052,
+    "lastActivity" : "2026-01-01T09:00:07Z",
+    "owner" : "Ada",
+    "transactionCount" : 4,
+    "version" : 5
+  }, {
+    "accountId" : "acc-bob",
+    "balanceCents" : 0,
+    "lastActivity" : "2026-01-01T09:00:06Z",
+    "owner" : "Bob",
+    "transactionCount" : 2,
+    "version" : 3
+  } ],
+  "snapshots" : {
+    "acc-ada" : {
+      "balanceCents" : 8001,
+      "owner" : "Ada",
+      "version" : 3
+    },
+    "acc-bob" : {
+      "balanceCents" : 0,
+      "owner" : "Bob",
+      "version" : 3
+    }
+  },
+  "totals" : {
+    "depositedCents" : 12551,
+    "withdrawnCents" : 4499
+  }
+}

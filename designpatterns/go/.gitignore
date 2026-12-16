@@ -1,0 +1,7 @@
+# Go keeps its build cache outside the repo (see `go env GOCACHE`), so only
+# artefacts that a learner might create by hand need ignoring here.
+*.test
+*.out
+*.prof
+coverage.*
+/bin/

@@ -1,0 +1,45 @@
+{
+  "capacities": {
+    "10": {
+      "lfu": {
+        "evictions": 6196,
+        "hits": 3794,
+        "misses": 6206
+      },
+      "lru": {
+        "evictions": 7548,
+        "hits": 2442,
+        "misses": 7558
+      }
+    },
+    "100": {
+      "lfu": {
+        "evictions": 2819,
+        "hits": 7081,
+        "misses": 2919
+      },
+      "lru": {
+        "evictions": 3374,
+        "hits": 6526,
+        "misses": 3474
+      }
+    },
+    "50": {
+      "lfu": {
+        "evictions": 4001,
+        "hits": 5949,
+        "misses": 4051
+      },
+      "lru": {
+        "evictions": 4730,
+        "hits": 5220,
+        "misses": 4780
+      }
+    }
+  },
+  "workload": {
+    "keys": 500,
+    "requests": 10000,
+    "seed": 2024
+  }
+}

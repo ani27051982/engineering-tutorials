@@ -1,0 +1,112 @@
+// Regression: named tests for bugs that are easy to reintroduce.
+// Each test name says which bug it guards against.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { RouteTable } from '../../microservices/apigateway/api-gateway.js';
+import { CachingProxy, SlowDataService } from '../../structural/proxy/data-proxy.js';
+import { EventBus, RecordingSubscriber } from '../../behavioral/observer/event-bus.js';
+import { CircuitBreaker, CircuitOpenError } from '../../microservices/circuitbreaker/circuit-breaker.js';
+import { RetryPolicy } from '../../microservices/retry/retry.js';
+import { HttpRequestBuilder } from '../../creational/builder/http-request-builder.js';
+import { Document } from '../../creational/prototype/document-prototype.js';
+import { TextEditor, DeleteCommand, CommandHistory, AppendCommand } from '../../behavioral/command/text-editor.js';
+import { OrderStore } from '../../microservices/outbox/outbox.js';
+
+test('bug: plain startsWith routed "/usersx" to the "/users" service', () => {
+  const table = new RouteTable();
+  table.add('/users', 'user-service');
+  assert.equal(table.match('/usersx'), null);
+  assert.equal(table.match('/users-archive/1'), null);
+});
+
+test('bug: caching proxy cached a rejected promise, so one outage poisoned the key forever', async () => {
+  const backend = new SlowDataService({ k: 'v' }, { failKeys: ['k'] });
+  const proxy = new CachingProxy(backend);
+  await assert.rejects(proxy.fetch('k'));
+  backend.failKeys.clear();
+  assert.equal(await proxy.fetch('k'), 'v');
+  assert.equal(backend.calls, 2);
+});
+
+test('bug: unsubscribing during publish skipped the next subscriber', () => {
+  const bus = new EventBus();
+  const log = [];
+  const selfRemoving = {
+    name: 'once',
+    update(topic, message) {
+      log.push(`once:${message}`);
+      bus.unsubscribe(this, topic);
+    },
+  };
+  bus.subscribe(selfRemoving, 't');
+  bus.subscribe(new RecordingSubscriber('b', log), 't');
+  bus.publish('t', 'm1');
+  bus.publish('t', 'm2');
+  assert.deepEqual(log, ['once:m1', 'b:m1', 'b:m2']);
+});
+
+test('bug: half-open breaker let every concurrent request through as a trial', async () => {
+  let now = 0;
+  const breaker = new CircuitBreaker({ failureThreshold: 1, resetTimeoutMs: 100, now: () => now });
+  await assert.rejects(breaker.call(() => {
+    throw new Error('down');
+  }));
+  now = 100;
+  let backendCalls = 0;
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  const trial = breaker.call(async () => {
+    backendCalls += 1;
+    await gate;
+    return 'ok';
+  });
+  await assert.rejects(breaker.call(() => (backendCalls += 1)), CircuitOpenError);
+  release();
+  assert.equal(await trial, 'ok');
+  assert.equal(backendCalls, 1);
+});
+
+test('bug: retry slept after the final failed attempt', async () => {
+  const delays = [];
+  const policy = new RetryPolicy({ maxAttempts: 3, baseDelayMs: 10, multiplier: 2, maxDelayMs: 100, sleep: (ms) => void delays.push(ms) });
+  await assert.rejects(policy.execute(() => {
+    throw new Error('x');
+  }));
+  assert.deepEqual(delays, [10, 20]);
+});
+
+test('bug: reusing a builder mutated headers of a request built earlier', () => {
+  const builder = new HttpRequestBuilder().url('https://example.com').header('a', '1');
+  const first = builder.build();
+  builder.header('b', '2').query('q', 'x');
+  assert.deepEqual(first.headers, { a: '1' });
+  assert.equal(first.fullUrl(), 'https://example.com');
+});
+
+test('bug: shallow clone shared nested arrays between prototype and copy', () => {
+  const original = new Document({ tags: ['a'] });
+  original.addSection('S', ['p']);
+  const copy = original.clone();
+  assert.notEqual(copy.tags, original.tags);
+  assert.notEqual(copy.sections[0], original.sections[0]);
+  assert.notEqual(copy.sections[0].paragraphs, original.sections[0].paragraphs);
+});
+
+test('bug: undo of an over-long delete restored count characters instead of what was removed', () => {
+  const editor = new TextEditor();
+  const history = new CommandHistory();
+  history.execute(new AppendCommand(editor, 'ab'));
+  history.execute(new DeleteCommand(editor, 5));
+  history.undo();
+  assert.equal(editor.text, 'ab');
+});
+
+test('bug: failed outbox transaction left the order saved without its event', () => {
+  const store = new OrderStore({
+    faultInjector: (op) => {
+      if (op === 'appendEvent') throw new Error('disk full');
+    },
+  });
+  assert.throws(() => store.placeOrder({ id: 'o1', customerId: 'c', totalCents: 1 }));
+  assert.equal(store.getOrder('o1'), undefined);
+});

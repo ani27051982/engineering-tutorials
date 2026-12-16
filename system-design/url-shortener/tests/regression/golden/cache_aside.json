@@ -1,0 +1,34 @@
+[
+  {
+    "capacity": 10,
+    "hits": 457,
+    "misses": 1543,
+    "dbReads": 1543,
+    "evictions": 1533,
+    "hitRatioPct": 22.9
+  },
+  {
+    "capacity": 20,
+    "hits": 668,
+    "misses": 1332,
+    "dbReads": 1332,
+    "evictions": 1312,
+    "hitRatioPct": 33.4
+  },
+  {
+    "capacity": 50,
+    "hits": 1025,
+    "misses": 975,
+    "dbReads": 975,
+    "evictions": 925,
+    "hitRatioPct": 51.3
+  },
+  {
+    "capacity": 200,
+    "hits": 1801,
+    "misses": 199,
+    "dbReads": 199,
+    "evictions": 0,
+    "hitRatioPct": 90.1
+  }
+]

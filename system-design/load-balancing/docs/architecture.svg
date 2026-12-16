@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="920" viewBox="0 0 1800 920" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Load balancing: reverse proxy + pluggable strategy">
+<title>Load balancing: reverse proxy + pluggable strategy</title>
+<rect x="0" y="0" width="1800" height="920" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Load balancing: reverse proxy + pluggable strategy</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">load-balancing/ (Go). Each request: KeyFunc -&gt; Strategy.Pick(key, alive) -&gt; ReverseProxy -&gt; backend. Failures feed PassiveHealth.</text>
+<rect x="30" y="230" width="180" height="80" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="120" y="264" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Client</text>
+<text x="120" y="292" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">203.0.113.7</text>
+<rect x="30" y="350" width="180" height="80" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="120" y="384" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Client</text>
+<text x="120" y="412" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">198.51.100.4</text>
+<rect x="30" y="470" width="180" height="80" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="120" y="504" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Client</text>
+<text x="120" y="532" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">192.0.2.33</text>
+<rect x="260" y="160" width="1070" height="610" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="278" y="188" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Proxy  (proxy.go)</text>
+<rect x="300" y="210" width="340" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="470" y="245.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">KeyFunc</text>
+<text x="470" y="273.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">ClientIP(r): remote address,</text>
+<text x="470" y="300.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">ignores X-Forwarded-For</text>
+<rect x="700" y="370" width="300" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="850" y="419" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Strategy.Pick</text>
+<text x="850" y="447" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">(key, alive) -&gt; backend</text>
+<rect x="1070" y="370" width="230" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1185" y="419" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ReverseProxy</text>
+<text x="1185" y="447" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">one per backend</text>
+<rect x="300" y="560" width="340" height="160" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="470" y="607" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">PassiveHealth</text>
+<text x="470" y="635" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">health.go</text>
+<text x="470" y="662" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">MaxFails in a row -&gt; eject</text>
+<text x="470" y="689" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">after cooldown: probation</text>
+<rect x="700" y="560" width="300" height="190" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="850" y="595" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Strategies</text>
+<text x="850" y="623" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">roundrobin.go</text>
+<text x="850" y="650" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">weighted.go (smooth WRR)</text>
+<text x="850" y="677" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">leastconn.go</text>
+<text x="850" y="704" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">consistenthash.go</text>
+<text x="850" y="731" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">p2c.go</text>
+<rect x="1070" y="560" width="230" height="160" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1185" y="607" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Responses</text>
+<text x="1185" y="635" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">502 backend failed</text>
+<text x="1185" y="662" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">503 all ejected</text>
+<text x="1185" y="689" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">4xx not a failure</text>
+<rect x="1420" y="200" width="350" height="110" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1595" y="249" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Backend a  (weight 3)</text>
+<text x="1595" y="277" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">10.0.0.1:8080, healthy</text>
+<rect x="1420" y="380" width="350" height="110" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1595" y="429" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Backend b  (weight 1)</text>
+<text x="1595" y="457" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">10.0.0.2:8080, healthy</text>
+<rect x="1420" y="560" width="350" height="110" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1595" y="609" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Backend c  (weight 1)</text>
+<text x="1595" y="637" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">ejected until cooldown ends</text>
+<polyline points="210,270 290.5,243.2" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="300,240 288.2,250.8 284.1,238.4" fill="#646e7d"/>
+<polyline points="210,390 294,278" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="300,270 296.5,285.6 286,277.8" fill="#646e7d"/>
+<polyline points="210,510 296.1,309.2" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="300,300 300.2,316 288.2,310.9" fill="#646e7d"/>
+<polyline points="640,265 850,265 850,360" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="850,370 843.5,355.4 856.5,355.4" fill="#646e7d"/>
+<rect x="828.2" y="305" width="43.5" height="26" rx="6" fill="#ffffff"/>
+<text x="850" y="324" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">key</text>
+<polyline points="640,600 665,600 665,425 690,425" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="700,425 685.4,431.5 685.4,418.5" fill="#646e7d"/>
+<rect x="620.1" y="499" width="89.8" height="26" rx="6" fill="#ffffff"/>
+<text x="665" y="518" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">alive(b)?</text>
+<polyline points="850,560 850,490" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="850,480 856.5,494.6 843.5,494.6" fill="#646e7d"/>
+<rect x="749.3" y="507" width="201.3" height="26" rx="6" fill="#ffffff"/>
+<text x="850" y="526" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">implements Strategy</text>
+<polyline points="1000,425 1060,425" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1070,425 1055.4,431.5 1055.4,418.5" fill="#646e7d"/>
+<polyline points="1300,400 1365,400 1365,255 1410,255" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1420,255 1405.4,261.5 1405.4,248.5" fill="#646e7d"/>
+<rect x="1324.5" y="317" width="81" height="26" rx="6" fill="#ffffff"/>
+<text x="1365" y="336" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">forward</text>
+<polyline points="1300,425 1380,425 1380,435 1410,435" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1420,435 1405.4,441.5 1405.4,428.5" fill="#646e7d"/>
+<polyline points="1300,450 1365,450 1365,615 1410,615" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1420,615 1405.4,621.5 1405.4,608.5" fill="#dc2626"/>
+<polyline points="1595,670 1595,815 470,815 470,730" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="470,720 476.5,734.6 463.5,734.6" fill="#dc2626"/>
+<rect x="823.3" y="802" width="413.4" height="26" rx="6" fill="#ffffff"/>
+<text x="1030" y="821" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">5xx or connection error  -&gt;  health.Failure(c)</text>
+<rect x="20" y="856" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="886" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="869" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="886" font-size="18" fill="#4b5563" xml:space="preserve">proxy component</text>
+<rect x="370.2" y="869" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="412.2" y="886" font-size="18" fill="#4b5563" xml:space="preserve">decision / responses</text>
+<rect x="625.1" y="869" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="667.1" y="886" font-size="18" fill="#4b5563" xml:space="preserve">healthy backend</text>
+<rect x="846.5" y="869" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="888.5" y="886" font-size="18" fill="#4b5563" xml:space="preserve">failure path / ejected</text>
+<polyline points="1106.1,880 1142.1,880" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1152.1,880 1137.5,886.5 1137.5,873.5" fill="#646e7d"/>
+<text x="1164.1" y="886" font-size="18" fill="#4b5563" xml:space="preserve">request flow</text>
+<polyline points="1305.3,880 1341.3,880" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1351.3,880 1336.7,886.5 1336.7,873.5" fill="#646e7d"/>
+<text x="1363.3" y="886" font-size="18" fill="#4b5563" xml:space="preserve">feedback or 'implements'</text>
+</svg>

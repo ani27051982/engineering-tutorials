@@ -1,0 +1,98 @@
+[
+  {
+    "ideal_percent": 20.0,
+    "imbalance": 1.02,
+    "nodes_after": 5,
+    "nodes_before": 4,
+    "percent_moved": 80.58,
+    "strategy": "hash mod N"
+  },
+  {
+    "ideal_percent": 20.0,
+    "imbalance": 2.51,
+    "nodes_after": 5,
+    "nodes_before": 4,
+    "percent_moved": 23.01,
+    "strategy": "ring, 1 vnodes"
+  },
+  {
+    "ideal_percent": 20.0,
+    "imbalance": 1.5,
+    "nodes_after": 5,
+    "nodes_before": 4,
+    "percent_moved": 6.41,
+    "strategy": "ring, 10 vnodes"
+  },
+  {
+    "ideal_percent": 20.0,
+    "imbalance": 1.14,
+    "nodes_after": 5,
+    "nodes_before": 4,
+    "percent_moved": 17.96,
+    "strategy": "ring, 100 vnodes"
+  },
+  {
+    "ideal_percent": 11.11,
+    "imbalance": 1.06,
+    "nodes_after": 9,
+    "nodes_before": 8,
+    "percent_moved": 89.01,
+    "strategy": "hash mod N"
+  },
+  {
+    "ideal_percent": 11.11,
+    "imbalance": 2.07,
+    "nodes_after": 9,
+    "nodes_before": 8,
+    "percent_moved": 23.01,
+    "strategy": "ring, 1 vnodes"
+  },
+  {
+    "ideal_percent": 11.11,
+    "imbalance": 1.68,
+    "nodes_after": 9,
+    "nodes_before": 8,
+    "percent_moved": 4.41,
+    "strategy": "ring, 10 vnodes"
+  },
+  {
+    "ideal_percent": 11.11,
+    "imbalance": 1.26,
+    "nodes_after": 9,
+    "nodes_before": 8,
+    "percent_moved": 10.93,
+    "strategy": "ring, 100 vnodes"
+  },
+  {
+    "ideal_percent": 5.88,
+    "imbalance": 1.09,
+    "nodes_after": 17,
+    "nodes_before": 16,
+    "percent_moved": 93.87,
+    "strategy": "hash mod N"
+  },
+  {
+    "ideal_percent": 5.88,
+    "imbalance": 3.44,
+    "nodes_after": 17,
+    "nodes_before": 16,
+    "percent_moved": 8.03,
+    "strategy": "ring, 1 vnodes"
+  },
+  {
+    "ideal_percent": 5.88,
+    "imbalance": 1.78,
+    "nodes_after": 17,
+    "nodes_before": 16,
+    "percent_moved": 4.36,
+    "strategy": "ring, 10 vnodes"
+  },
+  {
+    "ideal_percent": 5.88,
+    "imbalance": 1.18,
+    "nodes_after": 17,
+    "nodes_before": 16,
+    "percent_moved": 4.83,
+    "strategy": "ring, 100 vnodes"
+  }
+]

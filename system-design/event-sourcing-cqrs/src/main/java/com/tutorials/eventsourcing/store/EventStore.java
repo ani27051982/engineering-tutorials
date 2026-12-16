@@ -1,0 +1,74 @@
+package com.tutorials.eventsourcing.store;
+
+import com.tutorials.eventsourcing.domain.AccountEvent;
+import java.util.List;
+import java.util.function.Consumer;
+
+/**
+ * Example 2: an append-only event store with optimistic concurrency.
+ *
+ * <p>The store is the system of record. It only supports appending and reading:
+ * no update, no delete. Corrections are new events (a refund is a deposit, not an
+ * edit of the withdrawal), which is what gives event sourcing its audit trail.
+ */
+public interface EventStore {
+
+    /** Pass as {@code expectedVersion} to skip the concurrency check. Use sparingly. */
+    long ANY_VERSION = -1;
+
+    /** Expected version of a stream that must not exist yet. */
+    long NO_STREAM = 0;
+
+    /**
+     * Appends events to a stream atomically: either all are stored or none.
+     *
+     * @param streamId        the stream (aggregate id)
+     * @param expectedVersion the stream version the caller's decision was based on,
+     *                        {@link #NO_STREAM} for a new stream or {@link #ANY_VERSION}
+     * @param events          one or more events, in order
+     * @return the stored events with their assigned versions and positions
+     * @throws ConcurrencyException if the stream's version is not {@code expectedVersion}
+     */
+    List<StoredEvent> append(String streamId, long expectedVersion, List<? extends AccountEvent> events);
+
+    /**
+     * Reads a stream from the start.
+     *
+     * @param streamId the stream
+     * @return all its events oldest first; empty if the stream does not exist
+     */
+    default List<StoredEvent> readStream(String streamId) {
+        return readStream(streamId, 0);
+    }
+
+    /**
+     * Reads the events of a stream after a given version (used after loading a snapshot).
+     *
+     * @param streamId     the stream
+     * @param afterVersion only events with {@code version > afterVersion} are returned
+     * @return matching events, oldest first
+     */
+    List<StoredEvent> readStream(String streamId, long afterVersion);
+
+    /**
+     * Reads every stream interleaved in commit order (what projections consume).
+     *
+     * @param afterPosition only events with {@code globalPosition > afterPosition}
+     * @return matching events, oldest first
+     */
+    List<StoredEvent> readAll(long afterPosition);
+
+    /**
+     * @param streamId the stream
+     * @return its current version (number of events), 0 if it does not exist
+     */
+    long currentVersion(String streamId);
+
+    /**
+     * Registers a listener called with every event after it is stored, in global
+     * order. This is how the read side hears about new events.
+     *
+     * @param listener called once per stored event
+     */
+    void subscribe(Consumer<StoredEvent> listener);
+}

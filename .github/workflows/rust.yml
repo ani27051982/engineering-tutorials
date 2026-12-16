@@ -1,0 +1,48 @@
+name: Rust
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "dsa/rust/**"
+      - "designpatterns/rust/**"
+      - "dsa/fixtures/**"
+      - "designpatterns/fixtures/**"
+      - ".github/workflows/rust.yml"
+  pull_request:
+    paths:
+      - "dsa/rust/**"
+      - "designpatterns/rust/**"
+      - "dsa/fixtures/**"
+      - "designpatterns/fixtures/**"
+      - ".github/workflows/rust.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.project }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - dsa/rust
+          - designpatterns/rust
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ${{ matrix.project }}
+      - name: Unit tests
+        run: make test-unit
+      - name: Integration tests
+        run: make test-integration
+      - name: Regression tests
+        run: make test-regression

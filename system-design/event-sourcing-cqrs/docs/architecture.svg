@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="960" viewBox="0 0 1800 960" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Event sourcing + CQRS: write side and read side">
+<title>Event sourcing + CQRS: write side and read side</title>
+<rect x="0" y="0" width="1800" height="960" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Event sourcing + CQRS: write side and read side</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">event-sourcing-cqrs/ (Java 21). Commands become events in an append-only store; a projection turns those events into the read model.</text>
+<rect x="30" y="420" width="180" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="120" y="474" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Client</text>
+<text x="120" y="502" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">HTTP</text>
+<rect x="270" y="150" width="1060" height="420" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="288" y="178" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Write side: commands</text>
+<rect x="310" y="200" width="280" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="450" y="254" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">BankHttpServer</text>
+<text x="450" y="282" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">POST /accounts/...</text>
+<rect x="640" y="200" width="320" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="800" y="254" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">CommandHandler</text>
+<text x="800" y="282" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">decide; retry on conflict</text>
+<rect x="1010" y="200" width="290" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1155" y="240.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">BankAccount</text>
+<text x="1155" y="268.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">aggregate</text>
+<text x="1155" y="295.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">decide / apply</text>
+<rect x="310" y="420" width="280" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="450" y="469" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">SnapshotStore</text>
+<text x="450" y="497" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">every N events</text>
+<rect x="640" y="420" width="320" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="800" y="469" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">AccountRepository</text>
+<text x="800" y="497" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">snapshot + newer events</text>
+<rect x="1010" y="410" width="290" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1155" y="455" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">InMemoryEventStore</text>
+<text x="1155" y="482" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">append-only log</text>
+<text x="1155" y="509" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">expected-version check</text>
+<rect x="270" y="650" width="1060" height="220" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="288" y="678" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Read side: queries</text>
+<rect x="310" y="705" width="280" height="120" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="450" y="759" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">BankHttpServer</text>
+<text x="450" y="787" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /accounts/&lt;id&gt;</text>
+<rect x="640" y="705" width="320" height="120" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="800" y="745.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Read model</text>
+<text x="800" y="773.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">balance, owner,</text>
+<text x="800" y="800.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">transaction count</text>
+<rect x="1010" y="705" width="290" height="120" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1155" y="746.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Projection</text>
+<text x="1155" y="773.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">AccountSummaryProjection</text>
+<text x="1155" y="799.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">idempotent by position</text>
+<rect x="1400" y="150" width="380" height="720" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="1418" y="178" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Stream acc-1</text>
+<rect x="1430" y="200" width="320" height="82" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1590" y="234.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">v1  AccountOpened</text>
+<text x="1590" y="260.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">owner Ada</text>
+<rect x="1430" y="302" width="320" height="82" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1590" y="336.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">v2  MoneyDeposited</text>
+<text x="1590" y="362.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">amountCents 10000</text>
+<rect x="1430" y="404" width="320" height="82" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1590" y="438.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">v3  MoneyWithdrawn</text>
+<text x="1590" y="464.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">amountCents 2500</text>
+<rect x="1430" y="506" width="320" height="82" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1590" y="540.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">v4  MoneyDeposited</text>
+<text x="1590" y="566.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">amountCents 500</text>
+<rect x="1430" y="608" width="320" height="82" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1590" y="642.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">v5  MoneyWithdrawn</text>
+<text x="1590" y="668.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">amountCents 1000</text>
+<text x="1590" y="740.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">appended, never updated</text>
+<text x="1590" y="767.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">balance = fold(events)</text>
+<text x="1590" y="794.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">= 7000 cents</text>
+<polyline points="210,450 245,450 245,260 300,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="310,260 295.4,266.5 295.4,253.5" fill="#646e7d"/>
+<rect x="194.1" y="347" width="101.8" height="26" rx="6" fill="#ffffff"/>
+<text x="245" y="366" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">command</text>
+<polyline points="210,510 245,510 245,765 300,765" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="310,765 295.4,771.5 295.4,758.5" fill="#646e7d"/>
+<rect x="213" y="627" width="64" height="26" rx="6" fill="#ffffff"/>
+<text x="245" y="646" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">query</text>
+<polyline points="590,260 630,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="640,260 625.4,266.5 625.4,253.5" fill="#646e7d"/>
+<polyline points="970,260 1000,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1010,260 995.4,266.5 995.4,253.5" fill="#646e7d"/>
+<polygon points="960,260 974.6,253.5 974.6,266.5" fill="#646e7d"/>
+<polyline points="800,320 800,410" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="800,420 793.5,405.4 806.5,405.4" fill="#646e7d"/>
+<rect x="744.9" y="357" width="110.1" height="26" rx="6" fill="#ffffff"/>
+<text x="800" y="376" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">load / save</text>
+<polyline points="630,475 600,475" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="590,475 604.6,468.5 604.6,481.5" fill="#646e7d"/>
+<polygon points="640,475 625.4,481.5 625.4,468.5" fill="#646e7d"/>
+<polyline points="960,475 1000,475" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1010,475 995.4,481.5 995.4,468.5" fill="#646e7d"/>
+<polyline points="1155,540 1155,695" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1155,705 1148.5,690.4 1161.5,690.4" fill="#646e7d"/>
+<rect x="1065" y="597" width="180" height="26" rx="6" fill="#ffffff"/>
+<text x="1155" y="616" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">subscribe, in order</text>
+<polyline points="1010,765 970,765" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="960,765 974.6,758.5 974.6,771.5" fill="#646e7d"/>
+<polyline points="590,765 630,765" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="640,765 625.4,771.5 625.4,758.5" fill="#646e7d"/>
+<polyline points="1300,475 1390,475" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1400,475 1385.4,481.5 1385.4,468.5" fill="#646e7d"/>
+<rect x="20" y="896" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="926" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="909" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="926" font-size="18" fill="#4b5563" xml:space="preserve">write side</text>
+<rect x="300.3" y="909" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="342.3" y="926" font-size="18" fill="#4b5563" xml:space="preserve">read side</text>
+<rect x="455.5" y="909" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="497.5" y="926" font-size="18" fill="#4b5563" xml:space="preserve">aggregate (consistency unit)</text>
+<rect x="786.5" y="909" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="828.5" y="926" font-size="18" fill="#4b5563" xml:space="preserve">event log</text>
+<rect x="943" y="909" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="985" y="926" font-size="18" fill="#4b5563" xml:space="preserve">cache (snapshots)</text>
+<polyline points="1179.5,920 1215.5,920" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1225.5,920 1210.9,926.5 1210.9,913.5" fill="#646e7d"/>
+<text x="1237.5" y="926" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1298.4,920 1334.4,920" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1344.4,920 1329.8,926.5 1329.8,913.5" fill="#646e7d"/>
+<text x="1356.4" y="926" font-size="18" fill="#4b5563" xml:space="preserve">stored as</text>
+</svg>

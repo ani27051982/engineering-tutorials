@@ -1,0 +1,64 @@
+{
+  "menu": {
+    "bases": {
+      "espresso": 200,
+      "house_blend": 150
+    },
+    "addons": {
+      "milk": 50,
+      "sugar": 20,
+      "whip": 70
+    },
+    "names": {
+      "espresso": "Espresso",
+      "house_blend": "House Blend",
+      "milk": "Milk",
+      "sugar": "Sugar",
+      "whip": "Whip"
+    }
+  },
+  "cases": [
+    {
+      "base": "espresso",
+      "addons": [],
+      "expected_cost": 200,
+      "expected_description": "Espresso"
+    },
+    {
+      "base": "espresso",
+      "addons": [
+        "milk"
+      ],
+      "expected_cost": 250,
+      "expected_description": "Espresso, Milk"
+    },
+    {
+      "base": "house_blend",
+      "addons": [
+        "milk",
+        "sugar",
+        "whip"
+      ],
+      "expected_cost": 290,
+      "expected_description": "House Blend, Milk, Sugar, Whip"
+    },
+    {
+      "base": "espresso",
+      "addons": [
+        "whip",
+        "whip"
+      ],
+      "expected_cost": 340,
+      "expected_description": "Espresso, Whip, Whip"
+    },
+    {
+      "base": "house_blend",
+      "addons": [
+        "sugar",
+        "milk"
+      ],
+      "expected_cost": 220,
+      "expected_description": "House Blend, Sugar, Milk"
+    }
+  ]
+}

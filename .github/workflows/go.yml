@@ -1,0 +1,54 @@
+name: Go
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "dsa/go/**"
+      - "designpatterns/go/**"
+      - "dsa/fixtures/**"
+      - "designpatterns/fixtures/**"
+      - ".github/workflows/go.yml"
+      - "system-design/load-balancing/**"
+      - "system-design/rate-limiting/**"
+  pull_request:
+    paths:
+      - "dsa/go/**"
+      - "designpatterns/go/**"
+      - "dsa/fixtures/**"
+      - "designpatterns/fixtures/**"
+      - ".github/workflows/go.yml"
+      - "system-design/load-balancing/**"
+      - "system-design/rate-limiting/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.project }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - dsa/go
+          - designpatterns/go
+          - system-design/load-balancing
+          - system-design/rate-limiting
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - name: Unit tests
+        run: make test-unit
+      - name: Integration tests
+        run: make test-integration
+      - name: Regression tests
+        run: make test-regression

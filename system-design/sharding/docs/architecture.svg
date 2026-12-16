@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="920" viewBox="0 0 1800 920" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Sharding: route every key to the shard that owns it">
+<title>Sharding: route every key to the shard that owns it</title>
+<rect x="0" y="0" width="1800" height="920" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Sharding: route every key to the shard that owns it</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">sharding/ (Python). One router interface, four strategies; the rebalancer moves keys online while reads and writes continue.</text>
+<rect x="30" y="220" width="180" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="120" y="264" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Client</text>
+<text x="120" y="292" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">PUT / GET</text>
+<rect x="290" y="200" width="310" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="445" y="250.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Query router</text>
+<text x="445" y="278.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">http_api.py</text>
+<text x="445" y="305.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">PUT/GET /kv/&lt;key&gt;</text>
+<rect x="690" y="200" width="360" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="870" y="264" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ShardedKeyValueStore</text>
+<text x="870" y="292" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">store.py</text>
+<rect x="690" y="420" width="360" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="870" y="469" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ShardRouter</text>
+<text x="870" y="497" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">shard_for(key) -&gt; shard name</text>
+<rect x="290" y="610" width="1160" height="220" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="308" y="638" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">Strategies (router.py protocol)</text>
+<rect x="310" y="655" width="262" height="150" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="441" y="710.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Range</text>
+<text x="441" y="738.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">range_sharding.py</text>
+<text x="441" y="765.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">ordered range scans</text>
+<rect x="592" y="655" width="262" height="150" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="723" y="710.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Hash mod N</text>
+<text x="723" y="738.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">modulo.py</text>
+<text x="723" y="765.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">~N/(N+1) keys move</text>
+<rect x="874" y="655" width="262" height="150" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1005" y="710.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Consistent hash</text>
+<text x="1005" y="738.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">consistent_hash.py</text>
+<text x="1005" y="765.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">~1/(N+1) keys move</text>
+<rect x="1156" y="655" width="262" height="150" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1287" y="710.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Directory</text>
+<text x="1287" y="738.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">directory.py</text>
+<text x="1287" y="765.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">lookup table</text>
+<rect x="1180" y="170" width="260" height="80" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1310" y="204" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard A</text>
+<text x="1310" y="232" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">db-a</text>
+<rect x="1180" y="270" width="260" height="80" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1310" y="304" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard B</text>
+<text x="1310" y="332" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">db-b</text>
+<rect x="1180" y="370" width="260" height="80" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1310" y="404" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard C</text>
+<text x="1310" y="432" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">db-c</text>
+<rect x="1180" y="470" width="260" height="80" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1310" y="504" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard D (new)</text>
+<text x="1310" y="532" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">receiving keys</text>
+<rect x="1540" y="300" width="240" height="200" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1660" y="353.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Rebalancer</text>
+<text x="1660" y="381.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">rebalancing.py</text>
+<text x="1660" y="408.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">batched moves,</text>
+<text x="1660" y="435.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">dual reads,</text>
+<text x="1660" y="462.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">then switch</text>
+<polyline points="210,270 280,270" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="290,270 275.4,276.5 275.4,263.5" fill="#646e7d"/>
+<polyline points="600,270 680,270" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="690,270 675.4,276.5 675.4,263.5" fill="#646e7d"/>
+<rect x="600.5" y="227" width="89" height="26" rx="6" fill="#ffffff"/>
+<text x="645" y="246" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">put / get</text>
+<polyline points="870,340 870,410" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="870,420 863.5,405.4 876.5,405.4" fill="#646e7d"/>
+<rect x="799.2" y="367" width="141.6" height="26" rx="6" fill="#ffffff"/>
+<text x="870" y="386" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">shard_for(key)</text>
+<polyline points="870,610 870,540" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="870,530 876.5,544.6 863.5,544.6" fill="#646e7d"/>
+<rect x="810.8" y="557" width="118.5" height="26" rx="6" fill="#ffffff"/>
+<text x="870" y="576" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">implements</text>
+<polyline points="1050,225 1110,225 1110,210 1170,210" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1180,210 1165.4,216.5 1165.4,203.5" fill="#646e7d"/>
+<polyline points="1050,255 1110,255 1110,310 1170,310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1180,310 1165.4,316.5 1165.4,303.5" fill="#646e7d"/>
+<polyline points="1050,285 1110,285 1110,410 1170,410" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1180,410 1165.4,416.5 1165.4,403.5" fill="#646e7d"/>
+<polyline points="1050,315 1110,315 1110,510 1170,510" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1180,510 1165.4,516.5 1165.4,503.5" fill="#d97706"/>
+<polyline points="1440,410 1530,401" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1540,400 1526.1,407.9 1524.8,395" fill="#7c3aed"/>
+<polyline points="1540,460 1448.9,505.5" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1440,510 1450.1,497.6 1456,509.3" fill="#7c3aed"/>
+<text x="1660" y="545.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">move_key: old -&gt; new,</text>
+<text x="1660" y="571.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">a fresh write always wins</text>
+<rect x="20" y="856" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="886" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="869" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="886" font-size="18" fill="#4b5563" xml:space="preserve">request path</text>
+<rect x="327.5" y="869" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="369.5" y="886" font-size="18" fill="#4b5563" xml:space="preserve">routing / shard being added</text>
+<rect x="649.8" y="869" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="691.8" y="886" font-size="18" fill="#4b5563" xml:space="preserve">shard</text>
+<rect x="772.2" y="869" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="814.2" y="886" font-size="18" fill="#4b5563" xml:space="preserve">online migration</text>
+<rect x="991.7" y="869" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1033.7" y="886" font-size="18" fill="#4b5563" xml:space="preserve">strategy</text>
+<polyline points="1138.8,880 1174.8,880" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1184.8,880 1170.2,886.5 1170.2,873.5" fill="#646e7d"/>
+<text x="1196.8" y="886" font-size="18" fill="#4b5563" xml:space="preserve">routed call</text>
+<polyline points="1322.4,880 1358.4,880" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1368.4,880 1353.8,886.5 1353.8,873.5" fill="#646e7d"/>
+<text x="1380.4" y="886" font-size="18" fill="#4b5563" xml:space="preserve">implements / migration</text>
+</svg>

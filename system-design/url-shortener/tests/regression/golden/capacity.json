@@ -1,0 +1,9 @@
+{
+  "writesPerSecond": 39,
+  "readsPerSecond": 3858,
+  "peakReadsPerSecond": 11574,
+  "totalUrls": 6000000000,
+  "storageGB": 3000,
+  "cacheGBPerDay": 33,
+  "minCodeLength": 6
+}

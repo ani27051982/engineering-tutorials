@@ -1,0 +1,151 @@
+{
+  "created": [
+    {
+      "code": "4QpsFnAegU",
+      "url": "https://example.com/a",
+      "permanent": false,
+      "createdAt": "2026-06-30T23:58:00.000Z",
+      "shortUrl": "https://sho.rt/4QpsFnAegU"
+    },
+    {
+      "code": "4QpsFnAegV",
+      "url": "https://example.com/b",
+      "permanent": true,
+      "createdAt": "2026-06-30T23:58:00.000Z",
+      "shortUrl": "https://sho.rt/4QpsFnAegV"
+    },
+    {
+      "code": "launch-day",
+      "url": "https://example.com/c",
+      "permanent": false,
+      "createdAt": "2026-06-30T23:58:00.000Z",
+      "shortUrl": "https://sho.rt/launch-day"
+    }
+  ],
+  "redirects": [
+    {
+      "code": "4QpsFnAegU",
+      "url": "https://example.com/a",
+      "status": 302
+    },
+    {
+      "code": "4QpsFnAegV",
+      "url": "https://example.com/b",
+      "status": 301
+    },
+    {
+      "code": "launch-day",
+      "url": "https://example.com/c",
+      "status": 302
+    },
+    {
+      "code": "4QpsFnAegU",
+      "url": "https://example.com/a",
+      "status": 302
+    },
+    {
+      "code": "4QpsFnAegV",
+      "url": "https://example.com/b",
+      "status": 301
+    },
+    {
+      "code": "launch-day",
+      "url": "https://example.com/c",
+      "status": 302
+    },
+    {
+      "code": "4QpsFnAegU",
+      "url": "https://example.com/a",
+      "status": 302
+    },
+    {
+      "code": "4QpsFnAegV",
+      "url": "https://example.com/b",
+      "status": 301
+    }
+  ],
+  "stats": [
+    {
+      "code": "4QpsFnAegU",
+      "url": "https://example.com/a",
+      "createdAt": "2026-06-30T23:58:00.000Z",
+      "permanent": false,
+      "clicks": {
+        "total": 3,
+        "byDay": {
+          "2026-06-30": 1,
+          "2026-07-01": 2
+        },
+        "topReferrers": [
+          {
+            "referrer": "news.example",
+            "clicks": 2
+          },
+          {
+            "referrer": "social.example",
+            "clicks": 1
+          }
+        ],
+        "firstClickMs": 1782863910000,
+        "lastClickMs": 1782864090000
+      }
+    },
+    {
+      "code": "4QpsFnAegV",
+      "url": "https://example.com/b",
+      "createdAt": "2026-06-30T23:58:00.000Z",
+      "permanent": true,
+      "clicks": {
+        "total": 3,
+        "byDay": {
+          "2026-06-30": 1,
+          "2026-07-01": 2
+        },
+        "topReferrers": [
+          {
+            "referrer": "news.example",
+            "clicks": 2
+          },
+          {
+            "referrer": "direct",
+            "clicks": 1
+          }
+        ],
+        "firstClickMs": 1782863940000,
+        "lastClickMs": 1782864120000
+      }
+    },
+    {
+      "code": "launch-day",
+      "url": "https://example.com/c",
+      "createdAt": "2026-06-30T23:58:00.000Z",
+      "permanent": false,
+      "clicks": {
+        "total": 2,
+        "byDay": {
+          "2026-06-30": 1,
+          "2026-07-01": 1
+        },
+        "topReferrers": [
+          {
+            "referrer": "direct",
+            "clicks": 1
+          },
+          {
+            "referrer": "social.example",
+            "clicks": 1
+          }
+        ],
+        "firstClickMs": 1782863970000,
+        "lastClickMs": 1782864060000
+      }
+    }
+  ],
+  "cache": {
+    "hits": 8,
+    "misses": 3,
+    "hitRatio": 0.7272727272727273,
+    "size": 3,
+    "evictions": 0
+  }
+}

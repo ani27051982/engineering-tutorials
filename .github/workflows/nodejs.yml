@@ -1,0 +1,50 @@
+name: Node.js
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "dsa/nodejs/**"
+      - "designpatterns/nodejs/**"
+      - "dsa/fixtures/**"
+      - "designpatterns/fixtures/**"
+      - ".github/workflows/nodejs.yml"
+      - "system-design/url-shortener/**"
+  pull_request:
+    paths:
+      - "dsa/nodejs/**"
+      - "designpatterns/nodejs/**"
+      - "dsa/fixtures/**"
+      - "designpatterns/fixtures/**"
+      - ".github/workflows/nodejs.yml"
+      - "system-design/url-shortener/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.project }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - dsa/nodejs
+          - designpatterns/nodejs
+          - system-design/url-shortener
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Unit tests
+        run: make test-unit
+      - name: Integration tests
+        run: make test-integration
+      - name: Regression tests
+        run: make test-regression

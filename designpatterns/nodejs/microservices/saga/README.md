@@ -1,0 +1,49 @@
+# Saga (orchestrated) (Node.js)
+
+**What it is.** A business transaction across several services as a list of
+steps, each with a compensating action. If a step fails, the orchestrator
+runs the compensations of the completed steps, newest first.
+
+Log format (matches `fixtures/regression/saga.json`): `do:x` for a completed
+step, `fail:x` for the failing step, `undo:x` per compensation. Status is
+`COMPLETED` or `COMPENSATED`. The failing step is not compensated: its action
+must leave nothing behind when it throws.
+
+**When to use it.** Services own their own databases, so one ACID transaction
+across them is impossible, but the business still needs "all or nothing".
+
+## Trade-offs
+
+- **Pro:** no distributed locks; each service stays autonomous.
+- **Con:** only *semantic* rollback: other readers may see intermediate
+  states (stock reserved, then released).
+- **Con:** compensations can fail too. This implementation logs
+  `undo-failed:x`, keeps compensating the rest and returns
+  `COMPENSATION_FAILED` so a person or a retry job can follow up.
+- Orchestration (one coordinator, used here) is easier to follow than
+  choreography (services reacting to each other's events), at the cost of a
+  central component.
+
+## API
+
+| Member | Description |
+|---|---|
+| `new Saga([{ name, action(ctx), compensate(ctx) }, ...])` | names must be unique |
+| `saga.run(ctx)` | `Promise<{ status, log, error? }>`; never rejects for step failures |
+| `SagaStatus` | `COMPLETED`, `COMPENSATED`, `COMPENSATION_FAILED` |
+
+## Usage
+
+```js
+const saga = new Saga([
+  { name: 'reserve_stock', action: (c) => inventory.reserve(c.sku, c.qty), compensate: (c) => inventory.release(c.sku, c.qty) },
+  { name: 'charge_card', action: (c) => { c.paymentId = payment.charge(c.customer, c.total); }, compensate: (c) => payment.refund(c.paymentId) },
+]);
+const { status, log } = await saga.run({ sku: 'A1', qty: 1, customer: 'c1', total: 500 });
+```
+
+## Common mistakes
+
+- Compensating in forward order.
+- Stopping at the first failed compensation.
+- Non-idempotent compensations (they may be retried).

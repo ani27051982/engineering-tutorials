@@ -1,0 +1,200 @@
+package com.tutorials.eventsourcing.domain;
+
+import com.tutorials.eventsourcing.snapshot.Snapshot;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Example 1: the bank account aggregate.
+ *
+ * <p>An aggregate is the consistency boundary of the write side: every rule that
+ * must hold immediately ("no withdrawal beyond the balance") is checked here,
+ * against the state rebuilt from this account's own events.
+ *
+ * <p>The class separates two steps, which is the core of event sourcing:
+ * <ul>
+ *   <li><b>decide</b>: {@link #open}, {@link #deposit}, {@link #withdraw} check the
+ *       rules and return the events that <i>would</i> happen. They do not change
+ *       state, so a rejected command leaves no trace and a decision can be
+ *       retried safely after a concurrency conflict;</li>
+ *   <li><b>evolve</b>: {@link #apply} changes state from an event and never
+ *       fails or validates, because an event is a fact that already happened.
+ *       Replaying old events must always work, even after the rules change.</li>
+ * </ul>
+ *
+ * <p>{@link #version()} is the number of events applied. It is the "expected
+ * version" the repository passes to the event store for optimistic concurrency.
+ * Not thread-safe: an instance belongs to one command at a time.
+ */
+public final class BankAccount {
+
+    private final String id;
+    private String owner;
+    private long balanceCents;
+    private long version;
+    private boolean opened;
+
+    private BankAccount(String id) {
+        this.id = Objects.requireNonNull(id, "id");
+    }
+
+    /**
+     * A blank account with no history (version 0), the starting point of a replay.
+     *
+     * @param id account id
+     * @return an account that is not yet opened
+     */
+    public static BankAccount empty(String id) {
+        return new BankAccount(id);
+    }
+
+    /**
+     * Example 3: rebuild the current state by replaying every event in order.
+     *
+     * @param id     account id
+     * @param events the full history of the stream, oldest first
+     * @return the account as it is after the last event
+     */
+    public static BankAccount replay(String id, List<? extends AccountEvent> events) {
+        BankAccount account = empty(id);
+        events.forEach(account::apply);
+        return account;
+    }
+
+    /**
+     * Restores the state captured in a snapshot. Events after
+     * {@code snapshot.version()} still need to be applied.
+     *
+     * @param snapshot a snapshot taken by {@link #toSnapshot()}
+     * @return an account at the snapshot's version
+     */
+    public static BankAccount fromSnapshot(Snapshot snapshot) {
+        BankAccount account = empty(snapshot.accountId());
+        account.owner = snapshot.owner();
+        account.balanceCents = snapshot.balanceCents();
+        account.version = snapshot.version();
+        account.opened = snapshot.version() > 0;
+        return account;
+    }
+
+    /**
+     * Captures the current state so that a later load can skip replaying history.
+     *
+     * @return the snapshot at {@link #version()}
+     */
+    public Snapshot toSnapshot() {
+        return new Snapshot(id, version, owner, balanceCents);
+    }
+
+    // ---- decide: validate a command and return the resulting events ----
+
+    /**
+     * Decides whether the account can be opened.
+     *
+     * @param owner account holder, not blank
+     * @return a single {@link AccountOpened}
+     * @throws DomainException if the account is already open or owner is blank
+     */
+    public List<AccountEvent> open(String owner) {
+        if (opened) {
+            throw new DomainException(DomainException.Reason.ALREADY_EXISTS, "account " + id + " already exists");
+        }
+        if (owner == null || owner.isBlank()) {
+            throw new DomainException(DomainException.Reason.INVALID_ARGUMENT, "owner must not be blank");
+        }
+        return List.of(new AccountOpened(id, owner));
+    }
+
+    /**
+     * Decides a deposit.
+     *
+     * @param amountCents positive amount in cents
+     * @return a single {@link MoneyDeposited}
+     * @throws DomainException if the account is not open or the amount is not positive
+     */
+    public List<AccountEvent> deposit(long amountCents) {
+        requireOpen();
+        requirePositive(amountCents);
+        return List.of(new MoneyDeposited(id, amountCents));
+    }
+
+    /**
+     * Decides a withdrawal. Withdrawing the exact balance is allowed.
+     *
+     * @param amountCents positive amount in cents
+     * @return a single {@link MoneyWithdrawn}
+     * @throws DomainException if the account is not open, the amount is not positive
+     *                         or the balance is too low
+     */
+    public List<AccountEvent> withdraw(long amountCents) {
+        requireOpen();
+        requirePositive(amountCents);
+        // ">" and not ">=": emptying the account is legal. See the regression
+        // test withdrawingExactBalanceIsAllowed.
+        if (amountCents > balanceCents) {
+            throw new DomainException(DomainException.Reason.INSUFFICIENT_FUNDS,
+                    "balance " + balanceCents + " is less than " + amountCents);
+        }
+        return List.of(new MoneyWithdrawn(id, amountCents));
+    }
+
+    private void requireOpen() {
+        if (!opened) {
+            throw new DomainException(DomainException.Reason.NOT_FOUND, "account " + id + " does not exist");
+        }
+    }
+
+    private static void requirePositive(long amountCents) {
+        if (amountCents <= 0) {
+            throw new DomainException(DomainException.Reason.INVALID_ARGUMENT, "amount must be positive");
+        }
+    }
+
+    // ---- evolve: apply a fact; never validates, never fails ----
+
+    /**
+     * Applies one event to the in-memory state and bumps the version.
+     *
+     * @param event an event of this account's stream
+     */
+    public void apply(AccountEvent event) {
+        if (!event.accountId().equals(id)) {
+            // Not a business rule but a programming error: wrong stream wiring.
+            throw new IllegalArgumentException("event for " + event.accountId() + " applied to " + id);
+        }
+        switch (event) {
+            case AccountOpened e -> {
+                opened = true;
+                owner = e.owner();
+            }
+            case MoneyDeposited e -> balanceCents += e.amountCents();
+            case MoneyWithdrawn e -> balanceCents -= e.amountCents();
+        }
+        version++;
+    }
+
+    /** @return account id (also the event stream id) */
+    public String id() {
+        return id;
+    }
+
+    /** @return owner name, or {@code null} before the account is opened */
+    public String owner() {
+        return owner;
+    }
+
+    /** @return current balance in cents */
+    public long balanceCents() {
+        return balanceCents;
+    }
+
+    /** @return number of events applied so far */
+    public long version() {
+        return version;
+    }
+
+    /** @return true once {@link AccountOpened} has been applied */
+    public boolean isOpen() {
+        return opened;
+    }
+}

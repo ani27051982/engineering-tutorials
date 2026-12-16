@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="900" viewBox="0 0 1800 900" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="URL shortener: create and redirect paths">
+<title>URL shortener: create and redirect paths</title>
+<rect x="0" y="0" width="1800" height="900" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">URL shortener: create and redirect paths</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">url-shortener/ (Node.js, zero dependencies). Instances share one database; each has its own Snowflake worker id and LRU cache.</text>
+<rect x="30" y="370" width="180" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="120" y="424" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">User</text>
+<text x="120" y="452" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">browser</text>
+<rect x="290" y="370" width="180" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="380" y="410.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">LB</text>
+<text x="380" y="438.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">stateless</text>
+<text x="380" y="465.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">instances</text>
+<rect x="538" y="178" width="760" height="610" rx="18" fill="#ffffff" stroke="#6b7280" stroke-width="1.6"/>
+<rect x="520" y="160" width="760" height="610" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="538" y="188" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Service instance (service.js), WORKER_ID=1</text>
+<text x="538" y="816" font-size="17" fill="#4b5563" xml:space="preserve">x N instances, each with a unique WORKER_ID (0-1023)</text>
+<rect x="570" y="210" width="330" height="130" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="735" y="255.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node:http handler</text>
+<text x="735" y="283.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">POST /shorten</text>
+<text x="735" y="310.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /:code  GET /stats/:code</text>
+<rect x="940" y="210" width="310" height="130" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1095" y="269" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">SnowflakeGenerator</text>
+<text x="1095" y="297" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">snowflake.js + base62.js</text>
+<rect x="570" y="430" width="330" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="735" y="484" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">CachedStore</text>
+<text x="735" y="512" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">store.js, cache-aside</text>
+<rect x="940" y="430" width="310" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1095" y="484" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">LRU cache</text>
+<text x="1095" y="512" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">lru.js, per instance</text>
+<rect x="570" y="630" width="330" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="735" y="679" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ClickAnalytics</text>
+<text x="735" y="707" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">analytics.js</text>
+<rect x="1380" y="390" width="380" height="180" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1570" y="447" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Database</text>
+<text x="1570" y="475" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">SlowStore stands in for</text>
+<text x="1570" y="502" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">DynamoDB / Cassandra / SQL</text>
+<text x="1570" y="529" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">conditional insert</text>
+<rect x="1380" y="620" width="380" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1570" y="660.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Analytics store</text>
+<text x="1570" y="688.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">production only:</text>
+<text x="1570" y="715.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">click events via a queue</text>
+<polyline points="210,410 280,410" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="290,410 275.4,416.5 275.4,403.5" fill="#646e7d"/>
+<polyline points="290,455 220,455" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="210,455 224.6,448.5 224.6,461.5" fill="#646e7d"/>
+<text x="250" y="390.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">HTTP</text>
+<text x="250" y="487.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">302</text>
+<polyline points="470,410 500,410 500,275 560,275" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="570,275 555.4,281.5 555.4,268.5" fill="#646e7d"/>
+<polyline points="900,275 930,275" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="940,275 925.4,281.5 925.4,268.5" fill="#646e7d"/>
+<text x="1095" y="365.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">new link: next() -&gt; code</text>
+<polyline points="735,340 735,420" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="735,430 728.5,415.4 741.5,415.4" fill="#646e7d"/>
+<rect x="651.1" y="372" width="167.8" height="26" rx="6" fill="#ffffff"/>
+<text x="735" y="391" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">get(code) / insert</text>
+<polyline points="910,490 930,490" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="940,490 925.4,496.5 925.4,483.5" fill="#646e7d"/>
+<polygon points="900,490 914.6,483.5 914.6,496.5" fill="#646e7d"/>
+<polyline points="735,550 735,590 1330,590 1330,480 1370,480" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1380,480 1365.4,486.5 1365.4,473.5" fill="#646e7d"/>
+<rect x="819.6" y="577" width="420.8" height="26" rx="6" fill="#ffffff"/>
+<text x="1030" y="596" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">db.get on a miss, conditional insert on create</text>
+<polyline points="570,310 545,310 545,685 560,685" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="570,685 555.4,691.5 555.4,678.5" fill="#646e7d"/>
+<rect x="510.2" y="587" width="69.5" height="26" rx="6" fill="#ffffff"/>
+<text x="545" y="606" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">record</text>
+<polyline points="900,685 1370,685" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1380,685 1365.4,691.5 1365.4,678.5" fill="#646e7d"/>
+<rect x="1045.6" y="672" width="188.9" height="26" rx="6" fill="#ffffff"/>
+<text x="1140" y="691" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">async in production</text>
+<rect x="20" y="836" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="866" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="849" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="866" font-size="18" fill="#4b5563" xml:space="preserve">service component</text>
+<rect x="384.5" y="849" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="426.5" y="866" font-size="18" fill="#4b5563" xml:space="preserve">ID generation</text>
+<rect x="579.3" y="849" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="621.3" y="866" font-size="18" fill="#4b5563" xml:space="preserve">source of truth</text>
+<rect x="784.2" y="849" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="826.2" y="866" font-size="18" fill="#4b5563" xml:space="preserve">outside this lesson</text>
+<polyline points="1024.1,860 1060.1,860" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1070.1,860 1055.5,866.5 1055.5,853.5" fill="#646e7d"/>
+<text x="1082.1" y="866" font-size="18" fill="#4b5563" xml:space="preserve">call / request</text>
+<polyline points="1229,860 1265,860" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1275,860 1260.4,866.5 1260.4,853.5" fill="#646e7d"/>
+<text x="1287" y="866" font-size="18" fill="#4b5563" xml:space="preserve">production-only path</text>
+</svg>

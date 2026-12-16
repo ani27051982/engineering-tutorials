@@ -1,0 +1,12 @@
+# Go keeps its build cache outside the repo (see `go env GOCACHE`), so the
+# only artefacts that can appear here are test binaries and coverage files.
+*.test
+*.out
+coverage.*
+/bin/
+
+# Shared ignore list used by every language folder of the tutorials repo.
+target/
+node_modules/
+__pycache__/
+.pytest_cache/

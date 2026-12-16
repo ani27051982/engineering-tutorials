@@ -1,0 +1,244 @@
+/**
+ * API Gateway pattern: one entry point that routes each request to the
+ * right backend service and adds cross-cutting concerns (here: a request id).
+ *
+ * Routing rule (matches `fixtures/regression/apigateway.json`): the longest
+ * route prefix that matches on a *path-segment boundary* wins.
+ * "/users" matches "/users" and "/users/42" but not "/usersx".
+ * The route "/" is a catch-all. No match means 404.
+ *
+ * The gateway itself is transport-agnostic (plain request objects in, plain
+ * response objects out), which keeps it unit-testable. {@link createHttpServer}
+ * puts it behind Node's real `http` server.
+ *
+ * @module microservices/apigateway/api-gateway
+ */
+
+import http from 'node:http';
+
+/** Header the gateway adds to every forwarded request and every response. */
+export const REQUEST_ID_HEADER = 'x-request-id';
+
+/**
+ * @typedef {object} GatewayRequest
+ * @property {string} [method] defaults to "GET"
+ * @property {string} path may include a query string, which routing ignores
+ * @property {Record<string, string>} [headers] lower-case names
+ * @property {string} [body]
+ */
+
+/**
+ * @typedef {object} GatewayResponse
+ * @property {number} status HTTP status code
+ * @property {Record<string, string>} headers lower-case names
+ * @property {string} body
+ */
+
+/**
+ * @callback ServiceHandler
+ * @param {GatewayRequest & {headers: Record<string, string>}} request forwarded request
+ * @returns {GatewayResponse | Promise<GatewayResponse>}
+ */
+
+/**
+ * Ordered collection of (prefix, service) routes with longest-prefix matching.
+ */
+export class RouteTable {
+  /** @type {Array<{prefix: string, service: string}>} */
+  #routes = [];
+
+  /**
+   * Adds a route.
+   * @param {string} prefix "/" or "/a/b" (leading slash, no trailing slash)
+   * @param {string} service backend service name
+   * @throws {TypeError} for a malformed prefix
+   * @throws {Error} when the prefix is already routed
+   */
+  add(prefix, service) {
+    if (typeof prefix !== 'string' || !prefix.startsWith('/') || (prefix.length > 1 && prefix.endsWith('/'))) {
+      throw new TypeError(`route prefix must start with "/" and not end with "/": ${prefix}`);
+    }
+    if (this.#routes.some((r) => r.prefix === prefix)) {
+      throw new Error(`duplicate route: ${prefix}`);
+    }
+    this.#routes.push({ prefix, service });
+  }
+
+  /**
+   * Finds the service for a path. O(number of routes).
+   * @param {string} path request path (query string ignored)
+   * @returns {string | null} service name, or null when nothing matches
+   */
+  match(path) {
+    const cleanPath = stripQuery(path);
+    let best = null;
+    let bestLength = -1;
+    for (const { prefix, service } of this.#routes) {
+      if (prefixMatches(prefix, cleanPath) && prefix.length > bestLength) {
+        best = service;
+        bestLength = prefix.length;
+      }
+    }
+    return best;
+  }
+}
+
+/**
+ * Segment-boundary prefix test. Plain `startsWith` would wrongly route
+ * "/usersx" to "/users"; requiring the next character to be "/" fixes that.
+ * @param {string} prefix
+ * @param {string} path
+ * @returns {boolean}
+ */
+export function prefixMatches(prefix, path) {
+  return prefix === '/' || path === prefix || path.startsWith(`${prefix}/`);
+}
+
+/**
+ * @param {string} path
+ * @returns {string}
+ */
+function stripQuery(path) {
+  const q = path.indexOf('?');
+  return q === -1 ? path : path.slice(0, q);
+}
+
+/**
+ * Returns a deterministic request-id generator: "req-1", "req-2", ...
+ * @returns {() => string}
+ */
+export function sequentialIds() {
+  let n = 0;
+  return () => `req-${++n}`;
+}
+
+/** The gateway. */
+export class ApiGateway {
+  /** @type {RouteTable} */
+  routes = new RouteTable();
+  /** @type {Map<string, ServiceHandler>} */
+  #handlers = new Map();
+  #nextId;
+
+  /** @param {{idGenerator?: () => string}} [options] injected so tests get stable ids */
+  constructor({ idGenerator = sequentialIds() } = {}) {
+    this.#nextId = idGenerator;
+  }
+
+  /**
+   * Routes `prefix` to `service`.
+   * @param {string} prefix
+   * @param {string} service
+   * @returns {this}
+   */
+  route(prefix, service) {
+    this.routes.add(prefix, service);
+    return this;
+  }
+
+  /**
+   * Registers the handler that implements a service.
+   * @param {string} service
+   * @param {ServiceHandler} handler
+   * @returns {this}
+   */
+  register(service, handler) {
+    if (typeof handler !== 'function') {
+      throw new TypeError('handler must be a function');
+    }
+    this.#handlers.set(service, handler);
+    return this;
+  }
+
+  /**
+   * Routes one request.
+   *
+   * - no matching route -> 404
+   * - route but no registered handler -> 502 (misconfiguration)
+   * - handler throws -> `error.statusCode` (or, for a wrapper such as
+   *   `RetryExhaustedError`, `error.cause.statusCode`) if it is a 4xx/5xx
+   *   status (the circuit breaker uses 503), otherwise 502 Bad Gateway
+   *
+   * Every response carries the request id; an incoming id is kept so a trace
+   * can follow one request across services.
+   *
+   * @param {GatewayRequest} request
+   * @returns {Promise<GatewayResponse>}
+   */
+  async handle(request) {
+    const headers = { ...(request.headers ?? {}) };
+    const requestId = headers[REQUEST_ID_HEADER] ?? this.#nextId();
+    headers[REQUEST_ID_HEADER] = requestId;
+
+    const service = this.routes.match(request.path);
+    if (service === null) {
+      return respond(404, requestId, `no route for ${stripQuery(request.path)}`);
+    }
+    const handler = this.#handlers.get(service);
+    if (!handler) {
+      return respond(502, requestId, `no handler registered for ${service}`);
+    }
+    try {
+      const response = await handler({ ...request, method: request.method ?? 'GET', headers });
+      return {
+        status: response.status,
+        headers: { ...(response.headers ?? {}), [REQUEST_ID_HEADER]: requestId },
+        body: response.body ?? '',
+      };
+    } catch (err) {
+      return respond(statusFor(err), requestId, `${service}: ${err?.message ?? 'error'}`);
+    }
+  }
+}
+
+/**
+ * Maps a handler error to an HTTP status: the error's own `statusCode`, then
+ * its `cause`'s, then 502.
+ * @param {any} err
+ * @returns {number}
+ */
+export function statusFor(err) {
+  for (const candidate of [err?.statusCode, err?.cause?.statusCode]) {
+    if (Number.isInteger(candidate) && candidate >= 400 && candidate <= 599) {
+      return candidate;
+    }
+  }
+  return 502;
+}
+
+/**
+ * @param {number} status
+ * @param {string} requestId
+ * @param {string} body
+ * @returns {GatewayResponse}
+ */
+function respond(status, requestId, body) {
+  return { status, headers: { [REQUEST_ID_HEADER]: requestId, 'content-type': 'text/plain' }, body };
+}
+
+/**
+ * Wraps a gateway in a real Node HTTP server. Call `.listen(0, '127.0.0.1')`
+ * on the result to get a free port (tests do exactly that).
+ * @param {ApiGateway} gateway
+ * @returns {http.Server}
+ */
+export function createHttpServer(gateway) {
+  return http.createServer(async (req, res) => {
+    const chunks = [];
+    for await (const chunk of req) {
+      chunks.push(chunk);
+    }
+    const headers = {};
+    for (const [name, value] of Object.entries(req.headers)) {
+      headers[name] = Array.isArray(value) ? value.join(', ') : String(value);
+    }
+    const response = await gateway.handle({
+      method: req.method,
+      path: req.url ?? '/',
+      headers,
+      body: Buffer.concat(chunks).toString('utf8'),
+    });
+    res.writeHead(response.status, response.headers);
+    res.end(response.body);
+  });
+}

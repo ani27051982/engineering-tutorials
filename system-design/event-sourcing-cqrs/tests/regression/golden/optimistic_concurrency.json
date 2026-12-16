@@ -1,0 +1,4 @@
+{
+  "finalVersion" : 5,
+  "outcomes" : [ "expected 0: ok, now at 1", "expected 0: conflict, actual 1", "expected 1: ok, now at 3", "expected 1: conflict, actual 3", "expected 3: ok, now at 4", "expected -1: ok, now at 5", "expected 4: conflict, actual 5" ]
+}

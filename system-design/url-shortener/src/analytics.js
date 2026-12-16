@@ -1,0 +1,78 @@
+/**
+ * Click analytics: total clicks per code, clicks per UTC day and top
+ * referrers.
+ *
+ * In production clicks are not counted on the redirect's hot path: the
+ * redirect emits an event to a log (Kafka, Kinesis) and a stream job
+ * aggregates it, so a slow analytics database never slows redirects. This
+ * in-memory version keeps the same shape: `record` is the event, the
+ * summary is the aggregated read model.
+ * @module analytics
+ */
+
+import { systemClock } from './clock.js';
+
+/** In-memory click aggregator. */
+export class ClickAnalytics {
+  /** @param {{clock?: {now(): number}, maxReferrers?: number}} [options] */
+  constructor({ clock = systemClock, maxReferrers = 5 } = {}) {
+    this.clock = clock;
+    this.maxReferrers = maxReferrers;
+    this.byCode = new Map();
+  }
+
+  /**
+   * Records one click.
+   * @param {string} code
+   * @param {{referrer?: string|null}} [details]
+   */
+  record(code, { referrer = null } = {}) {
+    let s = this.byCode.get(code);
+    if (!s) {
+      s = { total: 0, byDay: new Map(), referrers: new Map(), firstClickMs: null, lastClickMs: null };
+      this.byCode.set(code, s);
+    }
+    const now = this.clock.now();
+    s.total++;
+    s.firstClickMs ??= now;
+    s.lastClickMs = now;
+    // UTC day, so a click near midnight lands in the same bucket on every
+    // server regardless of its time zone.
+    const day = new Date(now).toISOString().slice(0, 10);
+    s.byDay.set(day, (s.byDay.get(day) ?? 0) + 1);
+    const host = referrerHost(referrer);
+    s.referrers.set(host, (s.referrers.get(host) ?? 0) + 1);
+  }
+
+  /**
+   * @param {string} code
+   * @returns {{total: number, byDay: Object<string, number>, topReferrers: {referrer: string, clicks: number}[], firstClickMs: number|null, lastClickMs: number|null}}
+   */
+  summary(code) {
+    const s = this.byCode.get(code);
+    if (!s) return { total: 0, byDay: {}, topReferrers: [], firstClickMs: null, lastClickMs: null };
+    const byDay = Object.fromEntries([...s.byDay.entries()].sort(([a], [b]) => (a < b ? -1 : 1)));
+    // Sort by clicks, then name: a stable order makes output reproducible.
+    const topReferrers = [...s.referrers.entries()]
+      .sort(([ra, a], [rb, b]) => b - a || (ra < rb ? -1 : ra > rb ? 1 : 0))
+      .slice(0, this.maxReferrers)
+      .map(([referrer, clicks]) => ({ referrer, clicks }));
+    return { total: s.total, byDay, topReferrers, firstClickMs: s.firstClickMs, lastClickMs: s.lastClickMs };
+  }
+}
+
+/**
+ * Reduces a Referer header to its host, so "https://news.ycombinator.com/item?id=1"
+ * and "...?id=2" count as one source and full URLs (which can carry tokens
+ * or personal data in the query string) are never stored.
+ * @param {string|null|undefined} referrer
+ * @returns {string} the host, or "direct" when absent or unparsable
+ */
+export function referrerHost(referrer) {
+  if (!referrer) return 'direct';
+  try {
+    return new URL(referrer).host || 'direct';
+  } catch {
+    return 'direct';
+  }
+}

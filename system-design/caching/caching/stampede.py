@@ -1,0 +1,143 @@
+"""Example 5: cache stampede protection with single-flight (request coalescing).
+
+The problem: a hot key expires (or the cache restarts) and, in the few
+milliseconds before anyone has refilled it, every concurrent request misses
+and runs the same expensive query. 1,000 requests per second on a key whose
+query takes 200 ms means about 200 identical queries hitting the database at
+once, exactly when it can least afford it. This is also called the
+"thundering herd" or "dog-piling".
+
+The fix shown here: per key, let one caller (the leader) do the work while
+everyone else who asks for the same key in the meantime waits for and shares
+the leader's result. Go's ``golang.org/x/sync/singleflight`` popularised the
+name; CDNs call it request collapsing.
+
+Other mitigations, compared in the README: TTL jitter (see
+:mod:`caching.ttl`), serving stale data while one caller refreshes, and
+probabilistic early refresh (XFetch).
+"""
+
+from __future__ import annotations
+
+import threading
+from collections.abc import Callable, Hashable
+from dataclasses import dataclass, field
+from typing import Any
+
+from caching.ttl import TTLCache
+
+_MISSING = object()
+
+
+@dataclass
+class _Call:
+    """One in-flight computation that followers can wait on."""
+
+    done: threading.Event = field(default_factory=threading.Event)
+    value: Any = None
+    error: BaseException | None = None
+    waiters: int = 0
+
+
+class SingleFlight:
+    """Run at most one call per key at a time; concurrent callers share its result.
+
+    Unlike a lock per key, followers do not run the function again after the
+    leader finishes: they take the leader's value (or its exception).
+    """
+
+    def __init__(self) -> None:
+        """Create an empty group."""
+        self._lock = threading.Lock()
+        self._calls: dict[Hashable, _Call] = {}
+        self.executions = 0  # how many times a function actually ran
+
+    def do(self, key: Hashable, fn: Callable[[], Any]) -> tuple[Any, bool]:
+        """Run ``fn`` for ``key`` unless a call is already running; then share it.
+
+        Returns ``(value, shared)``. ``shared`` is False for the leader that
+        ran ``fn`` and True for every follower. If ``fn`` raises, the leader
+        and every follower of that call get the same exception.
+        """
+        with self._lock:
+            call = self._calls.get(key)
+            if call is not None:
+                call.waiters += 1
+                leader = False
+            else:
+                call = _Call()
+                self._calls[key] = call
+                self.executions += 1
+                leader = True
+
+        if not leader:
+            call.done.wait()
+            if call.error is not None:
+                raise call.error
+            return call.value, True
+
+        try:
+            call.value = fn()
+        except BaseException as exc:  # noqa: BLE001 - re-raised below, also to followers
+            call.error = exc
+            raise
+        finally:
+            # Order matters: forget the call first, then wake the followers.
+            # If the key stayed registered after a failure, every later caller
+            # would join a finished call and get its stale error forever; see
+            # test_single_flight_releases_waiters_when_loader_raises.
+            with self._lock:
+                del self._calls[key]
+            call.done.set()
+        return call.value, False
+
+    def pending_waiters(self, key: Hashable) -> int:
+        """Followers currently blocked on ``key`` (0 when no call is running)."""
+        with self._lock:
+            call = self._calls.get(key)
+            return call.waiters if call else 0
+
+    def in_flight(self, key: Hashable) -> bool:
+        """True while a leader is running the function for ``key``."""
+        with self._lock:
+            return key in self._calls
+
+
+class CoalescingLoader:
+    """A TTL cache whose misses are coalesced through :class:`SingleFlight`.
+
+    However many threads miss on the same key at the same time, the loader
+    (usually a database query) runs once.
+    """
+
+    def __init__(
+        self,
+        cache: TTLCache,
+        loader: Callable[[Hashable], Any],
+        flight: SingleFlight | None = None,
+    ) -> None:
+        """Combine a cache, the function that loads a missing key, and a flight group."""
+        self.cache = cache
+        self.loader = loader
+        self.flight = flight or SingleFlight()
+
+    def get(self, key: Hashable) -> Any:
+        """Return the cached value or load it once for all concurrent callers."""
+        value = self.cache.get(key, _MISSING)
+        if value is not _MISSING:
+            return value
+
+        def load() -> Any:
+            # Double-check: between our miss and becoming leader, a previous
+            # leader may have filled the cache and left. Without this check a
+            # late arrival would run a second, needless query.
+            cached = self.cache.get(key, _MISSING)
+            if cached is not _MISSING:
+                return cached
+            loaded = self.loader(key)
+            if loaded is not None:
+                self.cache.put(key, loaded)
+            return loaded
+
+        value, _shared = self.flight.do(key, load)
+        return value

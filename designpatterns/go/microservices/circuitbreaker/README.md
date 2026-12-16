@@ -1,0 +1,55 @@
+# Circuit Breaker (Go)
+
+**What it is.** A guard around calls to a dependency. After `threshold`
+consecutive failures it *opens* and rejects calls immediately (`ErrOpen`)
+instead of waiting on a service that is down. After `resetTimeout` one trial
+call is let through (*half-open*): success closes the breaker, failure opens
+it again with a fresh timeout.
+
+```
+CLOSED --threshold failures--> OPEN --timeout elapsed, next call--> HALF_OPEN
+   ^                             ^                                   |  |
+   +---------- success ----------|-----------------------------------+  |
+                                 +------------- failure ----------------+
+```
+
+**When to use it.** Any remote call that can fail slowly: it protects your
+threads/goroutines and gives the failing service room to recover.
+
+## Behaviour (matches `fixtures/regression/circuitbreaker.json`)
+
+* A success while closed resets the failure count.
+* The reset timeout is inclusive (`now - openedAt >= timeout`).
+* `State()` reports `OPEN` until a call arrives after the timeout.
+* While a half-open trial is in flight, other callers are rejected.
+
+## Trade-offs
+
+* Pro: fail fast, less load on a sick service, natural place for metrics.
+* Con: tuning threshold and timeout; one breaker per dependency (not global).
+* Combine with retry carefully: do not retry `ErrOpen` (see the integration
+  test, which marks it non-retryable).
+
+## API
+
+```go
+func New(threshold int, resetTimeout time.Duration, now func() time.Time) (*Breaker, error)
+func (b *Breaker) Call(fn func() error) error   // ErrOpen when rejected
+func (b *Breaker) State() State                 // Closed, Open, HalfOpen; String() "CLOSED"...
+var ErrOpen, ErrInvalidConfig error
+```
+
+## Usage
+
+```go
+b, _ := circuitbreaker.New(5, 30*time.Second, time.Now)
+err := b.Call(func() error { return client.Ping() })
+if errors.Is(err, circuitbreaker.ErrOpen) { /* serve a fallback */ }
+```
+
+## Common mistakes
+
+* Keeping the old `openedAt` when a trial fails (the next call goes straight
+  through again).
+* Counting total failures instead of consecutive ones.
+* Calling `time.Now()` inside the breaker, which makes tests sleep.

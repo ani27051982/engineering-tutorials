@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1030" viewBox="0 0 1800 1030" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Event sourcing: replay, snapshots and optimistic concurrency">
+<title>Event sourcing: replay, snapshots and optimistic concurrency</title>
+<rect x="0" y="0" width="1800" height="1030" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Event sourcing: replay, snapshots and optimistic concurrency</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Illustrative stream for one account with a snapshot every 4 events (the code takes N as a parameter). Balance = fold over the events.</text>
+<rect x="20" y="140" width="1760" height="420" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Loading an aggregate = latest snapshot + the events after it</text>
+<rect x="52" y="250" width="170" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="137" y="281" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">v1</text>
+<text x="137" y="307" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">Opened</text>
+<text x="137" y="333" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">owner Ada</text>
+<text x="137" y="378" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">= 0</text>
+<rect x="240" y="250" width="170" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="325" y="281" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">v2</text>
+<text x="325" y="307" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">Deposited</text>
+<text x="325" y="333" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">+10000</text>
+<text x="325" y="378" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">= 10000</text>
+<rect x="428" y="250" width="170" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="513" y="281" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">v3</text>
+<text x="513" y="307" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">Withdrawn</text>
+<text x="513" y="333" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">-2500</text>
+<text x="513" y="378" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">= 7500</text>
+<rect x="616" y="250" width="170" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="701" y="281" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">v4</text>
+<text x="701" y="307" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">Deposited</text>
+<text x="701" y="333" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">+500</text>
+<text x="701" y="378" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">= 8000</text>
+<rect x="626" y="192" width="150" height="40" rx="8" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="701" y="217.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">snapshot v4</text>
+<polyline points="701,232 701,240" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="701,250 694.5,235.4 707.5,235.4" fill="#7c3aed"/>
+<rect x="804" y="250" width="170" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="889" y="281" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">v5</text>
+<text x="889" y="307" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">Withdrawn</text>
+<text x="889" y="333" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">-1000</text>
+<text x="889" y="378" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">= 7000</text>
+<rect x="992" y="250" width="170" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1077" y="281" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">v6</text>
+<text x="1077" y="307" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">Deposited</text>
+<text x="1077" y="333" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">+3000</text>
+<text x="1077" y="378" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">= 10000</text>
+<rect x="1180" y="250" width="170" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1265" y="281" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">v7</text>
+<text x="1265" y="307" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">Withdrawn</text>
+<text x="1265" y="333" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">-200</text>
+<text x="1265" y="378" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">= 9800</text>
+<rect x="1368" y="250" width="170" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1453" y="281" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">v8</text>
+<text x="1453" y="307" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">Deposited</text>
+<text x="1453" y="333" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">+700</text>
+<text x="1453" y="378" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">= 10500</text>
+<rect x="1378" y="192" width="150" height="40" rx="8" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1453" y="217.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">snapshot v8</text>
+<polyline points="1453,232 1453,240" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1453,250 1446.5,235.4 1459.5,235.4" fill="#7c3aed"/>
+<rect x="1556" y="250" width="170" height="100" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1641" y="281" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">v9</text>
+<text x="1641" y="307" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">Withdrawn</text>
+<text x="1641" y="333" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">-1500</text>
+<text x="1641" y="378" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">= 9000</text>
+<text x="52" y="427" font-size="18" fill="#1f2937" xml:space="preserve">load(acc-1) reads snapshot v8 (balance 10500) and replays only v9 -&gt; balance 9000. Without snapshots it replays all 9 events.</text>
+<text x="52" y="463" font-size="18" fill="#4b5563" xml:space="preserve">Golden data (snapshot_costs.json), 38 events, events replayed on load by snapshot interval:</text>
+<text x="52" y="491" font-size="18" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">no snapshots: 38;  every 5: 3;  every 10: 8;  every 50: 38</text>
+<text x="52" y="531" font-size="18" fill="#4b5563" xml:space="preserve">A snapshot is a cache: it can always be deleted and rebuilt from the events.</text>
+<rect x="20" y="590" width="1760" height="360" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="618" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Optimistic concurrency: two commands both loaded version 5</text>
+<rect x="200" y="632" width="260" height="48" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="330" y="663" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Command A</text>
+<polyline points="330,680 330,930" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<rect x="770" y="632" width="260" height="48" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="900" y="663" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Event store</text>
+<polyline points="900,680 900,930" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<rect x="1340" y="632" width="260" height="48" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1470" y="663" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Command B</text>
+<polyline points="1470,680 1470,930" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="330,735 890,735" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="900,735 885.4,741.5 885.4,728.5" fill="#646e7d"/>
+<rect x="458.2" y="706.5" width="313.6" height="25" rx="6" fill="#ffffff"/>
+<text x="615" y="724.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">append(expected 5, Withdrawn 80)</text>
+<polyline points="900,781 340,781" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="330,781 344.6,774.5 344.6,787.5" fill="#059669"/>
+<rect x="534" y="752.5" width="162" height="25" rx="6" fill="#ffffff"/>
+<text x="615" y="770.5" font-size="17" fill="#059669" text-anchor="middle" xml:space="preserve">ok, now version 6</text>
+<polyline points="1470,827 910,827" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="900,827 914.6,820.5 914.6,833.5" fill="#646e7d"/>
+<rect x="1028.2" y="798.5" width="313.6" height="25" rx="6" fill="#ffffff"/>
+<text x="1185" y="816.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">append(expected 5, Withdrawn 50)</text>
+<polyline points="900,873 1460,873" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1470,873 1455.4,879.5 1455.4,866.5" fill="#dc2626"/>
+<rect x="1043.7" y="844.5" width="282.5" height="25" rx="6" fill="#ffffff"/>
+<text x="1185" y="862.5" font-size="17" fill="#dc2626" text-anchor="middle" xml:space="preserve">ConcurrencyException: actual 6</text>
+<rect x="1319.3" y="892.5" width="301.3" height="25" rx="6" fill="#ffffff"/>
+<text x="1470" y="910.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">reload v6, decide again (or reject)</text>
+<rect x="188" y="892.5" width="284.1" height="25" rx="6" fill="#ffffff"/>
+<text x="330" y="910.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">nothing is locked while deciding</text>
+<rect x="20" y="966" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="996" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="979" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="182.5" y="996" font-size="18" fill="#4b5563" xml:space="preserve">snapshot</text>
+<rect x="294.6" y="979" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="336.6" y="996" font-size="18" fill="#4b5563" xml:space="preserve">replayed on load</text>
+<rect x="517.6" y="979" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="559.6" y="996" font-size="18" fill="#4b5563" xml:space="preserve">covered by the snapshot</text>
+<rect x="812.6" y="979" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="854.6" y="996" font-size="18" fill="#4b5563" xml:space="preserve">command A</text>
+<rect x="992.5" y="979" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1034.5" y="996" font-size="18" fill="#4b5563" xml:space="preserve">conflict</text>
+<polyline points="1130.1,990 1166.1,990" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1176.1,990 1161.5,996.5 1161.5,983.5" fill="#646e7d"/>
+<text x="1188.1" y="996" font-size="18" fill="#4b5563" xml:space="preserve">message</text>
+</svg>

@@ -1,0 +1,48 @@
+name: R
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "dsa/r/**"
+      - "designpatterns/r/**"
+      - "dsa/fixtures/**"
+      - "designpatterns/fixtures/**"
+      - ".github/workflows/r.yml"
+  pull_request:
+    paths:
+      - "dsa/r/**"
+      - "designpatterns/r/**"
+      - "dsa/fixtures/**"
+      - "designpatterns/fixtures/**"
+      - ".github/workflows/r.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.project }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - dsa/r
+          - designpatterns/r
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install R, testthat, jsonlite and R6
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends r-base-core r-cran-testthat r-cran-jsonlite r-cran-r6
+      - name: Unit tests
+        run: make test-unit
+      - name: Integration tests
+        run: make test-integration
+      - name: Regression tests
+        run: make test-regression

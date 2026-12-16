@@ -1,0 +1,125 @@
+{
+  "cases": [
+    {
+      "name": "append and undo",
+      "ops": [
+        [
+          "append",
+          "Hello"
+        ],
+        [
+          "append",
+          " World"
+        ],
+        [
+          "undo"
+        ],
+        [
+          "undo"
+        ],
+        [
+          "undo"
+        ]
+      ],
+      "expected": [
+        "Hello",
+        "Hello World",
+        "Hello",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "redo after undo",
+      "ops": [
+        [
+          "append",
+          "ab"
+        ],
+        [
+          "append",
+          "cd"
+        ],
+        [
+          "undo"
+        ],
+        [
+          "redo"
+        ],
+        [
+          "redo"
+        ]
+      ],
+      "expected": [
+        "ab",
+        "abcd",
+        "ab",
+        "abcd",
+        "abcd"
+      ]
+    },
+    {
+      "name": "new command clears redo",
+      "ops": [
+        [
+          "append",
+          "x"
+        ],
+        [
+          "undo"
+        ],
+        [
+          "append",
+          "y"
+        ],
+        [
+          "redo"
+        ],
+        [
+          "undo"
+        ],
+        [
+          "redo"
+        ]
+      ],
+      "expected": [
+        "x",
+        "",
+        "y",
+        "y",
+        "",
+        "y"
+      ]
+    },
+    {
+      "name": "delete more than length",
+      "ops": [
+        [
+          "append",
+          "abc"
+        ],
+        [
+          "delete",
+          2
+        ],
+        [
+          "delete",
+          10
+        ],
+        [
+          "undo"
+        ],
+        [
+          "undo"
+        ]
+      ],
+      "expected": [
+        "abc",
+        "a",
+        "",
+        "a",
+        "abc"
+      ]
+    }
+  ]
+}

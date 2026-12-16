@@ -1,0 +1,64 @@
+{
+  "expected": [
+    null,
+    null,
+    null,
+    1,
+    null,
+    null,
+    2,
+    null,
+    null,
+    0
+  ],
+  "ops": [
+    [
+      "put",
+      "a",
+      1
+    ],
+    [
+      "advance",
+      4
+    ],
+    [
+      "put",
+      "b",
+      2
+    ],
+    [
+      "get",
+      "a"
+    ],
+    [
+      "advance",
+      6
+    ],
+    [
+      "get",
+      "a"
+    ],
+    [
+      "get",
+      "b"
+    ],
+    [
+      "advance",
+      4
+    ],
+    [
+      "get",
+      "b"
+    ],
+    [
+      "len"
+    ]
+  ],
+  "stats": {
+    "evictions": 0,
+    "expirations": 2,
+    "hits": 2,
+    "misses": 2
+  },
+  "ttl": 10
+}

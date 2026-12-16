@@ -1,0 +1,71 @@
+{
+  "cooldown_s": 10,
+  "max_fails": 3,
+  "steps": [
+    {
+      "at_s": 0,
+      "op": "fail",
+      "result": false
+    },
+    {
+      "at_s": 1,
+      "op": "fail",
+      "result": false
+    },
+    {
+      "at_s": 2,
+      "op": "alive",
+      "result": true
+    },
+    {
+      "at_s": 3,
+      "op": "fail",
+      "result": true
+    },
+    {
+      "at_s": 4,
+      "op": "alive",
+      "result": false
+    },
+    {
+      "at_s": 12,
+      "op": "alive",
+      "result": false
+    },
+    {
+      "at_s": 13,
+      "op": "alive",
+      "result": true
+    },
+    {
+      "at_s": 14,
+      "op": "fail",
+      "result": true
+    },
+    {
+      "at_s": 15,
+      "op": "alive",
+      "result": false
+    },
+    {
+      "at_s": 25,
+      "op": "alive",
+      "result": true
+    },
+    {
+      "at_s": 26,
+      "op": "success",
+      "result": true
+    },
+    {
+      "at_s": 27,
+      "op": "fail",
+      "result": false
+    },
+    {
+      "at_s": 28,
+      "op": "alive",
+      "result": true
+    }
+  ]
+}

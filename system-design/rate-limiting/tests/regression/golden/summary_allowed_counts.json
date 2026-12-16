@@ -1,0 +1,10 @@
+{
+  "allowed": {
+    "fixed_window": 12,
+    "leaky_bucket": 13,
+    "sliding_window_counter": 10,
+    "sliding_window_log": 12,
+    "token_bucket": 13
+  },
+  "events": 21
+}

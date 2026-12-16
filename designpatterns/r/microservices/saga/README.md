@@ -1,0 +1,53 @@
+# Saga (R)
+
+**What it is.** A business transaction that spans several services is split into local
+steps, each paired with a compensating action. There is no distributed rollback: when a
+step fails, the orchestrator runs the compensations of the already completed steps in
+**reverse** order.
+
+Log format (matches `fixtures/regression/saga.json`): `do:<step>`, `fail:<step>`,
+`undo:<step>`. The failing step is not compensated, because it never completed.
+
+| Status | Meaning |
+|---|---|
+| `COMPLETED` | every step ran |
+| `COMPENSATED` | a step failed and every completed step was undone |
+| `COMPENSATION_FAILED` | a compensation also failed (`undo_failed:<step>` in the log); needs a human |
+
+**When to use it.** Multi-service workflows (order → payment → shipping) where a
+distributed transaction (2PC) is unavailable or too costly.
+
+## Trade-offs
+
+| Pros | Cons |
+|---|---|
+| No locks across services | Intermediate states are visible to others |
+| Each service keeps its own local transactions | Every step needs a correct, idempotent compensation |
+| Clear audit log | Compensations can fail too |
+
+This is the *orchestrated* variant (one coordinator). The alternative, *choreography*,
+lets services react to each other's events and has no central coordinator.
+
+## API
+
+| Name | Purpose |
+|---|---|
+| `saga_step(name, action, compensate)` | Step definition; functions take a shared `context` env |
+| `SagaOrchestrator$new(steps)`, `$add_step(step)` | Build |
+| `$execute(context = NULL)` | `list(status, log, error, context)` |
+
+## Usage
+
+```r
+saga <- SagaOrchestrator$new(list(
+  saga_step("reserve_stock", function(ctx) inv$reserve("MUG", 1), function(ctx) inv$release("MUG", 1)),
+  saga_step("charge_card", function(ctx) ctx$pid <- pay$charge("alice", 800), function(ctx) pay$refund(ctx$pid))
+))
+saga$execute()$status
+```
+
+## Common mistakes
+
+* Compensating in forward order, or compensating the step that failed.
+* Stopping at the first failed compensation and leaving others un-undone.
+* Compensations that are not idempotent (they may be retried).

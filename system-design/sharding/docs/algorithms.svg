@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="980" viewBox="0 0 1800 980" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Sharding: consistent hashing and how many keys move">
+<title>Sharding: consistent hashing and how many keys move</title>
+<rect x="0" y="0" width="1800" height="980" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Sharding: consistent hashing and how many keys move</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Left: ring positions from the BLAKE2b stable_hash in hashing.py. Right: sharding/tests/regression/golden/key_movement.json.</text>
+<rect x="20" y="140" width="860" height="760" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">1. Adding db-d to a ring of db-a, db-b, db-c</text>
+<text x="40" y="192" font-size="17" fill="#4b5563" xml:space="preserve">8 virtual nodes per shard drawn (the code defaults to 100)</text>
+<circle cx="450" cy="480" r="230" fill="none" stroke="#cbd0d8" stroke-width="5"/>
+<polyline points="663.8,395.3 667.8,406" fill="none" stroke="#d97706" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="680,482 679.9,488.1 679.6,494.1 679.1,500.1 678.5,506.1 677.8,512.1 676.8,518 675.8,524 674.5,529.9 673.1,535.8 671.6,541.6 669.9,547.4 668.1,553.1" fill="none" stroke="#d97706" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="668.1,553.1 665,561.6" fill="none" stroke="#d97706" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="665,561.6 662.8,567.3 660.4,572.9 657.9,578.4 655.2,583.8 652.4,589.2 649.4,594.5 646.4,599.8 643.1,604.9 639.7,610 636.2,615 632.6,619.8 628.8,624.6 625,629.3 621,633.9 616.8,638.3 612.6,642.7" fill="none" stroke="#d97706" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="496.4,705.3 489,706.7 481.6,707.8 474.1,708.7" fill="none" stroke="#d97706" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="474.1,708.7 468.1,709.3 462.1,709.7 456,709.9 450,710 444,709.9 437.9,709.7 431.9,709.3 425.9,708.7 419.9,708 413.9,707.2 408,706.1 402.1,704.9 396.2,703.6 390.3,702.1 384.5,700.5 378.8,698.7 373,696.7 367.4,694.6 361.8,692.4 356.2,690 350.8,687.5" fill="none" stroke="#d97706" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="281.3,636.4 277.4,632 273.6,627.6 269.9,623 266.3,618.4 262.9,613.7 259.5,608.9 256.3,604 253.2,599.1 250.2,594 247.4,588.9 244.7,583.7 242.1,578.5" fill="none" stroke="#d97706" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="372.5,263.4 374.2,262.8" fill="none" stroke="#d97706" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="508.5" cy="257.6" r="8" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="604" cy="309.2" r="8" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="630.9" cy="338" r="8" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="654.2" cy="374.2" r="8" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="663.8" cy="395.3" r="8" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="667.8" cy="406" r="8" fill="#d97706" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="673.5" cy="425.6" r="8" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="674.7" cy="431" r="8" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="680" cy="480.1" r="8" fill="#7c3aed" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="680" cy="482" r="8" fill="#7c3aed" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="668.1" cy="553.1" r="8" fill="#d97706" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="665" cy="561.6" r="8" fill="#d97706" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="612.6" cy="642.7" r="8" fill="#d97706" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="496.4" cy="705.3" r="8" fill="#7c3aed" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="474.1" cy="708.7" r="8" fill="#d97706" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="350.8" cy="687.5" r="8" fill="#d97706" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="296.7" cy="651.5" r="8" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="281.3" cy="636.4" r="8" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="242.1" cy="578.5" r="8" fill="#d97706" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="239.8" cy="573.4" r="8" fill="#7c3aed" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="223" cy="517" r="8" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="222" cy="510.5" r="8" fill="#7c3aed" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="221.3" cy="504.8" r="8" fill="#7c3aed" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="223.4" cy="440.4" r="8" fill="#7c3aed" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="224.4" cy="435.1" r="8" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="242.1" cy="381.6" r="8" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="264" cy="344.7" r="8" fill="#7c3aed" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="265.8" cy="342.3" r="8" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="322" cy="288.9" r="8" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="372.5" cy="263.4" r="8" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="374.2" cy="262.8" r="8" fill="#d97706" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="411.6" cy="253.2" r="8" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="120" cy="222" r="10" fill="#2563eb"/>
+<text x="138" y="226" font-size="17" fill="#4b5563" xml:space="preserve">db-a</text>
+<circle cx="216.2" cy="222" r="10" fill="#059669"/>
+<text x="234.2" y="226" font-size="17" fill="#4b5563" xml:space="preserve">db-b</text>
+<circle cx="312.7" cy="222" r="10" fill="#7c3aed"/>
+<text x="330.7" y="226" font-size="17" fill="#4b5563" xml:space="preserve">db-c</text>
+<circle cx="407.8" cy="222" r="10" fill="#d97706"/>
+<text x="425.8" y="226" font-size="17" fill="#4b5563" xml:space="preserve">db-d (new)</text>
+<text x="450" y="471.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">64-bit hash ring</text>
+<text x="450" y="497.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">key -&gt; next point clockwise</text>
+<text x="40" y="787" font-size="18" fill="#4b5563" xml:space="preserve">Only keys on the orange arcs move, all of them to db-d; nothing moves between the old</text>
+<text x="40" y="814" font-size="18" fill="#4b5563" xml:space="preserve">shards. With 8 vnodes db-d takes 28.5% of the ring (ideal 25%); with 3 vnodes it would</text>
+<text x="40" y="841" font-size="18" fill="#4b5563" xml:space="preserve">take 45.3%. More vnodes even this out.</text>
+<rect x="900" y="140" width="880" height="760" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="918" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">2. Share of 10,000 keys that move when one shard is added</text>
+<polyline points="960,740 1760,740" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="960,740 1760,740" fill="none" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="950" y="745" font-size="16" fill="#4b5563" text-anchor="end" xml:space="preserve">0%</text>
+<polyline points="960,620 1760,620" fill="none" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="950" y="625" font-size="16" fill="#4b5563" text-anchor="end" xml:space="preserve">25%</text>
+<polyline points="960,500 1760,500" fill="none" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="950" y="505" font-size="16" fill="#4b5563" text-anchor="end" xml:space="preserve">50%</text>
+<polyline points="960,380 1760,380" fill="none" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="950" y="385" font-size="16" fill="#4b5563" text-anchor="end" xml:space="preserve">75%</text>
+<polyline points="960,260 1760,260" fill="none" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="950" y="265" font-size="16" fill="#4b5563" text-anchor="end" xml:space="preserve">100%</text>
+<rect x="1010" y="353.2" width="60" height="386.8" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1040" y="344.7" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">80.6%</text>
+<rect x="1082" y="653.8" width="60" height="86.2" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1112" y="645.3" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">18.0%</text>
+<rect x="1154" y="644" width="60" height="96" rx="4" fill="#f9fafb" stroke="#646e7d" stroke-width="2"/>
+<text x="1184" y="635.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">20.0%</text>
+<text x="1112" y="767.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4 -&gt; 5 shards</text>
+<rect x="1265" y="312.8" width="60" height="427.2" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1295" y="304.3" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">89.0%</text>
+<rect x="1337" y="687.5" width="60" height="52.5" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1367" y="679" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">10.9%</text>
+<rect x="1409" y="686.7" width="60" height="53.3" rx="4" fill="#f9fafb" stroke="#646e7d" stroke-width="2"/>
+<text x="1439" y="678.2" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">11.1%</text>
+<text x="1367" y="767.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">8 -&gt; 9 shards</text>
+<rect x="1520" y="289.4" width="60" height="450.6" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1550" y="280.9" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">93.9%</text>
+<rect x="1592" y="716.8" width="60" height="23.2" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1622" y="708.3" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4.8%</text>
+<rect x="1664" y="711.8" width="60" height="28.2" rx="4" fill="#f9fafb" stroke="#646e7d" stroke-width="2"/>
+<text x="1694" y="703.3" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">5.9%</text>
+<text x="1622" y="767.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">16 -&gt; 17 shards</text>
+<text x="920" y="816" font-size="17" fill="#4b5563" xml:space="preserve">Hash mod N moves about N/(N+1) of all keys; the ring with 100 vnodes stays near the ideal</text>
+<text x="920" y="841" font-size="17" fill="#4b5563" xml:space="preserve">1/(N+1). With 10 vnodes the ring moved 6.4%, 4.4%, 4.4% but left a shard up to 1.78x its fair</text>
+<text x="920" y="866" font-size="17" fill="#4b5563" xml:space="preserve">size.</text>
+<rect x="20" y="916" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="946" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="929" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="182.5" y="946" font-size="18" fill="#4b5563" xml:space="preserve">hash mod N</text>
+<rect x="320.6" y="929" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="362.6" y="946" font-size="18" fill="#4b5563" xml:space="preserve">ring, 100 vnodes / db-a</text>
+<rect x="602.1" y="929" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="644.1" y="946" font-size="18" fill="#4b5563" xml:space="preserve">ideal 1/(N+1)</text>
+<rect x="794.9" y="929" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="836.9" y="946" font-size="18" fill="#4b5563" xml:space="preserve">db-b</text>
+<rect x="907.7" y="929" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="949.7" y="946" font-size="18" fill="#4b5563" xml:space="preserve">db-c</text>
+<rect x="1018.9" y="929" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1060.9" y="946" font-size="18" fill="#4b5563" xml:space="preserve">db-d (new) and the arcs it takes</text>
+</svg>

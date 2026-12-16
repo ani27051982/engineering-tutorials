@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="880" viewBox="0 0 1800 880" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Rate limiting: middleware + one Limiter interface">
+<title>Rate limiting: middleware + one Limiter interface</title>
+<rect x="0" y="0" width="1800" height="880" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Rate limiting: middleware + one Limiter interface</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">rate-limiting/ (Go). The middleware keys each request, asks the limiter, and answers 429 with Retry-After when it says no.</text>
+<rect x="30" y="370" width="170" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="115" y="424" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Client</text>
+<text x="115" y="452" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">X-API-Key: k1</text>
+<rect x="300" y="150" width="1210" height="640" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="318" y="178" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Service (one process)</text>
+<rect x="350" y="200" width="350" height="100" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="525" y="244" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">KeyFunc</text>
+<text x="525" y="272" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">ByIP / ByHeader("X-API-Key")</text>
+<rect x="350" y="360" width="350" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="525" y="410.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Middleware</text>
+<text x="525" y="438.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">middleware.go</text>
+<text x="525" y="465.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">sets X-RateLimit-* headers</text>
+<rect x="350" y="600" width="350" height="120" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="525" y="654" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Your handler</text>
+<text x="525" y="682" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">runs only when allowed</text>
+<rect x="790" y="360" width="280" height="140" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="930" y="410.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Limiter.Allow(key)</text>
+<text x="930" y="437.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">limiter.go</text>
+<text x="930" y="464.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">-&gt; Decision</text>
+<rect x="790" y="600" width="280" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="930" y="654" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Clock</text>
+<text x="930" y="682" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">SystemClock / FakeClock</text>
+<rect x="1140" y="190" width="330" height="92" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1305" y="230" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Fixed window</text>
+<text x="1305" y="257" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">fixedwindow.go</text>
+<rect x="1140" y="304" width="330" height="92" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1305" y="344" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Sliding window log</text>
+<text x="1305" y="371" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">slidinglog.go</text>
+<rect x="1140" y="418" width="330" height="92" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1305" y="458" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Sliding window counter</text>
+<text x="1305" y="485" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">slidingcounter.go</text>
+<rect x="1140" y="532" width="330" height="92" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1305" y="572" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Token bucket</text>
+<text x="1305" y="599" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">tokenbucket.go</text>
+<rect x="1140" y="646" width="330" height="92" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1305" y="686" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Leaky bucket</text>
+<text x="1305" y="713" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">leakybucket.go</text>
+<rect x="1570" y="320" width="210" height="220" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1675" y="383.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Fleet</text>
+<text x="1675" y="411.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">shared state in</text>
+<text x="1675" y="438.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">Redis: INCR,</text>
+<text x="1675" y="465.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">sorted sets,</text>
+<text x="1675" y="492.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">Lua scripts</text>
+<polyline points="200,400 340,400" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="350,400 335.4,406.5 335.4,393.5" fill="#646e7d"/>
+<rect x="195" y="387" width="119.9" height="26" rx="6" fill="#ffffff"/>
+<text x="255" y="406" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /search</text>
+<polyline points="350,460 210,460" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="200,460 214.6,453.5 214.6,466.5" fill="#dc2626"/>
+<rect x="170.1" y="507" width="169.8" height="26" rx="6" fill="#ffffff"/>
+<text x="255" y="526" font-size="18" fill="#dc2626" text-anchor="middle" xml:space="preserve">429 + Retry-After</text>
+<polyline points="525,360 525,310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="525,300 531.5,314.6 518.5,314.6" fill="#646e7d"/>
+<rect x="503.2" y="317" width="43.5" height="26" rx="6" fill="#ffffff"/>
+<text x="525" y="336" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">key</text>
+<polyline points="525,500 525,590" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="525,600 518.5,585.4 531.5,585.4" fill="#059669"/>
+<rect x="484.4" y="537" width="81.3" height="26" rx="6" fill="#ffffff"/>
+<text x="525" y="556" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">allowed</text>
+<polyline points="710,430 780,430" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="790,430 775.4,436.5 775.4,423.5" fill="#646e7d"/>
+<polygon points="700,430 714.6,423.5 714.6,436.5" fill="#646e7d"/>
+<polyline points="930,500 930,590" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="930,600 923.5,585.4 936.5,585.4" fill="#646e7d"/>
+<rect x="897.4" y="537" width="65.2" height="26" rx="6" fill="#ffffff"/>
+<text x="930" y="556" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">Now()</text>
+<polyline points="1070,430 1105,430 1105,236 1130,236" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1140,236 1125.4,242.5 1125.4,229.5" fill="#646e7d"/>
+<polyline points="1070,430 1105,430 1105,350 1130,350" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1140,350 1125.4,356.5 1125.4,343.5" fill="#646e7d"/>
+<polyline points="1070,430 1105,430 1105,464 1130,464" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1140,464 1125.4,470.5 1125.4,457.5" fill="#646e7d"/>
+<polyline points="1070,430 1105,430 1105,578 1130,578" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1140,578 1125.4,584.5 1125.4,571.5" fill="#646e7d"/>
+<polyline points="1070,430 1105,430 1105,692 1130,692" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1140,692 1125.4,698.5 1125.4,685.5" fill="#646e7d"/>
+<polyline points="1470,430 1560,430" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1570,430 1555.4,436.5 1555.4,423.5" fill="#646e7d"/>
+<rect x="20" y="816" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="846" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="829" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="846" font-size="18" fill="#4b5563" xml:space="preserve">request path</text>
+<rect x="327.5" y="829" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="369.5" y="846" font-size="18" fill="#4b5563" xml:space="preserve">limiter interface</text>
+<rect x="543.6" y="829" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="585.6" y="846" font-size="18" fill="#4b5563" xml:space="preserve">algorithms (pick one)</text>
+<rect x="807.6" y="829" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="849.6" y="846" font-size="18" fill="#4b5563" xml:space="preserve">production variant</text>
+<rect x="1045.6" y="829" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1087.6" y="846" font-size="18" fill="#4b5563" xml:space="preserve">rejection</text>
+<polyline points="1196.1,840 1232.1,840" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1242.1,840 1227.5,846.5 1227.5,833.5" fill="#646e7d"/>
+<text x="1254.1" y="846" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1315,840 1351,840" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1361,840 1346.4,846.5 1346.4,833.5" fill="#646e7d"/>
+<text x="1373" y="846" font-size="18" fill="#4b5563" xml:space="preserve">implements / where state lives</text>
+</svg>

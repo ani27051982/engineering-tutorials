@@ -1,0 +1,170 @@
+[
+  {
+    "at_ms": 0,
+    "key": "alice",
+    "allowed": true,
+    "remaining": 2,
+    "retry_after_ms": 0,
+    "delay_ms": 0
+  },
+  {
+    "at_ms": 50,
+    "key": "alice",
+    "allowed": true,
+    "remaining": 1,
+    "retry_after_ms": 0,
+    "delay_ms": 0
+  },
+  {
+    "at_ms": 100,
+    "key": "alice",
+    "allowed": true,
+    "remaining": 0,
+    "retry_after_ms": 0,
+    "delay_ms": 0
+  },
+  {
+    "at_ms": 150,
+    "key": "alice",
+    "allowed": false,
+    "remaining": 0,
+    "retry_after_ms": 183,
+    "delay_ms": 0
+  },
+  {
+    "at_ms": 200,
+    "key": "alice",
+    "allowed": false,
+    "remaining": 0,
+    "retry_after_ms": 133,
+    "delay_ms": 0
+  },
+  {
+    "at_ms": 400,
+    "key": "alice",
+    "allowed": true,
+    "remaining": 0,
+    "retry_after_ms": 0,
+    "delay_ms": 0
+  },
+  {
+    "at_ms": 700,
+    "key": "alice",
+    "allowed": true,
+    "remaining": 0,
+    "retry_after_ms": 0,
+    "delay_ms": 0
+  },
+  {
+    "at_ms": 900,
+    "key": "alice",
+    "allowed": false,
+    "remaining": 0,
+    "retry_after_ms": 99,
+    "delay_ms": 0
+  },
+  {
+    "at_ms": 950,
+    "key": "alice",
+    "allowed": false,
+    "remaining": 0,
+    "retry_after_ms": 49,
+    "delay_ms": 0
+  },
+  {
+    "at_ms": 960,
+    "key": "bob",
+    "allowed": true,
+    "remaining": 2,
+    "retry_after_ms": 0,
+    "delay_ms": 0
+  },
+  {
+    "at_ms": 970,
+    "key": "bob",
+    "allowed": true,
+    "remaining": 1,
+    "retry_after_ms": 0,
+    "delay_ms": 0
+  },
+  {
+    "at_ms": 980,
+    "key": "alice",
+    "allowed": false,
+    "remaining": 0,
+    "retry_after_ms": 19,
+    "delay_ms": 0
+  },
+  {
+    "at_ms": 1000,
+    "key": "alice",
+    "allowed": true,
+    "remaining": 0,
+    "retry_after_ms": 0,
+    "delay_ms": 0
+  },
+  {
+    "at_ms": 1005,
+    "key": "bob",
+    "allowed": true,
+    "remaining": 0,
+    "retry_after_ms": 0,
+    "delay_ms": 0
+  },
+  {
+    "at_ms": 1010,
+    "key": "alice",
+    "allowed": false,
+    "remaining": 0,
+    "retry_after_ms": 323,
+    "delay_ms": 0
+  },
+  {
+    "at_ms": 1020,
+    "key": "alice",
+    "allowed": false,
+    "remaining": 0,
+    "retry_after_ms": 313,
+    "delay_ms": 0
+  },
+  {
+    "at_ms": 1300,
+    "key": "alice",
+    "allowed": false,
+    "remaining": 0,
+    "retry_after_ms": 33,
+    "delay_ms": 0
+  },
+  {
+    "at_ms": 1700,
+    "key": "alice",
+    "allowed": true,
+    "remaining": 1,
+    "retry_after_ms": 0,
+    "delay_ms": 0
+  },
+  {
+    "at_ms": 2100,
+    "key": "alice",
+    "allowed": true,
+    "remaining": 1,
+    "retry_after_ms": 0,
+    "delay_ms": 0
+  },
+  {
+    "at_ms": 2500,
+    "key": "alice",
+    "allowed": true,
+    "remaining": 1,
+    "retry_after_ms": 0,
+    "delay_ms": 0
+  },
+  {
+    "at_ms": 3600,
+    "key": "alice",
+    "allowed": true,
+    "remaining": 2,
+    "retry_after_ms": 0,
+    "delay_ms": 0
+  }
+]

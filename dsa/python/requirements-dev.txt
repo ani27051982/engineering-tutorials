@@ -1,0 +1,2 @@
+# Only the test runner is needed; the tutorial code uses the standard library alone.
+pytest>=8.0

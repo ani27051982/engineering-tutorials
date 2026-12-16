@@ -1,0 +1,31 @@
+package behavioral.strategy;
+
+/**
+ * The strategy interface: one way of turning a unit price and a quantity into a total.
+ * All money is in integer cents; floating point would turn 0.1 + 0.2 into 0.30000000000000004.
+ */
+@FunctionalInterface
+public interface PricingStrategy {
+
+    /**
+     * Computes the total price.
+     *
+     * @param unitPriceCents price of one unit in cents, not negative
+     * @param quantity number of units, not negative
+     * @return total in cents
+     */
+    long totalCents(long unitPriceCents, int quantity);
+
+    /**
+     * Shared argument check for implementations.
+     *
+     * @param unitPriceCents price to check
+     * @param quantity quantity to check
+     * @throws IllegalArgumentException if either is negative
+     */
+    static void requireValid(long unitPriceCents, int quantity) {
+        if (unitPriceCents < 0 || quantity < 0) {
+            throw new IllegalArgumentException("price and quantity must not be negative");
+        }
+    }
+}

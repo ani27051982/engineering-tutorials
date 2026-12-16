@@ -1,0 +1,192 @@
+{
+  "cases": [
+    {
+      "name": "trips after threshold",
+      "failure_threshold": 3,
+      "reset_timeout_ms": 1000,
+      "steps": [
+        {
+          "t": 0,
+          "outcome": "failure"
+        },
+        {
+          "t": 10,
+          "outcome": "failure"
+        },
+        {
+          "t": 20,
+          "outcome": "failure"
+        },
+        {
+          "t": 30,
+          "outcome": "success"
+        }
+      ],
+      "expected": [
+        {
+          "result": "error",
+          "state": "CLOSED"
+        },
+        {
+          "result": "error",
+          "state": "CLOSED"
+        },
+        {
+          "result": "error",
+          "state": "OPEN"
+        },
+        {
+          "result": "rejected",
+          "state": "OPEN"
+        }
+      ]
+    },
+    {
+      "name": "success resets failure count",
+      "failure_threshold": 3,
+      "reset_timeout_ms": 1000,
+      "steps": [
+        {
+          "t": 0,
+          "outcome": "failure"
+        },
+        {
+          "t": 1,
+          "outcome": "failure"
+        },
+        {
+          "t": 2,
+          "outcome": "success"
+        },
+        {
+          "t": 3,
+          "outcome": "failure"
+        },
+        {
+          "t": 4,
+          "outcome": "failure"
+        },
+        {
+          "t": 5,
+          "outcome": "success"
+        }
+      ],
+      "expected": [
+        {
+          "result": "error",
+          "state": "CLOSED"
+        },
+        {
+          "result": "error",
+          "state": "CLOSED"
+        },
+        {
+          "result": "ok",
+          "state": "CLOSED"
+        },
+        {
+          "result": "error",
+          "state": "CLOSED"
+        },
+        {
+          "result": "error",
+          "state": "CLOSED"
+        },
+        {
+          "result": "ok",
+          "state": "CLOSED"
+        }
+      ]
+    },
+    {
+      "name": "half open trial succeeds",
+      "failure_threshold": 2,
+      "reset_timeout_ms": 100,
+      "steps": [
+        {
+          "t": 0,
+          "outcome": "failure"
+        },
+        {
+          "t": 1,
+          "outcome": "failure"
+        },
+        {
+          "t": 50,
+          "outcome": "success"
+        },
+        {
+          "t": 101,
+          "outcome": "success"
+        },
+        {
+          "t": 102,
+          "outcome": "failure"
+        }
+      ],
+      "expected": [
+        {
+          "result": "error",
+          "state": "CLOSED"
+        },
+        {
+          "result": "error",
+          "state": "OPEN"
+        },
+        {
+          "result": "rejected",
+          "state": "OPEN"
+        },
+        {
+          "result": "ok",
+          "state": "CLOSED"
+        },
+        {
+          "result": "error",
+          "state": "CLOSED"
+        }
+      ]
+    },
+    {
+      "name": "half open trial fails and reopens",
+      "failure_threshold": 1,
+      "reset_timeout_ms": 100,
+      "steps": [
+        {
+          "t": 0,
+          "outcome": "failure"
+        },
+        {
+          "t": 100,
+          "outcome": "failure"
+        },
+        {
+          "t": 150,
+          "outcome": "success"
+        },
+        {
+          "t": 200,
+          "outcome": "success"
+        }
+      ],
+      "expected": [
+        {
+          "result": "error",
+          "state": "OPEN"
+        },
+        {
+          "result": "error",
+          "state": "OPEN"
+        },
+        {
+          "result": "rejected",
+          "state": "OPEN"
+        },
+        {
+          "result": "ok",
+          "state": "CLOSED"
+        }
+      ]
+    }
+  ]
+}

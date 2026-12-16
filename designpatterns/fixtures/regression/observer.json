@@ -1,0 +1,125 @@
+{
+  "cases": [
+    {
+      "name": "delivery follows subscription order",
+      "ops": [
+        [
+          "subscribe",
+          "billing",
+          "order.created"
+        ],
+        [
+          "subscribe",
+          "email",
+          "order.created"
+        ],
+        [
+          "publish",
+          "order.created",
+          "o1"
+        ]
+      ],
+      "expected": [
+        "billing:o1",
+        "email:o1"
+      ]
+    },
+    {
+      "name": "unsubscribe stops delivery",
+      "ops": [
+        [
+          "subscribe",
+          "a",
+          "t"
+        ],
+        [
+          "subscribe",
+          "b",
+          "t"
+        ],
+        [
+          "publish",
+          "t",
+          "m1"
+        ],
+        [
+          "unsubscribe",
+          "a",
+          "t"
+        ],
+        [
+          "publish",
+          "t",
+          "m2"
+        ]
+      ],
+      "expected": [
+        "a:m1",
+        "b:m1",
+        "b:m2"
+      ]
+    },
+    {
+      "name": "topics are isolated",
+      "ops": [
+        [
+          "subscribe",
+          "a",
+          "x"
+        ],
+        [
+          "subscribe",
+          "b",
+          "y"
+        ],
+        [
+          "publish",
+          "y",
+          "m"
+        ],
+        [
+          "publish",
+          "z",
+          "nobody"
+        ]
+      ],
+      "expected": [
+        "b:m"
+      ]
+    },
+    {
+      "name": "duplicate subscribe is ignored",
+      "ops": [
+        [
+          "subscribe",
+          "a",
+          "t"
+        ],
+        [
+          "subscribe",
+          "a",
+          "t"
+        ],
+        [
+          "publish",
+          "t",
+          "once"
+        ],
+        [
+          "unsubscribe",
+          "ghost",
+          "t"
+        ],
+        [
+          "publish",
+          "t",
+          "twice"
+        ]
+      ],
+      "expected": [
+        "a:once",
+        "a:twice"
+      ]
+    }
+  ]
+}

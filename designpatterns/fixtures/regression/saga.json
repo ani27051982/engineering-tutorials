@@ -1,0 +1,100 @@
+{
+  "cases": [
+    {
+      "name": "all steps succeed",
+      "steps": [
+        {
+          "name": "reserve_stock",
+          "fail": false
+        },
+        {
+          "name": "charge_card",
+          "fail": false
+        },
+        {
+          "name": "ship",
+          "fail": false
+        }
+      ],
+      "expected": {
+        "status": "COMPLETED",
+        "log": [
+          "do:reserve_stock",
+          "do:charge_card",
+          "do:ship"
+        ]
+      }
+    },
+    {
+      "name": "payment fails",
+      "steps": [
+        {
+          "name": "reserve_stock",
+          "fail": false
+        },
+        {
+          "name": "charge_card",
+          "fail": true
+        },
+        {
+          "name": "ship",
+          "fail": false
+        }
+      ],
+      "expected": {
+        "status": "COMPENSATED",
+        "log": [
+          "do:reserve_stock",
+          "fail:charge_card",
+          "undo:reserve_stock"
+        ]
+      }
+    },
+    {
+      "name": "last step fails",
+      "steps": [
+        {
+          "name": "reserve_stock",
+          "fail": false
+        },
+        {
+          "name": "charge_card",
+          "fail": false
+        },
+        {
+          "name": "ship",
+          "fail": true
+        }
+      ],
+      "expected": {
+        "status": "COMPENSATED",
+        "log": [
+          "do:reserve_stock",
+          "do:charge_card",
+          "fail:ship",
+          "undo:charge_card",
+          "undo:reserve_stock"
+        ]
+      }
+    },
+    {
+      "name": "first step fails",
+      "steps": [
+        {
+          "name": "reserve_stock",
+          "fail": true
+        },
+        {
+          "name": "charge_card",
+          "fail": false
+        }
+      ],
+      "expected": {
+        "status": "COMPENSATED",
+        "log": [
+          "fail:reserve_stock"
+        ]
+      }
+    }
+  ]
+}

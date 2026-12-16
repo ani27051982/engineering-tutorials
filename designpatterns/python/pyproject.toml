@@ -1,0 +1,18 @@
+[project]
+name = "designpatterns-python-tutorials"
+version = "0.1.0"
+description = "Design patterns and microservice patterns in Python, with unit, integration and regression tests."
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.pytest.ini_options]
+# "." puts the language folder on sys.path, so tests import `creational.builder`
+# exactly the way a learner would from a REPL started in this folder.
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "--strict-markers -ra"
+markers = [
+    "unit: one pattern in isolation, including edge cases and error paths",
+    "integration: several patterns working together",
+    "regression: shared JSON fixtures and named bug regressions",
+]

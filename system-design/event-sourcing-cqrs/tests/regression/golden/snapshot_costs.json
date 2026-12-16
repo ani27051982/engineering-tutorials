@@ -1,0 +1,22 @@
+{
+  "every_0" : {
+    "events" : 38,
+    "replayedOnLoad" : 38,
+    "snapshotsSaved" : 0
+  },
+  "every_10" : {
+    "events" : 38,
+    "replayedOnLoad" : 8,
+    "snapshotsSaved" : 3
+  },
+  "every_5" : {
+    "events" : 38,
+    "replayedOnLoad" : 3,
+    "snapshotsSaved" : 7
+  },
+  "every_50" : {
+    "events" : 38,
+    "replayedOnLoad" : 38,
+    "snapshotsSaved" : 0
+  }
+}

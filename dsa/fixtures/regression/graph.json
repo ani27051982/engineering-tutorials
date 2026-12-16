@@ -1,0 +1,392 @@
+{
+  "traversal": [
+    {
+      "name": "undirected tree",
+      "n": 6,
+      "directed": false,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "source": 0,
+      "bfs": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "dfs": [
+        0,
+        1,
+        3,
+        4,
+        2,
+        5
+      ]
+    },
+    {
+      "name": "undirected cycle",
+      "n": 5,
+      "directed": false,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "source": 0,
+      "bfs": [
+        0,
+        1,
+        4,
+        2,
+        3
+      ],
+      "dfs": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "directed with unreachable",
+      "n": 6,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "source": 0,
+      "bfs": [
+        0,
+        2,
+        1,
+        3,
+        4
+      ],
+      "dfs": [
+        0,
+        2,
+        3,
+        4,
+        1
+      ]
+    },
+    {
+      "name": "start in the middle",
+      "n": 5,
+      "directed": false,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "source": 2,
+      "bfs": [
+        2,
+        1,
+        3,
+        0,
+        4
+      ],
+      "dfs": [
+        2,
+        1,
+        0,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "isolated vertex",
+      "n": 3,
+      "directed": false,
+      "edges": [
+        [
+          0,
+          1
+        ]
+      ],
+      "source": 2,
+      "bfs": [
+        2
+      ],
+      "dfs": [
+        2
+      ]
+    }
+  ],
+  "shortest_path": [
+    {
+      "name": "classic weighted",
+      "n": 5,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1,
+          4
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          2,
+          1,
+          2
+        ],
+        [
+          1,
+          3,
+          1
+        ],
+        [
+          2,
+          3,
+          5
+        ],
+        [
+          3,
+          4,
+          3
+        ]
+      ],
+      "source": 0,
+      "distances": [
+        0,
+        3,
+        1,
+        4,
+        7
+      ]
+    },
+    {
+      "name": "undirected with unreachable",
+      "n": 5,
+      "directed": false,
+      "edges": [
+        [
+          0,
+          1,
+          7
+        ],
+        [
+          1,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          9
+        ]
+      ],
+      "source": 0,
+      "distances": [
+        0,
+        7,
+        8,
+        -1,
+        -1
+      ]
+    },
+    {
+      "name": "zero weights",
+      "n": 4,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          0,
+          2,
+          5
+        ],
+        [
+          2,
+          3,
+          1
+        ]
+      ],
+      "source": 0,
+      "distances": [
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "topological": [
+    {
+      "name": "course schedule",
+      "n": 6,
+      "edges": [
+        [
+          5,
+          2
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "order": [
+        4,
+        5,
+        2,
+        0,
+        3,
+        1
+      ]
+    },
+    {
+      "name": "chain",
+      "n": 4,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "order": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "cycle returns empty",
+      "n": 3,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "order": []
+    },
+    {
+      "name": "no edges",
+      "n": 3,
+      "edges": [],
+      "order": [
+        0,
+        1,
+        2
+      ]
+    }
+  ]
+}

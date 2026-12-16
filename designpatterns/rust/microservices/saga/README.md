@@ -1,0 +1,50 @@
+# Saga, orchestrated (Rust)
+
+**Concept.** A business transaction across services as a sequence of local
+steps, each with an action and a compensation. The orchestrator runs actions
+in order; on the first failure it runs the compensations of the steps that
+already succeeded, in **reverse** order. The failed step is not compensated.
+
+Log format (`fixtures/regression/saga.json`): `do:<step>`, `fail:<step>`,
+`undo:<step>`; status `COMPLETED` or `COMPENSATED`.
+
+**When to use.** Several services each own their data and a distributed
+(two-phase) transaction is not available or too costly: order → payment → shipping.
+
+## Trade-offs
+
+* Pro: no distributed locks; each step is a normal local transaction.
+* Con: no isolation (others can see intermediate states); compensations must
+  be written and must themselves be reliable and idempotent; "undo" is
+  semantic (a refund), not a rollback.
+* Orchestration (this module) keeps the flow in one place; choreography
+  (services reacting to each other's events) avoids a coordinator but hides the flow.
+* Steps are closures with a lifetime `'a`, so they can borrow local state.
+
+## API
+
+| Item | Meaning |
+|---|---|
+| `Saga::new().step(name, action, compensation)` | build; `action: FnMut() -> Result<(), String>`, `compensation: FnMut()` |
+| `run(&mut self) -> SagaOutcome` | execute |
+| `SagaOutcome { status, log, failure: Option<(step, error)> }` | result |
+| `SagaStatus::{Completed, Compensated}` | `as_str()` gives the fixture names |
+
+## Usage
+
+```rust
+use designpatterns::microservices::saga::{Saga, SagaStatus};
+
+let outcome = Saga::new()
+    .step("reserve_stock", || reserve(), || release())
+    .step("charge_card", || charge(), || refund())
+    .step("ship", || ship(), || {})
+    .run();
+if outcome.status == SagaStatus::Compensated { /* tell the customer */ }
+```
+
+## Common mistakes
+
+* Compensating the step that failed (it never happened).
+* Compensating in forward order.
+* Compensations that can fail silently; production sagas persist progress and retry them.

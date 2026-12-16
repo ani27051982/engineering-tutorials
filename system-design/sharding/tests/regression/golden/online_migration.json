@@ -1,0 +1,12 @@
+{
+  "distribution": {
+    "a": 111,
+    "b": 130,
+    "c": 141,
+    "d": 108
+  },
+  "moved": 91,
+  "planned_moves": 110,
+  "skipped": 19,
+  "total_keys": 490
+}

@@ -1,0 +1,208 @@
+# Facade pattern: one simple entry point (OrderFacade$place_order) over three
+# subsystems that each have their own API and failure modes. The facade knows
+# the right call order and how to undo earlier steps when a later one fails,
+# so callers do not have to.
+#
+# Subsystems: Inventory (stock), PaymentGateway (money), ShippingService.
+
+#' Inventory subsystem: tracks stock per SKU.
+Inventory <- R6::R6Class(
+  "Inventory",
+  public = list(
+    #' @description Create an inventory.
+    #' @param stock Named list or vector of SKU -> quantity.
+    initialize = function(stock = list()) {
+      private$stock <- as.list(stock)
+    },
+    #' @description Units available for a SKU (0 when unknown).
+    #' @param sku SKU string.
+    #' @return Integer.
+    available = function(sku) {
+      if (is.null(private$stock[[sku]])) 0L else as.integer(private$stock[[sku]])
+    },
+    #' @description Take units out of stock.
+    #' @param sku SKU.
+    #' @param qty Positive whole number.
+    #' @return The inventory, invisibly. Errors with class
+    #'   `out_of_stock_error` when not enough units are available.
+    reserve = function(sku, qty) {
+      check_positive_whole(qty, "qty")
+      if (self$available(sku) < qty) {
+        stop(errorCondition(sprintf("only %d of %s in stock", self$available(sku), sku),
+                            class = "out_of_stock_error"))
+      }
+      private$stock[[sku]] <- self$available(sku) - qty
+      invisible(self)
+    },
+    #' @description Put units back (compensation for reserve()).
+    #' @param sku SKU.
+    #' @param qty Positive whole number.
+    #' @return The inventory, invisibly.
+    release = function(sku, qty) {
+      check_positive_whole(qty, "qty")
+      private$stock[[sku]] <- self$available(sku) + qty
+      invisible(self)
+    }
+  ),
+  private = list(stock = NULL)
+)
+
+#' Payment subsystem: charges and refunds, with an injectable decline list.
+PaymentGateway <- R6::R6Class(
+  "PaymentGateway",
+  public = list(
+    #' @description Create a gateway.
+    #' @param declined_customers Customers whose cards are declined.
+    initialize = function(declined_customers = character()) {
+      private$declined <- declined_customers
+    },
+    #' @description Charge a customer.
+    #' @param customer Customer id.
+    #' @param amount_cents Positive whole number of cents.
+    #' @return Payment id such as "pay-1". Errors with class
+    #'   `payment_declined_error` for declined customers.
+    charge = function(customer, amount_cents) {
+      check_positive_whole(amount_cents, "amount_cents")
+      if (customer %in% private$declined) {
+        stop(errorCondition(sprintf("card declined for %s", customer), class = "payment_declined_error"))
+      }
+      private$counter <- private$counter + 1L
+      id <- paste0("pay-", private$counter)
+      private$payments[[id]] <- list(customer = customer, amount_cents = amount_cents, refunded = FALSE)
+      id
+    },
+    #' @description Refund a previous charge (compensation for charge()).
+    #' @param payment_id Id returned by charge().
+    #' @return The gateway, invisibly.
+    refund = function(payment_id) {
+      if (is.null(private$payments[[payment_id]])) stop(sprintf("unknown payment '%s'", payment_id))
+      private$payments[[payment_id]]$refunded <- TRUE
+      invisible(self)
+    },
+    #' @description Look up a payment record.
+    #' @param payment_id Payment id.
+    #' @return List with customer, amount_cents, refunded; NULL if unknown.
+    payment = function(payment_id) private$payments[[payment_id]],
+    #' @description Toggle whether a customer is declined (for tests/demos).
+    #' @param customer Customer id.
+    #' @param declined TRUE to decline future charges.
+    #' @return The gateway, invisibly.
+    set_declined = function(customer, declined = TRUE) {
+      private$declined <- if (declined) union(private$declined, customer) else setdiff(private$declined, customer)
+      invisible(self)
+    }
+  ),
+  private = list(declined = NULL, counter = 0L, payments = list())
+)
+
+#' Shipping subsystem: creates shipments; can be switched offline.
+ShippingService <- R6::R6Class(
+  "ShippingService",
+  public = list(
+    #' @description Create the service.
+    #' @param online FALSE makes ship() fail (to demo rollback).
+    initialize = function(online = TRUE) private$online <- online,
+    #' @description Create a shipment.
+    #' @param order_id Order id.
+    #' @param address Non-empty delivery address.
+    #' @return Tracking id such as "trk-1".
+    ship = function(order_id, address) {
+      if (!private$online) stop(errorCondition("shipping service unavailable", class = "shipping_error"))
+      if (!nzchar(address)) stop(errorCondition("address is required", class = "shipping_error"))
+      private$counter <- private$counter + 1L
+      id <- paste0("trk-", private$counter)
+      private$shipments[[id]] <- order_id
+      id
+    },
+    #' @description Cancel a shipment (compensation for ship()).
+    #' @param tracking_id Tracking id.
+    #' @return The service, invisibly.
+    cancel = function(tracking_id) {
+      private$shipments[[tracking_id]] <- NULL
+      invisible(self)
+    },
+    #' @description Number of active shipments.
+    #' @return Integer.
+    shipment_count = function() length(private$shipments),
+    #' @description Bring the service on/offline.
+    #' @param online Logical.
+    #' @return The service, invisibly.
+    set_online = function(online) {
+      private$online <- online
+      invisible(self)
+    }
+  ),
+  private = list(online = TRUE, counter = 0L, shipments = list())
+)
+
+#' Stop unless x is a single positive whole number.
+#'
+#' @param x Value to check.
+#' @param what Name used in the error message.
+#' @return NULL, invisibly.
+check_positive_whole <- function(x, what) {
+  if (!is.numeric(x) || length(x) != 1 || is.na(x) || x <= 0 || x != floor(x)) {
+    stop(sprintf("%s must be a positive whole number", what))
+  }
+  invisible(NULL)
+}
+
+#' The facade: place an order with one call.
+#'
+#' Business failures (out of stock, declined card, shipping down) are
+#' returned as `status = "REJECTED"` with a `reason`, after undoing any
+#' earlier steps, because they are expected outcomes, not bugs. Invalid
+#' arguments still stop().
+OrderFacade <- R6::R6Class(
+  "OrderFacade",
+  public = list(
+    #' @description Wire the facade to its subsystems.
+    #' @param inventory Inventory.
+    #' @param payments PaymentGateway.
+    #' @param shipping ShippingService.
+    initialize = function(inventory, payments, shipping) {
+      private$inventory <- inventory
+      private$payments <- payments
+      private$shipping <- shipping
+    },
+    #' @description Reserve stock, charge, ship; roll back on failure.
+    #' @param customer Customer id.
+    #' @param sku SKU.
+    #' @param qty Units.
+    #' @param unit_price_cents Price per unit in cents.
+    #' @param address Delivery address.
+    #' @return List: status ("PLACED"/"REJECTED"), order_id, and either
+    #'   payment_id + tracking_id or reason.
+    place_order = function(customer, sku, qty, unit_price_cents, address) {
+      check_positive_whole(qty, "qty")
+      check_positive_whole(unit_price_cents, "unit_price_cents")
+      private$counter <- private$counter + 1L
+      order_id <- paste0("ord-", private$counter)
+      reject <- function(reason) list(status = "REJECTED", order_id = order_id, reason = reason)
+
+      reserved <- tryCatch({
+        private$inventory$reserve(sku, qty)
+        TRUE
+      }, out_of_stock_error = function(e) FALSE)
+      if (!reserved) return(reject("out_of_stock"))
+
+      payment_id <- tryCatch(
+        private$payments$charge(customer, qty * unit_price_cents),
+        payment_declined_error = function(e) NULL
+      )
+      if (is.null(payment_id)) {
+        private$inventory$release(sku, qty) # undo step 1
+        return(reject("payment_declined"))
+      }
+
+      tracking_id <- tryCatch(private$shipping$ship(order_id, address), shipping_error = function(e) NULL)
+      if (is.null(tracking_id)) {
+        private$payments$refund(payment_id) # undo step 2
+        private$inventory$release(sku, qty) # undo step 1
+        return(reject("shipping_failed"))
+      }
+      list(status = "PLACED", order_id = order_id, payment_id = payment_id, tracking_id = tracking_id)
+    }
+  ),
+  private = list(inventory = NULL, payments = NULL, shipping = NULL, counter = 0L)
+)

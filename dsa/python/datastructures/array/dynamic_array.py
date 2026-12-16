@@ -1,0 +1,144 @@
+"""A growable array that manages its own fixed-size backing storage.
+
+Python's built-in ``list`` already *is* a dynamic array. To make the idea
+visible we pretend we only have fixed-size blocks of memory: the backing store
+is a plain list that we allocate at a given length and never append to. When it
+is full we allocate a bigger block and copy everything across.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from typing import Generic, TypeVar
+
+T = TypeVar("T")
+
+#: Capacity of a brand-new array. Small on purpose so growth is easy to observe.
+INITIAL_CAPACITY = 4
+#: Factor applied on growth. Doubling gives amortised O(1) appends.
+GROWTH_FACTOR = 2
+
+
+class DynamicArray(Generic[T]):
+    """A resizable array with amortised O(1) ``push``.
+
+    Invariants:
+
+    * ``0 <= self._size <= len(self._slots)``
+    * slots ``[0, size)`` hold the elements in order; slots ``[size, capacity)``
+      are unused and hold ``None``.
+    * capacity starts at 4, doubles when a write would overflow, never shrinks.
+
+    Complexity: ``get``/``set``/``size``/``capacity`` O(1); ``push`` amortised
+    O(1) (O(n) on the push that triggers a resize); ``insert``/``remove``/
+    ``index_of`` O(n) because elements must shift or be scanned.
+    """
+
+    def __init__(self) -> None:
+        """Create an empty array with capacity :data:`INITIAL_CAPACITY`."""
+        self._slots: list[T | None] = [None] * INITIAL_CAPACITY
+        self._size = 0
+
+    # ------------------------------------------------------------------ queries
+    def size(self) -> int:
+        """Return the number of stored elements. O(1)."""
+        return self._size
+
+    def capacity(self) -> int:
+        """Return how many elements fit before the next resize. O(1)."""
+        return len(self._slots)
+
+    def get(self, index: int) -> T:
+        """Return the element at ``index``. O(1).
+
+        Raises:
+            IndexError: if ``index`` is not in ``[0, size)``. Negative indexes are
+                rejected on purpose: this is not a Python list.
+        """
+        self._check_index(index, self._size)
+        return self._slots[index]  # type: ignore[return-value]  # slot < size is filled
+
+    def index_of(self, value: T) -> int:
+        """Return the index of the first element equal to ``value``, or -1. O(n)."""
+        for i in range(self._size):
+            if self._slots[i] == value:
+                return i
+        return -1
+
+    def to_list(self) -> list[T]:
+        """Return a new Python list with the elements in order. O(n)."""
+        return [self._slots[i] for i in range(self._size)]  # type: ignore[misc]
+
+    # ---------------------------------------------------------------- mutators
+    def push(self, value: T) -> None:
+        """Append ``value`` at the end. Amortised O(1)."""
+        self._ensure_room_for_one_more()
+        self._slots[self._size] = value
+        self._size += 1
+
+    def set(self, index: int, value: T) -> None:
+        """Replace the element at ``index``. O(1).
+
+        Raises:
+            IndexError: if ``index`` is not in ``[0, size)``.
+        """
+        self._check_index(index, self._size)
+        self._slots[index] = value
+
+    def insert(self, index: int, value: T) -> None:
+        """Insert ``value`` before position ``index``; ``index == size`` appends. O(n).
+
+        Raises:
+            IndexError: if ``index`` is not in ``[0, size]`` (note the closed end).
+        """
+        self._check_index(index, self._size + 1)
+        self._ensure_room_for_one_more()
+        # Shift right, walking backwards so no element is overwritten before it moves.
+        for i in range(self._size, index, -1):
+            self._slots[i] = self._slots[i - 1]
+        self._slots[index] = value
+        self._size += 1
+
+    def remove(self, index: int) -> T:
+        """Remove and return the element at ``index``. O(n).
+
+        Raises:
+            IndexError: if ``index`` is not in ``[0, size)``.
+        """
+        self._check_index(index, self._size)
+        removed = self._slots[index]
+        for i in range(index, self._size - 1):
+            self._slots[i] = self._slots[i + 1]
+        self._size -= 1
+        # Clear the freed slot so the array does not keep a stale reference alive.
+        self._slots[self._size] = None
+        return removed  # type: ignore[return-value]
+
+    # ------------------------------------------------------------ dunder sugar
+    def __len__(self) -> int:
+        """Support ``len(arr)``."""
+        return self._size
+
+    def __iter__(self) -> Iterator[T]:
+        """Iterate over the elements in order."""
+        for i in range(self._size):
+            yield self._slots[i]  # type: ignore[misc]
+
+    def __repr__(self) -> str:
+        """Debug view showing contents and capacity."""
+        return f"DynamicArray({self.to_list()!r}, capacity={self.capacity()})"
+
+    # ---------------------------------------------------------------- helpers
+    @staticmethod
+    def _check_index(index: int, upper_exclusive: int) -> None:
+        if not 0 <= index < upper_exclusive:
+            raise IndexError(f"index {index} out of range [0, {upper_exclusive})")
+
+    def _ensure_room_for_one_more(self) -> None:
+        """Grow (double) the backing store if it is full. O(n) when it grows."""
+        if self._size < len(self._slots):
+            return
+        bigger: list[T | None] = [None] * (len(self._slots) * GROWTH_FACTOR)
+        for i in range(self._size):
+            bigger[i] = self._slots[i]
+        self._slots = bigger
