@@ -1,12 +1,6 @@
-"""Dynamic programming lesson. See README.md in this folder."""
+"""Dynamic programming algorithms: one sub-package per algorithm. See README.md in this folder.
 
-from algorithms.dynamicprogramming.dynamic_programming import (
-    coin_change,
-    fibonacci,
-    fibonacci_bottom_up,
-    fibonacci_memo,
-    knapsack,
-    lcs,
-)
-
-__all__ = ["coin_change", "fibonacci", "fibonacci_bottom_up", "fibonacci_memo", "knapsack", "lcs"]
+This file deliberately imports nothing, so adding an algorithm folder never
+requires editing it. Import from the algorithm's own package, for example
+``from algorithms.dynamicprogramming.coinchange import coin_change``.
+"""

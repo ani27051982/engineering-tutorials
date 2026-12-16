@@ -25,7 +25,7 @@ new: [ 3 | 4 | 5 | 6 | _ | _ | _ | _ ]  head = 0
 
 ## When to use it
 
-* Breadth-first search (the graph lesson's BFS uses this queue).
+* Breadth-first search (`algorithms/graphtraversal/bfs` and Kahn's topological sort in `algorithms/graphordering/topologicalsortkahn` use this queue).
 * Task queues, buffering between a producer and a consumer, rate limiters.
 * In Go, a buffered channel is a concurrency-safe queue; this type is the
   single-goroutine data structure behind the idea.

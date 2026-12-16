@@ -1,10 +1,6 @@
-"""Two-pointer technique lesson. See README.md in this folder."""
+"""Two-pointer technique algorithms: one sub-package per algorithm. See README.md in this folder.
 
-from algorithms.twopointers.two_pointers import (
-    is_palindrome,
-    max_area,
-    pair_sum,
-    remove_duplicates,
-)
-
-__all__ = ["is_palindrome", "max_area", "pair_sum", "remove_duplicates"]
+This file deliberately imports nothing, so adding an algorithm folder never
+requires editing it. Import from the algorithm's own package, for example
+``from algorithms.twopointers.pairsum import pair_sum``.
+"""

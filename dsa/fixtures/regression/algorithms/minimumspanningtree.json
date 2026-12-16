@@ -1,0 +1,630 @@
+{
+  "mst": [
+    {
+      "name": "classic, distinct weights",
+      "n": 5,
+      "edges": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          3,
+          6
+        ],
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          3,
+          8
+        ],
+        [
+          1,
+          4,
+          5
+        ],
+        [
+          2,
+          4,
+          7
+        ],
+        [
+          3,
+          4,
+          9
+        ]
+      ],
+      "total_weight": 16,
+      "edge_count": 4,
+      "kruskal_edges": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          4,
+          5
+        ],
+        [
+          0,
+          3,
+          6
+        ]
+      ],
+      "mst_unique": true,
+      "normalised_edges": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          3,
+          6
+        ],
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "square, all weights equal",
+      "n": 4,
+      "edges": [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          2,
+          1
+        ],
+        [
+          2,
+          3,
+          1
+        ],
+        [
+          3,
+          0,
+          1
+        ]
+      ],
+      "total_weight": 3,
+      "edge_count": 3,
+      "kruskal_edges": [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          2,
+          1
+        ],
+        [
+          2,
+          3,
+          1
+        ]
+      ],
+      "mst_unique": false,
+      "normalised_edges": [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          2,
+          1
+        ],
+        [
+          2,
+          3,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "ties keep input order in kruskal",
+      "n": 4,
+      "edges": [
+        [
+          2,
+          3,
+          1
+        ],
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          2,
+          2
+        ],
+        [
+          0,
+          2,
+          2
+        ],
+        [
+          0,
+          3,
+          5
+        ]
+      ],
+      "total_weight": 4,
+      "edge_count": 3,
+      "kruskal_edges": [
+        [
+          2,
+          3,
+          1
+        ],
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          2,
+          2
+        ]
+      ],
+      "mst_unique": false,
+      "normalised_edges": [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "disconnected gives a forest",
+      "n": 5,
+      "edges": [
+        [
+          0,
+          1,
+          3
+        ],
+        [
+          3,
+          4,
+          1
+        ]
+      ],
+      "total_weight": 4,
+      "edge_count": 2,
+      "kruskal_edges": [
+        [
+          3,
+          4,
+          1
+        ],
+        [
+          0,
+          1,
+          3
+        ]
+      ],
+      "mst_unique": true,
+      "normalised_edges": [
+        [
+          0,
+          1,
+          3
+        ],
+        [
+          3,
+          4,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "self-loop ignored",
+      "n": 3,
+      "edges": [
+        [
+          0,
+          0,
+          -5
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          2
+        ]
+      ],
+      "total_weight": 4,
+      "edge_count": 2,
+      "kruskal_edges": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          2
+        ]
+      ],
+      "mst_unique": true,
+      "normalised_edges": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          2
+        ]
+      ]
+    },
+    {
+      "name": "parallel edges keep the cheapest",
+      "n": 2,
+      "edges": [
+        [
+          0,
+          1,
+          9
+        ],
+        [
+          1,
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          6
+        ]
+      ],
+      "total_weight": 4,
+      "edge_count": 1,
+      "kruskal_edges": [
+        [
+          1,
+          0,
+          4
+        ]
+      ],
+      "mst_unique": true,
+      "normalised_edges": [
+        [
+          0,
+          1,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "negative weights",
+      "n": 4,
+      "edges": [
+        [
+          0,
+          1,
+          -3
+        ],
+        [
+          1,
+          2,
+          -1
+        ],
+        [
+          2,
+          3,
+          4
+        ],
+        [
+          0,
+          3,
+          2
+        ],
+        [
+          0,
+          2,
+          0
+        ]
+      ],
+      "total_weight": -2,
+      "edge_count": 3,
+      "kruskal_edges": [
+        [
+          0,
+          1,
+          -3
+        ],
+        [
+          1,
+          2,
+          -1
+        ],
+        [
+          0,
+          3,
+          2
+        ]
+      ],
+      "mst_unique": true,
+      "normalised_edges": [
+        [
+          0,
+          1,
+          -3
+        ],
+        [
+          0,
+          3,
+          2
+        ],
+        [
+          1,
+          2,
+          -1
+        ]
+      ]
+    },
+    {
+      "name": "empty graph",
+      "n": 0,
+      "edges": [],
+      "total_weight": 0,
+      "edge_count": 0,
+      "kruskal_edges": [],
+      "mst_unique": true,
+      "normalised_edges": []
+    },
+    {
+      "name": "single vertex",
+      "n": 1,
+      "edges": [],
+      "total_weight": 0,
+      "edge_count": 0,
+      "kruskal_edges": [],
+      "mst_unique": true,
+      "normalised_edges": []
+    },
+    {
+      "name": "single edge, reversed endpoints",
+      "n": 2,
+      "edges": [
+        [
+          1,
+          0,
+          7
+        ]
+      ],
+      "total_weight": 7,
+      "edge_count": 1,
+      "kruskal_edges": [
+        [
+          1,
+          0,
+          7
+        ]
+      ],
+      "mst_unique": true,
+      "normalised_edges": [
+        [
+          0,
+          1,
+          7
+        ]
+      ]
+    },
+    {
+      "name": "equal parallel edges",
+      "n": 3,
+      "edges": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "total_weight": 5,
+      "edge_count": 2,
+      "kruskal_edges": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "mst_unique": true,
+      "normalised_edges": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "name": "cheapest edge first found late by prim",
+      "n": 6,
+      "edges": [
+        [
+          0,
+          1,
+          10
+        ],
+        [
+          1,
+          2,
+          10
+        ],
+        [
+          2,
+          3,
+          1
+        ],
+        [
+          3,
+          4,
+          1
+        ],
+        [
+          4,
+          5,
+          1
+        ],
+        [
+          0,
+          5,
+          2
+        ],
+        [
+          1,
+          4,
+          3
+        ]
+      ],
+      "total_weight": 8,
+      "edge_count": 5,
+      "kruskal_edges": [
+        [
+          2,
+          3,
+          1
+        ],
+        [
+          3,
+          4,
+          1
+        ],
+        [
+          4,
+          5,
+          1
+        ],
+        [
+          0,
+          5,
+          2
+        ],
+        [
+          1,
+          4,
+          3
+        ]
+      ],
+      "mst_unique": true,
+      "normalised_edges": [
+        [
+          0,
+          5,
+          2
+        ],
+        [
+          1,
+          4,
+          3
+        ],
+        [
+          2,
+          3,
+          1
+        ],
+        [
+          3,
+          4,
+          1
+        ],
+        [
+          4,
+          5,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "edge endpoint out of range",
+      "n": 2,
+      "edges": [
+        [
+          0,
+          2,
+          1
+        ]
+      ],
+      "total_weight": "error",
+      "edge_count": "error",
+      "kruskal_edges": "error",
+      "mst_unique": "error",
+      "normalised_edges": "error"
+    }
+  ]
+}

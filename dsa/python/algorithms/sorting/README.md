@@ -1,54 +1,35 @@
 # Sorting
 
-Five algorithms, each returning a **new** sorted list and never mutating the input.
+Every sort here returns a **new** sorted list and never mutates its input.
+Each algorithm has its own folder with code and a README.
+`C` is anything ordered with `<`; counting-style sorts take integers.
 
-| Function | Idea | Best | Average | Worst | Extra space | Stable |
-|---|---|---|---|---|---|---|
-| `insertion_sort` | grow a sorted prefix | O(n) | O(n²) | O(n²) | O(1)* | yes |
-| `merge_sort` | merge sorted runs (bottom-up) | O(n log n) | O(n log n) | O(n log n) | O(n) | yes |
-| `quick_sort` | partition around a pivot | O(n log n) | O(n log n) | O(n²)** | O(log n) | no |
-| `heap_sort` | max-heap, move max to the end | O(n log n) | O(n log n) | O(n log n) | O(1)* | no |
-| `counting_sort` | count each integer value | O(n + k) | O(n + k) | O(n + k) | O(k) | yes |
+| Algorithm | Status | One line | Time (best / avg / worst) | Extra space | Stable |
+|---|---|---|---|---|---|
+| bubblesort | coming | swap adjacent out-of-order pairs, stop early when a pass makes no swap | O(n) / O(n²) / O(n²) | O(1) | yes |
+| selectionsort | coming | repeatedly select the minimum of the unsorted suffix | O(n²) / O(n²) / O(n²) | O(1) | no |
+| [insertionsort](insertionsort/README.md) | ready | grow a sorted prefix one element at a time | O(n) / O(n²) / O(n²) | O(1) | yes |
+| [mergesort](mergesort/README.md) | ready | merge sorted runs of width 1, 2, 4, ... (bottom-up) | O(n log n) all cases | O(n) | yes |
+| [quicksort](quicksort/README.md) | ready | median-of-three pivot, three-way partition, recurse on smaller side | O(n log n) expected, O(n²) worst | O(log n) | no |
+| [heapsort](heapsort/README.md) | ready | build a max-heap in place, move the max to the end | O(n log n) all cases | O(1) | no |
+| [countingsort](countingsort/README.md) | ready | count each integer value, write them back in order | O(n + k) | O(k) | yes |
+| radixsort | coming | stable counting sort digit by digit (LSD) | O(d · (n + b)) | O(n + b) | yes |
+| bucketsort | coming | scatter into buckets by range, sort each, concatenate | O(n + k) avg, O(n²) worst | O(n + k) | yes* |
+| shellsort | coming | insertion sort over shrinking gaps | depends on gaps, e.g. O(n^1.5) | O(1) | no |
+| timsort | coming | find natural runs, extend with insertion sort, merge with galloping | O(n) / O(n log n) / O(n log n) | O(n) | yes |
 
-\* beyond the copy we return. \*\* vanishingly unlikely with median-of-three and a three-way partition.
-`k` is `max - min + 1`.
+`k` = value range, `d` = digits, `b` = base. \* if each bucket is sorted stably.
 
-## When to use which
-* **insertion sort**: tiny or nearly sorted inputs (real sorts switch to it below ~16 elements).
-* **merge sort**: guaranteed O(n log n) and stability; linked lists; external sorting.
-* **quick sort**: fastest in practice on arrays in memory; not stable.
-* **heap sort**: O(n log n) worst case with O(1) extra memory.
-* **counting sort**: integers from a small range (ages, scores).
-* In real Python code: `sorted()` / `list.sort()` (Timsort: stable, adaptive, O(n log n)).
-
-## How `quick_sort` stays safe
-* **Median-of-three pivot** (first, middle, last): sorted and reverse-sorted input no longer pick the worst pivot.
-* **Three-way partition** `< pivot | == pivot | > pivot`: many equal keys do not degrade to O(n²).
-* **Recurse on the smaller side, loop on the larger**: stack depth is O(log n) whatever happens.
-
-## API
-```python
-insertion_sort(items: Sequence[C]) -> list[C]
-merge_sort(items: Sequence[C]) -> list[C]
-quick_sort(items: Sequence[C]) -> list[C]
-heap_sort(items: Sequence[C]) -> list[C]
-counting_sort(items: Sequence[int]) -> list[int]
-```
-`C` is anything ordered with `<` (ints, strings, tuples, your own classes with `__lt__`).
+## Choosing
+* Tiny or nearly sorted: insertion sort. Guaranteed O(n log n) and stable: merge sort.
+* Fastest in practice in memory: quick sort. O(1) extra memory with a guarantee: heap sort.
+* Integers from a small range: counting sort (or radix sort for wider ranges).
+* In real Python code: `sorted()` / `list.sort()` (Timsort).
 
 ## Usage
 ```python
-from algorithms.sorting import merge_sort, quick_sort
+from algorithms.sorting.mergesort import merge_sort
+from algorithms.sorting.quicksort import quick_sort
 
-data = [29, -3, 14, 0, 14]
-assert merge_sort(data) == [-3, 0, 14, 14, 29]
-assert data == [29, -3, 14, 0, 14]          # input untouched
-assert quick_sort(["pear", "fig"]) == ["fig", "pear"]
+assert merge_sort([3, 1, 2]) == quick_sort([3, 1, 2]) == [1, 2, 3]
 ```
-
-## Common mistakes
-* Mutating the caller's list when the contract says "return a new list".
-* First/last-element pivot: O(n²) and a `RecursionError` on already sorted data (named regression test).
-* Two-way partition on many duplicates: O(n²) again.
-* Using `<=` vs `<` carelessly in merge: taking from the right on ties breaks stability.
-* Counting sort on a huge value range: memory explodes.

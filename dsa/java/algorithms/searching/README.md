@@ -1,54 +1,21 @@
-# Searching (`Searching`)
+# Searching
 
-Linear search for unsorted data, and binary search with two variations for sorted data.
+Algorithms that find a value (or the position where it would go) in a sequence, plus the
+"binary search on the answer" technique. Each algorithm lives in its own folder
+(`algorithms.searching.<folder>.<Class>`).
 
-## When to use which
-- **Linear search**: unsorted data, or tiny lists. O(n).
-- **Binary search**: sorted data. Each step halves the range: O(log n) (20 steps for a million
-  elements).
-- **Lower bound**: "where would this value go?", range queries, counting occurrences
-  (`lowerBound(x + 1) - lowerBound(x)`).
-- **Binary search on the answer**: when a yes/no predicate flips once over a range of candidate
-  answers (here: integer square root).
+| Folder | Summary | Time | Space | Status |
+|---|---|---|---|---|
+| [linearsearch](linearsearch/README.md) | scan left to right; works on unsorted data | O(n) | O(1) | done |
+| [binarysearch](binarysearch/README.md) | `binarySearch` (leftmost), `lowerBound`, `searchRotated` | O(log n) | O(1) | done |
+| [binarysearchonanswer](binarysearchonanswer/README.md) | binary search over candidate answers; `integerSquareRoot` | O(log range) | O(1) | done (more examples coming) |
+| jumpsearch | jump √n ahead, then scan back | O(√n) | O(1) | coming |
+| interpolationsearch | guess the position from the value | O(log log n) avg, O(n) worst | O(1) | coming |
+| exponentialsearch | double the bound, then binary search | O(log i) | O(1) | coming |
+| ternarysearch | find the peak of a unimodal function | O(log n) | O(1) | coming |
 
-## Complexity
-| Method | Time | Space |
-|---|---|---|
-| `linearSearch` | O(n) | O(1) |
-| `binarySearch`, `lowerBound`, `searchRotated` | O(log n) | O(1) |
-| `integerSquareRoot` | O(log n) | O(1) |
+All searches on sorted data expect **ascending** order and return `-1` when the target is absent.
 
-## API
-| Method | Returns |
-|---|---|
-| `linearSearch(items, target)` | first index or `-1` |
-| `binarySearch(sorted, target)` | **leftmost** index of `target` or `-1` |
-| `lowerBound(sorted, target)` | first `i` with `sorted[i] >= target` (`size` if none) |
-| `searchRotated(rotated, target)` | index in a rotated sorted list of distinct values, or `-1` |
-| `integerSquareRoot(n)` | `floor(sqrt(n))`; `IllegalArgumentException` for `n < 0` |
-
-## Usage
-```java
-List<Integer> xs = List.of(1, 2, 2, 2, 3);
-Searching.binarySearch(xs, 2); // 1 (leftmost)
-Searching.lowerBound(xs, 4);   // 5 (append position)
-Searching.searchRotated(List.of(4, 5, 6, 0, 1), 0); // 3
-```
-
-## The one loop to remember
-```
-lo = 0, hi = n                 // invariant: a[0..lo) < target <= a[hi..n)
-while lo < hi:
-    mid = lo + (hi - lo) / 2
-    if a[mid] < target: lo = mid + 1 else: hi = mid
-return lo
-```
-`binarySearch` is just `lowerBound` plus one equality check, which is why it naturally returns
-the leftmost match.
-
-## Common mistakes
-- Mixing half-open (`hi = n`) and closed (`hi = n - 1`) conventions in one loop, causing
-  infinite loops or skipped elements.
-- `(lo + hi) / 2` overflow (a real bug in the JDK for nine years).
-- Returning the first match found instead of the leftmost one.
-- Calling binary search on unsorted data: no error, just wrong answers.
+Tests: `tests/unit/algorithms/searching/<folder>/`, the `searching.json` fixture in
+`tests/regression/algorithms/SearchingFixturesTest.java`, and sorted output fed to binary search
+in `tests/integration/AlgorithmsSortingSearchingTest.java`.

@@ -1,0 +1,979 @@
+{
+  "activity_selection": [
+    {
+      "name": "classic",
+      "activities": [
+        [
+          1,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          3,
+          9
+        ],
+        [
+          5,
+          9
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          8,
+          11
+        ],
+        [
+          8,
+          12
+        ],
+        [
+          2,
+          14
+        ],
+        [
+          12,
+          16
+        ]
+      ],
+      "expected": [
+        0,
+        3,
+        7,
+        10
+      ]
+    },
+    {
+      "name": "empty",
+      "activities": [],
+      "expected": []
+    },
+    {
+      "name": "single",
+      "activities": [
+        [
+          2,
+          3
+        ]
+      ],
+      "expected": [
+        0
+      ]
+    },
+    {
+      "name": "touching is compatible",
+      "activities": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "expected": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "ties by start then index",
+      "activities": [
+        [
+          1,
+          3
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "expected": [
+        1,
+        2
+      ]
+    },
+    {
+      "name": "identical intervals",
+      "activities": [
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "expected": [
+        0,
+        2
+      ]
+    },
+    {
+      "name": "unsorted input",
+      "activities": [
+        [
+          5,
+          9
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          8,
+          9
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        4,
+        5
+      ]
+    },
+    {
+      "name": "zero length activities",
+      "activities": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "expected": [
+        2,
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "negative times",
+      "activities": [
+        [
+          -5,
+          -3
+        ],
+        [
+          -4,
+          -1
+        ],
+        [
+          -3,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "expected": [
+        0,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "start after finish is an error",
+      "activities": [
+        [
+          1,
+          3
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      "expected": "error"
+    }
+  ],
+  "fractional_knapsack": [
+    {
+      "name": "classic",
+      "weights": [
+        10,
+        20,
+        30
+      ],
+      "values": [
+        60,
+        100,
+        120
+      ],
+      "capacity": 50,
+      "expected": 240.0
+    },
+    {
+      "name": "capacity zero",
+      "weights": [
+        1,
+        2
+      ],
+      "values": [
+        10,
+        20
+      ],
+      "capacity": 0,
+      "expected": 0.0
+    },
+    {
+      "name": "empty",
+      "weights": [],
+      "values": [],
+      "capacity": 10,
+      "expected": 0.0
+    },
+    {
+      "name": "everything fits",
+      "weights": [
+        1,
+        2,
+        3
+      ],
+      "values": [
+        6,
+        10,
+        12
+      ],
+      "capacity": 100,
+      "expected": 28.0
+    },
+    {
+      "name": "one item split",
+      "weights": [
+        5
+      ],
+      "values": [
+        10
+      ],
+      "capacity": 4,
+      "expected": 8.0
+    },
+    {
+      "name": "thirds",
+      "weights": [
+        3
+      ],
+      "values": [
+        10
+      ],
+      "capacity": 1,
+      "expected": 3.3333333333333335
+    },
+    {
+      "name": "equal ratios",
+      "weights": [
+        2,
+        4,
+        6
+      ],
+      "values": [
+        4,
+        8,
+        12
+      ],
+      "capacity": 7,
+      "expected": 14.0
+    },
+    {
+      "name": "zero value item",
+      "weights": [
+        3,
+        2
+      ],
+      "values": [
+        0,
+        5
+      ],
+      "capacity": 4,
+      "expected": 5.0
+    },
+    {
+      "name": "unsorted ratios",
+      "weights": [
+        4,
+        1,
+        3,
+        2
+      ],
+      "values": [
+        8,
+        7,
+        9,
+        1
+      ],
+      "capacity": 5,
+      "expected": 18.0
+    },
+    {
+      "name": "zero weight is an error",
+      "weights": [
+        0,
+        2
+      ],
+      "values": [
+        5,
+        5
+      ],
+      "capacity": 3,
+      "expected": "error"
+    },
+    {
+      "name": "negative capacity is an error",
+      "weights": [
+        1
+      ],
+      "values": [
+        1
+      ],
+      "capacity": -1,
+      "expected": "error"
+    },
+    {
+      "name": "length mismatch is an error",
+      "weights": [
+        1,
+        2
+      ],
+      "values": [
+        1
+      ],
+      "capacity": 3,
+      "expected": "error"
+    },
+    {
+      "name": "negative value is an error",
+      "weights": [
+        1
+      ],
+      "values": [
+        -1
+      ],
+      "capacity": 1,
+      "expected": "error"
+    }
+  ],
+  "huffman": [
+    {
+      "name": "CLRS",
+      "frequencies": [
+        [
+          "a",
+          45
+        ],
+        [
+          "b",
+          13
+        ],
+        [
+          "c",
+          12
+        ],
+        [
+          "d",
+          16
+        ],
+        [
+          "e",
+          9
+        ],
+        [
+          "f",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a",
+          "0"
+        ],
+        [
+          "b",
+          "101"
+        ],
+        [
+          "c",
+          "100"
+        ],
+        [
+          "d",
+          "111"
+        ],
+        [
+          "e",
+          "1101"
+        ],
+        [
+          "f",
+          "1100"
+        ]
+      ],
+      "total_bits": 224
+    },
+    {
+      "name": "single symbol",
+      "frequencies": [
+        [
+          "x",
+          7
+        ]
+      ],
+      "codes": [
+        [
+          "x",
+          "0"
+        ]
+      ],
+      "total_bits": 7
+    },
+    {
+      "name": "two symbols",
+      "frequencies": [
+        [
+          "a",
+          3
+        ],
+        [
+          "b",
+          1
+        ]
+      ],
+      "codes": [
+        [
+          "a",
+          "1"
+        ],
+        [
+          "b",
+          "0"
+        ]
+      ],
+      "total_bits": 4
+    },
+    {
+      "name": "all equal",
+      "frequencies": [
+        [
+          "a",
+          1
+        ],
+        [
+          "b",
+          1
+        ],
+        [
+          "c",
+          1
+        ],
+        [
+          "d",
+          1
+        ]
+      ],
+      "codes": [
+        [
+          "a",
+          "00"
+        ],
+        [
+          "b",
+          "01"
+        ],
+        [
+          "c",
+          "10"
+        ],
+        [
+          "d",
+          "11"
+        ]
+      ],
+      "total_bits": 8
+    },
+    {
+      "name": "leaf ties with merged node",
+      "frequencies": [
+        [
+          "a",
+          1
+        ],
+        [
+          "b",
+          1
+        ],
+        [
+          "c",
+          2
+        ]
+      ],
+      "codes": [
+        [
+          "a",
+          "10"
+        ],
+        [
+          "b",
+          "11"
+        ],
+        [
+          "c",
+          "0"
+        ]
+      ],
+      "total_bits": 6
+    },
+    {
+      "name": "input order matters on ties",
+      "frequencies": [
+        [
+          "c",
+          2
+        ],
+        [
+          "b",
+          1
+        ],
+        [
+          "a",
+          1
+        ]
+      ],
+      "codes": [
+        [
+          "c",
+          "0"
+        ],
+        [
+          "b",
+          "10"
+        ],
+        [
+          "a",
+          "11"
+        ]
+      ],
+      "total_bits": 6
+    },
+    {
+      "name": "skewed",
+      "frequencies": [
+        [
+          "a",
+          1
+        ],
+        [
+          "b",
+          2
+        ],
+        [
+          "c",
+          4
+        ],
+        [
+          "d",
+          8
+        ],
+        [
+          "e",
+          16
+        ]
+      ],
+      "codes": [
+        [
+          "a",
+          "0000"
+        ],
+        [
+          "b",
+          "0001"
+        ],
+        [
+          "c",
+          "001"
+        ],
+        [
+          "d",
+          "01"
+        ],
+        [
+          "e",
+          "1"
+        ]
+      ],
+      "total_bits": 56
+    },
+    {
+      "name": "abracadabra",
+      "frequencies": [
+        [
+          "a",
+          5
+        ],
+        [
+          "b",
+          2
+        ],
+        [
+          "r",
+          2
+        ],
+        [
+          "c",
+          1
+        ],
+        [
+          "d",
+          1
+        ]
+      ],
+      "codes": [
+        [
+          "a",
+          "0"
+        ],
+        [
+          "b",
+          "110"
+        ],
+        [
+          "r",
+          "111"
+        ],
+        [
+          "c",
+          "100"
+        ],
+        [
+          "d",
+          "101"
+        ]
+      ],
+      "total_bits": 23
+    },
+    {
+      "name": "empty is an error",
+      "frequencies": [],
+      "codes": "error",
+      "total_bits": "error"
+    },
+    {
+      "name": "zero frequency is an error",
+      "frequencies": [
+        [
+          "a",
+          0
+        ],
+        [
+          "b",
+          1
+        ]
+      ],
+      "codes": "error",
+      "total_bits": "error"
+    },
+    {
+      "name": "duplicate symbol is an error",
+      "frequencies": [
+        [
+          "a",
+          1
+        ],
+        [
+          "a",
+          2
+        ]
+      ],
+      "codes": "error",
+      "total_bits": "error"
+    }
+  ],
+  "job_sequencing": [
+    {
+      "name": "classic",
+      "jobs": [
+        [
+          "a",
+          2,
+          100
+        ],
+        [
+          "b",
+          1,
+          19
+        ],
+        [
+          "c",
+          2,
+          27
+        ],
+        [
+          "d",
+          1,
+          25
+        ],
+        [
+          "e",
+          3,
+          15
+        ]
+      ],
+      "expected": {
+        "profit": 142,
+        "count": 3,
+        "schedule": [
+          "c",
+          "a",
+          "e"
+        ]
+      }
+    },
+    {
+      "name": "empty",
+      "jobs": [],
+      "expected": {
+        "profit": 0,
+        "count": 0,
+        "schedule": []
+      }
+    },
+    {
+      "name": "single",
+      "jobs": [
+        [
+          "x",
+          1,
+          5
+        ]
+      ],
+      "expected": {
+        "profit": 5,
+        "count": 1,
+        "schedule": [
+          "x"
+        ]
+      }
+    },
+    {
+      "name": "all same deadline",
+      "jobs": [
+        [
+          "a",
+          1,
+          10
+        ],
+        [
+          "b",
+          1,
+          30
+        ],
+        [
+          "c",
+          1,
+          20
+        ]
+      ],
+      "expected": {
+        "profit": 30,
+        "count": 1,
+        "schedule": [
+          "b"
+        ]
+      }
+    },
+    {
+      "name": "profit ties keep input order",
+      "jobs": [
+        [
+          "a",
+          2,
+          10
+        ],
+        [
+          "b",
+          2,
+          10
+        ],
+        [
+          "c",
+          2,
+          10
+        ]
+      ],
+      "expected": {
+        "profit": 20,
+        "count": 2,
+        "schedule": [
+          "b",
+          "a"
+        ]
+      }
+    },
+    {
+      "name": "large deadline",
+      "jobs": [
+        [
+          "a",
+          10,
+          1
+        ],
+        [
+          "b",
+          1,
+          2
+        ],
+        [
+          "c",
+          2,
+          3
+        ]
+      ],
+      "expected": {
+        "profit": 6,
+        "count": 3,
+        "schedule": [
+          "b",
+          "c",
+          "a"
+        ]
+      }
+    },
+    {
+      "name": "latest free slot",
+      "jobs": [
+        [
+          "a",
+          4,
+          20
+        ],
+        [
+          "b",
+          1,
+          10
+        ],
+        [
+          "c",
+          1,
+          40
+        ],
+        [
+          "d",
+          1,
+          30
+        ]
+      ],
+      "expected": {
+        "profit": 60,
+        "count": 2,
+        "schedule": [
+          "c",
+          "a"
+        ]
+      }
+    },
+    {
+      "name": "zero profit job still scheduled",
+      "jobs": [
+        [
+          "a",
+          1,
+          0
+        ],
+        [
+          "b",
+          2,
+          5
+        ]
+      ],
+      "expected": {
+        "profit": 5,
+        "count": 2,
+        "schedule": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "name": "deadline zero is an error",
+      "jobs": [
+        [
+          "a",
+          0,
+          5
+        ]
+      ],
+      "expected": "error"
+    },
+    {
+      "name": "negative profit is an error",
+      "jobs": [
+        [
+          "a",
+          1,
+          -5
+        ]
+      ],
+      "expected": "error"
+    }
+  ]
+}

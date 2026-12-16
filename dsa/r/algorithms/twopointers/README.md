@@ -1,52 +1,18 @@
 # Two pointers (R)
 
-File: [`two_pointers.R`](two_pointers.R) · functions `pair_sum`,
-`remove_duplicates`, `is_palindrome`, `max_area`
+Two indices walk through the data, usually from both ends towards each other, and each step rules out candidates that cannot be the answer: many O(n²) pair searches become one O(n) pass. Positions are 0-based.
 
-## Concept
-Two indices move through the data, usually from both ends towards each
-other, and each step rules out candidates that cannot be the answer. Many
-"check every pair" problems (O(n²)) become a single pass (O(n)).
+| Algorithm | What it does | Complexity | Status |
+|---|---|---|---|
+| [pairsum](pairsum/README.md) | two values of a sorted vector that add up to a target (`pair_sum`) | O(n) | built |
+| [removeduplicates](removeduplicates/README.md) | distinct values of a sorted vector (slow/fast pointers) (`remove_duplicates`) | O(n) | built |
+| [containerwithmostwater](containerwithmostwater/README.md) | two lines holding the most water; move the shorter side (`max_area`) | O(n) | built |
+| threesum | all distinct triples summing to zero | O(n²) | coming |
+| [validpalindrome](validpalindrome/README.md) | palindrome check on ASCII letters and digits, ignoring case (`is_palindrome`) | O(n) | built |
 
-* **pair_sum:** in a sorted vector, if the sum is too small move the left
-  pointer right, if too big move the right pointer left.
-* **remove_duplicates:** a slow "write" pointer and a fast "read" pointer;
-  sorted input puts duplicates next to each other.
-* **is_palindrome:** compare characters from both ends, skipping anything
-  that is not an ASCII letter or digit, ignoring case.
-* **max_area** (container with most water): always move the shorter side,
-  the only move that can lead to a bigger area.
-
-## When to use
-Sorted arrays, strings read from both ends, sliding windows, merging two
-sorted sequences.
-
-## Complexity
-All four run in O(n) time. `pair_sum` and `max_area` use O(1) extra space;
-`remove_duplicates` returns a new vector; `is_palindrome` splits the string
-into characters (O(n)).
-
-## API
-| Function | Returns |
-|---|---|
-| `pair_sum(sorted, target)` | `c(i, j)` 0-based with `i < j`, or `integer(0)` |
-| `remove_duplicates(sorted)` | new numeric vector of distinct values |
-| `is_palindrome(text)` | `TRUE`/`FALSE`; `""` is a palindrome |
-| `max_area(heights)` | largest `(j - i) * min(h[i], h[j])`, 0 for fewer than two lines |
-
-## Usage
-```r
-source("load_all.R")
-pair_sum(c(1, 2, 4, 7, 11, 15), 15)   # 2 4
-remove_duplicates(c(0, 0, 1, 1, 2))   # 0 1 2
-is_palindrome("No 'x' in Nixon")      # TRUE
-max_area(c(1, 8, 6, 2, 5, 4, 8, 3, 7))  # 49
-```
-
-## Common mistakes
-* Using two pointers on unsorted input for `pair_sum`: the discard rule is
-  only valid when the vector is sorted.
-* `while (i <= j)` in `pair_sum` pairs an element with itself.
-* Moving the taller side in `max_area`.
-* Locale-dependent character classes in R (`[[:alnum:]]` matches accented
-  letters); the lesson uses an explicit ASCII class so all languages agree.
+## Adding an algorithm here
+Create `algorithms/twopointers/<algorithm>/` with the code (`<snake_case>.R`,
+roxygen `#'` comments, Big-O in the doc comment) and a `README.md`, add
+`tests/unit/test-algorithms_twopointers_<algorithm>.R`, and change the row above
+from "coming" to a link. `load_all.R` finds the new file by itself; see
+"Adding a lesson" in [`dsa/r/README.md`](../../README.md).

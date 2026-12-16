@@ -9,7 +9,7 @@
 #   * slots 1..count hold the elements in order; slots after count are unused
 #   * capacity starts at 4, doubles when a write would overflow, never shrinks
 #
-# R performance note (read this once, it applies to Stack, Queue and MinHeap
+# R performance note (read this once, it applies to Stack, Queue and GraphMinHeap
 # too): writing one element of a vector or list that lives in an R6 field,
 # as in `private$slots[i] <- list(x)`, makes R copy the WHOLE list, because
 # the value is reachable from the object's environment as well as from the

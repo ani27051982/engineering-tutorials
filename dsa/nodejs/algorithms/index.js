@@ -1,18 +1,24 @@
 /**
- * Barrel file: re-exports every tutorial algorithm.
+ * Algorithms barrel: re-exports every category's own `index.js`.
+ *
+ * All 15 categories are listed already, so adding a lesson never touches this
+ * file: a lesson only edits its own category's `index.js`.
+ * `graphutil/` is support code and is intentionally not re-exported.
+ *
  * @module algorithms
  */
-export { ascending, insertionSort, mergeSort, quickSort, heapSort, countingSort } from './sorting/sorting.js';
-export { linearSearch, binarySearch, lowerBound, searchRotated, integerSqrt } from './searching/searching.js';
-export { Graph, UNREACHABLE } from './graph/graph.js';
-export { MinHeap } from './graph/min-heap.js';
-export {
-  fibonacci,
-  fibonacciMemo,
-  fibonacciBottomUp,
-  MAX_SAFE_FIBONACCI_N,
-  coinChange,
-  lcs,
-  knapsack,
-} from './dynamicprogramming/dynamic-programming.js';
-export { pairSum, removeDuplicates, isPalindrome, maxArea, mergeSortedArrays } from './twopointers/two-pointers.js';
+export * from './sorting/index.js';
+export * from './searching/index.js';
+export * from './graphtraversal/index.js';
+export * from './shortestpath/index.js';
+export * from './minimumspanningtree/index.js';
+export * from './graphordering/index.js';
+export * from './dynamicprogramming/index.js';
+export * from './greedy/index.js';
+export * from './backtracking/index.js';
+export * from './divideandconquer/index.js';
+export * from './twopointers/index.js';
+export * from './slidingwindow/index.js';
+export * from './stringmatching/index.js';
+export * from './bitmanipulation/index.js';
+export * from './math/index.js';

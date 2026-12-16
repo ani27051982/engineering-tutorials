@@ -1,0 +1,540 @@
+{
+  "builder": [
+    {
+      "name": "empty builder",
+      "ops": [
+        [
+          "length"
+        ],
+        [
+          "capacity"
+        ],
+        [
+          "to_string"
+        ],
+        [
+          "char_at",
+          0
+        ],
+        [
+          "delete",
+          0,
+          0
+        ],
+        [
+          "delete",
+          0,
+          1
+        ],
+        [
+          "insert",
+          1,
+          "x"
+        ],
+        [
+          "reverse"
+        ],
+        [
+          "to_string"
+        ]
+      ],
+      "expected": [
+        0,
+        16,
+        "",
+        "error",
+        null,
+        "error",
+        "error",
+        null,
+        ""
+      ]
+    },
+    {
+      "name": "append, insert and delete",
+      "ops": [
+        [
+          "append",
+          "hello"
+        ],
+        [
+          "append",
+          " world"
+        ],
+        [
+          "to_string"
+        ],
+        [
+          "length"
+        ],
+        [
+          "insert",
+          0,
+          ">> "
+        ],
+        [
+          "insert",
+          14,
+          "!"
+        ],
+        [
+          "to_string"
+        ],
+        [
+          "delete",
+          0,
+          3
+        ],
+        [
+          "to_string"
+        ],
+        [
+          "delete",
+          5,
+          11
+        ],
+        [
+          "to_string"
+        ],
+        [
+          "char_at",
+          5
+        ],
+        [
+          "char_at",
+          6
+        ],
+        [
+          "char_at",
+          -1
+        ],
+        [
+          "delete",
+          3,
+          2
+        ],
+        [
+          "delete",
+          0,
+          7
+        ],
+        [
+          "length"
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        "hello world",
+        11,
+        null,
+        null,
+        ">> hello world!",
+        null,
+        "hello world!",
+        null,
+        "hello!",
+        "!",
+        "error",
+        "error",
+        "error",
+        "error",
+        6
+      ]
+    },
+    {
+      "name": "capacity doubles until the text fits",
+      "ops": [
+        [
+          "append",
+          "abcdefghijklmnop"
+        ],
+        [
+          "capacity"
+        ],
+        [
+          "append",
+          "q"
+        ],
+        [
+          "capacity"
+        ],
+        [
+          "append",
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        ],
+        [
+          "capacity"
+        ],
+        [
+          "length"
+        ],
+        [
+          "clear"
+        ],
+        [
+          "length"
+        ],
+        [
+          "capacity"
+        ],
+        [
+          "to_string"
+        ],
+        [
+          "append",
+          ""
+        ],
+        [
+          "to_string"
+        ]
+      ],
+      "expected": [
+        null,
+        16,
+        null,
+        32,
+        null,
+        64,
+        57,
+        null,
+        0,
+        64,
+        "",
+        null,
+        ""
+      ]
+    },
+    {
+      "name": "insert can trigger growth",
+      "ops": [
+        [
+          "append",
+          "0123456789"
+        ],
+        [
+          "insert",
+          5,
+          "abcdefghij"
+        ],
+        [
+          "capacity"
+        ],
+        [
+          "to_string"
+        ],
+        [
+          "length"
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        32,
+        "01234abcdefghij56789",
+        20
+      ]
+    },
+    {
+      "name": "reverse in place",
+      "ops": [
+        [
+          "append",
+          "stressed"
+        ],
+        [
+          "reverse"
+        ],
+        [
+          "to_string"
+        ],
+        [
+          "insert",
+          0,
+          "!"
+        ],
+        [
+          "reverse"
+        ],
+        [
+          "to_string"
+        ],
+        [
+          "char_at",
+          0
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        "desserts",
+        null,
+        null,
+        "stressed!",
+        "s"
+      ]
+    },
+    {
+      "name": "empty inserts and inserts at the end",
+      "ops": [
+        [
+          "append",
+          "ab"
+        ],
+        [
+          "insert",
+          1,
+          ""
+        ],
+        [
+          "insert",
+          2,
+          "cd"
+        ],
+        [
+          "insert",
+          4,
+          "e"
+        ],
+        [
+          "insert",
+          6,
+          "z"
+        ],
+        [
+          "to_string"
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        "error",
+        "abcde"
+      ]
+    }
+  ],
+  "reverse_words": [
+    {
+      "s": "the sky is blue",
+      "expected": "blue is sky the"
+    },
+    {
+      "s": "  hello world  ",
+      "expected": "world hello"
+    },
+    {
+      "s": "a good   example",
+      "expected": "example good a"
+    },
+    {
+      "s": "",
+      "expected": ""
+    },
+    {
+      "s": "   ",
+      "expected": ""
+    },
+    {
+      "s": "single",
+      "expected": "single"
+    },
+    {
+      "s": "Hello, World!",
+      "expected": "World! Hello,"
+    }
+  ],
+  "is_anagram": [
+    {
+      "a": "listen",
+      "b": "silent",
+      "expected": true
+    },
+    {
+      "a": "rat",
+      "b": "car",
+      "expected": false
+    },
+    {
+      "a": "",
+      "b": "",
+      "expected": true
+    },
+    {
+      "a": "a",
+      "b": "A",
+      "expected": false
+    },
+    {
+      "a": "dormitory",
+      "b": "dirtyroom",
+      "expected": true
+    },
+    {
+      "a": "dormitory",
+      "b": "dirty room",
+      "expected": false
+    },
+    {
+      "a": "aab",
+      "b": "abb",
+      "expected": false
+    },
+    {
+      "a": "abc",
+      "b": "ab",
+      "expected": false
+    },
+    {
+      "a": "a b!",
+      "b": "!b a",
+      "expected": true
+    }
+  ],
+  "rle_encode": [
+    {
+      "s": "",
+      "expected": ""
+    },
+    {
+      "s": "a",
+      "expected": "1a"
+    },
+    {
+      "s": "aaabcc",
+      "expected": "3a1b2c"
+    },
+    {
+      "s": "aaaaaaaaaaaab",
+      "expected": "12a1b"
+    },
+    {
+      "s": "abcabc",
+      "expected": "1a1b1c1a1b1c"
+    },
+    {
+      "s": "a1",
+      "expected": "error"
+    },
+    {
+      "s": "  !!",
+      "expected": "2 2!"
+    },
+    {
+      "s": "AAaa",
+      "expected": "2A2a"
+    }
+  ],
+  "rle_decode": [
+    {
+      "s": "",
+      "expected": ""
+    },
+    {
+      "s": "3a1b2c",
+      "expected": "aaabcc"
+    },
+    {
+      "s": "12a1b",
+      "expected": "aaaaaaaaaaaab"
+    },
+    {
+      "s": "2a1a",
+      "expected": "aaa"
+    },
+    {
+      "s": "a",
+      "expected": "error"
+    },
+    {
+      "s": "3",
+      "expected": "error"
+    },
+    {
+      "s": "0a",
+      "expected": "error"
+    },
+    {
+      "s": "03a",
+      "expected": "error"
+    },
+    {
+      "s": "3a2",
+      "expected": "error"
+    },
+    {
+      "s": "2 2!",
+      "expected": "  !!"
+    },
+    {
+      "s": "10z",
+      "expected": "zzzzzzzzzz"
+    }
+  ],
+  "longest_common_prefix": [
+    {
+      "strings": [
+        "flower",
+        "flow",
+        "flight"
+      ],
+      "expected": "fl"
+    },
+    {
+      "strings": [
+        "dog",
+        "racecar",
+        "car"
+      ],
+      "expected": ""
+    },
+    {
+      "strings": [],
+      "expected": ""
+    },
+    {
+      "strings": [
+        "alone"
+      ],
+      "expected": "alone"
+    },
+    {
+      "strings": [
+        "",
+        "abc"
+      ],
+      "expected": ""
+    },
+    {
+      "strings": [
+        "same",
+        "same"
+      ],
+      "expected": "same"
+    },
+    {
+      "strings": [
+        "prefix",
+        "pre",
+        "prefixes"
+      ],
+      "expected": "pre"
+    },
+    {
+      "strings": [
+        "abc",
+        "abd",
+        "ab"
+      ],
+      "expected": "ab"
+    },
+    {
+      "strings": [
+        "Abc",
+        "abc"
+      ],
+      "expected": ""
+    }
+  ]
+}

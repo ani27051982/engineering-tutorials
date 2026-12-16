@@ -46,6 +46,6 @@ list.popBack();    // 7
 ## Common mistakes
 - **Stale tail.** Every operation that can remove the last node (`popBack`, `remove`,
   popping the only node, `reverse`) must update `tail`. Otherwise the next `pushBack`
-  attaches to a detached node and the value vanishes (see `tests/regression/known-bugs.test.js`).
+  attaches to a detached node and the value vanishes (see `tests/regression/datastructures-known-bugs.test.js`).
 - Losing the rest of the list in `reverse` by overwriting `current.next` before saving it.
 - Forgetting the empty and one-element cases, where head and tail are the same node.

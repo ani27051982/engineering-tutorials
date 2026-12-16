@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.NullNode;
 import com.fasterxml.jackson.databind.node.TextNode;
+import org.junit.jupiter.api.DynamicTest;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -14,24 +15,38 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.function.Function;
+import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
- * Helpers for the shared JSON fixtures in {@code dsa/fixtures/regression}.
+ * The one shared helper of the regression suite: loads the JSON fixtures in
+ * {@code dsa/fixtures/regression} and replays them.
+ *
+ * <p>Lesson authors READ this class and call it from their own fixture test file; adding a lesson
+ * should never require editing it. Typical calls:
+ * <pre>{@code
+ * JsonNode doc = Fixtures.load("algorithms/searching.json");
+ * Fixtures.each(doc.get("cases")).map(c -> ...);                       // one DynamicTest per case
+ * Fixtures.scriptTests("datastructures/stack.json", () -> Map.of(...)); // operation scripts
+ * Fixtures.sortingTests("bubbleSort", BubbleSort::bubbleSort);         // sorting.json cases
+ * }</pre>
  *
  * <p>The fixtures are produced by {@code tools/generate_fixtures.py} and read by all six
- * languages, so a disagreement with them means this implementation drifted from the
- * reference. Encoding: {@code null} = the operation returns nothing, {@code "error"} = the
- * operation must fail.
+ * languages, so a disagreement with them means this implementation drifted from the reference.
+ * Encoding: {@code null} = the operation returns nothing, {@code "error"} = the operation must
+ * fail.
  */
 public final class Fixtures {
 
     /** Shared, thread-safe Jackson mapper. */
     public static final ObjectMapper MAPPER = new ObjectMapper();
 
-    /** Fixture directory, relative to the dsa/java folder (Surefire's working directory). */
+    /** {@code dsa/fixtures/regression}, relative to the dsa/java folder (Surefire's working directory). */
     private static final Path DIRECTORY = Path.of("..", "fixtures", "regression");
 
     /**
@@ -49,17 +64,28 @@ public final class Fixtures {
     }
 
     /**
-     * Reads {@code ../fixtures/regression/<name>.json}.
+     * Reads a fixture file.
      *
-     * @param name file name without extension, e.g. {@code "array"}
+     * @param relativePath path below {@code dsa/fixtures/regression}, with extension, e.g.
+     *                     {@code "algorithms/sorting.json"} or {@code "datastructures/stack.json"}
      * @return the parsed document
      */
-    public static JsonNode load(String name) {
+    public static JsonNode load(String relativePath) {
         try {
-            return MAPPER.readTree(DIRECTORY.resolve(name + ".json").toFile());
+            return MAPPER.readTree(DIRECTORY.resolve(relativePath).toFile());
         } catch (IOException e) {
-            throw new UncheckedIOException("cannot read fixture " + name, e);
+            throw new UncheckedIOException("cannot read fixture " + relativePath, e);
         }
+    }
+
+    /**
+     * Streams the elements of a JSON array, e.g. {@code each(doc.get("cases"))}.
+     *
+     * @param array a JSON array
+     * @return its elements in order
+     */
+    public static Stream<JsonNode> each(JsonNode array) {
+        return StreamSupport.stream(array.spliterator(), false);
     }
 
     /**
@@ -82,6 +108,17 @@ public final class Fixtures {
      */
     public static int[] intArray(JsonNode array) {
         return ints(array).stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    /**
+     * Converts a JSON array of integer arrays (rows may differ in length) into an {@code int[][]}.
+     * Graph fixtures use it for {@code edges}: each row is {@code [u, v]} or {@code [u, v, w]}.
+     *
+     * @param rows a JSON array of JSON arrays of integers
+     * @return the rows as a jagged array
+     */
+    public static int[][] intMatrix(JsonNode rows) {
+        return each(rows).map(Fixtures::intArray).toArray(int[][]::new);
     }
 
     /**
@@ -129,5 +166,36 @@ public final class Fixtures {
             }
             assertJsonEquals(expected.get(i), actual, "step " + i + " " + op);
         }
+    }
+
+    /**
+     * One dynamic test per case of an operation-script fixture ({@code {"cases": [{name, ops,
+     * expected}]}}), each replayed with {@link #runScript} against a fresh object.
+     *
+     * @param relativePath fixture path, e.g. {@code "datastructures/stack.json"}
+     * @param freshOps     called once per case; must create a new object and return its
+     *                     operation map (see {@link #runScript})
+     * @return the tests, named {@code "<file>: <case name>"}
+     */
+    public static Stream<DynamicTest> scriptTests(String relativePath,
+                                                  Supplier<Map<String, Function<JsonNode, Object>>> freshOps) {
+        return each(load(relativePath).get("cases"))
+                .map(c -> DynamicTest.dynamicTest(relativePath + ": " + c.get("name").asText(),
+                        () -> runScript(c, freshOps.get())));
+    }
+
+    /**
+     * One dynamic test per case of {@code algorithms/sorting.json}, run against one sort. Each
+     * sorting lesson's fixture test calls this with its own sort, so a new sort never edits
+     * another lesson's test.
+     *
+     * @param sortName name for the report, e.g. {@code "mergeSort"}
+     * @param sort     returns a new ascending list
+     * @return the tests, named {@code "<sortName>: <case name>"}
+     */
+    public static Stream<DynamicTest> sortingTests(String sortName, UnaryOperator<List<Integer>> sort) {
+        return each(load("algorithms/sorting.json").get("cases"))
+                .map(c -> DynamicTest.dynamicTest(sortName + ": " + c.get("name").asText(),
+                        () -> assertJsonEquals(c.get("expected"), sort.apply(ints(c.get("input"))), sortName)));
     }
 }

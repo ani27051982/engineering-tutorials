@@ -1,4 +1,7 @@
-// Package integration holds tests that use two or more topics together.
+// Package integration holds tests that use two or more topics together, one
+// scenario per file. File names start with the area they are about
+// (algorithms_... or datastructures_...), and shared helpers live in
+// helpers_test.go.
 //
 // Every test file in this folder starts with the build constraint
 //

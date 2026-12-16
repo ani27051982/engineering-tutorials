@@ -1,4 +1,6 @@
-//! Helpers shared by the integration tests.
+//! Helpers shared by the integration tests. Use them from any test file
+//! (`use crate::support::SplitMix64;`); adding a test should never require
+//! editing this file.
 
 /// A tiny deterministic pseudo-random generator (SplitMix64).
 ///

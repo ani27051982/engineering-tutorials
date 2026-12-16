@@ -2,7 +2,7 @@
 <!--
   DSA tutorials in Java.
 
-  Layout note: the lessons live in plain topic folders (datastructures/array, algorithms/graph, ...)
+  Layout note: the lessons live in plain topic folders (datastructures/array, algorithms/sorting/mergesort, ...)
   so that every language in this repo has the same visible tree. Maven's default src/main/java
   layout would hide them three folders deep, so <sourceDirectory> points at the project base
   directory and the compiler excludes tests/** and target/**. Tests live under tests/ and are

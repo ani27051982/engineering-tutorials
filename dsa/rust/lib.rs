@@ -1,21 +1,17 @@
 //! # dsa: data structures and algorithms in Rust
 //!
 //! Teaching implementations of the classic data structures and algorithms
-//! used by every language in this repository. Each topic is one module that
-//! lives in its own folder next to a `README.md` that explains the lesson:
+//! used by every language in this repository. Each lesson is one module that
+//! lives in its own folder next to a `README.md` that explains it:
 //!
-//! | Module | Folder |
-//! |---|---|
-//! | [`datastructures::array`] | `datastructures/array/` |
-//! | [`datastructures::linkedlist`] | `datastructures/linkedlist/` |
-//! | [`datastructures::stack`] | `datastructures/stack/` |
-//! | [`datastructures::queue`] | `datastructures/queue/` |
-//! | [`datastructures::binarysearchtree`] | `datastructures/binarysearchtree/` |
-//! | [`algorithms::sorting`] | `algorithms/sorting/` |
-//! | [`algorithms::searching`] | `algorithms/searching/` |
-//! | [`algorithms::graph`] | `algorithms/graph/` |
-//! | [`algorithms::dynamicprogramming`] | `algorithms/dynamicprogramming/` |
-//! | [`algorithms::twopointers`] | `algorithms/twopointers/` |
+//! * `datastructures/<topic>/`: one folder per data structure
+//!   ([`datastructures`] lists all fifteen, built and coming).
+//! * `algorithms/<category>/<algorithm>/`: one folder per algorithm, grouped
+//!   in fifteen categories ([`algorithms`]). For example
+//!   [`algorithms::sorting::mergesort`] lives in `algorithms/sorting/mergesort/`
+//!   and [`algorithms::graphtraversal::bfs`] in `algorithms/graphtraversal/bfs/`.
+//! * `algorithms/graphutil/`: shared support code (edge lists to adjacency
+//!   lists) for the graph lessons.
 //!
 //! ## Conventions used throughout the crate
 //!

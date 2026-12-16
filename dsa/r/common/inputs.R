@@ -20,3 +20,19 @@ as_numeric_vector <- function(xs, what = "input") {
   }
   as.numeric(xs)
 }
+
+#' Check a single non-negative whole number argument (a size, count or amount).
+#'
+#' Shared by the algorithm lessons that take a count such as `n`, `amount`
+#' or `capacity`. Returning a double (not an integer) keeps arithmetic on the
+#' result exact beyond R's 32-bit integer range.
+#'
+#' @param x Candidate value.
+#' @param name Argument name for the error message.
+#' @return `x` as a double; `tutorial_value_error` otherwise.
+as_whole_count <- function(x, name) {
+  if (!is.numeric(x) || length(x) != 1L || is.na(x) || x < 0 || x != floor(x)) {
+    raise_value_error(sprintf("%s must be a single non-negative whole number", name))
+  }
+  as.numeric(x)
+}

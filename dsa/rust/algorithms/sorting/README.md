@@ -1,71 +1,50 @@
 # Sorting (Rust)
 
-Five sorts in [`mod.rs`](mod.rs). Each takes `&[T]` and returns a **new** sorted `Vec<T>`; the
-input is borrowed immutably, so the compiler guarantees it is never mutated.
+Every sort lives in its own folder with a `mod.rs` and a `README.md`. Each one takes `&[T]` and
+returns a **new** sorted `Vec<T>`; the input is borrowed immutably, so the compiler guarantees it
+is never mutated. In real code use `slice::sort` (stable) or `slice::sort_unstable`.
 
-## Concept
+| Folder | Function | One-line summary | Time (best / avg / worst) | Extra space | Stable | Status |
+|---|---|---|---|---|---|---|
+| `bubblesort/` | | swap adjacent out-of-order pairs until a pass makes no swap | O(n) / O(n²) / O(n²) | O(1) | yes | coming |
+| `selectionsort/` | | repeatedly move the smallest remaining element to the front | O(n²) | O(1) | no | coming |
+| [`insertionsort/`](insertionsort/README.md) | `insertion_sort` | grow a sorted prefix, sliding each new element left | O(n) / O(n²) / O(n²) | O(1) | yes | built |
+| [`mergesort/`](mergesort/README.md) | `merge_sort` | sort both halves recursively, merge them | O(n log n) always | O(n) | yes | built |
+| [`quicksort/`](quicksort/README.md) | `quick_sort` | median-of-three pivot, three-way partition, recurse on the smaller side | O(n) / O(n log n) / O(n²) unlikely | O(log n) | no | built |
+| [`heapsort/`](heapsort/README.md) | `heap_sort` | build a max-heap in place, move the max to the end | O(n log n) always | O(1) | no | built |
+| [`countingsort/`](countingsort/README.md) | `counting_sort` | count each integer value, write them out in order | O(n + k) | O(k) | yes | built |
+| `radixsort/` | | stable counting sort digit by digit | O(d · (n + b)) | O(n + b) | yes | coming |
+| `bucketsort/` | | scatter into range buckets, sort each, concatenate | O(n + k) avg / O(n²) | O(n + k) | yes | coming |
+| `shellsort/` | | insertion sort over shrinking gaps | depends on gaps, ~O(n^1.3) | O(1) | no | coming |
+| `timsort/` | | find natural runs, extend short ones with insertion sort, merge | O(n) / O(n log n) / O(n log n) | O(n) | yes | coming |
 
-| Algorithm | Idea |
-|---|---|
-| `insertion_sort` | Grow a sorted prefix; slide each new element left past larger ones. |
-| `merge_sort` | Split in half, sort both halves recursively, merge the sorted halves. |
-| `quick_sort` | Pick a pivot, partition into `< pivot`, `== pivot`, `> pivot`, sort the outer parts. |
-| `heap_sort` | Build a max-heap in place, then repeatedly move the max to the end. |
-| `counting_sort` | Count occurrences of each integer value, then write them out in order. |
+`k = max − min + 1`; `d` digits in base `b`. "Extra space" ignores the output copy every
+function makes.
 
-`quick_sort` uses three defences that every production quicksort needs:
+## Shared test helpers
 
-1. **Median-of-three pivot** (first, middle, last), so sorted or reversed input splits evenly.
-2. **Three-way partition**, so many equal keys finish in one pass.
-3. **Recurse on the smaller part, loop on the larger**, so the recursion depth is at most
-   log₂ n even in a bad case.
-
-## When to use which
-
-* Real code: `slice::sort` (stable, merge-based) or `slice::sort_unstable` (quicksort-based).
-* `insertion_sort`: tiny or nearly sorted inputs (real sorts use it for short runs).
-* `merge_sort`: you need stability or guaranteed O(n log n); it needs O(n) extra memory.
-* `quick_sort`: fastest in practice in memory; not stable.
-* `heap_sort`: guaranteed O(n log n) with O(1) extra space; not stable, poor cache behaviour.
-* `counting_sort`: integers in a small range (ages, scores, bytes).
-
-## Complexity
-
-| Algorithm | Best | Average | Worst | Extra space | Stable |
-|---|---|---|---|---|---|
-| insertion | O(n) | O(n²) | O(n²) | O(1) | yes |
-| merge | O(n log n) | O(n log n) | O(n log n) | O(n) | yes |
-| quick | O(n) | O(n log n) | O(n²), very unlikely | O(log n) | no |
-| heap | O(n log n) | O(n log n) | O(n log n) | O(1) | no |
-| counting | O(n + k) | O(n + k) | O(n + k) | O(k) | yes |
-
-`k = max − min + 1`. "Extra space" ignores the output copy every function makes.
-
-## API
+`testsupport.rs` (compiled only for `cargo test`) has `check_sorts_i64(name, sort)`, which runs a
+sort over the standard edge cases (empty, one element, sorted, reversed, duplicates, negatives,
+all equal) and checks the input is untouched, plus `stability_case()` for stable sorts. A new
+sort's unit tests can call them:
 
 ```rust
-pub fn insertion_sort<T: Ord + Clone>(input: &[T]) -> Vec<T>;
-pub fn merge_sort<T: Ord + Clone>(input: &[T]) -> Vec<T>;
-pub fn quick_sort<T: Ord + Clone>(input: &[T]) -> Vec<T>;
-pub fn heap_sort<T: Ord + Clone>(input: &[T]) -> Vec<T>;
-pub fn counting_sort(input: &[i64]) -> Result<Vec<i64>, DsaError>; // RangeTooLarge above 2^24
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::algorithms::sorting::testsupport::check_sorts_i64;
+
+    #[test]
+    fn sorts_edge_cases_without_mutating_input() {
+        check_sorts_i64("bubble_sort", bubble_sort);
+    }
+}
 ```
 
-## Usage
+## Picking one
 
-```rust
-use dsa::algorithms::sorting::{merge_sort, quick_sort, counting_sort};
-
-let data = [29, -3, 14, 0, 14];
-assert_eq!(merge_sort(&data), vec![-3, 0, 14, 14, 29]);
-assert_eq!(quick_sort(&["pear", "fig"]), vec!["fig", "pear"]);
-assert_eq!(counting_sort(&data)?, vec![-3, 0, 14, 14, 29]);
-```
-
-## Common mistakes
-
-* Quicksort with a first-element pivot and recursion on both sides: O(n²) time and n-deep
-  recursion on sorted input (guarded by `quick_sort_on_10000_sorted_elements_does_not_overflow_the_stack`).
-* Two-way partitioning with many equal keys (guarded by `..._10000_equal_elements_...`).
-* Using `<` instead of `<=` in the merge step, which silently breaks stability.
-* Computing `(lo + hi) / 2` or `max - min` in a type that can overflow.
+* Tiny or nearly sorted input: insertion sort (real sorts use it for short runs).
+* Need stability or guaranteed O(n log n): merge sort (O(n) extra memory).
+* Fastest in memory, stability not needed: quick sort.
+* Guaranteed O(n log n) with O(1) extra space: heap sort.
+* Integers in a small range (ages, scores, bytes): counting sort.

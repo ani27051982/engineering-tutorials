@@ -1,46 +1,29 @@
 # Sorting
 
-Five algorithms that every programmer should be able to explain. All of them
-return a **new** array and never mutate their input.
+Every sort here returns a **new** array and never mutates its input. The
+comparison sorts take an optional comparator with the `Array#sort` contract
+(negative / 0 / positive); the default is numeric ascending, `ascending` from
+[`comparators.js`](comparators.js). Remember that `[10, 9, 100].sort()` with no
+comparator sorts as **strings**.
 
-File: [`sorting.js`](sorting.js)
+| Algorithm | Folder | Summary | Time (best / avg / worst) | Space | Stable |
+|---|---|---|---|---|---|
+| Bubble sort | `bubblesort/` (coming) | swap adjacent out-of-order pairs | O(n) / O(n^2) / O(n^2) | O(1) | yes |
+| Selection sort | `selectionsort/` (coming) | repeatedly select the minimum | O(n^2) all cases | O(1) | no |
+| Insertion sort | [insertionsort](insertionsort/README.md) | grow a sorted prefix | O(n) / O(n^2) / O(n^2) | O(1)* | yes |
+| Merge sort | [mergesort](mergesort/README.md) | split, sort halves, merge | O(n log n) all cases | O(n) | yes |
+| Quick sort | [quicksort](quicksort/README.md) | median-of-three, 3-way partition, smaller side first | O(n log n) / O(n log n) / O(n^2) | O(log n) | no |
+| Heap sort | [heapsort](heapsort/README.md) | in-place max-heap, extract max | O(n log n) all cases | O(1)* | no |
+| Counting sort | [countingsort](countingsort/README.md) | count integer occurrences | O(n + k) | O(k) | yes |
+| Radix sort | `radixsort/` (coming) | stable counting sort per digit | O(d (n + b)) | O(n + b) | yes |
+| Bucket sort | `bucketsort/` (coming) | scatter into buckets, sort each | O(n) avg / O(n^2) worst | O(n) | yes |
+| Shell sort | `shellsort/` (coming) | insertion sort over shrinking gaps | gap-dependent, ~O(n^1.3) | O(1) | no |
+| TimSort | `timsort/` (coming) | natural runs + insertion sort + merging | O(n) / O(n log n) / O(n log n) | O(n) | yes |
 
-| Function | Best | Average | Worst | Extra space | Stable | Notes |
-|---|---|---|---|---|---|---|
-| `insertionSort` | O(n) | O(n^2) | O(n^2) | O(1)* | yes | great for tiny or nearly sorted input |
-| `mergeSort` | O(n log n) | O(n log n) | O(n log n) | O(n) | yes | predictable; basis of TimSort |
-| `quickSort` | O(n log n) | O(n log n) | O(n^2) (unlikely) | O(log n) | no | median-of-three pivot, three-way partition, recurse on the smaller side |
-| `heapSort` | O(n log n) | O(n log n) | O(n log n) | O(1)* | no | guaranteed bound without extra memory |
-| `countingSort` | O(n + k) | O(n + k) | O(n + k) | O(k) | yes | integers only, k = max - min + 1 |
-
-\* plus the O(n) copy we make so the input is never mutated.
+\* plus the O(n) copy made so the input is never mutated.
 
 ## When to use which
-- Everyday code: the language's built-in sort (`Array.prototype.sort` with a comparator).
-- Need stability (sorting records by a second key): merge sort or insertion sort.
-- Memory-tight with a hard O(n log n) guarantee: heap sort.
-- Small integer range (ages, scores 0-100): counting sort.
-
-## API
-`insertionSort(xs, compare?)`, `mergeSort(xs, compare?)`, `quickSort(xs, compare?)`,
-`heapSort(xs, compare?)` take an optional comparator with the `Array#sort`
-contract (negative / 0 / positive); the default is numeric ascending (`ascending`).
-`countingSort(xs)` takes integers only and throws `TypeError` otherwise.
-
-## Usage
-
-```js
-import { mergeSort, quickSort, countingSort } from './sorting.js';
-
-mergeSort([10, 9, 100, 1]);                    // [1, 9, 10, 100]
-quickSort(['b', 'a'], (x, y) => x.localeCompare(y)); // ['a', 'b']
-countingSort([3, -1, 2, -1]);                  // [-1, -1, 2, 3]
-```
-
-## Common mistakes
-- `[10, 9, 100].sort()` without a comparator sorts as **strings**: `[10, 100, 9]`.
-- Quick sort with the first element as pivot: O(n^2) and n-deep recursion on sorted
-  input. 10,000 sorted numbers overflow the stack (named regression test).
-- Two-way partitioning with many equal keys: quadratic. The three-way partition fixes it.
-- Merge sort taking from the right half on ties breaks stability; use `<= 0`.
-- Mutating the caller's array when the contract says "return a new one".
+- Everyday code: the built-in `Array.prototype.sort` with a comparator (it is a stable TimSort in V8).
+- Need stability: merge sort or insertion sort.
+- Memory-tight with a hard O(n log n) bound: heap sort.
+- Small integer range: counting sort.

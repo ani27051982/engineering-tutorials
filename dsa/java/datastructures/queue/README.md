@@ -12,7 +12,7 @@ value: [4] [5] [3] [ ]     head = 2, count = 3   -> queue order 3, 4, 5
 ```
 
 ## When to use it
-- Breadth-first search (the graph lesson's BFS runs on this class), task scheduling, buffering
+- Breadth-first search (`algorithms/graphtraversal/bfs` and `algorithms/graphordering/topologicalsortkahn` run on this class), task scheduling, buffering
   between a producer and a consumer.
 - In production Java use `ArrayDeque` (`offer`/`poll`).
 

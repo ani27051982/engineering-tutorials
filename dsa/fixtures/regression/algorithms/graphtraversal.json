@@ -1,0 +1,1130 @@
+{
+  "traversal": [
+    {
+      "name": "undirected tree",
+      "n": 6,
+      "directed": false,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "source": 0,
+      "bfs": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "dfs": [
+        0,
+        1,
+        3,
+        4,
+        2,
+        5
+      ]
+    },
+    {
+      "name": "undirected cycle",
+      "n": 5,
+      "directed": false,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "source": 0,
+      "bfs": [
+        0,
+        1,
+        4,
+        2,
+        3
+      ],
+      "dfs": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "directed with unreachable",
+      "n": 6,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "source": 0,
+      "bfs": [
+        0,
+        2,
+        1,
+        3,
+        4
+      ],
+      "dfs": [
+        0,
+        2,
+        3,
+        4,
+        1
+      ]
+    },
+    {
+      "name": "start in the middle",
+      "n": 5,
+      "directed": false,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "source": 2,
+      "bfs": [
+        2,
+        1,
+        3,
+        0,
+        4
+      ],
+      "dfs": [
+        2,
+        1,
+        0,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "isolated vertex",
+      "n": 3,
+      "directed": false,
+      "edges": [
+        [
+          0,
+          1
+        ]
+      ],
+      "source": 2,
+      "bfs": [
+        2
+      ],
+      "dfs": [
+        2
+      ]
+    },
+    {
+      "name": "self-loop and parallel edges",
+      "n": 3,
+      "directed": false,
+      "edges": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "source": 0,
+      "bfs": [
+        0,
+        1,
+        2
+      ],
+      "dfs": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "directed: edge order decides",
+      "n": 5,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      "source": 0,
+      "bfs": [
+        0,
+        3,
+        1,
+        4,
+        2
+      ],
+      "dfs": [
+        0,
+        3,
+        4,
+        2,
+        1
+      ]
+    },
+    {
+      "name": "single vertex",
+      "n": 1,
+      "directed": false,
+      "edges": [],
+      "source": 0,
+      "bfs": [
+        0
+      ],
+      "dfs": [
+        0
+      ]
+    },
+    {
+      "name": "dfs goes deep before wide",
+      "n": 7,
+      "directed": false,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "source": 0,
+      "bfs": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "dfs": [
+        0,
+        1,
+        3,
+        2,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "name": "weights are ignored",
+      "n": 4,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1,
+          5
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          2,
+          3,
+          2
+        ],
+        [
+          1,
+          3,
+          9
+        ]
+      ],
+      "source": 0,
+      "bfs": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "dfs": [
+        0,
+        1,
+        3,
+        2
+      ]
+    },
+    {
+      "name": "directed: cannot walk an edge backwards",
+      "n": 3,
+      "directed": true,
+      "edges": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "source": 0,
+      "bfs": [
+        0
+      ],
+      "dfs": [
+        0
+      ]
+    },
+    {
+      "name": "source out of range",
+      "n": 3,
+      "directed": false,
+      "edges": [
+        [
+          0,
+          1
+        ]
+      ],
+      "source": 3,
+      "bfs": "error",
+      "dfs": "error"
+    },
+    {
+      "name": "edge endpoint out of range",
+      "n": 2,
+      "directed": false,
+      "edges": [
+        [
+          0,
+          2
+        ]
+      ],
+      "source": 0,
+      "bfs": "error",
+      "dfs": "error"
+    }
+  ],
+  "cycle_detection": [
+    {
+      "name": "undirected tree",
+      "n": 5,
+      "directed": false,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "name": "undirected single edge is not a cycle",
+      "n": 2,
+      "directed": false,
+      "edges": [
+        [
+          0,
+          1
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "name": "undirected triangle",
+      "n": 3,
+      "directed": false,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "name": "undirected self-loop",
+      "n": 2,
+      "directed": false,
+      "edges": [
+        [
+          1,
+          1
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "name": "undirected parallel edges",
+      "n": 2,
+      "directed": false,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "name": "undirected cycle in second component",
+      "n": 6,
+      "directed": false,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          3
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "name": "undirected no edges",
+      "n": 3,
+      "directed": false,
+      "edges": [],
+      "expected": false
+    },
+    {
+      "name": "empty graph",
+      "n": 0,
+      "directed": false,
+      "edges": [],
+      "expected": false
+    },
+    {
+      "name": "directed diamond is acyclic",
+      "n": 4,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "name": "directed triangle",
+      "n": 3,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "name": "directed self-loop",
+      "n": 2,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "name": "directed two-cycle",
+      "n": 2,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "name": "directed cycle not reachable from 0",
+      "n": 4,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "name": "directed chain",
+      "n": 4,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "name": "directed cross edge to finished vertex",
+      "n": 4,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "name": "edge endpoint out of range",
+      "n": 2,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          5
+        ]
+      ],
+      "expected": "error"
+    }
+  ],
+  "connected_components": [
+    {
+      "name": "empty graph",
+      "n": 0,
+      "edges": [],
+      "expected": []
+    },
+    {
+      "name": "single vertex",
+      "n": 1,
+      "edges": [],
+      "expected": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "name": "isolated vertices",
+      "n": 5,
+      "edges": [
+        [
+          3,
+          1
+        ]
+      ],
+      "expected": [
+        [
+          0
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2
+        ],
+        [
+          4
+        ]
+      ]
+    },
+    {
+      "name": "two components, edges out of order",
+      "n": 6,
+      "edges": [
+        [
+          5,
+          3
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          5
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          2,
+          4
+        ],
+        [
+          1,
+          3,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "self-loop only",
+      "n": 3,
+      "edges": [
+        [
+          1,
+          1
+        ]
+      ],
+      "expected": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "one component",
+      "n": 4,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "name": "components discovered from high vertex",
+      "n": 7,
+      "edges": [
+        [
+          6,
+          2
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          4,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "edge endpoint out of range",
+      "n": 3,
+      "edges": [
+        [
+          0,
+          3
+        ]
+      ],
+      "expected": "error"
+    }
+  ],
+  "bipartite": [
+    {
+      "name": "even cycle",
+      "n": 4,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "expected": true,
+      "coloring": [
+        0,
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "odd cycle",
+      "n": 3,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "expected": false,
+      "coloring": []
+    },
+    {
+      "name": "self-loop",
+      "n": 2,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "expected": false,
+      "coloring": []
+    },
+    {
+      "name": "isolated vertex and two edges",
+      "n": 5,
+      "edges": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "expected": true,
+      "coloring": [
+        0,
+        0,
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "tree",
+      "n": 6,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "expected": true,
+      "coloring": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "empty graph",
+      "n": 0,
+      "edges": [],
+      "expected": true,
+      "coloring": []
+    },
+    {
+      "name": "complete bipartite K2,3",
+      "n": 5,
+      "edges": [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ]
+      ],
+      "expected": true,
+      "coloring": [
+        0,
+        0,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "odd cycle in second component",
+      "n": 6,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          5,
+          2
+        ]
+      ],
+      "expected": false,
+      "coloring": []
+    },
+    {
+      "name": "parallel edges",
+      "n": 2,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "expected": true,
+      "coloring": [
+        0,
+        1
+      ]
+    },
+    {
+      "name": "smallest vertex reached last",
+      "n": 4,
+      "edges": [
+        [
+          3,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "expected": true,
+      "coloring": [
+        0,
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "edge endpoint out of range",
+      "n": 2,
+      "edges": [
+        [
+          0,
+          2
+        ]
+      ],
+      "expected": "error",
+      "coloring": "error"
+    }
+  ]
+}

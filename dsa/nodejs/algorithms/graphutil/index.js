@@ -1,0 +1,10 @@
+/**
+ * Graph support code (not a lesson). Lessons import from here directly;
+ * it is deliberately NOT re-exported by `algorithms/index.js`, so its names
+ * (e.g. `MinHeap`) can never clash with the data-structure lessons.
+ * @module algorithms/graphutil
+ */
+export {
+  UNREACHABLE, checkVertexCount, checkVertex, buildAdjacencyList, inDegrees,
+} from './adjacency.js';
+export { MinHeap } from './min-heap.js';

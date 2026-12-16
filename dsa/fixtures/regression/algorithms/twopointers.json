@@ -1,0 +1,407 @@
+{
+  "pair_sum": [
+    {
+      "array": [
+        1,
+        2,
+        4,
+        7,
+        11,
+        15
+      ],
+      "target": 15,
+      "expected": [
+        2,
+        4
+      ]
+    },
+    {
+      "array": [
+        1,
+        2,
+        3
+      ],
+      "target": 7,
+      "expected": []
+    },
+    {
+      "array": [],
+      "target": 0,
+      "expected": []
+    },
+    {
+      "array": [
+        -3,
+        -1,
+        0,
+        2,
+        5
+      ],
+      "target": -1,
+      "expected": [
+        0,
+        3
+      ]
+    },
+    {
+      "array": [
+        2,
+        2,
+        3,
+        3
+      ],
+      "target": 6,
+      "expected": [
+        2,
+        3
+      ]
+    }
+  ],
+  "remove_duplicates": [
+    {
+      "array": [
+        1,
+        1,
+        2
+      ],
+      "expected": [
+        1,
+        2
+      ]
+    },
+    {
+      "array": [],
+      "expected": []
+    },
+    {
+      "array": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        4
+      ],
+      "expected": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "array": [
+        5
+      ],
+      "expected": [
+        5
+      ]
+    },
+    {
+      "array": [
+        -1,
+        -1,
+        -1
+      ],
+      "expected": [
+        -1
+      ]
+    }
+  ],
+  "is_palindrome": [
+    {
+      "text": "A man, a plan, a canal: Panama",
+      "expected": true
+    },
+    {
+      "text": "race a car",
+      "expected": false
+    },
+    {
+      "text": "",
+      "expected": true
+    },
+    {
+      "text": " ",
+      "expected": true
+    },
+    {
+      "text": "No 'x' in Nixon",
+      "expected": true
+    },
+    {
+      "text": "ab",
+      "expected": false
+    }
+  ],
+  "max_area": [
+    {
+      "heights": [
+        1,
+        8,
+        6,
+        2,
+        5,
+        4,
+        8,
+        3,
+        7
+      ],
+      "expected": 49
+    },
+    {
+      "heights": [
+        1,
+        1
+      ],
+      "expected": 1
+    },
+    {
+      "heights": [
+        4,
+        3,
+        2,
+        1,
+        4
+      ],
+      "expected": 16
+    },
+    {
+      "heights": [
+        1,
+        2,
+        1
+      ],
+      "expected": 2
+    },
+    {
+      "heights": [
+        2
+      ],
+      "expected": 0
+    }
+  ],
+  "three_sum": [
+    {
+      "name": "classic",
+      "array": [
+        -1,
+        0,
+        1,
+        2,
+        -1,
+        -4
+      ],
+      "target": 0,
+      "expected": [
+        [
+          -1,
+          -1,
+          2
+        ],
+        [
+          -1,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "empty",
+      "array": [],
+      "target": 0,
+      "expected": []
+    },
+    {
+      "name": "too short",
+      "array": [
+        0,
+        0
+      ],
+      "target": 0,
+      "expected": []
+    },
+    {
+      "name": "all zeros",
+      "array": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "target": 0,
+      "expected": [
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "no answer",
+      "array": [
+        1,
+        2,
+        -2,
+        -1
+      ],
+      "target": 0,
+      "expected": []
+    },
+    {
+      "name": "many duplicates",
+      "array": [
+        -2,
+        0,
+        0,
+        2,
+        2,
+        -2,
+        1,
+        -1,
+        1,
+        -1
+      ],
+      "target": 0,
+      "expected": [
+        [
+          -2,
+          0,
+          2
+        ],
+        [
+          -2,
+          1,
+          1
+        ],
+        [
+          -1,
+          -1,
+          2
+        ],
+        [
+          -1,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "non-zero target",
+      "array": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "target": 10,
+      "expected": [
+        [
+          1,
+          3,
+          6
+        ],
+        [
+          1,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "negative target",
+      "array": [
+        -5,
+        -3,
+        -1,
+        0,
+        2,
+        4
+      ],
+      "target": -4,
+      "expected": [
+        [
+          -5,
+          -3,
+          4
+        ],
+        [
+          -5,
+          -1,
+          2
+        ],
+        [
+          -3,
+          -1,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "mixed",
+      "array": [
+        -4,
+        -2,
+        -2,
+        -2,
+        0,
+        1,
+        2,
+        2,
+        2,
+        3,
+        3,
+        4,
+        4,
+        6,
+        6
+      ],
+      "target": 0,
+      "expected": [
+        [
+          -4,
+          -2,
+          6
+        ],
+        [
+          -4,
+          0,
+          4
+        ],
+        [
+          -4,
+          1,
+          3
+        ],
+        [
+          -4,
+          2,
+          2
+        ],
+        [
+          -2,
+          -2,
+          4
+        ],
+        [
+          -2,
+          0,
+          2
+        ]
+      ]
+    }
+  ]
+}

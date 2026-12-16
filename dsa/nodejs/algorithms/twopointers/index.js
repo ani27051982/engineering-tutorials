@@ -1,0 +1,8 @@
+/**
+ * Two pointers category barrel. A new lesson adds ONE line here.
+ * @module algorithms/twopointers
+ */
+export * from './pairsum/index.js';
+export * from './removeduplicates/index.js';
+export * from './validpalindrome/index.js';
+export * from './containerwithmostwater/index.js';

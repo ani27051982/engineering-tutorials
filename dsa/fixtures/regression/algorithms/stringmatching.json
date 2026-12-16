@@ -1,0 +1,321 @@
+{
+  "search": [
+    {
+      "name": "classic",
+      "text": "ABABDABACDABABCABAB",
+      "pattern": "ABABCABAB",
+      "expected": [
+        10
+      ]
+    },
+    {
+      "name": "overlapping",
+      "text": "aaaaa",
+      "pattern": "aa",
+      "expected": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "several",
+      "text": "abracadabra",
+      "pattern": "abra",
+      "expected": [
+        0,
+        7
+      ]
+    },
+    {
+      "name": "no match",
+      "text": "hello",
+      "pattern": "xyz",
+      "expected": []
+    },
+    {
+      "name": "pattern longer than text",
+      "text": "ab",
+      "pattern": "abc",
+      "expected": []
+    },
+    {
+      "name": "whole text",
+      "text": "same",
+      "pattern": "same",
+      "expected": [
+        0
+      ]
+    },
+    {
+      "name": "empty text",
+      "text": "",
+      "pattern": "a",
+      "expected": []
+    },
+    {
+      "name": "single char",
+      "text": "banana",
+      "pattern": "a",
+      "expected": [
+        1,
+        3,
+        5
+      ]
+    },
+    {
+      "name": "self-overlapping pattern",
+      "text": "aabaabaaab",
+      "pattern": "aabaa",
+      "expected": [
+        0,
+        3
+      ]
+    },
+    {
+      "name": "case sensitive",
+      "text": "Aa aA",
+      "pattern": "a",
+      "expected": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "hash collision must be verified",
+      "text": "cavsowwxuuevcavsow",
+      "pattern": "wxuuev",
+      "expected": [
+        6
+      ]
+    },
+    {
+      "name": "empty pattern is an error",
+      "text": "abc",
+      "pattern": "",
+      "expected": "error"
+    }
+  ],
+  "prefix_function": [
+    {
+      "pattern": "",
+      "expected": []
+    },
+    {
+      "pattern": "a",
+      "expected": [
+        0
+      ]
+    },
+    {
+      "pattern": "aaaa",
+      "expected": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "pattern": "abab",
+      "expected": [
+        0,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "pattern": "ababaca",
+      "expected": [
+        0,
+        0,
+        1,
+        2,
+        3,
+        0,
+        1
+      ]
+    },
+    {
+      "pattern": "aabaaab",
+      "expected": [
+        0,
+        1,
+        0,
+        1,
+        2,
+        2,
+        3
+      ]
+    },
+    {
+      "pattern": "abcd",
+      "expected": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "pattern": "abacabab",
+      "expected": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        2,
+        3,
+        2
+      ]
+    }
+  ],
+  "rabin_karp_hash": [
+    {
+      "text": "",
+      "expected": 0
+    },
+    {
+      "text": "a",
+      "expected": 97
+    },
+    {
+      "text": "ab",
+      "expected": 24930
+    },
+    {
+      "text": "abc",
+      "expected": 6382179
+    },
+    {
+      "text": "hello world",
+      "expected": 789966216
+    },
+    {
+      "text": "cavsow",
+      "expected": 249489309
+    },
+    {
+      "text": "wxuuev",
+      "expected": 249489309
+    }
+  ],
+  "z_array": [
+    {
+      "text": "",
+      "expected": []
+    },
+    {
+      "text": "a",
+      "expected": [
+        1
+      ]
+    },
+    {
+      "text": "aaaaa",
+      "expected": [
+        5,
+        4,
+        3,
+        2,
+        1
+      ]
+    },
+    {
+      "text": "aabxaab",
+      "expected": [
+        7,
+        1,
+        0,
+        0,
+        3,
+        1,
+        0
+      ]
+    },
+    {
+      "text": "abacaba",
+      "expected": [
+        7,
+        0,
+        1,
+        0,
+        3,
+        0,
+        1
+      ]
+    },
+    {
+      "text": "abcde",
+      "expected": [
+        5,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "text": "aabcaabxaaaz",
+      "expected": [
+        12,
+        1,
+        0,
+        0,
+        3,
+        1,
+        0,
+        0,
+        2,
+        2,
+        1,
+        0
+      ]
+    }
+  ],
+  "manacher": [
+    {
+      "text": "",
+      "expected": ""
+    },
+    {
+      "text": "a",
+      "expected": "a"
+    },
+    {
+      "text": "babad",
+      "expected": "bab"
+    },
+    {
+      "text": "cbbd",
+      "expected": "bb"
+    },
+    {
+      "text": "forgeeksskeegfor",
+      "expected": "geeksskeeg"
+    },
+    {
+      "text": "abacdfgdcaba",
+      "expected": "aba"
+    },
+    {
+      "text": "aaaa",
+      "expected": "aaaa"
+    },
+    {
+      "text": "abcde",
+      "expected": "a"
+    },
+    {
+      "text": "abaxyzzyxf",
+      "expected": "xyzzyx"
+    },
+    {
+      "text": "Aa",
+      "expected": "A"
+    }
+  ]
+}

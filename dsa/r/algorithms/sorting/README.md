@@ -1,71 +1,24 @@
 # Sorting (R)
 
-File: [`sorting.R`](sorting.R) · functions `insertion_sort`, `merge_sort`,
-`quick_sort`, `heap_sort`, `counting_sort`
+Put numbers in ascending order. Every sort here takes a numeric vector (or a list of numbers) and returns a NEW sorted numeric vector; the input is never changed, `NA` and non-numbers raise `tutorial_value_error`. In everyday R you would call `sort()`; these lessons show how sorting works.
 
-## Concept
-Five ways to put numbers in ascending order. All five take a numeric vector
-(or a list of numbers) and return a **new** sorted numeric vector; the input
-is never changed. In everyday R you would call `sort()`; these are here to
-show the ideas.
+| Algorithm | What it does | Complexity | Status |
+|---|---|---|---|
+| bubblesort | swap adjacent out-of-order pairs until a pass makes no swap | O(n²), O(n) if sorted; O(1) space; stable | coming |
+| selectionsort | repeatedly move the minimum of the unsorted part to its front | O(n²); O(1) space; not stable | coming |
+| [insertionsort](insertionsort/README.md) | grow a sorted prefix, sliding each new element into place (`insertion_sort`) | O(n²), O(n) if nearly sorted; O(1) space; stable | built |
+| [mergesort](mergesort/README.md) | split in half, sort both halves, merge (`merge_sort`) | O(n log n); O(n) space; stable | built |
+| [quicksort](quicksort/README.md) | median-of-three pivot, three-way partition, recurse on the smaller side (`quick_sort`) | O(n log n) avg, O(n²) worst; O(log n) space; not stable | built |
+| [heapsort](heapsort/README.md) | build a max-heap in place, move the maximum to the end (`heap_sort`) | O(n log n); O(1) space; not stable | built |
+| [countingsort](countingsort/README.md) | count each whole-number value, write them back in order (`counting_sort`) | O(n + k); O(k) space; stable | built |
+| radixsort | counting sort digit by digit, least significant first | O(d·(n + b)); O(n + b) space | coming |
+| bucketsort | spread values into range buckets, sort each bucket | O(n + k) avg, O(n²) worst | coming |
+| shellsort | insertion sort over shrinking gaps | between O(n log² n) and O(n^1.5) by gap sequence; O(1) space | coming |
+| timsort | find/extend natural runs with insertion sort, merge them | O(n log n), O(n) on sorted input; O(n) space; stable | coming |
 
-* **Insertion sort:** grow a sorted prefix, sliding each new element left into place.
-* **Merge sort:** split in half, sort each half, merge the two sorted halves.
-* **Quick sort:** pick a pivot, partition into `< pivot | == pivot | > pivot`,
-  sort the outer parts. Median-of-three pivot; recurse on the smaller part
-  and loop on the larger one, so the recursion depth is at most log2(n).
-* **Heap sort:** build a max-heap inside the vector, then repeatedly move the
-  maximum to the end.
-* **Counting sort:** count each whole-number value, then write them back in
-  order. No comparisons at all.
-
-## When to use
-| Algorithm | Pick it when |
-|---|---|
-| insertion | tiny or nearly sorted inputs; as the base case of hybrid sorts |
-| merge | you need a stable sort and guaranteed O(n log n) |
-| quick | general purpose, in place, fastest on average |
-| heap | guaranteed O(n log n) with O(1) extra space |
-| counting | whole numbers in a small range (ages, scores) |
-
-## Complexity
-| Algorithm | Best | Average | Worst | Extra space | Stable |
-|---|---|---|---|---|---|
-| insertion | O(n) | O(n²) | O(n²) | O(1) | yes |
-| merge | O(n log n) | O(n log n) | O(n log n) | O(n) | yes |
-| quick | O(n log n) | O(n log n) | O(n²) (unlikely with median-of-three) | O(log n) | no |
-| heap | O(n log n) | O(n log n) | O(n log n) | O(1) | no |
-| counting | O(n + k) | O(n + k) | O(n + k) | O(k) | yes |
-
-k = max − min + 1.
-
-## API
-Each function: `f(xs)` → new sorted numeric vector. Non-numeric input or `NA`
-signals `tutorial_value_error`; `counting_sort` also rejects fractions.
-
-## Usage
-```r
-source("load_all.R")
-xs <- c(29, -3, 14, 0, 14)
-merge_sort(xs)     # -3 0 14 14 29
-quick_sort(xs)     # same
-xs                 # unchanged: 29 -3 14 0 14
-counting_sort(c(3, 1, 2))  # 1 2 3
-```
-
-## R notes
-* R arguments are copy-on-modify, so writing into the argument inside the
-  function never changes the caller's vector. The other languages must copy
-  explicitly.
-* In-place algorithms keep the working vector `a` as a local of the outer
-  function and let nested helpers write with `<<-`, which R does in place.
-  Passing the vector into a helper and returning it would copy it every call.
-
-## Common mistakes
-* First-element pivot on sorted input: O(n²) time and n-deep recursion (R
-  then fails with a C stack error). Guarded by a named regression test.
-* Two-way partitioning with many equal keys: also O(n²). Three-way
-  partitioning keeps it fast.
-* Using `<` instead of `<=` when merging, which makes merge sort unstable.
-* Forgetting the empty and single-element cases (`2:length(x)` is `2:1` in R
-  when the length is 1; use `seq_along(x)[-1]`).
+## Adding an algorithm here
+Create `algorithms/sorting/<algorithm>/` with the code (`<snake_case>.R`,
+roxygen `#'` comments, Big-O in the doc comment) and a `README.md`, add
+`tests/unit/test-algorithms_sorting_<algorithm>.R`, and change the row above
+from "coming" to a link. `load_all.R` finds the new file by itself; see
+"Adding a lesson" in [`dsa/r/README.md`](../../README.md).

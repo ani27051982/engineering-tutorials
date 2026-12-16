@@ -1,10 +1,25 @@
 /**
- * Barrel file: re-exports every tutorial data structure.
+ * Data structures barrel: re-exports every topic's own `index.js`.
+ *
+ * All 15 topics are listed already (unbuilt ones export nothing yet), so adding
+ * a data structure never touches this file: a lesson only edits its own
+ * topic's `index.js`.
+ *
  * @module datastructures
  */
 export { EmptyCollectionError } from './errors.js';
-export { DynamicArray, INITIAL_CAPACITY } from './array/dynamic-array.js';
-export { LinkedList, ListNode } from './linkedlist/linked-list.js';
-export { Stack } from './stack/stack.js';
-export { Queue, INITIAL_QUEUE_CAPACITY } from './queue/queue.js';
-export { BinarySearchTree } from './binarysearchtree/binary-search-tree.js';
+export * from './array/index.js';
+export * from './linkedlist/index.js';
+export * from './stack/index.js';
+export * from './queue/index.js';
+export * from './binarysearchtree/index.js';
+export * from './hashtable/index.js';
+export * from './heap/index.js';
+export * from './binarytree/index.js';
+export * from './balancedtree/index.js';
+export * from './trie/index.js';
+export * from './graph/index.js';
+export * from './disjointset/index.js';
+export * from './rangequery/index.js';
+export * from './string/index.js';
+export * from './matrix/index.js';

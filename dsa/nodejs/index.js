@@ -1,8 +1,11 @@
 /**
  * Entry point of the Node.js DSA tutorials: everything in one import.
  *
+ * Never needs editing when a lesson is added: it re-exports the two area
+ * barrels, which in turn list every topic and category up front.
+ *
  * @example
- * import { DynamicArray, mergeSort, Graph } from './index.js';
+ * import { DynamicArray, mergeSort, bfs } from './index.js';
  *
  * @module tutorials-dsa-nodejs
  */

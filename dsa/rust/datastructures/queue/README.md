@@ -14,7 +14,7 @@ order into slots `0..len` of the new buffer and resets `head` to 0.
 
 ## When to use it
 
-Breadth-first search (the graph lesson's BFS runs on this queue), task and message queues,
+Breadth-first search (`algorithms/graphtraversal/bfs` and Kahn's topological sort run on this queue), task and message queues,
 buffering between a producer and a consumer, sliding windows. In real Rust code use
 `std::collections::VecDeque`, which is the same idea.
 

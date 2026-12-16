@@ -1,0 +1,312 @@
+{
+  "count_set_bits": [
+    {
+      "n": 0,
+      "expected": 0
+    },
+    {
+      "n": 1,
+      "expected": 1
+    },
+    {
+      "n": 2,
+      "expected": 1
+    },
+    {
+      "n": 3,
+      "expected": 2
+    },
+    {
+      "n": 7,
+      "expected": 3
+    },
+    {
+      "n": 8,
+      "expected": 1
+    },
+    {
+      "n": 255,
+      "expected": 8
+    },
+    {
+      "n": 1023,
+      "expected": 10
+    },
+    {
+      "n": 1073741824,
+      "expected": 1
+    },
+    {
+      "n": 2147483647,
+      "expected": 31
+    },
+    {
+      "n": 682,
+      "expected": 5
+    },
+    {
+      "n": -1,
+      "expected": "error"
+    },
+    {
+      "n": 2147483648,
+      "expected": "error"
+    }
+  ],
+  "is_power_of_two": [
+    {
+      "n": 0,
+      "expected": false
+    },
+    {
+      "n": 1,
+      "expected": true
+    },
+    {
+      "n": 2,
+      "expected": true
+    },
+    {
+      "n": 3,
+      "expected": false
+    },
+    {
+      "n": 4,
+      "expected": true
+    },
+    {
+      "n": 6,
+      "expected": false
+    },
+    {
+      "n": 16,
+      "expected": true
+    },
+    {
+      "n": 1024,
+      "expected": true
+    },
+    {
+      "n": 1073741824,
+      "expected": true
+    },
+    {
+      "n": 2147483647,
+      "expected": false
+    },
+    {
+      "n": -1,
+      "expected": false
+    },
+    {
+      "n": -2,
+      "expected": false
+    },
+    {
+      "n": -2147483648,
+      "expected": false
+    }
+  ],
+  "single_number": [
+    {
+      "array": [
+        2,
+        2,
+        1
+      ],
+      "expected": 1
+    },
+    {
+      "array": [
+        4,
+        1,
+        2,
+        1,
+        2
+      ],
+      "expected": 4
+    },
+    {
+      "array": [
+        1
+      ],
+      "expected": 1
+    },
+    {
+      "array": [
+        -3,
+        5,
+        5
+      ],
+      "expected": -3
+    },
+    {
+      "array": [
+        0,
+        7,
+        7
+      ],
+      "expected": 0
+    },
+    {
+      "array": [
+        -1,
+        -1,
+        -2147483647
+      ],
+      "expected": -2147483647
+    },
+    {
+      "array": [
+        9,
+        3,
+        9,
+        4,
+        3,
+        4,
+        6
+      ],
+      "expected": 6
+    },
+    {
+      "array": [],
+      "expected": "error"
+    }
+  ],
+  "bitmask_subsets": [
+    {
+      "items": [],
+      "expected": [
+        []
+      ]
+    },
+    {
+      "items": [
+        5
+      ],
+      "expected": [
+        [],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "items": [
+        1,
+        2,
+        3
+      ],
+      "expected": [
+        [],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "items": [
+        3,
+        1,
+        2
+      ],
+      "expected": [
+        [],
+        [
+          3
+        ],
+        [
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "items": [
+        2,
+        2
+      ],
+      "expected": [
+        [],
+        [
+          2
+        ],
+        [
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ]
+    },
+    {
+      "items": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "expected": "error"
+    }
+  ]
+}

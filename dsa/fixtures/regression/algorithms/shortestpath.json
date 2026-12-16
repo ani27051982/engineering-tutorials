@@ -1,0 +1,1137 @@
+{
+  "dijkstra": [
+    {
+      "name": "classic weighted",
+      "n": 5,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1,
+          4
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          2,
+          1,
+          2
+        ],
+        [
+          1,
+          3,
+          1
+        ],
+        [
+          2,
+          3,
+          5
+        ],
+        [
+          3,
+          4,
+          3
+        ]
+      ],
+      "source": 0,
+      "distances": [
+        0,
+        3,
+        1,
+        4,
+        7
+      ]
+    },
+    {
+      "name": "undirected with unreachable",
+      "n": 5,
+      "directed": false,
+      "edges": [
+        [
+          0,
+          1,
+          7
+        ],
+        [
+          1,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          9
+        ]
+      ],
+      "source": 0,
+      "distances": [
+        0,
+        7,
+        8,
+        -1,
+        -1
+      ]
+    },
+    {
+      "name": "zero weights",
+      "n": 4,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          0,
+          2,
+          5
+        ],
+        [
+          2,
+          3,
+          1
+        ]
+      ],
+      "source": 0,
+      "distances": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "self-loop and parallel edges",
+      "n": 3,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1,
+          5
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "source": 0,
+      "distances": [
+        0,
+        2,
+        5
+      ]
+    },
+    {
+      "name": "single vertex",
+      "n": 1,
+      "directed": true,
+      "edges": [],
+      "source": 0,
+      "distances": [
+        0
+      ]
+    },
+    {
+      "name": "source in the middle, directed",
+      "n": 4,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          2,
+          1
+        ],
+        [
+          2,
+          3,
+          1
+        ],
+        [
+          3,
+          0,
+          1
+        ]
+      ],
+      "source": 2,
+      "distances": [
+        2,
+        3,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "greedy first hop is wrong",
+      "n": 4,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          3,
+          10
+        ],
+        [
+          0,
+          2,
+          4
+        ],
+        [
+          2,
+          3,
+          1
+        ]
+      ],
+      "source": 0,
+      "distances": [
+        0,
+        1,
+        4,
+        5
+      ]
+    },
+    {
+      "name": "distances above 32 bits",
+      "n": 4,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1,
+          1000000000
+        ],
+        [
+          1,
+          2,
+          1000000000
+        ],
+        [
+          2,
+          3,
+          1000000000
+        ]
+      ],
+      "source": 0,
+      "distances": [
+        0,
+        1000000000,
+        2000000000,
+        3000000000
+      ]
+    },
+    {
+      "name": "missing weight defaults to 1",
+      "n": 3,
+      "directed": false,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2,
+          5
+        ]
+      ],
+      "source": 0,
+      "distances": [
+        0,
+        1,
+        6
+      ]
+    },
+    {
+      "name": "negative weight is an error",
+      "n": 3,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          -1
+        ]
+      ],
+      "source": 0,
+      "distances": "error"
+    },
+    {
+      "name": "source out of range",
+      "n": 2,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "source": 2,
+      "distances": "error"
+    }
+  ],
+  "bellman_ford": [
+    {
+      "name": "negative edge, no cycle",
+      "n": 4,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1,
+          4
+        ],
+        [
+          0,
+          2,
+          5
+        ],
+        [
+          1,
+          2,
+          -3
+        ],
+        [
+          2,
+          3,
+          2
+        ]
+      ],
+      "source": 0,
+      "distances": [
+        0,
+        4,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "negative distance is a real value",
+      "n": 2,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1,
+          -1
+        ]
+      ],
+      "source": 0,
+      "distances": [
+        0,
+        -1
+      ]
+    },
+    {
+      "name": "negative cycle reachable",
+      "n": 4,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          2,
+          -1
+        ],
+        [
+          2,
+          3,
+          -1
+        ],
+        [
+          3,
+          1,
+          -1
+        ]
+      ],
+      "source": 0,
+      "distances": "error"
+    },
+    {
+      "name": "negative cycle unreachable",
+      "n": 4,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          2,
+          3,
+          -1
+        ],
+        [
+          3,
+          2,
+          -1
+        ]
+      ],
+      "source": 0,
+      "distances": [
+        0,
+        1,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "undirected negative edge is a negative cycle",
+      "n": 3,
+      "directed": false,
+      "edges": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          -1
+        ]
+      ],
+      "source": 0,
+      "distances": "error"
+    },
+    {
+      "name": "undirected positive weights",
+      "n": 5,
+      "directed": false,
+      "edges": [
+        [
+          0,
+          1,
+          7
+        ],
+        [
+          1,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          9
+        ]
+      ],
+      "source": 0,
+      "distances": [
+        0,
+        7,
+        8,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "edges listed backwards need several passes",
+      "n": 5,
+      "directed": true,
+      "edges": [
+        [
+          3,
+          4,
+          1
+        ],
+        [
+          2,
+          3,
+          1
+        ],
+        [
+          1,
+          2,
+          1
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "source": 0,
+      "distances": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "zero-weight cycle is fine",
+      "n": 3,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ]
+      ],
+      "source": 0,
+      "distances": [
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "single vertex",
+      "n": 1,
+      "directed": true,
+      "edges": [],
+      "source": 0,
+      "distances": [
+        0
+      ]
+    },
+    {
+      "name": "negative self-loop",
+      "n": 2,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1,
+          3
+        ],
+        [
+          1,
+          1,
+          -1
+        ]
+      ],
+      "source": 0,
+      "distances": "error"
+    },
+    {
+      "name": "classic weighted",
+      "n": 5,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1,
+          4
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          2,
+          1,
+          2
+        ],
+        [
+          1,
+          3,
+          1
+        ],
+        [
+          2,
+          3,
+          5
+        ],
+        [
+          3,
+          4,
+          3
+        ]
+      ],
+      "source": 0,
+      "distances": [
+        0,
+        3,
+        1,
+        4,
+        7
+      ]
+    },
+    {
+      "name": "source out of range",
+      "n": 2,
+      "directed": true,
+      "edges": [],
+      "source": 5,
+      "distances": "error"
+    }
+  ],
+  "floyd_warshall": [
+    {
+      "name": "classic directed",
+      "n": 4,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1,
+          5
+        ],
+        [
+          0,
+          3,
+          10
+        ],
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          2,
+          3,
+          1
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          5,
+          8,
+          9
+        ],
+        [
+          null,
+          0,
+          3,
+          4
+        ],
+        [
+          null,
+          null,
+          0,
+          1
+        ],
+        [
+          null,
+          null,
+          null,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "undirected",
+      "n": 4,
+      "directed": false,
+      "edges": [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          3
+        ],
+        [
+          0,
+          3,
+          10
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          1,
+          3,
+          6
+        ],
+        [
+          1,
+          0,
+          2,
+          5
+        ],
+        [
+          3,
+          2,
+          0,
+          3
+        ],
+        [
+          6,
+          5,
+          3,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "unreachable pairs are null",
+      "n": 3,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          2,
+          null
+        ],
+        [
+          null,
+          0,
+          null
+        ],
+        [
+          null,
+          null,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "negative edge, no cycle",
+      "n": 3,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1,
+          4
+        ],
+        [
+          1,
+          2,
+          -2
+        ],
+        [
+          0,
+          2,
+          3
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          4,
+          2
+        ],
+        [
+          null,
+          0,
+          -2
+        ],
+        [
+          null,
+          null,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "negative cycle",
+      "n": 3,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          2,
+          -1
+        ],
+        [
+          2,
+          0,
+          -1
+        ]
+      ],
+      "expected": "error"
+    },
+    {
+      "name": "negative self-loop",
+      "n": 2,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          -1
+        ]
+      ],
+      "expected": "error"
+    },
+    {
+      "name": "positive self-loop ignored",
+      "n": 2,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          0,
+          7
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          1
+        ],
+        [
+          null,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "parallel edges keep the minimum",
+      "n": 2,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          1,
+          9
+        ],
+        [
+          0,
+          1,
+          4
+        ],
+        [
+          0,
+          1,
+          6
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          4
+        ],
+        [
+          null,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "empty graph",
+      "n": 0,
+      "directed": true,
+      "edges": [],
+      "expected": []
+    },
+    {
+      "name": "single vertex",
+      "n": 1,
+      "directed": false,
+      "edges": [],
+      "expected": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "name": "negative cycle unreachable from vertex 0",
+      "n": 3,
+      "directed": true,
+      "edges": [
+        [
+          1,
+          2,
+          -2
+        ],
+        [
+          2,
+          1,
+          1
+        ]
+      ],
+      "expected": "error"
+    },
+    {
+      "name": "undirected negative edge is a negative cycle",
+      "n": 2,
+      "directed": false,
+      "edges": [
+        [
+          0,
+          1,
+          -1
+        ]
+      ],
+      "expected": "error"
+    },
+    {
+      "name": "edge endpoint out of range",
+      "n": 2,
+      "directed": true,
+      "edges": [
+        [
+          0,
+          2,
+          1
+        ]
+      ],
+      "expected": "error"
+    }
+  ],
+  "astar": [
+    {
+      "name": "open 3x3 corner to corner",
+      "grid": [
+        "...",
+        "...",
+        "..."
+      ],
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        2,
+        2
+      ],
+      "expected": 4
+    },
+    {
+      "name": "wall forces a detour",
+      "grid": [
+        "....",
+        ".##.",
+        ".#..",
+        "...."
+      ],
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        2,
+        2
+      ],
+      "expected": 6
+    },
+    {
+      "name": "no path",
+      "grid": [
+        ".#.",
+        ".#.",
+        ".#."
+      ],
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        0,
+        2
+      ],
+      "expected": -1
+    },
+    {
+      "name": "start equals goal",
+      "grid": [
+        "..",
+        ".."
+      ],
+      "start": [
+        1,
+        1
+      ],
+      "goal": [
+        1,
+        1
+      ],
+      "expected": 0
+    },
+    {
+      "name": "goal on a wall",
+      "grid": [
+        "..",
+        ".#"
+      ],
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        1,
+        1
+      ],
+      "expected": -1
+    },
+    {
+      "name": "start on a wall",
+      "grid": [
+        "#.",
+        ".."
+      ],
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        1,
+        1
+      ],
+      "expected": -1
+    },
+    {
+      "name": "single cell",
+      "grid": [
+        "."
+      ],
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        0,
+        0
+      ],
+      "expected": 0
+    },
+    {
+      "name": "heuristic points into a dead end",
+      "grid": [
+        ".......",
+        "..###..",
+        "....#..",
+        "..###..",
+        "......."
+      ],
+      "start": [
+        2,
+        3
+      ],
+      "goal": [
+        2,
+        5
+      ],
+      "expected": 10
+    },
+    {
+      "name": "long corridor",
+      "grid": [
+        ".#...",
+        ".#.#.",
+        ".#.#.",
+        "...#."
+      ],
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        0,
+        4
+      ],
+      "expected": 10
+    },
+    {
+      "name": "start out of bounds",
+      "grid": [
+        "..",
+        ".."
+      ],
+      "start": [
+        2,
+        0
+      ],
+      "goal": [
+        0,
+        0
+      ],
+      "expected": "error"
+    },
+    {
+      "name": "goal out of bounds",
+      "grid": [
+        "..",
+        ".."
+      ],
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        0,
+        -1
+      ],
+      "expected": "error"
+    }
+  ]
+}

@@ -29,8 +29,11 @@ test-doc:
 lint:
 	$(CARGO) clippy --all-targets -- -D warnings
 
+# cargo fmt only follows `mod` declarations, and the test files are declared
+# by build.rs at compile time, so format them explicitly too.
 fmt:
 	$(CARGO) fmt
+	rustfmt --edition 2021 build.rs tests/integration/*.rs tests/regression/*.rs
 
 doc:
 	$(CARGO) doc --no-deps

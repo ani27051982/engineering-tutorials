@@ -1,11 +1,6 @@
-"""Searching lesson. See README.md in this folder."""
+"""Searching algorithms: one sub-package per algorithm. See README.md in this folder.
 
-from algorithms.searching.searching import (
-    binary_search,
-    integer_sqrt,
-    linear_search,
-    lower_bound,
-    search_rotated,
-)
-
-__all__ = ["binary_search", "integer_sqrt", "linear_search", "lower_bound", "search_rotated"]
+This file deliberately imports nothing, so adding an algorithm folder never
+requires editing it. Import from the algorithm's own package, for example
+``from algorithms.searching.binarysearch import binary_search``.
+"""

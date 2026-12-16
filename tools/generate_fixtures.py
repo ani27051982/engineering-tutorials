@@ -21,6 +21,11 @@ How to add a regression case
 3. Run the regression suite of every language (``make test-regression``).
    Any language that disagrees with the reference has a bug.
 
+DSA fixtures live in two folders, ``dsa/fixtures/regression/datastructures``
+and ``dsa/fixtures/regression/algorithms``. The reference implementations for
+the larger DSA catalogue live in ``tools/reference/`` and are merged in by
+``build_dsa()``.
+
 Encoding rules shared by all fixtures
 -------------------------------------
 * ``null`` means "operation returns nothing" (a mutator such as push).
@@ -824,27 +829,56 @@ def api_gateway_cases():
     ]}
 
 
-def main() -> None:
-    write(DSA_DIR, "array", array_cases())
-    write(DSA_DIR, "linkedlist", linkedlist_cases())
-    write(DSA_DIR, "stack", stack_cases())
-    write(DSA_DIR, "queue", queue_cases())
-    write(DSA_DIR, "binarysearchtree", bst_cases())
-    write(DSA_DIR, "sorting", sorting_cases())
-    write(DSA_DIR, "searching", searching_cases())
-    write(DSA_DIR, "graph", graph_cases())
-    write(DSA_DIR, "dynamicprogramming", dp_cases())
-    write(DSA_DIR, "twopointers", two_pointer_cases())
+def build_dsa() -> dict:
+    """All DSA fixtures, keyed by path relative to dsa/fixtures/regression."""
+    files = {
+        "datastructures/array.json": array_cases(),
+        "datastructures/linkedlist.json": linkedlist_cases(),
+        "datastructures/stack.json": stack_cases(),
+        "datastructures/queue.json": queue_cases(),
+        "datastructures/binarysearchtree.json": bst_cases(),
+        "algorithms/sorting.json": sorting_cases(),
+        "algorithms/searching.json": searching_cases(),
+        "algorithms/graph.json": graph_cases(),
+        "algorithms/dynamicprogramming.json": dp_cases(),
+        "algorithms/twopointers.json": two_pointer_cases(),
+    }
+    # Extension modules in tools/reference/ add new files or new keys to the
+    # payloads above. They never change an existing key, so older readers keep working.
+    import importlib
+    import sys
 
-    write(DP_DIR, "decorator", decorator_cases())
-    write(DP_DIR, "strategy", strategy_cases())
-    write(DP_DIR, "observer", observer_cases())
-    write(DP_DIR, "command", command_cases())
-    write(DP_DIR, "state", state_cases())
-    write(DP_DIR, "circuitbreaker", circuit_breaker_cases())
-    write(DP_DIR, "retry", retry_cases())
-    write(DP_DIR, "saga", saga_cases())
-    write(DP_DIR, "apigateway", api_gateway_cases())
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    for name in ("datastructures", "algorithms_core", "algorithms_more"):
+        try:
+            module = importlib.import_module(f"reference.{name}")
+        except ModuleNotFoundError as exc:
+            if exc.name not in (f"reference.{name}", "reference"):
+                raise
+            continue
+        before = {k: dict(v) for k, v in files.items()}
+        module.extend(files)
+        for key, payload in before.items():
+            for field, value in payload.items():
+                if files[key].get(field) != value:
+                    raise SystemExit(f"reference.{name} changed existing field {field!r} in {key}")
+    return files
+
+
+def build_designpatterns() -> dict:
+    return {
+        "decorator": decorator_cases(), "strategy": strategy_cases(), "observer": observer_cases(),
+        "command": command_cases(), "state": state_cases(), "circuitbreaker": circuit_breaker_cases(),
+        "retry": retry_cases(), "saga": saga_cases(), "apigateway": api_gateway_cases(),
+    }
+
+
+def main() -> None:
+    for rel, payload in build_dsa().items():
+        sub, name = rel.rsplit("/", 1)
+        write(DSA_DIR / sub, name.removesuffix(".json"), payload)
+    for name, payload in build_designpatterns().items():
+        write(DP_DIR, name, payload)
 
 
 if __name__ == "__main__":

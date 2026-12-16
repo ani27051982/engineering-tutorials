@@ -1,44 +1,26 @@
 # Dynamic programming
 
-## Concept
 Dynamic programming solves a problem by combining answers to **overlapping
-sub-problems**, computing each one only once. Two styles:
+sub-problems**, computing each one only once: top-down with a cache
+(memoisation) or bottom-up by filling a table (tabulation).
 
-* **Top-down (memoisation)**: write the natural recursion and cache results
-  (`fibonacci_memo` uses `functools.cache`).
-* **Bottom-up (tabulation)**: fill a table from the smallest sub-problem upward
-  (`fibonacci_bottom_up` and all the others). No recursion, often less memory.
+| Algorithm | Status | One line | Time | Space |
+|---|---|---|---|---|
+| [fibonacci](fibonacci/README.md) | ready | `fibonacci`, `fibonacci_memo`, `fibonacci_bottom_up`: both DP styles side by side | O(n) | O(1) bottom-up, O(n) memo |
+| [knapsack](knapsack/README.md) | ready | `knapsack(weights, values, capacity)`: 0/1 knapsack, one row, capacities downward | O(n · W) | O(W) |
+| [longestcommonsubsequence](longestcommonsubsequence/README.md) | ready | `lcs(a, b)`: length of the longest common subsequence | O(n · m) | O(n · m) |
+| longestincreasingsubsequence | coming | longest strictly increasing subsequence (O(n²) table, O(n log n) patience) | O(n log n) | O(n) |
+| editdistance | coming | Levenshtein distance: insertions, deletions, substitutions | O(n · m) | O(n · m) |
+| [coinchange](coinchange/README.md) | ready | `coin_change(coins, amount)`: fewest coins or -1 | O(amount · coins) | O(amount) |
+| matrixchainmultiplication | coming | cheapest parenthesisation of a matrix product (interval DP) | O(n³) | O(n²) |
 
-| Function | Recurrence | Time | Space |
-|---|---|---|---|
-| `fibonacci_memo(n)` | F(n) = F(n-1) + F(n-2) | O(n) | O(n) |
-| `fibonacci_bottom_up(n)` / `fibonacci(n)` | keep the last two values | O(n) | O(1) |
-| `coin_change(coins, amount)` | best[x] = 1 + min(best[x - c]) | O(amount · coins) | O(amount) |
-| `lcs(a, b)` | match → diagonal + 1, else max(up, left) | O(len a · len b) | O(len a · len b) |
-| `knapsack(weights, values, capacity)` | best[c] = max(best[c], best[c - w] + v) | O(n · capacity) | O(capacity) |
-
-`coin_change` returns the minimum number of coins or `-1`; `lcs` returns the
-length; `knapsack` is 0/1 (each item at most once) and returns the best value.
-
-Python ints are arbitrary precision, so `fibonacci(70) == 190392490709135` is exact.
-
-## When to use it
-When a brute-force recursion recomputes the same sub-problem many times *and* the
-optimal answer is built from optimal answers of sub-problems.
+`W` = capacity; `n`, `m` = input lengths.
 
 ## Usage
 ```python
-from algorithms.dynamicprogramming import coin_change, fibonacci, knapsack, lcs
+from algorithms.dynamicprogramming.coinchange import coin_change
+from algorithms.dynamicprogramming.fibonacci import fibonacci
 
-assert fibonacci(50) == 12586269025
-assert coin_change([1, 2, 5], 11) == 3        # 5 + 5 + 1
-assert lcs("AGGTAB", "GXTXAYB") == 4           # "GTAB"
-assert knapsack([10, 20, 30], [60, 100, 120], 50) == 220
+assert fibonacci(10) == 55
+assert coin_change([1, 2, 5], 11) == 3
 ```
-
-## Common mistakes
-* Naive recursive Fibonacci: O(1.6^n) calls.
-* Greedy coin change (`[1, 3, 4]`, amount 6: greedy gives 4+1+1, the answer is 3+3).
-* Looping capacities **upward** in the one-row 0/1 knapsack: an item can then be used twice.
-* Off-by-one between string indexes and table indexes in LCS (`table` has `len + 1` rows/columns).
-* Deep top-down recursion in Python hits the recursion limit for large n; prefer bottom-up.

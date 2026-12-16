@@ -17,7 +17,7 @@ after:  slots = [ 3 | 4 | 5 | 6 | 7 | _ | _ | _ ]   head = 1, count = 5
 (Positions inside the class are 1-based because they index an R list.)
 
 ## When to use
-* Breadth-first search (the graph lesson uses this `Queue`), task scheduling,
+* Breadth-first search (the bfs and Kahn topological sort lessons use this `Queue`), task scheduling,
   buffering producer/consumer data.
 * Prefer it over `x <- x[-1]` on an R vector, which copies everything on each dequeue.
 

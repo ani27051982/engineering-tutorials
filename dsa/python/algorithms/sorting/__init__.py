@@ -1,11 +1,6 @@
-"""Sorting lesson. See README.md in this folder."""
+"""Sorting algorithms: one sub-package per algorithm. See README.md in this folder.
 
-from algorithms.sorting.sorting import (
-    counting_sort,
-    heap_sort,
-    insertion_sort,
-    merge_sort,
-    quick_sort,
-)
-
-__all__ = ["counting_sort", "heap_sort", "insertion_sort", "merge_sort", "quick_sort"]
+This file deliberately imports nothing, so adding an algorithm folder never
+requires editing it. Import from the algorithm's own package, for example
+``from algorithms.sorting.mergesort import merge_sort``.
+"""

@@ -1,0 +1,8 @@
+/**
+ * Dynamic programming category barrel. A new lesson adds ONE line here.
+ * @module algorithms/dynamicprogramming
+ */
+export * from './fibonacci/index.js';
+export * from './coinchange/index.js';
+export * from './longestcommonsubsequence/index.js';
+export * from './knapsack/index.js';

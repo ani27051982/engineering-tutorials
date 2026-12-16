@@ -1,10 +1,7 @@
-"""Data structures built from scratch for teaching.
+"""Data structures built from scratch for teaching: ``datastructures/<topic>/``, one lesson per folder.
 
-Each sub-package holds one lesson and re-exports its public class:
-
-* :mod:`datastructures.array` - :class:`DynamicArray`
-* :mod:`datastructures.linkedlist` - :class:`LinkedList`
-* :mod:`datastructures.stack` - :class:`Stack`
-* :mod:`datastructures.queue` - :class:`Queue` (circular buffer)
-* :mod:`datastructures.binarysearchtree` - :class:`BinarySearchTree`
+Each topic package re-exports its public classes, e.g.
+``from datastructures.queue import Queue``. See ``README.md`` at the language
+folder root for the full list. This file deliberately imports nothing and lists
+nothing, so adding a topic never requires editing it.
 """
