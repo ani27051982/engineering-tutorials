@@ -38,3 +38,34 @@ counting_sort <- function(xs) {
   }
   out
 }
+
+#' Counting sort of records by a whole-number key (stable).
+#'
+#' The textbook stable version: count each key (offset by the minimum), turn
+#' the counts into prefix sums (the LAST slot of each key's range), then walk
+#' the input RIGHT TO LEFT, putting each record into its key's last free slot.
+#' Walking right to left is what keeps equal keys in input order; walking
+#' left to right with end slots would reverse them. O(n + k) time and space,
+#' k = max - min + 1.
+#'
+#' @param records List of records.
+#' @param key Function returning a record's whole-number key (default: first field).
+#' @return The records, reordered, as a new list.
+#' @examples
+#' counting_sort_by_key(list(list(3, "a"), list(1, "b"), list(3, "c")))  # (1,b) (3,a) (3,c)
+counting_sort_by_key <- function(records, key = core_first_field) {
+  keys <- core_sort_keys(records, key, whole = TRUE)
+  n <- length(keys)
+  if (n == 0L) return(list())
+  low <- min(keys)
+  counts <- integer(max(keys) - low + 1)
+  for (k in keys) counts[k - low + 1] <- counts[k - low + 1] + 1L
+  slot_end <- cumsum(counts)  # slot_end[b] = last output slot for key b + low - 1
+  pos <- integer(n)
+  for (i in n:1) {
+    b <- keys[i] - low + 1
+    pos[slot_end[b]] <- i
+    slot_end[b] <- slot_end[b] - 1L
+  }
+  as.list(records)[pos]
+}

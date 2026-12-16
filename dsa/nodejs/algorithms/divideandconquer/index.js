@@ -1,6 +1,8 @@
 /**
- * divideandconquer category barrel. No lesson is built yet: each new lesson adds ONE
- * `export * from './<algorithm>/index.js';` line here.
+ * Divide and conquer category barrel. A new lesson adds ONE line here.
  * @module algorithms/divideandconquer
  */
-export {};
+export * from './mergesort/index.js';
+export * from './quickselect/index.js';
+export * from './closestpair/index.js';
+export * from './strassen/index.js';

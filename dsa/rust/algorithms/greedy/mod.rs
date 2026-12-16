@@ -1,13 +1,19 @@
 //! # Greedy algorithms
 //!
-//! Make the locally best choice at each step and never undo it; correct only when the problem has the greedy-choice property.
+//! Make the locally best choice at each step and never undo it. That is
+//! correct only when the problem has the **greedy-choice property** (some
+//! optimal answer starts with the greedy choice) and **optimal
+//! substructure** (what remains is a smaller instance of the same problem).
+//! Each lesson's docs give the exchange argument that proves it.
 //!
-//! No lesson is built in Rust yet. Each algorithm will be its own module
-//! (`algorithms/greedy/<algorithm>/mod.rs`) declared here with `pub mod`:
-//!
-//! | Folder | Algorithm | Time | Status |
-//! |---|---|---|---|
-//! | `activityselection` | Activity selection | O(n log n) | coming |
-//! | `fractionalknapsack` | Fractional knapsack | O(n log n) | coming |
-//! | `huffmancoding` | Huffman coding | O(n log n) | coming |
-//! | `jobsequencing` | Job sequencing with deadlines | O(n log n) to O(n²) | coming |
+//! | Module | Function | Time |
+//! |---|---|---|
+//! | [`activityselection`] | `activity_selection` | O(n log n) |
+//! | [`fractionalknapsack`] | `fractional_knapsack` | O(n log n) |
+//! | [`huffmancoding`] | `huffman_codes`, `huffman_total_bits` | O(n log n) |
+//! | [`jobsequencing`] | `job_sequencing` | O(n log n) sort + O(n² log n) worst-case slot search |
+
+pub mod activityselection;
+pub mod fractionalknapsack;
+pub mod huffmancoding;
+pub mod jobsequencing;

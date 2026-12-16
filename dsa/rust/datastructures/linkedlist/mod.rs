@@ -21,8 +21,16 @@
 //! (`next` links, rewiring during `remove` and `reverse`) is unchanged; only
 //! the address is an index instead of a memory address. Freed slots are
 //! recycled through a free list so memory does not grow without bound.
+//!
+//! ## Variants in this folder
+//!
+//! * [`doubly`]: links in both directions, O(1) at both ends.
+//! * [`circular`]: a singly linked ring that keeps only a tail link.
 
 use crate::DsaError;
+
+pub mod circular;
+pub mod doubly;
 
 /// Index of a node inside [`LinkedList::slots`]; plays the role of a pointer.
 type Link = Option<usize>;

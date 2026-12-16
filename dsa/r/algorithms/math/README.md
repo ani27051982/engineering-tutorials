@@ -1,16 +1,13 @@
 # Math (R)
 
-Number theory building blocks used across algorithms and cryptography.
+Number theory building blocks used across algorithms and cryptography. Results are doubles, exact for whole numbers up to 2^53.
 
 | Algorithm | What it does | Complexity | Status |
 |---|---|---|---|
-| gcdlcm | greatest common divisor (Euclid) and least common multiple | O(log min(a, b)) | coming |
-| sieve | all primes up to n (Sieve of Eratosthenes) | O(n log log n) | coming |
-| fastpower | a^b (mod m) by repeated squaring | O(log b) | coming |
-| modularinverse | x with a·x ≡ 1 (mod m), extended Euclid | O(log m) | coming |
-
-Nothing is built here yet: this folder only reserves the category so
-that lessons can be added without editing any shared file.
+| [gcdlcm](gcdlcm/README.md) | greatest common divisor (Euclid) and least common multiple (`gcd`, `lcm`) | O(log min(a, b)) | built |
+| [sieve](sieve/README.md) | all primes up to n (Sieve of Eratosthenes) (`sieve`) | O(n log log n) | built |
+| [fastpower](fastpower/README.md) | a^b mod m by repeated squaring (`fast_power`) | O(log b) | built |
+| [modularinverse](modularinverse/README.md) | x with a·x ≡ 1 (mod m), extended Euclid (`mod_inverse`) | O(log m) | built |
 
 ## Adding an algorithm here
 Create `algorithms/math/<algorithm>/` with the code (`<snake_case>.R`,

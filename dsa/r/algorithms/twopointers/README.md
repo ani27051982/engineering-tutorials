@@ -7,7 +7,7 @@ Two indices walk through the data, usually from both ends towards each other, an
 | [pairsum](pairsum/README.md) | two values of a sorted vector that add up to a target (`pair_sum`) | O(n) | built |
 | [removeduplicates](removeduplicates/README.md) | distinct values of a sorted vector (slow/fast pointers) (`remove_duplicates`) | O(n) | built |
 | [containerwithmostwater](containerwithmostwater/README.md) | two lines holding the most water; move the shorter side (`max_area`) | O(n) | built |
-| threesum | all distinct triples summing to zero | O(n²) | coming |
+| [threesum](threesum/README.md) | all distinct value triplets summing to a target (`three_sum`) | O(n²) | built |
 | [validpalindrome](validpalindrome/README.md) | palindrome check on ASCII letters and digits, ignoring case (`is_palindrome`) | O(n) | built |
 
 ## Adding an algorithm here

@@ -1,7 +1,6 @@
 /**
- * Heap (coming). Placeholder barrel so `datastructures/index.js` never has to
- * change: the lesson that builds this topic replaces `export {};` with its own
- * `export { ... } from './<file>.js';` lines.
+ * Binary heaps (min, max, generic) and a stable min-priority queue.
  * @module datastructures/heap
  */
-export {};
+export { BinaryHeap, BinaryMinHeap, BinaryMaxHeap } from './binary-heap.js';
+export { PriorityQueue } from './priority-queue.js';

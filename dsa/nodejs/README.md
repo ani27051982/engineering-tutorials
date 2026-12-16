@@ -9,10 +9,10 @@ with identical folder names. All six languages are checked against the shared
 fixtures in [`../fixtures/regression`](../fixtures/regression) (see
 [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md)).
 
-The repo is growing to 15 data structures and 15 algorithm categories with one
-folder per algorithm. Folders marked *coming* exist already as placeholders
-(a `README.md` and an `index.js` that exports nothing), so adding a lesson never
-requires editing a shared file.
+There are 15 data-structure topics and 15 algorithm categories (74 algorithms),
+one folder per algorithm. Every topic, category and algorithm folder has its own
+`index.js` barrel and `README.md`, so adding a lesson never requires editing a
+shared file beyond its own category or topic barrel.
 
 ## Layout
 
@@ -25,48 +25,56 @@ dsa/nodejs/
 │   ├── index.js                  re-exports all 15 topic barrels (never edited)
 │   ├── errors.js                 EmptyCollectionError
 │   ├── array/                    DynamicArray
-│   ├── linkedlist/               singly LinkedList (doubly, circular: coming)
+│   ├── linkedlist/               CircularLinkedList, DoublyLinkedList, LinkedList
 │   ├── stack/                    Stack
-│   ├── queue/                    circular-buffer Queue (deque: coming)
+│   ├── queue/                    Deque, Queue
 │   ├── binarysearchtree/         BinarySearchTree
-│   ├── hashtable/                coming
-│   ├── heap/                     coming
-│   ├── binarytree/               coming
-│   ├── balancedtree/             coming
-│   ├── trie/                     coming
-│   ├── graph/                    coming
-│   ├── disjointset/              coming
-│   ├── rangequery/               coming
-│   ├── string/                   coming
-│   └── matrix/                   coming
+│   ├── hashtable/                ChainingHashTable, LinearProbingHashTable
+│   ├── heap/                     BinaryHeap, BinaryMinHeap, BinaryMaxHeap, PriorityQueue
+│   ├── binarytree/               BinaryTree
+│   ├── balancedtree/             AvlTree, RedBlackTree
+│   ├── trie/                     Trie
+│   ├── graph/                    AdjacencyListGraph, AdjacencyMatrixGraph
+│   ├── disjointset/              DisjointSet
+│   ├── rangequery/               FenwickTree, SegmentTree
+│   ├── string/                   StringBuilder; reverseWords, isAnagram, rleEncode/rleDecode, ...
+│   └── matrix/                   Matrix
 ├── algorithms/
 │   ├── index.js                  re-exports all 15 category barrels (never edited)
-│   ├── graphutil/                support code: buildAdjacencyList, inDegrees, MinHeap (not re-exported)
-│   ├── sorting/                  comparators.js, insertionsort, mergesort, quicksort, heapsort, countingsort
-│   │                             (bubblesort, selectionsort, radixsort, bucketsort, shellsort, timsort: coming)
-│   ├── searching/                linearsearch, binarysearch, binarysearchonanswer
-│   │                             (jumpsearch, interpolationsearch, exponentialsearch, ternarysearch: coming)
-│   ├── graphtraversal/           bfs, dfs (cycledetection, connectedcomponents, bipartitecheck: coming)
-│   ├── shortestpath/             dijkstra (bellmanford, floydwarshall, astar: coming)
-│   ├── minimumspanningtree/      coming: kruskal, prim
-│   ├── graphordering/            topologicalsortkahn (topologicalsortdfs, kosaraju, tarjan: coming)
-│   ├── dynamicprogramming/       fibonacci, knapsack, longestcommonsubsequence, coinchange
-│   │                             (longestincreasingsubsequence, editdistance, matrixchainmultiplication: coming)
-│   ├── greedy/                   coming: activityselection, fractionalknapsack, huffmancoding, jobsequencing
-│   ├── backtracking/             coming: nqueens, sudokusolver, permutations, subsets, ratinamaze
-│   ├── divideandconquer/         coming: mergesort, quickselect, closestpair, strassen
-│   ├── twopointers/              pairsum, removeduplicates, containerwithmostwater, validpalindrome (threesum: coming)
-│   ├── slidingwindow/            coming: maxsumsubarray, longestsubstringwithoutrepeats, minimumwindowsubstring
-│   ├── stringmatching/           coming: naive, kmp, rabinkarp, zalgorithm, manacher
-│   ├── bitmanipulation/          coming: countsetbits, poweroftwo, singlenumber, bitmasksubsets
-│   └── math/                     coming: gcdlcm, sieve, fastpower, modularinverse
+│   ├── graphutil/                support code (not re-exported): buildAdjacencyList, inDegrees,
+│   │                             MinHeap, UnionFind, normaliseGroups/normaliseEdges
+│   ├── sorting/                  comparators.js, bubblesort, selectionsort, insertionsort,
+│   │                             mergesort, quicksort, heapsort, countingsort, radixsort,
+│   │                             bucketsort, shellsort, timsort
+│   ├── searching/                linearsearch, binarysearch, jumpsearch, interpolationsearch,
+│   │                             exponentialsearch, ternarysearch, binarysearchonanswer
+│   ├── graphtraversal/           bfs, dfs, cycledetection, connectedcomponents, bipartitecheck
+│   ├── shortestpath/             dijkstra, bellmanford, floydwarshall, astar
+│   ├── minimumspanningtree/      kruskal, prim
+│   ├── graphordering/            topologicalsortkahn, topologicalsortdfs, kosaraju, tarjan
+│   ├── dynamicprogramming/       fibonacci, knapsack, longestcommonsubsequence,
+│   │                             longestincreasingsubsequence, editdistance, coinchange,
+│   │                             matrixchainmultiplication
+│   ├── greedy/                   activityselection, fractionalknapsack, huffmancoding,
+│   │                             jobsequencing
+│   ├── backtracking/             nqueens, sudokusolver, permutations, subsets, ratinamaze
+│   ├── divideandconquer/         mergesort, quickselect, closestpair, strassen
+│   ├── twopointers/              pairsum, removeduplicates, containerwithmostwater, threesum,
+│   │                             validpalindrome
+│   ├── slidingwindow/            maxsumsubarray, longestsubstringwithoutrepeats,
+│   │                             minimumwindowsubstring
+│   ├── stringmatching/           naive, kmp, rabinkarp, zalgorithm, manacher
+│   ├── bitmanipulation/          countsetbits, poweroftwo, singlenumber, bitmasksubsets
+│   └── math/                     gcdlcm, sieve, fastpower, modularinverse
 └── tests/
-    ├── helpers/                  fixtures.js, sorting-contract.js, random.js (read, don't edit)
+    ├── helpers/                  fixtures.js, sorting-contract.js, random.js, core-outcome.js,
+    │                             core-random-graph.js (read, don't edit)
     ├── unit/                     mirrors the code tree: one *.test.js per code file, plus barrels.test.js
     │   ├── datastructures/<topic>/<file>.test.js
     │   └── algorithms/<category>/<algorithm>/<file>.test.js   (graphutil: algorithms/graphutil/<file>.test.js)
     ├── integration/              one scenario per file: <area>-<topics>-<scenario>.test.js
-    └── regression/               one file per fixture file + datastructures-/algorithms-known-bugs.test.js
+    └── regression/               one file per fixture file or key + <area>-<topic>-bugs.test.js;
+                                  support/datastructures-ds-fixtures.js (keyed scripts, function cases)
 ```
 
 Each algorithm folder holds its code (`kebab-case.js`), an `index.js` that
@@ -83,8 +91,8 @@ folder has an `index.js` barrel and a `README.md` index.
 | Kind | make | npm | What it covers |
 |---|---|---|---|
 | Unit | `make test-unit` | `npm run test:unit` | each lesson alone, edge cases and errors; barrel wiring and export-name clashes |
-| Integration | `make test-integration` | `npm run test:integration` | sorting + searching, BST + merge sort, BST + remove duplicates, BFS/DFS/Dijkstra reachability, stack + queue, list + array + merge sort, stack brackets, DP vs brute force |
-| Regression | `make test-regression` | `npm run test:regression` | all 10 shared fixture files (one test file each), plus named bug regressions in `datastructures-known-bugs.test.js` and `algorithms-known-bugs.test.js` |
+| Integration | `make test-integration` | `npm run test:integration` | one scenario per file, e.g. all sorts agree, sorted searches agree, BST / balanced trees / merge sort / remove duplicates, BFS/DFS/Dijkstra reachability, the three shortest-path algorithms agree, Kruskal vs Prim, Kosaraju vs Tarjan, disjoint set vs graph components, hash tables vs `Map`, heap vs heap sort, range queries and DP vs brute force, string searches agree, Strassen vs naive, stack + queue |
+| Regression | `make test-regression` | `npm run test:regression` | every shared fixture file under `../fixtures/regression/{datastructures,algorithms}/` (at least one test file each; the graph lessons replay `graphtraversal.json`, `shortestpath.json`, `minimumspanningtree.json`, `graphordering.json`), plus named bug regressions in `*-bugs.test.js` and the two `*-known-bugs.test.js` files |
 | All | `make test` | `npm test` | everything above |
 
 Run a single file: `node --test tests/unit/datastructures/queue/queue.test.js`.
@@ -101,16 +109,18 @@ Everything below is additive. The only existing file a lesson edits is the
    Big-O; comments explain invariants and the "why".
 2. **Barrels**: `algorithms/<category>/<algorithm>/index.js` re-exports the code;
    add `export * from './<algorithm>/index.js';` to `algorithms/<category>/index.js`.
-   For a data structure, replace `export {};` in `datastructures/<topic>/index.js`
-   with its exports. Exported names must be unique across the whole package
+   For a data structure (or a variant), add its exports to
+   `datastructures/<topic>/index.js`. Exported names must be unique across the whole package
    (`tests/unit/barrels.test.js` fails on a clash, because `export *` would
    silently drop the name).
 3. **README**: `README.md` next to the code (what, how step by step, complexity,
-   when to use, usage, common mistakes); turn the lesson's *coming* row in the
-   category/topic README into a link.
+   when to use, usage, common mistakes); add a linked row to the
+   category/topic README.
 4. **Graph lessons** take plain inputs `(n, edges, directed, source)` and use
    `algorithms/graphutil/adjacency.js` (`buildAdjacencyList`, `inDegrees`,
-   `checkVertex`, `UNREACHABLE`) and `algorithms/graphutil/min-heap.js` (`MinHeap`).
+   `checkVertex`, `UNREACHABLE`), `min-heap.js` (`MinHeap`), `union-find.js`
+   (`UnionFind`, used by Kruskal) and `groups.js` (`normaliseGroups`,
+   `normaliseEdges`: canonical order for components and edge lists).
    Import `UNREACHABLE` from graphutil, never redefine it.
 5. **Unit tests**: mirror the code path,
    `tests/unit/algorithms/<category>/<algorithm>/<kebab-name>.test.js`
@@ -121,18 +131,26 @@ Everything below is additive. The only existing file a lesson edits is the
    `tests/integration/<area>-<topics>-<scenario>.test.js`
    (e.g. `algorithms-greedy-huffman-heap.test.js`).
 7. **Regression tests**: one file per fixture file,
-   `tests/regression/<area>-<name>.test.js`, using `tests/helpers/fixtures.js`:
+   `tests/regression/<area>-<name>.test.js` (a new key in an existing file gets
+   its own `<area>-<name>-<algorithm>.test.js`), using `tests/helpers/fixtures.js`:
    - `loadFixture('algorithms/<category>.json')` (path relative to `dsa/fixtures/regression`);
    - `describeOpScriptFixture('datastructures/<topic>.json', () => new MyStructure(), options?)`
      replays operation scripts (`options.expectedErrors` lists the error classes
      that count as `"error"`, default `RangeError` and `EmptyCollectionError`;
      `options.methodNames` overrides op-name mapping), or `runScript(target, ops, options?)` directly;
    - a new sort adds `tests/regression/algorithms-sorting-<algorithm>.test.js`
-     calling `describeSortingFixture('<name>', <sort>)`.
+     calling `describeSortingFixture('<name>', <sort>)`;
+   - `tests/regression/support/datastructures-ds-fixtures.js` adds
+     `describeKeyedOpScripts(path, key, create)` for keys other than `cases`
+     (constructor `args` included), `describeFunctionCases(path, key, call)` and
+     `resultOrError(fn)`; `tests/helpers/core-outcome.js` (`coreOutcome`) and
+     `core-random-graph.js` (`coreRandomEdges`) serve the sorting, searching and
+     graph lessons.
    Named bug regressions go in a new file, `<area>-<category-or-topic>-bugs.test.js`.
 
 **Do not edit**: `index.js`, `datastructures/index.js`, `algorithms/index.js`,
-`Makefile`, `package.json`, anything in `tests/helpers/`, other lessons'
+`Makefile`, `package.json`, anything in `tests/helpers/` or
+`tests/regression/support/`, `algorithms/graphutil/`, other lessons'
 folders and test files, and `tests/regression/algorithms-sorting.test.js`
 (its table lists only the original five sorts). The test globs
 (`tests/<suite>/**/*.test.js`) pick up new files at any depth.
@@ -161,24 +179,39 @@ folders and test files, and `tests/regression/algorithms-sorting.test.js`
   failure is reproducible.
 
 ## Lessons
-
-| Area | Topic / category | Index | Built so far |
+| Area | Topic / category | Index | Lessons |
 |---|---|---|---|
-| Data structures | Dynamic array | [array](datastructures/array/README.md) | DynamicArray: capacity 4, doubling, amortized O(1) push |
-| Data structures | Linked list | [linkedlist](datastructures/linkedlist/README.md) | singly linked, head + tail, in-place reverse |
-| Data structures | Stack | [stack](datastructures/stack/README.md) | LIFO, O(1) |
-| Data structures | Queue | [queue](datastructures/queue/README.md) | circular buffer, unroll on grow |
-| Data structures | Binary search tree | [binarysearchtree](datastructures/binarysearchtree/README.md) | successor delete, iterative traversals |
-| Data structures | hashtable, heap, binarytree, balancedtree, trie, graph, disjointset, rangequery, string, matrix | see each folder's README | coming |
-| Algorithms | Sorting | [sorting](algorithms/sorting/README.md) | insertion, merge, quick, heap, counting |
-| Algorithms | Searching | [searching](algorithms/searching/README.md) | linear, binary (leftmost, lower bound, rotated), binary search on the answer (integer sqrt) |
-| Algorithms | Graph traversal | [graphtraversal](algorithms/graphtraversal/README.md) | BFS on the tutorial queue, recursive DFS |
-| Algorithms | Shortest path | [shortestpath](algorithms/shortestpath/README.md) | Dijkstra (binary heap) |
-| Algorithms | Graph ordering | [graphordering](algorithms/graphordering/README.md) | Kahn's topological sort |
-| Algorithms | Dynamic programming | [dynamicprogramming](algorithms/dynamicprogramming/README.md) | Fibonacci x2, coin change, LCS, 0/1 knapsack |
-| Algorithms | Two pointers | [twopointers](algorithms/twopointers/README.md) | pair sum, remove duplicates, valid palindrome, container with most water |
-| Algorithms | minimumspanningtree, greedy, backtracking, divideandconquer, slidingwindow, stringmatching, bitmanipulation, math | see each folder's README | coming |
-| Support | Graph utilities | [graphutil](algorithms/graphutil/README.md) | adjacency lists from `(n, edges, directed)`, MinHeap |
+| Data structures | Dynamic array | [array](datastructures/array/README.md) | `DynamicArray`: doubling gives amortised O(1) push |
+| Data structures | Linked lists | [linkedlist](datastructures/linkedlist/README.md) | `CircularLinkedList`, `DoublyLinkedList`, `LinkedList`: head + tail pointers, in-place reverse; doubly and circular variants |
+| Data structures | Stack | [stack](datastructures/stack/README.md) | `Stack`: LIFO on the end of an array |
+| Data structures | Queue and deque | [queue](datastructures/queue/README.md) | `Deque`, `Queue`: ring buffer, unroll on grow; deque adds both ends |
+| Data structures | Binary search tree | [binarysearchtree](datastructures/binarysearchtree/README.md) | `BinarySearchTree`: BST property, successor delete |
+| Data structures | Hash tables | [hashtable](datastructures/hashtable/README.md) | `ChainingHashTable`, `LinearProbingHashTable`: separate chaining and linear probing, resize at a load factor |
+| Data structures | Heaps and priority queue | [heap](datastructures/heap/README.md) | `BinaryHeap`, `BinaryMinHeap`, `BinaryMaxHeap`, `PriorityQueue`: sift up / sift down in an array; FIFO tie-break |
+| Data structures | Binary tree | [binarytree](datastructures/binarytree/README.md) | `BinaryTree`: build from level order; recursive and iterative traversals |
+| Data structures | Balanced trees | [balancedtree](datastructures/balancedtree/README.md) | `AvlTree`, `RedBlackTree`: AVL rotations and CLRS red-black fix-ups |
+| Data structures | Trie | [trie](datastructures/trie/README.md) | `Trie`: one node per prefix character |
+| Data structures | Graph | [graph](datastructures/graph/README.md) | `AdjacencyListGraph`, `AdjacencyMatrixGraph`: adjacency list vs adjacency matrix behind one interface |
+| Data structures | Disjoint set (union-find) | [disjointset](datastructures/disjointset/README.md) | `DisjointSet`: union by rank + path compression |
+| Data structures | Range queries | [rangequery](datastructures/rangequery/README.md) | `FenwickTree`, `SegmentTree`: segment tree and Fenwick tree |
+| Data structures | Strings | [string](datastructures/string/README.md) | `StringBuilder`, `reverseWords`, `isAnagram`, `rleEncode`, `rleDecode`, `longestCommonPrefix`: builder plus classic string exercises |
+| Data structures | Matrix | [matrix](datastructures/matrix/README.md) | `Matrix`: row-major grids: arithmetic, rotation, spiral, sorted search |
+| Algorithms | Sorting | [sorting](algorithms/sorting/README.md) | [bubblesort](algorithms/sorting/bubblesort/README.md), [selectionsort](algorithms/sorting/selectionsort/README.md), [insertionsort](algorithms/sorting/insertionsort/README.md), [mergesort](algorithms/sorting/mergesort/README.md), [quicksort](algorithms/sorting/quicksort/README.md), [heapsort](algorithms/sorting/heapsort/README.md), [countingsort](algorithms/sorting/countingsort/README.md), [radixsort](algorithms/sorting/radixsort/README.md), [bucketsort](algorithms/sorting/bucketsort/README.md), [shellsort](algorithms/sorting/shellsort/README.md), [timsort](algorithms/sorting/timsort/README.md) |
+| Algorithms | Searching | [searching](algorithms/searching/README.md) | [linearsearch](algorithms/searching/linearsearch/README.md), [binarysearch](algorithms/searching/binarysearch/README.md), [jumpsearch](algorithms/searching/jumpsearch/README.md), [interpolationsearch](algorithms/searching/interpolationsearch/README.md), [exponentialsearch](algorithms/searching/exponentialsearch/README.md), [ternarysearch](algorithms/searching/ternarysearch/README.md), [binarysearchonanswer](algorithms/searching/binarysearchonanswer/README.md) |
+| Algorithms | Graph traversal | [graphtraversal](algorithms/graphtraversal/README.md) | [bfs](algorithms/graphtraversal/bfs/README.md), [dfs](algorithms/graphtraversal/dfs/README.md), [cycledetection](algorithms/graphtraversal/cycledetection/README.md), [connectedcomponents](algorithms/graphtraversal/connectedcomponents/README.md), [bipartitecheck](algorithms/graphtraversal/bipartitecheck/README.md) |
+| Algorithms | Shortest path | [shortestpath](algorithms/shortestpath/README.md) | [dijkstra](algorithms/shortestpath/dijkstra/README.md), [bellmanford](algorithms/shortestpath/bellmanford/README.md), [floydwarshall](algorithms/shortestpath/floydwarshall/README.md), [astar](algorithms/shortestpath/astar/README.md) |
+| Algorithms | Minimum spanning tree | [minimumspanningtree](algorithms/minimumspanningtree/README.md) | [kruskal](algorithms/minimumspanningtree/kruskal/README.md), [prim](algorithms/minimumspanningtree/prim/README.md) |
+| Algorithms | Graph ordering | [graphordering](algorithms/graphordering/README.md) | [topologicalsortkahn](algorithms/graphordering/topologicalsortkahn/README.md), [topologicalsortdfs](algorithms/graphordering/topologicalsortdfs/README.md), [kosaraju](algorithms/graphordering/kosaraju/README.md), [tarjan](algorithms/graphordering/tarjan/README.md) |
+| Algorithms | Dynamic programming | [dynamicprogramming](algorithms/dynamicprogramming/README.md) | [fibonacci](algorithms/dynamicprogramming/fibonacci/README.md), [knapsack](algorithms/dynamicprogramming/knapsack/README.md), [longestcommonsubsequence](algorithms/dynamicprogramming/longestcommonsubsequence/README.md), [longestincreasingsubsequence](algorithms/dynamicprogramming/longestincreasingsubsequence/README.md), [editdistance](algorithms/dynamicprogramming/editdistance/README.md), [coinchange](algorithms/dynamicprogramming/coinchange/README.md), [matrixchainmultiplication](algorithms/dynamicprogramming/matrixchainmultiplication/README.md) |
+| Algorithms | Greedy | [greedy](algorithms/greedy/README.md) | [activityselection](algorithms/greedy/activityselection/README.md), [fractionalknapsack](algorithms/greedy/fractionalknapsack/README.md), [huffmancoding](algorithms/greedy/huffmancoding/README.md), [jobsequencing](algorithms/greedy/jobsequencing/README.md) |
+| Algorithms | Backtracking | [backtracking](algorithms/backtracking/README.md) | [nqueens](algorithms/backtracking/nqueens/README.md), [sudokusolver](algorithms/backtracking/sudokusolver/README.md), [permutations](algorithms/backtracking/permutations/README.md), [subsets](algorithms/backtracking/subsets/README.md), [ratinamaze](algorithms/backtracking/ratinamaze/README.md) |
+| Algorithms | Divide and conquer | [divideandconquer](algorithms/divideandconquer/README.md) | [mergesort](algorithms/divideandconquer/mergesort/README.md), [quickselect](algorithms/divideandconquer/quickselect/README.md), [closestpair](algorithms/divideandconquer/closestpair/README.md), [strassen](algorithms/divideandconquer/strassen/README.md) |
+| Algorithms | Two pointers | [twopointers](algorithms/twopointers/README.md) | [pairsum](algorithms/twopointers/pairsum/README.md), [removeduplicates](algorithms/twopointers/removeduplicates/README.md), [containerwithmostwater](algorithms/twopointers/containerwithmostwater/README.md), [threesum](algorithms/twopointers/threesum/README.md), [validpalindrome](algorithms/twopointers/validpalindrome/README.md) |
+| Algorithms | Sliding window | [slidingwindow](algorithms/slidingwindow/README.md) | [maxsumsubarray](algorithms/slidingwindow/maxsumsubarray/README.md), [longestsubstringwithoutrepeats](algorithms/slidingwindow/longestsubstringwithoutrepeats/README.md), [minimumwindowsubstring](algorithms/slidingwindow/minimumwindowsubstring/README.md) |
+| Algorithms | String matching | [stringmatching](algorithms/stringmatching/README.md) | [naive](algorithms/stringmatching/naive/README.md), [kmp](algorithms/stringmatching/kmp/README.md), [rabinkarp](algorithms/stringmatching/rabinkarp/README.md), [zalgorithm](algorithms/stringmatching/zalgorithm/README.md), [manacher](algorithms/stringmatching/manacher/README.md) |
+| Algorithms | Bit manipulation | [bitmanipulation](algorithms/bitmanipulation/README.md) | [countsetbits](algorithms/bitmanipulation/countsetbits/README.md), [poweroftwo](algorithms/bitmanipulation/poweroftwo/README.md), [singlenumber](algorithms/bitmanipulation/singlenumber/README.md), [bitmasksubsets](algorithms/bitmanipulation/bitmasksubsets/README.md) |
+| Algorithms | Math | [math](algorithms/math/README.md) | [gcdlcm](algorithms/math/gcdlcm/README.md), [sieve](algorithms/math/sieve/README.md), [fastpower](algorithms/math/fastpower/README.md), [modularinverse](algorithms/math/modularinverse/README.md) |
+| Support | Graph utilities | [graphutil](algorithms/graphutil/README.md) | adjacency lists from `(n, edges, directed)`, MinHeap, UnionFind, group normalisers |
 
 ## Quick start
 

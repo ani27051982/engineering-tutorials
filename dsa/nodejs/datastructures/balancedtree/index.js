@@ -1,7 +1,6 @@
 /**
- * Balanced trees (coming). Placeholder barrel so `datastructures/index.js` never has to
- * change: the lesson that builds this topic replaces `export {};` with its own
- * `export { ... } from './<file>.js';` lines.
+ * Self-balancing binary search trees: AVL and red-black (CLRS).
  * @module datastructures/balancedtree
  */
-export {};
+export { AvlTree } from './avl-tree.js';
+export { RedBlackTree } from './red-black-tree.js';

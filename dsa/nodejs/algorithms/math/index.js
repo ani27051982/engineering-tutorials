@@ -1,6 +1,8 @@
 /**
- * math category barrel. No lesson is built yet: each new lesson adds ONE
- * `export * from './<algorithm>/index.js';` line here.
+ * Math category barrel. A new lesson adds ONE line here.
  * @module algorithms/math
  */
-export {};
+export * from './gcdlcm/index.js';
+export * from './sieve/index.js';
+export * from './fastpower/index.js';
+export * from './modularinverse/index.js';

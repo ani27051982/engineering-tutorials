@@ -4,13 +4,10 @@ Build a solution by always taking the locally best choice, when an exchange argu
 
 | Algorithm | What it does | Complexity | Status |
 |---|---|---|---|
-| activityselection | most non-overlapping intervals: pick the earliest finish | O(n log n) | coming |
-| fractionalknapsack | take items by value/weight ratio, splitting the last | O(n log n) | coming |
-| huffmancoding | optimal prefix code by merging the two rarest symbols | O(n log n) | coming |
-| jobsequencing | schedule unit jobs with deadlines for maximum profit | O(n log n) to O(n²) | coming |
-
-Nothing is built here yet: this folder only reserves the category so
-that lessons can be added without editing any shared file.
+| [activityselection](activityselection/README.md) | most non-overlapping activities: earliest finish first, ties by (start, index); returns original indices (`activity_selection`) | O(n log n) | built |
+| [fractionalknapsack](fractionalknapsack/README.md) | take items by value/weight ratio (exact cross-multiplication), splitting the last (`fractional_knapsack`) | O(n log n) | built |
+| [huffmancoding](huffmancoding/README.md) | optimal prefix code; heap ordered by (frequency, creation number) (`huffman_codes`, `huffman_total_bits`) | O(n log n) | built |
+| [jobsequencing](jobsequencing/README.md) | unit jobs with deadlines: highest profit first into the latest free slot (`job_sequencing`) | O(n log n + n·D) | built |
 
 ## Adding an algorithm here
 Create `algorithms/greedy/<algorithm>/` with the code (`<snake_case>.R`,

@@ -16,8 +16,13 @@
 //! |---|---|
 //! | `enqueue` | O(1) amortised (O(n) on the call that grows) |
 //! | `dequeue`, `peek`, `len`, `is_empty` | O(1) |
+//!
+//! Variant in this folder: [`deque`], a double-ended queue on the same kind
+//! of ring buffer.
 
 use crate::DsaError;
+
+pub mod deque;
 
 /// Number of slots a new queue starts with.
 pub const INITIAL_CAPACITY: usize = 4;

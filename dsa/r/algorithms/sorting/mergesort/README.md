@@ -1,7 +1,7 @@
 # Merge sort (R)
 
-File: [`merge_sort.R`](merge_sort.R) · functions `merge_sort(xs)` and the
-helper `merge_sorted(left, right)`
+File: [`merge_sort.R`](merge_sort.R) · functions `merge_sort(xs)`,
+`merge_sort_by_key(records, key)` and the helper `merge_sorted(left, right)`
 
 ## What it is
 Divide and conquer: split the vector in half, sort each half recursively,
@@ -30,13 +30,17 @@ one key after another), or when data arrives as sorted runs or streams
 
 ## API
 `merge_sort(xs)`: new ascending numeric vector. `merge_sorted(left, right)`:
-merges two already sorted vectors.
+merges two already sorted vectors. `merge_sort_by_key(records, key =
+core_first_field)`: the records (a list) reordered by `key(record)` only,
+stably; it merge-sorts the records' positions by key with the same
+"left wins ties" rule.
 
 ## Usage
 ```r
 source("load_all.R")
 merge_sort(c(38, 27, 43, 3, 9, 82, 10))   # 3 9 10 27 38 43 82
 merge_sorted(c(1, 4), c(2, 3))            # 1 2 3 4
+merge_sort_by_key(list(list(2, "x"), list(1, "y"), list(2, "z")))   # (1,y) (2,x) (2,z)
 ```
 
 ## Common mistakes

@@ -1,16 +1,17 @@
 # String matching (Go)
 
-Find occurrences of a pattern in a text faster than checking every position from scratch.
-
-No lesson in this category is built yet. Each algorithm will get its own
-folder (one Go package) here, with code, unit tests next to it, a runnable
-`example_test.go` and a README. Nothing outside the new folder needs editing
-to add one; see "Adding a lesson" in [`../../README.md`](../../README.md).
+Find occurrences of a pattern in a text faster than checking every position
+from scratch. The four search lessons share one contract:
+`XxxSearch(text, pattern) ([]int, error)` returns every 0-based start index
+in ascending order, **overlapping** matches included; a pattern longer than
+the text gives `[]`; an empty pattern returns `ErrEmptyPattern`. Strings
+are compared byte by byte. Each algorithm is its own package with code,
+unit tests, a runnable `example_test.go` and a README.
 
 | Algorithm | Folder | Summary | Time | Space |
 |---|---|---|---|---|
-| Naive matching | `naive/` | coming | | |
-| Knuth-Morris-Pratt | `kmp/` | coming | | |
-| Rabin-Karp (rolling hash) | `rabinkarp/` | coming | | |
-| Z-algorithm | `zalgorithm/` | coming | | |
-| Manacher (longest palindromic substring) | `manacher/` | coming | | |
+| Naive matching | [`naive/`](naive/README.md) | try every start position | O(n * m) | O(1) |
+| Knuth-Morris-Pratt | [`kmp/`](kmp/README.md) | prefix function; never re-reads the text | O(n + m) | O(m) |
+| Rabin-Karp (rolling hash) | [`rabinkarp/`](rabinkarp/README.md) | compare window hashes, verify hits | O(n + m) expected, O(n * m) worst | O(1) |
+| Z-algorithm | [`zalgorithm/`](zalgorithm/README.md) | Z-array of pattern + text, no separator | O(n + m) | O(n + m) |
+| Manacher (longest palindromic substring) | [`manacher/`](manacher/README.md) | leftmost longest palindrome via mirrored radii | O(n) | O(n) |

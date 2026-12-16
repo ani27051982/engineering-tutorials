@@ -40,4 +40,119 @@ public final class BinarySearchOnAnswer {
         }
         return lo;
     }
+
+    /**
+     * Minimum ship capacity that delivers all packages, in the given order, within {@code days}
+     * days. Each day the ship loads a contiguous run of packages whose total weight is at most
+     * the capacity. O(n log(sum)) time, O(1) extra space.
+     *
+     * <p>Predicate "capacity c is enough": a greedy day count (start a new day when the next
+     * package does not fit) is minimal for a given c, and a bigger ship never needs more days, so
+     * the predicate flips once from false to true. The answer lies in
+     * {@code [max(weights), sum(weights)]}: below the heaviest package nothing works (that
+     * package never fits, and a naive greedy count would loop or miscount), and with
+     * {@code sum} everything ships on day one. We search for the first capacity that works.
+     *
+     * @param weights package weights, all positive, in shipping order
+     * @param days    number of days available, {@code >= 1}
+     * @return the smallest sufficient capacity
+     * @throws IllegalArgumentException if {@code weights} is empty, a weight is not positive, or
+     *                                  {@code days < 1}
+     */
+    public static long shipWithinDays(int[] weights, int days) {
+        if (weights.length == 0) {
+            throw new IllegalArgumentException("weights must not be empty");
+        }
+        if (days < 1) {
+            throw new IllegalArgumentException("days must be >= 1, got " + days);
+        }
+        long lo = 0;
+        long hi = 0;
+        for (int w : weights) {
+            if (w <= 0) {
+                throw new IllegalArgumentException("weights must be positive, got " + w);
+            }
+            lo = Math.max(lo, w);
+            hi += w; // long: the sum of many ints can exceed Integer.MAX_VALUE
+        }
+        // Invariant: hi is feasible; every capacity below lo is infeasible.
+        while (lo < hi) {
+            long mid = lo + (hi - lo) / 2;
+            if (daysNeeded(weights, mid) <= days) {
+                hi = mid;
+            } else {
+                lo = mid + 1;
+            }
+        }
+        return lo;
+    }
+
+    /** Days a greedy loader needs with this capacity ({@code capacity >= max(weights)}). */
+    private static int daysNeeded(int[] weights, long capacity) {
+        int days = 1;
+        long load = 0;
+        for (int w : weights) {
+            if (load + w > capacity) {
+                days++;
+                load = 0;
+            }
+            load += w;
+        }
+        return days;
+    }
+
+    /**
+     * Koko eating bananas: the minimum integer eating speed {@code k} (bananas per hour) that
+     * finishes every pile within {@code h} hours. A pile of {@code p} bananas takes
+     * {@code ceil(p / k)} hours (she never moves to another pile within an hour).
+     * O(n log(max pile)) time, O(1) extra space.
+     *
+     * <p>Hours needed only go down as {@code k} goes up, so "speed k is enough" flips once. At
+     * {@code k = max(piles)} every pile takes one hour, which fits because {@code h >= n}; we
+     * search {@code [1, max(piles)]} for the first speed that works. {@code ceil(p / k)} is
+     * computed as {@code (p + k - 1) / k} in {@code long} integers; a floating-point
+     * {@code Math.ceil((double) p / k)} is a classic source of off-by-one errors on huge piles.
+     *
+     * @param piles pile sizes, all positive
+     * @param h     hours available, at least one per pile
+     * @return the smallest sufficient speed
+     * @throws IllegalArgumentException if {@code piles} is empty, a pile is not positive, or
+     *                                  {@code h < piles.length}
+     */
+    public static int minEatingSpeed(int[] piles, long h) {
+        if (piles.length == 0) {
+            throw new IllegalArgumentException("piles must not be empty");
+        }
+        if (h < piles.length) {
+            throw new IllegalArgumentException("each pile needs at least one hour: h = " + h
+                    + " < " + piles.length + " piles");
+        }
+        int lo = 1;
+        int hi = 1;
+        for (int p : piles) {
+            if (p <= 0) {
+                throw new IllegalArgumentException("piles must be positive, got " + p);
+            }
+            hi = Math.max(hi, p);
+        }
+        // Invariant: hi is fast enough; every speed below lo is too slow.
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (hoursNeeded(piles, mid) <= h) {
+                hi = mid;
+            } else {
+                lo = mid + 1;
+            }
+        }
+        return lo;
+    }
+
+    /** Total hours at speed {@code k}: the sum of {@code ceil(p / k)}, in exact integer arithmetic. */
+    private static long hoursNeeded(int[] piles, int k) {
+        long hours = 0;
+        for (int p : piles) {
+            hours += ((long) p + k - 1) / k;
+        }
+        return hours;
+    }
 }

@@ -1,0 +1,29 @@
+"""Regression: algorithms/sorting.json for ``bubble_sort`` (keys: cases, extra_cases, wide_range_cases, stability_cases)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+
+from algorithms.sorting.bubblesort import bubble_sort
+from tests.regression.core_sorting_fixture_support import (
+    core_check_sort_case,
+    core_check_stability_case,
+    core_first,
+    core_sorting_params,
+)
+
+pytestmark = pytest.mark.regression
+
+
+@pytest.mark.parametrize("entry", core_sorting_params("bubble_sort", ("cases", "extra_cases", "wide_range_cases")))
+def test_bubble_sort_fixture_cases(entry: tuple[str, dict[str, Any]]) -> None:
+    _, case = entry
+    core_check_sort_case(bubble_sort, case)
+
+
+@pytest.mark.parametrize("entry", core_sorting_params("bubble_sort", ("stability_cases",)))
+def test_bubble_sort_is_stable_on_fixture_records(entry: tuple[str, dict[str, Any]]) -> None:
+    _, case = entry
+    core_check_stability_case(lambda records: bubble_sort(records, key=core_first), case)

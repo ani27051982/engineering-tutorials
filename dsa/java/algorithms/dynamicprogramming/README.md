@@ -17,10 +17,13 @@ Each problem lives in its own folder (`algorithms.dynamicprogramming.<folder>.<C
 | [coinchange](coinchange/README.md) | fewest coins for an amount, or -1 | O(amount · coins) | O(amount) | done |
 | [longestcommonsubsequence](longestcommonsubsequence/README.md) | LCS length of two strings | O(\|a\| · \|b\|) | O(\|a\| · \|b\|) | done |
 | [knapsack](knapsack/README.md) | 0/1 knapsack maximum value | O(n · capacity) | O(capacity) | done |
-| longestincreasingsubsequence | longest strictly increasing subsequence | O(n log n) | O(n) | coming |
-| editdistance | minimum insert/delete/replace operations (Levenshtein) | O(\|a\| · \|b\|) | O(\|a\| · \|b\|) | coming |
-| matrixchainmultiplication | cheapest parenthesisation of a matrix product | O(n³) | O(n²) | coming |
+| [longestincreasingsubsequence](longestincreasingsubsequence/README.md) | longest strictly increasing subsequence: length by patience sorting, canonical sequence by DP | O(n log n) / O(n²) | O(n) | done |
+| [editdistance](editdistance/README.md) | minimum insert/delete/replace operations (Levenshtein) | O(\|a\| · \|b\|) | O(\|b\|) (two rows) | done |
+| [matrixchainmultiplication](matrixchainmultiplication/README.md) | cheapest parenthesisation of a matrix product (smallest split on ties) | O(n³) | O(n²) | done |
 
-Tests: `tests/unit/algorithms/dynamicprogramming/<folder>/`, the `dynamicprogramming.json`
-fixture in `tests/regression/algorithms/`, and brute-force cross-checks in
-`tests/integration/AlgorithmsDynamicProgrammingBruteForceTest.java`.
+Tests: `tests/unit/algorithms/dynamicprogramming/<folder>/`; the `dynamicprogramming.json`
+fixture in `tests/regression/algorithms/DynamicProgrammingFixturesTest.java` (fibonacci, coin
+change, LCS, knapsack) and `DynamicProgrammingMoreFixturesTest.java` (LIS, edit distance, matrix
+chain); named bugs in `DynamicProgrammingNamedBugsTest.java`; brute-force cross-checks in
+`tests/integration/AlgorithmsDynamicProgrammingBruteForceTest.java` and
+`tests/integration/AlgorithmsMoreDynamicProgrammingBruteForceTest.java`.

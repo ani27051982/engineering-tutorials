@@ -29,5 +29,5 @@ knapsack([2], [3], 4);                     // 3 (not 6: one copy only)
 
 ## Common mistakes
 - Scanning capacities upward with a 1-D table: items get reused (that solves the *unbounded* knapsack).
-- Greedy by value/weight ratio: optimal only for the *fractional* knapsack (greedy category, coming).
+- Greedy by value/weight ratio: optimal only for the *fractional* knapsack ([fractionalknapsack](../../greedy/fractionalknapsack/README.md)).
 - Mismatched `weights` and `values` lengths, or a negative capacity: `RangeError`.

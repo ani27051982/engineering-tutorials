@@ -1,6 +1,9 @@
 /**
- * stringmatching category barrel. No lesson is built yet: each new lesson adds ONE
- * `export * from './<algorithm>/index.js';` line here.
+ * String matching category barrel. A new lesson adds ONE line here.
  * @module algorithms/stringmatching
  */
-export {};
+export * from './naive/index.js';
+export * from './kmp/index.js';
+export * from './rabinkarp/index.js';
+export * from './zalgorithm/index.js';
+export * from './manacher/index.js';

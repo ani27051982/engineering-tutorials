@@ -6,3 +6,4 @@ export * from './pairsum/index.js';
 export * from './removeduplicates/index.js';
 export * from './validpalindrome/index.js';
 export * from './containerwithmostwater/index.js';
+export * from './threesum/index.js';

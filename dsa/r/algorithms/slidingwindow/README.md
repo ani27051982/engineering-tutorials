@@ -4,12 +4,9 @@ Keep a window over a sequence and update its summary incrementally as it slides,
 
 | Algorithm | What it does | Complexity | Status |
 |---|---|---|---|
-| maxsumsubarray | largest sum of a window of size k | O(n) | coming |
-| longestsubstringwithoutrepeats | longest substring with all-distinct characters | O(n) | coming |
-| minimumwindowsubstring | shortest window containing all characters of a pattern | O(n + m) | coming |
-
-Nothing is built here yet: this folder only reserves the category so
-that lessons can be added without editing any shared file.
+| [maxsumsubarray](maxsumsubarray/README.md) | largest sum of a window of exactly k elements (`max_sum_subarray`) | O(n) | built |
+| [longestsubstringwithoutrepeats](longestsubstringwithoutrepeats/README.md) | longest substring with all-distinct characters, leftmost on ties (`longest_substring_without_repeats`) | O(n) | built |
+| [minimumwindowsubstring](minimumwindowsubstring/README.md) | shortest window containing all characters of a pattern, with multiplicity (`minimum_window_substring`) | O(n + m) | built |
 
 ## Adding an algorithm here
 Create `algorithms/slidingwindow/<algorithm>/` with the code (`<snake_case>.R`,

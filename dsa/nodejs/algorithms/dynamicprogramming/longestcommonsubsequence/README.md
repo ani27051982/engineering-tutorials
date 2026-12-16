@@ -16,7 +16,7 @@ Time O(|a| * |b|), space O(|a| * |b|) (two rows would suffice; the full table is
 
 ## When to use it
 - Diff tools, DNA/protein comparison, version-control merges, plagiarism detection.
-- The same table shape underlies edit distance (coming).
+- The same table shape underlies [edit distance](../editdistance/README.md).
 
 ## Usage
 ```js

@@ -7,7 +7,7 @@ Rust and compare.
 
 | Section | What is inside | Organised by |
 |---|---|---|
-| [`dsa/`](dsa/) | 5 data structures and 5 algorithm topics | language, then `datastructures/` or `algorithms/`, then topic |
+| [`dsa/`](dsa/) | 15 data structures and 74 algorithms in 15 categories | language, then `datastructures/<topic>/` or `algorithms/<category>/<algorithm>/` |
 | [`designpatterns/`](designpatterns/) | 12 GoF patterns and 5 microservices patterns | language, then category, then pattern |
 | [`system-design/`](system-design/) | 6 system-design patterns with diagrams and real-world examples | pattern (each uses the language that fits it) |
 
@@ -18,13 +18,21 @@ Languages: **Java 21, Python 3, Node.js 22, Go, Rust, R**.
 ```
 tutorials/
 ├── dsa/
-│   ├── README.md                     concepts and complexity cheat sheet
+│   ├── README.md                     concept tables for the whole catalogue, with links
+│   ├── contracts/                    datastructures.md, algorithms-core.md, algorithms-more.md:
+│   │                                 the exact behaviour every language must match
 │   ├── fixtures/regression/          golden cases shared by all six languages
+│   │   ├── datastructures/           one <topic>.json per data structure
+│   │   └── algorithms/               one <category>.json per algorithm category
 │   └── java/ python/ nodejs/ go/ rust/ r/
-│       ├── datastructures/
-│       │   ├── array/  linkedlist/  stack/  queue/  binarysearchtree/
-│       ├── algorithms/
-│       │   ├── sorting/  searching/  graph/  dynamicprogramming/  twopointers/
+│       ├── datastructures/<topic>/   array linkedlist stack queue binarysearchtree hashtable heap
+│       │                             binarytree balancedtree trie graph disjointset rangequery
+│       │                             string matrix
+│       ├── algorithms/<category>/<algorithm>/
+│       │                             sorting searching graphtraversal shortestpath
+│       │                             minimumspanningtree graphordering dynamicprogramming greedy
+│       │                             backtracking divideandconquer twopointers slidingwindow
+│       │                             stringmatching bitmanipulation math (+ graphutil/ support code)
 │       └── tests/  (unit, integration, regression)
 ├── designpatterns/
 │   ├── README.md                     pattern catalogue
@@ -39,14 +47,42 @@ tutorials/
 │   ├── load-balancing/  (Go)        rate-limiting/  (Go)        url-shortener/  (Node.js)
 │   ├── caching/  (Python)           sharding/  (Python)         event-sourcing-cqrs/  (Java)
 │   └── tools/render_diagrams.py      regenerates every diagram image
-├── tools/generate_fixtures.py        reference implementations behind the shared fixtures
+├── tools/
+│   ├── generate_fixtures.py          writes every shared fixture file (DSA and design patterns)
+│   └── reference/                    reference implementations for the DSA catalogue:
+│                                     datastructures.py, algorithms_core.py, algorithms_more.py
 ├── CONTRIBUTING.md                   the conventions every folder follows
 └── Makefile                          run everything from the root
 ```
 
-Every topic folder has its own `README.md` (concept, when to use it,
+Every topic, pattern and algorithm folder has its own `README.md` (concept, when to use it,
 complexity or trade-offs, API, a usage snippet and common mistakes), and every
 public function and type has a doc comment.
+
+## The DSA catalogue
+
+Every topic and every algorithm exists in all six languages under the same
+folder name. [`dsa/README.md`](dsa/README.md) has a one-line "what it is /
+when to use it" and the cost of each one.
+
+| Area | Folders |
+|---|---|
+| Data structures (`dsa/<lang>/datastructures/`) | `array`, `linkedlist`, `stack`, `queue`, `binarysearchtree`, `hashtable`, `heap`, `binarytree`, `balancedtree`, `trie`, `graph`, `disjointset`, `rangequery`, `string`, `matrix` |
+| `algorithms/sorting/` | `bubblesort`, `selectionsort`, `insertionsort`, `mergesort`, `quicksort`, `heapsort`, `countingsort`, `radixsort`, `bucketsort`, `shellsort`, `timsort` |
+| `algorithms/searching/` | `linearsearch`, `binarysearch`, `jumpsearch`, `interpolationsearch`, `exponentialsearch`, `ternarysearch`, `binarysearchonanswer` |
+| `algorithms/graphtraversal/` | `bfs`, `dfs`, `cycledetection`, `connectedcomponents`, `bipartitecheck` |
+| `algorithms/shortestpath/` | `dijkstra`, `bellmanford`, `floydwarshall`, `astar` |
+| `algorithms/minimumspanningtree/` | `kruskal`, `prim` |
+| `algorithms/graphordering/` | `topologicalsortkahn`, `topologicalsortdfs`, `kosaraju`, `tarjan` |
+| `algorithms/dynamicprogramming/` | `fibonacci`, `knapsack`, `longestcommonsubsequence`, `longestincreasingsubsequence`, `editdistance`, `coinchange`, `matrixchainmultiplication` |
+| `algorithms/greedy/` | `activityselection`, `fractionalknapsack`, `huffmancoding`, `jobsequencing` |
+| `algorithms/backtracking/` | `nqueens`, `sudokusolver`, `permutations`, `subsets`, `ratinamaze` |
+| `algorithms/divideandconquer/` | `mergesort`, `quickselect`, `closestpair`, `strassen` |
+| `algorithms/twopointers/` | `pairsum`, `removeduplicates`, `containerwithmostwater`, `threesum`, `validpalindrome` |
+| `algorithms/slidingwindow/` | `maxsumsubarray`, `longestsubstringwithoutrepeats`, `minimumwindowsubstring` |
+| `algorithms/stringmatching/` | `naive`, `kmp`, `rabinkarp`, `zalgorithm`, `manacher` |
+| `algorithms/bitmanipulation/` | `countsetbits`, `poweroftwo`, `singlenumber`, `bitmasksubsets` |
+| `algorithms/math/` | `gcdlcm`, `sieve`, `fastpower`, `modularinverse` |
 
 ## Three kinds of tests, everywhere
 
@@ -56,11 +92,15 @@ public function and type has a doc comment.
 | **Integration** | Topics working together: graph BFS running on the tutorial queue, an API gateway calling a flaky service through retry and a circuit breaker (over real localhost HTTP in Java, Python, Node.js and Go), a saga that compensates through a facade, an outbox feeding an event bus. |
 | **Regression** | The shared JSON fixtures, which every language must match exactly, plus named tests for bugs that are easy to reintroduce (quick sort on sorted input, a circular queue that wraps and then grows, and so on). |
 
-The shared fixtures are the interesting part: `tools/generate_fixtures.py`
-holds a plain reference implementation, writes the expected results to
-`dsa/fixtures/regression` and `designpatterns/fixtures/regression`, and all six
-languages replay them. If any language drifts from the others, its regression
-suite fails.
+The shared fixtures are the interesting part: plain reference implementations
+(`tools/generate_fixtures.py`, plus `tools/reference/datastructures.py`,
+`algorithms_core.py` and `algorithms_more.py` for the DSA catalogue) produce the
+expected results, `python3 tools/generate_fixtures.py` writes them to
+`dsa/fixtures/regression/{datastructures,algorithms}/` and
+`designpatterns/fixtures/regression/`, and all six languages replay them. The
+contracts in [`dsa/contracts/`](dsa/contracts) spell out names, tie-breaks and
+error cases for every DSA fixture. If any language drifts from the others, its
+regression suite fails.
 
 ## Running the tests
 
@@ -100,11 +140,14 @@ GitHub Actions runs one workflow per language
 ([`.github/workflows`](.github/workflows)). Each workflow tests that language's
 DSA and design-pattern projects and the system-design patterns written in it,
 running unit, integration and regression as separate steps. A seventh workflow
-checks that the shared fixtures still match `tools/generate_fixtures.py`.
+runs `python tools/generate_fixtures.py` and fails if the checked-in fixtures
+change, so they always match the reference implementations.
 
 ## Adding a topic
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md). In short: use the same lower-case
-folder name in every language, add a topic README, unit tests, and if the
-behaviour can be pinned down, a case in `tools/generate_fixtures.py` so all six
-languages are held to it.
+folder name in every language, add a lesson README, unit tests, and if the
+behaviour can be pinned down, a case in `tools/generate_fixtures.py` or
+`tools/reference/` (documented in `dsa/contracts/`) so all six languages are
+held to it. Each language README has an "Adding a lesson" section with its
+file layout and test helpers.

@@ -1,6 +1,7 @@
 /**
- * minimumspanningtree category barrel. No lesson is built yet: each new lesson adds ONE
+ * Minimum spanning tree category barrel. A new lesson adds ONE
  * `export * from './<algorithm>/index.js';` line here.
  * @module algorithms/minimumspanningtree
  */
-export {};
+export * from './kruskal/index.js';
+export * from './prim/index.js';

@@ -1,6 +1,8 @@
 /**
- * greedy category barrel. No lesson is built yet: each new lesson adds ONE
- * `export * from './<algorithm>/index.js';` line here.
+ * Greedy category barrel. A new lesson adds ONE line here.
  * @module algorithms/greedy
  */
-export {};
+export * from './activityselection/index.js';
+export * from './fractionalknapsack/index.js';
+export * from './huffmancoding/index.js';
+export * from './jobsequencing/index.js';

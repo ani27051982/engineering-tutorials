@@ -1,6 +1,6 @@
 # Counting sort (Go)
 
-Package `tutorials/dsa/algorithms/sorting/countingsort`, file `counting_sort.go`.
+Package `tutorials/dsa/algorithms/sorting/countingsort`, files `counting_sort.go` and `counting_sort_by_key.go`.
 
 ## What it is
 
@@ -38,8 +38,15 @@ builds on.
 ## API
 
 ```go
-func CountingSort(xs []int) []int // new slice, never nil
+func CountingSort(xs []int) []int                          // new slice, never nil
+func CountingSortByKey[T any](xs []T, key func(T) int) []T // stable, by an int key
 ```
+
+`CountingSortByKey` (file `counting_sort_by_key.go`) moves whole elements:
+counts, then prefix sums (one past the last slot of each key), then it walks
+the input from **right to left**, decrementing the slot counter and placing
+each element. Walking right to left is what keeps equal keys in input order;
+walking left to right with those end positions would reverse them.
 
 ## Usage
 

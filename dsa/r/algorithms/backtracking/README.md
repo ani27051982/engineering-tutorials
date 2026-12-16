@@ -4,14 +4,11 @@ Explore choices depth first and undo a choice as soon as it cannot lead to a sol
 
 | Algorithm | What it does | Complexity | Status |
 |---|---|---|---|
-| nqueens | place n queens so that none attack each other | O(n!) worst | coming |
-| sudokusolver | fill a 9x9 grid respecting row, column and box rules | exponential worst case | coming |
-| permutations | all orderings of a list | O(n·n!) | coming |
-| subsets | all subsets (the power set) | O(n·2ⁿ) | coming |
-| ratinamaze | a path through a grid maze | O(4^(rows·cols)) worst | coming |
-
-Nothing is built here yet: this folder only reserves the category so
-that lessons can be added without editing any shared file.
+| [nqueens](nqueens/README.md) | all placements of n non-attacking queens, lexicographic (`n_queens_solutions`, `n_queens_count`) | O(n!) worst | built |
+| [sudokusolver](sudokusolver/README.md) | fill a 9x9 grid respecting row, column and box rules (`sudoku_solve`) | exponential worst case | built |
+| [permutations](permutations/README.md) | all orderings, unused positions in increasing order (`permutations`) | O(n·n!) | built |
+| [subsets](subsets/README.md) | the power set in backtracking pre-order (`subsets`) | O(n·2ⁿ) | built |
+| [ratinamaze](ratinamaze/README.md) | every simple path through a 0/1 grid, moves D, L, R, U (`rat_in_maze`) | O(4^(rows·cols)) worst | built |
 
 ## Adding an algorithm here
 Create `algorithms/backtracking/<algorithm>/` with the code (`<snake_case>.R`,

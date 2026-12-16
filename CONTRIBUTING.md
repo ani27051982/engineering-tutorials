@@ -9,10 +9,15 @@ thing in the same place.
 ```
 tutorials/
 ├── dsa/
-│   ├── fixtures/regression/*.json        shared golden cases, read by all six languages
+│   ├── contracts/*.md                    exact behaviour of every DSA fixture (names, tie-breaks, errors)
+│   ├── fixtures/regression/
+│   │   ├── datastructures/<topic>.json    shared golden cases, read by all six languages
+│   │   └── algorithms/<category>.json
 │   ├── java/ python/ nodejs/ go/ rust/ r/
-│   │   ├── datastructures/<topic>/        code + README.md for one topic
-│   │   ├── algorithms/<topic>/
+│   │   ├── datastructures/<topic>/        code + README.md for one topic (variants = extra files)
+│   │   ├── algorithms/<category>/         README.md indexing the category
+│   │   │   └── <algorithm>/               code + README.md for one algorithm
+│   │   ├── algorithms/graphutil/          support code for the graph lessons (not a lesson)
 │   │   ├── tests/ (unit, integration, regression)   see section 4 for Go and Rust
 │   │   ├── Makefile                       same four targets everywhere
 │   │   └── README.md
@@ -22,17 +27,34 @@ tutorials/
 │       ├── creational/<pattern>/  structural/<pattern>/  behavioral/<pattern>/  microservices/<pattern>/
 │       └── tests/  Makefile  README.md
 ├── system-design/<pattern>/               one folder per pattern, language chosen per pattern
-└── tools/generate_fixtures.py             reference implementations that produce the fixtures
+└── tools/
+    ├── generate_fixtures.py               writes every fixture file (python3 tools/generate_fixtures.py)
+    └── reference/*.py                     reference implementations for the DSA catalogue
 ```
 
 Folder names are lower case with no separators and are **identical in every
 language**, so `dsa/go/datastructures/linkedlist` and
-`dsa/python/datastructures/linkedlist` hold the same lesson.
+`dsa/python/datastructures/linkedlist` hold the same lesson, and
+`dsa/<lang>/algorithms/shortestpath/dijkstra` is Dijkstra in every language.
 
 | Area | Topics |
 |---|---|
-| `dsa/*/datastructures` | `array` (dynamic array), `linkedlist`, `stack`, `queue` (circular buffer), `binarysearchtree` |
-| `dsa/*/algorithms` | `sorting`, `searching`, `graph`, `dynamicprogramming`, `twopointers` |
+| `dsa/*/datastructures` | `array`, `linkedlist`, `stack`, `queue`, `binarysearchtree`, `hashtable`, `heap`, `binarytree`, `balancedtree`, `trie`, `graph`, `disjointset`, `rangequery`, `string`, `matrix` (variants such as the doubly linked list, deque, AVL / red-black tree are files inside their topic) |
+| `dsa/*/algorithms/sorting` | `bubblesort`, `selectionsort`, `insertionsort`, `mergesort`, `quicksort`, `heapsort`, `countingsort`, `radixsort`, `bucketsort`, `shellsort`, `timsort` |
+| `dsa/*/algorithms/searching` | `linearsearch`, `binarysearch`, `jumpsearch`, `interpolationsearch`, `exponentialsearch`, `ternarysearch`, `binarysearchonanswer` |
+| `dsa/*/algorithms/graphtraversal` | `bfs`, `dfs`, `cycledetection`, `connectedcomponents`, `bipartitecheck` |
+| `dsa/*/algorithms/shortestpath` | `dijkstra`, `bellmanford`, `floydwarshall`, `astar` |
+| `dsa/*/algorithms/minimumspanningtree` | `kruskal`, `prim` |
+| `dsa/*/algorithms/graphordering` | `topologicalsortkahn`, `topologicalsortdfs`, `kosaraju`, `tarjan` |
+| `dsa/*/algorithms/dynamicprogramming` | `fibonacci`, `knapsack`, `longestcommonsubsequence`, `longestincreasingsubsequence`, `editdistance`, `coinchange`, `matrixchainmultiplication` |
+| `dsa/*/algorithms/greedy` | `activityselection`, `fractionalknapsack`, `huffmancoding`, `jobsequencing` |
+| `dsa/*/algorithms/backtracking` | `nqueens`, `sudokusolver`, `permutations`, `subsets`, `ratinamaze` |
+| `dsa/*/algorithms/divideandconquer` | `mergesort`, `quickselect`, `closestpair`, `strassen` |
+| `dsa/*/algorithms/twopointers` | `pairsum`, `removeduplicates`, `containerwithmostwater`, `threesum`, `validpalindrome` |
+| `dsa/*/algorithms/slidingwindow` | `maxsumsubarray`, `longestsubstringwithoutrepeats`, `minimumwindowsubstring` |
+| `dsa/*/algorithms/stringmatching` | `naive`, `kmp`, `rabinkarp`, `zalgorithm`, `manacher` |
+| `dsa/*/algorithms/bitmanipulation` | `countsetbits`, `poweroftwo`, `singlenumber`, `bitmasksubsets` |
+| `dsa/*/algorithms/math` | `gcdlcm`, `sieve`, `fastpower`, `modularinverse` |
 | `designpatterns/*/creational` | `singleton`, `factorymethod`, `builder`, `prototype` |
 | `designpatterns/*/structural` | `adapter`, `decorator`, `facade`, `proxy` |
 | `designpatterns/*/behavioral` | `strategy`, `observer`, `command`, `state` |
@@ -56,9 +78,11 @@ make test               # all three
   library has an HTTP server (Java, Python, Node.js, Go) the API gateway test
   also runs over real HTTP on localhost.
 * **Regression**: two parts.
-  1. Every case in the shared `fixtures/regression/*.json` files. All six
-     languages must produce exactly what the reference in
-     `tools/generate_fixtures.py` produces.
+  1. Every case in the shared fixture files
+     (`dsa/fixtures/regression/datastructures/<topic>.json`,
+     `dsa/fixtures/regression/algorithms/<category>.json` and
+     `designpatterns/fixtures/regression/*.json`). All six languages must
+     produce exactly what the reference implementations produce.
   2. Named tests for bugs that are easy to reintroduce (for example quick sort
      overflowing the stack on already sorted input). The test name says which
      bug it guards against.
@@ -72,7 +96,33 @@ make test               # all three
   `[operation, ...args]` applied to one fresh object, and `expected[i]` is the
   result of `ops[i]`. Operation names are snake_case in the JSON; map them to
   the language's own naming (`index_of` → `indexOf` in Java).
-* All numbers are integers (money in cents, time in milliseconds).
+* Some data-structure cases carry constructor arguments in `args`, and
+  fixture files with several variants use one key per variant (`heap.json` has
+  `minheap`, `maxheap`, `priorityqueue`). A few data-structure keys are
+  function cases instead of scripts (`string.json`, `matrix.json`). Algorithm
+  files have one key per algorithm or contract, mostly lists of
+  `{name, <inputs>, <expected fields>}` cases.
+* All numbers are integers (money in cents, time in milliseconds); the one
+  exception is `fractional_knapsack`, compared with a tolerance.
+
+### Fixtures, contracts and the reference
+
+The fixtures are generated, never edited by hand. `tools/generate_fixtures.py`
+holds the original reference implementations and merges in the modules in
+`tools/reference/` (`datastructures.py`, `algorithms_core.py`,
+`algorithms_more.py`), which cover the DSA catalogue. Each module has a
+contract in `dsa/contracts/` (`datastructures.md`, `algorithms-core.md`,
+`algorithms-more.md`) that states names, input shapes, tie-breaks and which
+inputs are errors; when a contract and the generated fixture disagree, the
+fixture wins. To add or change a case:
+
+1. edit the reference (and the contract if the behaviour changes);
+2. run `python3 tools/generate_fixtures.py` (or `make fixtures` from the root);
+3. run `make test-regression` in every language and commit the regenerated
+   JSON together with the change.
+
+CI (`.github/workflows/fixtures.yml`) regenerates the fixtures and fails if the
+checked-in files differ.
 
 ## 4. Test locations per language
 
@@ -80,16 +130,20 @@ make test               # all three
 |---|---|---|---|
 | Java (Maven, JUnit 5) | `tests/unit/...` tagged `unit` | `tests/integration/...` tagged `integration` | `tests/regression/...` tagged `regression` |
 | Python (pytest) | `tests/unit/` marker `unit` | `tests/integration/` marker `integration` | `tests/regression/` marker `regression` |
-| Node.js (`node:test`, no dependencies) | `tests/unit/*.test.js` | `tests/integration/*.test.js` | `tests/regression/*.test.js` |
+| Node.js (`node:test`, no dependencies) | `tests/unit/**/*.test.js` | `tests/integration/**/*.test.js` | `tests/regression/**/*.test.js` |
 | Go | `*_test.go` next to the code (Go idiom) | `tests/integration`, build tag `integration` | `tests/regression`, build tag `regression` |
 | Rust | `#[cfg(test)] mod tests` inside each file (Rust idiom) | `tests/integration/main.rs` | `tests/regression/main.rs` |
 | R (testthat, R6) | `tests/unit/test-*.R` | `tests/integration/test-*.R` | `tests/regression/test-*.R` |
 
 ## 5. Documentation
 
-* Every topic folder has a `README.md`: what it is, when to use it, the
-  complexity (DSA) or the trade-offs (patterns), the public API, a short
-  usage example and common mistakes.
+* Every topic, pattern and algorithm folder has a `README.md`: what it is,
+  how it works, when to use it, the complexity (DSA) or the trade-offs
+  (patterns), the public API, a short usage example and common mistakes.
+  Every DSA category folder also has a `README.md` that indexes its algorithms.
+* Each `dsa/<lang>/README.md` lists every lesson and has an "Adding a lesson"
+  section with that language's file names, shared test helpers and the
+  files a new lesson must not edit.
 * Every public type and function has a doc comment in the language's own
   style (Javadoc, docstrings, JSDoc, Go doc, rustdoc, roxygen-style comments).
 * Comments inside the code explain *why* and the invariants, not what each

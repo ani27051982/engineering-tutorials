@@ -1,0 +1,8 @@
+# Regression: dsa/fixtures/regression/algorithms/sorting.json ("cases") against
+# algorithms/sorting/bucketsort (bucket_sort). The newer keys (extra_cases,
+# wide_range_cases, stability_cases) are replayed for every sort in
+# test-fixture-algorithms_sorting_extended.R.
+
+test_that("sorting fixture: bucket_sort", {
+  expect_sorts_like_fixture(bucket_sort, "bucket_sort")
+})

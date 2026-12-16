@@ -1,7 +1,9 @@
 // Package binarysearchonanswer shows "binary search on the answer": instead
 // of searching a slice, search a range of candidate answers for the point
-// where a yes/no predicate flips. The worked example is the integer square
-// root.
+// where a yes/no predicate flips. Worked examples: the integer square root
+// (IntSqrt), the smallest ship capacity that delivers packages in order within
+// a number of days (ShipWithinDays) and the slowest eating speed that finishes
+// all piles in time (MinEatingSpeed).
 package binarysearchonanswer
 
 import "errors"

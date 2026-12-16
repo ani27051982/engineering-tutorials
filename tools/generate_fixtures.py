@@ -862,6 +862,11 @@ def build_dsa() -> dict:
             for field, value in payload.items():
                 if files[key].get(field) != value:
                     raise SystemExit(f"reference.{name} changed existing field {field!r} in {key}")
+    # The first prototype kept every graph algorithm in one algorithms/graph.json.
+    # Its cases now live (values unchanged) in graphtraversal.json, shortestpath.json
+    # and graphordering.json, so the combined file is only an input and is not written.
+    if "algorithms/graphtraversal.json" in files:
+        files.pop("algorithms/graph.json")
     return files
 
 

@@ -9,9 +9,11 @@ it matters. These helpers turn that into adjacency lists.
 |---|---|---|
 | [`adjacency.js`](adjacency.js) | `buildAdjacencyList(n, edges, directed = false)`, `inDegrees(n, edges)`, `checkVertex(n, v)`, `checkVertexCount(n)`, `UNREACHABLE` (-1) | lists of `{ to, weight }` in **edge insertion order**; an undirected edge is appended to both endpoints at insertion time; invalid ids throw `RangeError` |
 | [`min-heap.js`](min-heap.js) | `MinHeap` (`push(priority, value)`, `pop()`, `peek()`, `size()`) | binary min-heap of `[priority, value]` pairs for Dijkstra, Prim, A*; O(log n) push/pop |
+| [`union-find.js`](union-find.js) | `UnionFind` (`find`, `union` → bool, `connected`, `setCount`) | union by rank + path halving, for Kruskal; O(α(n)) amortized |
+| [`groups.js`](groups.js) | `normaliseGroups(groups)`, `normaliseEdges(edges)` | canonical forms: components/SCCs (each sorted, groups by first element) and MST edge sets (`[min, max, w]`, sorted) |
 
 `graphutil` is deliberately **not** re-exported from `algorithms/index.js`
-(so `MinHeap` here can never clash with the heap lesson in `datastructures/heap/`).
+(so `MinHeap` and `UnionFind` here can never clash with the heap and disjoint-set lessons in `datastructures/`).
 Lessons import it directly, e.g. `import { buildAdjacencyList } from '../../graphutil/adjacency.js';`.
 
 ```js

@@ -1,6 +1,6 @@
 # Merge sort (Go)
 
-Package `tutorials/dsa/algorithms/sorting/mergesort`, file `merge_sort.go`.
+Package `tutorials/dsa/algorithms/sorting/mergesort`, files `merge_sort.go` and `merge_sort_func.go`.
 
 ## What it is
 
@@ -36,8 +36,13 @@ Stable: yes.
 ## API
 
 ```go
-func MergeSort[T cmp.Ordered](xs []T) []T // new slice, never nil
+func MergeSort[T cmp.Ordered](xs []T) []T                       // new slice, never nil
+func MergeSortFunc[T any](xs []T, compare func(a, b T) int) []T // stable, by comparator
 ```
+
+`MergeSortFunc` (file `merge_sort_func.go`) sorts any element type by a
+`slices.SortFunc`-style comparator; it takes from the left half on ties, so
+records with equal keys keep their input order.
 
 ## Usage
 

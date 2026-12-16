@@ -1,7 +1,7 @@
 /**
- * Hash table (coming). Placeholder barrel so `datastructures/index.js` never has to
- * change: the lesson that builds this topic replaces `export {};` with its own
- * `export { ... } from './<file>.js';` lines.
+ * Hash tables: separate chaining and open addressing with linear probing.
  * @module datastructures/hashtable
  */
-export {};
+export { INITIAL_HASH_TABLE_CAPACITY, hashBucketIndex } from './hash-bucket.js';
+export { ChainingHashTable } from './chaining-hash-table.js';
+export { LinearProbingHashTable } from './linear-probing-hash-table.js';

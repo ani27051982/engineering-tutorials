@@ -30,5 +30,16 @@ List<List<Edge>> adj = GraphUtil.adjacencyLists(3, new int[][] {{0, 1, 4}, {1, 2
 // adj.get(1) = [Edge[to=0, weight=4], Edge[to=2, weight=1]]
 ```
 
+## Helpers for lessons that work on the raw edge list
+Added with the shortest-path, minimum-spanning-tree and graph-ordering lessons; `GraphUtil`
+itself is unchanged.
+
+| Class | Member | Behaviour |
+|---|---|---|
+| `GraphInput` | `validate(n, edges)` | same checks as `adjacencyLists`, without building lists (Bellman-Ford, Kruskal, cycle detection) |
+| | `weight(edge)` | the third entry of a row, or 1 for `{u, v}` |
+| `GraphGroups` | `normalise(groups)` | canonical form of vertex groups: each ascending, ordered by smallest vertex (components, SCCs) |
+| `UnionFind` | `new UnionFind(n)`, `find(x)`, `union(a, b)` | union by rank + path compression, O(α(n)) amortised; `union` returns whether two sets were merged (Kruskal) |
+
 This folder is shared by many graph lessons: add a helper only if several lessons need it, and
 never change the behaviour of the existing ones.

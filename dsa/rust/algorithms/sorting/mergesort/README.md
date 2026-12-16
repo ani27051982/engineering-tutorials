@@ -1,6 +1,7 @@
 # Merge sort (Rust)
 
-`merge_sort` in [`mod.rs`](mod.rs).
+`merge_sort`, `merge_sort_by` (custom comparison) and `merge_sort_by_key` (order records by one
+key, stable) in [`mod.rs`](mod.rs).
 
 ## What it is
 
@@ -37,6 +38,11 @@ use dsa::algorithms::sorting::mergesort::merge_sort;
 
 assert_eq!(merge_sort(&[38, 27, 43, 3, 9, 82, 10]), vec![3, 9, 10, 27, 38, 43, 82]);
 assert_eq!(merge_sort::<i32>(&[]), vec![]);
+
+// Stable by key: records with equal keys keep their input order.
+use dsa::algorithms::sorting::mergesort::merge_sort_by_key;
+let records = [(2, "b"), (1, "z"), (2, "a")];
+assert_eq!(merge_sort_by_key(&records, |r| r.0), vec![(1, "z"), (2, "b"), (2, "a")]);
 ```
 
 ## Common mistakes
@@ -45,3 +51,9 @@ assert_eq!(merge_sort::<i32>(&[]), vec![]);
 * Forgetting to append the leftover tail of one half after the loop.
 * Splitting with `(lo + hi) / 2` on indexes that can overflow (here `split_at(len / 2)` cannot).
 * Allocating a new buffer at every level when sorting huge inputs; production versions reuse one.
+
+## Related lessons
+
+[timsort](../timsort/README.md) (merges natural runs), [quicksort](../quicksort/README.md),
+[kruskal](../../minimumspanningtree/kruskal/README.md) (uses `merge_sort_by_key` as its stable
+sort).

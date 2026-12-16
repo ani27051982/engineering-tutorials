@@ -15,7 +15,7 @@ Fixtures (all under `dsa/fixtures/regression/`):
 | `algorithms/minimumspanningtree.json` (NEW) | `mst` |
 | `algorithms/graphordering.json` (NEW) | `topological`, `strongly_connected_components` |
 
-`algorithms/graph.json` is unchanged; its cases were copied (values identical) into the new graph files.
+The first prototype's combined `algorithms/graph.json` is retired; its cases were copied (values identical) into the new graph files.
 
 ## 0. Conventions that apply to every item
 

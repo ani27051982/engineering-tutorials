@@ -24,7 +24,9 @@ path through unsettled vertices can be shorter.
 ## When to use it
 - Road networks, routing, any "cheapest path" with non-negative costs.
 - Unweighted graphs: plain BFS is simpler and O(V + E).
-- Negative weights: use Bellman-Ford (coming). With a heuristic toward one target: A* (coming).
+- Negative weights: use [Bellman-Ford](../bellmanford/README.md). With a heuristic toward one
+  target: [A*](../astar/README.md). All pairs on a small dense graph:
+  [Floyd-Warshall](../floydwarshall/README.md).
 
 ## Usage
 ```java

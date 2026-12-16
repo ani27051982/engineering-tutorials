@@ -1,6 +1,8 @@
 /**
- * bitmanipulation category barrel. No lesson is built yet: each new lesson adds ONE
- * `export * from './<algorithm>/index.js';` line here.
+ * Bit manipulation category barrel. A new lesson adds ONE line here.
  * @module algorithms/bitmanipulation
  */
-export {};
+export * from './countsetbits/index.js';
+export * from './poweroftwo/index.js';
+export * from './singlenumber/index.js';
+export * from './bitmasksubsets/index.js';

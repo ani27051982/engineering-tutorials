@@ -6,7 +6,12 @@ a hand of cards. Returns a **new** list; the input is never mutated.
 
 ```python
 insertion_sort(items: Sequence[C]) -> list[C]   # C: anything ordered with <
+insertion_sort(items: Sequence[T], *, key: Callable[[T], C]) -> list[T]
 ```
+
+`key` works like the `key` of `sorted()`: only `key(item)` is compared. Because the
+sort is stable, `insertion_sort(records, key=lambda r: r[0])` keeps records with
+equal keys in their input order (the shared `stability_cases` fixtures check this).
 
 ## How it works
 1. Copy the input into `out`. The one-element prefix `out[0:1]` is trivially sorted.
@@ -33,9 +38,11 @@ from algorithms.sorting.insertionsort import insertion_sort
 data = [5, 2, 4, 2]
 assert insertion_sort(data) == [2, 2, 4, 5]
 assert data == [5, 2, 4, 2]   # input untouched
+assert insertion_sort([[2, "b"], [1, "x"], [2, "a"]], key=lambda r: r[0]) == [[1, "x"], [2, "b"], [2, "a"]]
 ```
 
 ## Common mistakes
+* Comparing whole records instead of `key(record)`: ties are then broken by the tag and the order of equal keys changes.
 * Shifting while `current <= out[j]`: equal elements then jump over each other and stability is lost.
 * Swapping at every step instead of shifting and writing once: correct but about 3x the writes.
 * Forgetting the `j >= 0` bound and reading `out[-1]` (Python silently wraps around).

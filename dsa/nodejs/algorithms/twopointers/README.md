@@ -11,5 +11,5 @@ the answer, turning many O(n^2) "check every pair" problems into one O(n) pass.
 | Pair sum | [pairsum](pairsum/README.md) | opposite ends on sorted input; `[i, j]` or `[]` | O(n) | O(1) |
 | Remove duplicates | [removeduplicates](removeduplicates/README.md) | slow/fast on sorted input; new array | O(n) | O(n) result |
 | Container with most water | [containerwithmostwater](containerwithmostwater/README.md) | opposite ends, move the shorter wall | O(n) | O(1) |
-| Three sum | `threesum/` (coming) | sort, fix one element, pair-sum the rest | O(n^2) | O(1) extra |
+| Three sum | [threesum](threesum/README.md) | sort, fix one element, pair-sum the rest, skip duplicates | O(n^2) | O(n) sorted copy |
 | Valid palindrome | [validpalindrome](validpalindrome/README.md) | `isPalindrome`: opposite ends, ASCII alphanumerics, ignore case | O(n) | O(1) |

@@ -10,5 +10,5 @@ direction at different speeds**. Each algorithm is its own package.
 | Pair sum | [`pairsum/`](pairsum/README.md) | `[i, j]` with `a[i] + a[j] == target` in a sorted slice | O(n) | O(1) |
 | Remove duplicates | [`removeduplicates/`](removeduplicates/README.md) | new slice with one copy of each value of a sorted slice | O(n) | O(n) |
 | Container with most water | [`containerwithmostwater/`](containerwithmostwater/README.md) | max `(j - i) * min(h[i], h[j])`, move the shorter line | O(n) | O(1) |
-| Three sum | `threesum/` | coming | | |
+| Three sum | [`threesum/`](threesum/README.md) | distinct sorted triplets with a + b + c == target | O(n^2) | O(n) |
 | Valid palindrome | [`validpalindrome/`](validpalindrome/README.md) | palindrome over ASCII letters/digits, case-insensitive | O(n) | O(1) |

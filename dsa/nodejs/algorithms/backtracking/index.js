@@ -1,6 +1,9 @@
 /**
- * backtracking category barrel. No lesson is built yet: each new lesson adds ONE
- * `export * from './<algorithm>/index.js';` line here.
+ * Backtracking category barrel. A new lesson adds ONE line here.
  * @module algorithms/backtracking
  */
-export {};
+export * from './nqueens/index.js';
+export * from './sudokusolver/index.js';
+export * from './permutations/index.js';
+export * from './subsets/index.js';
+export * from './ratinamaze/index.js';

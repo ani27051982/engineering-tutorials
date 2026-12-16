@@ -11,7 +11,8 @@ become O(n). Each problem lives in its own folder (`algorithms.twopointers.<fold
 | [removeduplicates](removeduplicates/README.md) | distinct values of a sorted list (slow/fast pointers) | O(n) | O(n) output | done |
 | [validpalindrome](validpalindrome/README.md) | `isPalindrome`, ASCII alphanumerics, case-insensitive | O(n) | O(1) | done |
 | [containerwithmostwater](containerwithmostwater/README.md) | `maxArea`: always move the shorter line | O(n) | O(1) | done |
-| threesum | all unique triples summing to zero (sort + pair sum) | O(n²) | O(1) extra | coming |
+| [threesum](threesum/README.md) | all distinct value triplets summing to a target (sort + pair sum) | O(n²) | O(n) sorted copy | done |
 
-Tests: `tests/unit/algorithms/twopointers/<folder>/` and the `twopointers.json` fixture in
-`tests/regression/algorithms/TwoPointersFixturesTest.java`.
+Tests: `tests/unit/algorithms/twopointers/<folder>/`; the `twopointers.json` fixture in
+`tests/regression/algorithms/TwoPointersFixturesTest.java` and, for `three_sum`,
+`TwoPointersMoreFixturesTest.java`; named bugs in `TwoPointersNamedBugsTest.java`.

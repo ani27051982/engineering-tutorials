@@ -1,0 +1,38 @@
+"""All permutations by backtracking with a ``used`` array."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+
+def permutations(items: Sequence[int]) -> list[list[int]]:
+    """Return all ``len(items)!`` arrangements of ``items``.
+
+    At each depth choose an unused *position* in increasing index order, mark it used,
+    recurse, then unmark it (the backtracking step). The output is therefore in
+    lexicographic order of the index sequences: for ``[3, 1, 2]`` it starts
+    ``[3, 1, 2], [3, 2, 1], [1, 3, 2]``. Equal values are not merged, so ``[1, 1, 2]``
+    gives 6 lists. ``[]`` gives ``[[]]`` (one empty arrangement).
+
+    Complexity: O(n * n!) time (n! leaves, each copied in O(n)), O(n) extra space
+    plus the output. Recursion depth is ``n``.
+    """
+    result: list[list[int]] = []
+    current: list[int] = []
+    used = [False] * len(items)
+
+    def extend() -> None:
+        if len(current) == len(items):
+            result.append(list(current))  # copy: `current` is reused
+            return
+        for i, value in enumerate(items):
+            if used[i]:
+                continue
+            used[i] = True
+            current.append(value)
+            extend()
+            current.pop()
+            used[i] = False
+
+    extend()
+    return result

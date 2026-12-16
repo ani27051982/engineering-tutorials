@@ -1,17 +1,18 @@
 # Backtracking
 
-Depth-first search over partial solutions: extend a candidate, recurse, undo, and prune branches that cannot succeed.
-
-No lesson is built yet in Node.js; every row below is coming.
+Depth-first search over partial solutions: extend a candidate, recurse, undo, and prune
+branches that cannot succeed. Every lesson here follows the same three-line heart:
+**choose** (mark/push), **explore** (recurse), **un-choose** (unmark/pop), and records a
+*copy* of the partial solution whenever it is complete.
 
 | Algorithm | Folder | Summary | Time | Space |
 |---|---|---|---|---|
-| N-Queens | `nqueens/` (coming) | place one queen per row, prune attacked columns and diagonals | O(n!) | O(n) |
-| Sudoku solver | `sudokusolver/` (coming) | fill empty cells, backtrack on conflicts | O(9^m) worst (m empty cells) | O(m) |
-| Permutations | `permutations/` (coming) | choose each unused element in turn | O(n * n!) | O(n) |
-| Subsets | `subsets/` (coming) | include / exclude each element | O(n * 2^n) | O(n) |
-| Rat in a maze | `ratinamaze/` (coming) | DFS over open cells, mark and unmark the path | O(4^(rows*cols)) worst | O(rows*cols) |
+| N-Queens | [nqueens](nqueens/README.md) | one queen per row, column/diagonal flags; solutions in lexicographic order | O(n!) | O(n) |
+| Sudoku solver | [sudokusolver](sudokusolver/README.md) | empty cells row-major, digits 1..9, backtrack on conflicts | O(9^m) worst (m empty cells) | O(m) |
+| Permutations | [permutations](permutations/README.md) | choose each unused position in turn | O(n · n!) | O(n) |
+| Subsets | [subsets](subsets/README.md) | pre-order: emit, then extend with each later element | O(n · 2^n) | O(n) |
+| Rat in a maze | [ratinamaze](ratinamaze/README.md) | DFS over open cells in D, L, R, U order; mark and unmark | O(4^(rows·cols)) worst | O(rows·cols) |
 
 Adding one: create `<algorithm>/` with the code, `index.js` and `README.md`, then add
-`export * from './<algorithm>/index.js';` to this folder's [`index.js`](index.js) and turn its row
-above into a link. See "Adding a lesson" in [`../../README.md`](../../README.md).
+`export * from './<algorithm>/index.js';` to this folder's [`index.js`](index.js) and add its row
+above. See "Adding a lesson" in [`../../README.md`](../../README.md).

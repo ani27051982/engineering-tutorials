@@ -1,0 +1,192 @@
+/**
+ * Graph stored as ADJACENCY LISTS: for every vertex `u`, the list of vertices
+ * `u` has an edge to. Space is O(V + E), ideal for sparse graphs (most real
+ * graphs: road maps, social networks, dependency graphs).
+ *
+ * The graph is simple and unweighted: vertices `0..n-1` fixed at construction,
+ * no self-loops, no parallel edges. An UNDIRECTED edge `{u, v}` is stored in
+ * both lists (`v` in `u`'s list and `u` in `v`'s) but counted once.
+ *
+ * Unlike the graph ALGORITHMS (`algorithms/graphutil`), which keep neighbours
+ * in edge-insertion order, this class returns neighbours sorted ascending, so
+ * the list and matrix representations answer every query identically.
+ *
+ * Shares its interface with {@link AdjacencyMatrixGraph}.
+ *
+ * @module datastructures/graph/adjacency-list-graph
+ */
+import { checkGraphVertex, checkNewEdge, checkVertexCount } from './graph-checks.js';
+
+/**
+ * Simple unweighted graph on adjacency lists. `deg` = degree of the vertex.
+ *
+ * | operation                    | time            |
+ * |------------------------------|-----------------|
+ * | addEdge / removeEdge / hasEdge | O(deg)        |
+ * | neighbors                    | O(deg log deg)  |
+ * | degree                       | O(1)            |
+ * | inDegree (directed)          | O(V + E)        |
+ * | edges                        | O(V + E log E)  |
+ * | space                        | O(V + E)        |
+ */
+export class AdjacencyListGraph {
+  /** @type {number[][]} */
+  #adjacency;
+  #directed;
+  #edgeCount = 0;
+
+  /**
+   * @param {number} n number of vertices (`0..n-1`)
+   * @param {boolean} [directed] default false
+   * @throws {RangeError} if `n` is negative or not an integer
+   */
+  constructor(n, directed = false) {
+    checkVertexCount(n);
+    this.#adjacency = Array.from({ length: n }, () => []);
+    this.#directed = Boolean(directed);
+  }
+
+  /**
+   * Adds the edge `u -> v` (and `v -> u` when undirected). O(deg).
+   * @param {number} u
+   * @param {number} v
+   * @returns {boolean} false if the edge already existed (for undirected graphs
+   *   `addEdge(3, 0)` after `addEdge(0, 3)` is false)
+   * @throws {RangeError} on an out-of-range vertex or a self-loop
+   */
+  addEdge(u, v) {
+    checkNewEdge(u, v, this.#adjacency.length);
+    if (this.#adjacency[u].includes(v)) return false; // no parallel edges
+    this.#adjacency[u].push(v);
+    if (!this.#directed) this.#adjacency[v].push(u);
+    this.#edgeCount += 1;
+    return true;
+  }
+
+  /**
+   * Removes the edge (both directions when undirected). O(deg).
+   * @param {number} u
+   * @param {number} v
+   * @returns {boolean} true if it existed
+   * @throws {RangeError} on an out-of-range vertex
+   */
+  removeEdge(u, v) {
+    this.#checkPair(u, v);
+    if (!AdjacencyListGraph.#removeFrom(this.#adjacency[u], v)) return false;
+    // Forgetting the reverse copy leaves a "half edge" v -> u behind.
+    if (!this.#directed) AdjacencyListGraph.#removeFrom(this.#adjacency[v], u);
+    this.#edgeCount -= 1;
+    return true;
+  }
+
+  /**
+   * True if the edge `u -> v` exists. O(deg(u)).
+   * @param {number} u
+   * @param {number} v
+   * @returns {boolean}
+   * @throws {RangeError} on an out-of-range vertex
+   */
+  hasEdge(u, v) {
+    this.#checkPair(u, v);
+    return this.#adjacency[u].includes(v);
+  }
+
+  /**
+   * Neighbours of `u` (out-neighbours when directed), ascending. O(deg log deg).
+   * @param {number} u
+   * @returns {number[]}
+   * @throws {RangeError} on an out-of-range vertex
+   */
+  neighbors(u) {
+    checkGraphVertex(u, this.#adjacency.length);
+    return [...this.#adjacency[u]].sort((a, b) => a - b);
+  }
+
+  /**
+   * Undirected: number of neighbours. Directed: out-degree. O(1).
+   * @param {number} u
+   * @returns {number}
+   * @throws {RangeError} on an out-of-range vertex
+   */
+  degree(u) {
+    checkGraphVertex(u, this.#adjacency.length);
+    return this.#adjacency[u].length;
+  }
+
+  /**
+   * Directed: number of edges INTO `u`, which a list does not store, so we scan
+   * every list: O(V + E). Undirected: same as `degree(u)`.
+   * @param {number} u
+   * @returns {number}
+   * @throws {RangeError} on an out-of-range vertex
+   */
+  inDegree(u) {
+    checkGraphVertex(u, this.#adjacency.length);
+    if (!this.#directed) return this.degree(u);
+    let count = 0;
+    for (const list of this.#adjacency) if (list.includes(u)) count += 1;
+    return count;
+  }
+
+  /**
+   * Every edge as `[u, v]`, sorted lexicographically; an undirected edge is
+   * listed once, with `u < v`. O(V + E log E).
+   * @returns {Array<[number, number]>}
+   */
+  edges() {
+    /** @type {Array<[number, number]>} */
+    const out = [];
+    for (let u = 0; u < this.#adjacency.length; u += 1) {
+      for (const v of this.neighbors(u)) {
+        if (this.#directed || u < v) out.push([u, v]);
+      }
+    }
+    return out; // u ascending, and each u's neighbours ascending: already sorted
+  }
+
+  /**
+   * Number of vertices. O(1).
+   * @returns {number}
+   */
+  vertexCount() {
+    return this.#adjacency.length;
+  }
+
+  /**
+   * Number of edges (an undirected edge counts once). O(1).
+   * @returns {number}
+   */
+  edgeCount() {
+    return this.#edgeCount;
+  }
+
+  /**
+   * True for a directed graph. O(1).
+   * @returns {boolean}
+   */
+  isDirected() {
+    return this.#directed;
+  }
+
+  /**
+   * @param {number} u
+   * @param {number} v
+   */
+  #checkPair(u, v) {
+    checkGraphVertex(u, this.#adjacency.length);
+    checkGraphVertex(v, this.#adjacency.length);
+  }
+
+  /**
+   * Removes `value` from `list` in place.
+   * @param {number[]} list
+   * @param {number} value
+   * @returns {boolean} true if it was there
+   */
+  static #removeFrom(list, value) {
+    const index = list.indexOf(value);
+    if (index === -1) return false;
+    list.splice(index, 1);
+    return true;
+  }
+}

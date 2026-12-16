@@ -1,7 +1,6 @@
 /**
- * Graph (coming). Placeholder barrel so `datastructures/index.js` never has to
- * change: the lesson that builds this topic replaces `export {};` with its own
- * `export { ... } from './<file>.js';` lines.
+ * Graph data structure: adjacency list and adjacency matrix with the same interface.
  * @module datastructures/graph
  */
-export {};
+export { AdjacencyListGraph } from './adjacency-list-graph.js';
+export { AdjacencyMatrixGraph } from './adjacency-matrix-graph.js';

@@ -14,7 +14,7 @@ File: [`pair-sum.js`](pair-sum.js) · API: `pairSum(sorted, target)` → `[i, j]
 Time O(n), space O(1).
 
 ## When to use it
-- Two-sum on sorted data; the building block of three-sum (coming) and k-sum.
+- Two-sum on sorted data; the building block of [three-sum](../threesum/README.md) and k-sum.
 - Unsorted data: either sort first (O(n log n), indices change) or use a hash map (O(n) time, O(n) space).
 
 ## Usage

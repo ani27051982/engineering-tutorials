@@ -48,3 +48,48 @@ merge_sort <- function(xs) {
   mid <- length(a) %/% 2L
   merge_sorted(merge_sort(a[1:mid]), merge_sort(a[(mid + 1L):length(a)]))
 }
+
+#' Merge sort of positions by key (helper of `merge_sort_by_key()`).
+#'
+#' Sorts the positions `pos` so that `keys[pos]` is ascending, splitting off
+#' the first `length %/% 2` positions as the left half and taking from the
+#' LEFT half on ties, so equal keys keep their input order.
+#'
+#' @param keys Numeric vector of all keys (read only, so never copied).
+#' @param pos Integer vector of the positions to sort.
+#' @return `pos`, reordered.
+#' @keywords internal
+core_merge_sort_positions <- function(keys, pos) {
+  if (length(pos) <= 1L) return(pos)
+  mid <- length(pos) %/% 2L
+  left <- core_merge_sort_positions(keys, pos[1:mid])
+  right <- core_merge_sort_positions(keys, pos[(mid + 1L):length(pos)])
+  out <- integer(length(pos))
+  i <- 1L; j <- 1L; k <- 1L
+  while (i <= length(left) && j <= length(right)) {
+    if (keys[left[i]] <= keys[right[j]]) {  # `<=`: the left one wins a tie
+      out[k] <- left[i]; i <- i + 1L
+    } else {
+      out[k] <- right[j]; j <- j + 1L
+    }
+    k <- k + 1L
+  }
+  if (i <= length(left)) out[k:length(out)] <- left[i:length(left)]
+  if (j <= length(right)) out[k:length(out)] <- right[j:length(right)]
+  out
+}
+
+#' Merge sort of records by a numeric key (stable).
+#'
+#' Orders by `key(record)` only; records with equal keys keep their input
+#' order. O(n log n) time, O(n) extra space.
+#'
+#' @param records List of records, e.g. `list(list(2, "a"), list(1, "b"))`.
+#' @param key Function returning a record's numeric key (default: first field).
+#' @return The records, reordered, as a new list.
+#' @examples
+#' merge_sort_by_key(list(list(2, "x"), list(1, "y"), list(2, "z")))  # (1,y) (2,x) (2,z)
+merge_sort_by_key <- function(records, key = core_first_field) {
+  keys <- core_sort_keys(records, key)
+  as.list(records)[core_merge_sort_positions(keys, seq_along(keys))]
+}

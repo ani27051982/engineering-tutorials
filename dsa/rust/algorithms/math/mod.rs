@@ -1,13 +1,16 @@
 //! # Math
 //!
-//! Number theory building blocks that other algorithms rely on.
+//! Number theory building blocks that other algorithms rely on: hashing
+//! (Rabin-Karp), cryptography (RSA), fractions, scheduling.
 //!
-//! No lesson is built in Rust yet. Each algorithm will be its own module
-//! (`algorithms/math/<algorithm>/mod.rs`) declared here with `pub mod`:
-//!
-//! | Folder | Algorithm | Time | Status |
-//! |---|---|---|---|
-//! | `gcdlcm` | GCD and LCM | O(log min(a, b)) | coming |
-//! | `sieve` | Sieve of Eratosthenes | O(n log log n) | coming |
-//! | `fastpower` | Fast power | O(log b) | coming |
-//! | `modularinverse` | Modular inverse | O(log m) | coming |
+//! | Module | Function | Time |
+//! |---|---|---|
+//! | [`gcdlcm`] | `gcd`, `lcm` | O(log min(\|a\|, \|b\|)) |
+//! | [`sieve`] | `sieve` | O(n log log n) |
+//! | [`fastpower`] | `fast_power` | O(log exp) |
+//! | [`modularinverse`] | `mod_inverse` | O(log m) |
+
+pub mod fastpower;
+pub mod gcdlcm;
+pub mod modularinverse;
+pub mod sieve;

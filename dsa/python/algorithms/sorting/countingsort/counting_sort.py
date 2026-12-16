@@ -1,30 +1,63 @@
-"""Counting sort for integers: count each value, then write the values back in order.
+"""Counting sort for integer keys: count each key, turn counts into positions, place elements.
 
 Returns a NEW list; the input is never mutated.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from typing import Any, TypeVar, overload
+
+T = TypeVar("T")
 
 
-def counting_sort(items: Sequence[int]) -> list[int]:
-    """Return a new list with the integers in ``items`` in ascending order.
+@overload
+def counting_sort(items: Sequence[int]) -> list[int]: ...
+@overload
+def counting_sort(items: Sequence[T], *, key: Callable[[T], int]) -> list[T]: ...
 
-    No comparisons between elements, so the O(n log n) lower bound for
-    comparison sorts does not apply. Handles negatives by offsetting by the
-    minimum value.
 
-    Complexity: O(n + k) time and O(k) extra space, where ``k = max - min + 1``.
-    Great for small ranges (ages, grades), terrible for ``[0, 10**9]``.
+def counting_sort(items: Sequence[Any], *, key: Callable[[Any], int] | None = None) -> list[Any]:
+    """Return a new list sorted by integer key (the items themselves by default).
+
+    No two elements are ever compared, so the O(n log n) lower bound for
+    comparison sorts does not apply. Steps:
+
+    1. ``low = min``, ``high = max``; ``counts`` has one slot per possible key,
+       key ``k`` lives at ``counts[k - low]`` (the offset handles negatives).
+    2. Count every key.
+    3. Prefix sums: ``counts[i]`` becomes one past the LAST output slot of key ``low + i``.
+    4. Walk the input from RIGHT to LEFT: decrement the key's slot and put the
+       element there. The last equal key fills the last slot, so equal keys keep
+       their input order. Walking left to right with these end positions would
+       reverse them: that is the classic stability bug.
+
+    Because whole elements are placed (not just re-emitted keys), ``key`` lets
+    the same code sort records by an integer field, stably. This is exactly the
+    per-digit step of radix sort.
+
+    Complexity: O(n + k) time and O(n + k) extra space, where ``k = max - min + 1``.
+    Great for small ranges (ages, grades), terrible for ``[0, 10**9]``. Stable.
     """
-    if not items:
-        return []
-    low, high = min(items), max(items)
+    sort_key: Callable[[Any], int] = key if key is not None else _identity
+    values = list(items)
+    if not values:
+        return values
+    low = min(sort_key(x) for x in values)
+    high = max(sort_key(x) for x in values)
     counts = [0] * (high - low + 1)
-    for x in items:
-        counts[x - low] += 1
-    out: list[int] = []
-    for offset, count in enumerate(counts):
-        out.extend([offset + low] * count)
+    for x in values:
+        counts[sort_key(x) - low] += 1
+    for i in range(1, len(counts)):
+        counts[i] += counts[i - 1]  # now: one past the last slot for key low + i
+    out: list[Any] = [None] * len(values)
+    for x in reversed(values):  # right to left: this is what makes it stable
+        slot = sort_key(x) - low
+        counts[slot] -= 1
+        out[counts[slot]] = x
     return out
+
+
+def _identity(value: int) -> int:
+    """Return ``value`` unchanged (the default sort key)."""
+    return value

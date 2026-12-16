@@ -4,3 +4,6 @@
  */
 export * from './bfs/index.js';
 export * from './dfs/index.js';
+export * from './cycledetection/index.js';
+export * from './connectedcomponents/index.js';
+export * from './bipartitecheck/index.js';

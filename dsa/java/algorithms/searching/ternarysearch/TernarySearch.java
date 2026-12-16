@@ -1,0 +1,64 @@
+package algorithms.searching.ternarysearch;
+
+import java.util.List;
+import java.util.NoSuchElementException;
+
+/**
+ * Ternary search: find the peak of a <em>unimodal</em> sequence (strictly increasing, then
+ * strictly decreasing) by comparing two interior points and discarding a third of the range.
+ *
+ * <p>O(log n) comparisons (log base 3/2), O(1) extra space. The same idea finds the maximum of a
+ * unimodal function over real numbers, where it is most often used.
+ */
+public final class TernarySearch {
+
+    private TernarySearch() {
+        // static helpers only
+    }
+
+    /**
+     * Returns the index of the maximum of a strictly unimodal list.
+     *
+     * <p>Precondition: strictly increasing, then strictly decreasing; either part may be empty,
+     * so a strictly monotone list qualifies. While the range {@code [lo, hi]} has more than three
+     * elements, take {@code m1 = lo + (hi - lo) / 3} and {@code m2 = hi - (hi - lo) / 3}:
+     * <ul>
+     *   <li>{@code a[m1] < a[m2]}: {@code m1} is on the rising slope, so the peak is right of
+     *       {@code m1}: {@code lo = m1 + 1}.</li>
+     *   <li>otherwise {@code m2} is on the falling slope (or the peak lies strictly between
+     *       them when they are equal), so the peak is left of {@code m2}: {@code hi = m2 - 1}.</li>
+     * </ul>
+     * The last at most three candidates are scanned, returning the first index of the largest.
+     *
+     * <p>Plateaus (equal neighbours) break the precondition: the result stays deterministic but
+     * may not be the maximum, e.g. {@code [0,0,0,0,0,0,0,9,0]} gives 0. Plateaus are not detected.
+     *
+     * @param unimodal a strictly unimodal list; elements must be non-null
+     * @param <T>      element type
+     * @return the index of the maximum
+     * @throws NoSuchElementException if the list is empty (there is no maximum)
+     */
+    public static <T extends Comparable<? super T>> int ternarySearch(List<? extends T> unimodal) {
+        if (unimodal.isEmpty()) {
+            throw new NoSuchElementException("an empty list has no maximum");
+        }
+        int lo = 0;
+        int hi = unimodal.size() - 1;
+        while (hi - lo > 2) {
+            int m1 = lo + (hi - lo) / 3;
+            int m2 = hi - (hi - lo) / 3;
+            if (unimodal.get(m1).compareTo(unimodal.get(m2)) < 0) {
+                lo = m1 + 1;
+            } else {
+                hi = m2 - 1;
+            }
+        }
+        int best = lo;
+        for (int i = lo + 1; i <= hi; i++) {
+            if (unimodal.get(i).compareTo(unimodal.get(best)) > 0) {
+                best = i;
+            }
+        }
+        return best;
+    }
+}

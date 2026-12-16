@@ -1,7 +1,5 @@
 /**
- * Matrix (coming). Placeholder barrel so `datastructures/index.js` never has to
- * change: the lesson that builds this topic replaces `export {};` with its own
- * `export { ... } from './<file>.js';` lines.
+ * Immutable integer Matrix: add, multiply, transpose, rotate, spiral order, sorted search.
  * @module datastructures/matrix
  */
-export {};
+export { Matrix } from './matrix.js';

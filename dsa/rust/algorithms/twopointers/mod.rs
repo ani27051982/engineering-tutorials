@@ -12,8 +12,10 @@
 //! | [`removeduplicates`] | `remove_duplicates` | O(n) | O(n) for the new `Vec` |
 //! | [`validpalindrome`] | `is_palindrome` | O(n) | O(n) for the filtered bytes |
 //! | [`containerwithmostwater`] | `max_area` | O(n) | O(1) |
+//! | [`threesum`] | `three_sum` | O(n²) | O(n) for the sorted copy |
 
 pub mod containerwithmostwater;
 pub mod pairsum;
 pub mod removeduplicates;
+pub mod threesum;
 pub mod validpalindrome;

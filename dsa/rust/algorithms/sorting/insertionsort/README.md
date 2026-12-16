@@ -1,6 +1,7 @@
 # Insertion sort (Rust)
 
-`insertion_sort` in [`mod.rs`](mod.rs).
+`insertion_sort`, `insertion_sort_by` (custom comparison) and `insertion_sort_by_key` (order
+records by one key, stable) in [`mod.rs`](mod.rs).
 
 ## What it is
 
@@ -38,6 +39,11 @@ use dsa::algorithms::sorting::insertionsort::insertion_sort;
 let sorted = insertion_sort(&[5, 2, 4, 6, 1, 3]);
 assert_eq!(sorted, vec![1, 2, 3, 4, 5, 6]);
 assert_eq!(insertion_sort(&["pear", "fig"]), vec!["fig", "pear"]);
+
+// Stable by key: records with equal keys keep their input order.
+use dsa::algorithms::sorting::insertionsort::insertion_sort_by_key;
+let records = [(2, "b"), (1, "z"), (2, "a")];
+assert_eq!(insertion_sort_by_key(&records, |r| r.0), vec![(1, "z"), (2, "b"), (2, "a")]);
 ```
 
 ## Common mistakes
@@ -45,3 +51,9 @@ assert_eq!(insertion_sort(&["pear", "fig"]), vec!["fig", "pear"]);
 * Comparing with `<=` instead of `<`: equal elements get swapped and stability is lost.
 * Starting the outer loop at 0, or letting `j` go below 0 (`usize` underflow in Rust).
 * Using it on large random inputs: quadratic time adds up fast (10⁵ elements ≈ 5·10⁹ steps).
+
+## Related lessons
+
+[bubblesort](../bubblesort/README.md), [shellsort](../shellsort/README.md) (insertion over
+shrinking gaps), [bucketsort](../bucketsort/README.md) and [timsort](../timsort/README.md) (both
+use it on small pieces).

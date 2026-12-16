@@ -1,14 +1,15 @@
 # Minimum spanning tree (R)
 
-Connect all vertices of a weighted undirected graph with the least total edge weight. Plain inputs `(n, edges)`; helpers in [`../graphutil`](../graphutil/README.md).
+Connect all vertices of a weighted undirected graph with the least total edge weight. Plain inputs `(n, edges)`, edges undirected, `w` defaulting to 1; helpers in [`../graphutil`](../graphutil/README.md).
 
 | Algorithm | What it does | Complexity | Status |
 |---|---|---|---|
-| kruskal | add edges cheapest first, skip those that close a cycle (union-find) | O(E log E) | coming |
-| prim | grow one tree, always adding the cheapest edge leaving it (heap) | O((V + E) log V) | coming |
+| [kruskal](kruskal/README.md) | add edges cheapest first (stable sort), skip those that close a cycle (union-find) (`kruskal`) | O(E log E) | built |
+| [prim](prim/README.md) | grow one tree at a time, always adding the cheapest edge leaving it (lazy heap) (`prim`) | O(E log E) | built |
 
-Nothing is built here yet: this folder only reserves the category so
-that lessons can be added without editing any shared file.
+Both return the minimum spanning **forest** (`n - components` edges) as a
+list of edges `c(u, v, w)`: a disconnected graph is not an error. Negative
+weights and parallel edges are allowed; self-loops are never chosen.
 
 ## Adding an algorithm here
 Create `algorithms/minimumspanningtree/<algorithm>/` with the code (`<snake_case>.R`,

@@ -1,16 +1,13 @@
 # Bit manipulation (R)
 
-Use the binary representation of integers directly (in R via `bitwAnd`, `bitwOr`, `bitwXor`, `bitwShiftL`, `bitwShiftR` on 32-bit integers).
+Use the binary representation of integers directly (in R via `bitwAnd`, `bitwOr`, `bitwXor`, `bitwShiftL`, `bitwShiftR` on 32-bit integers; `-2^31` is NA there, which the lessons work around).
 
 | Algorithm | What it does | Complexity | Status |
 |---|---|---|---|
-| countsetbits | number of 1 bits (Kernighan's trick) | O(set bits) | coming |
-| poweroftwo | is n a power of two? (n & (n - 1) == 0) | O(1) | coming |
-| singlenumber | the element that appears once, by XOR | O(n) time, O(1) space | coming |
-| bitmasksubsets | enumerate subsets as bit masks | O(n·2ⁿ) | coming |
-
-Nothing is built here yet: this folder only reserves the category so
-that lessons can be added without editing any shared file.
+| [countsetbits](countsetbits/README.md) | number of 1 bits, Kernighan's trick (`count_set_bits`) | O(set bits) | built |
+| [poweroftwo](poweroftwo/README.md) | is n a power of two? n > 0 and n & (n - 1) == 0 (`is_power_of_two`) | O(1) | built |
+| [singlenumber](singlenumber/README.md) | the element that appears once, by XOR (`single_number`) | O(n) time, O(1) space | built |
+| [bitmasksubsets](bitmasksubsets/README.md) | enumerate subsets as bit masks 0..2ⁿ-1 (`bitmask_subsets`) | O(n·2ⁿ) | built |
 
 ## Adding an algorithm here
 Create `algorithms/bitmanipulation/<algorithm>/` with the code (`<snake_case>.R`,

@@ -1,0 +1,61 @@
+# algorithms/math/gcdlcm/gcd_lcm.R
+#
+# Greatest common divisor (Euclid) and least common multiple.
+# R note: numbers are doubles, exact for whole numbers up to 2^53, so an lcm
+# such as 8,117,355,456 (beyond R's 32-bit integers) is still exact.
+
+#' Check a single whole number argument (private helper).
+#'
+#' @param x Candidate value.
+#' @param name Argument name for the error message.
+#' @return `x` as a double; `tutorial_value_error` otherwise.
+#' @keywords internal
+more_whole_number <- function(x, name) {
+  if (!is.numeric(x) || length(x) != 1L || is.na(x) || x != floor(x) || abs(x) > 2^53) {
+    raise_value_error(sprintf("%s must be a single whole number", name))
+  }
+  as.numeric(x)
+}
+
+#' Greatest common divisor by Euclid's algorithm.
+#'
+#' `gcd(a, b) = gcd(b, a mod b)` until `b` is 0. Working on absolute values
+#' keeps the result `>= 0` (`%%` of negatives is a classic source of a
+#' negative gcd in other languages). `gcd(a, 0) = |a|`, `gcd(0, 0) = 0`.
+#' O(log min(|a|, |b|)) steps (the remainders shrink at least as fast as
+#' Fibonacci numbers), O(1) space.
+#'
+#' @param a,b Whole numbers (negatives allowed).
+#' @return The gcd, a non-negative double.
+#' @examples
+#' gcd(12, 18)   # 6
+#' gcd(-4, -6)   # 2
+gcd <- function(a, b) {
+  a <- abs(more_whole_number(a, "a"))
+  b <- abs(more_whole_number(b, "b"))
+  while (b != 0) {
+    remainder <- a %% b
+    a <- b
+    b <- remainder
+  }
+  a
+}
+
+#' Least common multiple.
+#'
+#' `|a| / gcd(a, b) * |b|`: divide FIRST so the intermediate value is never
+#' larger than the result (`a * b / gcd` overflows 32-bit integers for
+#' `123456, 789012`). 0 when either argument is 0 (which also avoids
+#' dividing by `gcd(0, 0) = 0`). O(log min(|a|, |b|)), O(1) space.
+#'
+#' @param a,b Whole numbers (negatives allowed).
+#' @return The lcm, a non-negative double.
+#' @examples
+#' lcm(4, 6)              # 12
+#' lcm(123456, 789012)    # 8117355456
+lcm <- function(a, b) {
+  a <- more_whole_number(a, "a")
+  b <- more_whole_number(b, "b")
+  if (a == 0 || b == 0) return(0)
+  abs(a) / gcd(a, b) * abs(b)
+}

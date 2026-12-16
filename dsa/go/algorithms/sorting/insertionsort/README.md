@@ -1,6 +1,6 @@
 # Insertion sort (Go)
 
-Package `tutorials/dsa/algorithms/sorting/insertionsort`, file `insertion_sort.go`.
+Package `tutorials/dsa/algorithms/sorting/insertionsort`, files `insertion_sort.go` and `insertion_sort_func.go`.
 
 ## What it is
 
@@ -39,8 +39,14 @@ Stable: yes (equal elements keep their order).
 ## API
 
 ```go
-func InsertionSort[T cmp.Ordered](xs []T) []T // new slice, never nil
+func InsertionSort[T cmp.Ordered](xs []T) []T                       // new slice, never nil
+func InsertionSortFunc[T any](xs []T, compare func(a, b T) int) []T // stable, by comparator
 ```
+
+`InsertionSortFunc` (file `insertion_sort_func.go`) sorts any element type by a
+`slices.SortFunc`-style comparator, for example records by one field with
+`func(a, b rec) int { return cmp.Compare(a.key, b.key) }`. Equal keys keep
+their input order.
 
 ## Usage
 

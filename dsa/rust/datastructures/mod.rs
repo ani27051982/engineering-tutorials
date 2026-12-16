@@ -1,12 +1,12 @@
 //! Data structures: containers that organise values so that some operations
 //! are cheap. Each submodule is one lesson with its own `README.md`.
 //!
-//! All fifteen topics are declared here, built or not, so adding a lesson
-//! never touches this file: the not-yet-built ones are placeholder modules
-//! (a doc comment only) that the lesson's author fills in.
+//! All fifteen topics are declared here, so adding a variant to a topic
+//! (a new file declared in that topic's own `mod.rs`) never touches this
+//! file.
 //!
-//! Built: [`array`](mod@array), [`linkedlist`], [`stack`], [`queue`],
-//! [`binarysearchtree`]. Coming: [`hashtable`], [`heap`], [`binarytree`],
+//! Topics: [`array`](mod@array), [`linkedlist`], [`stack`], [`queue`],
+//! [`binarysearchtree`], [`hashtable`], [`heap`], [`binarytree`],
 //! [`balancedtree`], [`trie`], [`graph`], [`disjointset`], [`rangequery`],
 //! [`string`], [`matrix`].
 

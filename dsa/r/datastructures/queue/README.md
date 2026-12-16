@@ -1,4 +1,11 @@
-# Queue on a circular buffer (R)
+# Queue and deque on a circular buffer (R)
+
+| Variant | File | Class |
+|---|---|---|
+| FIFO queue | [`queue.R`](queue.R) | `Queue` |
+| [Double-ended queue](#deque) | [`deque.R`](deque.R) | `Deque` |
+
+# Queue
 
 File: [`queue.R`](queue.R) · class `Queue` (R6)
 
@@ -56,3 +63,87 @@ q$size()     # 2
 * **R lazy evaluation:** the private `write_slot()` helper calls `force(pos)`
   before detaching the list, because `pos` may be an unevaluated expression that
   reads the list.
+
+---------------------------------------------------------------------------
+
+# Deque
+
+File: [`deque.R`](deque.R) · class `Deque` (R6)
+
+## Concept
+A **double-ended queue**: push and pop at both the front and the back in O(1).
+It uses the same circular buffer as `Queue` (a list of `capacity` slots, the
+front's slot `head` and a `count`), with one more move: the front can step
+*backwards*.
+
+Element `i` (0-based from the front) lives in slot `(head + i) mod capacity`,
+so the back is at `(head + count - 1) mod capacity`.
+
+## How it works
+1. **push_back(x)**: if full, grow; write slot `(head + count) mod capacity`; `count + 1`.
+2. **push_front(x)**: if full, grow; `head <- (head - 1) mod capacity`, write
+   slot `head`; `count + 1`. The modulo must be **floored**: from slot 0 the
+   front wraps to the last slot. R's `%%` is floored (`-1 %% 4` is `3`);
+   C, Java, JavaScript and Go's `%` would give `-1`.
+3. **pop_front()**: read slot `head`, clear it, `head <- (head + 1) mod capacity`.
+4. **pop_back()**: read slot `(head + count - 1) mod capacity`, clear it.
+5. **grow**: capacity starts at **4** and doubles when a push finds the
+   buffer full. The elements are copied in *logical* order into slots
+   `0..count-1` and `head` becomes 0. It never shrinks.
+
+```
+capacity 4, after push_back(3), push_front(2), push_front(1), push_back(4):
+slots = [ 3 | 4 | 1 | 2 ]   head = 2   deque = 1 2 3 4   (wrapped)
+push_front(0): full, so grow to 8 and unroll, then push:
+slots = [ 1 | 2 | 3 | 4 | _ | _ | _ | 0 ]   head = 7   deque = 0 1 2 3 4
+```
+
+## Complexity
+| Operation | Time |
+|---|---|
+| `push_front`, `push_back` | amortised O(1) (a growing push is O(n)) |
+| `pop_front`, `pop_back`, `peek_front`, `peek_back`, `get(i)` | O(1) |
+| `size`, `is_empty`, `capacity` | O(1) |
+| `to_list` | O(n) |
+
+## When to use / when not
+* Sliding-window algorithms (monotonic deque), undo history with a limit,
+  work-stealing schedulers, BFS variants (0-1 BFS) that push at both ends.
+* Unlike a linked list it gives O(1) `get(i)`. Not suited to inserting in the
+  middle (use a linked list) or to priority order (use a heap).
+
+## API
+| Method | Returns |
+|---|---|
+| `Deque$new()` | empty deque, capacity 4 |
+| `push_front(x)`, `push_back(x)` | `NULL` (invisible) |
+| `pop_front()`, `pop_back()`, `peek_front()`, `peek_back()` | a value; `tutorial_empty_error` when empty |
+| `get(i)` | i-th value from the front; `tutorial_index_error` unless `0 <= i < size` |
+| `size()`, `is_empty()`, `capacity()` | integer, logical, integer |
+| `to_list()` | values front to back |
+
+## Usage
+```r
+source("load_all.R")
+d <- Deque$new()
+d$push_back(2); d$push_front(1); d$push_back(3)
+unlist(d$to_list())   # 1 2 3
+d$get(2)              # 3
+d$pop_back()          # 3
+d$pop_front()         # 1
+d$capacity()          # 4
+```
+
+## Common mistakes
+* **Truncating modulo** for `head - 1`: gives slot `-1` (in R an index of 0
+  silently selects nothing). R's `%%` is already floored.
+* **Growing by copying the raw buffer** while it is wrapped: the front segment
+  ends up behind the back segment. Copy in logical order from `head`.
+* `pop_back` reading slot `head + count` instead of `head + count - 1`.
+* The same R lazy-evaluation detail as `Queue`: `write_slot()` forces its
+  arguments before detaching the list.
+
+## Related lessons
+* [Doubly linked list](../linkedlist/README.md#doubly-linked-list): the same
+  interface with nodes instead of a buffer.
+* [Stack](../stack/README.md); the [heap](../heap/README.md) for priority order.

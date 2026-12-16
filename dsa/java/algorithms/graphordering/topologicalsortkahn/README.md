@@ -20,7 +20,7 @@ prerequisites.
 ## When to use it
 - Scheduling with dependencies, build systems, spreadsheet recalculation order.
 - Detecting whether a directed graph has a cycle (the output is short).
-- The DFS-based version (coming: `topologicalsortdfs`) gives another valid order.
+- The DFS-based version ([topologicalsortdfs](../topologicalsortdfs/README.md)) gives another valid order.
 
 ## Usage
 ```java

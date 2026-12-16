@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 
 from algorithms.sorting.mergesort import merge_sort
@@ -45,3 +47,8 @@ class Card:
 def test_is_stable_keeps_equal_items_in_order() -> None:
     cards = [Card(2, "a"), Card(1, "b"), Card(2, "c"), Card(1, "d")]
     assert [c.suit for c in merge_sort(cards)] == ["b", "d", "a", "c"]
+
+
+def test_key_sorts_records_by_one_field_stably() -> None:
+    records: list[list[Any]] = [[2, "z"], [1, "y"], [2, "x"], [1, "w"], [0, "v"]]
+    assert merge_sort(records, key=lambda r: r[0]) == [[0, "v"], [1, "y"], [1, "w"], [2, "z"], [2, "x"]]

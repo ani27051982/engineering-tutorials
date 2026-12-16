@@ -1,7 +1,6 @@
 /**
- * Range query (coming). Placeholder barrel so `datastructures/index.js` never has to
- * change: the lesson that builds this topic replaces `export {};` with its own
- * `export { ... } from './<file>.js';` lines.
+ * Range queries: segment tree (sum + min, point assignment) and Fenwick tree (prefix/range sums).
  * @module datastructures/rangequery
  */
-export {};
+export { SegmentTree } from './segment-tree.js';
+export { FenwickTree } from './fenwick-tree.js';

@@ -1,7 +1,5 @@
 /**
- * Trie (coming). Placeholder barrel so `datastructures/index.js` never has to
- * change: the lesson that builds this topic replaces `export {};` with its own
- * `export { ... } from './<file>.js';` lines.
+ * Trie (prefix tree): insert, search, prefix queries, sorted autocomplete, pruning delete.
  * @module datastructures/trie
  */
-export {};
+export { Trie } from './trie.js';

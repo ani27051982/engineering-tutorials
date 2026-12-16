@@ -17,8 +17,15 @@
 //! | [`coinchange`] | `coin_change` | O(amount × coins) | O(amount) |
 //! | [`longestcommonsubsequence`] | `lcs` | O(len(a) × len(b)) | O(len(a) × len(b)) |
 //! | [`knapsack`] | `knapsack` | O(items × capacity) | O(capacity) |
+//! | [`longestincreasingsubsequence`] | `lis_length` | O(n log n) | O(n) |
+//! | [`longestincreasingsubsequence`] | `lis_sequence` | O(n²) | O(n) |
+//! | [`editdistance`] | `edit_distance` | O(len(a) × len(b)) | O(len(b)) |
+//! | [`matrixchainmultiplication`] | `matrix_chain` | O(n³) | O(n²) |
 
 pub mod coinchange;
+pub mod editdistance;
 pub mod fibonacci;
 pub mod knapsack;
 pub mod longestcommonsubsequence;
+pub mod longestincreasingsubsequence;
+pub mod matrixchainmultiplication;

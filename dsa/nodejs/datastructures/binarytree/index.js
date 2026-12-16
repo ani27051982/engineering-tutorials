@@ -1,7 +1,5 @@
 /**
- * Binary tree (coming). Placeholder barrel so `datastructures/index.js` never has to
- * change: the lesson that builds this topic replaces `export {};` with its own
- * `export { ... } from './<file>.js';` lines.
+ * Plain binary tree built from a level-order list: traversals, height, mirror, LCA.
  * @module datastructures/binarytree
  */
-export {};
+export { BinaryTree } from './binary-tree.js';

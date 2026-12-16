@@ -4,3 +4,5 @@
  * @module algorithms/searching/binarysearchonanswer
  */
 export { integerSqrt } from './integer-sqrt.js';
+export { shipWithinDays } from './ship-within-days.js';
+export { minEatingSpeed } from './min-eating-speed.js';

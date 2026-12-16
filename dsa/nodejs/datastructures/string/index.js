@@ -1,7 +1,6 @@
 /**
- * String (coming). Placeholder barrel so `datastructures/index.js` never has to
- * change: the lesson that builds this topic replaces `export {};` with its own
- * `export { ... } from './<file>.js';` lines.
+ * Strings: a growable StringBuilder and classic string functions.
  * @module datastructures/string
  */
-export {};
+export { StringBuilder, INITIAL_STRING_BUILDER_CAPACITY } from './string-builder.js';
+export { reverseWords, isAnagram, rleEncode, rleDecode, longestCommonPrefix } from './string-functions.js';

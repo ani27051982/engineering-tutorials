@@ -6,7 +6,11 @@ sorted halves. This version is **bottom-up** (no recursion). Returns a **new** l
 
 ```python
 merge_sort(items: Sequence[C]) -> list[C]   # C: anything ordered with <
+merge_sort(items: Sequence[T], *, key: Callable[[T], C]) -> list[T]
 ```
+
+`key` works like the `key` of `sorted()`: only `key(item)` is compared, and ties
+keep their input order (stable), so records can be sorted by one field.
 
 ## How it works
 1. Treat the input as `n` sorted runs of length `width = 1`.
@@ -37,6 +41,7 @@ from algorithms.sorting.mergesort import merge_sort
 
 assert merge_sort([29, -3, 14, 0, 14]) == [-3, 0, 14, 14, 29]
 assert merge_sort(["pear", "fig", "apple"]) == ["apple", "fig", "pear"]
+assert merge_sort([[2, "b"], [1, "x"], [2, "a"]], key=lambda r: r[0]) == [[1, "x"], [2, "b"], [2, "a"]]
 ```
 
 ## Common mistakes

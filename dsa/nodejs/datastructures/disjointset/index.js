@@ -1,7 +1,5 @@
 /**
- * Disjoint set (coming). Placeholder barrel so `datastructures/index.js` never has to
- * change: the lesson that builds this topic replaces `export {};` with its own
- * `export { ... } from './<file>.js';` lines.
+ * Disjoint-set forest (union-find) with union by rank and path compression.
  * @module datastructures/disjointset
  */
-export {};
+export { DisjointSet } from './disjoint-set.js';

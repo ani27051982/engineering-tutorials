@@ -1,0 +1,52 @@
+package algorithms.math.modularinverse;
+
+/**
+ * Modular multiplicative inverse via the extended Euclidean algorithm: the {@code x} with
+ * {@code a * x = 1 (mod m)}. O(log m) time.
+ */
+public final class ModularInverse {
+
+    private ModularInverse() {
+        // static helpers only
+    }
+
+    /**
+     * The inverse of {@code a} modulo {@code m}: the unique {@code x} in {@code [1, m)} with
+     * {@code a * x mod m == 1}. It exists exactly when {@code gcd(a, m) == 1}.
+     *
+     * <p>Reduce {@code a} into {@code [0, m)} first (so negative {@code a} works). Run Euclid on
+     * {@code (a, m)} while tracking, for each remainder {@code r}, a coefficient {@code s} with
+     * {@code r = s * a (mod m)}. When the remainder reaches {@code gcd = 1}, its coefficient is
+     * the inverse; it may be negative, so it is normalised into {@code [0, m)} at the end.
+     * O(log m) time, O(1) space. (When {@code m} is prime, {@code a^(m-2) mod m} by fast power
+     * also works.)
+     *
+     * @param a any value
+     * @param m the modulus, {@code >= 2}
+     * @return the inverse in {@code [1, m)}
+     * @throws IllegalArgumentException if {@code m < 2} or {@code gcd(a, m) != 1} (no inverse,
+     *                                  including {@code a = 0 (mod m)})
+     */
+    public static long modInverse(long a, long m) {
+        if (m < 2) {
+            throw new IllegalArgumentException("modulus must be >= 2, got " + m);
+        }
+        long oldR = ((a % m) + m) % m;
+        long r = m;
+        long oldS = 1; // oldR = oldS * a (mod m)
+        long s = 0;    // r    = s    * a (mod m)
+        while (r != 0) {
+            long q = oldR / r;
+            long nextR = oldR - q * r;
+            oldR = r;
+            r = nextR;
+            long nextS = oldS - q * s;
+            oldS = s;
+            s = nextS;
+        }
+        if (oldR != 1) {
+            throw new IllegalArgumentException(a + " has no inverse modulo " + m + " (gcd is " + oldR + ")");
+        }
+        return ((oldS % m) + m) % m;
+    }
+}
