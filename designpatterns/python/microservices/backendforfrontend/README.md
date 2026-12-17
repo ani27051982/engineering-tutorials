@@ -65,3 +65,14 @@ assert [r.id for r in WebBff(catalog).product_detail("p1").related] == ["p2"]
 - Offering a next page when the last page is exactly full (the client then fetches an empty page).
 - Treating a page past the end as an error; infinite scroll asks for it all the time.
 - One BFF per screen instead of per client type.
+
+## How to run
+
+The `main()` at the end of [bff.py](bff.py) is a runnable demo (one catalog
+served by two BFFs, each shaping the data for its own client); run it from the
+language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.backendforfrontend.bff
+```

@@ -67,3 +67,26 @@ def matrix_chain(dims: Sequence[int]) -> MatrixChainResult:
         return "(" + bracket(i, k) + bracket(k + 1, j) + ")"
 
     return {"cost": cost[1][n], "parenthesization": bracket(1, n)}
+
+
+def main() -> None:
+    """Find the cheapest bracketing of a matrix chain, then an empty chain.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.dynamicprogramming.matrixchainmultiplication.matrix_chain_multiplication
+    """
+    print("== Matrix chain multiplication ==")
+    # dims [10, 30, 5, 60] means A1 is 10x30, A2 is 30x5, A3 is 5x60.
+    # (A1 A2) A3 costs 10*30*5 + 10*5*60 = 4500; A1 (A2 A3) costs 27000.
+    print(f"matrix_chain([10, 30, 5, 60]) -> {matrix_chain([10, 30, 5, 60])}")
+    print(f"matrix_chain([40, 20, 30, 10, 30]) -> {matrix_chain([40, 20, 30, 10, 30])}")
+    print(f"matrix_chain([5, 7]) -> {matrix_chain([5, 7])} (one matrix, nothing to multiply)")
+    try:
+        matrix_chain([5])
+    except ValueError as error:
+        print(f"matrix_chain([5]) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

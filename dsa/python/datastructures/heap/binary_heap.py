@@ -166,3 +166,50 @@ class MaxHeap(_BinaryHeap[C]):
     def _before(self, a: C, b: C) -> bool:
         """Larger values sit higher (written with ``<`` only, so any ``Comparable`` works)."""
         return b < a
+
+
+def main() -> None:
+    """Show the min-heap and max-heap, heapify, drain, and the stable priority queue.
+
+    Run from ``dsa/python``::
+
+        python3 -m datastructures.heap.binary_heap
+    """
+    # Imported here: priority_queue imports this module, so a top-level import would be circular.
+    from datastructures.heap.priority_queue import PriorityQueue
+
+    print("== Min-heap ==")
+    low: MinHeap[int] = MinHeap()
+    for value in (5, 3, 8, 1, 9, 2):
+        low.push(value)
+    # Only the root is guaranteed to be the minimum; the rest is "heap order", not sorted.
+    print(f"push 5, 3, 8, 1, 9, 2 -> {low!r}, peek() -> {low.peek()}")
+    print(f"pop() -> {low.pop()}, pop() -> {low.pop()}, size {low.size()}")
+    print(f"drain() -> {low.drain()} (popping everything gives sorted order)")
+    try:
+        low.pop()
+    except IndexError as error:
+        print(f"pop() on empty heap -> error: {error}")
+
+    print("== Max-heap ==")
+    # heapify builds the heap bottom-up in O(n) instead of n pushes in O(n log n).
+    high: MaxHeap[int] = MaxHeap([5, 3, 8, 1, 9, 2])
+    print(f"MaxHeap([5, 3, 8, 1, 9, 2]) -> {high!r}, peek() -> {high.peek()}")
+    print(f"drain() -> {high.drain()}")
+
+    print("== Priority queue ==")
+    tasks: PriorityQueue[str] = PriorityQueue()
+    for priority, task in ((2, "write tests"), (1, "fix bug"), (2, "review PR"), (3, "lunch")):
+        tasks.push(priority, task)
+    print(f"push (2, write tests), (1, fix bug), (2, review PR), (3, lunch) -> size {tasks.size()}")
+    print(f"peek() -> {tasks.peek()}")
+    # Equal priorities come out in insertion order (FIFO), which a bare heap does not promise.
+    print(f"drain() -> {tasks.drain()}")
+    try:
+        tasks.peek()
+    except IndexError as error:
+        print(f"peek() on empty queue -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

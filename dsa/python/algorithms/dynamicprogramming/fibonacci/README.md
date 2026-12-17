@@ -51,3 +51,11 @@ assert fibonacci_memo(10) == 55
 * A module-level cache that grows forever, or a mutable default argument used as a cache.
 * Deep top-down recursion in Python: `fibonacci_memo(5000)` hits the recursion limit; use bottom-up.
 * In fixed-width languages, F(93) overflows a signed 64-bit integer.
+
+## How to run
+Run the demo in `main()` at the end of `fibonacci.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.dynamicprogramming.fibonacci.fibonacci
+```

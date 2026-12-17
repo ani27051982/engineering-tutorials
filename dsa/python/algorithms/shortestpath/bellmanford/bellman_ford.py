@@ -81,3 +81,27 @@ def _parse_edge(edge: Edge) -> tuple[int, int, int]:
     if len(edge) == 3:
         return edge[0], edge[1], edge[2]
     raise ValueError(f"edge must be [u, v] or [u, v, w], got {list(edge)!r}")
+
+
+def main() -> None:
+    """Shortest distances with negative edges, unreachable vertices and a negative-cycle error.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.shortestpath.bellmanford.bellman_ford
+    """
+    print("== Bellman-Ford ==")
+    # 0 -> 2 directly costs 5, but 0 -> 1 -> 2 costs 4 + (-3) = 1: a negative edge Dijkstra would refuse.
+    edges = [[0, 1, 4], [0, 2, 5], [1, 2, -3], [2, 3, 2]]
+    print(f"bellman_ford(5, {edges}, directed, 0) -> {bellman_ford(5, edges, True, 0)} (None: unreachable)")
+    print(f"bellman_ford(1, [], directed, 0) -> {bellman_ford(1, [], True, 0)}")
+    # A cycle whose total weight is negative has no shortest path: each lap makes it cheaper.
+    cycle = [[0, 1, 1], [1, 2, -2], [2, 1, 1]]
+    try:
+        bellman_ford(3, cycle, True, 0)
+    except ValueError as error:
+        print(f"bellman_ford(3, {cycle}, directed, 0) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

@@ -148,3 +148,55 @@ class AdjacencyListGraph:
     def __repr__(self) -> str:
         """Debug view: vertex count, direction and edge list."""
         return f"AdjacencyListGraph(n={self.vertex_count()}, directed={self._directed}, edges={self.edges()!r})"
+
+
+def main() -> None:
+    """Show the adjacency-list graph, directed and undirected, then the matrix version.
+
+    Run from ``dsa/python``::
+
+        python3 -m datastructures.graph.adjacency_list_graph
+    """
+    # Imported here so that importing this module never pulls in the variant.
+    from datastructures.graph.adjacency_matrix_graph import AdjacencyMatrixGraph
+
+    print("== Graph as adjacency lists (undirected) ==")
+    graph = AdjacencyListGraph(4)
+    for u, v in ((0, 1), (0, 2), (1, 2), (2, 3)):
+        graph.add_edge(u, v)
+    print(f"add edges 0-1, 0-2, 1-2, 2-3 -> {graph!r}")
+    print(f"add_edge(1, 0) -> {graph.add_edge(1, 0)} (same undirected edge, not added twice)")
+    print(f"neighbors(2) -> {graph.neighbors(2)}, degree(2) -> {graph.degree(2)}")
+    print(f"has_edge(0, 3) -> {graph.has_edge(0, 3)}, edge_count() -> {graph.edge_count()}")
+    print(f"remove_edge(0, 2) -> {graph.remove_edge(0, 2)}, edges() {graph.edges()}")
+    try:
+        graph.add_edge(3, 3)
+    except ValueError as error:
+        print(f"add_edge(3, 3) -> error: {error}")
+    try:
+        graph.neighbors(7)
+    except IndexError as error:
+        print(f"neighbors(7) -> error: {error}")
+
+    print("== Graph as adjacency lists (directed) ==")
+    directed = AdjacencyListGraph(3, directed=True)
+    directed.add_edge(0, 1)
+    directed.add_edge(2, 1)
+    # In a directed graph degree() counts outgoing edges, in_degree() incoming ones.
+    print(
+        f"add 0->1, 2->1 -> has_edge(1, 0) {directed.has_edge(1, 0)}, in_degree(1) {directed.in_degree(1)}"
+    )
+
+    print("== Graph as an adjacency matrix ==")
+    matrix = AdjacencyMatrixGraph(4)
+    for u, v in ((0, 1), (0, 2), (1, 2), (2, 3)):
+        matrix.add_edge(u, v)
+    # Same answers as the list version; has_edge is O(1) here, at O(n^2) memory.
+    print(
+        f"same edges -> neighbors(2) {matrix.neighbors(2)}, has_edge(2, 3) {matrix.has_edge(2, 3)}, "
+        f"edges() {matrix.edges()}"
+    )
+
+
+if __name__ == "__main__":
+    main()

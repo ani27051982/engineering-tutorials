@@ -125,4 +125,43 @@ public final class AppConfig {
         }
         settings.put(key, value);
     }
+
+    /**
+     * Runnable demo of the Singleton lesson: two look-ups return the same {@code AppConfig}, a
+     * setting written through one reference is visible through the other, the constructor ran
+     * exactly once, and a blank key is rejected.
+     *
+     * <p>Run from {@code designpatterns/java}: {@code make run CLASS=creational.singleton.AppConfig}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Singleton: AppConfig ==");
+        // Start from a clean slate so the output is the same however often main runs in one JVM.
+        resetForTesting();
+        AppConfig first = getInstance();
+        AppConfig second = getInstance();
+        System.out.println("getInstance() twice -> same object: " + (first == second)
+                + " (constructor ran " + creationCount() + " time)");
+        System.out.println("defaults -> app.name=" + first.getOrDefault("app.name", "?")
+                + ", app.env=" + first.getOrDefault("app.env", "?")
+                + ", http.timeout.ms=" + first.getOrDefault("http.timeout.ms", "?"));
+        // Global shared state: a write through one reference shows up everywhere.
+        first.set("feature.dark-mode", "on");
+        System.out.println("set feature.dark-mode=on via first -> second.get = "
+                + second.get("feature.dark-mode").orElse("<missing>"));
+        System.out.println("get(\"missing.key\") -> " + second.get("missing.key")
+                + ", getOrDefault -> " + second.getOrDefault("missing.key", "fallback"));
+        try {
+            first.set(" ", "x");
+        } catch (IllegalArgumentException e) {
+            System.out.println("set(\" \", \"x\") -> error: " + e.getMessage());
+        }
+        // The price of a singleton: tests need a back door like this to get a fresh instance.
+        resetForTesting();
+        System.out.println("resetForTesting() then getInstance() -> new object: "
+                + (getInstance() != first) + ", feature.dark-mode now "
+                + getInstance().get("feature.dark-mode").orElse("<missing>"));
+        resetForTesting();
+    }
 }

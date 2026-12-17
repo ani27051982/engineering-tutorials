@@ -304,3 +304,67 @@ BinaryTree <- R6::R6Class("BinaryTree",
     }
   )
 )
+
+# ---- Demo -------------------------------------------------------------------
+
+#' Demo: building from level order, the traversals, LCA and mirror.
+#'
+#' Run it from dsa/r (any other working directory works too: load_all.R is
+#' found from this file's own path):
+#'
+#'     Rscript datastructures/binarytree/binary_tree.R
+#'
+#' The block runs only when Rscript executes this file as a script, where
+#' `sys.nframe()` is 0. load_all.R, run_tests.R and
+#' dsa_r_check_unique_names() source the file from inside a function
+#' (`sys.nframe() > 0`), so for them it does nothing; the demo's helpers live
+#' inside local() so it adds no top-level names either.
+if (sys.nframe() == 0L) {
+  # Load every lesson the way the tests do. source() runs at top level so
+  # that load_all.R can find its own folder from the path it was given.
+  source(local({
+    script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)[[1L]]
+    dir <- dirname(normalizePath(sub("^--file=", "", script)))
+    while (!file.exists(file.path(dir, "load_all.R"))) {
+      if (identical(dirname(dir), dir)) stop("cannot find load_all.R above ", script)
+      dir <- dirname(dir)
+    }
+    file.path(dir, "load_all.R")
+  }))
+  local({
+    # fmt(): one value as text; vectors and lists in [..], strings quoted.
+    fmt <- function(x) {
+      if (is.null(x)) return("NULL")
+      if (is.environment(x)) return(paste0("<", class(x)[[1L]], ">"))
+      if (is.list(x)) return(paste0("[", paste(vapply(x, fmt, ""), collapse = ", "), "]"))
+      text <- if (is.character(x)) sprintf("\"%s\"", x) else
+        vapply(x, function(v) format(v, scientific = FALSE, digits = 10), "")
+      if (length(x) == 1L) text else paste0("[", paste(text, collapse = ", "), "]")
+    }
+    # show(): print "label -> value"; a tutorial error is caught and printed,
+    # so the demo can show an error path and keep going.
+    show <- function(label, expr) {
+      value <- tryCatch(fmt(expr), tutorial_error = function(e) paste("error:", conditionMessage(e)))
+      cat(label, " -> ", value, "\n", sep = "")
+    }
+    say <- function(...) cat(sprintf(...), "\n", sep = "")
+
+    cat("== Binary tree ==\n")
+    # NULL marks a missing child in the level-order list, as in the fixtures.
+    t <- BinaryTree$new(list(1, 2, 3, NULL, 4))
+    say("from level order [1, 2, 3, NULL, 4] -> size %d, height %d", t$size(), t$height())
+    show("preorder", t$preorder())
+    show("inorder", t$inorder())
+    show("postorder", t$postorder())
+    # The iterative twins use an explicit stack and must agree with recursion.
+    show("postorder_iterative", t$postorder_iterative())
+    show("level_order", t$level_order())
+    show("lca(4, 3)", t$lca(4, 3))
+    show("lca(4, 2)", t$lca(4, 2))  # a node is its own ancestor
+    t$mirror()
+    show("mirror() then to_level_order", t$to_level_order())
+    show("empty tree height", BinaryTree$new()$height())                 # edge case
+    show("lca(4, 99)", t$lca(4, 99))                                     # error path
+    show("new(list(1, NULL, NULL, 4))", BinaryTree$new(list(1, NULL, NULL, 4)))  # 4 has no parent
+  })
+}

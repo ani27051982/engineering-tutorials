@@ -9,6 +9,18 @@ finished spans so the whole trace can be rebuilt.
 Behaviour matches `fixtures/regression/distributedtracing.json`; the exact
 rules are in `designpatterns/contracts/microservices_observability.md`.
 
+## How to run
+
+`Tracer.java` has a `main` that runs this lesson on a small example and prints one line per step: a gateway span calls two services, the span context travels in a W3C `traceparent` header, every service exports its spans to one collector, and the spans are rebuilt into a tree with its critical path. Also shows a malformed header (a new trace is started) and ending a span twice.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.distributedtracing.Tracer
+# or without make:
+mvn -q compile && java -cp target/classes microservices.distributedtracing.Tracer
+```
+
 ## How it works
 
 ```text

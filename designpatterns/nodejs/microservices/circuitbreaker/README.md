@@ -46,3 +46,14 @@ const stock = await breaker.call(() => inventoryClient.get('A1'));
 - Counting total failures instead of consecutive ones.
 - Forgetting to restart the timeout when a half-open trial fails.
 - Retrying `CircuitOpenError` inside a retry loop (use `shouldRetry`).
+
+## How to run
+
+`circuit-breaker.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/circuitbreaker/circuit-breaker.js
+```

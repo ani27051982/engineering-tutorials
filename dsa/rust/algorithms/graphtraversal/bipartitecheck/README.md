@@ -2,6 +2,17 @@
 
 `is_bipartite` and `bipartite_coloring` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `graphtraversal_bipartitecheck`.
+
+```bash
+cd dsa/rust
+cargo run --example graphtraversal_bipartitecheck    # or: make run EXAMPLE=graphtraversal_bipartitecheck
+```
+
 ## What it is
 
 A graph is **bipartite** when its vertices can be split into two groups with every edge going

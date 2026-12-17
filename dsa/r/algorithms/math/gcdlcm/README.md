@@ -47,6 +47,14 @@ lcm(123456, 789012)      # 8117355456 (beyond 32-bit, still exact)
 * `a * b / gcd` overflowing 32-bit integers.
 * Dividing by zero in `lcm(0, 0)`.
 
+## How to run
+[`gcd_lcm.R`](gcd_lcm.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/math/gcdlcm/gcd_lcm.R
+```
+
 ## Related lessons
 * [modularinverse](../modularinverse/README.md): extended Euclid.
 * [fastpower](../fastpower/README.md), [sieve](../sieve/README.md).

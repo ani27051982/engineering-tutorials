@@ -3,6 +3,17 @@
 `Matrix` in [`mod.rs`](mod.rs): a rectangular grid of `i64` values with the classic operations and
 grid puzzles (rotation, spiral order, staircase search).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `matrix`.
+
+```bash
+cd dsa/rust
+cargo run --example matrix    # or: make run EXAMPLE=matrix
+```
+
 ## What it is
 
 `rows × cols` numbers stored **row-major** in one flat `Vec`: entry `(i, j)` is `data[i * cols + j]`.

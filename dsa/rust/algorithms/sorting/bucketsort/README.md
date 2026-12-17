@@ -2,6 +2,17 @@
 
 `bucket_sort` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `sorting_bucketsort`.
+
+```bash
+cd dsa/rust
+cargo run --example sorting_bucketsort    # or: make run EXAMPLE=sorting_bucketsort
+```
+
 ## What it is
 
 Divide the value range into `n` equal-width buckets, drop each value into its bucket, sort each

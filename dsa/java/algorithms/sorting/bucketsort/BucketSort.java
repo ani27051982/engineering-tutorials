@@ -1,6 +1,7 @@
 package algorithms.sorting.bucketsort;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.ToIntFunction;
 
@@ -88,6 +89,33 @@ public final class BucketSort {
                 j--;
             }
             bucket.set(j + 1, current);
+        }
+    }
+
+    /**
+     * Demo of bucket sort: scatters evenly spread integers into equal-width buckets, sorts words
+     * by length with the stable by-key variant, then an edge case (every key in one bucket) and a
+     * caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.sorting.bucketsort.BucketSort}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Bucket sort ==");
+        List<Integer> input = new ArrayList<>(List.of(42, 7, 93, 18, 65, 31, 80, 54));
+        // Spread evenly over [7, 93], so most of the 8 buckets get one value: close to O(n).
+        System.out.println("bucketSort(" + input + ") -> " + bucketSort(input));
+        System.out.println("input afterwards -> " + input + " (a new list is returned)");
+        List<String> words = List.of("pear", "fig", "apple", "kiwi", "plum");
+        System.out.println("bucketSortByKey(" + words + ", length) -> " + bucketSortByKey(words, String::length) + " (stable)");
+        // Edge case: when all keys are equal, everything lands in one bucket (the O(n^2) worst case
+        // in general, harmless here because insertion sort on equal keys does no shifting).
+        System.out.println("bucketSort([5, 5, 5, 5]) -> " + bucketSort(List.of(5, 5, 5, 5)) + ", bucketSort([]) -> " + bucketSort(List.of()));
+        try {
+            bucketSort(Arrays.asList(3, null, 1));
+        } catch (NullPointerException e) {
+            System.out.println("bucketSort([3, null, 1]) -> error: NullPointerException (null has no key)");
         }
     }
 }

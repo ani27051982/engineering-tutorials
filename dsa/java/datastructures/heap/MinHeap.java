@@ -1,5 +1,6 @@
 package datastructures.heap;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -95,5 +96,60 @@ public final class MinHeap<T extends Comparable<? super T>> {
      */
     public boolean isEmpty() {
         return heap.size() == 0;
+    }
+
+    /**
+     * Demo of the heap lesson: a min-heap and a max-heap built with pushes and with the O(n)
+     * bottom-up heapify, and the stable priority queue that breaks priority ties first in, first
+     * out. Ends with an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=datastructures.heap.MinHeap}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Min-heap ==");
+        MinHeap<Integer> min = new MinHeap<>();
+        for (int v : new int[] {5, 3, 8, 1}) {
+            min.push(v);
+        }
+        System.out.println("push 5, 3, 8, 1 -> peek " + min.peek() + ", size " + min.size());
+        System.out.println("pop -> " + min.pop() + ", then pop -> " + min.pop());
+        min.push(0);
+        // drain pops until empty, so it returns the remaining values in ascending order.
+        System.out.println("push 0, drain -> " + min.drain() + ", isEmpty " + min.isEmpty());
+        min.heapify(List.of(9, 4, 7, 1, 2));
+        System.out.println("heapify [9, 4, 7, 1, 2] -> peek " + min.peek() + ", drain " + min.drain());
+
+        System.out.println("== Max-heap ==");
+        MaxHeap<Integer> max = new MaxHeap<>();
+        max.heapify(List.of(9, 4, 7, 1, 2));
+        System.out.println("heapify [9, 4, 7, 1, 2] -> pop " + max.pop() + ", peek " + max.peek());
+        max.push(10);
+        System.out.println("push 10 -> drain " + max.drain() + " (descending)");
+
+        System.out.println("== Stable priority queue ==");
+        StablePriorityQueue<String> jobs = new StablePriorityQueue<>();
+        jobs.push(2, "email");
+        jobs.push(1, "deploy");
+        jobs.push(2, "report");
+        jobs.push(1, "rollback");
+        System.out.println("push (2, email), (1, deploy), (2, report), (1, rollback)");
+        System.out.println("peek -> " + jobs.peek().value() + " (lowest priority number first)");
+        // Equal priorities come out in insertion order: the heap alone would not guarantee that.
+        List<String> order = new ArrayList<>();
+        for (StablePriorityQueue.Item<String> item : jobs.drain()) {
+            order.add(item.priority() + ":" + item.value());
+        }
+        System.out.println("drain -> " + order);
+        // Edge case: duplicates are kept, not merged.
+        MinHeap<Integer> dups = new MinHeap<>();
+        dups.heapify(List.of(3, 3, 3));
+        System.out.println("heapify [3, 3, 3] -> drain " + dups.drain());
+        try {
+            min.pop();
+        } catch (NoSuchElementException e) {
+            System.out.println("pop() on an empty heap -> error: " + e.getMessage());
+        }
     }
 }

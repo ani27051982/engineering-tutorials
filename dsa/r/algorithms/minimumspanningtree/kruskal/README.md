@@ -54,6 +54,14 @@ kruskal(5, edges)   # (0,1,2) (1,2,3) (1,4,5) (0,3,6): total 16
 * Union-find without path compression or rank: still correct, but can
   degrade to O(V) per operation.
 
+## How to run
+[`kruskal.R`](kruskal.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/minimumspanningtree/kruskal/kruskal.R
+```
+
 ## Related lessons
 [prim](../prim/README.md), [connectedcomponents](../../graphtraversal/connectedcomponents/README.md),
 datastructures/disjointset (the full union-find lesson).

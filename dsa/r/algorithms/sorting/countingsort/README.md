@@ -47,3 +47,11 @@ counting_sort_by_key(list(list(3, "a"), list(1, "b"), list(3, "c")))   # (1,b) (
 * Accepting fractional numbers, which have no counter to go into.
 * Placing records LEFT to right into end slots: equal keys come out
   reversed (named regression `counting_sort_forward_placement_unstable`).
+
+## How to run
+[`counting_sort.R`](counting_sort.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/sorting/countingsort/counting_sort.R
+```

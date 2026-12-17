@@ -158,3 +158,57 @@ def _run(check: Callable[[], CheckResult]) -> CheckResult:
         # A single check answers UP or DOWN; DEGRADED only describes the aggregate.
         return CheckResult.down(result.details)
     return result
+
+
+def main() -> None:
+    """Demo: liveness vs readiness, critical vs optional components, cached check results.
+
+    Time is a fake millisecond clock, so the result cache is deterministic.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.healthcheck.health_check
+    """
+    print("== Health Check ==")
+    now = [0]
+    state = {"db": True, "cache": True}
+    runs = {"db": 0}
+
+    def database() -> CheckResult:
+        runs["db"] += 1
+        return CheckResult.up("connected") if state["db"] else CheckResult.down("connection refused")
+
+    def cache() -> CheckResult:
+        if not state["cache"]:
+            raise TimeoutError("redis ping timed out")
+        return CheckResult.up()
+
+    checker = HealthChecker(clock=lambda: now[0], ttl_ms=1_000)
+    checker.register("database", critical=True, check=database)
+    checker.register("cache", critical=False, check=cache)
+
+    def show(label: str, report: HealthReport) -> None:
+        parts = ", ".join(f"{c.name}={c.status}" for c in report.components.values())
+        print(f"{label} -> {report.status} (HTTP {report.http_status})" + (f" {parts}" if parts else ""))
+
+    show("readiness, all up", checker.readiness())
+    # A non-critical component down: still serve traffic, but report DEGRADED.
+    state["cache"] = False
+    now[0] = 1_000
+    show("readiness, cache down", checker.readiness())
+    state["db"] = False
+    now[0] = 1_500
+    show("readiness 500 ms later, db down", checker.readiness())
+    print(f"  (database check ran {runs['db']} times: the result is cached for 1000 ms)")
+    now[0] = 2_000
+    show("readiness at 2000 ms", checker.readiness())
+    # Liveness asks only "is the process alive?", so a down database must not restart the pod.
+    show("liveness", checker.liveness())
+    try:
+        checker.register("database", critical=True, check=database)
+    except ValueError as exc:
+        print(f"register('database') again -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

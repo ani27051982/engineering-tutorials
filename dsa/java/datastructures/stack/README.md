@@ -37,3 +37,13 @@ boolean balanced = open.isEmpty();
 - Using the *front* of an array as the top (every push/pop becomes O(n)).
 - Returning `null` from `pop` on an empty stack, which hides bugs; fail loudly instead.
 - Keeping a reference in the vacated slot after `pop` (memory leak).
+
+## How to run
+`ArrayStack` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=datastructures.stack.ArrayStack
+# or, without make:
+mvn -q compile && java -cp target/classes datastructures.stack.ArrayStack
+```

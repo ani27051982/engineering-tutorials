@@ -44,6 +44,16 @@ isBipartite(0, []);                                      // true (and the colour
   bipartite; use `isBipartite` for the yes/no.
 - Forgetting that a self-loop makes a graph non-bipartite.
 
+## How to run
+`bipartite-check.js` ends with a small `main()` demo that prints each step. It runs only
+when the file is executed directly; importing it (as the tests and `index.js` do) prints
+nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/graphtraversal/bipartitecheck/bipartite-check.js
+```
+
 ## Related lessons
 [bfs](../bfs/README.md) · [cycledetection](../cycledetection/README.md) ·
 [connectedcomponents](../connectedcomponents/README.md)

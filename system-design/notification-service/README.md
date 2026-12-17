@@ -328,6 +328,16 @@ costs about one cent (prices vary by country and provider).
 | Retries of many jobs at once | synchronised waves | seeded jitter in `RetryPolicy` |
 | Worker crash mid-send | a job lost or sent twice | in production: a durable queue with visibility timeouts (at least once); here the queue is in memory |
 
+## How to run
+
+`make run` serves the API from [notifications/http_api.py](notifications/http_api.py) on port 8083 (see [API](#api)); there is no demo that finishes on its own, so `make run-all` starts the same server, waits for it to answer and stops it (commands run from this folder):
+
+```bash
+make run        # python3 -m notifications.http_api -> http://127.0.0.1:8083 (Ctrl-C to stop)
+curl http://127.0.0.1:8083/stats
+make run-all    # starts the server, waits up to 20 s for /stats, prints OK and stops it
+```
+
 ## Tests
 
 ```

@@ -47,6 +47,14 @@ assert rat_in_maze([[1]]) == [""]
   (the open 3×3 then yields fewer than 12).
 * Marking the target cell and stopping other paths from reaching it.
 
+## How to run
+Run the demo in `main()` at the end of `rat_in_maze.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.backtracking.ratinamaze.rat_in_maze
+```
+
 ## Related lessons
 [N-queens](../nqueens/README.md), [BFS](../../graphtraversal/bfs/README.md),
 [DFS](../../graphtraversal/dfs/README.md).

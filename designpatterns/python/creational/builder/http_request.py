@@ -129,3 +129,46 @@ class HttpRequestBuilder:
             body=self._body,
             timeout_ms=self._timeout_ms,
         )
+
+
+def main() -> None:
+    """Demo: build requests step by step, reuse the builder, and see validation fail.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m creational.builder.http_request
+    """
+    print("== Builder (HttpRequestBuilder) ==")
+    builder = (
+        HttpRequestBuilder()
+        .url("https://api.example.com/users")
+        .header("Accept", "application/json")
+        .query_param("page", "2")
+        .query_param("q", "ana smith")
+    )
+    get = builder.build()
+    print(f"GET with header and query -> {get.method} {get.full_url()} headers={dict(get.headers)}")
+    print(f"default timeout -> {get.timeout_ms} ms")
+    # Same builder, more settings: the request built above does not change.
+    post = builder.method("post").body('{"name": "Ana"}').timeout_ms(5_000).build()
+    print(f"reuse builder as POST -> {post.method} body={post.body} timeout={post.timeout_ms} ms")
+    print(f"first request unchanged -> {get.method}, body={get.body}")
+    minimal = HttpRequestBuilder().url("http://localhost/health").build()
+    print(f"only a url (edge case) -> {minimal.method} {minimal.full_url()} (no query string)")
+    try:
+        get.headers["X-Debug"] = "1"  # type: ignore[index]
+    except TypeError as exc:
+        print(f"change headers after build -> error: {exc}")
+    for label, bad in (
+        ("no url", HttpRequestBuilder()),
+        ("GET with body", HttpRequestBuilder().url("https://x.io").body("hi")),
+        ("ftp url", HttpRequestBuilder().url("ftp://x.io")),
+    ):
+        try:
+            bad.build()
+        except RequestBuildError as exc:
+            print(f"build() {label} -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

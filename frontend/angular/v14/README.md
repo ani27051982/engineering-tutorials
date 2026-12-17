@@ -11,7 +11,7 @@ The app is still NgModule-based, with the first standalone pieces mixed in:
 the What's new page is a standalone component loaded with `loadComponent`,
 and `MoneyPipe` is a standalone pipe that `SharedModule` imports.
 
-## Run it
+## How to run
 
 Node.js **16** (see `.nvmrc`; `nvm use`).
 

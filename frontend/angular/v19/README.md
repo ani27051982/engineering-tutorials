@@ -12,7 +12,7 @@ This folder builds the same five screens as every other version (todos,
 catalogue with a cart, sign-in, a protected dashboard, what's new) as a
 zoneless app whose data loads through resources.
 
-## Run it
+## How to run
 
 Node.js **22** (`.nvmrc`; `nvm use`). From this folder:
 

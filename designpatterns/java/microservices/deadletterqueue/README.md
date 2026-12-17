@@ -2,6 +2,18 @@
 
 Package `microservices.deadletterqueue` · tests: `tests/unit/microservices/deadletterqueue/`, plus the integration and regression suites. Behaviour matches `fixtures/regression/deadletterqueue.json`; the exact rules are in `designpatterns/contracts/microservices_data.md`.
 
+## How to run
+
+`RetryingConsumer.java` has a `main` that runs this lesson on a small example and prints one line per step: a poison message is retried a bounded number of times (re-queued at the tail so it does not block the others) and then parked in the DLQ with its reason, while good messages are acknowledged. After the bug is fixed, a redrive moves the parked message back and it succeeds.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.deadletterqueue.RetryingConsumer
+# or without make:
+mvn -q compile && java -cp target/classes microservices.deadletterqueue.RetryingConsumer
+```
+
 ## Concept
 Some messages can never be processed as they are (malformed data, an unknown product, a bug they trigger). `RetryingConsumer` gives each message at most `maxAttempts` deliveries; when the last one fails, the message moves to a `DeadLetterQueue` with the error and the attempt count instead of being retried forever.
 

@@ -256,4 +256,41 @@ public final class BinarySearchTree<T extends Comparable<? super T>> {
             preorder(node.right, out);
         }
     }
+
+    /**
+     * Demo of the binary search tree: inserts, lookups, the three delete cases (leaf, one child,
+     * two children), traversals, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=datastructures.binarysearchtree.BinarySearchTree}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Binary search tree ==");
+        BinarySearchTree<Integer> t = new BinarySearchTree<>();
+        for (int v : new int[] {50, 30, 70, 20, 40, 60, 80, 65}) {
+            t.insert(v);
+        }
+        System.out.println("insert 50, 30, 70, 20, 40, 60, 80, 65 -> inorder " + t.inorder() + " (always sorted)");
+        System.out.println("preorder -> " + t.preorder() + ", size " + t.size() + ", height " + t.height());
+        System.out.println("insert(40) again -> " + t.insert(40) + " (duplicates are ignored)");
+        System.out.println("contains(60) -> " + t.contains(60) + ", contains(65) -> " + t.contains(65) + ", contains(10) -> " + t.contains(10));
+        System.out.println("min -> " + t.min() + ", max -> " + t.max());
+        System.out.println("remove(20) (leaf) -> " + t.remove(20) + ", inorder " + t.inorder());
+        System.out.println("remove(60) (one child) -> " + t.remove(60) + ", inorder " + t.inorder());
+        // Two children: the node takes the value of its in-order successor (smallest on the right).
+        System.out.println("remove(50) (two children, the root) -> " + t.remove(50) + ", preorder " + t.preorder());
+        System.out.println("remove(99) -> " + t.remove(99) + " (not present)");
+        // Edge case: sorted input degenerates into a linked list, which is why balanced trees exist.
+        BinarySearchTree<Integer> chain = new BinarySearchTree<>();
+        for (int v = 1; v <= 5; v++) {
+            chain.insert(v);
+        }
+        System.out.println("insert 1..5 in order -> height " + chain.height() + " (a chain, O(n) lookups)");
+        try {
+            new BinarySearchTree<Integer>().min();
+        } catch (NoSuchElementException e) {
+            System.out.println("min() of an empty tree -> error: " + e.getMessage());
+        }
+    }
 }

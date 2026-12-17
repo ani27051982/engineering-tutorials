@@ -65,3 +65,17 @@ assert_eq!((d.total_cents, d.recommendations, d.errors), (3000, None, vec!["reco
 - Answering 500 for a partial result instead of returning what you have plus an `errors` list.
 - Calling a service once per item in a loop (N+1 calls) instead of one batch call.
 - No timeout per call, so one slow optional service makes the whole page slow.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example microservices_apicomposition
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

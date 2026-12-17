@@ -93,3 +93,14 @@ assert dlq.entries() == [DeadLetter("m2", "poison", "cannot parse", 2)]
 - Losing the reason and the attempt count, so nobody can tell why a message
   died.
 - Redriving without resetting the attempt count, or before the cause is fixed.
+
+## How to run
+
+The `main()` at the end of [dead_letter_queue.py](dead_letter_queue.py) is a
+runnable demo (a poison message is retried, then parked in the dead letter
+queue, then redriven after a fix); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.deadletterqueue.dead_letter_queue
+```

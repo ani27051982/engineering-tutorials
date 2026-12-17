@@ -44,6 +44,14 @@ assert connected_components(2, []) == [[0], [1]]
 * Forgetting isolated vertices (they never appear in an edge but are components).
 * Starting only from vertex 0.
 
+## How to run
+Run the demo in `main()` at the end of `connected_components.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.graphtraversal.connectedcomponents.connected_components
+```
+
 ## Related lessons
 [bfs](../bfs/README.md), [bipartitecheck](../bipartitecheck/README.md),
 [kosaraju](../../graphordering/kosaraju/README.md), [tarjan](../../graphordering/tarjan/README.md).

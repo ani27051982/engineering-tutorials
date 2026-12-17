@@ -37,3 +37,13 @@ Fibonacci.fibonacciBottomUp(70); // 190392490709135
   be exact, and a regression test checks it.
 - A memo sentinel that can also be a real answer (`0` here would break `F(0)`).
 - Forgetting that the memoised version still recurses n deep.
+
+## How to run
+`Fibonacci` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.dynamicprogramming.fibonacci.Fibonacci
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.dynamicprogramming.fibonacci.Fibonacci
+```

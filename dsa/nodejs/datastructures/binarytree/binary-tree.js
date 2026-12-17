@@ -369,3 +369,65 @@ export class BinaryTree {
     return root;
   }
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link BinaryTree}: building from a level-order list with `null` holes, the
+ * recursive and iterative traversals, level order, height, LCA, mirror and serialisation, the
+ * empty tree, and the errors for an orphan value and an unknown LCA node.
+ *
+ * Run from `dsa/nodejs`: `node datastructures/binarytree/binary-tree.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Binary tree ==');
+  //        1
+  //      /   \
+  //     2     3
+  //    / \     \
+  //   4   5     6
+  const levels = [1, 2, 3, 4, 5, null, 6];
+  const tree = new BinaryTree(levels);
+  console.log(`new BinaryTree(${show(levels)}) -> size ${tree.size()}, height ${tree.height()}`);
+  run('preorder (root, left, right)', () => tree.preorder());
+  run('inorder (left, root, right)', () => tree.inorder());
+  run('postorder (left, right, root)', () => tree.postorder());
+  // The iterative versions use an explicit stack and must agree with the recursive ones.
+  run('postorderIterative() equals postorder()', () => show(tree.postorderIterative()) === show(tree.postorder()));
+  run('levelOrder() (one list per level)', () => tree.levelOrder());
+  // Lowest common ancestor: the deepest node that has both values below it.
+  run('lca(4, 5), lca(4, 6)', () => [tree.lca(4, 5), tree.lca(4, 6)]);
+  tree.mirror();
+  run('mirror(), then toLevelOrder()', () => tree.toLevelOrder());
+  run('edge case: new BinaryTree([]).height()', () => new BinaryTree([]).height());
+  // 5 would need a parent, but both children of the null root are already used up.
+  run('new BinaryTree([1, null, null, 5]) (orphan value)', () => new BinaryTree([1, null, null, 5]));
+  run('lca(4, 99)', () => tree.lca(4, 99));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

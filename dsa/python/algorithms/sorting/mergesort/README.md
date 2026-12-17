@@ -50,3 +50,11 @@ assert merge_sort([[2, "b"], [1, "x"], [2, "a"]], key=lambda r: r[0]) == [[1, "x
 * Off-by-one on the last, shorter run: clamp `mid` and `hi` to `n`.
 * A recursive version in Python on very large inputs is fine depth-wise (log n), but
   slicing `items[:mid]` at every level copies O(n log n) elements in total.
+
+## How to run
+Run the demo in `main()` at the end of `merge_sort.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.sorting.mergesort.merge_sort
+```

@@ -76,3 +76,14 @@ assert editor.text() == "Hello"
 - Storing a reference to mutable state (a list, a buffer) instead of a copy.
 - Dropping the newest snapshot when the history is full.
 - Restoring a snapshot into the wrong originator.
+
+## How to run
+
+The `main()` at the end of [editor.py](editor.py) is a runnable demo (save
+snapshots into a bounded History, undo edits, and the error paths); run it from
+the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m behavioral.memento.editor
+```

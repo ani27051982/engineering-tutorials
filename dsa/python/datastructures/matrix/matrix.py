@@ -161,3 +161,37 @@ class Matrix:
     def __repr__(self) -> str:
         """Debug view: the rows."""
         return f"Matrix({self._rows!r})"
+
+
+def main() -> None:
+    """Show the whole-matrix operations on a 2 x 3 matrix and a sorted 3 x 3 one.
+
+    Run from ``dsa/python``::
+
+        python3 -m datastructures.matrix.matrix
+    """
+    print("== Matrix ==")
+    a = Matrix([[1, 2, 3], [4, 5, 6]])
+    print(f"a = {a.to_rows()} (shape {a.shape})")
+    print(f"a.add(a) -> {a.add(a).to_rows()}")
+    print(f"a.transpose() -> {a.transpose().to_rows()}")
+    # (2 x 3) . (3 x 2) -> 2 x 2: the inner dimensions (3 and 3) must agree.
+    print(f"a.multiply(a.transpose()) -> {a.multiply(a.transpose()).to_rows()}")
+    print(f"a.rotate_clockwise() -> {a.rotate_clockwise().to_rows()}")
+    print(f"a.spiral_order() -> {a.spiral_order()}")
+    sorted_rows = Matrix([[1, 4, 7], [2, 5, 8], [3, 6, 9]])
+    print(f"search_sorted(6) in {sorted_rows.to_rows()} -> {sorted_rows.search_sorted(6)}")
+    print(f"search_sorted(10) -> {sorted_rows.search_sorted(10)}")
+    print(f"Matrix([]) -> shape {Matrix([]).shape}, spiral_order() {Matrix([]).spiral_order()}")
+    try:
+        a.multiply(a)
+    except ValueError as error:
+        print(f"a.multiply(a) -> error: {error}")
+    try:
+        Matrix([[1, 2], [3]])
+    except ValueError as error:
+        print(f"Matrix([[1, 2], [3]]) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

@@ -94,3 +94,35 @@ def _undirected_has_cycle(n: int, edge_list: list[Edge]) -> bool:
             else:
                 stack.pop()
     return False
+
+
+def main() -> None:
+    """Detect cycles in directed and undirected graphs, including self-loops, then a malformed edge.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.graphtraversal.cycledetection.cycle_detection
+    """
+    print("== Cycle detection ==")
+    triangle = [[0, 1], [1, 2], [2, 0]]
+    path = [[0, 1], [1, 2]]
+    print(f"has_cycle(3, {triangle}, undirected) -> {has_cycle(3, triangle, False)}")
+    print(f"has_cycle(3, {path}, undirected) -> {has_cycle(3, path, False)}")
+    # Direction matters: 0 -> 1, 0 -> 2, 1 -> 2 is a diamond with no way back, so no cycle.
+    diamond = [[0, 1], [0, 2], [1, 2]]
+    print(
+        f"has_cycle(3, {diamond}, directed) -> {has_cycle(3, diamond, True)}, "
+        f"undirected -> {has_cycle(3, diamond, False)}"
+    )
+    # Multigraph semantics: a self-loop, or two parallel undirected edges, is already a cycle.
+    print(f"has_cycle(2, [[1, 1]], directed) -> {has_cycle(2, [[1, 1]], True)}")
+    print(f"has_cycle(2, [[0, 1], [0, 1]], undirected) -> {has_cycle(2, [[0, 1], [0, 1]], False)}")
+    print(f"has_cycle(0, [], undirected) -> {has_cycle(0, [], False)}")
+    try:
+        has_cycle(3, [[0, 1, 2, 3]], True)
+    except ValueError as error:
+        print(f"has_cycle(3, [[0, 1, 2, 3]], directed) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

@@ -55,6 +55,14 @@ astar_grid(c(".#."), c(0, 0), c(0, 2))                 # -1
   found later is ignored.
 * Mixing up (row, col) with (x, y).
 
+## How to run
+[`astar_grid.R`](astar_grid.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/shortestpath/astar/astar_grid.R
+```
+
 ## Related lessons
 [dijkstra](../dijkstra/README.md), [bfs](../../graphtraversal/bfs/README.md)
 (on unit-cost grids BFS gives the same lengths).

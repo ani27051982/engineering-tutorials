@@ -44,5 +44,15 @@ longestSubstringWithoutRepeats('');           // ''
   at index 1, `"pwwkew"` must give `"wke"`, not `"kew"`).
 - Restarting the window from scratch at each repeat (O(n^2)).
 
+## How to run
+`longest-substring-without-repeats.js` ends with a small `main()` demo that prints each
+step. It runs only when the file is executed directly; importing it (as the tests and
+`index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/slidingwindow/longestsubstringwithoutrepeats/longest-substring-without-repeats.js
+```
+
 ## Related lessons
 [minimumwindowsubstring](../minimumwindowsubstring/README.md), [maxsumsubarray](../maxsumsubarray/README.md).

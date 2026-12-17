@@ -61,3 +61,28 @@ def fibonacci(n: int) -> int:
     Complexity: O(n) time, O(1) space.
     """
     return fibonacci_bottom_up(n)
+
+
+def main() -> None:
+    """Compare memoised and bottom-up Fibonacci, show a large n, then the negative-n error.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.dynamicprogramming.fibonacci.fibonacci
+    """
+    print("== Fibonacci ==")
+    print(f"fibonacci(0..10) -> {[fibonacci(n) for n in range(11)]}")
+    # Both versions solve each subproblem once: O(n) instead of the naive O(2^n).
+    print(
+        f"fibonacci_memo(30) -> {fibonacci_memo(30)}, fibonacci_bottom_up(30) -> {fibonacci_bottom_up(30)}"
+    )
+    # Bottom-up uses no recursion, so even n = 5000 is fine (Python ints never overflow).
+    print(f"fibonacci(5000) has {len(str(fibonacci(5000)))} digits")
+    try:
+        fibonacci(-1)
+    except ValueError as error:
+        print(f"fibonacci(-1) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

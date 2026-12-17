@@ -118,3 +118,45 @@ class NotificationFactory:
     def channels(self) -> list[str]:
         """Return the registered channel names in sorted order."""
         return sorted(self._creators)
+
+
+def main() -> None:
+    """Demo: create notifiers by channel name, register a new channel, and the error paths.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m creational.factorymethod.notification_factory
+    """
+    print("== Factory Method (NotificationFactory) ==")
+    factory = NotificationFactory()
+    print(f"channels -> {factory.channels()}")
+    # The caller only names a channel; it never imports EmailNotifier and friends.
+    for channel, to in (("email", "ana@example.com"), (" SMS ", "+15550100"), ("push", "device-42")):
+        notifier = factory.create(channel)
+        print(f"create({channel!r}).send({to!r}, 'Order shipped') -> {notifier.send(to, 'Order shipped')}")
+    long_text = "x" * 200
+    sms = factory.create("sms").send("+15550100", long_text)
+    print(f"sms with a 200-char message -> receipt carries {len(sms) - len('SMS to +15550100: ')} chars (cut at 160)")
+
+    # Open for extension: a new channel is one register() call, no factory edit.
+    class SlackNotifier(Notifier):
+        channel = "slack"
+
+        def _format(self, to: str, message: str) -> str:
+            return f"SLACK to {to}: {message}"
+
+    factory.register("slack", SlackNotifier)
+    print(f"register('slack') -> channels {factory.channels()}")
+    print(f"create('slack').send('#ops', 'Deploy done') -> {factory.create('slack').send('#ops', 'Deploy done')}")
+    try:
+        factory.create("fax")
+    except UnknownChannelError as exc:
+        print(f"create('fax') -> error: {exc}")
+    try:
+        factory.create("email").send("  ", "hi")
+    except ValueError as exc:
+        print(f"send('  ', 'hi') -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

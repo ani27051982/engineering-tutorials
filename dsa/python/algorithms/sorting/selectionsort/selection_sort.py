@@ -49,3 +49,27 @@ def selection_sort(items: Sequence[C]) -> list[C]:
                 smallest = j
         out[i], out[smallest] = out[smallest], out[i]
     return out
+
+
+def main() -> None:
+    """Sort a small list with selection sort, show the edge cases, then a type error.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.sorting.selectionsort.selection_sort
+    """
+    print("== Selection sort ==")
+    numbers = [5, 2, 9, 1, 5, 6]
+    # Each pass selects the minimum of the unsorted suffix and swaps it into place:
+    # always n(n-1)/2 comparisons, but at most n - 1 swaps.
+    print(f"selection_sort({numbers}) -> {selection_sort(numbers)}")
+    print(f"selection_sort(['pear', 'apple', 'fig']) -> {selection_sort(['pear', 'apple', 'fig'])}")
+    print(f"selection_sort([]) -> {selection_sort([])}, selection_sort([7]) -> {selection_sort([7])}")
+    try:
+        selection_sort([3, "a", 1])  # type: ignore[type-var]
+    except TypeError as error:
+        print(f"selection_sort([3, 'a', 1]) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

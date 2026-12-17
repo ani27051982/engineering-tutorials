@@ -95,3 +95,48 @@ export function strassen(a, b) {
   const full = multiplySquare(pad(a), pad(b));
   return full.slice(0, a.length).map((row) => row.slice(0, b[0].length));
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link strassen}: a 2x2 product (the seven products M1..M7 once), a
+ * non-square product padded to a power of two, a 1x1 product and the shape errors.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/divideandconquer/strassen/strassen.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log("== Strassen's matrix multiplication ==");
+  run('strassen([[1, 2], [3, 4]], [[5, 6], [7, 8]])', () => strassen([[1, 2], [3, 4]], [[5, 6], [7, 8]]));
+  // 2x3 times 3x2: both are zero-padded to 4x4, multiplied, then cut back to 2x2.
+  run('strassen(2x3, 3x2)', () => strassen([[1, 2, 3], [4, 5, 6]], [[7, 8], [9, 10], [11, 12]]));
+  run('edge case: 1x1', () => strassen([[3]], [[4]]));
+  run('error: inner dimensions differ (2x2 times 3x1)', () => strassen([[1, 2], [3, 4]], [[1], [2], [3]]));
+  run('error: ragged matrix', () => strassen([[1, 2], [3]], [[1], [2]]));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

@@ -2,6 +2,18 @@
 
 Package `structural.decorator` · tests: `tests/unit/structural/decorator/`, plus the integration and regression suites.
 
+## How to run
+
+`CoffeeShop.java` has a `main` that runs this lesson on a small example and prints one line per step: add-ons wrap a base drink at run time, each layer adding its price and name; the same drink built by hand and from menu keys; an unknown menu key is rejected.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=structural.decorator.CoffeeShop
+# or without make:
+mvn -q compile && java -cp target/classes structural.decorator.CoffeeShop
+```
+
 ## Concept
 Adds behaviour to an object by wrapping it in another object with the same interface. A `Beverage` (`Espresso` 200, `HouseBlend` 150 cents) is wrapped by add-ons (`Milk` 50, `Sugar` 20, `Whip` 70) that each add their price and name. Prices match `fixtures/regression/decorator.json`.
 

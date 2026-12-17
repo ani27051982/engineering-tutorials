@@ -5,6 +5,17 @@
 | AVL | [`avl.rs`](avl.rs) | `AvlTree<T>` | subtree heights differ by at most 1 | < 1.4405·log2(n + 2) |
 | Red-black | [`redblack.rs`](redblack.rs) | `RedBlackTree<T>` | colour rules (below) | ≤ 2·log2(n + 1) |
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `balancedtree`.
+
+```bash
+cd dsa/rust
+cargo run --example balancedtree    # or: make run EXAMPLE=balancedtree
+```
+
 ## What it is
 
 A [binary search tree](../binarysearchtree/README.md) that repairs its own shape after every

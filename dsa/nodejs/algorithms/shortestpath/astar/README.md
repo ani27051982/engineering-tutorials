@@ -54,6 +54,15 @@ astarGrid(['..'], [0, 0], [3, 0]);                          // throws RangeError
 - Returning when the goal is pushed rather than popped: a cheaper path may still be in the heap.
 - Swapping rows and columns: `grid[row][col]`, row 0 is the first string.
 
+## How to run
+`astar.js` ends with a small `main()` demo that prints each step. It runs only when the file
+is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/shortestpath/astar/astar.js
+```
+
 ## Related lessons
 [dijkstra](../dijkstra/README.md) (A* with h = 0) · [bfs](../../graphtraversal/bfs/README.md)
 (unit weights, no heuristic) · [graphutil MinHeap](../../graphutil/README.md)

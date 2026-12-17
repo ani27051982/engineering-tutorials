@@ -52,3 +52,11 @@ search_rotated(c(4, 5, 6, 7, 0, 1, 2), 1)  # 5
 * Mixing window conventions (`while (lo <= hi)` with `hi <- mid`): an infinite loop.
 * `(lo + hi) / 2` overflows in fixed-width languages; `lo + (hi - lo) %/% 2` is safe everywhere.
 * Forgetting the `+ 1` when reading a 0-based position from an R vector.
+
+## How to run
+[`binary_search.R`](binary_search.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/searching/binarysearch/binary_search.R
+```

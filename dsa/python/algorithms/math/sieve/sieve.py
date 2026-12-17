@@ -29,3 +29,25 @@ def sieve(n: int) -> list[int]:
                 is_prime[multiple] = False
         p += 1
     return [i for i, prime in enumerate(is_prime) if prime]
+
+
+def main() -> None:
+    """List primes with the sieve of Eratosthenes, including tiny limits, then a non-integer limit.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.math.sieve.sieve
+    """
+    print("== Sieve of Eratosthenes ==")
+    # Crossing out starts at p * p: smaller multiples were already crossed out by smaller primes.
+    print(f"sieve(30) -> {sieve(30)}")
+    print(f"len(sieve(10000)) -> {len(sieve(10000))}")
+    print(f"sieve(2) -> {sieve(2)}, sieve(1) -> {sieve(1)}, sieve(-5) -> {sieve(-5)}")
+    try:
+        sieve(10.5)  # type: ignore[arg-type]
+    except TypeError as error:
+        print(f"sieve(10.5) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

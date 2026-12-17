@@ -2,6 +2,18 @@
 
 Package `creational.abstractfactory` · tests: `tests/unit/creational/abstractfactory/`, plus the integration and regression suites.
 
+## How to run
+
+`LoginDialog.java` has a `main` that runs this lesson on a small example and prints one line per step: the same `LoginDialog` code is built with the light and the dark factory and always gets a matching family of widgets; toggling the checkbox re-renders it; an unknown theme and a blank label are rejected.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=creational.abstractfactory.LoginDialog
+# or without make:
+mvn -q compile && java -cp target/classes creational.abstractfactory.LoginDialog
+```
+
 ## Concept
 Creates *families* of related objects through one interface, without naming their concrete classes. A `WidgetFactory` makes a `Button` and a `Checkbox` that belong together: `LightThemeFactory` makes only `LightButton`/`LightCheckbox`, `DarkThemeFactory` only the dark ones. Renderings match `fixtures/regression/abstractfactory.json`: `[Light Button: OK]`, `[Dark Checkbox: x Remember me]` (`x` ticked, `_` empty).
 

@@ -152,3 +152,49 @@ export class ChatRoom {
     if (this.#members.get(user.name) !== user) throw new MembershipError(`${user.name} is not in the room`);
   }
 }
+
+/**
+ * Runnable demo: three users talk only through a `ChatRoom` mediator. A
+ * broadcast reaches everyone except the sender, a direct message reaches one
+ * user, and after someone leaves they neither receive nor may send. Prints
+ * each inbox and the membership errors.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node behavioral/mediator/chat-room.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Mediator: chat room ==');
+  const room = new ChatRoom();
+  // Users hold a reference to the room, never to each other.
+  const ada = new User('ada', room);
+  const bob = new User('bob', room);
+  const cy = new User('cy', room);
+  for (const user of [ada, bob, cy]) room.join(user);
+  console.log(`members() -> [${room.members().join(', ')}]`);
+  console.log(`ada.send('hi all') -> delivered to ${ada.send('hi all')}`);
+  bob.sendTo('cy', 'lunch?');
+  console.log(`bob.sendTo('cy', 'lunch?') -> cy inbox [${cy.received().join(' | ')}]`);
+  room.leave(bob);
+  console.log(`leave(bob); cy.send('bye') -> delivered to ${cy.send('bye')}`);
+  for (const user of [ada, bob, cy]) {
+    console.log(`${user.name} inbox -> [${user.received().join(' | ')}]`);
+  }
+  const attempts = [
+    ["bob.send('still here?') after leaving", () => bob.send('still here?')],
+    ["ada.sendTo('bob', 'hey')", () => ada.sendTo('bob', 'hey')],
+    ["ada.sendTo('ada', 'note to self')", () => ada.sendTo('ada', 'note to self')],
+    ['join(ada) again', () => room.join(ada)],
+  ];
+  for (const [label, attempt] of attempts) {
+    try {
+      attempt();
+    } catch (err) {
+      console.log(`${label} -> error: ${err.name}: ${err.message}`);
+    }
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

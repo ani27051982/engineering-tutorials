@@ -51,6 +51,15 @@ strassen([[1, 2]], [[1, 2]]);                   // throws RangeError (1x2 times 
 - A sign error in `C22 = M1 - M2 + M3 + M6` (or swapping the operands of M6/M7).
 - Padding only to the size of `a` when `b` has more columns.
 
+## How to run
+`strassen.js` ends with a small `main()` demo that prints each step. It runs only when the
+file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/divideandconquer/strassen/strassen.js
+```
+
 ## Related lessons
 [matrixchainmultiplication](../../dynamicprogramming/matrixchainmultiplication/README.md),
 [matrix](../../../datastructures/matrix/README.md) (naive multiply), [closestpair](../closestpair/README.md).

@@ -6,6 +6,7 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.LongSupplier;
 
 /**
@@ -153,5 +154,56 @@ public final class ServiceRegistry {
         }
         healthy.sort(Comparator.comparing(ServiceInstance::instanceId));
         return List.copyOf(healthy);
+    }
+
+    /**
+     * Runnable demo of the Service Discovery lesson on a fake clock: instances register, a client
+     * spreads calls round robin over the healthy ones, an instance that stops sending heartbeats
+     * expires after the TTL and is skipped, and a service with no healthy instance throws.
+     *
+     * <p>Run from {@code designpatterns/java}:
+     * {@code make run CLASS=microservices.servicediscovery.ServiceRegistry}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Service Discovery: ServiceRegistry ==");
+        AtomicLong now = new AtomicLong();
+        ServiceRegistry registry = new ServiceRegistry(10_000, now::get);
+        registry.register("orders", "o-1", "10.0.0.1:8080");
+        registry.register("orders", "o-2", "10.0.0.2:8080");
+        registry.register("orders", "o-3", "10.0.0.3:8080");
+        System.out.println("register o-1, o-2, o-3 (TTL 10000 ms) -> healthy " + ids(registry.healthyInstances("orders")));
+        DiscoveryClient client = new DiscoveryClient(registry);
+        StringBuilder picks = new StringBuilder();
+        for (int i = 0; i < 4; i++) {
+            picks.append(i == 0 ? "" : ", ").append(client.nextInstance("orders").address());
+        }
+        System.out.println("nextInstance x4 -> " + picks);
+        // Only o-1 and o-2 prove they are alive; o-3 goes silent.
+        now.set(6_000);
+        registry.heartbeat("orders", "o-1");
+        registry.heartbeat("orders", "o-2");
+        now.set(10_000);
+        System.out.println("t=10000, o-3 sent no heartbeat -> healthy " + ids(registry.healthyInstances("orders")));
+        System.out.println("evictExpired() -> removed " + registry.evictExpired());
+        System.out.println("deregister(o-2) -> " + registry.deregister("orders", "o-2")
+                + ", again -> " + registry.deregister("orders", "o-2"));
+        System.out.println("nextInstance -> " + client.nextInstance("orders").instanceId());
+        now.set(16_000);
+        try {
+            client.nextInstance("orders");
+        } catch (NoHealthyInstanceException e) {
+            System.out.println("t=16000, o-1 expired too -> error: " + e.getMessage());
+        }
+        try {
+            registry.healthyInstances("payments");
+        } catch (UnknownServiceException e) {
+            System.out.println("healthyInstances(payments) -> error: " + e.getMessage());
+        }
+    }
+
+    private static List<String> ids(List<ServiceInstance> instances) {
+        return instances.stream().map(ServiceInstance::instanceId).toList();
     }
 }

@@ -77,6 +77,16 @@ g.edges();               // [[0, 1], [0, 2], [2, 3]]
 - Mixing this class with the algorithm lessons' `GraphUtil` adjacency lists, which keep **edge
   insertion order** (traversal orders depend on it); this class sorts its neighbours.
 
+## How to run
+`AdjacencyListGraph` has a `main` that demonstrates this lesson (it covers `AdjacencyMatrixGraph`
+too) and prints each step. From the repository root:
+```bash
+cd dsa/java
+make run CLASS=datastructures.graph.AdjacencyListGraph
+# or, without make:
+mvn -q compile && java -cp target/classes datastructures.graph.AdjacencyListGraph
+```
+
 ## Related lessons
 [bfs](../../algorithms/graphtraversal/bfs/README.md), [dfs](../../algorithms/graphtraversal/dfs/README.md),
 [dijkstra](../../algorithms/shortestpath/dijkstra/README.md) (algorithms on plain edge lists),

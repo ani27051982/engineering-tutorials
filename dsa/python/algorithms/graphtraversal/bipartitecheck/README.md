@@ -49,5 +49,13 @@ assert bipartite_coloring(5, [[1, 2], [4, 3]]) == [0, 0, 1, 0, 1]
 * Forgetting that a self-loop is an odd cycle.
 * Returning `[]` for "empty graph" and reading it as "not bipartite".
 
+## How to run
+Run the demo in `main()` at the end of `bipartite_check.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.graphtraversal.bipartitecheck.bipartite_check
+```
+
 ## Related lessons
 [bfs](../bfs/README.md), [connectedcomponents](../connectedcomponents/README.md), [cycledetection](../cycledetection/README.md).

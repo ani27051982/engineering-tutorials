@@ -62,6 +62,14 @@ assert strassen([[1, 2, 3], [4, 5, 6]], [[7, 8], [9, 10], [11, 12]]) == [[58, 64
 * Sign errors in the combination, most often `C22 = M1 - M2 + M3 + M6`.
 * Padding to `max(rows, cols)` of one matrix only, so rectangular inputs do not fit.
 
+## How to run
+Run the demo in `main()` at the end of `strassen.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.divideandconquer.strassen.strassen
+```
+
 ## Related lessons
 [Matrix chain multiplication](../../dynamicprogramming/matrixchainmultiplication/README.md)
 (which order to multiply in), [closest pair](../closestpair/README.md).

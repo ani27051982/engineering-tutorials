@@ -39,3 +39,11 @@ assert pair_sum([1, 2, 3], 7) == []
 * Running it on unsorted input: the reasoning above no longer holds.
 * `while i <= j`: pairs an element with itself.
 * Returning values instead of indexes (the contract is indexes).
+
+## How to run
+Run the demo in `main()` at the end of `pair_sum.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.twopointers.pairsum.pair_sum
+```

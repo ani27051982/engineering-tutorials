@@ -90,3 +90,14 @@ assert view.list_category("kitchen") == [ProductRow("p1", "Mug", 1200, True)]
 - Querying the write model from screens "just this once", coupling the two
   sides again.
 - Putting business rules in the read model; it only reflects what happened.
+
+## How to run
+
+The `main()` at the end of [catalog.py](catalog.py) is a runnable demo
+(commands change the write model, a projector feeds the read model, and the
+view can lag); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.cqrs.catalog
+```

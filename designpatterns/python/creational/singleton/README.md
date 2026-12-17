@@ -58,3 +58,14 @@ assert AppConfig.instance() is AppConfig.instance()
 - Using a singleton to avoid passing arguments: you trade a visible parameter
   for an invisible global.
 - Forgetting to reset it between tests.
+
+## How to run
+
+The `main()` at the end of [app_config.py](app_config.py) is a runnable demo
+(one shared `AppConfig`, created lazily, and the guard against `AppConfig()`);
+run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m creational.singleton.app_config
+```

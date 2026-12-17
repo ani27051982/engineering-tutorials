@@ -36,6 +36,16 @@ BubbleSort.bubbleSort(List.of(5, 1, 4, 2, 8)); // [1, 2, 4, 5, 8]
 - Swapping on `<=`: equal elements trade places and the sort stops being stable.
 - Running every pass over the whole list instead of shrinking `end`.
 
+## How to run
+`BubbleSort` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.sorting.bubblesort.BubbleSort
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.sorting.bubblesort.BubbleSort
+```
+
 ## Related lessons
 [insertionsort](../insertionsort/README.md) (the better quadratic sort),
 [selectionsort](../selectionsort/README.md), [shellsort](../shellsort/README.md),

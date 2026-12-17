@@ -62,3 +62,29 @@ def rabin_karp_search(text: str, pattern: str) -> list[int]:
             window_hash = (window_hash - ord(text[i]) * high) % MOD
             window_hash = (window_hash * BASE + ord(text[i + m])) % MOD
     return matches
+
+
+def main() -> None:
+    """Compare rolling hashes and verify hits character by character, then an empty pattern.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.stringmatching.rabinkarp.rabin_karp
+    """
+    print("== Rabin-Karp ==")
+    print(f"rabin_karp_hash('ab') -> {rabin_karp_hash('ab')} (97 * 256 + 98)")
+    # The window hash is updated in O(1) per step; equal hashes are re-checked, so collisions are harmless.
+    print(
+        "rabin_karp_search('the cat sat on the mat', 'at') -> "
+        f"{rabin_karp_search('the cat sat on the mat', 'at')}"
+    )
+    print(f"rabin_karp_search('aaaa', 'aa') -> {rabin_karp_search('aaaa', 'aa')} (overlaps included)")
+    print(f"rabin_karp_search('', 'a') -> {rabin_karp_search('', 'a')}")
+    try:
+        rabin_karp_search("abc", "")
+    except ValueError as error:
+        print(f"rabin_karp_search('abc', '') -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

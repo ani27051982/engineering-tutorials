@@ -88,3 +88,14 @@ page <- tryCatch(catalog$execute(function() fetch_page("sku-1")),
 * Letting the synchronous wrapper grab a free slot while others wait in the
   queue (it would overtake them).
 * No timeout on the protected call: a hung call holds its slot forever.
+
+## How to run
+
+`bulkhead.R` ends with a demo that exercises this lesson and prints each step; it sits
+in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/bulkhead/bulkhead.R
+```

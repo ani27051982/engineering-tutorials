@@ -39,3 +39,11 @@ coin_change(c(2), 3)          # -1
 * Using `Inf` and then `Inf + 1` comparisons with integers, or forgetting to
   map "unreachable" back to `-1`.
 * Off-by-one between table position and amount (`dp[x + 1]` answers `x` in R).
+
+## How to run
+[`coin_change.R`](coin_change.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/dynamicprogramming/coinchange/coin_change.R
+```

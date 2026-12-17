@@ -164,3 +164,52 @@ class SegmentTree:
     def __repr__(self) -> str:
         """Debug view: the current values."""
         return f"SegmentTree({self._values!r})"
+
+
+def main() -> None:
+    """Show range sums and minimums with point updates, then the Fenwick tree.
+
+    Run from ``dsa/python``::
+
+        python3 -m datastructures.rangequery.segment_tree
+    """
+    # Imported here so that importing this module never pulls in the variant.
+    from datastructures.rangequery.fenwick_tree import FenwickTree
+
+    values = [5, 2, 8, 1, 9, 3]
+    print("== Segment tree ==")
+    tree = SegmentTree(values)
+    print(
+        f"SegmentTree({values}) -> range_sum(1, 4) {tree.range_sum(1, 4)}, "
+        f"range_min(1, 4) {tree.range_min(1, 4)}"
+    )
+    # An update touches only the O(log n) nodes on one root-to-leaf path.
+    tree.update(3, 7)
+    print(
+        f"update(3, 7) -> {tree.to_list()}, range_sum(1, 4) {tree.range_sum(1, 4)}, "
+        f"range_min(1, 4) {tree.range_min(1, 4)}"
+    )
+    print(f"range_sum(2, 2) -> {tree.range_sum(2, 2)} (a one-element range)")
+    try:
+        tree.range_sum(4, 1)
+    except IndexError as error:
+        print(f"range_sum(4, 1) -> error: {error}")
+
+    print("== Fenwick tree ==")
+    fenwick = FenwickTree(values)
+    print(
+        f"FenwickTree({values}) -> prefix_sum(3) {fenwick.prefix_sum(3)}, "
+        f"range_sum(1, 4) {fenwick.range_sum(1, 4)}"
+    )
+    # add() applies a delta; update() assigns, by adding the difference.
+    fenwick.add(0, 10)
+    fenwick.update(3, 7)
+    print(f"add(0, 10), update(3, 7) -> {fenwick.to_list()}, prefix_sum(3) {fenwick.prefix_sum(3)}")
+    try:
+        fenwick.get(6)
+    except IndexError as error:
+        print(f"get(6) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

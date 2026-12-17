@@ -28,3 +28,13 @@ maxArea([1, 8, 6, 2, 5, 4, 8, 3, 7]);   // 49
 - Moving the taller wall: the area can only shrink, and the optimum is missed.
 - Checking all pairs: O(n^2).
 - Confusing it with "trapping rain water", which sums water over every column.
+
+## How to run
+`container-with-most-water.js` ends with a small `main()` demo that prints each step. It
+runs only when the file is executed directly; importing it (as the tests and `index.js` do)
+prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/twopointers/containerwithmostwater/container-with-most-water.js
+```

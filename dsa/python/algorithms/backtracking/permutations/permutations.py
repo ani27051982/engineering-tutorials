@@ -39,3 +39,25 @@ def permutations(items: Sequence[int]) -> list[list[int]]:
 
     extend()
     return result
+
+
+def main() -> None:
+    """List every arrangement by choose / recurse / un-choose, then a non-sequence input.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.backtracking.permutations.permutations
+    """
+    print("== Permutations ==")
+    print(f"permutations([1, 2, 3]) -> {permutations([1, 2, 3])}")
+    # Positions are permuted, not values, so equal values still give n! lists.
+    print(f"permutations([1, 1, 2]) -> {len(permutations([1, 1, 2]))} lists")
+    print(f"permutations([]) -> {permutations([])} (one empty arrangement)")
+    try:
+        permutations(None)  # type: ignore[arg-type]
+    except TypeError as error:
+        print(f"permutations(None) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

@@ -83,4 +83,32 @@ public final class CountingSort {
         }
         return out;
     }
+
+    /**
+     * Demo of counting sort: sorts small integers (negatives included) without a single
+     * comparison, sorts words by length with the stable by-key variant, then an edge case and a
+     * caught error for a key range too large to count.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.sorting.countingsort.CountingSort}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Counting sort ==");
+        List<Integer> input = new ArrayList<>(List.of(4, -1, 3, 4, 0, -1, 2));
+        // Counts are indexed by value - min, so negative values need no special case.
+        System.out.println("countingSort(" + input + ") -> " + countingSort(input));
+        System.out.println("input afterwards -> " + input + " (a new list is returned)");
+        // Stable: words of equal length keep their input order (pear before kiwi before plum).
+        List<String> words = List.of("pear", "fig", "apple", "kiwi", "plum");
+        System.out.println("countingSortByKey(" + words + ", length) -> " + countingSortByKey(words, String::length));
+        // Edge case: a single repeated key is a range of one.
+        System.out.println("countingSort([7, 7, 7]) -> " + countingSort(List.of(7, 7, 7)) + ", countingSort([]) -> " + countingSort(List.of()));
+        try {
+            // Two values, but max - min + 1 is about 2^32: an array of counts that big cannot exist.
+            countingSort(List.of(Integer.MIN_VALUE, Integer.MAX_VALUE));
+        } catch (IllegalArgumentException e) {
+            System.out.println("countingSort([MIN_VALUE, MAX_VALUE]) -> error: " + e.getMessage());
+        }
+    }
 }

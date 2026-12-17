@@ -187,3 +187,61 @@ export class DynamicArray {
     }
   }
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link DynamicArray}: pushes that double the capacity, get/set, insert and
+ * remove with shifting, indexOf, iteration, the empty array and an out-of-range index.
+ *
+ * Run from `dsa/nodejs`: `node datastructures/array/dynamic-array.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Dynamic array ==');
+  const a = new DynamicArray();
+  console.log(`new DynamicArray() -> ${show(a.toList())} (size ${a.size()}, capacity ${a.capacity()})`);
+  // The backing store starts at 4 slots and doubles when full: 4 -> 8 on the fifth push.
+  for (const v of [10, 20, 30, 40, 50]) a.push(v);
+  console.log(`push 10, 20, 30, 40, 50 -> ${show(a.toList())} (size ${a.size()}, capacity ${a.capacity()})`);
+  run('get(2)', () => a.get(2));
+  a.set(2, 35);
+  console.log(`set(2, 35) -> ${show(a.toList())}`);
+  // insert/remove shift the tail by one slot: O(n), unlike push at the end.
+  a.insert(0, 5);
+  console.log(`insert(0, 5) -> ${show(a.toList())}`);
+  run('remove(3) returns the removed value', () => a.remove(3));
+  console.log(`after remove -> ${show(a.toList())} (size ${a.size()}, capacity ${a.capacity()}: never shrinks)`);
+  run('indexOf(50)', () => a.indexOf(50));
+  run('indexOf(99) (absent)', () => a.indexOf(99));
+  console.log(`for...of -> ${[...a].join(' ')}`);
+  run('edge case: DynamicArray.from([]).size()', () => DynamicArray.from([]).size());
+  run('get(99)', () => a.get(99));
+  run('insert(-1, 0)', () => a.insert(-1, 0));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

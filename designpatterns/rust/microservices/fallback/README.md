@@ -80,3 +80,17 @@ println!("{} ({})", result.value.join(", "), result.source); // source: primary 
   timeout).
 * Returning the fallback value without its source, so nobody notices the
   service is degraded.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example microservices_fallback
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

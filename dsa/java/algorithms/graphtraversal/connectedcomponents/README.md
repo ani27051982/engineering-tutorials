@@ -38,6 +38,16 @@ ConnectedComponents.connectedComponents(5, new int[][] {{3, 1}}); // [[0], [1, 3
 - Treating edges as directed: `{3, 1}` must connect 1 and 3 both ways.
 - Marking vertices when popped instead of when pushed: a vertex can be pushed many times.
 
+## How to run
+`ConnectedComponents` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.graphtraversal.connectedcomponents.ConnectedComponents
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.graphtraversal.connectedcomponents.ConnectedComponents
+```
+
 ## Related lessons
 [bfs](../bfs/README.md), [dfs](../dfs/README.md), [bipartitecheck](../bipartitecheck/README.md),
 [kosaraju](../../graphordering/kosaraju/README.md).

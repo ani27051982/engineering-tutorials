@@ -39,3 +39,13 @@ Mismatched array lengths, a negative capacity or a negative weight throw `Illega
   unbounded knapsack).
 - Greedy by value/weight ratio: not optimal for the 0/1 version.
 - A 2-D table of size n × capacity when only the previous row is needed.
+
+## How to run
+`Knapsack` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.dynamicprogramming.knapsack.Knapsack
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.dynamicprogramming.knapsack.Knapsack
+```

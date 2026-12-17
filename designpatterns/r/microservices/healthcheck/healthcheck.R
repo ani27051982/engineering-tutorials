@@ -130,3 +130,69 @@ HealthChecker <- R6::R6Class(
     }
   )
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Health Check lesson: runs only when this file is executed.
+#'
+#' Registers critical and optional components with a HealthChecker, reports
+#' liveness vs readiness (UP / DEGRADED / DOWN) and shows the TTL cache.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/healthcheck/healthcheck.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Health Check ==\n")
+  now <- 0
+  db_ok <- TRUE; cache_ok <- TRUE; checks_run <- 0
+  checker <- HealthChecker$new(clock = function() now, ttl_ms = 5000)
+  checker$register("database", critical = TRUE, function() {
+    checks_run <<- checks_run + 1
+    if (db_ok) check_up("12 ms") else check_down("connection refused")
+  })
+  checker$register("cache", critical = FALSE, function() {
+    if (cache_ok) check_up() else stop("redis timeout")
+  })
+  summary <- function(r) {
+    parts <- vapply(r$components, function(c) sprintf("%s=%s", c$name, c$status), "")
+    trimws(sprintf("%s (HTTP %d) %s", r$status, r$http_status, paste(parts, collapse = " ")))
+  }
+  show("liveness()", summary(checker$liveness()))
+  show("t=0 readiness()", summary(checker$readiness()))
+  # A failing optional dependency degrades the service but keeps it in rotation.
+  cache_ok <- FALSE
+  now <- 6000
+  show("t=6 s, cache throws: readiness()", summary(checker$readiness()))
+  show("cache details", checker$readiness()$components$cache$details)
+  # Within the TTL the cached result is served: the database check is not re-run.
+  db_ok <- FALSE
+  now <- 7000
+  show("t=7 s, database down but cached: readiness()", summary(checker$readiness()))
+  show("database checks run so far", checks_run)
+  now <- 11000
+  show("t=11 s, TTL expired: readiness()", summary(checker$readiness()))
+  # Liveness ignores dependencies: restarting would not fix the database.
+  show("liveness() while the database is down", summary(checker$liveness()))
+  show("register('database') again", attempt(checker$register("database", TRUE, check_up)))
+})

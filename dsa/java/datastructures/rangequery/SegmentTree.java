@@ -1,6 +1,7 @@
 package datastructures.rangequery;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -184,6 +185,44 @@ public final class SegmentTree {
     private void checkRange(int l, int r) {
         if (l < 0 || r >= n || l > r) {
             throw new IndexOutOfBoundsException("bad range [" + l + ", " + r + "] for size " + n);
+        }
+    }
+
+    /**
+     * Demo of the range-query lesson: a segment tree (range sum and range minimum) and a Fenwick
+     * tree (prefix and range sums) over the same array, with point updates, an edge case and a
+     * caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=datastructures.rangequery.SegmentTree}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        int[] values = {5, -2, 7, 0, 3};
+        System.out.println("== Segment tree ==");
+        SegmentTree st = new SegmentTree(values);
+        System.out.println("build from " + Arrays.toString(values) + " -> " + st.toList());
+        System.out.println("rangeSum(1, 3) -> " + st.rangeSum(1, 3) + " (inclusive bounds)");
+        System.out.println("rangeMin(0, 4) -> " + st.rangeMin(0, 4));
+        // A point update fixes only the O(log n) nodes on the path from that leaf to the root.
+        st.update(1, 10);
+        System.out.println("update(1, 10) -> " + st.toList() + ", rangeMin(0, 4) now " + st.rangeMin(0, 4) + ", rangeSum(1, 3) now " + st.rangeSum(1, 3));
+        System.out.println("get(1) -> " + st.get(1) + ", size -> " + st.size());
+
+        System.out.println("== Fenwick tree ==");
+        FenwickTree ft = new FenwickTree(values);
+        System.out.println("build from " + Arrays.toString(values) + " -> prefixSum(2) " + ft.prefixSum(2) + " (5 - 2 + 7)");
+        // add is a delta; update sets the value (it adds the difference under the hood).
+        ft.add(0, 1);
+        System.out.println("add(0, 1) -> " + ft.toList() + ", rangeSum(0, 1) " + ft.rangeSum(0, 1));
+        ft.update(4, 10);
+        System.out.println("update(4, 10) -> " + ft.toList() + ", rangeSum(2, 4) " + ft.rangeSum(2, 4));
+        // Edge case: a range of one element is just that element.
+        System.out.println("rangeSum(3, 3) -> " + ft.rangeSum(3, 3) + ", get(3) -> " + ft.get(3));
+        try {
+            st.rangeSum(3, 1);
+        } catch (IndexOutOfBoundsException e) {
+            System.out.println("rangeSum(3, 1) -> error: " + e.getMessage());
         }
     }
 }

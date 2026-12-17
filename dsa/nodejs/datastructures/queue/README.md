@@ -121,6 +121,16 @@ cache-friendly memory; prefer the linked list when you must splice in the middle
 - Growing by copying the raw buffer instead of unrolling it in logical order.
 - `popBack` reading `buf[count - 1]` (forgetting `head`) or `buf[head + count]` (off by one, no wrap).
 
+## How to run
+`queue.js` ends with a small `main()` demo that prints each step. It runs only when the file
+is executed directly; importing it (as the tests and `index.js` do) prints nothing. The same
+demo also exercises `Deque`.
+
+```bash
+cd dsa/nodejs
+node datastructures/queue/queue.js
+```
+
 ## Related lessons
 - [`../stack`](../stack/README.md): one-ended, LIFO.
 - [`../linkedlist`](../linkedlist/README.md): the doubly linked list is the pointer-based deque.

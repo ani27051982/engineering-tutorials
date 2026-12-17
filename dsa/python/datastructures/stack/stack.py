@@ -62,3 +62,29 @@ class Stack(Generic[T]):
     def __repr__(self) -> str:
         """Debug view, bottom to top."""
         return f"Stack(bottom->top={self._items!r})"
+
+
+def main() -> None:
+    """Show LIFO order with push, peek and pop, then the empty-stack error.
+
+    Run from ``dsa/python``::
+
+        python3 -m datastructures.stack.stack
+    """
+    print("== Stack ==")
+    stack: Stack[str] = Stack()
+    for value in ("a", "b", "c"):
+        stack.push(value)
+    print(f"push a, b, c -> {stack!r} (size {stack.size()})")
+    # peek looks at the top without removing it; pop removes it.
+    print(f"peek() -> {stack.peek()!r}")
+    print(f"pop() -> {stack.pop()!r}, pop() -> {stack.pop()!r} (last in, first out)")
+    print(f"pop() -> {stack.pop()!r}, is_empty() -> {stack.is_empty()}")
+    try:
+        stack.pop()
+    except IndexError as error:
+        print(f"pop() on empty stack -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

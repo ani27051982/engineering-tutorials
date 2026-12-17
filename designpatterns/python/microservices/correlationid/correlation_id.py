@@ -219,3 +219,59 @@ class CorrelationMiddleware:
             return replace(response, headers=_with_header(response.headers, CORRELATION_HEADER, correlation_id))
 
         return wrapped
+
+
+def main() -> None:
+    """Demo: one correlation id flows from the gateway through two services and into every log line.
+
+    Ids are sequential and time is a fake millisecond clock, so the output is deterministic.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.correlationid.correlation_id
+    """
+    print("== Correlation ID ==")
+    lines: list[str] = []
+
+    def sink(service: str, line: str) -> None:
+        lines.append(f"[{service}] {line}")
+
+    ids = sequential_ids("corr-")
+
+    def middleware(service: str) -> CorrelationMiddleware:
+        return CorrelationMiddleware(service, ids, clock=lambda: 1_000, sink=sink)
+
+    def payments_handler(request: Request, ctx: RequestContext) -> Response:
+        ctx.log("INFO", "card charged", {"amount_cents": "2500"})
+        return Response(200, body="paid")
+
+    payments = middleware("payments").wrap(payments_handler)
+
+    def orders_handler(request: Request, ctx: RequestContext) -> Response:
+        ctx.log("INFO", "order received")
+        # ctx.call attaches the same id to the outgoing request.
+        paid = ctx.call(payments, Request("POST", "/charge"))
+        return Response(201, body=f"order created, payment {paid.body}")
+
+    orders = middleware("orders").wrap(orders_handler)
+
+    response = orders(Request("POST", "/orders"))
+    print(f"POST /orders without an id -> {response.status} {response.body!r} "
+          f"[{CORRELATION_HEADER}: {response.headers[CORRELATION_HEADER]}]")
+    response = orders(Request("POST", "/orders", headers={"x-correlation-id": "client-42"}))
+    print(f"POST /orders with id client-42 -> kept: {response.headers[CORRELATION_HEADER]}")
+    # A value that could forge log fields (spaces, CR/LF) is replaced, never logged.
+    response = orders(Request("POST", "/orders", headers={CORRELATION_HEADER: "evil\nlevel=ERROR"}))
+    print(f"POST /orders with an invalid id -> replaced by {response.headers[CORRELATION_HEADER]}")
+    print("log lines ->")
+    for line in lines:
+        print(f"  {line}")
+    print(f"is_valid_correlation_id('a' * 65) (edge case) -> {is_valid_correlation_id('a' * 65)}")
+    try:
+        CorrelationMiddleware("orders", ids, clock=lambda: 0, sink=sink, log_format="xml")
+    except ValueError as exc:
+        print(f"CorrelationMiddleware(log_format='xml') -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

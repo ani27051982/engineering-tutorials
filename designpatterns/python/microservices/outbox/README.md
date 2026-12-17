@@ -74,3 +74,14 @@ assert seen == ["evt-1"]
 - Skipping a failed event and publishing later ones (out-of-order delivery).
 - Marking an event sent *before* publishing it (a crash then loses it).
 - Assuming exactly-once delivery and writing non-idempotent consumers.
+
+## How to run
+
+The `main()` at the end of [outbox.py](outbox.py) is a runnable demo (order and
+event saved in one transaction, a relay that survives a broker outage, an
+idempotent consumer); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.outbox.outbox
+```

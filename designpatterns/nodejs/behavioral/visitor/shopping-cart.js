@@ -252,3 +252,61 @@ export class WeightVisitor extends CartVisitor {
     return this.#grams;
   }
 }
+
+/**
+ * Runnable demo: one cart of a book, a laptop and coffee is visited by three
+ * different visitors (tax, shipping, weight). The item classes never change;
+ * each new calculation is a new visitor. Also shows a visitor over an empty
+ * cart, a visitor that does not handle a kind, and the item errors.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node behavioral/visitor/shopping-cart.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Visitor: tax, shipping and weight over a cart ==');
+  const cart = new ShoppingCart()
+    .add(createItem('book', 'Dune', 1999, 400))
+    .add(createItem('electronics', 'Laptop', 99_900, 1800))
+    .add(createItem('food', 'Coffee', 1250, 1000));
+  console.log(`cart -> ${cart.items().map((i) => `${i.constructor.name} ${i.name} ${i.priceCents}c ${i.weightGrams}g`).join('; ')}`);
+  // Double dispatch: item.accept(visitor) calls the visitXxx method for its own kind.
+  const tax = new TaxVisitor();
+  cart.accept(tax);
+  console.log(`TaxVisitor -> per item [${tax.perItemCents().join(', ')}] total ${tax.totalCents()} cents (rates ${JSON.stringify(TAX_PERCENT)})`);
+  const shipping = new ShippingVisitor();
+  cart.accept(shipping);
+  console.log(`ShippingVisitor -> per item [${shipping.perItemCents().join(', ')}] total ${shipping.totalCents()} cents`);
+  const weight = new WeightVisitor();
+  cart.accept(weight);
+  console.log(`WeightVisitor -> ${weight.totalGrams()} g`);
+  const emptyTax = new TaxVisitor();
+  new ShoppingCart().accept(emptyTax);
+  console.log(`TaxVisitor on an empty cart -> ${emptyTax.totalCents()} cents`);
+  // A new operation is a new visitor; one that skips a kind fails loudly.
+  class BookCounter extends CartVisitor {
+    count = 0;
+    visitBook() {
+      this.count += 1;
+    }
+  }
+  try {
+    cart.accept(new BookCounter());
+  } catch (err) {
+    console.log(`BookCounter over the cart -> error: ${err.name}: ${err.message}`);
+  }
+  try {
+    createItem('toy', 'Yo-yo', 300, 50);
+  } catch (err) {
+    console.log(`createItem('toy', ...) -> error: ${err.name}: ${err.message}`);
+  }
+  try {
+    createItem('food', 'Tea', -1, 100);
+  } catch (err) {
+    console.log(`createItem('food', 'Tea', -1, 100) -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

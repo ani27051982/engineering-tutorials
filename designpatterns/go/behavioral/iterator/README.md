@@ -77,3 +77,17 @@ all := iterator.Collect[iterator.Song](iterator.NewPaginatedIterator(api)) // ap
   `pos > 0`, which skips the first element.
 * Keeping a reference to the caller's slice, so its later changes leak in.
 * Loading every page up front, or fetching one more empty page after the last.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./behavioral/iterator/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

@@ -91,3 +91,17 @@ if err == nil && !d.Allowed {
   unsigned maths, wrapping to a huge refill).
 * An override that resets the bucket to full, handing out free tokens.
 * One global bucket for all clients, so one client can starve the others.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./microservices/ratelimiter/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

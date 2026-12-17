@@ -245,3 +245,49 @@ class SharedDatabaseOrderService:
             raise CreditLimitExceededError(f"{amount_cents} exceeds the limit")
         row.reserved_cents += amount_cents  # a second writer to the customer's column
         self._db.orders[order_id] = amount_cents
+
+
+def main() -> None:
+    """Demo: the order service reaches customer credit only through the customer service's API.
+
+    The last lines show the anti-pattern this lesson avoids: a shared table that
+    another service writes with an outdated rule.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.databaseperservice.services
+    """
+    print("== Database per Service ==")
+    customers = CustomerService()
+    customers.register_customer("c1", credit_limit_cents=10_000)
+    orders = OrderService(customers)
+    orders.place_order("o-1", "c1", 6_000)
+    print(f"place o-1 (6000) -> {orders.order_status('o-1')}, available credit {customers.available_credit('c1')}")
+    # The customer service owns the rule, so it sees the existing reservation.
+    try:
+        orders.place_order("o-2", "c1", 6_000)
+    except CreditLimitExceededError as exc:
+        print(f"place o-2 (6000) -> error: {exc}; o-2 stored: {orders.get_order('o-2') is not None}")
+    orders.cancel_order("o-1")
+    print(f"cancel o-1 -> {orders.order_status('o-1')}, available credit {customers.available_credit('c1')}")
+    print(f"release_credit for o-1 again -> {customers.release_credit('c1', 'o-1')} (nothing left to release)")
+    try:
+        orders.place_order("o-3", "c9", 100)
+    except UnknownCustomerError as exc:
+        print(f"place o-3 for unknown customer c9 -> error: {exc}")
+    try:
+        orders.order_status("o-9")
+    except UnknownOrderError as exc:
+        print(f"order_status('o-9') -> error: {exc}")
+
+    # Anti-pattern: a shared table, written directly with a copied, outdated rule.
+    shared = SharedDatabase()
+    shared.customers["c1"] = SharedCustomerRow(credit_limit_cents=10_000)
+    legacy = SharedDatabaseOrderService(shared)
+    legacy.place_order("o-1", "c1", 6_000)
+    legacy.place_order("o-2", "c1", 6_000)
+    print(f"shared database, two 6000 orders -> both accepted, over_committed {shared.over_committed('c1')}")
+
+
+if __name__ == "__main__":
+    main()

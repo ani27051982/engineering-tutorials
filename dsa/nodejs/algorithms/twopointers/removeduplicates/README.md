@@ -31,3 +31,13 @@ removeDuplicates([0, 0, 1, 1, 1, 2]);   // [0, 1, 2]
 - Comparing with the last *kept* element vs the previous element: equivalent when sorted,
   but mixing both styles invites off-by-one bugs.
 - Mutating the caller's array when the contract promises a new one.
+
+## How to run
+`remove-duplicates.js` ends with a small `main()` demo that prints each step. It runs only
+when the file is executed directly; importing it (as the tests and `index.js` do) prints
+nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/twopointers/removeduplicates/remove-duplicates.js
+```

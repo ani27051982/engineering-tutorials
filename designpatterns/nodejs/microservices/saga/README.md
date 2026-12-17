@@ -47,3 +47,14 @@ const { status, log } = await saga.run({ sku: 'A1', qty: 1, customer: 'c1', tota
 - Compensating in forward order.
 - Stopping at the first failed compensation.
 - Non-idempotent compensations (they may be retried).
+
+## How to run
+
+`saga.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/saga/saga.js
+```

@@ -224,3 +224,46 @@ export function createExporter(format, columns) {
       throw new ExportError(`unknown export format: ${format}`);
   }
 }
+
+/**
+ * Runnable demo: exports the same rows with each format from
+ * `createExporter`. The fixed skeleton in `export()` (open, header, rows,
+ * footer, close) is the same every time; only the hook methods differ, which
+ * the printed `steps` make visible. Also shows CSV quoting, Markdown
+ * escaping, an empty export, and the errors for a short row and an unknown
+ * format.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node behavioral/templatemethod/data-exporter.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Template Method: CSV and Markdown exporters ==');
+  const columns = ['name', 'note'];
+  const rows = [
+    ['Smith, Ann', 'said "hi"'],
+    ['Bo', 'a|b'],
+  ];
+  for (const format of ['csv', 'csv_no_header', 'markdown']) {
+    const { lines, steps } = createExporter(format, columns).export(rows);
+    console.log(`${format} steps -> [${steps.join(', ')}]`);
+    for (const text of lines) console.log(`  ${text}`);
+  }
+  // No rows still runs the skeleton; the Markdown footer reports "0 rows".
+  const empty = new MarkdownTableExporter(['id']).export([]);
+  console.log(`markdown with no rows -> steps [${empty.steps.join(', ')}], last line "${empty.lines.at(-1)}"`);
+  try {
+    new CsvExporter(columns).export([['only one cell']]);
+  } catch (err) {
+    console.log(`export([['only one cell']]) -> error: ${err.name}: ${err.message}`);
+  }
+  try {
+    createExporter('xml', columns);
+  } catch (err) {
+    console.log(`createExporter('xml') -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

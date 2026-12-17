@@ -56,3 +56,14 @@ AppConfig.getInstance().get('logLevel'); // 'debug' (same object)
 - Forgetting to reset it between tests, so test order changes results.
 - Exporting the instance *and* the class with a public constructor, which
   lets callers create a second "singleton".
+
+## How to run
+
+`app-config.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node creational/singleton/app-config.js
+```

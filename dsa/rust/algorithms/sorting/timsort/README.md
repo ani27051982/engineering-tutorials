@@ -2,6 +2,17 @@
 
 `tim_sort`, `tim_sort_by`, `tim_sort_by_key` and `MIN_RUN` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `sorting_timsort`.
+
+```bash
+cd dsa/rust
+cargo run --example sorting_timsort    # or: make run EXAMPLE=sorting_timsort
+```
+
 ## What it is
 
 The hybrid sort behind Python's `sorted` and Java's `Arrays.sort` for objects (Rust's stable

@@ -50,6 +50,14 @@ n_queens_count(8)       # 92
 * Returning a partial board when no solution exists (n = 2, 3).
 * Forgetting to clear the column/diagonal flags when backtracking.
 
+## How to run
+[`n_queens.R`](n_queens.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/backtracking/nqueens/n_queens.R
+```
+
 ## Related lessons
 * [sudokusolver](../sudokusolver/README.md): the same place / recurse / undo loop.
 * [permutations](../permutations/README.md): n-queens is a search over column permutations.

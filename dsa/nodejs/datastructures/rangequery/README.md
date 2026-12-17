@@ -90,6 +90,16 @@ fen.rangeSum(0, 1);   // 14
 - Sizing the segment tree array 2n: for n not a power of two the tree needs up to ~4n cells.
 - A lowbit loop starting at index 0 never terminates (`0 & -0 === 0`): Fenwick is 1-based.
 
+## How to run
+`segment-tree.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+The same demo also exercises `FenwickTree`.
+
+```bash
+cd dsa/nodejs
+node datastructures/rangequery/segment-tree.js
+```
+
 ## Related lessons
 - [`../array`](../array/README.md): the plain array these trees index.
 - [`../../algorithms/divideandconquer`](../../algorithms/divideandconquer/README.md): the split-in-half idea behind the segment tree.

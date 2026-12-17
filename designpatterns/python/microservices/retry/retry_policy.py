@@ -92,3 +92,61 @@ class RetryPolicy:
                 self.sleeper(delay)
         # Unreachable: the loop either returns or raises on the last attempt.
         raise AssertionError("unreachable")
+
+
+def main() -> None:
+    """Demo: retry a flaky call with exponential backoff, give up after the last attempt, skip non-retryable errors.
+
+    The sleeper is ``list.append``, so no real time passes and the pauses are visible.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.retry.retry_policy
+    """
+    print("== Retry with exponential backoff ==")
+    pauses: list[int] = []
+    policy = RetryPolicy(max_attempts=4, base_delay_ms=100, max_delay_ms=250, sleeper=pauses.append,
+                         retry_on=(ConnectionError,))
+    print(f"delay_for(0..3) -> {[policy.delay_for(i) for i in range(4)]} (doubling, capped at 250)")
+
+    failures_left = [2]
+
+    def flaky() -> str:
+        if failures_left[0] > 0:
+            failures_left[0] -= 1
+            raise ConnectionError("connection reset")
+        return "200 OK"
+
+    print(f"flaky call (fails twice) -> {policy.execute(flaky)}, pauses {pauses}")
+    pauses.clear()
+
+    def always_down() -> str:
+        raise ConnectionError("host unreachable")
+
+    try:
+        policy.execute(always_down)
+    except RetryExhaustedError as exc:
+        print(f"always failing -> error: {exc}; pauses {pauses}; last cause {exc.__cause__!r}")
+    pauses.clear()
+
+    # A bad request will not get better by retrying: it is not in retry_on, so it escapes at once.
+    def bad_request() -> str:
+        raise ValueError("400 Bad Request")
+
+    try:
+        policy.execute(bad_request)
+    except ValueError as exc:
+        print(f"non-retryable error -> error: {exc}; pauses {pauses} (no retry)")
+    jittered = RetryPolicy(max_attempts=2, base_delay_ms=100, sleeper=pauses.append, jitter=lambda d: d // 2)
+    try:
+        jittered.execute(always_down)
+    except RetryExhaustedError:
+        print(f"with jitter d -> d // 2 -> pauses {pauses}")
+    try:
+        RetryPolicy(max_attempts=0, base_delay_ms=100)
+    except ValueError as exc:
+        print(f"RetryPolicy(max_attempts=0) -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

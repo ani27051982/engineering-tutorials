@@ -86,3 +86,65 @@ SagaOrchestrator <- R6::R6Class(
   ),
   private = list(steps = list())
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Saga lesson: runs only when this file is executed.
+#'
+#' Runs an order saga that completes, one that fails at shipping and compensates
+#' the earlier steps in reverse order, and one whose compensation also fails.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/saga/saga.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Saga ==\n")
+  steps <- function(fail_at = "", undo_fails = "") {
+    make <- function(name) saga_step(name,
+      action = function(ctx) {
+        if (name == fail_at) stop(sprintf("%s failed", name))
+        assign(name, TRUE, envir = ctx)
+      },
+      compensate = function(ctx) {
+        if (name == undo_fails) stop(sprintf("cannot undo %s", name))
+        assign(name, FALSE, envir = ctx)
+      })
+    lapply(c("reserve_stock", "charge_card", "ship_order"), make)
+  }
+  ok <- SagaOrchestrator$new(steps())$execute()
+  show("all steps succeed: status", ok$status)
+  show("log", ok$log)
+  failed <- SagaOrchestrator$new(steps(fail_at = "ship_order"))$execute()
+  show("ship_order fails: status", failed$status)
+  # Completed steps are undone newest first.
+  show("log", failed$log)
+  show("error", conditionMessage(failed$error))
+  show("context after compensation: stock / card", c(failed$context$reserve_stock, failed$context$charge_card))
+  worse <- SagaOrchestrator$new(steps(fail_at = "ship_order", undo_fails = "charge_card"))$execute()
+  show("refund also fails: status", worse$status)
+  show("log", worse$log)
+  # Edge case: a saga with no steps completes trivially.
+  show("SagaOrchestrator$new()$execute()$status", SagaOrchestrator$new()$execute()$status)
+  show("add_step(list(name = 'x'))", attempt(SagaOrchestrator$new()$add_step(list(name = "x"))))
+})

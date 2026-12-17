@@ -207,3 +207,41 @@ class BinarySearchTree:
             node = stack.pop()
             yield node.key
             node = node.right
+
+
+def main() -> None:
+    """Show inserts, lookups, traversals and the three removal cases of the BST.
+
+    Run from ``dsa/python``::
+
+        python3 -m datastructures.binarysearchtree.binary_search_tree
+    """
+    print("== Binary search tree ==")
+    tree = BinarySearchTree()
+    keys = [50, 30, 70, 20, 40, 60, 80]
+    for key in keys:
+        tree.insert(key)
+    print(f"insert {keys} -> size {tree.size()}, height {tree.height()}")
+    # Inorder of a BST is always sorted; preorder shows the actual shape.
+    print(f"inorder() -> {tree.inorder()}")
+    print(f"preorder() -> {tree.preorder()}")
+    print(f"insert(40) again -> {tree.insert(40)} (duplicates are ignored)")
+    print(f"contains(60) -> {tree.contains(60)}, contains(65) -> {tree.contains(65)}")
+    print(f"min() -> {tree.min()}, max() -> {tree.max()}")
+    print(f"remove(20) (leaf) -> {tree.remove(20)}, inorder {tree.inorder()}")
+    print(f"remove(30) (one child) -> {tree.remove(30)}, inorder {tree.inorder()}")
+    # Two children: the in-order successor (smallest key on the right) takes its place.
+    print(f"remove(50) (two children, the root) -> {tree.remove(50)}, preorder {tree.preorder()}")
+    # Edge case: sorted input builds a degenerate, list-shaped tree.
+    chain = BinarySearchTree()
+    for key in range(1, 6):
+        chain.insert(key)
+    print(f"insert 1..5 in order -> height {chain.height()} (a linked list in disguise)")
+    try:
+        BinarySearchTree().min()
+    except ValueError as error:
+        print(f"min() on empty tree -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

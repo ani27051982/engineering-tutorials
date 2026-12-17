@@ -45,6 +45,15 @@ floydWarshall(2, [[0, 1, -1]], false);   // throws NegativeCycleError
 - Ignoring the diagonal: a negative `d[i][i]` is the only negative-cycle signal.
 - Overwriting a cheaper parallel edge with a later, more expensive one.
 
+## How to run
+`floyd-warshall.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/shortestpath/floydwarshall/floyd-warshall.js
+```
+
 ## Related lessons
 [bellmanford](../bellmanford/README.md) (row `s` of the matrix equals Bellman-Ford from `s`) ·
 [dijkstra](../dijkstra/README.md)

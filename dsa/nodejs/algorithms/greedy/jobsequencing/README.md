@@ -46,6 +46,15 @@ jobSequencing([]);   // { profit: 0, count: 0, schedule: [] }
 - Sorting by deadline instead of by profit.
 - Using 0-based slots so that a deadline-1 job has nowhere to go.
 
+## How to run
+`job-sequencing.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/greedy/jobsequencing/job-sequencing.js
+```
+
 ## Related lessons
 [activityselection](../activityselection/README.md),
 [disjointset](../../../datastructures/disjointset/README.md) (the union-find speed-up).

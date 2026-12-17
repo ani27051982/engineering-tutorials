@@ -48,5 +48,13 @@ assert floyd_warshall(2, [[0, 1, 7]], directed=False) == [[0, 7], [7, 0]]
 * Overwriting with the last parallel edge instead of the cheapest.
 * Initialising `d[u][u]` from a positive self-loop instead of 0.
 
+## How to run
+Run the demo in `main()` at the end of `floyd_warshall.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.shortestpath.floydwarshall.floyd_warshall
+```
+
 ## Related lessons
 [dijkstra](../dijkstra/README.md), [bellmanford](../bellmanford/README.md).

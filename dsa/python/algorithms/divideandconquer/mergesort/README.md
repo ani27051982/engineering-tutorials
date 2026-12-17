@@ -50,6 +50,14 @@ assert merge_sort_count_inversions([2, 2, 2, 2])["inversions"] == 0
 * Adding 1 instead of `len(left) - i` when taking from the right.
 * Using a 32-bit counter: `n = 100000` reversed has about 5·10⁹ inversions.
 
+## How to run
+Run the demo in `main()` at the end of `merge_sort_count_inversions.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.divideandconquer.mergesort.merge_sort_count_inversions
+```
+
 ## Related lessons
 [Merge sort](../../sorting/mergesort/README.md), [quickselect](../quickselect/README.md),
 [closest pair](../closestpair/README.md) (same split / solve / combine shape).

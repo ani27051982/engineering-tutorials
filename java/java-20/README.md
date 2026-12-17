@@ -236,7 +236,7 @@ narrowing with `@SuppressWarnings("lossy-conversions")`.
 compile to vector instructions. Its API changes with every incubator, so this folder does not
 pin code to it.
 
-## Run it
+## How to run
 
 Use the JDK named in `.java-version` (20). The preview examples make the build pass
 `--enable-preview --add-modules jdk.incubator.concurrent`, which only works on exactly JDK 20.
@@ -259,6 +259,43 @@ profile leaves out the `preview` / `incubator` packages and flags:
 ```
 JAVA_HOME=/path/to/jdk-21 mvn test -Pno-preview -Dmaven.compiler.release=20
 ```
+
+### Run the examples
+
+Every class in the table below has its own `main`, which prints the same deterministic demo that
+the regression suite compares with `tests/regression/golden/`. From this folder, on the JDK in
+`.java-version`:
+
+```bash
+make run DEMO=com.tutorials.java20.incubator.scopedvalues.ScopedValues   # one example
+make run-all      # compile once, then every class in the table; stops at the first failure
+make list-mains   # the classes run-all runs
+```
+
+Without make, with the JVM flags the test JVM gets from `pom.xml` (the Makefile's `JAVA_FLAGS`):
+
+```bash
+mvn -q compile && java --enable-preview --add-modules jdk.incubator.concurrent --enable-native-access=ALL-UNNAMED \
+     -cp target/classes com.tutorials.java20.incubator.scopedvalues.ScopedValues
+```
+
+### Main class per feature
+
+| Feature | Main class |
+|---|---|
+| Access flags and class-file versions | `com.tutorials.java20.accessflags.AccessFlags` |
+| Behaviour changes | `com.tutorials.java20.changedbehaviour.ChangedBehaviour` |
+| Half-precision floats | `com.tutorials.java20.halfprecision.HalfPrecision` |
+| Scoped values | `com.tutorials.java20.incubator.scopedvalues.ScopedValues` |
+| Structured concurrency | `com.tutorials.java20.incubator.structuredconcurrency.StructuredConcurrency` |
+| `javac -Xlint:lossy-conversions` | `com.tutorials.java20.lossyconversions.LossyConversions` |
+| Foreign Function & Memory API | `com.tutorials.java20.preview.foreign.ForeignMemory` |
+| Pattern matching for `switch` | `com.tutorials.java20.preview.patternswitch.JsonRenderer` |
+| Record patterns | `com.tutorials.java20.preview.recordpatterns.RecordPatterns` |
+| Virtual threads | `com.tutorials.java20.preview.virtualthreads.VirtualThreads` |
+| Named groups on `MatchResult` | `com.tutorials.java20.regexnamedgroups.NamedGroups` |
+| Unicode 15.0 | `com.tutorials.java20.unicode15.Unicode15` |
+| URL constructors deprecated | `com.tutorials.java20.urlfactory.UrlFactory` |
 
 ## Upgrading from Java 19
 

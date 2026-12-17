@@ -53,3 +53,14 @@ get_app_config()$get("log_level")  # "DEBUG": same object
 * Forgetting to reset between tests, so test order matters.
 * Using a singleton to avoid thinking about dependencies; pass objects instead where you can.
 * Assuming the singleton is shared across `parallel::mclapply` workers. It is not.
+
+## How to run
+
+`singleton.R` ends with a demo that exercises this lesson and prints each step; it sits
+in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript creational/singleton/singleton.R
+```

@@ -57,3 +57,13 @@ t.preorder();   // [70, 30, 20, 40]
 - Recursive traversals on a degenerate tree overflow the stack. Every method here
   is iterative (explicit stack or level-by-level loop) for that reason.
 - Counting height in edges in one place and in nodes in another. Here: nodes, empty = 0.
+
+## How to run
+`binary-search-tree.js` ends with a small `main()` demo that prints each step. It runs only
+when the file is executed directly; importing it (as the tests and `index.js` do) prints
+nothing.
+
+```bash
+cd dsa/nodejs
+node datastructures/binarysearchtree/binary-search-tree.js
+```

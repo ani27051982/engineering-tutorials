@@ -3,6 +3,17 @@
 `Trie` in [`mod.rs`](mod.rs): a set of strings that answers prefix questions in time proportional
 to the prefix, not to the number of words stored.
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `trie`.
+
+```bash
+cd dsa/rust
+cargo run --example trie    # or: make run EXAMPLE=trie
+```
+
 ## What it is
 
 A tree where each edge is labelled with one character and each node stands for the string spelled

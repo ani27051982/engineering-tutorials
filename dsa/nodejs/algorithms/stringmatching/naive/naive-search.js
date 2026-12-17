@@ -33,3 +33,48 @@ export function naiveSearch(text, pattern) {
   }
   return out;
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link naiveSearch}: every match position, overlapping matches, no match, a
+ * pattern longer than the text and the error for an empty pattern.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/stringmatching/naive/naive-search.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Naive string search ==');
+  run('naiveSearch("abracadabra", "abra")', () => naiveSearch('abracadabra', 'abra'));
+  // Every start position is tried, so overlapping matches are all reported.
+  run('naiveSearch("aaaa", "aa") (overlapping)', () => naiveSearch('aaaa', 'aa'));
+  run('naiveSearch("hello", "xyz") (no match)', () => naiveSearch('hello', 'xyz'));
+  run('edge case: pattern longer than text', () => naiveSearch('ab', 'abc'));
+  run('error: empty pattern', () => naiveSearch('abc', ''));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

@@ -197,6 +197,14 @@ assert ring.josephus(2) == [4, 1, 3, 2, 5] and ring.size() == 0
 * Forgetting that a single node must point to itself, and that popping it empties the ring.
 * Rotating `k` steps instead of `k mod size`.
 
+## How to run
+Run the demo in `main()` at the end of `linked_list.py`; it prints each step of the lesson, the doubly linked and circular lists included. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m datastructures.linkedlist.linked_list
+```
+
 ## Related lessons
 [stack](../stack/README.md), [queue](../queue/README.md) (deque), [array](../array/README.md),
 [hashtable](../hashtable/README.md) (chains).

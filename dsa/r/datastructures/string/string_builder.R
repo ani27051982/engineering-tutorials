@@ -142,3 +142,68 @@ StringBuilder <- R6::R6Class("StringBuilder",
     }
   )
 )
+
+# ---- Demo -------------------------------------------------------------------
+
+#' Demo: the StringBuilder buffer and the string functions of this topic.
+#'
+#' Run it from dsa/r (any other working directory works too: load_all.R is
+#' found from this file's own path):
+#'
+#'     Rscript datastructures/string/string_builder.R
+#'
+#' The block runs only when Rscript executes this file as a script, where
+#' `sys.nframe()` is 0. load_all.R, run_tests.R and
+#' dsa_r_check_unique_names() source the file from inside a function
+#' (`sys.nframe() > 0`), so for them it does nothing; the demo's helpers live
+#' inside local() so it adds no top-level names either.
+if (sys.nframe() == 0L) {
+  # Load every lesson the way the tests do. source() runs at top level so
+  # that load_all.R can find its own folder from the path it was given.
+  source(local({
+    script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)[[1L]]
+    dir <- dirname(normalizePath(sub("^--file=", "", script)))
+    while (!file.exists(file.path(dir, "load_all.R"))) {
+      if (identical(dirname(dir), dir)) stop("cannot find load_all.R above ", script)
+      dir <- dirname(dir)
+    }
+    file.path(dir, "load_all.R")
+  }))
+  local({
+    # fmt(): one value as text; vectors and lists in [..], strings quoted.
+    fmt <- function(x) {
+      if (is.null(x)) return("NULL")
+      if (is.environment(x)) return(paste0("<", class(x)[[1L]], ">"))
+      if (is.list(x)) return(paste0("[", paste(vapply(x, fmt, ""), collapse = ", "), "]"))
+      text <- if (is.character(x)) sprintf("\"%s\"", x) else
+        vapply(x, function(v) format(v, scientific = FALSE, digits = 10), "")
+      if (length(x) == 1L) text else paste0("[", paste(text, collapse = ", "), "]")
+    }
+    # show(): print "label -> value"; a tutorial error is caught and printed,
+    # so the demo can show an error path and keep going.
+    show <- function(label, expr) {
+      value <- tryCatch(fmt(expr), tutorial_error = function(e) paste("error:", conditionMessage(e)))
+      cat(label, " -> ", value, "\n", sep = "")
+    }
+    say <- function(...) cat(sprintf(...), "\n", sep = "")
+
+    cat("== Strings ==\n")
+    sb <- StringBuilder$new()
+    sb$append("world"); sb$insert(0, "hello ")
+    say("append \"world\", insert(0, \"hello \") -> \"%s\" (length %d, capacity %d)",
+        sb$to_string(), sb$length(), sb$capacity())
+    show("char_at(4)", sb$char_at(4))
+    sb$delete(0, 6)  # end is exclusive, like substring positions in the other languages
+    show("delete(0, 6)", sb$to_string())
+    sb$reverse()
+    show("reverse()", sb$to_string())
+    show("reverse_words(\"  the sky  is blue \")", reverse_words("  the sky  is blue "))
+    show("is_anagram(\"listen\", \"silent\")", is_anagram("listen", "silent"))
+    show("rle_encode(\"aaabcc\")", rle_encode("aaabcc"))
+    show("rle_decode(\"12x\")", rle_decode("12x"))  # counts can have several digits
+    show("longest_common_prefix(flower, flow, flight)", longest_common_prefix(c("flower", "flow", "flight")))
+    show("longest_common_prefix(dog, racecar)", longest_common_prefix(c("dog", "racecar")))  # edge case
+    show("char_at(99)", sb$char_at(99))  # error path
+    show("rle_decode(\"3\")", rle_decode("3"))  # error path: a count with no character
+  })
+}

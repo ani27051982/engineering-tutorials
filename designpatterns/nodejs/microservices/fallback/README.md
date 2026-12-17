@@ -78,3 +78,14 @@ res.setHeader('X-Recommendations-Source', source); // primary / cache / default
   timeout).
 * Returning the fallback value without its source, so nobody notices the
   service is degraded.
+
+## How to run
+
+`fallback.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/fallback/fallback.js
+```

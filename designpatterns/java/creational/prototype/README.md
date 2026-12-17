@@ -2,6 +2,18 @@
 
 Package `creational.prototype` · tests: `tests/unit/creational/prototype/`, plus the integration and regression suites.
 
+## How to run
+
+`Document.java` has a `main` that runs this lesson on a small example and prints one line per step: an invoice template is registered once, every `create` returns an independent deep copy, and changing a copy's nested sections, tags or metadata never touches the template. An unknown template name is rejected.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=creational.prototype.Document
+# or without make:
+mvn -q compile && java -cp target/classes creational.prototype.Document
+```
+
 ## Concept
 New objects are created by copying a configured template instead of building them from scratch. `Document.deepCopy()` returns a fully independent copy (title, tags, metadata and every `Section` with its own paragraph list), and `PrototypeRegistry` hands out copies of named templates.
 

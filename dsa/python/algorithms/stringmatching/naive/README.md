@@ -49,5 +49,13 @@ assert naive_search("abc", "abcd") == []
 * Jumping `i += m` after a match: misses overlapping occurrences.
 * Treating the empty pattern as matching everywhere instead of rejecting it.
 
+## How to run
+Run the demo in `main()` at the end of `naive_search.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.stringmatching.naive.naive_search
+```
+
 ## Related lessons
 [KMP](../kmp/README.md), [Rabin-Karp](../rabinkarp/README.md), [Z-algorithm](../zalgorithm/README.md).

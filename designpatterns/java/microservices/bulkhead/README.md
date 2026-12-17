@@ -9,6 +9,18 @@ cannot take any of `catalog`'s.
 
 Code: Bulkhead.java, BulkheadRegistry.java, Admission.java, BulkheadFullException.java.
 
+## How to run
+
+`Bulkhead.java` has a `main` that runs this lesson on a small example and prints one line per step: each downstream gets its own small pool of slots and a FIFO queue, so a slow payments service can fill its own bulkhead (active, queued, rejected) while calls to the catalog still run. Shows release handing the slot to the oldest waiter, the synchronous wrapper failing fast when full, and releasing an unknown call.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.bulkhead.Bulkhead
+# or without make:
+mvn -q compile && java -cp target/classes microservices.bulkhead.Bulkhead
+```
+
 ## How it works
 
 ```text

@@ -332,4 +332,64 @@ public final class AvlTree<T extends Comparable<? super T>> {
         }
         return root;
     }
+
+    /**
+     * Demo of both balanced trees in this lesson: sorted inserts that would make a plain BST a
+     * linked list stay shallow in the AVL tree and the red-black tree. Also shows remove,
+     * min/max, the colour listing, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=datastructures.balancedtree.AvlTree}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== AVL tree ==");
+        AvlTree<Integer> avl = new AvlTree<>();
+        // Sorted input is the worst case for an unbalanced BST; rotations keep the height at log2(n).
+        for (int v = 1; v <= 7; v++) {
+            avl.insert(v);
+        }
+        System.out.println("insert 1..7 (sorted) -> inorder " + avl.inorder() + ", height " + avl.height() + " (a plain BST would be 7)");
+        System.out.println("preorder -> " + avl.preorder() + " (4 became the root)");
+        System.out.println("insert(4) again -> " + avl.insert(4) + " (duplicates are ignored)");
+        System.out.println("contains(5) -> " + avl.contains(5) + ", contains(9) -> " + avl.contains(9));
+        System.out.println("min -> " + avl.min() + ", max -> " + avl.max());
+        System.out.println("remove(4) -> " + avl.remove(4) + ", preorder " + avl.preorder() + ", size " + avl.size());
+        System.out.println("remove(42) -> " + avl.remove(42) + " (not present)");
+        System.out.println("validate -> " + avl.validate());
+        try {
+            new AvlTree<Integer>().min();
+        } catch (NoSuchElementException e) {
+            System.out.println("min() of an empty tree -> error: " + e.getMessage());
+        }
+
+        System.out.println("== Red-black tree ==");
+        RedBlackTree<Integer> rb = new RedBlackTree<>();
+        for (int v = 1; v <= 5; v++) {
+            rb.insert(v);
+        }
+        System.out.println("insert 1..5 -> inorder " + rb.inorder() + ", height " + rb.height() + ", black height " + rb.blackHeight());
+        System.out.println("preorder with colours -> " + colours(rb.preorderColors()));
+        // Removing a black node is the hard case: the fix-up recolours and rotates to restore the
+        // equal-black-height rule.
+        System.out.println("remove(1) -> " + rb.remove(1) + ", now " + colours(rb.preorderColors()));
+        System.out.println("min -> " + rb.min() + ", max -> " + rb.max() + ", validate -> " + rb.validate());
+        // Edge case: an empty tree has height 0 and is trivially valid.
+        RedBlackTree<Integer> empty = new RedBlackTree<>();
+        System.out.println("empty tree -> height " + empty.height() + ", validate " + empty.validate());
+        try {
+            empty.max();
+        } catch (NoSuchElementException e) {
+            System.out.println("max() of an empty tree -> error: " + e.getMessage());
+        }
+    }
+
+    /** Formats a red-black colour listing as {@code [2B, 1B, ...]} like the README. */
+    private static String colours(List<RedBlackTree.ColoredValue<Integer>> values) {
+        List<String> out = new ArrayList<>();
+        for (RedBlackTree.ColoredValue<Integer> cv : values) {
+            out.add(cv.value() + cv.color().symbol());
+        }
+        return out.toString();
+    }
 }

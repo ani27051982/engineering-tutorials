@@ -239,3 +239,61 @@ export class WebBff {
     return { ...view, related };
   }
 }
+
+/**
+ * Runnable demo: one `CatalogService` is served through two backends, each
+ * shaped for its client. The mobile BFF returns small pages with thumbnails
+ * and a `nextPage` cursor; the web BFF returns bigger pages with totals and
+ * related products. Shows the last page, an out-of-stock product, and the
+ * errors for page 0 and an unknown product (each carries an HTTP status).
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/backendforfrontend/backend-for-frontend.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Backend for Frontend: mobile and web views of one catalog ==');
+  const product = (id, name, category, priceCents, stock) => ({
+    id,
+    name,
+    description: `${name}, described at length for the web`,
+    priceCents,
+    imageUrl: `https://img.example/${id}.jpg`,
+    category,
+    stock,
+    weightGrams: 500,
+  });
+  const catalog = new CatalogService([
+    product('p1', 'Trail Shoe', 'shoes', 8999, 12),
+    product('p2', 'Road Shoe', 'shoes', 7999, 0),
+    product('p3', 'Rain Jacket', 'jackets', 12_999, 3),
+    product('p4', 'Track Shoe', 'shoes', 6999, 5),
+    product('p5', 'Wool Cap', 'hats', 1999, 40),
+  ]);
+  const mobile = new MobileBff(catalog);
+  const web = new WebBff(catalog);
+  // Mobile: two items per page, only the fields a phone screen shows.
+  const page1 = mobile.productList(1);
+  console.log(`mobile productList(1) -> ${JSON.stringify(page1)}`);
+  console.log(`mobile productList(3) (last page) -> nextPage ${mobile.productList(3).nextPage}, items ${mobile.productList(3).items.length}`);
+  console.log(`mobile productDetail('p2') -> ${JSON.stringify(mobile.productDetail('p2'))}`);
+  // Web: a bigger page plus totals for a numbered pager.
+  const webPage = web.productList(1);
+  console.log(`web productList(1) -> ${webPage.items.map((p) => p.id).join(', ')} (page ${webPage.page}/${webPage.totalPages}, ${webPage.totalItems} items)`);
+  const detail = web.productDetail('p1');
+  console.log(`web productDetail('p1') -> ${detail.name}, "${detail.description}", related ${JSON.stringify(detail.related)}`);
+  try {
+    mobile.productList(0);
+  } catch (err) {
+    console.log(`mobile productList(0) -> error: ${err.name}: ${err.message} (status ${err.statusCode})`);
+  }
+  try {
+    web.productDetail('p9');
+  } catch (err) {
+    console.log(`web productDetail('p9') -> error: ${err.name}: ${err.message} (status ${err.statusCode})`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

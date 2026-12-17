@@ -37,3 +37,50 @@ export function longestSubstringWithoutRepeats(s) {
   }
   return s.slice(bestStart, bestStart + bestLength);
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link longestSubstringWithoutRepeats}: the classic inputs, a string of one
+ * repeated letter, a string with no repeats and the empty string.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/slidingwindow/longestsubstringwithoutrepeats/longest-substring-without-repeats.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Longest substring without repeating characters ==');
+  // On a repeat, the left edge JUMPS past the previous copy instead of creeping one step at a time.
+  for (const s of ['abcabcbb', 'pwwkew', 'abba', 'dvdf']) {
+    run(`longestSubstringWithoutRepeats(${show(s)})`, () => longestSubstringWithoutRepeats(s));
+  }
+  run('longestSubstringWithoutRepeats("bbbbb")', () => longestSubstringWithoutRepeats('bbbbb'));
+  run('longestSubstringWithoutRepeats("abcdef") (whole string)', () => longestSubstringWithoutRepeats('abcdef'));
+  // There is no error path: every string is valid input.
+  run('edge case: empty string', () => longestSubstringWithoutRepeats(''));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

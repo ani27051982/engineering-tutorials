@@ -108,6 +108,14 @@ iterative ones (and every other method) don't. The unit tests walk a
 * Pushing the left child first in iterative pre-order (the right subtree comes out first).
 * An LCA that returns the one node it found when the other value is missing.
 
+## How to run
+[`binary_tree.R`](binary_tree.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript datastructures/binarytree/binary_tree.R
+```
+
 ## Related lessons
 * [Binary search tree](../binarysearchtree/README.md), [balanced trees](../balancedtree/README.md).
 * [Stack](../stack/README.md) and [queue](../queue/README.md) drive the iterative walks;

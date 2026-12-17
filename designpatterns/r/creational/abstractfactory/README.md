@@ -65,3 +65,14 @@ dialog$toggle_remember()
 * Falling back to a default factory for an unknown name: a configuration typo then goes
   unnoticed. `factory_for()` fails loudly instead.
 * `if (theme == "dark")` branches in the client: exactly what the factory removes.
+
+## How to run
+
+`abstractfactory.R` ends with a demo that exercises this lesson and prints each step; it
+sits in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as
+a script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript creational/abstractfactory/abstractfactory.R
+```

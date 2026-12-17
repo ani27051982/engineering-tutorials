@@ -88,3 +88,14 @@ router.rollback('/orders');                                  // one call puts le
   of flipping the route.
 - Never finishing: the legacy system is only gone when `/` is migrated and
   legacy is switched off.
+
+## How to run
+
+`strangler-router.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/stranglerfig/strangler-router.js
+```

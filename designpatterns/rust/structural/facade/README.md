@@ -45,3 +45,17 @@ assert_eq!(receipt.tracking_number, "TRK-0001");
 * Forgetting the clean-up path: stock stays reserved after a declined card.
 * Hiding the subsystems completely, so advanced callers have to bypass the facade with hacks.
 * Putting business rules that belong to a subsystem into the facade.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example structural_facade
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

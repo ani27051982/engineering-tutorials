@@ -49,3 +49,14 @@ req$method   # "POST"
 * Returning the builder's internal mutable state as the product (here the product is a
   copied list, so later builder calls cannot change it).
 * Forgetting `invisible(self)` in setters, which breaks chaining.
+
+## How to run
+
+`builder.R` ends with a demo that exercises this lesson and prints each step; it sits in
+an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript creational/builder/builder.R
+```

@@ -155,3 +155,78 @@ export class OrderDetailsComposer {
     };
   }
 }
+
+/**
+ * Runnable demo: one "order details" endpoint fans out to three in-process
+ * services at once (users, orders, recommendations) and joins the answers.
+ * When the optional recommendations service fails the response is still
+ * served, with `recommendations: null` and the failed part listed; when a
+ * required part fails the whole call rejects with `CompositionError`. Also
+ * shows the generic `ApiComposer` running its fetches concurrently.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/apicomposition/api-composition.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+async function main() {
+  console.log('== API Composition: order details from three services ==');
+  const users = { getUser: async (id) => ({ id, name: 'Ada' }) };
+  const orders = {
+    getOrder: async (id) => {
+      if (id === 'o-404') throw new Error(`order ${id} not found`);
+      return {
+        id,
+        userId: 'u-1',
+        items: [
+          { sku: 'book', quantity: 2, unitPriceCents: 1500 },
+          { sku: 'pen', quantity: 3, unitPriceCents: 250 },
+        ],
+      };
+    },
+  };
+  let recommendationsUp = true;
+  const recommendations = {
+    recommend: async () => {
+      if (!recommendationsUp) throw new Error('recommendations down');
+      return ['notebook', 'ink'];
+    },
+  };
+  const composer = new OrderDetailsComposer(users, orders, recommendations);
+  const show = (d) =>
+    `${d.userName} ${d.orderId}: ${d.itemCount} items, ${d.totalCents} cents, recommendations ${JSON.stringify(d.recommendations)}, errors [${d.errors.join(', ')}]`;
+  console.log(`all up -> ${show(await composer.getOrderDetails('u-1', 'o-1'))}`);
+  recommendationsUp = false;
+  // An optional part degrades the response instead of failing it.
+  console.log(`recommendations down -> ${show(await composer.getOrderDetails('u-1', 'o-1'))}`);
+  try {
+    await composer.getOrderDetails('u-1', 'o-404');
+  } catch (err) {
+    console.log(`required order missing -> error: ${err.name}: ${err.message} (part ${err.part})`);
+  }
+
+  // The generic composer starts every fetch before awaiting any of them.
+  const started = [];
+  const part = (name, value) => async () => {
+    started.push(name);
+    await Promise.resolve();
+    return value;
+  };
+  const { values, errors } = await new ApiComposer()
+    .addPart('price', true, part('price', 999))
+    .addPart('stock', true, part('stock', 4))
+    .addPart('reviews', false, () => {
+      started.push('reviews');
+      throw new Error('reviews timed out');
+    })
+    .compose();
+  console.log(`ApiComposer started [${started.join(', ')}] -> values ${JSON.stringify(Object.fromEntries(values))}, errors ${JSON.stringify(errors)}`);
+  try {
+    new ApiComposer().addPart('a', true, () => 1).addPart('a', false, () => 2);
+  } catch (err) {
+    console.log(`addPart('a') twice -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

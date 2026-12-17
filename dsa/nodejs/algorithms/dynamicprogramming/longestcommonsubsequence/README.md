@@ -30,3 +30,13 @@ lcs('abc', 'def');          // 0
 - Confusing subsequence with substring (longest common substring resets to 0 on a mismatch).
 - Off-by-one: the table has `|a| + 1` rows and `|b| + 1` columns.
 - Comparing by UTF-16 code unit: characters outside the BMP (emoji) count as two units.
+
+## How to run
+`longest-common-subsequence.js` ends with a small `main()` demo that prints each step. It
+runs only when the file is executed directly; importing it (as the tests and `index.js` do)
+prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/dynamicprogramming/longestcommonsubsequence/longest-common-subsequence.js
+```

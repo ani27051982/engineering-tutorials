@@ -170,3 +170,63 @@ export class ChainingHashTable {
     return Array.from({ length: capacity }, () => []);
   }
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link ChainingHashTable} and the {@link LinearProbingHashTable} variant in
+ * this folder: put/get/replace/remove, the resize at the load factor, negative keys, and the
+ * errors for a missing or non-integer key.
+ *
+ * Run from `dsa/nodejs`: `node datastructures/hashtable/chaining-hash-table.js`
+ *
+ * @returns {Promise<void>}
+ */
+async function main() {
+  // Loaded lazily so importing this module never loads the probing lesson.
+  const { LinearProbingHashTable } = await import('./linear-probing-hash-table.js');
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  for (const [title, table] of [
+    ['Hash table (separate chaining)', new ChainingHashTable()],
+    ['Hash table (linear probing)', new LinearProbingHashTable()],
+  ]) {
+    console.log(`== ${title} ==`);
+    run('put(1, "one"), put(9, "nine") (true = new key)', () => [table.put(1, 'one'), table.put(9, 'nine')]);
+    run('put(1, "uno") (replace: false)', () => table.put(1, 'uno'));
+    run('get(1), get(9)', () => [table.get(1), table.get(9)]);
+    // Filling past the load factor doubles the bucket array and rehashes every key.
+    const before = table.capacity();
+    for (let k = 10; k < 20; k += 1) table.put(k, `v${k}`);
+    console.log(`put 10..19 -> size ${table.size()}, capacity ${before} -> ${table.capacity()}`);
+    run('remove(9), remove(9) again', () => [table.remove(9), table.remove(9)]);
+    // After a removal, keys further along the same chain / probe run must still be found.
+    run('contains(17) after the removal', () => table.contains(17));
+    run('edge case: negative key put(-5, "minus five"), get(-5)', () => [table.put(-5, 'minus five'), table.get(-5)]);
+    run('get(404) (absent)', () => table.get(404));
+    run('put(1.5, "x") (not an integer)', () => table.put(1.5, 'x'));
+  }
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

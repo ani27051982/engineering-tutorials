@@ -133,3 +133,30 @@ class DisjointSet:
     def __repr__(self) -> str:
         """Debug view: the groups."""
         return f"DisjointSet({self.groups()!r})"
+
+
+def main() -> None:
+    """Show unions merging sets, connectivity queries and set sizes.
+
+    Run from ``dsa/python``::
+
+        python3 -m datastructures.disjointset.disjoint_set
+    """
+    print("== Disjoint set (union-find) ==")
+    sets = DisjointSet(6)
+    print(f"DisjointSet(6) -> {sets.groups()}, count() {sets.count()}")
+    for a, b in ((0, 1), (2, 3), (1, 3)):
+        print(f"union({a}, {b}) -> {sets.union(a, b)}")
+    # 0 and 3 were never joined directly, but 0-1 and 1-3 link them.
+    print(f"connected(0, 3) -> {sets.connected(0, 3)}, connected(0, 4) -> {sets.connected(0, 4)}")
+    print(f"union(0, 2) -> {sets.union(0, 2)} (already in one set)")
+    print(f"groups() -> {sets.groups()}, count() {sets.count()}, size_of(3) {sets.size_of(3)}")
+    print(f"find(3) -> {sets.find(3)} (the representative of 3's set)")
+    try:
+        sets.find(6)
+    except IndexError as error:
+        print(f"find(6) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

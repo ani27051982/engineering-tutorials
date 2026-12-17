@@ -37,5 +37,14 @@ singleNumber([]);                 // throws RangeError
 - Expecting it to work when values appear an odd number of times other than once.
 - Values beyond 32 bits in JavaScript: `^` truncates them.
 
+## How to run
+`single-number.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/bitmanipulation/singlenumber/single-number.js
+```
+
 ## Related lessons
 [countsetbits](../countsetbits/README.md), [bitmasksubsets](../bitmasksubsets/README.md).

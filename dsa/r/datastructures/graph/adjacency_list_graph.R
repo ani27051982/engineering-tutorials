@@ -151,3 +151,70 @@ AdjacencyListGraph <- R6::R6Class("AdjacencyListGraph",
     }
   )
 )
+
+# ---- Demo -------------------------------------------------------------------
+
+#' Demo: adding and removing edges, neighbours and degrees in both representations.
+#'
+#' Run it from dsa/r (any other working directory works too: load_all.R is
+#' found from this file's own path):
+#'
+#'     Rscript datastructures/graph/adjacency_list_graph.R
+#'
+#' The block runs only when Rscript executes this file as a script, where
+#' `sys.nframe()` is 0. load_all.R, run_tests.R and
+#' dsa_r_check_unique_names() source the file from inside a function
+#' (`sys.nframe() > 0`), so for them it does nothing; the demo's helpers live
+#' inside local() so it adds no top-level names either.
+if (sys.nframe() == 0L) {
+  # Load every lesson the way the tests do. source() runs at top level so
+  # that load_all.R can find its own folder from the path it was given.
+  source(local({
+    script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)[[1L]]
+    dir <- dirname(normalizePath(sub("^--file=", "", script)))
+    while (!file.exists(file.path(dir, "load_all.R"))) {
+      if (identical(dirname(dir), dir)) stop("cannot find load_all.R above ", script)
+      dir <- dirname(dir)
+    }
+    file.path(dir, "load_all.R")
+  }))
+  local({
+    # fmt(): one value as text; vectors and lists in [..], strings quoted.
+    fmt <- function(x) {
+      if (is.null(x)) return("NULL")
+      if (is.environment(x)) return(paste0("<", class(x)[[1L]], ">"))
+      if (is.list(x)) return(paste0("[", paste(vapply(x, fmt, ""), collapse = ", "), "]"))
+      text <- if (is.character(x)) sprintf("\"%s\"", x) else
+        vapply(x, function(v) format(v, scientific = FALSE, digits = 10), "")
+      if (length(x) == 1L) text else paste0("[", paste(text, collapse = ", "), "]")
+    }
+    # show(): print "label -> value"; a tutorial error is caught and printed,
+    # so the demo can show an error path and keep going.
+    show <- function(label, expr) {
+      value <- tryCatch(fmt(expr), tutorial_error = function(e) paste("error:", conditionMessage(e)))
+      cat(label, " -> ", value, "\n", sep = "")
+    }
+    say <- function(...) cat(sprintf(...), "\n", sep = "")
+
+    cat("== Graph (adjacency list and adjacency matrix) ==\n")
+    g <- AdjacencyListGraph$new(4, directed = FALSE)
+    show("list: add_edge(0, 2)", g$add_edge(0, 2))
+    g$add_edge(0, 1); g$add_edge(2, 3)
+    show("list: add_edge(2, 0) (same undirected edge)", g$add_edge(2, 0))
+    show("list: neighbors(0)", g$neighbors(0))
+    say("list: degree(0) %d, edges %s, %d vertices, %d edges",
+        g$degree(0), fmt(g$edges()), g$vertex_count(), g$edge_count())
+    show("list: remove_edge(0, 1)", g$remove_edge(0, 1))
+    show("list: has_edge(1, 0)", g$has_edge(1, 0))
+
+    m <- AdjacencyMatrixGraph$new(3, directed = TRUE)
+    m$add_edge(0, 1); m$add_edge(2, 1)
+    # Directed: 0 -> 1 does not imply 1 -> 0.
+    say("matrix: add 0->1, 2->1 -> has_edge(1, 0) %s, in_degree(1) %d, degree(1) %d",
+        m$has_edge(1, 0), m$in_degree(1), m$degree(1))
+    show("matrix: edges", m$edges())
+    show("isolated vertex neighbors(0) on a new list graph", AdjacencyListGraph$new(2, directed = FALSE)$neighbors(0))
+    show("list: add_edge(1, 1)", g$add_edge(1, 1))  # error path: no self-loops
+    show("list: add_edge(0, 9)", g$add_edge(0, 9))  # error path: no such vertex
+  })
+}

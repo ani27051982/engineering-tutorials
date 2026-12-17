@@ -88,3 +88,14 @@ await sidecar.handle({ method: 'GET', path: '/orders' });       // same app, new
 - Matching `x-request-id` case-sensitively, so `x-request-id` from a client is
   ignored and the request ends up with two ids.
 - Letting a crash in the app escape the proxy: the sidecar must always answer.
+
+## How to run
+
+`sidecar.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/sidecar/sidecar.js
+```

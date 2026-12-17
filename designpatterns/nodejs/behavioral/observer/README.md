@@ -55,3 +55,14 @@ bus.publish('order.created', 'o1'); // log: ['billing:o1']
 - Mutating the subscriber list while iterating it.
 - Letting one failing subscriber prevent delivery to the rest.
 - Never unsubscribing.
+
+## How to run
+
+`event-bus.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node behavioral/observer/event-bus.js
+```

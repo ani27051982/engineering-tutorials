@@ -1,6 +1,7 @@
 package algorithms.sorting.quicksort;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -91,5 +92,34 @@ public final class QuickSort {
         T t = a.get(i);
         a.set(i, a.get(j));
         a.set(j, t);
+    }
+
+    /**
+     * Demo of quick sort: sorts a small list and shows that the input is left untouched, then
+     * sorted input and many duplicates, the classic worst cases that the median-of-three pivot and
+     * the 3-way partition defuse, that it also sorts any {@link Comparable} such as strings, an
+     * edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.sorting.quicksort.QuickSort}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Quick sort ==");
+        List<Integer> input = new ArrayList<>(List.of(5, 2, 9, 1, 5, 6));
+        System.out.println("quickSort(" + input + ") -> " + quickSort(input));
+        System.out.println("input afterwards -> " + input + " (a new list is returned)");
+        // Sorted input would make a first-element pivot O(n^2); median-of-three picks the middle value.
+        System.out.println("quickSort([1, 2, 3, 4, 5, 6, 7]) -> " + quickSort(List.of(1, 2, 3, 4, 5, 6, 7)));
+        // All-equal keys land in the middle part of the 3-way partition and are never recursed into.
+        System.out.println("quickSort([2, 2, 1, 2, 2, 3, 2]) -> " + quickSort(List.of(2, 2, 1, 2, 2, 3, 2)));
+        System.out.println("quickSort([pear, fig, apple, kiwi]) -> " + quickSort(List.of("pear", "fig", "apple", "kiwi")) + " (any Comparable works)");
+        // Edge cases: nothing (or nothing more) to sort.
+        System.out.println("quickSort([]) -> " + quickSort(List.<Integer>of()) + ", quickSort([7]) -> " + quickSort(List.of(7)));
+        try {
+            quickSort(Arrays.asList(3, null, 1));
+        } catch (NullPointerException e) {
+            System.out.println("quickSort([3, null, 1]) -> error: NullPointerException (null cannot be compared)");
+        }
     }
 }

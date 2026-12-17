@@ -172,3 +172,63 @@ Sidecar <- R6::R6Class(
     }
   )
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Sidecar lesson: runs only when this file is executed.
+#'
+#' Puts a Sidecar next to a tiny app: it adds a request id and an auth header,
+#' retries one failed GET, keeps per-route metrics and a log, and turns app
+#' crashes into 502s, without any change to the app itself.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/sidecar/sidecar.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Sidecar ==\n")
+  calls <- 0
+  app <- function(request) {
+    calls <<- calls + 1
+    if (request$path == "/flaky" && calls %% 2 == 1) return(http_response(503L, "busy"))
+    if (request$path == "/crash") stop("null pointer")
+    http_response(200L, sprintf("auth=%s id=%s", request$headers[["authorization"]], request$headers[["x-request-id"]]))
+  }
+  sidecar <- Sidecar$new(app, SidecarConfig(auth_token = "s3cret"))
+  r <- sidecar$handle(list(method = "GET", path = "/orders", headers = list()))
+  show("GET /orders (app sees headers it never set)", sprintf("%d %s", r$status, r$body))
+  # A caller's own request id is kept, not replaced.
+  r <- sidecar$handle(list(method = "GET", path = "/orders", headers = list(`X-Request-Id` = "abc")))
+  show("GET /orders with X-Request-Id: abc", sprintf("%d %s", r$status, r$headers[["x-request-id"]]))
+  # GET is idempotent, so one retry hides the first 503.
+  r <- sidecar$handle(list(method = "GET", path = "/flaky", headers = list()))
+  show("GET /flaky (503, then retried)", r$status)
+  calls <- 0
+  r <- sidecar$handle(list(method = "POST", path = "/flaky", headers = list()))
+  show("POST /flaky (never retried)", r$status)
+  r <- sidecar$handle(list(method = "GET", path = "/crash", headers = list()))
+  show("GET /crash", sprintf("%d %s", r$status, r$body))
+  show("metrics()", vapply(sidecar$metrics(), function(m) sprintf("%s count=%d errors=%d", m$route, m$count, m$errors), ""))
+  cat("log() ->\n"); cat(paste0("  ", sidecar$log()), sep = "\n")
+  show("SidecarConfig(auth_token = 42)", attempt(SidecarConfig(auth_token = 42)))
+})

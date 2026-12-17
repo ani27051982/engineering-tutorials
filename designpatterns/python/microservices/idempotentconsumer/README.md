@@ -92,3 +92,14 @@ assert consumer.remembered() == 0  # forgotten after the retention window
   genuine, identical payments look like one.
 - Keeping ids forever, or for less time than the broker may redeliver.
 - Letting a failed handler's partial writes survive.
+
+## How to run
+
+The `main()` at the end of [consumer.py](consumer.py) is a runnable demo
+(duplicate deliveries are skipped, a failed handler is retried, ids expire
+after retention); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.idempotentconsumer.consumer
+```

@@ -89,6 +89,14 @@ assert longest_common_prefix(["flower", "flow", "flight"]) == "fl"
 * RLE: skipping counts of 1, or reading only one digit of a count.
 * Case-insensitive or space-ignoring anagram checks when the task says otherwise.
 
+## How to run
+Run the demo in `main()` at the end of `string_builder.py`; it prints each step of the lesson, the string functions included. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m datastructures.string.string_builder
+```
+
 ## Related lessons
 [array](../array/README.md) (doubling growth), [trie](../trie/README.md),
 [hashtable](../hashtable/README.md) (count tables), [validpalindrome](../../algorithms/twopointers/validpalindrome/README.md).

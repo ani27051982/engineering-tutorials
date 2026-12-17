@@ -44,6 +44,16 @@ exponentialSearch([], 1);                                // -1
 - Searching `[bound / 2, bound]` without clamping to `n - 1`: reads past the end.
 - Using a "stop at first hit" binary search in step 3: not leftmost.
 
+## How to run
+`exponential-search.js` ends with a small `main()` demo that prints each step. It runs only
+when the file is executed directly; importing it (as the tests and `index.js` do) prints
+nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/searching/exponentialsearch/exponential-search.js
+```
+
 ## Related lessons
 [binarysearch](../binarysearch/README.md) (`lowerBound`) · [jumpsearch](../jumpsearch/README.md) ·
 [timsort](../../sorting/timsort/README.md)

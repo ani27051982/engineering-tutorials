@@ -43,3 +43,17 @@ fmt.Println(b.Description(), b.Cost()) // "Espresso, Milk, Whip" 320
 * A decorator that forgets to delegate to the wrapped object (breaks the chain).
 * One type per add-on when they only differ in data; a single `addOn` struct
   with a name and a price is enough here.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./structural/decorator/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

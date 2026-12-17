@@ -70,4 +70,29 @@ public final class Manacher {
         }
         return s.substring(bestStart, bestStart + bestLength);
     }
+
+    /**
+     * Demo of Manacher's algorithm: the longest palindromic substring in O(n), odd and even
+     * lengths alike thanks to the {@code #} separators. Shows ties (leftmost wins), an edge case
+     * and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.stringmatching.manacher.Manacher}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Manacher ==");
+        System.out.println("manacher(\"babad\") -> \"" + manacher("babad") + "\" (\"aba\" is as long; the leftmost wins)");
+        // "#a#b#b#a#": the even palindrome "abba" gets a centre on the '#' between the b's.
+        System.out.println("manacher(\"cabbad\") -> \"" + manacher("cabbad") + "\" (even length)");
+        System.out.println("manacher(\"forgeeksskeegfor\") -> \"" + manacher("forgeeksskeegfor") + "\"");
+        System.out.println("manacher(\"abc\") -> \"" + manacher("abc") + "\" (single characters only)");
+        // Edge case: the empty string.
+        System.out.println("manacher(\"\") -> \"" + manacher("") + "\"");
+        try {
+            manacher(null);
+        } catch (NullPointerException e) {
+            System.out.println("manacher(null) -> error: NullPointerException (a string is required)");
+        }
+    }
 }

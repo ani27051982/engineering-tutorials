@@ -48,4 +48,32 @@ public final class BitmaskSubsets {
         }
         return out;
     }
+
+    /**
+     * Demo of subsets by bitmask: counting from 0 to 2^n - 1, bit i of the counter says whether
+     * item i is in the subset. Shows the mask next to each subset, an edge case and a caught
+     * error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.bitmanipulation.bitmasksubsets.BitmaskSubsets}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Subsets by bitmask ==");
+        int[] items = {7, 8, 9};
+        List<List<Integer>> all = bitmaskSubsets(items);
+        for (int mask = 0; mask < all.size(); mask++) {
+            // Pad the binary form to 3 digits; the rightmost bit is item 0.
+            String bits = String.format("%3s", Integer.toBinaryString(mask)).replace(' ', '0');
+            System.out.println("  mask " + bits + " -> " + all.get(mask));
+        }
+        System.out.println("bitmaskSubsets([1..10]).size() -> " + bitmaskSubsets(new int[] {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}).size() + " (2^10)");
+        // Edge case: no items, one subset (mask 0).
+        System.out.println("bitmaskSubsets([]) -> " + bitmaskSubsets(new int[0]));
+        try {
+            bitmaskSubsets(new int[MAX_ITEMS + 1]);
+        } catch (IllegalArgumentException e) {
+            System.out.println("bitmaskSubsets(" + (MAX_ITEMS + 1) + " items) -> error: " + e.getMessage());
+        }
+    }
 }

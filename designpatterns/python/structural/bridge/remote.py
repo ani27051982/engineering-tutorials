@@ -179,3 +179,43 @@ class AdvancedRemote(BasicRemote):
         """
         if self._device.is_enabled():
             self._device.set_channel(channel)
+
+
+def main() -> None:
+    """Demo: both remotes drive both devices; clamping, wrapping and an invalid channel.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m structural.bridge.remote
+    """
+    print("== Bridge (remotes x devices) ==")
+    tv = Tv()
+    remote = BasicRemote(tv)
+    print(f"new Tv -> {tv.status()}")
+    # While the device is off, only the power button does anything.
+    remote.volume_up()
+    print(f"volume_up() while off -> {tv.status()}")
+    remote.toggle_power()
+    remote.volume_up()
+    remote.channel_down()
+    print(f"power on, volume_up, channel_down (wraps 1 -> 99) -> {tv.status()}")
+
+    radio = Radio()
+    advanced = AdvancedRemote(radio)  # the same remote classes work with any Device
+    advanced.toggle_power()
+    advanced.tune(5)
+    advanced.channel_up()
+    print(f"Radio: power on, tune(5), channel_up (wraps 5 -> 1) -> {radio.status()}")
+    for _ in range(10):
+        advanced.volume_up()
+    print(f"volume_up() x10 (device clamps at 100) -> {radio.status()}")
+    advanced.mute()
+    print(f"mute() -> {radio.status()}")
+    try:
+        advanced.tune(7)
+    except ValueError as exc:
+        print(f"tune(7) -> error: {exc}; {radio.status()}")
+
+
+if __name__ == "__main__":
+    main()

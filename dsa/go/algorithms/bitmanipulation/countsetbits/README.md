@@ -2,6 +2,18 @@
 
 Package `tutorials/dsa/algorithms/bitmanipulation/countsetbits`, file `count_set_bits.go`.
 
+## How to run
+
+The demo runs the lesson's code on small inputs and prints each step, the
+edge cases and, where the API can fail, the error it returns. Go cannot put a
+runnable `main` in a library package, so the demo is `demo/main.go`, a small
+`package main` next to the lesson. Run it from the language folder:
+
+```bash
+cd dsa/go
+go run ./algorithms/bitmanipulation/countsetbits/demo
+```
+
 ## What it is
 
 The number of 1 bits in an integer (popcount, Hamming weight). `11 = 1011b`

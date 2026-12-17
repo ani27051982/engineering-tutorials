@@ -45,3 +45,29 @@ def minimum_window_substring(s: str, t: str) -> str:
                 missing += 1
             left += 1
     return s[best_left:best_right + 1]
+
+
+def main() -> None:
+    """Find the shortest window holding every required character, repeats included, then a type error.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.slidingwindow.minimumwindowsubstring.minimum_window_substring
+    """
+    print("== Minimum window substring ==")
+    # Expand right until the window covers t, then shrink from the left while it still does.
+    print(
+        "minimum_window_substring('ADOBECODEBANC', 'ABC') -> "
+        f"{minimum_window_substring('ADOBECODEBANC', 'ABC')!r}"
+    )
+    # Repeats count: t = 'aa' needs two a's.
+    print(f"minimum_window_substring('a', 'aa') -> {minimum_window_substring('a', 'aa')!r} (no window)")
+    print(f"minimum_window_substring('abc', '') -> {minimum_window_substring('abc', '')!r}")
+    try:
+        minimum_window_substring(None, "a")  # type: ignore[arg-type]
+    except TypeError as error:
+        print(f"minimum_window_substring(None, 'a') -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

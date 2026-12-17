@@ -51,5 +51,13 @@ assert radix_sort([[45, "b"], [-5, "x"], [45, "a"]], key=lambda r: r[0]) == [[-5
 * Stopping when `place > max` instead of `place > max - min` after shifting.
 * 32-bit overflow of `key - min` for wide ranges.
 
+## How to run
+Run the demo in `main()` at the end of `radix_sort.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.sorting.radixsort.radix_sort
+```
+
 ## Related lessons
 [countingsort](../countingsort/README.md) (the stable distribution step), [bucketsort](../bucketsort/README.md).

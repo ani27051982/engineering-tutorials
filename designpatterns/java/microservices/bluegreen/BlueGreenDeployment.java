@@ -1,6 +1,7 @@
 package microservices.bluegreen;
 
 import java.util.Map;
+import java.util.function.Function;
 import microservices.apigateway.GatewayRequest;
 import microservices.apigateway.GatewayResponse;
 import microservices.apigateway.ServiceHandler;
@@ -223,5 +224,39 @@ public final class BlueGreenDeployment implements ServiceHandler {
             handler = envs.get(live)[0].handler();
         }
         return handler.handle(request);
+    }
+
+    /**
+     * Runnable demo of the Blue/Green lesson: v1 serves from blue, v2 is deployed to the idle green
+     * side without touching users, a health check gates the switch, one atomic flip moves all
+     * traffic, and rollback flips back instantly because blue was never stopped. A broken release
+     * fails its health check and the switch is refused.
+     *
+     * <p>Run from {@code designpatterns/java}:
+     * {@code make run CLASS=microservices.bluegreen.BlueGreenDeployment}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Blue/Green: BlueGreenDeployment ==");
+        Function<String, ServiceHandler> version = name -> r ->
+                GatewayResponse.of(200, r.path().equals("/health") ? "ok" : name);
+        BlueGreenDeployment bg = new BlueGreenDeployment("v1", version.apply("v1"));
+        System.out.println("start -> live " + bg.live() + " (" + bg.versionOf(BLUE) + "), GET /orders -> "
+                + bg.handle(GatewayRequest.get("/orders")).body());
+        System.out.println("deploy(v2) -> went to " + bg.deploy("v2", version.apply("v2")) + ", users still get "
+                + bg.handle(GatewayRequest.get("/orders")).body());
+        System.out.println("switchOver() -> live " + bg.switchOver() + ", GET /orders -> "
+                + bg.handle(GatewayRequest.get("/orders")).body());
+        // Rollback is just another flip: the old version is still running on the other side.
+        System.out.println("rollback() -> live " + bg.rollback() + ", GET /orders -> "
+                + bg.handle(GatewayRequest.get("/orders")).body());
+        bg.deploy("v3-broken", r -> GatewayResponse.of(500, "boom"));
+        try {
+            bg.switchOver();
+        } catch (DeploymentException e) {
+            System.out.println("deploy(v3-broken), switchOver() -> error: " + e.getMessage() + "; live stays "
+                    + bg.live() + " (" + bg.versionOf(bg.live()) + ")");
+        }
     }
 }

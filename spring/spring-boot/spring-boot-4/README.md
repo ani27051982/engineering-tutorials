@@ -240,7 +240,7 @@ Kubernetes, and `management.info.process.enabled` (4.1) adds PID and memory to `
 * The tests live outside the application package, so `@SpringBootTest(classes = ...)` and
   `@ContextConfiguration(classes = ...)` name the application class.
 
-## Run it
+## How to run
 
 ```bash
 export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64

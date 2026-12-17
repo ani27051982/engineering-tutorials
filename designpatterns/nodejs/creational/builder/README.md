@@ -52,3 +52,14 @@ req.fullUrl(); // 'https://api.example.com/orders?dryRun=true'
 - Handing the builder's internal objects to the product, so reusing the
   builder changes requests that were already built (see the regression test).
 - Freezing only the top level of the product.
+
+## How to run
+
+`http-request-builder.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node creational/builder/http-request-builder.js
+```

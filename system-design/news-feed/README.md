@@ -301,6 +301,16 @@ day; 10% post once a day; 200 followers on average; 500 post IDs cached per user
 | Unbounded caches | memory grows with activity | `cache_size` bound; production keeps caches only for active users |
 | Clock skew between servers | a post "from the future" | age is clamped at 0; IDs, not clocks, break ties |
 
+## How to run
+
+`make run` serves the API from [newsfeed/http_api.py](newsfeed/http_api.py) on port 8085 (see [API](#api)), and `make run-all` runs the push / pull / hybrid workload in [newsfeed/workload.py](newsfeed/workload.py), which finishes on its own (commands run from this folder):
+
+```bash
+make run        # python3 -m newsfeed.http_api -> http://127.0.0.1:8085 (Ctrl-C to stop)
+curl http://127.0.0.1:8085/stats
+make run-all    # python3 -m newsfeed.workload (finishes on its own)
+```
+
 ## Tests
 
 ```

@@ -39,3 +39,11 @@ is_palindrome("race a car")        # FALSE
 * Building a cleaned, reversed copy: correct, but it misses the point and
   uses more memory.
 * Forgetting that an empty or punctuation-only string counts as a palindrome.
+
+## How to run
+[`is_palindrome.R`](is_palindrome.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/twopointers/validpalindrome/is_palindrome.R
+```

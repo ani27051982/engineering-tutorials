@@ -105,3 +105,14 @@ response.headers[CORRELATION_HEADER]; // 'gw-1'
 - Forgetting to forward it on one hop (a retry wrapper, a queue, a thread
   pool), or forwarding two differently-cased copies of the header.
 - Not echoing it in the response, so the client cannot report it.
+
+## How to run
+
+`correlation-id.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/correlationid/correlation-id.js
+```

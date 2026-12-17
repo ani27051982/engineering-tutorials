@@ -149,3 +149,56 @@ class FeatureFlags:
     def is_enabled(self, name: str, context: EvaluationContext, default: bool = False) -> bool:
         """Just the value of :meth:`evaluate`."""
         return self.evaluate(name, context, default).value
+
+
+def main() -> None:
+    """Demo: evaluate one flag for different users and see which rule decided, then the kill switch.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.featureflags.feature_flags
+    """
+    print("== Feature flags ==")
+    flags = FeatureFlags()
+    flags.define(FlagDefinition(
+        name="new-checkout",
+        allowlist=("qa-1",),
+        denylist=("vip-9",),
+        rules=(AttributeRule("country", "NL", True),),
+        rollout_percent=30,
+    ))
+
+    def show(label: str, context: EvaluationContext) -> None:
+        result = flags.evaluate("new-checkout", context, default=False)
+        print(f"{label} -> {result.value} ({result.reason})")
+
+    # The checks run in a fixed order: kill switch, allowlist, denylist, rules, rollout, default.
+    show("qa-1 (allowlisted)", EvaluationContext("qa-1"))
+    show("vip-9 in NL (denylist beats the NL rule)", EvaluationContext("vip-9", {"country": "NL"}))
+    show("u-5 in NL (rule)", EvaluationContext("u-5", {"country": "NL"}))
+    show("anonymous user (edge case: nothing to bucket)", EvaluationContext())
+    users = [f"u-{i}" for i in range(1, 101)]
+    on_before = {u for u in users if flags.is_enabled("new-checkout", EvaluationContext(u))}
+    print(f"rollout 30 % over 100 users -> {len(on_before)} enabled")
+    flags.set_rollout("new-checkout", 60)
+    on_after = {u for u in users if flags.is_enabled("new-checkout", EvaluationContext(u))}
+    # Buckets are stable per user, so widening the rollout only adds users.
+    print(f"set_rollout 60 % -> {len(on_after)} enabled; everyone from 30 % kept it: {on_before <= on_after}")
+    flags.kill("new-checkout")
+    show("kill switch, qa-1", EvaluationContext("qa-1"))
+    flags.enable("new-checkout")
+    show("enable again, qa-1", EvaluationContext("qa-1"))
+    unknown = flags.evaluate("dark-mode", EvaluationContext("u-1"), default=True)
+    print(f"unknown flag with default True -> {unknown.value} ({unknown.reason})")
+    try:
+        flags.set_rollout("new-checkout", 150)
+    except FlagError as exc:
+        print(f"set_rollout(150) -> error: {exc}")
+    try:
+        flags.kill("dark-mode")
+    except FlagError as exc:
+        print(f"kill('dark-mode') -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

@@ -55,3 +55,14 @@ registry.healthyInstances('orders');   // throws NoHealthyInstanceError
 - Returning expired instances until a background eviction job happens to run.
 - Caching lookups forever in the client, so new instances never get traffic.
 - Forgetting to deregister on graceful shutdown (callers then wait a whole TTL for nothing).
+
+## How to run
+
+`service-discovery.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/servicediscovery/service-discovery.js
+```

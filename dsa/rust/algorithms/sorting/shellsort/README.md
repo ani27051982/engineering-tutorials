@@ -2,6 +2,17 @@
 
 `shell_sort` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `sorting_shellsort`.
+
+```bash
+cd dsa/rust
+cargo run --example sorting_shellsort    # or: make run EXAMPLE=sorting_shellsort
+```
+
 ## What it is
 
 Insertion sort's weakness is that elements move one position at a time. Shell sort first runs

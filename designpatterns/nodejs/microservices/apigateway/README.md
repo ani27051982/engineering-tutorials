@@ -58,3 +58,14 @@ await gateway.handle({ path: '/users/42' }); // { status: 200, headers: { 'x-req
 - `path.startsWith(prefix)` without the segment check.
 - Picking the first matching route instead of the longest.
 - Turning every backend failure into 500 instead of 502/503.
+
+## How to run
+
+`api-gateway.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/apigateway/api-gateway.js
+```

@@ -155,3 +155,54 @@ export class CommandHistory {
     return this.#redoStack.length > 0;
   }
 }
+
+/**
+ * Runnable demo: runs append and delete commands through a
+ * `CommandHistory`, undoes and redoes them, shows that a new command clears
+ * the redo stack, that undo on an empty history is a no-op, that deleting
+ * more than the text holds is undone exactly, and the error for a negative
+ * delete count.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node behavioral/command/text-editor.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Command: text editor with undo / redo ==');
+  const editor = new TextEditor();
+  const history = new CommandHistory();
+  const show = (step) =>
+    console.log(`${step} -> "${editor.text}" (canUndo ${history.canUndo}, canRedo ${history.canRedo})`);
+  history.execute(new AppendCommand(editor, 'Hello'));
+  show("execute(append 'Hello')");
+  history.execute(new AppendCommand(editor, ', world'));
+  show("execute(append ', world')");
+  history.execute(new DeleteCommand(editor, 7));
+  show('execute(delete 7)');
+  history.undo();
+  show('undo()');
+  history.undo();
+  show('undo()');
+  history.redo();
+  show('redo()');
+  history.undo();
+  // A fresh command starts a new branch, so the undone ', world' cannot come back.
+  history.execute(new AppendCommand(editor, '!'));
+  show("undo(), execute(append '!')");
+  console.log(`redo() -> ${history.redo()} (redo stack was cleared)`);
+  // The delete command remembers what it removed, even past the start of the text.
+  history.execute(new DeleteCommand(editor, 100));
+  show('execute(delete 100)');
+  history.undo();
+  show('undo()');
+  console.log(`new CommandHistory().undo() -> ${new CommandHistory().undo()}`);
+  try {
+    new DeleteCommand(editor, -1);
+  } catch (err) {
+    console.log(`new DeleteCommand(editor, -1) -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

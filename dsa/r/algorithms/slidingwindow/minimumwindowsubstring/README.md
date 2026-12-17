@@ -46,6 +46,14 @@ minimum_window_substring("a", "aa")               # ""
 * Folding case: `("aAbB", "ab")` must give `"aAb"`.
 * Recording on `<=`: the leftmost answer is lost.
 
+## How to run
+[`minimum_window_substring.R`](minimum_window_substring.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/slidingwindow/minimumwindowsubstring/minimum_window_substring.R
+```
+
 ## Related lessons
 * [longestsubstringwithoutrepeats](../longestsubstringwithoutrepeats/README.md).
 * [naive](../../stringmatching/naive/README.md): exact substring search.

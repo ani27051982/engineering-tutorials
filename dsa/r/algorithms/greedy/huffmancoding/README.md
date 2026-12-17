@@ -62,6 +62,14 @@ huffman_total_bits(c(a = 45, b = 13, c = 12, d = 16, e = 9, f = 5))  # 224
 * Giving a single symbol the empty code `""`.
 * Recursing down a very skewed tree in R (deep recursion); walk it with a stack.
 
+## How to run
+[`huffman_coding.R`](huffman_coding.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/greedy/huffmancoding/huffman_coding.R
+```
+
 ## Related lessons
 * [graphutil heap](../../graphutil/README.md) and the heap data structure: the priority queue used here.
 * [fractionalknapsack](../fractionalknapsack/README.md), [activityselection](../activityselection/README.md): other greedy proofs by exchange.

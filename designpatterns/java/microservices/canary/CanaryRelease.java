@@ -207,4 +207,46 @@ public final class CanaryRelease {
     public synchronized VersionMetrics stageMetrics() {
         return new VersionMetrics(stage[0], stage[1]);
     }
+
+    /**
+     * Runnable demo of the Canary lesson: users are placed in stable FNV-1a buckets 0..99, so the
+     * same user always sees the same version. A healthy canary is promoted through the stages
+     * 1, 5, 25, 50, 100 % (the share of 200 users on the canary is counted at each stage); a
+     * broken canary is rolled back automatically once its error rate passes the threshold.
+     *
+     * <p>Run from {@code designpatterns/java}: {@code make run CLASS=microservices.canary.CanaryRelease}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Canary: CanaryRelease ==");
+        System.out.println("stableBucket(user-1) -> " + StableHash.stableBucket("user-1") + ", again -> "
+                + StableHash.stableBucket("user-1") + " (deterministic)");
+        CanaryRelease good = new CanaryRelease(r -> GatewayResponse.of(200, "v1"), r -> GatewayResponse.of(200, "v2"), 50);
+        System.out.println("healthy v2, state " + good.state() + ", stages " + STAGES);
+        while (good.state() != CanaryState.COMPLETE) {
+            int percent = good.promote();
+            int onCanary = 0;
+            for (int u = 0; u < 200; u++) {
+                String user = "user-" + u;
+                good.serve(user, GatewayRequest.get("/"));
+                onCanary += CANARY.equals(good.route(user)) ? 1 : 0;
+            }
+            System.out.println("  promote() -> " + percent + " %: " + onCanary + " of 200 users on canary, state " + good.state());
+        }
+
+        CanaryRelease bad = new CanaryRelease(r -> GatewayResponse.of(200, "v1"), r -> GatewayResponse.of(500, "v2"), 50);
+        bad.promote();
+        System.out.println("broken v2, promote() -> " + bad.percent() + " %, route(user-1) -> " + bad.route("user-1"));
+        // Threshold 50 per mille (5 %): one failed canary request out of one is far above it.
+        GatewayResponse r = bad.serve("user-1", GatewayRequest.get("/"));
+        System.out.println("serve(user-1) -> " + r.status() + ", state " + bad.state() + ", percent " + bad.percent()
+                + ", canary metrics " + bad.metrics(CANARY));
+        System.out.println("route(user-1) after rollback -> " + bad.route("user-1"));
+        try {
+            bad.promote();
+        } catch (CanaryException e) {
+            System.out.println("promote() after rollback -> error: " + e.getMessage());
+        }
+    }
 }

@@ -50,4 +50,30 @@ public final class FastPower {
         }
         return result;
     }
+
+    /**
+     * Demo of fast modular exponentiation by repeated squaring: O(log exp) multiplications
+     * instead of exp. Shows a small case, a huge exponent, Fermat's little theorem, edge cases
+     * and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.math.fastpower.FastPower}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Fast power ==");
+        // 3^13: 13 = 0b1101, so multiply in 3^1, 3^4 and 3^8 while squaring the base.
+        System.out.println("fastPower(3, 13, 1000) -> " + fastPower(3, 13, 1000) + " (3^13 = 1594323)");
+        System.out.println("fastPower(2, 10^18, 1_000_007) -> " + fastPower(2, 1_000_000_000_000_000_000L, 1_000_007) + " (about 60 squarings)");
+        // For prime p and a not divisible by p: a^(p-1) = 1 (mod p).
+        System.out.println("fastPower(7, 96, 97) -> " + fastPower(7, 96, 97) + " (Fermat: 97 is prime)");
+        // Edge cases: anything^0 is 1, and everything mod 1 is 0.
+        System.out.println("fastPower(5, 0, 13) -> " + fastPower(5, 0, 13) + ", fastPower(5, 3, 1) -> " + fastPower(5, 3, 1));
+        System.out.println("fastPower(-2, 3, 5) -> " + fastPower(-2, 3, 5) + " (-8 mod 5, never negative)");
+        try {
+            fastPower(2, 10, MAX_MOD + 1);
+        } catch (IllegalArgumentException e) {
+            System.out.println("fastPower(mod = MAX_MOD + 1) -> error: " + e.getMessage());
+        }
+    }
 }

@@ -179,4 +179,51 @@ public final class Sidecar implements ServiceHandler {
         });
         return copy;
     }
+
+    /**
+     * Runnable demo of the Sidecar lesson: the app contains business logic only; the sidecar next
+     * to it adds the request id, injects the platform's auth token (replacing whatever the caller
+     * sent), retries a failed GET once (never a POST), and keeps per-route metrics and a log. The
+     * config is swapped at run time without touching the app; a null token is rejected.
+     *
+     * <p>Run from {@code designpatterns/java}: {@code make run CLASS=microservices.sidecar.Sidecar}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Sidecar ==");
+        int[] calls = {0};
+        ServiceHandler ordersApp = request -> {
+            calls[0]++;
+            // The app fails every other call of /flaky, so a single retry hides the blip.
+            if (request.path().equals("/flaky") && calls[0] % 2 == 1) {
+                return GatewayResponse.of(503, "busy");
+            }
+            return GatewayResponse.of(200, request.method() + " " + request.path() + " as "
+                    + request.headers().get(AUTHORIZATION_HEADER));
+        };
+        Sidecar sidecar = new Sidecar(ordersApp, new SidecarConfig("s3cret", true));
+        GatewayResponse r1 = sidecar.handle(GatewayRequest.get("/orders").withHeader(AUTHORIZATION_HEADER, "Bearer forged"));
+        System.out.println("GET /orders (caller sent a forged token) -> " + r1.status() + " " + r1.body()
+                + " [" + ApiGateway.REQUEST_ID_HEADER + ": " + r1.headers().get(ApiGateway.REQUEST_ID_HEADER) + "]");
+        calls[0] = 0;
+        GatewayResponse r2 = sidecar.handle(GatewayRequest.get("/flaky"));
+        System.out.println("GET /flaky (app answers 503 then 200) -> " + r2.status() + " after " + calls[0] + " app calls");
+        calls[0] = 0;
+        GatewayResponse r3 = sidecar.handle(new GatewayRequest("POST", "/flaky", Map.of(), "{}"));
+        System.out.println("POST /flaky -> " + r3.status() + " after " + calls[0] + " app call (POST is not retried)");
+        // Same app instance, new platform settings: rotated token, retries off.
+        sidecar.reconfigure(new SidecarConfig("rotated", false));
+        System.out.println("reconfigure(rotated, no retry), GET /orders -> " + sidecar.handle(GatewayRequest.get("/orders")).body());
+        System.out.println("metrics() -> " + sidecar.metrics());
+        System.out.println("log() ->");
+        for (String line : sidecar.log()) {
+            System.out.println("  " + line);
+        }
+        try {
+            new SidecarConfig(null, true);
+        } catch (IllegalArgumentException e) {
+            System.out.println("new SidecarConfig(null) -> error: " + e.getMessage());
+        }
+    }
 }

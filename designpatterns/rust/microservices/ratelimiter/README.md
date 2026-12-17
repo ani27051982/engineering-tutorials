@@ -90,3 +90,17 @@ assert_eq!((d.allowed, d.retry_after_ms), (false, 1000)); // send 429 + Retry-Af
   unsigned maths, wrapping to a huge refill).
 * An override that resets the bucket to full, handing out free tokens.
 * One global bucket for all clients, so one client can starve the others.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example microservices_ratelimiter
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

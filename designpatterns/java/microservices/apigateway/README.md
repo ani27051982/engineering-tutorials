@@ -2,6 +2,18 @@
 
 Package `microservices.apigateway` · tests: `tests/unit/microservices/apigateway/`, plus the integration and regression suites.
 
+## How to run
+
+`ApiGateway.java` has a `main` that runs this lesson on a small example and prints one line per step: one entry point routes by longest path prefix to registered service handlers, stamps every request and response with a request id (or keeps the caller's), and turns a missing route, a missing service and a crashing service into 404 / 502 responses. A malformed route is rejected. `HttpGatewayServer` puts the same gateway behind real HTTP; the integration tests use it.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.apigateway.ApiGateway
+# or without make:
+mvn -q compile && java -cp target/classes microservices.apigateway.ApiGateway
+```
+
 ## Concept
 One entry point in front of many services. `Router` picks a service by longest prefix match on path-segment boundaries (`"/"` is a catch-all, no match means 404; see `apigateway.json`). `ApiGateway` forwards to the registered handler and adds an `X-Request-Id` header. `HttpGatewayServer` exposes the gateway over real HTTP with the JDK's built-in `com.sun.net.httpserver`.
 

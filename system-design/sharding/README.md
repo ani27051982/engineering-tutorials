@@ -200,6 +200,18 @@ both the movement and the balance are close to ideal.
 | Cross-shard queries and transactions | slow scatter-gather, no atomicity | choose the shard key so a request touches one shard (tenant id, user id); sagas for the rest |
 | Uneven ring | some nodes 2-3x loaded | 100+ vnodes, weights for bigger machines |
 
+## How to run
+
+`make run` serves the sharded store from [sharding/http_api.py](sharding/http_api.py) on port 8081, and `make run-all` prints the key-movement report shown above ([sharding/report.py](sharding/report.py)) (commands run from this folder):
+
+```bash
+make run        # python3 -m sharding.http_api -> http://127.0.0.1:8081 (Ctrl-C to stop)
+curl -X PUT -d '{"value":"Ada"}' http://127.0.0.1:8081/kv/user:1
+curl http://127.0.0.1:8081/kv/user:1
+curl http://127.0.0.1:8081/shards
+make run-all    # python3 -m sharding.report (finishes on its own)
+```
+
 ## Tests
 
 ```

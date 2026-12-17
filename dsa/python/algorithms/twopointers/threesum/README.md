@@ -48,6 +48,14 @@ assert three_sum([1, 2, 3, 4], 6) == [[1, 2, 3]]
 * Running two pointers on the unsorted input.
 * Using a set of tuples to deduplicate afterwards: works, but hides the O(1)-space skip logic.
 
+## How to run
+Run the demo in `main()` at the end of `three_sum.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.twopointers.threesum.three_sum
+```
+
 ## Related lessons
 [Pair sum](../pairsum/README.md), [remove duplicates](../removeduplicates/README.md)
 (the same "skip equal neighbours" idea).

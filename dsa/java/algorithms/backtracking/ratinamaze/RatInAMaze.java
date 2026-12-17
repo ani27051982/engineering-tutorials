@@ -81,4 +81,41 @@ public final class RatInAMaze {
         }
         visited[r][c] = false; // unmark: other paths may pass through this cell
     }
+
+    /**
+     * Demo of the rat-in-a-maze backtracking search: every path through a 4x4 maze as a string
+     * of moves, a blocked maze, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.backtracking.ratinamaze.RatInAMaze}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Rat in a maze ==");
+        int[][] maze = {
+            {1, 0, 0, 0},
+            {1, 1, 0, 1},
+            {1, 1, 0, 0},
+            {0, 1, 1, 1},
+        };
+        for (int[] row : maze) {
+            StringBuilder line = new StringBuilder("  ");
+            for (int cell : row) {
+                line.append(cell == 1 ? '.' : '#');
+            }
+            System.out.println(line);
+        }
+        // A cell is marked while it is on the current path and unmarked on the way back, so
+        // other paths may still use it.
+        System.out.println("ratInMaze -> " + ratInMaze(maze));
+        System.out.println("ratInMaze(start blocked) -> " + ratInMaze(new int[][] {{0, 1}, {1, 1}}));
+        // Edge case: a 1x1 open maze is solved by the empty path.
+        List<String> single = ratInMaze(new int[][] {{1}});
+        System.out.println("ratInMaze([[1]]) -> " + single.size() + " path, the empty move string \"" + single.get(0) + "\"");
+        try {
+            ratInMaze(new int[][] {{1, 2}, {1, 1}});
+        } catch (IllegalArgumentException e) {
+            System.out.println("ratInMaze(cell value 2) -> error: " + e.getMessage());
+        }
+    }
 }

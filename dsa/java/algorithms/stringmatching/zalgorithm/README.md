@@ -43,6 +43,16 @@ An empty pattern throws `IllegalArgumentException` (`zArray("")` is just `[]`).
 - A separator character that can also occur in the text.
 - Forgetting the `min(right - i, …)` cap, which over-claims beyond what is known to match.
 
+## How to run
+`ZAlgorithm` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.stringmatching.zalgorithm.ZAlgorithm
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.stringmatching.zalgorithm.ZAlgorithm
+```
+
 ## Related lessons
 - [kmp](../kmp/README.md): the prefix function is the "suffix" twin of the Z-array.
 - [naive](../naive/README.md): the shared search contract.

@@ -49,6 +49,14 @@ kosaraju(8, edges)   # list(c(0, 1, 2), c(3, 4, 5), c(6, 7))
 * Using increasing instead of decreasing finish time in pass 2.
 * Recursive DFS in R on large graphs: "evaluation nested too deeply".
 
+## How to run
+[`kosaraju.R`](kosaraju.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/graphordering/kosaraju/kosaraju.R
+```
+
 ## Related lessons
 [tarjan](../tarjan/README.md), [dfs](../../graphtraversal/dfs/README.md),
 [connectedcomponents](../../graphtraversal/connectedcomponents/README.md) (the undirected counterpart).

@@ -56,6 +56,14 @@ matrix_chain(c(10, 10, 10, 10))$parenthesization  # "(A1(A2A3))" (smallest split
 * Using `<=` when scanning `k`: the last minimum wins and the
   parenthesisation differs from the other languages.
 
+## How to run
+[`matrix_chain.R`](matrix_chain.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/dynamicprogramming/matrixchainmultiplication/matrix_chain.R
+```
+
 ## Related lessons
 * [strassen](../../divideandconquer/strassen/README.md): how each single
   product can be computed faster.

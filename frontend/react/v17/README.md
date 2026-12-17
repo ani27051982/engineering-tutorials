@@ -12,7 +12,7 @@ one most React 17 code bases ended up on.
 The app is the same five screens as every other React folder; compare a
 file with its neighbour in `../v16` or `../v18` to see what changed.
 
-## Run it
+## How to run
 
 Node.js **20** (see `.nvmrc`), then:
 

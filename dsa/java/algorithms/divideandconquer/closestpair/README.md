@@ -46,6 +46,16 @@ Fewer than two points throws `IllegalArgumentException`.
   mixing up units.
 - Reading `midX` after the recursion has re-ordered the points.
 
+## How to run
+`ClosestPair` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.divideandconquer.closestpair.ClosestPair
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.divideandconquer.closestpair.ClosestPair
+```
+
 ## Related lessons
 - [mergesort](../mergesort/README.md): the merge-by-y step is its merge.
 - [sorting](../../sorting/README.md): the initial sort by x.

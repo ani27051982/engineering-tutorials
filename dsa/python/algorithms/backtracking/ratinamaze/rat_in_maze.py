@@ -57,3 +57,31 @@ def rat_in_maze(grid: Sequence[Sequence[int]]) -> list[str]:
     if grid[0][0] == 1 and grid[rows - 1][cols - 1] == 1:
         walk(0, 0)
     return sorted(paths)
+
+
+def main() -> None:
+    """Find every simple path through a small maze, show blocked and 1x1 mazes, then a bad cell.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.backtracking.ratinamaze.rat_in_maze
+    """
+    print("== Rat in a maze ==")
+    maze = [
+        [1, 0, 0, 0],
+        [1, 1, 0, 1],
+        [1, 1, 0, 0],
+        [0, 1, 1, 1],
+    ]
+    # Moves: D(own), L(eft), R(ight), U(p). A cell is unmarked on the way back so other paths can use it.
+    print(f"rat_in_maze(maze) -> {rat_in_maze(maze)}")
+    print(f"rat_in_maze([[1, 0], [0, 1]]) -> {rat_in_maze([[1, 0], [0, 1]])} (no way through)")
+    print(f"rat_in_maze([[1]]) -> {rat_in_maze([[1]])} (already there: the empty path)")
+    try:
+        rat_in_maze([[1, 2]])
+    except ValueError as error:
+        print(f"rat_in_maze([[1, 2]]) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

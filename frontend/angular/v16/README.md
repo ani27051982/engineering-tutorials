@@ -10,7 +10,7 @@ This folder builds the same five screens as every other version (todos,
 catalogue with a cart, sign-in, a protected dashboard, what's new) as a
 standalone app whose state lives in signals.
 
-## Run it
+## How to run
 
 Node.js **18** (`.nvmrc`; `nvm use`). From this folder:
 

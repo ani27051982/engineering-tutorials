@@ -137,3 +137,39 @@ export function defaultChain() {
   head.setNext(new Manager()).setNext(new Director());
   return head;
 }
+
+/**
+ * Runnable demo: sends expense claims of rising amounts (integer cents)
+ * down the default TeamLead -> Manager -> Director chain and prints who
+ * approved each one and which handlers it passed. Shows the exact limit
+ * boundary, a claim nobody may approve, a custom chain without a manager,
+ * and the error for a negative amount.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node behavioral/chainofresponsibility/approval-chain.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Chain of Responsibility: expense approval ==');
+  const chain = defaultChain();
+  // 100_000 is exactly the team lead's limit: the check is inclusive.
+  for (const amount of [5_000, 100_000, 100_001, 1_500_000, 2_500_000]) {
+    const { approvedBy, path } = chain.approve(amount);
+    console.log(`approve(${amount}) -> ${approvedBy} via [${path.join(' > ')}]`);
+  }
+  // Handlers are plain objects, so a different chain is just different links.
+  const lead = new TeamLead();
+  lead.setNext(new Director());
+  const result = lead.approve(300_000);
+  console.log(`TeamLead > Director chain, approve(300000) -> ${result.approvedBy} via [${result.path.join(' > ')}]`);
+  console.log(`new Director().nextHandler() -> ${new Director().nextHandler()}`);
+  try {
+    chain.approve(-1);
+  } catch (err) {
+    console.log(`approve(-1) -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

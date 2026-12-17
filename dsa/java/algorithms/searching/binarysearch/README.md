@@ -55,3 +55,13 @@ BinarySearch.searchRotated(List.of(4, 5, 6, 0, 1), 0);    // 3
 - Returning the first match found instead of the leftmost one.
 - Using `searchRotated` on data with duplicates: with `[1, 1, 1, 0, 1]` you cannot tell which
   half is sorted, and the O(log n) guarantee is lost.
+
+## How to run
+`BinarySearch` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.searching.binarysearch.BinarySearch
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.searching.binarysearch.BinarySearch
+```

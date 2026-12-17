@@ -35,6 +35,15 @@ There are no error cases.
 - Allocating `new boolean[n + 1]` for a negative `n` (the `n < 2` check must come first).
 - Starting the crossing out at `2p` (correct but slower) or `p · p` overflowing in `int`.
 
+## How to run
+`Sieve` has a `main` that demonstrates this lesson and prints each step. From the repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.math.sieve.Sieve
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.math.sieve.Sieve
+```
+
 ## Related lessons
 - [gcdlcm](../gcdlcm/README.md): coprimality instead of primality.
 - [modularinverse](../modularinverse/README.md): inverses exist for every non-zero value mod a prime.

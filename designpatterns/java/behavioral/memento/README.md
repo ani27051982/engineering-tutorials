@@ -2,6 +2,18 @@
 
 Package `behavioral.memento` · tests: `tests/unit/behavioral/memento/`, plus the integration and regression suites.
 
+## How to run
+
+`Editor.java` has a `main` that runs this lesson on a small example and prints one line per step: the editor saves opaque snapshots of its text and cursor, a bounded `History` keeps the newest ones, and restoring brings back an exact earlier state. Shows the size bound dropping the oldest snapshot and the errors for an empty history and a snapshot from another editor.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=behavioral.memento.Editor
+# or without make:
+mvn -q compile && java -cp target/classes behavioral.memento.Editor
+```
+
 ## Concept
 Captures an object's state so it can be restored later, without exposing that state to anyone else. The `Editor` (originator) saves its text and cursor into an `Editor.Snapshot` (memento); `History<S>` (caretaker) keeps snapshots on a bounded undo stack. Behaviour matches `memento.json` (contract: `designpatterns/contracts/gof2.md`).
 

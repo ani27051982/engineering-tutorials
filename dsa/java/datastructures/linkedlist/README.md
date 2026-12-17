@@ -184,6 +184,16 @@ anything where "after the last comes the first".
 - A single node that does not point to itself; popping it without setting `tail = null`.
 - `rotate(k)` without `k mod size`: rotate(1,000,000,000) on 5 elements should take 0 steps.
 
+## How to run
+`SinglyLinkedList` has a `main` that demonstrates this lesson (it covers `DoublyLinkedList` and
+`CircularLinkedList` too) and prints each step. From the repository root:
+```bash
+cd dsa/java
+make run CLASS=datastructures.linkedlist.SinglyLinkedList
+# or, without make:
+mvn -q compile && java -cp target/classes datastructures.linkedlist.SinglyLinkedList
+```
+
 ## Related lessons
 [array](../array/README.md), [stack](../stack/README.md), [queue](../queue/README.md) (deque),
 [hashtable](../hashtable/README.md) (chains are lists).

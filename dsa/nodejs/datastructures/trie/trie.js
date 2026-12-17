@@ -220,3 +220,57 @@ export class Trie {
     return a > b ? 1 : 0;
   }
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link Trie}: inserts sharing prefixes, search versus startsWith, prefix
+ * counts, autocomplete, deleting with pruning, and the empty-prefix edge case.
+ *
+ * Run from `dsa/nodejs`: `node datastructures/trie/trie.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Trie ==');
+  const trie = Trie.from(['car', 'cart', 'care', 'cat', 'dog']);
+  // Shared prefixes share nodes: "car", "cart", "care" and "cat" all reuse c -> a.
+  console.log(`from ["car", "cart", "care", "cat", "dog"] -> ${trie.size()} words, ${trie.nodeCount()} nodes`);
+  run('insert("car") again', () => trie.insert('car'));
+  // "ca" is a prefix of stored words but was never inserted as a word itself.
+  run('search("ca"), startsWith("ca")', () => [trie.search('ca'), trie.startsWith('ca')]);
+  run('countPrefix("car")', () => trie.countPrefix('car'));
+  run('autocomplete("ca")', () => trie.autocomplete('ca'));
+  // Deleting "cart" also prunes its now-useless "t" node; "car" stays.
+  run('delete("cart")', () => trie.delete('cart'));
+  console.log(`after delete -> ${trie.size()} words, ${trie.nodeCount()} nodes, autocomplete("car") ${show(trie.autocomplete('car'))}`);
+  run('delete("ca") (a prefix, not a word)', () => trie.delete('ca'));
+  run('edge case: autocomplete("") (every word)', () => trie.autocomplete(''));
+  // There is no error path: absent words and prefixes are answered with false, 0 or [].
+  run('autocomplete("x") (nothing matches)', () => trie.autocomplete('x'));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

@@ -69,3 +69,40 @@ def sudoku_solve(grid: Sequence[Sequence[int]]) -> list[list[int]]:
     if not fill(0):
         raise ValueError("puzzle has no solution")
     return board
+
+
+def main() -> None:
+    """Solve a classic sudoku by backtracking, then a puzzle whose givens clash.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.backtracking.sudokusolver.sudoku_solver
+    """
+    print("== Sudoku solver ==")
+    puzzle = [
+        [5, 3, 0, 0, 7, 0, 0, 0, 0],
+        [6, 0, 0, 1, 9, 5, 0, 0, 0],
+        [0, 9, 8, 0, 0, 0, 0, 6, 0],
+        [8, 0, 0, 0, 6, 0, 0, 0, 3],
+        [4, 0, 0, 8, 0, 3, 0, 0, 1],
+        [7, 0, 0, 0, 2, 0, 0, 0, 6],
+        [0, 6, 0, 0, 0, 0, 2, 8, 0],
+        [0, 0, 0, 4, 1, 9, 0, 0, 5],
+        [0, 0, 0, 0, 8, 0, 0, 7, 9],
+    ]
+    # Try each digit in the first empty cell; undo it and try the next when a later cell gets stuck.
+    solved = sudoku_solve(puzzle)
+    print("sudoku_solve(puzzle) ->")
+    for row in solved:
+        print("  " + " ".join(str(d) for d in row))
+    print(f"puzzle unchanged -> {puzzle[0]}")
+    clashing = [row[:] for row in puzzle]
+    clashing[0][2] = 5  # a second 5 in row 0
+    try:
+        sudoku_solve(clashing)
+    except ValueError as error:
+        print(f"sudoku_solve(two 5s in row 0) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

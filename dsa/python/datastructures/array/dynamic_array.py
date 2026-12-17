@@ -144,3 +144,40 @@ class DynamicArray(Generic[T]):
         for i in range(self._size):
             bigger[i] = self._slots[i]
         self._slots = bigger
+
+
+def main() -> None:
+    """Show the dynamic array growing, shifting on insert/remove and rejecting bad indices.
+
+    Run from ``dsa/python``::
+
+        python3 -m datastructures.array.dynamic_array
+    """
+    print("== Dynamic array ==")
+    array: DynamicArray[int] = DynamicArray()
+    print(f"new array -> {array.to_list()} (size {array.size()}, capacity {array.capacity()})")
+    # Capacity starts at 4, so the fifth push forces a grow-and-copy to 8.
+    for value in (10, 20, 30, 40, 50):
+        array.push(value)
+    print(
+        f"push 10, 20, 30, 40, 50 -> {array.to_list()} (size {array.size()}, capacity {array.capacity()})"
+    )
+    print(f"get(2) -> {array.get(2)}")
+    array.set(0, 11)
+    print(f"set(0, 11) -> {array.to_list()}")
+    # insert and remove are O(n): every element after the index has to shift.
+    array.insert(1, 15)
+    print(f"insert(1, 15) -> {array.to_list()}")
+    print(f"remove(3) -> {array.remove(3)}, now {array.to_list()}")
+    print(f"index_of(40) -> {array.index_of(40)}, index_of(99) -> {array.index_of(99)}")
+    # Edge case: insert at index == size is allowed and behaves like push.
+    array.insert(array.size(), 60)
+    print(f"insert(size, 60) -> {array.to_list()} (size {array.size()}, capacity {array.capacity()})")
+    try:
+        array.get(99)
+    except IndexError as error:
+        print(f"get(99) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

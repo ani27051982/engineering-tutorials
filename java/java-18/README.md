@@ -230,7 +230,7 @@ Both need `--add-modules` and their APIs changed in every release, so this folde
 them instead of pinning code to an API that no later JDK has. The Java 19 and 20 folders show
 the FFM API with code.
 
-## Run it
+## How to run
 
 Use the JDK named in `.java-version` (18). Because of the preview example, the build passes
 `--enable-preview`, which only works on exactly JDK 18.
@@ -250,6 +250,55 @@ profile leaves out the `preview` packages and flags:
 ```
 JAVA_HOME=/path/to/jdk-21 mvn test -Pno-preview -Dmaven.compiler.release=18
 ```
+
+### Run the examples
+
+Every class in the table below has its own `main`, which prints the same deterministic demo that
+the regression suite compares with `tests/regression/golden/` (the child-JVM entry points marked
+in the table print what the integration tests check instead). From this folder, on the JDK in
+`.java-version`:
+
+```bash
+make run DEMO=com.tutorials.java18.utf8default.Utf8ByDefault   # one example
+make run-all      # compile once, then every class in the table; stops at the first failure
+make list-mains   # the classes run-all runs
+```
+
+Without make, with the JVM flags the test JVM gets from `pom.xml` (the Makefile's `JAVA_FLAGS`):
+
+```bash
+mvn -q compile && java --enable-preview -cp target/classes \
+     com.tutorials.java18.utf8default.Utf8ByDefault
+```
+
+Two classes are entry points for child JVMs; `make run` and `make run-all` start them the way
+the tests do. `SystemLookupMain` needs the provider registration from `samples/inet-resolver` on
+the class path (without it every `*.tutorial.test` name goes to the real DNS and fails):
+
+```bash
+java --enable-preview -cp target/classes:samples/inet-resolver \
+     com.tutorials.java18.inetaddressresolver.SystemLookupMain
+```
+
+`CharsetReport` prints this machine's charset settings, so its `native.encoding` line depends on
+your OS locale; add `-Dfile.encoding=COMPAT` by hand to see the pre-18 default.
+
+### Main class per feature
+
+| Feature | Main class |
+|---|---|
+| Core reflection reimplemented with method handles | `com.tutorials.java18.corereflection.MethodHandleReflection` |
+| Deprecate finalization for removal | `com.tutorials.java18.finalization.CleanerInsteadOfFinalize` |
+| Internet-address resolution SPI | `com.tutorials.java18.inetaddressresolver.ResolverExample` |
+| Internet-address resolution SPI: system-wide look-ups (child-JVM entry point) | `com.tutorials.java18.inetaddressresolver.SystemLookupMain` |
+| Code snippets in Javadoc (`@snippet`) | `com.tutorials.java18.javadocsnippets.JavadocSnippets` |
+| Ceiling / exact division | `com.tutorials.java18.mathdivision.CeilingDivision` |
+| Pattern matching for `switch` | `com.tutorials.java18.preview.patternswitch.PatternSwitch` |
+| Reproducible `Properties.store` | `com.tutorials.java18.propertiesstore.ReproducibleProperties` |
+| Simple Web Server (`jwebserver`, `SimpleFileServer`) | `com.tutorials.java18.simplewebserver.SimpleWebServerExample` |
+| Small API additions | `com.tutorials.java18.smallapis.SmallApiAdditions` |
+| UTF-8 by default: charset report (child-JVM probe) | `com.tutorials.java18.utf8default.CharsetReport` |
+| UTF-8 by default | `com.tutorials.java18.utf8default.Utf8ByDefault` |
 
 ## Upgrading from Java 17
 

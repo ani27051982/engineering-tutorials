@@ -148,3 +148,40 @@ class Forest:
         with_flyweight = len(self._trees) * per_tree + shared
         without = sum(COORDINATE_BYTES + tree.type.intrinsic_bytes() for tree in self._trees)
         return MemoryEstimate(with_flyweight, without)
+
+
+def main() -> None:
+    """Demo: many trees share a few ``TreeType`` objects; the memory estimate shows the saving.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m structural.flyweight.forest
+    """
+    print("== Flyweight (forest) ==")
+    forest = Forest()
+    first = forest.plant_tree(1, 2, "Oak", "green", "rough")
+    second = forest.plant_tree(5, 9, "Oak", "green", "rough")
+    forest.plant_tree(3, 3, "Birch", "white", "smooth")
+    print(f"plant 2 oaks and 1 birch -> {forest.tree_count()} trees, {forest.type_count()} types")
+    # Both oaks point at the very same TreeType object: that is the sharing.
+    print(f"oaks share one type object -> {first.type is second.type}")
+    for line in forest.draw():
+        print(f"  {line}")
+    # With only 3 trees the shared types cost more than they save (a negative saving).
+    small = forest.memory_estimate()
+    print(f"memory estimate (3 trees) -> with {small.with_flyweight} B, without {small.without_flyweight} B")
+    print(f"  saved {small.saved} B")
+    for i in range(97):
+        forest.plant_tree(i, i * 2, "Oak", "green", "rough")
+    big = forest.memory_estimate()
+    print(f"after 97 more oaks -> {forest.tree_count()} trees, {forest.type_count()} types")
+    print(f"memory estimate (100 trees) -> with {big.with_flyweight} B, without {big.without_flyweight} B")
+    print(f"  saved {big.saved} B")
+    try:
+        forest.plant_tree(0, 0, "Pine", " ", "needles")
+    except ValueError as exc:
+        print(f"plant_tree with a blank color -> error: {exc} ({forest.type_count()} types, nothing planted)")
+
+
+if __name__ == "__main__":
+    main()

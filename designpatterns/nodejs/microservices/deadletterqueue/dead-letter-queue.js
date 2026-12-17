@@ -174,3 +174,52 @@ export class RetryingConsumer {
     return [...this.#acked];
   }
 }
+
+/**
+ * Runnable demo: a consumer allows each message three attempts. A poison
+ * message fails every time and is moved to the dead letter queue with its
+ * reason, while the healthy messages behind it are still processed (a
+ * failed message goes to the back of the queue). After the bug is "fixed",
+ * `redrive` puts the dead letter back with a fresh attempt count and it is
+ * processed. Ends with an invalid `maxAttempts`.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/deadletterqueue/dead-letter-queue.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Dead Letter Queue: bounded retries, DLQ, redrive ==');
+  const queue = new WorkQueue();
+  const dlq = new DeadLetterQueue();
+  let poisonFixed = false;
+  const consumer = new RetryingConsumer(
+    queue,
+    dlq,
+    (m) => {
+      if (m.body.startsWith('poison') && !poisonFixed) throw new Error(`cannot parse ${m.body}`);
+    },
+    3,
+  );
+  queue.publish('m1', 'poison {');
+  queue.publish('m2', 'hello');
+  queue.publish('m3', 'world');
+  console.log(`published m1 (poison), m2, m3 -> depth ${queue.depth()}`);
+  const deliveries = consumer.drain();
+  console.log(`drain() -> ${deliveries.map((d) => `${d.messageId} ${d.outcome} #${d.attempt}`).join(', ')}`);
+  console.log(`acked() -> [${consumer.acked().join(', ')}]; queue depth ${queue.depth()}`);
+  console.log(`dlq.entries() -> ${JSON.stringify(dlq.entries())}`);
+  // After the fix ships, the dead letters are replayed instead of lost.
+  poisonFixed = true;
+  console.log(`redrive(queue) -> ${dlq.redrive(queue)} message(s); dlq size ${dlq.size()}`);
+  console.log(`processNext() -> ${JSON.stringify(consumer.processNext())}`);
+  console.log(`processNext() on an empty queue -> ${consumer.processNext()}`);
+  try {
+    new RetryingConsumer(queue, dlq, () => {}, 0);
+  } catch (err) {
+    console.log(`maxAttempts 0 -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

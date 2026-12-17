@@ -201,3 +201,37 @@ class BulkheadRegistry:
     def names(self) -> list[str]:
         """All registered names, sorted."""
         return sorted(self._bulkheads)
+
+
+def main() -> None:
+    """Demo: per-dependency pools: admit, queue, reject, hand a slot to the oldest waiter.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.bulkhead.bulkhead
+    """
+    print("== Bulkhead ==")
+    registry = BulkheadRegistry()
+    payments = registry.register("payments", max_concurrent=2, max_queue=1)
+    registry.register("search", max_concurrent=5, max_queue=0)
+    print(f"registry names -> {registry.names()}")
+    for call_id in ("c1", "c2", "c3", "c4"):
+        print(f"payments.acquire({call_id!r}) -> {payments.acquire(call_id)}")
+    print(f"active {payments.active_count}, queued {payments.queued_count}, rejected {payments.rejected_count}, "
+          f"saturated {payments.is_saturated}")
+    # Releasing a slot hands it straight to the oldest queued call (FIFO, no race).
+    print(f"payments.release('c1') -> promoted {payments.release('c1')}")
+    # Slow payments cannot starve search: it has its own pool.
+    print(f"search.execute(...) while payments is full -> {registry.get('search').execute(lambda: 'results')}")
+    try:
+        payments.execute(lambda: "charge")
+    except BulkheadFullError as exc:
+        print(f"payments.execute(...) while full -> error: {exc} (HTTP {exc.http_status})")
+    try:
+        payments.release("c4")
+    except ValueError as exc:
+        print(f"release('c4') (rejected earlier) -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

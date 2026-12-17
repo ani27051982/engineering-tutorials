@@ -152,3 +152,60 @@ StranglerRouter <- R6::R6Class(
     }
   )
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Strangler Fig lesson: runs only when this file is executed.
+#'
+#' Moves routes from a legacy app to a modern one prefix by prefix: shadow mode
+#' compares answers without serving them, migrate switches traffic, rollback
+#' undoes it.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/stranglerfig/stranglerfig.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Strangler Fig ==\n")
+  # Both apps answer "<path> total=10.00"; the modern one has a formatting bug on /orders/7.
+  legacy <- function(req) http_response(200L, sprintf("%s total=10.00", req$path))
+  modern <- function(req) http_response(200L, sprintf("%s total=%s", req$path, if (req$path == "/orders/7") "10.0" else "10.00"))
+  router <- StranglerRouter$new(legacy, modern)
+  get <- function(path) sprintf("%s (route: %s)", router$handle(list(method = "GET", path = path))$body, router$route(path))
+  show("no routes yet: route('/orders/7')", router$route("/orders/7"))
+  # Shadow: users still get legacy, but the modern answer is compared in the background.
+  router$shadow("/orders")
+  show("shadow('/orders'); GET /orders/7", get("/orders/7"))
+  show("GET /orders/8", get("/orders/8"))
+  show("mismatches()", router$mismatches())
+  router$migrate("/orders")$migrate("/users")
+  show("migrate('/orders'), migrate('/users'); routes()", router$routes())
+  show("GET /orders/7", get("/orders/7"))
+  show("GET /invoices/1 (never touched)", get("/invoices/1"))
+  # Rollback is one call: the prefix falls back to legacy.
+  router$rollback("/users")
+  show("rollback('/users'); route('/users/3')", router$route("/users/3"))
+  show("migrate('/orders') again", attempt(router$migrate("/orders")))
+  show("shadow('/billing/')", attempt(router$shadow("/billing/")))
+  show("rollback('/invoices')", attempt(router$rollback("/invoices")))
+})

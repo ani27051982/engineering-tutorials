@@ -47,3 +47,11 @@ assert dijkstra(5, edges, directed=True, source=0) == [0, 3, 1, 4, 7]
 * Forgetting the stale-entry check: correct but much slower on dense graphs.
 * Marking a vertex done when it is **pushed** rather than when it is popped.
 * Using `float("inf")` and then returning it: the shared contract uses `-1` for unreachable.
+
+## How to run
+Run the demo in `main()` at the end of `dijkstra.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.shortestpath.dijkstra.dijkstra
+```

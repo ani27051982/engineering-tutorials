@@ -66,3 +66,14 @@ assert order.state == "PAID"
 - Letting terminal states accept events ("pay a delivered order").
 - Re-introducing a `switch` on the state name in the context, which defeats
   the pattern.
+
+## How to run
+
+The `main()` at the end of [order_state.py](order_state.py) is a runnable demo
+(walk an order through its lifecycle and try transitions that are not allowed);
+run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m behavioral.state.order_state
+```

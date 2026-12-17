@@ -61,3 +61,56 @@ export function ratInMaze(grid) {
   go(0, 0);
   return out.sort(); // already sorted by the D, L, R, U order; sorting makes it explicit
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link ratInMaze}: every path through a small maze as D/L/R/U moves, a
+ * blocked exit, a 1x1 maze and the errors for an empty or invalid grid.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/backtracking/ratinamaze/rat-in-a-maze.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Rat in a maze ==');
+  const maze = [
+    [1, 0, 0, 0],
+    [1, 1, 0, 1],
+    [1, 1, 0, 0],
+    [0, 1, 1, 1],
+  ];
+  maze.forEach((row) => console.log(`  ${row.join(' ')}`));
+  // Mark a cell on entry and unmark it on exit, so a path never revisits a cell but other
+  // paths still can.
+  run('ratInMaze(maze) (all paths, sorted)', () => ratInMaze(maze));
+  run('exit blocked', () => ratInMaze([[1, 1], [1, 0]]));
+  run('edge case: 1x1 open grid (the empty path)', () => ratInMaze([[1]]));
+  run('error: empty grid', () => ratInMaze([]));
+  run('error: a cell with value 2', () => ratInMaze([[1, 2]]));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

@@ -41,6 +41,16 @@ Returns `Long[][]`; `null` means unreachable, and `n = 0` gives an empty matrix.
 - Initialising `d[u][v] = w` instead of the minimum: the last parallel edge wins.
 - Forgetting to check the diagonal for negative cycles.
 
+## How to run
+`FloydWarshall` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.shortestpath.floydwarshall.FloydWarshall
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.shortestpath.floydwarshall.FloydWarshall
+```
+
 ## Related lessons
 [dijkstra](../dijkstra/README.md), [bellmanford](../bellmanford/README.md) (row `s` of the
 matrix equals Bellman-Ford from `s`).

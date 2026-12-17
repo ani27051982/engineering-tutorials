@@ -4,6 +4,18 @@ Package `tutorials/dsa/datastructures/string`: `builder.go` (`Builder`),
 `functions.go` (`ReverseWords`, `IsAnagram`, `RLEEncode`, `RLEDecode`,
 `LongestCommonPrefix`), `string.go` (package doc, errors).
 
+## How to run
+
+The demo runs the lesson's code on small inputs and prints each step, the
+edge cases and, where the API can fail, the error it returns. Go cannot put a
+runnable `main` in a library package, so the demo is `demo/main.go`, a small
+`package main` next to the lesson. Run it from the language folder:
+
+```bash
+cd dsa/go
+go run ./datastructures/string/demo
+```
+
 The package name is the folder name, `string`. Because that is also Go's
 built-in type, import it under another name:
 

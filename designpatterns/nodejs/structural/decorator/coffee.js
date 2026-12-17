@@ -183,3 +183,43 @@ export function makeBeverage(base, addons = []) {
   }
   return beverage;
 }
+
+/**
+ * Runnable demo: wraps an espresso in add-on decorators one layer at a time,
+ * printing the description and cost (integer cents) after each layer, then
+ * builds the same kind of order from menu names with `makeBeverage` and shows
+ * the errors for an unknown menu item and a decorator that wraps nothing.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node structural/decorator/coffee.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Decorator: coffee add-ons ==');
+  const cents = (value) => `${value} cents`;
+  let drink = new Espresso();
+  console.log(`Espresso -> "${drink.description()}" ${cents(drink.cost())}`);
+  // Each decorator is a Beverage that wraps a Beverage, so they stack freely.
+  for (const AddOnClass of [Milk, Sugar, Whip]) {
+    drink = new AddOnClass(drink);
+    console.log(`+ ${AddOnClass.name} -> "${drink.description()}" ${cents(drink.cost())}`);
+  }
+  const double = makeBeverage('house_blend', ['milk', 'milk']);
+  console.log(`makeBeverage('house_blend', ['milk', 'milk']) -> "${double.description()}" ${cents(double.cost())}`);
+  const plain = makeBeverage('espresso');
+  console.log(`makeBeverage('espresso') (no add-ons) -> "${plain.description()}" ${cents(plain.cost())}`);
+  try {
+    makeBeverage('espresso', ['caramel']);
+  } catch (err) {
+    console.log(`makeBeverage('espresso', ['caramel']) -> error: ${err.name}: ${err.message}`);
+  }
+  try {
+    new Milk({ cost: () => 0 });
+  } catch (err) {
+    console.log(`new Milk(not a Beverage) -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

@@ -89,3 +89,14 @@ page = catalog.execute(lambda: "page:sku-1")   # payments cannot block this
 * Letting the synchronous wrapper grab a free slot while others wait in the
   queue (it would overtake them).
 * No timeout on the protected call: a hung call holds its slot forever.
+
+## How to run
+
+The `main()` at the end of [bulkhead.py](bulkhead.py) is a runnable demo
+(per-dependency pools: admit, queue, reject, hand a slot to the oldest waiter);
+run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.bulkhead.bulkhead
+```

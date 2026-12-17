@@ -266,7 +266,10 @@ same request without the `headers` condition (ambiguous mapping).
   named pins (no trailing-slash match, suffix is part of the variable, `instance` is set,
   literal path wins, unknown parameters ignored, problem media type).
 
-## Run it
+## How to run
+
+A Spring MVC app without Boot is deployed to a servlet container, so its `main` is the small
+embedded-Tomcat launcher [`tests/support/DevServer.java`](tests/support/DevServer.java); `make run` starts it.
 
 ```bash
 export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64

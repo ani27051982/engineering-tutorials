@@ -42,6 +42,14 @@ bitmask_subsets(c(1, 2, 3))
 * Reading bit `n − 1 − i` for `items[i]` (reversed element order).
 * Looping `mask < 2^n − 1`: the full set is dropped.
 
+## How to run
+[`bitmask_subsets.R`](bitmask_subsets.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/bitmanipulation/bitmasksubsets/bitmask_subsets.R
+```
+
 ## Related lessons
 * [subsets](../../backtracking/subsets/README.md): the same power set in backtracking order.
 * [countsetbits](../countsetbits/README.md): the size of the subset for a mask.

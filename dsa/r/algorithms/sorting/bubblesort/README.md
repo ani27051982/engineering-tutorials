@@ -51,6 +51,14 @@ bubble_sort_by_key(list(list(2, "x"), list(1, "y"), list(2, "z")))      # (1,y) 
 * Writing `for (i in 1:(end - 1))` when `end` can be 1: in R `1:0` is
   `c(1, 0)`, not empty. Use `seq_len()`.
 
+## How to run
+[`bubble_sort.R`](bubble_sort.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/sorting/bubblesort/bubble_sort.R
+```
+
 ## Related lessons
 [insertionsort](../insertionsort/README.md) (same O(n²) class, fewer writes),
 [selectionsort](../selectionsort/README.md), [shellsort](../shellsort/README.md).

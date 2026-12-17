@@ -3,6 +3,17 @@
 `Queue<T>` in [`mod.rs`](mod.rs): first in, first out (FIFO), stored in a ring buffer.
 `Deque<T>` in [`deque.rs`](deque.rs): the double-ended version, described in its own section below.
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `queue`.
+
+```bash
+cd dsa/rust
+cargo run --example queue    # or: make run EXAMPLE=queue
+```
+
 ## Concept
 
 A naive array queue that dequeues from index 0 shifts every element each time (O(n)). A

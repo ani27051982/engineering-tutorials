@@ -228,7 +228,7 @@ preview (JEP 465) was planned, but the design was withdrawn and **Java 23 has no
 code using them does not compile, with or without `--enable-preview`. Use `String.format`,
 `formatted(...)` or `MessageFormat` instead; a redesigned feature may come back in a later release.
 
-## Run it
+## How to run
 
 Use the JDK named in `.java-version` (23):
 
@@ -248,6 +248,43 @@ By hand after `mvn -q compile`:
 java --enable-preview --add-modules jdk.incubator.vector --enable-native-access=ALL-UNNAMED \
      -cp target/classes com.tutorials.java23.coreapis.CoreApisExample
 ```
+
+### Run the examples
+
+Every class in the table below has its own `main`, which prints the same deterministic demo that
+the regression suite compares with `tests/regression/golden/`. From this folder, on the JDK in
+`.java-version`:
+
+```bash
+make run DEMO=com.tutorials.java23.markdowndoc.MarkdownDocExample   # one example
+make run-all      # compile once, then every class in the table; stops at the first failure
+make list-mains   # the classes run-all runs
+```
+
+Without make, with the JVM flags the test JVM gets from `pom.xml` (the Makefile's `JAVA_FLAGS`):
+
+```bash
+mvn -q compile && java --enable-preview --add-modules jdk.incubator.vector --enable-native-access=ALL-UNNAMED \
+     -cp target/classes com.tutorials.java23.markdowndoc.MarkdownDocExample
+```
+
+### Main class per feature
+
+| Feature | Main class |
+|---|---|
+| Smaller API changes (`NumberFormat.setStrict`, `Instant.until`, ...) | `com.tutorials.java23.coreapis.CoreApisExample` |
+| ZGC: generational mode by default | `com.tutorials.java23.generationalzgcdefault.GenerationalZgcDefaultExample` |
+| Markdown documentation comments | `com.tutorials.java23.markdowndoc.MarkdownDocExample` |
+| Class-File API | `com.tutorials.java23.preview.classfile.ClassFileExample` |
+| Flexible constructor bodies | `com.tutorials.java23.preview.flexibleconstructors.FlexibleConstructorsExample` |
+| Stream gatherers | `com.tutorials.java23.preview.gatherers.GatherersExample` |
+| Implicitly declared classes and instance main methods | `com.tutorials.java23.preview.implicitclasses.ImplicitClassesExample` |
+| Module import declarations | `com.tutorials.java23.preview.moduleimports.ModuleImportsExample` |
+| Primitive types in patterns, `instanceof` and `switch` | `com.tutorials.java23.preview.primitivepatterns.PrimitivePatternsExample` |
+| Scoped values | `com.tutorials.java23.preview.scopedvalues.ScopedValuesExample` |
+| Structured concurrency | `com.tutorials.java23.preview.structuredconcurrency.StructuredConcurrencyExample` |
+| Deprecate the memory-access methods in `sun.misc.Unsafe` for removal | `com.tutorials.java23.unsafedeprecation.UnsafeDeprecationExample` |
+| Vector API | `com.tutorials.java23.vectorapi.VectorApiExample` |
 
 ## Upgrading from Java 22
 

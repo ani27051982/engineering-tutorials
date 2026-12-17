@@ -52,6 +52,14 @@ assert subsets([]) == [[]]
 * Appending `current` itself: every entry aliases the same list, which ends up `[]`.
 * Looping from 0 instead of `start`: produces permutations of subsets and duplicates.
 
+## How to run
+Run the demo in `main()` at the end of `subsets.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.backtracking.subsets.subsets
+```
+
 ## Related lessons
 [Bitmask subsets](../../bitmanipulation/bitmasksubsets/README.md),
 [permutations](../permutations/README.md).

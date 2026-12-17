@@ -89,6 +89,14 @@ assert jobs.drain() == [[1, "fix bug"], [2, "write tests"], [2, "write docs"]]
 * Building with n pushes (O(n log n)) when bottom-up heapify is O(n).
 * Off-by-one parent/child formulas when switching between 0- and 1-based arrays.
 
+## How to run
+Run the demo in `main()` at the end of `binary_heap.py`; it prints each step of the lesson, the max-heap and the priority queue included. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m datastructures.heap.binary_heap
+```
+
 ## Related lessons
 [heapsort](../../algorithms/sorting/heapsort/README.md) (sorting in place with a max-heap),
 [dijkstra](../../algorithms/shortestpath/dijkstra/README.md) (priority queue of distances),

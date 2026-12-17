@@ -72,6 +72,16 @@ a.spiralOrder();                   // [1, 2, 3, 6, 5, 4]
 - Staircase search starting at the top-left (both moves increase, so there is no decision).
 - Silent `int` overflow in sums of products.
 
+## How to run
+`Matrix` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=datastructures.matrix.Matrix
+# or, without make:
+mvn -q compile && java -cp target/classes datastructures.matrix.Matrix
+```
+
 ## Related lessons
 [array](../array/README.md), [strassen and divide and conquer](../../algorithms/divideandconquer/README.md),
 [binarysearch](../../algorithms/searching/binarysearch/README.md),

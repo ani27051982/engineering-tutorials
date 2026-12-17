@@ -52,3 +52,30 @@ def fractional_knapsack(weights: Sequence[int], values: Sequence[int], capacity:
         total += values[i] * take / weights[i]
         room -= take
     return total
+
+
+def main() -> None:
+    """Fill a knapsack by best value per weight, splitting the last item, then a zero weight.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.greedy.fractionalknapsack.fractional_knapsack
+    """
+    print("== Fractional knapsack ==")
+    weights, values = [10, 20, 30], [60, 100, 120]
+    # Ratios 6, 5, 4: take all of the first two (weight 30), then 20/30 of the third.
+    print(f"fractional_knapsack({weights}, {values}, 50) -> {fractional_knapsack(weights, values, 50)}")
+    # Being allowed to split items is exactly why greedy is optimal here but not for 0/1 knapsack.
+    print(
+        f"fractional_knapsack({weights}, {values}, 100) -> {fractional_knapsack(weights, values, 100)} "
+        "(everything fits)"
+    )
+    print(f"fractional_knapsack({weights}, {values}, 0) -> {fractional_knapsack(weights, values, 0)}")
+    try:
+        fractional_knapsack([0, 5], [10, 20], 5)
+    except ValueError as error:
+        print(f"fractional_knapsack([0, 5], [10, 20], 5) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

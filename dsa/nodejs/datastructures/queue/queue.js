@@ -125,3 +125,68 @@ export class Queue {
     if (this.#count === 0) throw new EmptyCollectionError(`${operation} on an empty queue`);
   }
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link Queue} and the {@link Deque} variant in this folder: FIFO order, the
+ * ring buffer wrapping and growing, both ends of the deque, and the errors on an empty queue.
+ *
+ * Run from `dsa/nodejs`: `node datastructures/queue/queue.js`
+ *
+ * @returns {Promise<void>}
+ */
+async function main() {
+  // Loaded lazily so importing queue.js never loads the deque lesson.
+  const { Deque } = await import('./deque.js');
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Queue (ring buffer) ==');
+  const q = new Queue();
+  for (const v of [1, 2, 3]) q.enqueue(v);
+  console.log(`enqueue 1, 2, 3 -> ${show(q.toList())} (capacity ${q.capacity()})`);
+  run('peek() (front)', () => q.peek());
+  run('dequeue() (first in, first out)', () => q.dequeue());
+  // The head has moved on: 4 takes the last slot, 5 wraps round to slot 0, and 6 finds the
+  // ring full, so it grows by unrolling the ring into a fresh array in queue order.
+  for (const v of [4, 5, 6]) q.enqueue(v);
+  console.log(`enqueue 4, 5, 6 -> ${show(q.toList())} (size ${q.size()}, capacity ${q.capacity()})`);
+  run('edge case: new Queue().isEmpty()', () => new Queue().isEmpty());
+  run('dequeue() on an empty queue', () => new Queue().dequeue());
+
+  console.log('== Deque (double-ended queue) ==');
+  const d = new Deque();
+  d.pushBack(2);
+  d.pushBack(3);
+  d.pushFront(1);
+  d.pushFront(0);
+  console.log(`pushBack 2, 3; pushFront 1, 0 -> ${show(d.toList())}`);
+  run('peekFront(), peekBack()', () => [d.peekFront(), d.peekBack()]);
+  run('popFront(), popBack()', () => [d.popFront(), d.popBack()]);
+  run('get(1)', () => d.get(1));
+  run('get(5)', () => d.get(5));
+  run('popBack() on an empty deque', () => new Deque().popBack());
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

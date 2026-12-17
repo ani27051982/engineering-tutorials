@@ -54,6 +54,16 @@ lisLength([7, 7, 7, 7]);                    // 1 (strictly increasing)
 - Rebuilding from patience piles and expecting the canonical answer: it returns `[2, 3, 7, 18]`
   for the example above, a valid LIS but not the lexicographically smallest by index.
 
+## How to run
+`longest-increasing-subsequence.js` ends with a small `main()` demo that prints each step.
+It runs only when the file is executed directly; importing it (as the tests and `index.js`
+do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/dynamicprogramming/longestincreasingsubsequence/longest-increasing-subsequence.js
+```
+
 ## Related lessons
 [longestcommonsubsequence](../longestcommonsubsequence/README.md) (LIS of a permutation is an LCS
 with its sorted copy), [binarysearch](../../searching/binarysearch/README.md) (lower bound).

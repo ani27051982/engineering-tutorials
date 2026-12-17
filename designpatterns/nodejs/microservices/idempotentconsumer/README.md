@@ -56,3 +56,14 @@ billing.value('acct-1'); // 500
 - Recording the id before the effect, or after it in a separate step.
 - Keeping ids forever, or a retention window shorter than the redelivery delay.
 - De-duplicating on the body instead of a sender-chosen id.
+
+## How to run
+
+`idempotent-consumer.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/idempotentconsumer/idempotent-consumer.js
+```

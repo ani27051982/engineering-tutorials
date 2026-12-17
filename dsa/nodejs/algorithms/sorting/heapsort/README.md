@@ -31,3 +31,12 @@ heapSort([9, 7, 8, 1, 2, 3]);   // [1, 2, 3, 7, 8, 9]
 - Building the heap by n inserts (O(n log n)) instead of bottom-up heapify (O(n)).
 - Sifting down past `end`, pulling already-sorted elements back into the heap.
 - Off-by-one child indices when the array is 1-based in a textbook but 0-based in code.
+
+## How to run
+`heap-sort.js` ends with a small `main()` demo that prints each step. It runs only when the
+file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/sorting/heapsort/heap-sort.js
+```

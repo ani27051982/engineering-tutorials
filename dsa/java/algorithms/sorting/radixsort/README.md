@@ -47,6 +47,16 @@ RadixSort.radixSortByKey(records, Record::key);          // stable by key
   passes destroy the order earlier passes built.
 - `max - min` in `int`: for keys in `[-10^9, 10^9]` the span is 2·10^9 and overflows.
 
+## How to run
+`RadixSort` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.sorting.radixsort.RadixSort
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.sorting.radixsort.RadixSort
+```
+
 ## Related lessons
 [countingsort](../countingsort/README.md) (the stable distribution step),
 [bucketsort](../bucketsort/README.md), [timsort](../timsort/README.md).

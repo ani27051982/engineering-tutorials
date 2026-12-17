@@ -11,12 +11,13 @@ languages.
 
 ```
 designpatterns/rust/
-├── Cargo.toml            crate "designpatterns", edition 2021, [lib] path = "lib.rs"
+├── Cargo.toml            crate "designpatterns", edition 2021, [lib] path = "lib.rs",
+│                         one [[example]] per lesson demo
 ├── lib.rs                crate root: pub mod creational / structural / behavioral / microservices
-├── Makefile              test-unit, test-integration, test-regression, test (+ lint, doc)
+├── Makefile              test-unit, test-integration, test-regression, test (+ lint, doc, run, run-all)
 ├── creational/
 │   ├── mod.rs
-│   ├── singleton/        mod.rs (code + #[cfg(test)] unit tests) + README.md
+│   ├── singleton/        mod.rs (code + #[cfg(test)] unit tests) + demo.rs (runnable demo) + README.md
 │   ├── factorymethod/
 │   ├── abstractfactory/
 │   ├── builder/
@@ -42,6 +43,24 @@ designpatterns/rust/
 * `clippy` and `rustfmt` for `make lint` (optional).
 * The only dependency is `serde_json`, a **dev-dependency** used to read the
   fixtures. The library itself uses only `std`.
+
+## Running the lessons
+
+Every lesson has a runnable demo that builds the pattern on a small example,
+walks through its main operations, an edge case and an error path, and prints
+one line per step. Rust can't put `main` in a library file, so each demo is a
+`demo.rs` next to the lesson's `mod.rs`, registered in `Cargo.toml` as an
+`[[example]]` named `<category>_<pattern>`. The demos are deterministic (time
+and ids are injected) and need no network.
+
+```sh
+cargo run --example creational_singleton     # one lesson
+make run EXAMPLE=microservices_circuitbreaker
+make run-all                                 # build all examples once, run every demo, stop at the first failure
+```
+
+When you add a lesson, give it a `demo.rs` too and add its `[[example]]`
+entry to `Cargo.toml` (`make run-all` runs every entry listed there).
 
 ## Running the tests
 

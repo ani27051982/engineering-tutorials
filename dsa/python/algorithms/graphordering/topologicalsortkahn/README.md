@@ -45,3 +45,11 @@ assert topological_sort_kahn(3, [[0, 1], [1, 2], [2, 0]]) == []   # cycle
 * Returning the partial order when a cycle exists instead of signalling it.
 * Seeding the queue in an arbitrary order (or using a stack): still a valid order, but not the one the fixtures expect.
 * Treating the edges as undirected.
+
+## How to run
+Run the demo in `main()` at the end of `topological_sort_kahn.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.graphordering.topologicalsortkahn.topological_sort_kahn
+```

@@ -61,3 +61,51 @@ export function bucketSort(input, keyOf = /** @type {KeyOf<T>} */ (identityKey))
   }
   return out;
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link bucketSort}: evenly spread integers, records sorted by an integer key
+ * (stable), all keys in one bucket, the empty array and the error for a non-integer key.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/sorting/bucketsort/bucket-sort.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Bucket sort ==');
+  const input = [42, 32, 33, 52, 37, 47, 51];
+  run(`bucketSort(${show(input)})`, () => bucketSort(input));
+  console.log(`input afterwards -> ${show(input)} (not mutated)`);
+  const scores = [['ann', 7], ['bob', 3], ['cy', 7], ['dee', 1]];
+  run(`sort ${show(scores)} by score (stable)`, () => bucketSort(scores, (p) => p[1]));
+  // Equal keys all land in one bucket: still correct, just insertion-sort speed.
+  run('all equal [5, 5, 5]', () => bucketSort([5, 5, 5]));
+  run('edge case: empty array', () => bucketSort([]));
+  run('error: non-integer key [1, NaN]', () => bucketSort([1, NaN]));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

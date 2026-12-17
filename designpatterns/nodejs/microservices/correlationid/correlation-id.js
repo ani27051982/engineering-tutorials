@@ -239,3 +239,63 @@ export class CorrelationMiddleware {
     };
   }
 }
+
+/**
+ * Runnable demo: a checkout goes gateway -> orders -> payments, each
+ * service wrapped in `CorrelationMiddleware`. The gateway creates the id,
+ * `ctx.call` forwards it in the `X-Correlation-ID` header, and every log line
+ * of every service carries it, so one search finds the whole request. A
+ * client-supplied id is kept, an invalid one is replaced (with a warning
+ * that does not echo the bad value), and an unknown log level is an error.
+ * Ids and the clock are deterministic.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/correlationid/correlation-id.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+async function main() {
+  console.log('== Correlation ID: one id across gateway, orders, payments ==');
+  const lines = [];
+  const sink = (service, line) => lines.push(`${service} | ${line}`);
+  const clock = () => 1000;
+  const middleware = (service, prefix, logFormat = 'kv') =>
+    new CorrelationMiddleware({ service, idGenerator: sequentialIds(prefix), clock, sink, logFormat });
+  const payments = middleware('payments', 'pay-', 'json').wrap((request, ctx) => {
+    ctx.log('INFO', 'payment captured', { amount_cents: '2500' });
+    return { status: 200, headers: {}, body: 'paid' };
+  });
+  const orders = middleware('orders', 'ord-').wrap(async (request, ctx) => {
+    ctx.log('INFO', 'order created', { order_id: '42' });
+    // ctx.call copies the correlation header onto the outgoing request.
+    const paid = await ctx.call(payments, { method: 'POST', path: '/payments', headers: {} });
+    return { status: 201, headers: {}, body: `order 42 ${paid.body}` };
+  });
+  const gateway = middleware('gateway', 'gw-').wrap((request, ctx) => {
+    ctx.log('INFO', 'request received', { path: request.path });
+    return ctx.call(orders, { method: 'POST', path: '/orders', headers: {} });
+  });
+  const run = async (label, headers) => {
+    lines.length = 0;
+    const res = await gateway({ method: 'GET', path: '/checkout', headers });
+    console.log(`${label} -> ${res.status} ${res.body}, ${CORRELATION_HEADER}: ${res.headers[CORRELATION_HEADER]}`);
+    for (const line of lines) console.log(`  ${line}`);
+  };
+  await run('no id from the client', {});
+  await run('client sends x-correlation-id: mobile-77', { 'x-correlation-id': 'mobile-77' });
+  // A value with CR/LF could forge log lines, so it is replaced, not logged.
+  await run('client sends an invalid id', { 'X-Correlation-ID': 'bad\nid level=ERROR' });
+  console.log(`isValidCorrelationId('a'.repeat(65)) -> ${isValidCorrelationId('a'.repeat(65))}`);
+  const strict = middleware('audit', 'aud-').wrap((request, ctx) => {
+    ctx.log('TRACE', 'too chatty');
+    return { status: 200, headers: {}, body: '' };
+  });
+  try {
+    await strict({ method: 'GET', path: '/', headers: {} });
+  } catch (err) {
+    console.log(`ctx.log('TRACE', ...) -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

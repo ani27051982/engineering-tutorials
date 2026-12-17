@@ -74,3 +74,17 @@ r.Device().Status() // "Radio: on, volume 0, channel 5"
 * Clamping in the remote instead of the device: a second remote forgets it.
 * Wrapping channels with `(c-2)%n + 1`: Go's `%` keeps the sign of a negative
   operand, so channel 1 goes down to 0. Write the wrap out.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./structural/bridge/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

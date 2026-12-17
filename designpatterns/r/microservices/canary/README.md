@@ -89,3 +89,14 @@ release$state() # "ROLLED_BACK": everyone is back on v1
 - Comparing the rate with `>=`, which rolls back a canary that is exactly
   within its budget, or with floating point, which rounds.
 - Keeping metrics across stages, so old failures roll back a fixed canary.
+
+## How to run
+
+`canary.R` ends with a demo that exercises this lesson and prints each step; it sits in
+an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/canary/canary.R
+```

@@ -1,6 +1,7 @@
 package algorithms.sorting.heapsort;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -65,5 +66,31 @@ public final class HeapSort {
         T t = a.get(i);
         a.set(i, a.get(j));
         a.set(j, t);
+    }
+
+    /**
+     * Demo of heap sort: sorts a small list and shows that the input is left untouched, then
+     * reverse-sorted input, that it also sorts any {@link Comparable} such as strings, an edge
+     * case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.sorting.heapsort.HeapSort}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Heap sort ==");
+        List<Integer> input = new ArrayList<>(List.of(5, 2, 9, 1, 5, 6));
+        System.out.println("heapSort(" + input + ") -> " + heapSort(input));
+        System.out.println("input afterwards -> " + input + " (a new list is returned)");
+        // Build a max-heap in place, then repeatedly swap the maximum to the end: O(n log n), O(1) extra.
+        System.out.println("heapSort([6, 5, 4, 3, 2, 1]) -> " + heapSort(List.of(6, 5, 4, 3, 2, 1)));
+        System.out.println("heapSort([pear, fig, apple, kiwi]) -> " + heapSort(List.of("pear", "fig", "apple", "kiwi")) + " (any Comparable works)");
+        // Edge cases: nothing (or nothing more) to sort.
+        System.out.println("heapSort([]) -> " + heapSort(List.<Integer>of()) + ", heapSort([7]) -> " + heapSort(List.of(7)));
+        try {
+            heapSort(Arrays.asList(3, null, 1));
+        } catch (NullPointerException e) {
+            System.out.println("heapSort([3, null, 1]) -> error: NullPointerException (null cannot be compared)");
+        }
     }
 }

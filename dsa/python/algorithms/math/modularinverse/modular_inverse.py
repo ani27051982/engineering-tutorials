@@ -36,3 +36,29 @@ def mod_inverse(a: int, m: int) -> int:
     if old_r != 1:
         raise ValueError(f"{a} has no inverse modulo {m} (gcd is {old_r})")
     return old_s % m
+
+
+def main() -> None:
+    """Find modular inverses with the extended Euclidean algorithm, then a value with no inverse.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.math.modularinverse.modular_inverse
+    """
+    print("== Modular inverse ==")
+    # 3 * 5 = 15 = 2 * 7 + 1, so 5 is the inverse of 3 modulo 7.
+    print(f"mod_inverse(3, 7) -> {mod_inverse(3, 7)}")
+    print(
+        f"mod_inverse(10, 17) -> {mod_inverse(10, 17)} "
+        f"(check: 10 * {mod_inverse(10, 17)} % 17 = {10 * mod_inverse(10, 17) % 17})"
+    )
+    print(f"mod_inverse(-3, 7) -> {mod_inverse(-3, 7)} (negative a works too)")
+    # An inverse exists only when gcd(a, m) == 1.
+    try:
+        mod_inverse(6, 9)
+    except ValueError as error:
+        print(f"mod_inverse(6, 9) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

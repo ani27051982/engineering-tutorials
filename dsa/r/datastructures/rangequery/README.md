@@ -97,6 +97,14 @@ ft$range_sum(1, 3)    # 17
 * In R, writing one element of a vector held in an R6 field copies the whole
   vector; both classes detach the vector first (see `dynamic_array.R`).
 
+## How to run
+[`segment_tree.R`](segment_tree.R) ends with a demo that runs every part of this lesson (all the files above) on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript datastructures/rangequery/segment_tree.R
+```
+
 ## Related lessons
 * [Binary search tree](../binarysearchtree/README.md) and [heap](../heap/README.md)
   (the same array-as-tree layout).

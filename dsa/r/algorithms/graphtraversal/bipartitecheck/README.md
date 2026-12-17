@@ -54,6 +54,14 @@ is_bipartite(3, list(c(0, 1), c(1, 2), c(2, 0)))                  # FALSE
 * Returning whatever colouring the traversal produced: correct, but not
   comparable across implementations without the canonical rule.
 
+## How to run
+[`bipartite.R`](bipartite.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/graphtraversal/bipartitecheck/bipartite.R
+```
+
 ## Related lessons
 [bfs](../bfs/README.md), [connectedcomponents](../connectedcomponents/README.md),
 [cycledetection](../cycledetection/README.md).

@@ -55,6 +55,14 @@ assert job_sequencing(jobs) == {"profit": 142, "count": 3, "schedule": ["c", "a"
 * Sorting by deadline instead of profit.
 * A 0-indexed slot array where deadline 1 maps to "slot 0" and the bounds drift by one.
 
+## How to run
+Run the demo in `main()` at the end of `job_sequencing.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.greedy.jobsequencing.job_sequencing
+```
+
 ## Related lessons
 [Activity selection](../activityselection/README.md), disjoint set in
 `datastructures/disjointset` (the fast slot finder).

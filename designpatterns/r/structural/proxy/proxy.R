@@ -139,3 +139,57 @@ AccessControlProxy <- R6::R6Class(
   ),
   private = list(service = NULL, role = NULL, allowed = NULL)
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Proxy lesson: runs only when this file is executed.
+#'
+#' Puts a CachingProxy (with a TTL on a fake clock) and an AccessControlProxy in
+#' front of the same SlowDataService and counts the real calls that get through.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript structural/proxy/proxy.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Proxy ==\n")
+  now <- 0
+  service <- SlowDataService$new(list(price = 42, stock = 7))
+  cache <- CachingProxy$new(service, ttl_ms = 1000, clock = function() now)
+  show("cache$fetch('price') twice", c(cache$fetch("price"), cache$fetch("price")))
+  show("hits / misses / real calls", c(cache$hits, cache$misses, service$calls))
+  # The fake clock moves past the TTL, so the next read goes to the service.
+  service$put("price", 45)
+  now <- 1500
+  show("clock 1500 ms (TTL 1000); fetch('price')", cache$fetch("price"))
+  show("hits / misses / real calls", c(cache$hits, cache$misses, service$calls))
+  cache$invalidate()
+  show("invalidate(); fetch('stock')", cache$fetch("stock"))
+  # A failed fetch is not cached: both attempts reach the service.
+  show("fetch('nope')", attempt(cache$fetch("nope")))
+  show("fetch('nope') again; real calls (failures are never cached)", { attempt(cache$fetch("nope")); service$calls })
+  admin <- AccessControlProxy$new(service, role = "admin")
+  guest <- AccessControlProxy$new(service, role = "guest")
+  show("admin proxy fetch('stock')", admin$fetch("stock"))
+  show("guest proxy fetch('stock')", attempt(guest$fetch("stock")))
+})

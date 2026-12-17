@@ -51,5 +51,13 @@ interpolation_search(rep(7, 5), 7)                # 0 (no division by zero)
   `items[lo] <= target <= items[hi]` was left out.
 * 32-bit overflow of the product in fixed-width languages (R doubles are exact).
 
+## How to run
+[`interpolation_search.R`](interpolation_search.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/searching/interpolationsearch/interpolation_search.R
+```
+
 ## Related lessons
 [binarysearch](../binarysearch/README.md), [jumpsearch](../jumpsearch/README.md).

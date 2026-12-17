@@ -70,7 +70,7 @@ designpatterns/nodejs/
 │   └── correlationid/    correlation-id.js        correlation id middleware
 ├── tests/
 │   ├── helpers/fixtures.js       loads ../fixtures/regression/<name>.json
-│   ├── unit/*.test.js            one file per pattern
+│   ├── unit/*.test.js            one file per pattern (+ main-programs.test.js: every demo runs)
 │   ├── integration/*.test.js     patterns working together (incl. real HTTP)
 │   └── regression/*.test.js      shared fixtures + named bug regressions
 ├── Makefile
@@ -79,13 +79,33 @@ designpatterns/nodejs/
 ```
 
 Each topic folder holds one module plus a `README.md` (concept, when to use,
-trade-offs, API, usage, common mistakes).
+trade-offs, API, usage, common mistakes, how to run). Each module ends with a
+runnable `main()` demo (see [Running the lessons](#running-the-lessons)).
 
 ## Prerequisites
 
 - Node.js 22 or newer (`node --version`). Nothing to install: no
   `npm install` step.
 - GNU Make for the `make` targets (or use the `npm run` scripts).
+
+## Running the lessons
+
+Every lesson file ends with a `main()` that runs a short, deterministic demo of
+that pattern (small inputs, one edge case, one caught error) and prints one
+line per step. It is guarded by
+`if (process.argv[1] === import.meta.filename) main();`, so it runs only when
+you start the file with `node`; importing the module (tests, other lessons)
+does not run it. From this folder:
+
+```sh
+node creational/builder/http-request-builder.js   # one lesson
+make run-all                                      # every lesson, stops at the first failure
+```
+
+The microservice demos use the lessons' injectable clocks and sleepers, so
+nothing waits on real time, and none of them opens a network port.
+`tests/unit/main-programs.test.js` runs every demo and fails if one exits
+non-zero, prints nothing, or if a lesson folder has no `main()`.
 
 ## Running the tests
 

@@ -41,6 +41,16 @@ An empty grid, ragged rows or a value other than 0/1 throws `IllegalArgumentExce
 - Forgetting to unmark a cell, which silently loses paths (the open 3x3 grid has 12).
 - Marking a cell visited globally like BFS does: correct for reachability, wrong for "all paths".
 
+## How to run
+`RatInAMaze` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.backtracking.ratinamaze.RatInAMaze
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.backtracking.ratinamaze.RatInAMaze
+```
+
 ## Related lessons
 - [bfs](../../graphtraversal/bfs/README.md) / [dfs](../../graphtraversal/dfs/README.md): reachability
   and shortest paths on the same grid.

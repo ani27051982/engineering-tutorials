@@ -37,6 +37,15 @@ countSetBits(-1);           // throws RangeError
 - `n & n - 1` written without understanding precedence (fine here, `-` binds tighter, but see
   [poweroftwo](../poweroftwo/README.md) for where it bites).
 
+## How to run
+`count-set-bits.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/bitmanipulation/countsetbits/count-set-bits.js
+```
+
 ## Related lessons
 [poweroftwo](../poweroftwo/README.md), [singlenumber](../singlenumber/README.md),
 [bitmasksubsets](../bitmasksubsets/README.md).

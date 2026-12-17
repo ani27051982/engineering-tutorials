@@ -52,6 +52,14 @@ quickselect(c(3, 2, 3, 1, 2, 4, 5, 5, 6), 4)  # 3
   O(n²); a careless Hoare partition can even loop forever.
 * Recursing into both sides (that is quicksort, O(n log n)).
 
+## How to run
+[`quickselect.R`](quickselect.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/divideandconquer/quickselect/quickselect.R
+```
+
 ## Related lessons
 * [quicksort](../../sorting/quicksort/README.md): the same partition step.
 * [mergesort (inversions)](../mergesort/README.md).

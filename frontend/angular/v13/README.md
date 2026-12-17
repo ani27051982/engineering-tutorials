@@ -11,7 +11,7 @@ The app is still built with **NgModules** (standalone components arrive in 14),
 so the folder looks almost like `v12`; the differences are listed under
 [Upgrading from v12](#upgrading-from-v12).
 
-## Run it
+## How to run
 
 Node.js **16** (see `.nvmrc`; `nvm use`).
 

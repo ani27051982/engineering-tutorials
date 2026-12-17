@@ -42,5 +42,13 @@ assert single_number([-3, 7, 7]) == -3
   `nums[0]` again (cancels it).
 * Expecting an error when the precondition does not hold: the result is just the XOR.
 
+## How to run
+Run the demo in `main()` at the end of `single_number.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.bitmanipulation.singlenumber.single_number
+```
+
 ## Related lessons
 [Count set bits](../countsetbits/README.md), [bitmask subsets](../bitmasksubsets/README.md).

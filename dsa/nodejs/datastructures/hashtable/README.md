@@ -107,6 +107,16 @@ counts.items();       // [[1, 1], [3, 3]]
 - **Growing (or bumping `size`) before checking whether the key already exists**: an update is not an insert.
 - Forgetting to re-bucket on resize: an entry's bucket depends on the capacity.
 
+## How to run
+`chaining-hash-table.js` ends with a small `main()` demo that prints each step. It runs only
+when the file is executed directly; importing it (as the tests and `index.js` do) prints
+nothing. The same demo also exercises `LinearProbingHashTable`.
+
+```bash
+cd dsa/nodejs
+node datastructures/hashtable/chaining-hash-table.js
+```
+
 ## Related lessons
 - [`../array`](../array/README.md): the same doubling idea for amortized O(1) growth.
 - [`../linkedlist`](../linkedlist/README.md): what a chain is.

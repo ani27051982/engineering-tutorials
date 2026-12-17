@@ -174,3 +174,37 @@ class Order:
             raise ValueError(f"unknown state {state_name!r}")
         self._state = _BY_NAME[state_name]
         self.history.append(state_name)
+
+
+def main() -> None:
+    """Demo: walk an order through its lifecycle and try transitions that are not allowed.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m behavioral.state.order_state
+    """
+    print("== State (order lifecycle) ==")
+    order = Order("ord-1")
+    print(f"new order -> {order.state}")
+    for event in ("pay", "ship", "deliver"):
+        print(f"{event} -> {order.handle(event)}")
+    print(f"history -> {order.history}")
+    # Each state object rejects events it does not handle; the order is unchanged.
+    try:
+        order.cancel()
+    except InvalidTransitionError as exc:
+        print(f"cancel a delivered order -> error: {exc} (state still {order.state})")
+    cancelled = Order("ord-2")
+    cancelled.pay()
+    print(f"ord-2: pay, cancel -> {cancelled.cancel()} (terminal: {CANCELLED.is_terminal()})")
+    try:
+        cancelled.handle("refund")
+    except InvalidTransitionError as exc:
+        print(f"handle('refund') -> error: {exc}")
+    # restore() is the memento-style escape hatch used by undo, not a business event.
+    cancelled.restore("PAID")
+    print(f"restore('PAID') -> {cancelled.state}, history {cancelled.history}")
+
+
+if __name__ == "__main__":
+    main()

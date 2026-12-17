@@ -50,4 +50,29 @@ public final class EditDistance {
         }
         return previous[m];
     }
+
+    /**
+     * Demo of the edit (Levenshtein) distance: the minimum number of single-character inserts,
+     * deletes and substitutions between two words, with a few classic pairs, an edge case and a
+     * caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.dynamicprogramming.editdistance.EditDistance}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Edit distance ==");
+        // kitten -> sitten (substitute) -> sittin (substitute) -> sitting (insert).
+        System.out.println("editDistance(\"kitten\", \"sitting\") -> " + editDistance("kitten", "sitting"));
+        System.out.println("editDistance(\"horse\", \"ros\") -> " + editDistance("horse", "ros"));
+        System.out.println("editDistance(\"flaw\", \"lawn\") -> " + editDistance("flaw", "lawn") + " (delete f, insert n)");
+        System.out.println("editDistance(\"same\", \"same\") -> " + editDistance("same", "same"));
+        // Edge case: from the empty string every character must be inserted.
+        System.out.println("editDistance(\"\", \"abc\") -> " + editDistance("", "abc"));
+        try {
+            editDistance("abc", null);
+        } catch (NullPointerException e) {
+            System.out.println("editDistance(\"abc\", null) -> error: NullPointerException (a string is required)");
+        }
+    }
 }

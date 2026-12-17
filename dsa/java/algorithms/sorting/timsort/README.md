@@ -50,6 +50,16 @@ TimSort.timSort(List.of(1, 2, 3, 9, 8, 7, 4, 5)); // [1, 2, 3, 4, 5, 7, 8, 9]
   bound (the bug that lived in Java and Python until 2015).
 - Merging with `<` on the left run (taking from the right on ties).
 
+## How to run
+`TimSort` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.sorting.timsort.TimSort
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.sorting.timsort.TimSort
+```
+
 ## Related lessons
 [mergesort](../mergesort/README.md) (the merge step), [insertionsort](../insertionsort/README.md)
 (short runs), [exponentialsearch](../../searching/exponentialsearch/README.md) (the idea behind

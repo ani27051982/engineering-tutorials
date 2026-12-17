@@ -128,3 +128,31 @@ def min_eating_speed(piles: Sequence[int], h: int) -> int:
         else:
             lo = mid + 1
     return lo
+
+
+def main() -> None:
+    """Binary search over candidate answers: integer square root, ship capacity, eating speed.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.searching.binarysearchonanswer.binary_search_on_answer
+    """
+    print("== Binary search on the answer ==")
+    # Each problem has a monotone "is this answer good enough?" test, so the answers can be halved.
+    print(
+        f"integer_sqrt(10) -> {integer_sqrt(10)}, integer_sqrt(16) -> {integer_sqrt(16)}, "
+        f"integer_sqrt(0) -> {integer_sqrt(0)}"
+    )
+    weights = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    print(f"ship_within_days({weights}, 5) -> {ship_within_days(weights, 5)}")
+    # Edge case: one day means shipping everything at once.
+    print(f"ship_within_days({weights}, 1) -> {ship_within_days(weights, 1)}")
+    print(f"min_eating_speed([3, 6, 7, 11], 8) -> {min_eating_speed([3, 6, 7, 11], 8)}")
+    try:
+        min_eating_speed([3, 6, 7, 11], 3)
+    except ValueError as error:
+        print(f"min_eating_speed([3, 6, 7, 11], 3) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

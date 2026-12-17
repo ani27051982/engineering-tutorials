@@ -35,3 +35,29 @@ def edit_distance(a: str, b: str) -> int:
             )
         previous = current
     return previous[len(b)]
+
+
+def main() -> None:
+    """Count the insert/delete/replace edits between word pairs, then a non-string input.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.dynamicprogramming.editdistance.edit_distance
+    """
+    print("== Edit distance (Levenshtein) ==")
+    # kitten -> sitten (replace) -> sittin (replace) -> sitting (insert)
+    print(f"edit_distance('kitten', 'sitting') -> {edit_distance('kitten', 'sitting')}")
+    print(f"edit_distance('horse', 'ros') -> {edit_distance('horse', 'ros')}")
+    # Edge cases: turning "" into a word takes one insert per character; equal words take none.
+    print(
+        f"edit_distance('', 'abc') -> {edit_distance('', 'abc')}, "
+        f"edit_distance('same', 'same') -> {edit_distance('same', 'same')}"
+    )
+    try:
+        edit_distance("abc", None)  # type: ignore[arg-type]
+    except TypeError as error:
+        print(f"edit_distance('abc', None) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

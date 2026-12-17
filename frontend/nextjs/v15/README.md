@@ -20,7 +20,7 @@ This folder is v14 upgraded to 15: the same lessons, written the 15 way.
 | Language | TypeScript 5.9, `next.config.ts` |
 | Tests | Jest 29 through `next/jest` (SWC), Testing Library (React 16.3) against React 19 |
 
-## Run it
+## How to run
 
 ```bash
 nvm use                 # Node 22

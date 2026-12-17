@@ -56,3 +56,17 @@ if err := o.Deliver(); errors.Is(err, state.ErrInvalidTransition) {
 * One giant `switch state { case ...: switch event {...} }` that every new
   state must edit.
 * Exporting a `SetStatus` that bypasses the rules.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./behavioral/state/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

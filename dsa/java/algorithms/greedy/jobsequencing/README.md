@@ -45,6 +45,16 @@ A deadline `< 1` or a profit `< 0` throws `IllegalArgumentException`; no jobs gi
 - Sorting by deadline instead of profit.
 - A 0-based slot array, so a job with deadline 1 has nowhere to go.
 
+## How to run
+`JobSequencing` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.greedy.jobsequencing.JobSequencing
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.greedy.jobsequencing.JobSequencing
+```
+
 ## Related lessons
 - [activityselection](../activityselection/README.md): scheduling by finish time, no profits.
 - [disjointset](../../../datastructures/disjointset/README.md): the speed-up for the slot search.

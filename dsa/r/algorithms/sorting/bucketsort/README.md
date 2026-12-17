@@ -44,6 +44,14 @@ bucket_sort(c(29, 25, 3, 49, 9, 37, 21, 43))   # 3 9 21 25 29 37 43 49
   means `(x - min) * (n %/% width)`. Parenthesise the product.
 * Overflow of `(x - min) * n` in 32-bit languages; R doubles are exact here.
 
+## How to run
+[`bucket_sort.R`](bucket_sort.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/sorting/bucketsort/bucket_sort.R
+```
+
 ## Related lessons
 [insertionsort](../insertionsort/README.md) (sorts each bucket),
 [countingsort](../countingsort/README.md), [radixsort](../radixsort/README.md).

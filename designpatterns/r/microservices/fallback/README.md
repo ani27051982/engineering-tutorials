@@ -76,3 +76,14 @@ tryCatch(FallbackChain$new(function(user) stop("down"))$get("u1"),
   timeout).
 * Returning the fallback value without its source, so nobody notices the
   service is degraded.
+
+## How to run
+
+`fallback.R` ends with a demo that exercises this lesson and prints each step; it sits
+in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/fallback/fallback.R
+```

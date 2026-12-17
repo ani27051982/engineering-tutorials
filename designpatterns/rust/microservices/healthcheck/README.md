@@ -85,3 +85,17 @@ assert_eq!(health.liveness().http_status, 200);
 * Marking optional features as critical.
 * An off-by-one TTL (`<=`) that serves a stale result one tick too long.
 * Expensive checks with no cache, run on every probe.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example microservices_healthcheck
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

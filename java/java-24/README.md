@@ -306,7 +306,7 @@ feature (JEP 512) but moved `IO` to `java.lang` and dropped the static import: w
 adds and dot-multiplies `int` arrays, with a mask or a scalar loop for the tail. Needs
 `--add-modules jdk.incubator.vector` (set in the pom) and prints "WARNING: Using incubator modules".
 
-## Run it
+## How to run
 
 ```bash
 # use the JDK from .java-version (24)
@@ -327,6 +327,53 @@ java --enable-preview --source 24 samples/simple/Greeting.java
 # no JDK 24? check only the standard features on a newer JDK with the Java 24 API:
 JAVA_HOME=/path/to/jdk-25 mvn test -Pno-preview -Dmaven.compiler.release=24
 ```
+
+### Run the examples
+
+Every class in the table below has its own `main`, which prints the same deterministic demo that
+the regression suite compares with `tests/regression/golden/`. From this folder, on the JDK in
+`.java-version`:
+
+```bash
+make run DEMO=com.tutorials.java24.gatherers.GatherersExample   # one example
+make run-all      # compile once, then every class in the table; stops at the first failure
+make list-mains   # the classes run-all runs
+```
+
+Without make, with the JVM flags the test JVM gets from `pom.xml` (the Makefile's `JAVA_FLAGS`):
+
+```bash
+mvn -q compile && java --enable-preview --add-modules jdk.incubator.vector -cp target/classes \
+     com.tutorials.java24.gatherers.GatherersExample
+```
+
+`InstanceMainProgram` (in `preview.simplesourcefiles`) has only an instance `main()`, so it is not
+in the table and `make run-all` leaves it to `SimpleSourceFilesExample`, which launches it. Launch
+it yourself with
+`make run DEMO=com.tutorials.java24.preview.simplesourcefiles.InstanceMainProgram`.
+
+### Main class per feature
+
+| Feature | Main class |
+|---|---|
+| Ahead-of-time class loading and linking | `com.tutorials.java24.aotcache.AotCacheExample` |
+| Class-File API (`java.lang.classfile`) | `com.tutorials.java24.classfile.ClassFileApiExample` |
+| Stream gatherers (`Stream.gather`, `Gatherers`) | `com.tutorials.java24.gatherers.GatherersExample` |
+| Compact object headers; ZGC: remove the non-generational mode; Generational Shenandoah | `com.tutorials.java24.jvmfeatures.JvmFeaturesExample` |
+| Prepare to restrict the use of JNI | `com.tutorials.java24.nativeaccess.NativeAccessExample` |
+| `Reader.of(CharSequence)`, `Process.waitFor(Duration)` | `com.tutorials.java24.newapis.NewApisExample` |
+| ML-KEM key encapsulation and ML-DSA signatures (post-quantum) | `com.tutorials.java24.postquantum.PostQuantumCryptoExample` |
+| Flexible constructor bodies | `com.tutorials.java24.preview.flexibleconstructors.FlexibleConstructorsExample` |
+| Key Derivation Function API | `com.tutorials.java24.preview.kdf.KeyDerivationExample` |
+| Module import declarations | `com.tutorials.java24.preview.moduleimports.ModuleImportsExample` |
+| Primitive types in patterns, `instanceof` and `switch` | `com.tutorials.java24.preview.primitivepatterns.PrimitivePatternsExample` |
+| Scoped values | `com.tutorials.java24.preview.scopedvalues.ScopedValuesExample` |
+| Simple source files and instance main methods | `com.tutorials.java24.preview.simplesourcefiles.SimpleSourceFilesExample` |
+| Structured concurrency | `com.tutorials.java24.preview.structuredconcurrency.StructuredConcurrencyExample` |
+| Vector API | `com.tutorials.java24.preview.vectorapi.VectorApiExample` |
+| Permanently disable the Security Manager | `com.tutorials.java24.securitymanager.SecurityManagerExample` |
+| Warn upon use of memory-access methods in `sun.misc.Unsafe` | `com.tutorials.java24.unsafewarnings.UnsafeMemoryAccessExample` |
+| Virtual threads without pinning in `synchronized` | `com.tutorials.java24.virtualthreads.SynchronizedVirtualThreadsExample` |
 
 ## Upgrading from Java 23
 

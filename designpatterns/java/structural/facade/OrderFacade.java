@@ -65,4 +65,50 @@ public final class OrderFacade {
             throw new OrderFailedException("shipping failed for " + orderId, e);
         }
     }
+
+    /**
+     * Runnable demo of the Facade lesson: one {@code placeOrder} call reserves stock, charges the
+     * customer and ships; when a later step fails, the facade undoes the earlier ones (released
+     * stock, refund) before reporting the failure.
+     *
+     * <p>Run from {@code designpatterns/java}: {@code make run CLASS=structural.facade.OrderFacade}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Facade: OrderFacade ==");
+        Inventory inventory = new Inventory();
+        PaymentService payments = new PaymentService();
+        ShippingService shipping = new ShippingService();
+        inventory.addStock("BOOK", 5);
+        OrderFacade shop = new OrderFacade(inventory, payments, shipping);
+        System.out.println("stock BOOK=5");
+
+        OrderReceipt receipt = shop.placeOrder("ann", "BOOK", 2, 1500, "1 Main St");
+        System.out.println("placeOrder(ann, BOOK x2 @1500, 1 Main St) -> " + receipt);
+        System.out.println("  stock BOOK=" + inventory.available("BOOK") + ", charged " + payments.totalChargedCents()
+                + " cents, shipments " + shipping.shipmentCount());
+
+        try {
+            shop.placeOrder("bob", "BOOK", 10, 1500, "2 Side St");
+        } catch (OrderFailedException e) {
+            System.out.println("placeOrder(bob, BOOK x10) -> error: " + e.getMessage() + " (cause: "
+                    + e.getCause().getMessage() + ")");
+        }
+        payments.declineCustomer("eve");
+        try {
+            shop.placeOrder("eve", "BOOK", 1, 1500, "3 High St");
+        } catch (OrderFailedException e) {
+            // The stock reserved before the charge was released again.
+            System.out.println("placeOrder(eve, declined card) -> error: " + e.getMessage() + " (cause: "
+                    + e.getCause().getMessage() + "); stock BOOK still " + inventory.available("BOOK"));
+        }
+        try {
+            shop.placeOrder("dan", "BOOK", 1, 1500, " ");
+        } catch (OrderFailedException e) {
+            // Shipping failed last, so the facade refunded the charge and released the stock.
+            System.out.println("placeOrder(dan, blank address) -> error: " + e.getMessage()
+                    + "; stock BOOK " + inventory.available("BOOK") + ", net charged " + payments.totalChargedCents());
+        }
+    }
 }

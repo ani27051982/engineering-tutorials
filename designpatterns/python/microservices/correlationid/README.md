@@ -105,3 +105,14 @@ assert lines == [
 - Forgetting to forward it on one hop (a retry wrapper, a queue, a thread
   pool), or forwarding two differently-cased copies of the header.
 - Not echoing it in the response, so the client cannot report it.
+
+## How to run
+
+The `main()` at the end of [correlation_id.py](correlation_id.py) is a runnable
+demo (one correlation id flows from the gateway through two services and into
+every log line); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.correlationid.correlation_id
+```

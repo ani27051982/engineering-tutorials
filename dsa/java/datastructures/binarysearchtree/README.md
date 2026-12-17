@@ -58,3 +58,13 @@ List<Integer> sorted = t.inorder(); // [30, 70]
 - Decrementing `size` twice in the two-child case (once for the node, once for the successor).
 - Treating height as edges in one place and nodes in another; here a single node has height 1.
 - Assuming O(log n) without balancing.
+
+## How to run
+`BinarySearchTree` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=datastructures.binarysearchtree.BinarySearchTree
+# or, without make:
+mvn -q compile && java -cp target/classes datastructures.binarysearchtree.BinarySearchTree
+```

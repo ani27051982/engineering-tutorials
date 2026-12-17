@@ -128,3 +128,41 @@ export function averageCelsius(sensors) {
   }
   return total / sensors.length;
 }
+
+/**
+ * Runnable demo: a legacy sensor that only speaks Fahrenheit is wrapped in
+ * `FahrenheitToCelsiusAdapter`, so it can be averaged together with a native
+ * Celsius sensor. The hardware reads are fixed functions, so the output is
+ * always the same. Also shows the two errors `averageCelsius` raises.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node structural/adapter/temperature-adapter.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Adapter: Fahrenheit sensor behind a Celsius interface ==');
+  const legacy = new LegacyFahrenheitSensor('LEG-7', () => 212);
+  const modern = new CelsiusSensor('CEL-1', () => 20);
+  console.log(`legacy.getTemperatureFahrenheit() -> ${legacy.getTemperatureFahrenheit()} F`);
+  // The legacy object lacks readCelsius()/id(), so the client rejects it as is.
+  console.log(`isTemperatureSensor(legacy) -> ${isTemperatureSensor(legacy)}`);
+  const adapted = new FahrenheitToCelsiusAdapter(legacy);
+  console.log(`isTemperatureSensor(adapter) -> ${isTemperatureSensor(adapted)}`);
+  console.log(`adapter.id() -> ${adapted.id()}, adapter.readCelsius() -> ${adapted.readCelsius()} C`);
+  console.log(`fahrenheitToCelsius(-40) -> ${fahrenheitToCelsius(-40)} (the scales meet)`);
+  console.log(`averageCelsius([CEL-1 20 C, LEG-7 212 F]) -> ${averageCelsius([modern, adapted])} C`);
+  try {
+    averageCelsius([modern, legacy]);
+  } catch (err) {
+    console.log(`averageCelsius([CEL-1, raw legacy]) -> error: ${err.name}: ${err.message}`);
+  }
+  try {
+    averageCelsius([]);
+  } catch (err) {
+    console.log(`averageCelsius([]) -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

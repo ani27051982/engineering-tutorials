@@ -54,3 +54,12 @@ a.indexOf(30);     // 3
 - In `insert`, shifting left-to-right overwrites elements before they are moved; go right-to-left.
 - Forgetting that `insert(size, x)` is legal (it appends), while `get(size)` is not.
 - Not clearing the vacated slot after `remove`, which keeps the object alive for the garbage collector.
+
+## How to run
+`dynamic-array.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node datastructures/array/dynamic-array.js
+```

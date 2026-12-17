@@ -39,5 +39,15 @@ modInverse(2, 4);     // throws RangeError (gcd 2, no inverse)
 - Forgetting to reduce a negative `a` first (JS `%` keeps the sign).
 - Using Fermat's theorem with a non-prime modulus.
 
+## How to run
+`modular-inverse.js` ends with a small `main()` demo that prints each step. It runs only
+when the file is executed directly; importing it (as the tests and `index.js` do) prints
+nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/math/modularinverse/modular-inverse.js
+```
+
 ## Related lessons
 [gcdlcm](../gcdlcm/README.md), [fastpower](../fastpower/README.md).

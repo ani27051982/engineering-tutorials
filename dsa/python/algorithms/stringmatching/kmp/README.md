@@ -56,6 +56,14 @@ assert kmp_search("aaaa", "aa") == [0, 1, 2]
 * Mixing in the `pi[0] = -1` convention from other textbooks (and returning it).
 * Using `if` instead of `while` for the fall-back: only one border is tried.
 
+## How to run
+Run the demo in `main()` at the end of `kmp.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.stringmatching.kmp.kmp
+```
+
 ## Related lessons
 [Naive search](../naive/README.md), [Z-algorithm](../zalgorithm/README.md) (a different
 linear-time view of the same information), [Rabin-Karp](../rabinkarp/README.md).

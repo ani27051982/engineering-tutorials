@@ -39,3 +39,14 @@ facade$place_order("alice", "BOOK", 2, 1500, "1 Main St")$status  # "PLACED"
 * Forgetting to roll back earlier steps (stock stays reserved after a declined card).
 * Exposing subsystem errors raw, so callers must know every subsystem anyway.
 * Making the subsystems private to the facade only; other code may legitimately need them.
+
+## How to run
+
+`facade.R` ends with a demo that exercises this lesson and prints each step; it sits in
+an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript structural/facade/facade.R
+```

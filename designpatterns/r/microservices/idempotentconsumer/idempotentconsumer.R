@@ -151,3 +151,69 @@ RecordFirstConsumer <- R6::R6Class(
   ),
   private = list(handler = NULL, state = list(), seen = character())
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Idempotent Consumer lesson: runs only when this file is executed.
+#'
+#' Applies payment messages once even when the broker redelivers them, records
+#' the id together with the effect, forgets ids after the retention window, and
+#' contrasts the record-first bug.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/idempotentconsumer/idempotentconsumer.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Idempotent Consumer ==\n")
+  now <- 0
+  credit <- function(message, tx) {
+    if (message$body$amount < 0) stop("negative amount")
+    tx$put("balance", tx$get("balance") + message$body$amount)
+  }
+  consumer <- IdempotentMessageConsumer$new(credit, clock = function() now, retention_ms = 60000)
+  show("handle(m-1 +100)", consumer$handle(Message("m-1", list(amount = 100))))
+  show("handle(m-2 +50)", consumer$handle(Message("m-2", list(amount = 50))))
+  # Redelivery of m-1: skipped, the balance does not double count.
+  show("handle(m-1 +100) again", consumer$handle(Message("m-1", list(amount = 100))))
+  show("balance / duplicates", c(consumer$value("balance"), consumer$duplicates()))
+  # A failing handler records neither the effect nor the id, so a retry works.
+  show("handle(m-3 -5) fails", attempt(consumer$handle(Message("m-3", list(amount = -5)))))
+  show("remembered ids (m-3 not recorded)", consumer$remembered())
+  # Edge case: after the retention window the id is forgotten.
+  now <- 60000
+  show("t=60 s: remembered ids", consumer$remembered())
+  show("handle(m-1 +100) after retention (applied again)", consumer$handle(Message("m-1", list(amount = 100))))
+  # The bug: marking the id BEFORE the effect loses a message whose first try failed.
+  attempts <- 0
+  flaky <- function(message, tx) {
+    attempts <<- attempts + 1
+    if (attempts == 1) stop("db timeout")
+    tx$put("balance", tx$get("balance") + message$body$amount)
+  }
+  buggy <- RecordFirstConsumer$new(flaky)
+  attempt(buggy$handle(Message("m-9", list(amount = 70))))
+  show("RecordFirstConsumer: first try fails, retry returns", buggy$handle(Message("m-9", list(amount = 70))))
+  show("RecordFirstConsumer balance (70 was lost)", buggy$value("balance"))
+  show("retention_ms = 0", attempt(IdempotentMessageConsumer$new(credit, function() 0, 0)))
+})

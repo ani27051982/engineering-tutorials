@@ -259,3 +259,58 @@ export class SharedDatabaseOrderService {
     this.#db.orders.set(orderId, amountCents);
   }
 }
+
+/**
+ * Runnable demo: the order service never touches the customer service's
+ * data; it asks `CustomerService` to reserve credit through its API. Shows
+ * placing orders until the credit limit is reached, cancelling an order to
+ * release its credit, and the errors for an unknown customer, a repeated
+ * cancel and an unknown order. Ends with the shared-database anti-pattern,
+ * where a copied rule lets the customer get over-committed.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/databaseperservice/database-per-service.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Database per Service: orders ask customers for credit ==');
+  const customers = new CustomerService();
+  customers.registerCustomer('c1', 10_000);
+  const orders = new OrderService(customers);
+  const o1 = orders.placeOrder('o1', 'c1', 6000);
+  console.log(`placeOrder('o1', 'c1', 6000) -> ${o1.status}; available credit ${customers.availableCredit('c1')}`);
+  try {
+    orders.placeOrder('o2', 'c1', 6000);
+  } catch (err) {
+    // The check failed in the customer service, so the order service wrote nothing.
+    console.log(`placeOrder('o2', 'c1', 6000) -> error: ${err.name}: ${err.message}; getOrder('o2') ${orders.getOrder('o2')}`);
+  }
+  orders.cancelOrder('o1');
+  console.log(`cancelOrder('o1') -> status ${orders.orderStatus('o1')}; available credit ${customers.availableCredit('c1')}`);
+  console.log(`placeOrder('o2', 'c1', 6000) -> ${orders.placeOrder('o2', 'c1', 6000).status}; available ${customers.availableCredit('c1')}`);
+  const attempts = [
+    ["placeOrder('o3', 'c9', 100)", () => orders.placeOrder('o3', 'c9', 100)],
+    ["cancelOrder('o1') again", () => orders.cancelOrder('o1')],
+    ["orderStatus('o7')", () => orders.orderStatus('o7')],
+  ];
+  for (const [label, attempt] of attempts) {
+    try {
+      attempt();
+    } catch (err) {
+      console.log(`${label} -> error: ${err.name}: ${err.message}`);
+    }
+  }
+
+  // Anti-pattern: the order service writes the customer's columns directly
+  // with a stale copy of the rule (it checks each order, not the total).
+  const shared = new SharedDatabase();
+  shared.customers.set('c1', { creditLimitCents: 10_000, reservedCents: 0 });
+  const sharedOrders = new SharedDatabaseOrderService(shared);
+  sharedOrders.placeOrder('o1', 'c1', 6000);
+  sharedOrders.placeOrder('o2', 'c1', 6000);
+  console.log(`shared database: two orders of 6000 against a 10000 limit -> overCommitted ${shared.overCommitted('c1')}`);
+}
+
+if (process.argv[1] === import.meta.filename) main();

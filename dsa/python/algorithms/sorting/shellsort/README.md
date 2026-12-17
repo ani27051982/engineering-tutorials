@@ -43,5 +43,13 @@ assert shell_sort([23, 4, -8, 15, 4, 42]) == [-8, 4, 4, 15, 23, 42]
 * Comparing `a[j]` with `a[j - 1]` inside the gapped pass instead of `a[j - gap]`.
 * Expecting stability: long jumps carry elements past equal ones.
 
+## How to run
+Run the demo in `main()` at the end of `shell_sort.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.sorting.shellsort.shell_sort
+```
+
 ## Related lessons
 [insertionsort](../insertionsort/README.md) (the gap-1 pass), [timsort](../timsort/README.md).

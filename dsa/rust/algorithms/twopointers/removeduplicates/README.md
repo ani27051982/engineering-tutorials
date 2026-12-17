@@ -2,6 +2,17 @@
 
 `remove_duplicates` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `twopointers_removeduplicates`.
+
+```bash
+cd dsa/rust
+cargo run --example twopointers_removeduplicates    # or: make run EXAMPLE=twopointers_removeduplicates
+```
+
 ## What it is
 
 Given a sorted slice, produce each distinct value once, in order. Because the input is sorted,

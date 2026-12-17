@@ -106,4 +106,52 @@ public final class AccountService {
     public List<String> history(String accountId) {
         return store.readStream(accountId).stream().map(RecordedEvent::type).toList();
     }
+
+    /**
+     * Runnable demo of the Event Sourcing lesson: an account's state is never stored, only its
+     * events (opened, deposited, withdrawn, closed); the balance is rebuilt by replaying them.
+     * Shows the history, a rejected overdraft that appends nothing, an append with a stale
+     * expected version failing with a concurrency conflict, closing only an empty account, and the
+     * closed account refusing work.
+     *
+     * <p>Run from {@code designpatterns/java}:
+     * {@code make run CLASS=microservices.eventsourcing.AccountService}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Event Sourcing: AccountService ==");
+        EventStore<AccountEvent> store = new EventStore<>();
+        AccountService accounts = new AccountService(store);
+        System.out.println("openAccount(a1, ann) -> version " + accounts.openAccount("a1", "ann"));
+        System.out.println("deposit(5000) -> version " + accounts.deposit("a1", 5_000));
+        System.out.println("withdraw(1200) -> version " + accounts.withdraw("a1", 1_200));
+        // The balance is derived: replay every event of the stream from the start.
+        System.out.println("balance(a1) -> " + accounts.balance("a1") + ", load -> " + accounts.load("a1"));
+        System.out.println("history(a1) -> " + accounts.history("a1"));
+        try {
+            accounts.withdraw("a1", 10_000);
+        } catch (AccountException e) {
+            System.out.println("withdraw(10000) -> error: " + e.getMessage() + "; stream version still " + store.version("a1"));
+        }
+        try {
+            // A writer that loaded the account at version 1 is too late: optimistic concurrency.
+            store.append("a1", 1, List.of(new MoneyDeposited(100)));
+        } catch (ConcurrencyConflictException e) {
+            System.out.println("append with stale expected version 1 -> error: " + e.getMessage());
+        }
+        try {
+            accounts.closeAccount("a1");
+        } catch (AccountException e) {
+            System.out.println("closeAccount(a1) with money left -> error: " + e.getMessage());
+        }
+        System.out.println("withdraw(3800) -> version " + accounts.withdraw("a1", 3_800));
+        System.out.println("closeAccount(a1) -> version " + accounts.closeAccount("a1") + ", open=" + accounts.load("a1").open());
+        try {
+            accounts.deposit("a1", 100);
+        } catch (AccountException e) {
+            System.out.println("deposit after close -> error: " + e.getMessage());
+        }
+        System.out.println("readAll(0) -> " + store.readAll(0).size() + " events in the global log");
+    }
 }

@@ -12,7 +12,7 @@
 GO ?= go
 TOPICS := ./datastructures/... ./algorithms/...
 
-.PHONY: test test-unit test-integration test-regression vet fmt
+.PHONY: test test-unit test-integration test-regression vet fmt run-all
 
 test: test-unit test-integration test-regression
 
@@ -33,3 +33,13 @@ vet:
 # fmt lists files that are not gofmt-formatted and fails if there are any.
 fmt:
 	test -z "`gofmt -l .`" || (gofmt -l . && exit 1)
+
+# run-all runs every lesson's demo and stops at the first one that fails.
+# Go cannot put a runnable main in a library package, so each lesson keeps
+# its demo in <lesson>/demo/main.go (package main); run a single one with
+# `go run ./<path>/demo`, for example `go run ./datastructures/array/demo`.
+run-all:
+	@set -e; for pkg in $$($(GO) list ./... | grep '/demo$$'); do \
+		echo "==> $$pkg"; \
+		$(GO) run $$pkg; \
+	done

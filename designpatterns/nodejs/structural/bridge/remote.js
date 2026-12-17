@@ -183,3 +183,57 @@ export class AdvancedRemote extends BasicRemote {
     if (this.device.isEnabled()) this.device.setChannel(channel);
   }
 }
+
+/**
+ * Runnable demo: the two remote abstractions (`BasicRemote`,
+ * `AdvancedRemote`) drive the two device implementations (`Tv`, `Radio`)
+ * through the same `Device` bridge. Shows power, volume clamping, channel
+ * wrap-around, that buttons do nothing while the device is off, and the
+ * errors for a bad channel and a remote without a device.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node structural/bridge/remote.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Bridge: remotes x devices ==');
+  const tv = new Tv();
+  const basic = new BasicRemote(tv);
+  basic.volumeUp();
+  // Every remote button is a no-op while the device is off.
+  console.log(`basic.volumeUp() while off -> ${tv.status()}`);
+  basic.togglePower();
+  basic.volumeUp();
+  basic.channelDown();
+  // channelDown from 1 wraps to the last channel instead of going to 0.
+  console.log(`togglePower, volumeUp, channelDown -> ${tv.status()}`);
+
+  const radio = new Radio();
+  const advanced = new AdvancedRemote(radio);
+  advanced.togglePower();
+  advanced.tune(5);
+  advanced.channelUp();
+  console.log(`advanced on Radio: tune(5), channelUp -> ${radio.status()}`);
+  for (let i = 0; i < 10; i += 1) advanced.volumeUp();
+  console.log(`volumeUp x10 (clamped at 100) -> ${radio.status()}`);
+  advanced.mute();
+  console.log(`mute() -> ${radio.status()}`);
+  // Any remote works with any device: that is the point of the bridge.
+  const advancedTv = new AdvancedRemote(tv);
+  advancedTv.tune(42);
+  console.log(`advanced on Tv: tune(42) -> ${tv.status()}`);
+  try {
+    advanced.tune(6);
+  } catch (err) {
+    console.log(`Radio tune(6) -> error: ${err.name}: ${err.message}`);
+  }
+  try {
+    new BasicRemote({});
+  } catch (err) {
+    console.log(`new BasicRemote({}) -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

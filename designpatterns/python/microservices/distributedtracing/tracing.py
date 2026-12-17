@@ -362,3 +362,63 @@ def build_trace(spans: list[SpanData]) -> TraceTree:
         # they point at each other in a loop.
         raise TraceError("cycle in parent ids")
     return TraceTree(roots)
+
+
+def main() -> None:
+    """Demo: one request traced across a gateway and two services, rebuilt as a waterfall.
+
+    Ids are sequential and time is a fake millisecond clock, so the output is deterministic.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.distributedtracing.tracing
+    """
+    print("== Distributed tracing ==")
+    now = [0]
+    ids = SequentialIdGenerator()
+    collector = SpanCollector()
+
+    def tracer(service: str) -> Tracer:
+        return Tracer(service, lambda: now[0], ids, collector)
+
+    gateway, orders, payments = tracer("gateway"), tracer("orders"), tracer("payments")
+
+    root = gateway.start_span("GET /checkout")
+    # The context crosses the "network" as a W3C traceparent header.
+    headers = inject(root.context(), {})
+    print(f"gateway -> orders headers {headers}")
+    now[0] = 5
+    order_span = orders.start_span_from_headers("create order", headers)
+    order_span.set_attribute("order.id", "o-1")
+    now[0] = 10
+    pay_span = payments.start_span_from_headers("charge card", inject(order_span.context(), {}))
+    now[0] = 45
+    pay_span.set_status(SpanStatus.ERROR)
+    pay_span.end()
+    now[0] = 50
+    order_span.set_status(SpanStatus.OK)
+    order_span.end()
+    now[0] = 60
+    root.end()
+    print(f"one trace id for all three spans -> {collector.trace_ids()}")
+    tree = build_trace(collector.trace(root.trace_id))
+    print("waterfall ->")
+    for line in tree.render():
+        print(f"  {line}")
+    print(f"critical path -> {[f'{n.span.service}:{n.span.name}' for n in tree.critical_path()]}")
+    # A broken header must not break the request: the service starts a new trace instead.
+    fresh = orders.start_span_from_headers("create order", {TRACEPARENT_HEADER: "garbage"})
+    print(f"invalid traceparent -> new trace {fresh.trace_id != root.trace_id}; "
+          f"parse_traceparent('garbage') -> {parse_traceparent('garbage')}")
+    try:
+        root.set_attribute("late", "yes")
+    except SpanEndedError as exc:
+        print(f"set_attribute on an ended span -> error: {exc}")
+    try:
+        build_trace([])
+    except TraceError as exc:
+        print(f"build_trace([]) -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

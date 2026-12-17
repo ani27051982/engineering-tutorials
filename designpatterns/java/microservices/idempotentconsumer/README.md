@@ -2,6 +2,18 @@
 
 Package `microservices.idempotentconsumer` · tests: `tests/unit/microservices/idempotentconsumer/`, plus the integration and regression suites. Behaviour matches `fixtures/regression/idempotentconsumer.json`; the exact rules are in `designpatterns/contracts/microservices_data.md`.
 
+## How to run
+
+`IdempotentMessageConsumer.java` has a `main` that runs this lesson on a small example and prints one line per step: a redelivered message id is recognised and skipped, a failing handler records neither the effect nor the id (so the retry still works), and ids are forgotten after the retention window. The record-first variant shows the bug this ordering prevents: a failure after recording the id loses the effect for good.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.idempotentconsumer.IdempotentMessageConsumer
+# or without make:
+mvn -q compile && java -cp target/classes microservices.idempotentconsumer.IdempotentMessageConsumer
+```
+
 ## Concept
 Brokers deliver *at least once*, so the same message can arrive twice. `IdempotentMessageConsumer` remembers the ids it has processed and skips a known id, so a billing handler charges each message once. (The outbox lesson has a minimal de-duplicating consumer; this lesson adds the transaction and the retention window.)
 

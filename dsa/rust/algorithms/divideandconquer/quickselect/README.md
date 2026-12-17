@@ -2,6 +2,17 @@
 
 `quickselect` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `divideandconquer_quickselect`.
+
+```bash
+cd dsa/rust
+cargo run --example divideandconquer_quickselect    # or: make run EXAMPLE=divideandconquer_quickselect
+```
+
 ## What it is
 
 The k-th smallest value of a list **without sorting all of it**. `k` is 1-based (`k = 1` is the

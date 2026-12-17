@@ -49,3 +49,17 @@ assert_eq!(registry.create("memo").unwrap().font(), "Sans");
 * Using `.clone()` and assuming it is deep when the type holds `Rc`/`Arc`.
 * Handing out the stored template itself, so callers can change it.
 * Copying handles to external resources (files, sockets) as if they were data.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example creational_prototype
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

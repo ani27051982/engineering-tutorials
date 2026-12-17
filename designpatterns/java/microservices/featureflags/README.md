@@ -7,6 +7,18 @@ percentage of users without another deploy. `FeatureFlags.evaluate` returns
 the value **and the reason**, so "why is this on for me?" is a log line
 instead of a debugging session.
 
+## How to run
+
+`FeatureFlags.java` has a `main` that runs this lesson on a small example and prints one line per step: one flag evaluated for different users shows the fixed rule order (kill switch, allowlist, denylist, attribute rules, percentage rollout, default) and the reason for every answer. The rollout is sticky per user (stable hash), the kill switch overrides everything, and an unknown flag falls back to the caller's default.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.featureflags.FeatureFlags
+# or without make:
+mvn -q compile && java -cp target/classes microservices.featureflags.FeatureFlags
+```
+
 ## How it works
 
 Evaluation follows one fixed order; the first rule that applies decides.

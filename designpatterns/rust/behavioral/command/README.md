@@ -48,3 +48,17 @@ ed.delete(6);         // "Hello"
 * Undo that recomputes instead of restoring (e.g. deleting "n characters" again instead of re-inserting what was removed).
 * Recording a command that failed.
 * Deleting by bytes in UTF-8 text (`"é"` is two bytes); this module counts characters.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example behavioral_command
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

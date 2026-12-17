@@ -46,6 +46,16 @@ Fewer than two dimensions (no matrix) or a dimension `<= 0` throws `IllegalArgum
 - Filling the table row by row instead of by chain length, reading cells not computed yet.
 - `int` overflow in the cost of long chains; the code uses `long`.
 
+## How to run
+`MatrixChainMultiplication` has a `main` that demonstrates this lesson and prints each step. From
+the repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.dynamicprogramming.matrixchainmultiplication.MatrixChainMultiplication
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.dynamicprogramming.matrixchainmultiplication.MatrixChainMultiplication
+```
+
 ## Related lessons
 - [divideandconquer/strassen](../../divideandconquer/strassen/README.md): makes each single
   product cheaper; this lesson chooses which products to do.

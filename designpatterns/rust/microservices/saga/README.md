@@ -48,3 +48,17 @@ if outcome.status == SagaStatus::Compensated { /* tell the customer */ }
 * Compensating the step that failed (it never happened).
 * Compensating in forward order.
 * Compensations that can fail silently; production sagas persist progress and retry them.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example microservices_saga
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

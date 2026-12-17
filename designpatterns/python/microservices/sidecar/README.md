@@ -91,3 +91,14 @@ assert [(m.route, m.count, m.errors) for m in sidecar.metrics()] == [("GET /orde
 - Matching `X-Request-Id` case-sensitively, so `x-request-id` from a client is
   ignored and the request ends up with two ids.
 - Letting a crash in the app escape the proxy: the sidecar must always answer.
+
+## How to run
+
+The `main()` at the end of [sidecar.py](sidecar.py) is a runnable demo (the
+sidecar adds auth, a request id, one GET retry and metrics without touching the
+app); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.sidecar.sidecar
+```

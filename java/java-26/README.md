@@ -276,7 +276,7 @@ The eleventh incubator round has no API change that this tutorial uses: `IntVect
 with masks for the tail, compiled to SIMD instructions where the CPU has them. It will stay an
 incubator until Project Valhalla's value classes arrive.
 
-## Run it
+## How to run
 
 ```bash
 # use the JDK from .java-version (26)
@@ -296,6 +296,41 @@ java --enable-preview --add-modules jdk.incubator.vector -cp target/classes \
 # only the standard features (no preview switches, preview packages excluded)
 mvn -Pno-preview test
 ```
+
+### Run the examples
+
+Every class in the table below has its own `main`, which prints the same deterministic demo that
+the regression suite compares with `tests/regression/golden/`. From this folder, on the JDK in
+`.java-version`:
+
+```bash
+make run DEMO=com.tutorials.java26.finalfields.FinalFieldMutationExample   # one example
+make run-all      # compile once, then every class in the table; stops at the first failure
+make list-mains   # the classes run-all runs
+```
+
+Without make, with the JVM flags the test JVM gets from `pom.xml` (the Makefile's `JAVA_FLAGS`):
+
+```bash
+mvn -q compile && java --enable-preview --add-modules jdk.incubator.vector -cp target/classes \
+     com.tutorials.java26.finalfields.FinalFieldMutationExample
+```
+
+### Main class per feature
+
+| Feature | Main class |
+|---|---|
+| Ahead-of-time object caching with any GC | `com.tutorials.java26.aotcache.AotCacheAnyGcExample` |
+| Prepare to make final mean final (warn on reflective mutation of `final` fields) | `com.tutorials.java26.finalfields.FinalFieldMutationExample` |
+| Hybrid Public Key Encryption, `Cipher.getInstance("HPKE")` | `com.tutorials.java26.hpke.HpkeExample` |
+| HTTP/3 for the HTTP Client API; `BodyPublishers.ofFileChannel` | `com.tutorials.java26.http3.Http3ClientExample` |
+| Small API additions (`Duration.MIN`/`MAX`, `UUID.ofEpochMillis`, `Process.close()`, ...) | `com.tutorials.java26.newapis.NewApisExample` |
+| Lazy constants | `com.tutorials.java26.preview.lazyconstants.LazyConstantsExample` |
+| PEM encodings of cryptographic objects | `com.tutorials.java26.preview.pem.PemExample` |
+| Primitive types in patterns, `instanceof` and `switch` | `com.tutorials.java26.preview.primitivepatterns.PrimitivePatternsExample` |
+| Structured concurrency | `com.tutorials.java26.preview.structuredconcurrency.StructuredConcurrencyExample` |
+| Vector API | `com.tutorials.java26.preview.vectorapi.VectorApiExample` |
+| Remove the Applet API; `Thread.stop()` and `MulticastSocket.setTTL/getTTL` removed | `com.tutorials.java26.removals.RemovalsExample` |
 
 ## Upgrading from Java 25
 

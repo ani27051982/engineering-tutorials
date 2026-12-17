@@ -1,5 +1,7 @@
 package algorithms.dynamicprogramming.knapsack;
 
+import java.util.Arrays;
+
 /**
  * 0/1 knapsack: choose items, each at most once, with total weight within a capacity and the
  * largest total value. O(n * capacity) time, O(capacity) space.
@@ -45,5 +47,33 @@ public final class Knapsack {
             }
         }
         return dp[capacity];
+    }
+
+    /**
+     * Demo of the 0/1 knapsack: the best value when each item is taken whole or not at all,
+     * how the answer changes with capacity, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.dynamicprogramming.knapsack.Knapsack}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== 0/1 knapsack ==");
+        int[] weights = {1, 3, 4, 5};
+        int[] values = {1, 4, 5, 7};
+        System.out.println("weights " + Arrays.toString(weights) + ", values " + Arrays.toString(values));
+        // The 1-D table is filled with capacity running DOWN, so each item is used at most once.
+        // At capacity 7, greedy by value/weight would take the weight-5 item (ratio 1.4) and end
+        // with 8; the DP finds weights 3 + 4 for 9.
+        for (int capacity : new int[] {4, 7, 13}) {
+            System.out.println("knapsack(capacity " + capacity + ") -> " + knapsack(weights, values, capacity));
+        }
+        // Edge case: capacity 0 fits nothing.
+        System.out.println("knapsack(capacity 0) -> " + knapsack(weights, values, 0));
+        try {
+            knapsack(new int[] {1, 2}, new int[] {5}, 10);
+        } catch (IllegalArgumentException e) {
+            System.out.println("knapsack(2 weights, 1 value) -> error: " + e.getMessage());
+        }
     }
 }

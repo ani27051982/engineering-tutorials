@@ -46,6 +46,14 @@ assert longest_substring_without_repeats("abba") == "ab"
   at index 1, and `"pwwkew"` `"wke"`, not `"kew"`).
 * Restarting the scan from `last[ch] + 1` (O(n²) and easy to get wrong).
 
+## How to run
+Run the demo in `main()` at the end of `longest_substring_without_repeats.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.slidingwindow.longestsubstringwithoutrepeats.longest_substring_without_repeats
+```
+
 ## Related lessons
 [Minimum window substring](../minimumwindowsubstring/README.md),
 [maximum sum window](../maxsumsubarray/README.md).

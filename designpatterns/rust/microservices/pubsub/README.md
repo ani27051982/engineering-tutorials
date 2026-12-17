@@ -62,3 +62,17 @@ assert!(broker.ack("billing", &id).unwrap());               // email still has i
 - Letting `*` match any number of segments, or matching by string prefix.
 - A visibility timeout shorter than the processing time, which causes duplicate deliveries.
 - Assuming exactly-once delivery and writing a non-idempotent consumer.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example microservices_pubsub
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

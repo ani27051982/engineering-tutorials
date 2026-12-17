@@ -2,6 +2,18 @@
 
 Package `behavioral.interpreter` · tests: `tests/unit/behavioral/interpreter/`, plus the integration and regression suites.
 
+## How to run
+
+`Interpreter.java` has a `main` that runs this lesson on a small example and prints one line per step: a pricing rule is tokenized, parsed once into an expression tree, printed in canonical form and evaluated against several contexts. Shows precedence and left-associativity, plus a syntax error, an unknown variable and division by zero.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=behavioral.interpreter.Interpreter
+# or without make:
+mvn -q compile && java -cp target/classes behavioral.interpreter.Interpreter
+```
+
 ## Concept
 Represents each rule of a small language as a class and evaluates a sentence by evaluating its tree of objects. Here: integer arithmetic with variables, such as `price * qty - qty / 10 * price`. Behaviour matches `interpreter.json`.
 

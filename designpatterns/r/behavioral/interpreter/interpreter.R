@@ -300,3 +300,54 @@ parse_expression <- function(source) {
 #' @param context Named list or vector of variable values.
 #' @return Whole number (double).
 evaluate_source <- function(source, context = list()) parse_expression(source)$evaluate(context)
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Interpreter lesson: runs only when this file is executed.
+#'
+#' Parses arithmetic rules into an expression tree once and evaluates the tree
+#' with different variables, plus the syntax, variable and arithmetic errors.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript behavioral/interpreter/interpreter.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Interpreter ==\n")
+  show("tokenize('price*2') kinds", vapply(tokenize("price*2"), function(t) t$kind, character(1)))
+  rule <- parse_expression("(price + 1) * qty - discount")
+  show("parse_expression('(price + 1) * qty - discount')$to_string()", rule$to_string())
+  # Parse once, evaluate many times with different contexts.
+  show("evaluate(price = 9, qty = 2, discount = 5)", rule$evaluate(list(price = 9, qty = 2, discount = 5)))
+  show("evaluate(price = 99, qty = 3, discount = 0)", rule$evaluate(list(price = 99, qty = 3, discount = 0)))
+  # Left associativity and precedence come from the grammar, one rule per function.
+  show("evaluate_source('10 - 3 - 2')", evaluate_source("10 - 3 - 2"))
+  show("evaluate_source('2 + 3 * 4')", evaluate_source("2 + 3 * 4"))
+  # Edge case: division truncates toward zero, unlike R's %/%.
+  show("evaluate_source('-7 / 2') (R's -7 %/% 2 is -4)", evaluate_source("-7 / 2"))
+  show("evaluate_source('x + 1') with no x", attempt(evaluate_source("x + 1")))
+  show("evaluate_source('1 / (2 - 2)')", attempt(evaluate_source("1 / (2 - 2)")))
+  show("parse_expression('(1 + 2')", attempt(parse_expression("(1 + 2")))
+  show("parse_expression('2 $ 3')", attempt(parse_expression("2 $ 3")))
+  show("evaluate_source('9007199254740991 + 1')", attempt(evaluate_source("9007199254740991 + 1")))
+})

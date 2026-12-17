@@ -86,6 +86,14 @@ assert follows.in_degree(1) == 2 and follows.degree(1) == 0
 * Allowing parallel edges or self-loops in one representation but not the other.
 * Confusing out-degree with in-degree in a directed graph.
 
+## How to run
+Run the demo in `main()` at the end of `adjacency_list_graph.py`; it prints each step of the lesson, the adjacency-matrix graph included. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m datastructures.graph.adjacency_list_graph
+```
+
 ## Related lessons
 [bfs](../../algorithms/graphtraversal/bfs/README.md), [dfs](../../algorithms/graphtraversal/dfs/README.md),
 [dijkstra](../../algorithms/shortestpath/dijkstra/README.md),

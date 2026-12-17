@@ -46,6 +46,14 @@ mod_inverse(2, 4)     # error: gcd is 2
 * Returning a negative coefficient without normalising (`-4` instead of 7).
 * Returning 0 or 1 instead of failing when no inverse exists.
 
+## How to run
+[`mod_inverse.R`](mod_inverse.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/math/modularinverse/mod_inverse.R
+```
+
 ## Related lessons
 * [gcdlcm](../gcdlcm/README.md): plain Euclid.
 * [fastpower](../fastpower/README.md): Fermat's little theorem.

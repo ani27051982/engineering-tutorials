@@ -10,7 +10,7 @@ This project is the backend the Angular, React and Next.js lessons stand in
 for: the same products, orders and demo account, the same shared logic, and
 exactly the API in [`../../contracts/api.md`](../../contracts/api.md).
 
-## Run it
+## How to run
 
 Node.js **20** (`.nvmrc`; `nvm use`).
 

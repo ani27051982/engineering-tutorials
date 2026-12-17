@@ -26,3 +26,50 @@ export function lcs(a, b) {
   }
   return table[a.length][b.length];
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link lcs}: classic string pairs, identical strings, no common character and
+ * an empty string.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/dynamicprogramming/longestcommonsubsequence/longest-common-subsequence.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Longest common subsequence ==');
+  // A subsequence keeps order but may skip characters: "ACE" is in "ABCDE".
+  run('lcs("ABCDE", "ACE")', () => lcs('ABCDE', 'ACE'));
+  run('lcs("AGGTAB", "GXTXAYB") ("GTAB")', () => lcs('AGGTAB', 'GXTXAYB'));
+  run('lcs("same", "same")', () => lcs('same', 'same'));
+  run('lcs("abc", "xyz") (nothing in common)', () => lcs('abc', 'xyz'));
+  run('lcs("abc", "ABC") (case-sensitive)', () => lcs('abc', 'ABC'));
+  // There is no error path: every pair of strings has an LCS, possibly of length 0.
+  run('edge case: lcs("", "abc")', () => lcs('', 'abc'));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

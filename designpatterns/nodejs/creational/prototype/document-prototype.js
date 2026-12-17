@@ -112,3 +112,51 @@ export class PrototypeRegistry {
     return [...this.#prototypes.keys()].sort();
   }
 }
+
+/**
+ * Runnable demo: clones a template document, edits the clone deeply (tags,
+ * a section's paragraphs, metadata) and shows that the original is
+ * untouched. Then stores templates in a `PrototypeRegistry`, creates fresh
+ * copies by name and shows the error for an unknown name.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node creational/prototype/document-prototype.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Prototype: Document clones and a registry ==');
+  const template = new Document({ title: 'Weekly report', tags: ['draft'], metadata: { owner: 'team-a' } });
+  template.addSection('Summary');
+  template.addSection('Risks', ['none yet']);
+  const show = (doc) =>
+    `${doc.title} tags=[${doc.tags.join(', ')}] owner=${doc.metadata.owner} ` +
+    doc.sections.map((s) => `${s.heading}:${JSON.stringify(s.paragraphs)}`).join(' ');
+  console.log(`template -> ${show(template)}`);
+  const copy = template.clone();
+  copy.title = 'Week 51';
+  copy.tags.push('final');
+  copy.sections[0].paragraphs.push('Shipped v2');
+  copy.metadata.owner = 'team-b';
+  console.log(`edited clone -> ${show(copy)}`);
+  // A deep clone means nested arrays and objects are not shared.
+  console.log(`template after editing the clone -> ${show(template)}`);
+
+  const registry = new PrototypeRegistry();
+  registry.register('weekly', template);
+  registry.register('incident', new Document({ title: 'Incident', tags: ['sev2'] }));
+  // register() keeps its own copy, so later edits to `template` do not leak in.
+  template.tags.push('changed-after-register');
+  console.log(`registry.names() -> [${registry.names().join(', ')}]`);
+  const fresh = registry.create('weekly');
+  console.log(`create('weekly') -> ${show(fresh)}`);
+  console.log(`create('weekly') twice -> different objects: ${registry.create('weekly') !== fresh}`);
+  try {
+    registry.create('monthly');
+  } catch (err) {
+    console.log(`create('monthly') -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

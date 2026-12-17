@@ -2,6 +2,17 @@
 
 `sieve` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `math_sieve`.
+
+```bash
+cd dsa/rust
+cargo run --example math_sieve    # or: make run EXAMPLE=math_sieve
+```
+
 ## What it is
 
 All primes `<= n`, in ascending order, by crossing out multiples instead of testing each number.

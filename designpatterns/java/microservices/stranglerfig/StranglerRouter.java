@@ -173,4 +173,47 @@ public final class StranglerRouter implements ServiceHandler {
         modes.forEach((prefix, mode) -> out.add(prefix + "=" + mode.label()));
         return out;
     }
+
+    /**
+     * Runnable demo of the Strangler Fig lesson: requests go to the legacy monolith until a route
+     * prefix is moved. In shadow mode legacy still answers while the new service is called too and
+     * differences are recorded; after {@code migrate} the new service answers; {@code rollback}
+     * puts legacy back in one call. Invalid prefixes and double migrations are rejected.
+     *
+     * <p>Run from {@code designpatterns/java}:
+     * {@code make run CLASS=microservices.stranglerfig.StranglerRouter}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Strangler Fig: StranglerRouter ==");
+        StranglerRouter router = new StranglerRouter(
+                r -> GatewayResponse.of(200, "legacy:" + r.path()),
+                r -> GatewayResponse.of(200, r.path().startsWith("/orders/2") ? "new:" + r.path() + ":v2"
+                        : "legacy:" + r.path()));
+        System.out.println("GET /orders/1 before any migration -> " + router.handle(GatewayRequest.get("/orders/1")).body()
+                + " (route " + router.route("/orders/1") + ")");
+        router.shadow("/orders");
+        // Shadow mode: users still get legacy answers, the new service is compared silently.
+        router.handle(GatewayRequest.get("/orders/1"));
+        GatewayResponse shadowed = router.handle(GatewayRequest.get("/orders/2"));
+        System.out.println("shadow(/orders), GET /orders/1 and /orders/2 -> answered " + shadowed.body()
+                + ", mismatches " + router.mismatches());
+        router.migrate("/orders");
+        System.out.println("migrate(/orders) -> /orders/2 " + router.handle(GatewayRequest.get("/orders/2")).body()
+                + ", /users/1 " + router.handle(GatewayRequest.get("/users/1")).body() + ", routes " + router.routes());
+        router.rollback("/orders");
+        System.out.println("rollback(/orders) -> route(/orders/2) = " + router.route("/orders/2") + ", routes " + router.routes());
+        router.migrate("/orders");
+        try {
+            router.migrate("/orders");
+        } catch (StranglerException e) {
+            System.out.println("migrate(/orders) twice -> error: " + e.getMessage());
+        }
+        try {
+            router.shadow("/users/");
+        } catch (StranglerException e) {
+            System.out.println("shadow(\"/users/\") -> error: " + e.getMessage());
+        }
+    }
 }

@@ -108,3 +108,40 @@ class FallbackChain(Generic[V]):
         else:
             failures[FallbackSource.DEFAULT] = "no default configured"
         raise NoFallbackLeftError(key, failures)
+
+
+def main() -> None:
+    """Demo: primary, then last known good value, then a static default, then a clear error.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.fallback.fallback
+    """
+    print("== Fallback chain ==")
+    prices = {"book": 1_250, "pen": 199}
+    up = [True]
+
+    def price_service(sku: str) -> int:
+        if not up[0]:
+            raise ConnectionError("pricing service down")
+        return prices[sku]
+
+    def show(result: FallbackResult[int]) -> str:
+        return f"{result.value} cents from {result.source}"
+
+    chain: FallbackChain[int] = FallbackChain(price_service, default_supplier=lambda: 0)
+    print(f"get('book') while up -> {show(chain.get('book'))}")
+    up[0] = False
+    # The last value the primary really produced is still a good answer.
+    print(f"get('book') while down -> {show(chain.get('book'))}")
+    print(f"get('pen') while down, never cached -> {show(chain.get('pen'))}")
+    print(f"cached('pen') -> {chain.cached('pen')} (a default is never cached)")
+    strict: FallbackChain[int] = FallbackChain(price_service)
+    try:
+        strict.get("book")
+    except NoFallbackLeftError as exc:
+        print(f"chain without a default, primary down -> error: {exc} (HTTP {exc.http_status})")
+
+
+if __name__ == "__main__":
+    main()

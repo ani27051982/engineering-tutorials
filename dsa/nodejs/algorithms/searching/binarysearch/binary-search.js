@@ -77,3 +77,55 @@ export function searchRotated(rotated, target) {
   }
   return -1;
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link lowerBound}, {@link binarySearch} and {@link searchRotated}: hits,
+ * the leftmost of duplicates, insertion points, a rotated array and the empty array.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/searching/binarysearch/binary-search.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Binary search ==');
+  const sorted = [1, 3, 3, 3, 8, 12, 20];
+  run(`binarySearch(${show(sorted)}, 12)`, () => binarySearch(sorted, 12));
+  // Built on lowerBound, so duplicates give the LEFTMOST index.
+  run(`binarySearch(${show(sorted)}, 3) (leftmost of three)`, () => binarySearch(sorted, 3));
+  run(`binarySearch(${show(sorted)}, 5) (absent)`, () => binarySearch(sorted, 5));
+  // lowerBound is the insertion point: the first index whose value is >= target.
+  run(`lowerBound(${show(sorted)}, 5)`, () => lowerBound(sorted, 5));
+  run(`lowerBound(${show(sorted)}, 99) (past the end)`, () => lowerBound(sorted, 99));
+  const rotated = [15, 18, 22, 2, 5, 9, 12];
+  run(`searchRotated(${show(rotated)}, 5)`, () => searchRotated(rotated, 5));
+  run(`searchRotated(${show(rotated)}, 7) (absent)`, () => searchRotated(rotated, 7));
+  // There is no error path: misses return -1 (or the insertion point) instead of throwing.
+  run('edge case: binarySearch([], 1)', () => binarySearch([], 1));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

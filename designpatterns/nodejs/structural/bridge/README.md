@@ -72,3 +72,14 @@ remote.device.status(); // 'Radio: on, volume 0, channel 5'
 - Clamping in the remote instead of the device: a second remote forgets it.
 - Wrapping channels with `(channel - 2) % count + 1`: JavaScript's `%` keeps
   the sign, so channel 1 goes down to 0 instead of `count`.
+
+## How to run
+
+`remote.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node structural/bridge/remote.js
+```

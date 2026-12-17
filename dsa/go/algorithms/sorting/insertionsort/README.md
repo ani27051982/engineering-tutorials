@@ -2,6 +2,18 @@
 
 Package `tutorials/dsa/algorithms/sorting/insertionsort`, files `insertion_sort.go` and `insertion_sort_func.go`.
 
+## How to run
+
+The demo runs the lesson's code on small inputs and prints each step, the
+edge cases and, where the API can fail, the error it returns. Go cannot put a
+runnable `main` in a library package, so the demo is `demo/main.go`, a small
+`package main` next to the lesson. Run it from the language folder:
+
+```bash
+cd dsa/go
+go run ./algorithms/sorting/insertionsort/demo
+```
+
 ## What it is
 
 The way most people sort a hand of cards: keep the left part sorted and

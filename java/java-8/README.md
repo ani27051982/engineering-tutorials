@@ -321,13 +321,64 @@ Do not start new work on it: on Java 15+ the engine is gone (use GraalJS or the 
 
 ---
 
-## Run it
+## How to run
 
 * JDK: the version in `.java-version` (8). Example:
   `JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64 make test`
 * `make test-unit`, `make test-integration`, `make test-regression`, `make test` (all three),
   `make golden` (rewrite `tests/regression/golden/*.txt`, then review the diff), `make clean`.
 * One demo: `mvn -q compile && java -cp target/classes com.tutorials.java8.streams.StreamsExample`
+
+### Run the examples
+
+Every class in the table below has its own `main`, which prints the same deterministic demo that
+the regression suite compares with `tests/regression/golden/`. From this folder, on the JDK in
+`.java-version`:
+
+```bash
+make run DEMO=com.tutorials.java8.lambdas.LambdaExample   # one example
+make run-all      # compile once, then every class in the table; stops at the first failure
+make list-mains   # the classes run-all runs
+```
+
+Without make (this version needs no JVM flags: the pom gives the test JVM none):
+
+```bash
+mvn -q compile && java -cp target/classes com.tutorials.java8.lambdas.LambdaExample
+```
+
+### Main class per feature
+
+| Feature | Main class |
+|---|---|
+| Repeating annotations | `com.tutorials.java8.annotations.RepeatingAnnotationsExample` |
+| Type annotations | `com.tutorials.java8.annotations.TypeAnnotationsExample` |
+| `Arrays.parallelSort` / `parallelPrefix` | `com.tutorials.java8.arrays.ParallelArraysExample` |
+| `java.util.Base64` | `com.tutorials.java8.base64.Base64Example` |
+| Map / Collection default methods | `com.tutorials.java8.collections.CollectionDefaultMethodsExample` |
+| `Collectors` | `com.tutorials.java8.collectors.CollectorsExample` |
+| Comparator combinators | `com.tutorials.java8.comparators.ComparatorExample` |
+| `CompletableFuture` | `com.tutorials.java8.completablefuture.CompletableFutureExample` |
+| `LongAdder`, `StampedLock`, CHM lambdas | `com.tutorials.java8.concurrency.ConcurrencyUpdatesExample` |
+| Date & Time API (`java.time`) | `com.tutorials.java8.datetime.DateTimeExample` |
+| `java.util.function` interfaces | `com.tutorials.java8.functionalinterfaces.FunctionalInterfacesExample` |
+| Default and static interface methods | `com.tutorials.java8.interfacemethods.InterfaceMethodsExample` |
+| PermGen removed, Metaspace added | `com.tutorials.java8.jvm.MetaspaceExample` |
+| Effectively final captures | `com.tutorials.java8.lambdas.EffectivelyFinalExample` |
+| Lambda expressions | `com.tutorials.java8.lambdas.LambdaExample` |
+| BCP 47 locale matching | `com.tutorials.java8.localematching.LocaleMatchingExample` |
+| Method and constructor references | `com.tutorials.java8.methodreferences.MethodReferencesExample` |
+| Nashorn JavaScript engine | `com.tutorials.java8.nashorn.NashornExample` |
+| `Files.lines/list/walk/find` | `com.tutorials.java8.nio.FilesStreamsExample` |
+| Exact and unsigned arithmetic | `com.tutorials.java8.numbers.ExactArithmeticExample` |
+| `Optional` | `com.tutorials.java8.optional.OptionalExample` |
+| Parameter names at runtime (`-parameters`) | `com.tutorials.java8.parameternames.ParameterNamesExample` |
+| Security: SHA-224, PBKDF2-SHA256, `getInstanceStrong`, GCM | `com.tutorials.java8.security.SecurityAdditionsExample` |
+| Parallel streams | `com.tutorials.java8.streams.ParallelStreamsExample` |
+| Primitive streams (`IntStream`...) | `com.tutorials.java8.streams.PrimitiveStreamsExample` |
+| Stream API | `com.tutorials.java8.streams.StreamsExample` |
+| `String.join`, `StringJoiner` | `com.tutorials.java8.strings.StringJoinExample` |
+| Generalized target-type inference | `com.tutorials.java8.typeinference.TargetTypeInferenceExample` |
 
 ## Upgrading from Java 7
 

@@ -1,5 +1,7 @@
 package algorithms.divideandconquer.quickselect;
 
+import java.util.Arrays;
+
 /**
  * Quickselect: the k-th smallest value without sorting everything, by partitioning like
  * quicksort but continuing into one side only. O(n) average, O(n^2) worst case.
@@ -63,5 +65,31 @@ public final class QuickSelect {
         int t = a[i];
         a[i] = a[j];
         a[j] = t;
+    }
+
+    /**
+     * Demo of quickselect: the k-th smallest value (median, minimum, maximum) without sorting
+     * the whole array, duplicates counted separately, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.divideandconquer.quickselect.QuickSelect}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Quickselect ==");
+        int[] items = {7, 10, 4, 3, 20, 15};
+        System.out.println("items " + Arrays.toString(items) + " (sorted: [3, 4, 7, 10, 15, 20])");
+        // After each partition the pivot is in its final place; recurse only into the side holding k.
+        System.out.println("quickselect(k = 3) -> " + quickselect(items, 3));
+        System.out.println("quickselect(k = 1) -> " + quickselect(items, 1) + " (minimum), quickselect(k = 6) -> " + quickselect(items, 6) + " (maximum)");
+        System.out.println("items afterwards -> " + Arrays.toString(items) + " (it works on a copy)");
+        System.out.println("quickselect([5, 1, 5, 5, 2], k = 4) -> " + quickselect(new int[] {5, 1, 5, 5, 2}, 4) + " (duplicates count separately)");
+        // Edge case: a single element is every order statistic.
+        System.out.println("quickselect([9], k = 1) -> " + quickselect(new int[] {9}, 1));
+        try {
+            quickselect(items, 7);
+        } catch (IllegalArgumentException e) {
+            System.out.println("quickselect(k = 7) -> error: " + e.getMessage());
+        }
     }
 }

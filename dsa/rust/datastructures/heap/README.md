@@ -6,6 +6,17 @@
 | `MaxHeap<T>` | [`mod.rs`](mod.rs) | the largest value |
 | `PriorityQueue<V>` | [`priorityqueue.rs`](priorityqueue.rs) | the `(priority, value)` with the smallest priority, FIFO among equals |
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `heap`.
+
+```bash
+cd dsa/rust
+cargo run --example heap    # or: make run EXAMPLE=heap
+```
+
 ## What it is
 
 A **binary heap** is a complete binary tree kept in a plain array, with one rule: every parent

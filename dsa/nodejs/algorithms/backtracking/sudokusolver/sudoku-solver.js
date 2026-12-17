@@ -89,3 +89,67 @@ export function sudokuSolve(grid) {
   if (!fill(0)) throw new RangeError('the puzzle has no solution');
   return g;
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link sudokuSolve}: a classic puzzle printed before and after, the untouched
+ * input, and the errors for a bad shape and for clashing givens.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/backtracking/sudokusolver/sudoku-solver.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Sudoku solver ==');
+  const puzzle = [
+    [5, 3, 0, 0, 7, 0, 0, 0, 0],
+    [6, 0, 0, 1, 9, 5, 0, 0, 0],
+    [0, 9, 8, 0, 0, 0, 0, 6, 0],
+    [8, 0, 0, 0, 6, 0, 0, 0, 3],
+    [4, 0, 0, 8, 0, 3, 0, 0, 1],
+    [7, 0, 0, 0, 2, 0, 0, 0, 6],
+    [0, 6, 0, 0, 0, 0, 2, 8, 0],
+    [0, 0, 0, 4, 1, 9, 0, 0, 5],
+    [0, 0, 0, 0, 8, 0, 0, 7, 9],
+  ];
+  /** @param {ReadonlyArray<readonly number[]>} grid @returns {void} */
+  const print = (grid) => grid.forEach((row) => console.log(`  ${row.map((v) => v || '.').join(' ')}`));
+  console.log('puzzle (. = empty):');
+  print(puzzle);
+  // Fill empty cells in row-major order with 1..9; undo (back to 0) on a dead end.
+  console.log('solved:');
+  print(sudokuSolve(puzzle));
+  console.log(`input row 0 afterwards -> ${show(puzzle[0])} (not mutated)`);
+  // Edge case: a fully empty grid is valid; the search returns the first solution in its order.
+  run('edge case: empty grid, first row of the solution', () => sudokuSolve(Array.from({ length: 9 }, () => Array(9).fill(0)))[0]);
+  run('error: 8 rows', () => sudokuSolve(puzzle.slice(0, 8)));
+  const clash = puzzle.map((row) => [...row]);
+  clash[0][2] = 5; // a second 5 in row 0
+  run('error: two 5s in row 0', () => sudokuSolve(clash));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

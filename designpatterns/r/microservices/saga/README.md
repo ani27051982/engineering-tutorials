@@ -51,3 +51,14 @@ saga$execute()$status
 * Compensating in forward order, or compensating the step that failed.
 * Stopping at the first failed compensation and leaving others un-undone.
 * Compensations that are not idempotent (they may be retried).
+
+## How to run
+
+`saga.R` ends with a demo that exercises this lesson and prints each step; it sits in an
+`if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a script,
+never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/saga/saga.R
+```

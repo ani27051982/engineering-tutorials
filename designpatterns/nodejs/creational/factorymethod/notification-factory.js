@@ -143,3 +143,52 @@ export class NotificationFactory {
     return [...this.#creators.keys()].sort();
   }
 }
+
+/**
+ * Runnable demo: asks the factory for each built-in channel by name, sends
+ * one message through each product, registers a new channel at run time and
+ * shows the errors for an unknown channel and an empty recipient.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node creational/factorymethod/notification-factory.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Factory Method: NotificationFactory ==');
+  const factory = new NotificationFactory();
+  console.log(`channels() -> [${factory.channels().join(', ')}]`);
+  // The caller names a channel; the factory picks the concrete class.
+  for (const channel of ['email', 'SMS', 'push']) {
+    const notifier = factory.create(channel);
+    console.log(
+      `create('${channel}') -> ${notifier.constructor.name}: ${notifier.send('ada', 'Your order shipped')}`,
+    );
+  }
+  const longText = 'x'.repeat(200);
+  console.log(`sms body of 200 chars is cut to -> ${factory.create('sms').send('+100', longText).length - '[SMS] to=+100 body='.length} chars`);
+  // A new channel is one registration, no edits to existing code.
+  class SlackNotifier extends Notifier {
+    get channel() {
+      return 'slack';
+    }
+    format(to, message) {
+      return `[SLACK] #${to}: ${message}`;
+    }
+  }
+  factory.register('slack', () => new SlackNotifier());
+  console.log(`register('slack'); create('slack').send('ops', 'deploy done') -> ${factory.create('slack').send('ops', 'deploy done')}`);
+  try {
+    factory.create('fax');
+  } catch (err) {
+    console.log(`create('fax') -> error: ${err.name}: ${err.message}`);
+  }
+  try {
+    factory.create('email').send('  ', 'hi');
+  } catch (err) {
+    console.log(`email.send('  ', 'hi') -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

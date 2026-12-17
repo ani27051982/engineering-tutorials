@@ -64,3 +64,32 @@ def ternary_search(items: Sequence[C]) -> int:
         if items[best] < items[i]:
             best = i  # strict: the first index of the largest value wins
     return best
+
+
+def main() -> None:
+    """Find the peak of a unimodal list by discarding a third at a time, then the empty-list error.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.searching.ternarysearch.ternary_search
+    """
+    print("== Ternary search ==")
+    mountain = [1, 3, 8, 12, 9, 4, 2]
+    print(
+        f"ternary_search({mountain}) -> {ternary_search(mountain)} "
+        f"(peak value {mountain[ternary_search(mountain)]})"
+    )
+    # Edge cases: the peak at either end, and a single element.
+    print(
+        f"ternary_search([1, 2, 3, 4]) -> {ternary_search([1, 2, 3, 4])}, "
+        f"ternary_search([9, 5, 1]) -> {ternary_search([9, 5, 1])}"
+    )
+    print(f"ternary_search([7]) -> {ternary_search([7])}")
+    try:
+        ternary_search([])
+    except ValueError as error:
+        print(f"ternary_search([]) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

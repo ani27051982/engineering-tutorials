@@ -2,6 +2,18 @@
 
 Package `behavioral.visitor` · tests: `tests/unit/behavioral/visitor/`, plus the integration and regression suites.
 
+## How to run
+
+`ShoppingCart.java` has a `main` that runs this lesson on a small example and prints one line per step: three operations (tax, shipping, weight) run over the same cart without adding a method to the item classes; double dispatch picks the right `visit` per item kind. Shows an empty cart and an invalid item.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=behavioral.visitor.ShoppingCart
+# or without make:
+mvn -q compile && java -cp target/classes behavioral.visitor.ShoppingCart
+```
+
 ## Concept
 Adds operations to a fixed set of classes without editing those classes. A `ShoppingCart` holds `Book`, `Electronics` and `Food` records; tax, shipping and weight are visitors (`CartVisitor`) that walk the cart. Behaviour matches `visitor.json`.
 

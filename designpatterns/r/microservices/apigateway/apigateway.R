@@ -131,3 +131,58 @@ ApiGateway <- R6::R6Class(
   ),
   private = list(routes = list(), handlers = list(), next_id = NULL)
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the API Gateway lesson: runs only when this file is executed.
+#'
+#' Routes requests by longest matching prefix to in-process service handlers,
+#' stamps a request id on every response and maps failures to HTTP statuses.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/apigateway/apigateway.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== API Gateway ==\n")
+  gateway <- ApiGateway$new()
+  gateway$add_route("/orders", "orders")$add_route("/orders/export", "exports")
+  gateway$add_route("/users/", "users")$add_route("/billing", "billing")
+  gateway$register_service("orders", function(req) http_response(200L, sprintf("orders saw %s", req$path)))
+  gateway$register_service("exports", function(req) http_response(200L, "csv export"))
+  gateway$register_service("users", function(req) stop("users db timeout"))
+  call <- function(path) {
+    r <- gateway$handle(list(method = "GET", path = path))
+    sprintf("%d %s [x-request-id %s]", r$status, r$body, r$headers[["x-request-id"]])
+  }
+  show("route('/orders/42')", gateway$route("/orders/42"))
+  # Longest prefix wins, and only on a path-segment boundary.
+  show("route('/orders/export/today')", gateway$route("/orders/export/today"))
+  show("route('/ordersXYZ') (not a segment match)", gateway$route("/ordersXYZ"))
+  show("GET /orders/42", call("/orders/42"))
+  show("GET /orders/export", call("/orders/export"))
+  show("GET /users/7 (handler fails)", call("/users/7"))
+  show("GET /billing (route but no handler)", call("/billing"))
+  show("GET /nowhere", call("/nowhere"))
+  show("add_route('orders', ...)", attempt(gateway$add_route("orders", "x")))
+})

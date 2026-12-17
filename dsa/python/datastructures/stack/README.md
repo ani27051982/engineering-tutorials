@@ -45,3 +45,11 @@ assert balanced("{[()]}") and not balanced("(]")
 * Using the *front* of a Python list as the top (`insert(0, x)` / `pop(0)` are O(n)).
 * Returning `None` from `pop` on an empty stack: callers cannot tell "empty" from a stored `None`. Raise instead.
 * Calling `pop` when you only wanted to look (`peek`).
+
+## How to run
+Run the demo in `main()` at the end of `stack.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m datastructures.stack.stack
+```

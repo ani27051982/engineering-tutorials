@@ -49,3 +49,56 @@ mod_inverse <- function(a, m) {
   if (old_r != 1) raise_value_error(sprintf("%s has no inverse modulo %s (gcd is %s)", format(a), format(m), format(old_r)))
   old_s %% m
 }
+
+# ---- Demo -------------------------------------------------------------------
+
+#' Demo: the inverse of a modulo m by the extended Euclidean algorithm.
+#'
+#' Run it from dsa/r (any other working directory works too: load_all.R is
+#' found from this file's own path):
+#'
+#'     Rscript algorithms/math/modularinverse/mod_inverse.R
+#'
+#' The block runs only when Rscript executes this file as a script, where
+#' `sys.nframe()` is 0. load_all.R, run_tests.R and
+#' dsa_r_check_unique_names() source the file from inside a function
+#' (`sys.nframe() > 0`), so for them it does nothing; the demo's helpers live
+#' inside local() so it adds no top-level names either.
+if (sys.nframe() == 0L) {
+  # Load every lesson the way the tests do. source() runs at top level so
+  # that load_all.R can find its own folder from the path it was given.
+  source(local({
+    script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)[[1L]]
+    dir <- dirname(normalizePath(sub("^--file=", "", script)))
+    while (!file.exists(file.path(dir, "load_all.R"))) {
+      if (identical(dirname(dir), dir)) stop("cannot find load_all.R above ", script)
+      dir <- dirname(dir)
+    }
+    file.path(dir, "load_all.R")
+  }))
+  local({
+    # fmt(): one value as text; vectors and lists in [..], strings quoted.
+    fmt <- function(x) {
+      if (is.null(x)) return("NULL")
+      if (is.environment(x)) return(paste0("<", class(x)[[1L]], ">"))
+      if (is.list(x)) return(paste0("[", paste(vapply(x, fmt, ""), collapse = ", "), "]"))
+      text <- if (is.character(x)) sprintf("\"%s\"", x) else
+        vapply(x, function(v) format(v, scientific = FALSE, digits = 10), "")
+      if (length(x) == 1L) text else paste0("[", paste(text, collapse = ", "), "]")
+    }
+    # show(): print "label -> value"; a tutorial error is caught and printed,
+    # so the demo can show an error path and keep going.
+    show <- function(label, expr) {
+      value <- tryCatch(fmt(expr), tutorial_error = function(e) paste("error:", conditionMessage(e)))
+      cat(label, " -> ", value, "\n", sep = "")
+    }
+    say <- function(...) cat(sprintf(...), "\n", sep = "")
+
+    cat("== Modular inverse ==\n")
+    show("mod_inverse(3, 11)", mod_inverse(3, 11))  # 3 * 4 = 12 = 1 (mod 11)
+    show("mod_inverse(10, 17)", mod_inverse(10, 17))
+    show("mod_inverse(-3, 11)", mod_inverse(-3, 11))  # negatives are reduced first
+    show("mod_inverse(1, 2)", mod_inverse(1, 2))      # edge case: the smallest modulus
+    show("mod_inverse(2, 4)", mod_inverse(2, 4))      # error path: gcd(2, 4) = 2
+  })
+}

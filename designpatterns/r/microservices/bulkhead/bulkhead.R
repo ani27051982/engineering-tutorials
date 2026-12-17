@@ -188,3 +188,55 @@ BulkheadRegistry <- R6::R6Class(
     bulkheads = list()
   )
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Bulkhead lesson: runs only when this file is executed.
+#'
+#' Gives each dependency its own Bulkhead (slots plus a FIFO queue) from a
+#' registry, fills one up, promotes queued calls on release and rejects overflow.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/bulkhead/bulkhead.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Bulkhead ==\n")
+  registry <- BulkheadRegistry$new()
+  payments <- registry$register("payments", max_concurrent = 2, max_queue = 1)
+  registry$register("search", max_concurrent = 5, max_queue = 0)
+  show("registry$names()", registry$names())
+  show("acquire c1, c2, c3, c4", vapply(c("c1", "c2", "c3", "c4"), payments$acquire, ""))
+  show("active / queued / rejected", c(payments$active_count(), payments$queued_count(), payments$rejected_count()))
+  # Releasing a slot hands it to the oldest queued call.
+  show("release('c1') promotes", payments$release("c1"))
+  show("is_saturated()", payments$is_saturated())
+  # The search pool is untouched: one slow dependency cannot starve the others.
+  show("search$execute(...) while payments is full", registry$get("search")$execute(function() "3 results"))
+  show("payments$execute(...) while full", attempt(payments$execute(function() "charged")))
+  payments$release("c2"); payments$release("c3")
+  show("after releasing c2, c3: execute(...)", payments$execute(function() "charged"))
+  show("active after execute() returns (slot freed)", payments$active_count())
+  show("release('c9')", attempt(payments$release("c9")))
+  show("registry$get('email')", attempt(registry$get("email")))
+})

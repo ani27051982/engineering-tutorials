@@ -1,6 +1,7 @@
 package algorithms.dynamicprogramming.longestincreasingsubsequence;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -98,5 +99,31 @@ public final class LongestIncreasingSubsequence {
             }
         }
         return out;
+    }
+
+    /**
+     * Demo of the longest increasing subsequence: the length by patience sorting in
+     * O(n log n), the canonical subsequence itself, the strictness rule for equal values, an
+     * edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.dynamicprogramming.longestincreasingsubsequence.LongestIncreasingSubsequence}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Longest increasing subsequence ==");
+        int[] nums = {10, 9, 2, 5, 3, 7, 101, 18};
+        System.out.println("lisLength(" + Arrays.toString(nums) + ") -> " + lisLength(nums));
+        // Several subsequences have length 4; the canonical one has the smallest index list.
+        System.out.println("lisSequence(" + Arrays.toString(nums) + ") -> " + lisSequence(nums));
+        // Strictly increasing: equal values cannot follow each other.
+        System.out.println("lisLength([7, 7, 7]) -> " + lisLength(new int[] {7, 7, 7}) + ", lisSequence([3, 2, 1]) -> " + lisSequence(new int[] {3, 2, 1}));
+        // Edge case: an empty array.
+        System.out.println("lisLength([]) -> " + lisLength(new int[0]) + ", lisSequence([]) -> " + lisSequence(new int[0]));
+        try {
+            lisLength(null);
+        } catch (NullPointerException e) {
+            System.out.println("lisLength(null) -> error: NullPointerException (an array is required)");
+        }
     }
 }

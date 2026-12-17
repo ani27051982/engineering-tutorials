@@ -48,4 +48,36 @@ public final class CoffeeShop {
         }
         return drink;
     }
+
+    /**
+     * Runnable demo of the Decorator lesson: add-ons wrap a base drink at run time, each layer
+     * adding its price and name; the same drink built by hand and from menu keys; an unknown menu
+     * key is rejected.
+     *
+     * <p>Run from {@code designpatterns/java}: {@code make run CLASS=structural.decorator.CoffeeShop}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Decorator: CoffeeShop ==");
+        Beverage espresso = new Espresso();
+        System.out.println("Espresso -> " + espresso.description() + ", " + espresso.costCents() + " cents");
+        // Each wrapper forwards to the drink inside and adds its own part on the way out.
+        Beverage withMilk = new Milk(espresso);
+        System.out.println("new Milk(espresso) -> " + withMilk.description() + ", " + withMilk.costCents() + " cents");
+        Beverage full = new Whip(withMilk);
+        System.out.println("new Whip(new Milk(espresso)) -> " + full.description() + ", " + full.costCents() + " cents");
+        Beverage ordered = order("house_blend", List.of("milk", "sugar", "whip"));
+        System.out.println("order(house_blend, [milk, sugar, whip]) -> " + ordered.description() + ", "
+                + ordered.costCents() + " cents");
+        // Decorators can repeat: a double shot of sugar is just two wrappers.
+        Beverage sweet = order("espresso", List.of("sugar", "sugar"));
+        System.out.println("order(espresso, [sugar, sugar]) -> " + sweet.description() + ", " + sweet.costCents() + " cents");
+        System.out.println("order(espresso, []) -> " + order("espresso", List.of()).description());
+        try {
+            order("espresso", List.of("caramel"));
+        } catch (IllegalArgumentException e) {
+            System.out.println("order(espresso, [caramel]) -> error: " + e.getMessage());
+        }
+    }
 }

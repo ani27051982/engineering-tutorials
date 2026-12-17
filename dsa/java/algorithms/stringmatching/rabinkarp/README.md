@@ -39,6 +39,16 @@ An empty pattern throws `IllegalArgumentException`.
 - A negative intermediate hash after the subtraction (`%` of a negative number).
 - Overflow from `h · 256` when the modulus is too large for the integer type.
 
+## How to run
+`RabinKarp` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.stringmatching.rabinkarp.RabinKarp
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.stringmatching.rabinkarp.RabinKarp
+```
+
 ## Related lessons
 - [naive](../naive/README.md): what the verification step does for each candidate.
 - [hashtable](../../../datastructures/hashtable/README.md): hashing and collisions in general.

@@ -79,3 +79,14 @@ rule$to_string()                                            # "((price * qty) - 
 * Using `%/%` for the division and getting floor instead of truncation.
 * `eval(parse(text = rule))` for user formulas: it runs any R code.
 * Accepting leftover tokens: `1 2` must be an error, not `1`.
+
+## How to run
+
+`interpreter.R` ends with a demo that exercises this lesson and prints each step; it
+sits in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as
+a script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript behavioral/interpreter/interpreter.R
+```

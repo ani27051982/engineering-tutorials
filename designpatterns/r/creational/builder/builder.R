@@ -139,3 +139,58 @@ print.http_request <- function(x, ...) {
   cat(sprintf("<http_request %s %s timeout=%sms>\n", x$method, request_full_url(x), x$timeout_ms))
   invisible(x)
 }
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Builder lesson: runs only when this file is executed.
+#'
+#' Builds an HTTP request step by step with the fluent HttpRequestBuilder,
+#' prints the immutable product and shows the validation done in build().
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript creational/builder/builder.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Builder ==\n")
+  req <- HttpRequestBuilder$new()$
+    method("post")$url("https://api.example.com/orders")$
+    header("Content-Type", "application/json")$
+    query("dry run", "yes")$body("{\"sku\": \"A1\"}")$timeout(5000)$build()
+  show("POST with header, query, body, timeout: method", req$method)
+  show("request_full_url(req)", request_full_url(req))
+  show("names(req$headers)", names(req$headers))
+  cat("print(req) -> "); print(req)
+  # Defaults: GET with a 30000 ms timeout and no query string.
+  get <- HttpRequestBuilder$new()$url("https://example.com")$build()
+  show("only url() set: method / timeout_ms", c(get$method, get$timeout_ms))
+  # The product is a plain list: changing the builder later cannot touch it.
+  b <- HttpRequestBuilder$new()$url("https://example.com/a")
+  first <- b$build()
+  b$url("https://example.com/b")
+  show("build(), then url('/b') on the builder; first$url", first$url)
+  # Error paths: everything is validated once, in build().
+  show("GET with a body", attempt(HttpRequestBuilder$new()$url("https://x.org")$body("x")$build()))
+  show("no url", attempt(HttpRequestBuilder$new()$build()))
+  show("timeout(-1)", attempt(HttpRequestBuilder$new()$url("https://x.org")$timeout(-1)$build()))
+})

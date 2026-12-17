@@ -60,3 +60,26 @@ def kmp_search(text: str, pattern: str) -> list[int]:
             matches.append(i - m + 1)
             k = pi[k - 1]  # keep the longest border so overlapping matches are found
     return matches
+
+
+def main() -> None:
+    """Show the prefix function and a KMP search that never re-reads the text, then an empty pattern.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.stringmatching.kmp.kmp
+    """
+    print("== Knuth-Morris-Pratt ==")
+    # pi[i] says how much of the pattern still matches after a mismatch at i + 1: no going back in the text.
+    print(f"prefix_function('ababaca') -> {prefix_function('ababaca')}")
+    print(f"kmp_search('abababcabababab', 'abab') -> {kmp_search('abababcabababab', 'abab')}")
+    print(f"kmp_search('aaaa', 'aa') -> {kmp_search('aaaa', 'aa')} (overlaps included)")
+    print(f"kmp_search('abc', 'xyz') -> {kmp_search('abc', 'xyz')}")
+    try:
+        kmp_search("abc", "")
+    except ValueError as error:
+        print(f"kmp_search('abc', '') -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

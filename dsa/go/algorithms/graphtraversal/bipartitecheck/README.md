@@ -3,6 +3,18 @@
 Package `tutorials/dsa/algorithms/graphtraversal/bipartitecheck`, file
 `bipartite_check.go`.
 
+## How to run
+
+The demo runs the lesson's code on small inputs and prints each step, the
+edge cases and, where the API can fail, the error it returns. Go cannot put a
+runnable `main` in a library package, so the demo is `demo/main.go`, a small
+`package main` next to the lesson. Run it from the language folder:
+
+```bash
+cd dsa/go
+go run ./algorithms/graphtraversal/bipartitecheck/demo
+```
+
 ## What it is
 
 A graph is **bipartite** when its vertices can be split into two sides so

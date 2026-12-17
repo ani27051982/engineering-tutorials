@@ -114,3 +114,43 @@ class AccessControlProxy:
         if self._role not in self._allowed:
             raise PermissionError(f"role {self._role!r} may not read {key!r}")
         return self._service.fetch(key)
+
+
+def main() -> None:
+    """Demo: a caching proxy with a fake clock, and an access-control proxy stacked on top.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m structural.proxy.data_service
+    """
+    print("== Proxy (caching and access control) ==")
+    # A list-backed clock and a sleeper that only records: no real time passes.
+    now = [0]
+    slept: list[int] = []
+    backend = SlowDataService({"user:1": "Ana", "user:2": "Ben"}, latency_ms=200, sleeper=slept.append)
+    cache = CachingProxy(backend, clock=lambda: now[0], ttl_ms=1_000)
+
+    print(f"fetch('user:1') -> {cache.fetch('user:1')} (backend calls {backend.calls})")
+    now[0] = 500
+    print(f"fetch('user:1') at 500 ms -> {cache.fetch('user:1')} (backend calls {backend.calls}, cache hit)")
+    now[0] = 1_000
+    # Exactly ttl_ms old counts as stale, so this goes to the backend again.
+    print(f"fetch('user:1') at 1000 ms -> {cache.fetch('user:1')} (backend calls {backend.calls}, expired)")
+    print(f"hits={cache.hits} misses={cache.misses} simulated latency={sum(slept)} ms")
+    try:
+        cache.fetch("user:9")
+    except KeyError as exc:
+        print(f"fetch('user:9') -> error: KeyError {exc}")
+
+    admin = AccessControlProxy(cache, role="admin", allowed_roles={"admin", "support"})
+    guest = AccessControlProxy(cache, role="guest", allowed_roles={"admin", "support"})
+    print(f"admin proxy fetch('user:2') -> {admin.fetch('user:2')}")
+    calls_before = backend.calls
+    try:
+        guest.fetch("user:2")
+    except PermissionError as exc:
+        print(f"guest proxy fetch('user:2') -> error: {exc} (backend calls unchanged: {backend.calls == calls_before})")
+
+
+if __name__ == "__main__":
+    main()

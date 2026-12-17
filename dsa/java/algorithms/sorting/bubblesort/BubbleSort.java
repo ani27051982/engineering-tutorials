@@ -1,6 +1,7 @@
 package algorithms.sorting.bubblesort;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -49,5 +50,45 @@ public final class BubbleSort {
             }
         }
         return a;
+    }
+
+    /**
+     * Demo of bubble sort: sorts a small list and shows that the input is left untouched, then
+     * that already sorted input finishes after one clean pass, that equal keys keep their order
+     * (stable), an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.sorting.bubblesort.BubbleSort}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Bubble sort ==");
+        List<Integer> input = new ArrayList<>(List.of(5, 2, 9, 1, 5, 6));
+        System.out.println("bubbleSort(" + input + ") -> " + bubbleSort(input));
+        System.out.println("input afterwards -> " + input + " (a new list is returned)");
+        // Already sorted: the first pass makes no swap, so the loop stops early (O(n) best case).
+        System.out.println("bubbleSort([1, 2, 3, 4]) -> " + bubbleSort(List.of(1, 2, 3, 4)) + " (one pass, no swaps)");
+        // Stability: a Card compares by rank only, so the two 5s are "equal" and must keep their
+        // input order (hearts before spades). Sorting by a second key relies on this.
+        record Card(int rank, String suit) implements Comparable<Card> {
+            @Override
+            public int compareTo(Card other) {
+                return Integer.compare(rank, other.rank);
+            }
+
+            @Override
+            public String toString() {
+                return rank + " " + suit;
+            }
+        }
+        List<Card> cards = List.of(new Card(5, "hearts"), new Card(2, "clubs"), new Card(5, "spades"), new Card(1, "diamonds"));
+        System.out.println("bubbleSort(" + cards + ") -> " + bubbleSort(cards));
+        // Edge cases: nothing (or nothing more) to sort.
+        System.out.println("bubbleSort([]) -> " + bubbleSort(List.<Integer>of()) + ", bubbleSort([7]) -> " + bubbleSort(List.of(7)));
+        try {
+            bubbleSort(Arrays.asList(3, null, 1));
+        } catch (NullPointerException e) {
+            System.out.println("bubbleSort([3, null, 1]) -> error: NullPointerException (null cannot be compared)");
+        }
     }
 }

@@ -176,3 +176,56 @@ DiscoveryClient <- R6::R6Class(
   ),
   private = list(registry = NULL, counters = list())
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Service Discovery lesson: runs only when this file is executed.
+#'
+#' Registers instances with heartbeats and a TTL on a fake clock, balances
+#' calls round-robin over the healthy ones, and shows expiry and lookup errors.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/servicediscovery/servicediscovery.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Service Discovery ==\n")
+  now <- 0
+  registry <- ServiceRegistry$new(ttl_ms = 10000, clock = function() now)
+  registry$register("orders", "o-a", "10.0.0.1:8080")
+  registry$register("orders", "o-b", "10.0.0.2:8080")
+  client <- DiscoveryClient$new(registry)
+  pick <- function() client$next_instance("orders")$address
+  show("next_instance('orders') x3 (round-robin)", c(pick(), pick(), pick()))
+  # o-a keeps sending heartbeats; o-b goes silent.
+  now <- 6000; registry$heartbeat("orders", "o-a")
+  now <- 12000
+  show("t=12 s, o-b silent for 12 s: healthy instances",
+       vapply(registry$healthy_instances("orders"), function(i) i$instance_id, ""))
+  show("next_instance('orders') x2", c(pick(), pick()))
+  show("evict_expired() removed", registry$evict_expired())
+  show("heartbeat('orders', 'o-b') after eviction", attempt(registry$heartbeat("orders", "o-b")))
+  show("deregister('orders', 'o-a')", registry$deregister("orders", "o-a"))
+  show("next_instance('orders') with none left", attempt(pick()))
+  show("register('', 'x', 'y')", attempt(registry$register("", "x", "y")))
+})

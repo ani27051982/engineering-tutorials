@@ -72,3 +72,14 @@ forest.memoryEstimate().saved;  // 4987
   types; or validating after caching, which leaves bad types behind.
 - Storing extrinsic state (position) inside the flyweight, which defeats the
   sharing.
+
+## How to run
+
+`forest.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node structural/flyweight/forest.js
+```

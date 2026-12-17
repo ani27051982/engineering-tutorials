@@ -186,3 +186,70 @@ export class BinaryMaxHeap extends BinaryHeap {
     super((a, b) => b - a);
   }
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link BinaryMinHeap}, {@link BinaryMaxHeap}, a custom-comparator
+ * {@link BinaryHeap}, and the `PriorityQueue` variant in this folder (FIFO among equal
+ * priorities), with the errors on an empty heap.
+ *
+ * Run from `dsa/nodejs`: `node datastructures/heap/binary-heap.js`
+ *
+ * @returns {Promise<void>}
+ */
+async function main() {
+  // Loaded lazily: priority-queue.js imports this module, so a static import would be circular.
+  const { PriorityQueue } = await import('./priority-queue.js');
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Binary heap ==');
+  const min = new BinaryMinHeap();
+  for (const v of [5, 3, 8, 1, 9, 2]) min.push(v);
+  console.log(`min-heap: push 5, 3, 8, 1, 9, 2 -> size ${min.size()}`);
+  // The root is always the smallest; pop moves the last leaf up and sifts it down.
+  run('peek(), pop(), pop()', () => [min.peek(), min.pop(), min.pop()]);
+  run('drain() (the rest, in order)', () => min.drain());
+  const max = new BinaryMaxHeap();
+  // heapify builds the heap bottom-up in O(n), faster than n pushes.
+  max.heapify([5, 3, 8, 1, 9, 2]);
+  run('max-heap: heapify([5, 3, 8, 1, 9, 2]), drain()', () => max.drain());
+  const byLength = new BinaryHeap((a, b) => a.length - b.length);
+  for (const w of ['banana', 'fig', 'apple']) byLength.push(w);
+  run('custom comparator (shortest word first): drain()', () => byLength.drain());
+  run('edge case: new BinaryMinHeap().isEmpty()', () => new BinaryMinHeap().isEmpty());
+  run('pop() on an empty heap', () => new BinaryMinHeap().pop());
+
+  console.log('== Priority queue ==');
+  const pq = new PriorityQueue();
+  pq.push(2, 'write tests');
+  pq.push(1, 'fix the outage');
+  pq.push(2, 'review PR');
+  pq.push(3, 'lunch');
+  // Equal priorities come out in insertion order thanks to a sequence-number tie-break.
+  run('push (2, tests), (1, outage), (2, review), (3, lunch); drain()', () => pq.drain());
+  run('peek() on an empty queue', () => pq.peek());
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

@@ -67,3 +67,11 @@ builds a 3,000-deep chain.
 * Forgetting to update the root when the removed node *is* the root.
 * Using `<=` on one side, which lets duplicates in and breaks `contains`.
 * Calling `max(height(l), height(r))` on `NULL` children without the `NULL` check.
+
+## How to run
+[`binary_search_tree.R`](binary_search_tree.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript datastructures/binarysearchtree/binary_search_tree.R
+```

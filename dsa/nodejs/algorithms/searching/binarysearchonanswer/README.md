@@ -56,6 +56,16 @@ minEatingSpeed([3, 3], 1);                        // throws RangeError (one hour
 - Letting `mid * mid` exceed 2^53: the comparison becomes inexact.
 - Off-by-one between "first true" and "last true"; decide which one you search for first.
 
+## How to run
+`integer-sqrt.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+The same demo also exercises `shipWithinDays` and `minEatingSpeed`.
+
+```bash
+cd dsa/nodejs
+node algorithms/searching/binarysearchonanswer/integer-sqrt.js
+```
+
 ## Related lessons
 [binarysearch](../binarysearch/README.md) (`lowerBound` is the same loop over an array) ·
 [ternarysearch](../ternarysearch/README.md)

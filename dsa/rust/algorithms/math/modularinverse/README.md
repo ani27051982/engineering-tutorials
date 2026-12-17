@@ -2,6 +2,17 @@
 
 `mod_inverse` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `math_modularinverse`.
+
+```bash
+cd dsa/rust
+cargo run --example math_modularinverse    # or: make run EXAMPLE=math_modularinverse
+```
+
 ## What it is
 
 The `x` in `[1, m)` with `a · x ≡ 1 (mod m)`: what "dividing by `a`" means in modular arithmetic.

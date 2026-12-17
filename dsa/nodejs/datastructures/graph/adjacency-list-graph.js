@@ -192,3 +192,68 @@ export class AdjacencyListGraph {
     return true;
   }
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link AdjacencyListGraph} and the `AdjacencyMatrixGraph` variant in this
+ * folder, built from the same edges so they answer the same questions: undirected and directed
+ * graphs, degrees, edge removal, and the errors for a bad vertex and a self-loop.
+ *
+ * Run from `dsa/nodejs`: `node datastructures/graph/adjacency-list-graph.js`
+ *
+ * @returns {Promise<void>}
+ */
+async function main() {
+  // Loaded lazily so importing this module never loads the matrix lesson.
+  const { AdjacencyMatrixGraph } = await import('./adjacency-matrix-graph.js');
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  const edges = [[0, 1], [0, 2], [1, 2], [2, 3]];
+  for (const [title, graph] of [
+    ['Graph (adjacency list)', new AdjacencyListGraph(4)],
+    ['Graph (adjacency matrix)', new AdjacencyMatrixGraph(4)],
+  ]) {
+    console.log(`== ${title} ==`);
+    for (const [u, v] of edges) graph.addEdge(u, v);
+    console.log(`undirected, addEdge ${show(edges)} -> ${graph.vertexCount()} vertices, ${graph.edgeCount()} edges`);
+    run('addEdge(1, 0) again (same undirected edge)', () => graph.addEdge(1, 0));
+    run('neighbors(2), degree(2)', () => [graph.neighbors(2), graph.degree(2)]);
+    run('hasEdge(3, 2), hasEdge(0, 3)', () => [graph.hasEdge(3, 2), graph.hasEdge(0, 3)]);
+    run('removeEdge(0, 2), then edges()', () => [graph.removeEdge(0, 2), graph.edges()]);
+    run('neighbors(9)', () => graph.neighbors(9));
+    run('addEdge(1, 1) (self-loop)', () => graph.addEdge(1, 1));
+  }
+  // The list costs O(V + E) memory and lists neighbours fast; the matrix costs O(V^2) but
+  // answers hasEdge in O(1). Directed graphs distinguish out-degree from in-degree:
+  const directed = new AdjacencyListGraph(3, true);
+  directed.addEdge(0, 2);
+  directed.addEdge(1, 2);
+  console.log('== Directed graph (adjacency list) ==');
+  run('edges 0->2, 1->2: degree(2) (out), inDegree(2)', () => [directed.degree(2), directed.inDegree(2)]);
+  run('hasEdge(2, 0) (wrong direction)', () => directed.hasEdge(2, 0));
+  run('edge case: new AdjacencyListGraph(0).edges()', () => new AdjacencyListGraph(0).edges());
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

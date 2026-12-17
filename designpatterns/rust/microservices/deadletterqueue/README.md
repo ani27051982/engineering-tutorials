@@ -68,3 +68,17 @@ assert_eq!(dlq.entries()[0].attempts, 3);
   message dies again on its first try).
 * No alert on the DLQ, so it fills up unnoticed.
 * Dead-lettering transient failures after one attempt.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example microservices_deadletterqueue
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

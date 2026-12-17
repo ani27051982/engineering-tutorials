@@ -41,3 +41,27 @@ def manacher(s: str) -> str:
         if radius > best_length or (radius == best_length and start < best_start):
             best_length, best_start = radius, start
     return s[best_start:best_start + best_length]
+
+
+def main() -> None:
+    """Find the longest palindromic substring in linear time, ties and edge cases, then a type error.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.stringmatching.manacher.manacher
+    """
+    print("== Manacher ==")
+    # Odd and even palindromes are handled alike by working on the string with '#' between
+    # letters ('#a#b#a#'), where every palindrome has odd length.
+    print(f"manacher('babad') -> {manacher('babad')!r} (leftmost of 'bab' and 'aba')")
+    print(f"manacher('cbbd') -> {manacher('cbbd')!r} (an even-length palindrome)")
+    print(f"manacher('forgeeksskeegfor') -> {manacher('forgeeksskeegfor')!r}")
+    print(f"manacher('') -> {manacher('')!r}, manacher('x') -> {manacher('x')!r}")
+    try:
+        manacher(12321)  # type: ignore[arg-type]
+    except TypeError as error:
+        print(f"manacher(12321) -> error: {error} (pass the digits as a string)")
+
+
+if __name__ == "__main__":
+    main()

@@ -85,3 +85,14 @@ deadline$remaining_ms()   # 100
 * Making a call when the budget is already spent instead of failing fast.
 * Treating "finished exactly at the timeout" as a timeout (off by one).
 * Sleeping on the real clock in tests; inject the clock instead.
+
+## How to run
+
+`timeout.R` ends with a demo that exercises this lesson and prints each step; it sits in
+an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/timeout/timeout.R
+```

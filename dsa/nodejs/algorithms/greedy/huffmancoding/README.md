@@ -49,6 +49,15 @@ huffmanCodes([['x', 7]]);                                                       
 - A single symbol getting the empty code `""`, which cannot be written to a stream.
 - Recursing to read codes: a skewed tree can be as deep as the number of symbols.
 
+## How to run
+`huffman-coding.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/greedy/huffmancoding/huffman-coding.js
+```
+
 ## Related lessons
 [heap](../../../datastructures/heap/README.md) (the priority queue),
 [activityselection](../activityselection/README.md), [trie](../../../datastructures/trie/README.md)

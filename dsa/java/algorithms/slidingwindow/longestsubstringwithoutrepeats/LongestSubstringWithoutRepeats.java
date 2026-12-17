@@ -48,4 +48,28 @@ public final class LongestSubstringWithoutRepeats {
         }
         return s.substring(bestStart, bestStart + bestLength);
     }
+
+    /**
+     * Demo of the variable-size sliding window: the longest substring with no repeated
+     * character, including the {@code "abba"} trap where the window start must never move
+     * backwards. Ends with an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.slidingwindow.longestsubstringwithoutrepeats.LongestSubstringWithoutRepeats}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Longest substring without repeats ==");
+        for (String s : new String[] {"abcabcbb", "bbbbb", "pwwkew", "abba"}) {
+            // On a repeat, jump the window start just past the previous copy of that character.
+            System.out.println("longestSubstringWithoutRepeats(\"" + s + "\") -> \"" + longestSubstringWithoutRepeats(s) + "\"");
+        }
+        // Edge case: the empty string.
+        System.out.println("longestSubstringWithoutRepeats(\"\") -> \"" + longestSubstringWithoutRepeats("") + "\"");
+        try {
+            longestSubstringWithoutRepeats(null);
+        } catch (NullPointerException e) {
+            System.out.println("longestSubstringWithoutRepeats(null) -> error: NullPointerException (a string is required)");
+        }
+    }
 }

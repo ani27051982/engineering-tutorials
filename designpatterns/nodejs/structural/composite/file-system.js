@@ -304,3 +304,53 @@ export class Directory extends Node {
     for (const child of this.children()) child.appendLines(depth + 1, out);
   }
 }
+
+/**
+ * Runnable demo: builds a small directory tree, then asks the root and a
+ * single file the same questions (`size`, `fileCount`, `findByExtension`)
+ * to show that the client treats leaves and composites alike. Ends with the
+ * errors the tree guards against: adding to a file, a cycle, a second parent
+ * and a duplicate name.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node structural/composite/file-system.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Composite: a file system tree ==');
+  const home = new Directory('home');
+  const notes = new Directory('notes');
+  const todo = new File('todo.txt', 120);
+  notes.add(todo);
+  notes.add(new File('ideas.md', 300));
+  home.add(notes);
+  home.add(new File('photo.jpg', 2048));
+  home.add(new File('Makefile', 64));
+  console.log('home.listing() ->');
+  for (const line of home.listing()) console.log(`  ${line}`);
+  // The same calls work on a directory (sum of children) and on a single file.
+  console.log(`home.size() -> ${home.size()} B, home.fileCount() -> ${home.fileCount()}`);
+  console.log(`todo.size() -> ${todo.size()} B, todo.fileCount() -> ${todo.fileCount()}`);
+  console.log(`home.findByExtension('txt') -> [${home.findByExtension('txt').join(', ')}]`);
+  // "Makefile" has no dot, so it has no extension and never matches.
+  console.log(`home.findByExtension('Makefile') -> [${home.findByExtension('Makefile').join(', ')}]`);
+  console.log(`empty Directory('tmp').size() -> ${new Directory('tmp').size()}`);
+  const attempts = [
+    ['todo.add(File)', () => todo.add(new File('x.txt', 1))],
+    ['notes.add(home) (cycle)', () => notes.add(home)],
+    ['new Directory("other").add(todo) (second parent)', () => new Directory('other').add(todo)],
+    ['home.add(File "Makefile") (duplicate)', () => home.add(new File('Makefile', 1))],
+    ['new File("a/b", 1)', () => new File('a/b', 1)],
+  ];
+  for (const [label, attempt] of attempts) {
+    try {
+      attempt();
+    } catch (err) {
+      console.log(`${label} -> error: ${err.name}: ${err.message}`);
+    }
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

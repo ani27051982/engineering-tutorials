@@ -37,3 +37,11 @@ lcs("AGGTAB", "GXTXAYB")    # 4
 * Confusing subsequence with substring (contiguous); that is a different DP.
 * Forgetting the extra empty-prefix row and column, which shifts every index.
 * In R, `matrix` positions are 1-based: `dp[i + 1, j + 1]` answers prefixes `(i, j)`.
+
+## How to run
+[`lcs.R`](lcs.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/dynamicprogramming/longestcommonsubsequence/lcs.R
+```

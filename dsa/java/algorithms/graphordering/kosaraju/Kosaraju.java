@@ -5,6 +5,7 @@ import algorithms.graphutil.GraphUtil;
 import algorithms.graphutil.GraphUtil.Edge;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -96,6 +97,32 @@ public final class Kosaraju {
             if (!assigned[v]) {
                 collect(transposed, v, assigned, component);
             }
+        }
+    }
+
+    /**
+     * Demo of Kosaraju's algorithm: the strongly connected components of a directed graph (one
+     * DFS for finish order, one on the reversed graph), a DAG where every vertex is alone, an
+     * edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.graphordering.kosaraju.Kosaraju}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Kosaraju (strongly connected components) ==");
+        // Two loops joined by a one-way edge: 0 -> 1 -> 2 -> 0, 2 -> 3, 3 -> 4 -> 3, and 5 alone.
+        int[][] edges = {{0, 1}, {1, 2}, {2, 0}, {2, 3}, {3, 4}, {4, 3}};
+        System.out.println("edges " + Arrays.deepToString(edges) + ", n = 6");
+        // Reversing the edges keeps each SCC intact but blocks the 2 -> 3 escape between them.
+        System.out.println("kosaraju -> " + kosaraju(6, edges));
+        System.out.println("kosaraju(DAG [[0, 1], [1, 2]]) -> " + kosaraju(3, new int[][] {{0, 1}, {1, 2}}) + " (no cycles: every vertex alone)");
+        // Edge case: no vertices.
+        System.out.println("kosaraju(n = 0) -> " + kosaraju(0, new int[0][]));
+        try {
+            kosaraju(3, new int[][] {{0, 3}});
+        } catch (IndexOutOfBoundsException e) {
+            System.out.println("kosaraju(edge {0, 3}, n = 3) -> error: " + e.getMessage());
         }
     }
 }

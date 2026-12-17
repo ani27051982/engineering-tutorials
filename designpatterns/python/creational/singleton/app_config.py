@@ -99,3 +99,35 @@ class AppConfig:
         """Return a copy of all settings (a copy, so callers cannot bypass the lock)."""
         with self._settings_lock:
             return dict(self._settings)
+
+
+def main() -> None:
+    """Demo: one shared ``AppConfig``, created lazily, and the guard against ``AppConfig()``.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m creational.singleton.app_config
+    """
+    print("== Singleton (AppConfig) ==")
+    # Nothing is built at import time: the constructor has not run yet.
+    print(f"before first use -> constructions = {AppConfig.constructions}")
+    first = AppConfig.instance()
+    second = AppConfig.instance()
+    print(f"instance() twice -> same object: {first is second} (constructions = {AppConfig.constructions})")
+    print(f"defaults -> {first.as_dict()}")
+    # A write through one reference is visible through every other one: it IS one object.
+    first.set("log_level", "DEBUG")
+    print(f"first.set('log_level', 'DEBUG'); second.get('log_level') -> {second.get('log_level')}")
+    print(f"get('missing', default='n/a') -> {second.get('missing', default='n/a')}")
+    try:
+        AppConfig()
+    except TypeError as exc:
+        print(f"AppConfig() -> error: {exc}")
+    try:
+        first.set("", "x")
+    except ValueError as exc:
+        print(f"set('', 'x') -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

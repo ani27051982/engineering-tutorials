@@ -34,3 +34,13 @@ PairSum.pairSum(List.of(1, 2, 3), 7);             // []
 - Using it on unsorted input: no error, just missed pairs.
 - `sorted[i] + sorted[j]` overflowing `int` for large values; sum in a `long`.
 - `while (i <= j)`: pairs an element with itself.
+
+## How to run
+`PairSum` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.twopointers.pairsum.PairSum
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.twopointers.pairsum.PairSum
+```

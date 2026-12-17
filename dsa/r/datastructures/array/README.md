@@ -64,3 +64,11 @@ unlist(arr$to_list())  # 5 10 30 40 50
   and re-attaches it (see the comment at the top of the file).
 * Validating an index *after* growing: a failed `insert` must not change the capacity.
 * Off-by-one between the 0-based API and R's 1-based lists: convert in one place.
+
+## How to run
+[`dynamic_array.R`](dynamic_array.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript datastructures/array/dynamic_array.R
+```

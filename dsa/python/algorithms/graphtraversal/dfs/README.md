@@ -53,3 +53,11 @@ assert dfs(6, edges, directed=False, source=0) == [0, 1, 3, 4, 2, 5]
 * A literally recursive DFS in Python on a long path: `RecursionError` (named regression test).
 * An iterative DFS that pushes all neighbours at once: it visits in a different order than the recursive one.
 * Marking vertices seen only when popped in that push-all version: vertices are output twice.
+
+## How to run
+Run the demo in `main()` at the end of `dfs.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.graphtraversal.dfs.dfs
+```

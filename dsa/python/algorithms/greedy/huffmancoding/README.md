@@ -55,6 +55,14 @@ assert huffman_total_bits(freqs) == 6
 * Giving a lone symbol the empty code `""`, which cannot be transmitted.
 * Recursing on a very skewed tree (n levels deep); the walk here uses an explicit stack.
 
+## How to run
+Run the demo in `main()` at the end of `huffman_coding.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.greedy.huffmancoding.huffman_coding
+```
+
 ## Related lessons
 Heap / priority queue in `datastructures/heap`, [fractional knapsack](../fractionalknapsack/README.md)
 (another exchange-argument greedy).

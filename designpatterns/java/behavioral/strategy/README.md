@@ -2,6 +2,18 @@
 
 Package `behavioral.strategy` · tests: `tests/unit/behavioral/strategy/`, plus the integration and regression suites.
 
+## How to run
+
+`Checkout.java` has a `main` that runs this lesson on a small example and prints one line per step: one `Checkout` prices the same cart with the regular, percentage and bulk strategies, swapped at run time, then builds a strategy from a name and parameters (as a config file would). Invalid inputs are rejected.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=behavioral.strategy.Checkout
+# or without make:
+mvn -q compile && java -cp target/classes behavioral.strategy.Checkout
+```
+
 ## Concept
 Encapsulates interchangeable algorithms behind one interface and lets the context (`Checkout`) switch between them at run time. Three pricing strategies, matching `strategy.json`: `RegularPricing`, `PercentageDiscount`, `BulkDiscount`.
 

@@ -48,6 +48,14 @@ fast_power(123456789, 987654321, 1000003)  # 943623
 * In R: integer inputs multiplied as 32-bit integers overflow to NA, so
   convert to doubles first.
 
+## How to run
+[`fast_power.R`](fast_power.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/math/fastpower/fast_power.R
+```
+
 ## Related lessons
 * [modularinverse](../modularinverse/README.md): Fermat's inverse uses this.
 * [poweroftwo](../../bitmanipulation/poweroftwo/README.md): reading numbers bit by bit.

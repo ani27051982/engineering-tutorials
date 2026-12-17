@@ -159,3 +159,63 @@ BlueGreenDeployment <- R6::R6Class(
     }
   )
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Blue/Green lesson: runs only when this file is executed.
+#'
+#' Deploys a new version to the idle colour, health-checks it, switches all
+#' traffic in one assignment, rolls back instantly, and refuses an unhealthy deploy.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/bluegreen/bluegreen.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Blue/Green ==\n")
+  app <- function(version, healthy = TRUE) function(req) {
+    if (req$path == "/health") return(http_response(if (healthy) 200L else 500L, "health"))
+    http_response(200L, sprintf("hello from %s", version))
+  }
+  d <- BlueGreenDeployment$new("v1", app("v1"))
+  serve <- function() d$handle(list(method = "GET", path = "/"))$body
+  show("live / idle / serving", c(d$live(), d$idle(), serve()))
+  # The new version goes to the idle side; users still see v1.
+  show("deploy('v2') to", d$deploy("v2", app("v2")))
+  show("serving while v2 waits on green", serve())
+  show("switch_over(), returns the new live side", d$switch_over())
+  show("serving", serve())
+  show("rollback(), returns the new live side", d$rollback())
+  show("serving after rollback", serve())
+  show("rollback() again (forward to green)", d$rollback())
+  # A deploy that fails its health check never receives traffic.
+  d$deploy("v3", app("v3", healthy = FALSE))
+  show("deploy('v3', unhealthy) to blue; switch_over()", attempt(d$switch_over()))
+  show("still live / serving", c(d$live(), serve()))
+  # Two-step switch: no deploy may land while a switch is in progress.
+  d$deploy("v4", app("v4"))
+  d$begin_switch()
+  show("begin_switch(); deploy('v5')", attempt(d$deploy("v5", app("v5"))))
+  show("complete_switch(); live / serving", c(d$complete_switch(), serve()))
+  show("version_of('red')", attempt(d$version_of("red")))
+})

@@ -42,5 +42,15 @@ TernarySearch.ternarySearch(List.of(1, 3, 5, 7, 6, 2)); // 3
 - Moving `lo = m1` / `hi = m2` without the `+ 1` / `- 1` and looping forever on small ranges.
 - Stopping the loop at `hi - lo > 0` with integer thirds: `m1` and `m2` can coincide.
 
+## How to run
+`TernarySearch` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.searching.ternarysearch.TernarySearch
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.searching.ternarysearch.TernarySearch
+```
+
 ## Related lessons
 [binarysearch](../binarysearch/README.md), [binarysearchonanswer](../binarysearchonanswer/README.md).

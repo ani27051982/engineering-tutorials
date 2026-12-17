@@ -50,6 +50,14 @@ merge_sort_count_inversions(c(2, 2, 2))$inversions   # 0
 * Adding 1 instead of `length(left) - i + 1` when taking from the right.
 * Naming it `merge_sort` in R: it would silently replace the sorting lesson's function.
 
+## How to run
+[`merge_sort_count_inversions.R`](merge_sort_count_inversions.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/divideandconquer/mergesort/merge_sort_count_inversions.R
+```
+
 ## Related lessons
 * [sorting/mergesort](../../sorting/mergesort/README.md): the plain sort.
 * [quickselect](../quickselect/README.md), [closestpair](../closestpair/README.md): other divide-and-conquer lessons.

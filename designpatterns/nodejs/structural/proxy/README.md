@@ -48,3 +48,14 @@ backend.calls; // 1
 - Caching the *value* after `await`, so concurrent misses all hit the backend.
 - Caching rejected promises (guarded by a named regression test).
 - Using `Date.now()` directly, which makes TTL tests slow or flaky.
+
+## How to run
+
+`data-proxy.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node structural/proxy/data-proxy.js
+```

@@ -34,3 +34,50 @@ export function modInverse(a, m) {
   if (oldR !== 1) throw new RangeError(`${a} has no inverse modulo ${m} (gcd is ${oldR})`);
   return ((oldS % m) + m) % m; // the Bezout coefficient may be negative
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link modInverse}: an inverse checked by multiplication, a negative input,
+ * and the errors when no inverse exists or the modulus is too small.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/math/modularinverse/modular-inverse.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Modular inverse (extended Euclid) ==');
+  const x = modInverse(3, 11);
+  // Check: 3 * 4 = 12 = 1 (mod 11).
+  console.log(`modInverse(3, 11) -> ${x} (check: 3 * ${x} mod 11 = ${(3 * x) % 11})`);
+  run('modInverse(10, 17)', () => modInverse(10, 17));
+  run('modInverse(-3, 11) (reduced to 8 first)', () => modInverse(-3, 11));
+  run('edge case: modInverse(1, 2)', () => modInverse(1, 2));
+  run('error: modInverse(6, 9) (gcd is 3)', () => modInverse(6, 9));
+  run('error: modInverse(3, 1) (modulus < 2)', () => modInverse(3, 1));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

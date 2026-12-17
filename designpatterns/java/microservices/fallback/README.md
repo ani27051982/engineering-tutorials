@@ -9,6 +9,18 @@ dashboards can see when the service is degraded.
 
 Code: FallbackChain.java, FallbackResult.java, FallbackSource.java, NoFallbackLeftException.java.
 
+## How to run
+
+`FallbackChain.java` has a `main` that runs this lesson on a small example and prints one line per step: a recommendations call answers from the primary service while it works (and remembers the answer), from that last known good value when the primary fails, from a static default for a key never seen before, and fails with `NoFallbackLeftException` when no default is configured.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.fallback.FallbackChain
+# or without make:
+mvn -q compile && java -cp target/classes microservices.fallback.FallbackChain
+```
+
 ## How it works
 
 ```text

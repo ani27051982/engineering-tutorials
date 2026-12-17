@@ -259,3 +259,69 @@ CorrelationMiddleware <- R6::R6Class(
   ),
   private = list(id_generator = NULL, clock = NULL, sink = NULL, log_format = NULL)
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Correlation ID lesson: runs only when this file is executed.
+#'
+#' Wraps two services in CorrelationMiddleware: an incoming X-Correlation-ID is
+#' kept (or a fresh one minted, or an invalid one replaced), stamped on every
+#' log line, forwarded to downstream calls and echoed on the response.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/correlationid/correlationid.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Correlation ID ==\n")
+  now <- 0
+  lines <- character()
+  sink <- function(service, line) lines <<- c(lines, sprintf("[%s] %s", service, line))
+  ids <- sequential_ids("cid-")
+  payments <- CorrelationMiddleware$new("payments", ids, function() now, sink)$wrap(function(req, ctx) {
+    ctx$log("INFO", "charging", list(amount = 1250))
+    service_response(200L, "charged")
+  })
+  orders <- CorrelationMiddleware$new("orders", ids, function() now, sink, log_format = "json")$wrap(function(req, ctx) {
+    ctx$log("INFO", "order received")
+    # The downstream call carries the same id without the handler passing it by hand.
+    paid <- ctx$call(payments, service_request("POST", "/charge"))
+    service_response(201L, paste("order ok,", paid$body))
+  })
+  r <- orders(service_request("POST", "/orders", list(`X-Correlation-ID` = "checkout-42")))
+  show("incoming id 'checkout-42': response status / header", c(r$status, header_value(r$headers, CORRELATION_HEADER)))
+  cat("log lines ->\n"); cat(paste0("  ", lines), sep = "\n")
+  # No id: the edge service mints one and every hop reuses it.
+  lines <- character()
+  r <- orders(service_request("POST", "/orders"))
+  show("no incoming id: response header", header_value(r$headers, CORRELATION_HEADER))
+  # An unsafe id (spaces, newline) is never echoed into logs: it is replaced.
+  lines <- character()
+  r <- orders(service_request("POST", "/orders", list(`x-correlation-id` = "bad id\nlevel=ERROR")))
+  show("invalid incoming id: response header", header_value(r$headers, CORRELATION_HEADER))
+  show("first log line", lines[1])
+  show("is_valid_correlation_id(strrep('a', 65))", is_valid_correlation_id(strrep("a", 65)))
+  ctx <- RequestContext$new("cid-x", "svc", function() 0, function(s, l) NULL, "kv")
+  show("ctx$correlation_id <- 'other' (locked)", attempt(ctx$correlation_id <- "other"))
+  show("ctx$log('LOUD', 'x')", attempt(ctx$log("LOUD", "x")))
+})

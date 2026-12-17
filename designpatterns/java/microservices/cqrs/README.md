@@ -2,6 +2,18 @@
 
 Package `microservices.cqrs` · tests: `tests/unit/microservices/cqrs/`, plus the integration and regression suites. Behaviour matches `fixtures/regression/cqrs.json`; the exact rules are in `designpatterns/contracts/microservices_data.md`.
 
+## How to run
+
+`CatalogProjector.java` has a `main` that runs this lesson on a small example and prints one line per step: commands go to the write model, which validates them and records events; the read side (a denormalised list per category) only changes when the projector applies those events, so it is briefly stale and `lag()` says by how much. A rejected command records no event.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.cqrs.CatalogProjector
+# or without make:
+mvn -q compile && java -cp target/classes microservices.cqrs.CatalogProjector
+```
+
 ## Concept
 Writes and reads use different models. `CatalogWriteModel` takes commands for a product catalogue, validates them against its own state and appends events to its log. `ProductListView` is a denormalised read model (rows grouped by category with price and an in-stock flag) that is changed only by `CatalogProjector`, which applies the events the view has not seen yet.
 

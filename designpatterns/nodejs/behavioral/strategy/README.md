@@ -45,3 +45,14 @@ calc.total([{ unitPriceCents: 1999, quantity: 3 }]); // 5397
 - `Math.round` on negative or `.5` values behaving differently across
   languages; integer arithmetic avoids the question.
 - Strategies that reach back into the context's internals.
+
+## How to run
+
+`pricing-strategy.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node behavioral/strategy/pricing-strategy.js
+```

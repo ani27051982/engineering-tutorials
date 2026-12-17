@@ -175,3 +175,58 @@ function mergeAt(a, runs, k, compare) {
 function reverse(a, lo, hi) {
   for (; lo < hi; lo += 1, hi -= 1) [a[lo], a[hi]] = [a[hi], a[lo]];
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link timSort}: a small array, an input made of natural runs longer than
+ * {@link TIM_SORT_MIN_RUN}, stability, a descending run and the edge cases.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/sorting/timsort/tim-sort.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Timsort ==');
+  const input = [5, 21, 7, 23, 19, 10, 2];
+  run(`timSort(${show(input)})`, () => timSort(input));
+  console.log(`input afterwards -> ${show(input)} (not mutated)`);
+  console.log(`TIM_SORT_MIN_RUN -> ${TIM_SORT_MIN_RUN}`);
+  // Two ascending runs of 40 (longer than MIN_RUN): Timsort finds them and only merges.
+  const runs = [
+    ...Array.from({ length: 40 }, (_, i) => 2 * i),
+    ...Array.from({ length: 40 }, (_, i) => 2 * i + 1),
+  ];
+  run('two interleaved runs of 40 (evens then odds): first ten', () => timSort(runs).slice(0, 10));
+  // A strictly descending run is reversed in place.
+  run('strictly descending [6, 5, 4, 3, 2, 1]', () => timSort([6, 5, 4, 3, 2, 1]));
+  const pairs = [[1, 'b'], [0, 'x'], [1, 'a']];
+  run(`sort ${show(pairs)} by first item (stable)`, () => timSort(pairs, (p, q) => p[0] - q[0]));
+  // There is no error path: every array is valid input.
+  run('edge case: empty array', () => timSort([]));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

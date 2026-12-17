@@ -149,3 +149,53 @@ export function huffmanTotalBits(freqs) {
   const codes = huffmanCodes(freqs);
   return freqs.reduce((sum, [, freq], i) => sum + freq * codes[i][1].length, 0);
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link huffmanCodes} and {@link huffmanTotalBits}: codes for six symbols
+ * (frequent symbols get short codes), the encoded size, a lone symbol and the errors.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/greedy/huffmancoding/huffman-coding.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Huffman coding ==');
+  const freqs = [['a', 45], ['b', 13], ['c', 12], ['d', 16], ['e', 9], ['f', 5]];
+  // Repeatedly merge the two least frequent nodes; left edge = '0', right edge = '1'.
+  for (const [symbol, code] of huffmanCodes(freqs)) {
+    const freq = freqs.find(([s]) => s === symbol)?.[1];
+    console.log(`  ${symbol} (freq ${freq}) -> ${code}`);
+  }
+  // 224 bits versus 300 for a fixed 3-bit code over the same 100 characters.
+  run('huffmanTotalBits(same)', () => huffmanTotalBits(freqs));
+  run('edge case: one symbol gets "0"', () => huffmanCodes([['x', 7]]));
+  run('error: duplicate symbol', () => huffmanCodes([['a', 1], ['a', 2]]));
+  run('error: empty list', () => huffmanCodes([]));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

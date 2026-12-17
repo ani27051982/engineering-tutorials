@@ -55,3 +55,51 @@ export function radixSort(input, keyOf = /** @type {KeyOf<T>} */ (identityKey)) 
   } while (place <= span);
   return entries.map((entry) => entry.item);
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link radixSort}: multi-digit integers, negatives, records sorted by an
+ * integer key (stable), the empty array and the error for a non-integer key.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/sorting/radixsort/radix-sort.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Radix sort (LSD, base 10) ==');
+  const input = [170, 45, 75, 90, 802, 24, 2, 66];
+  run(`radixSort(${show(input)})`, () => radixSort(input));
+  console.log(`input afterwards -> ${show(input)} (not mutated)`);
+  // Digits come from key - min, so negatives sort correctly without special cases.
+  run('with negatives [-45, 12, -3, 0, 7]', () => radixSort([-45, 12, -3, 0, 7]));
+  const items = [['x', 21], ['y', 12], ['z', 21]];
+  run(`sort ${show(items)} by number (stable)`, () => radixSort(items, (p) => p[1]));
+  run('edge case: empty array', () => radixSort([]));
+  run('error: non-integer key [3, "7"]', () => radixSort([3, /** @type {any} */ ('7')]));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

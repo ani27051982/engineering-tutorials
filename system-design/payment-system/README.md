@@ -357,6 +357,16 @@ or a webhook that fails verification (the body names the `reason`), 404 unknown 
 the same key still in progress or a move the payment's state does not allow (the body carries the
 current `status`), 422 an idempotency key reused with a different request.
 
+## How to run
+
+`make run` compiles the project and starts the payment service (wired to the fake provider) in `PaymentApplication` on port 8085 (see [API](#api) for the routes); its `main` serves until stopped, so `make run-all` starts it, waits for it to answer and stops it (commands run from this folder):
+
+```bash
+make run        # mvn -q compile && java -cp target/classes com.tutorials.payments.PaymentApplication (Ctrl-C to stop)
+curl -s http://127.0.0.1:8085/ledger/accounts
+make run-all    # compiles, starts it, waits up to 20 s for an answer on 127.0.0.1:8085, prints OK and stops it
+```
+
 ## Tests
 
 ```

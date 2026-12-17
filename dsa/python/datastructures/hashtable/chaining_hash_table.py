@@ -164,3 +164,57 @@ class ChainingHashTable(Generic[V]):
         for chain in old:
             for entry in chain:
                 self._buckets[bucket_index(entry.key, new_capacity)].append(entry)
+
+
+def main() -> None:
+    """Show collisions, updates, growth and removal, then the linear-probing table.
+
+    Run from ``dsa/python``::
+
+        python3 -m datastructures.hashtable.chaining_hash_table
+    """
+    # Imported here so that importing this module never pulls in the variant.
+    from datastructures.hashtable.linear_probing_hash_table import (
+        LinearProbingHashTable,
+    )
+
+    print("== Hash table with separate chaining ==")
+    table: ChainingHashTable[str] = ChainingHashTable()
+    # 1, 9 and 17 all land in bucket 1 at capacity 8: they share one chain.
+    for key, value in ((1, "one"), (9, "nine"), (17, "seventeen")):
+        table.put(key, value)
+    print(
+        f"put 1, 9, 17 -> buckets {[bucket_index(k, table.capacity()) for k in (1, 9, 17)]}, "
+        f"size {table.size()}"
+    )
+    print(f"get(9) -> {table.get(9)!r}")
+    print(f"put(9, 'NINE') -> {table.put(9, 'NINE')} (an existing key was updated, not added)")
+    print(f"bucket_index(-1, 8) -> {bucket_index(-1, 8)} (floored modulo keeps negatives in range)")
+    # The seventh key would push the load factor past 3/4, so the table doubles.
+    for key in range(2, 6):
+        table.put(key, f"v{key}")
+    print(f"put 2..5 -> size {table.size()}, capacity {table.capacity()}")
+    print(f"remove(1) -> {table.remove(1)}, contains(1) -> {table.contains(1)}, keys() {table.keys()}")
+    try:
+        table.get(42)
+    except KeyError as error:
+        print(f"get(42) -> error: KeyError {error}")
+
+    print("== Hash table with linear probing ==")
+    probing: LinearProbingHashTable[str] = LinearProbingHashTable()
+    for key, value in ((1, "one"), (9, "nine"), (17, "seventeen")):
+        probing.put(key, value)
+    print(f"put 1, 9, 17 -> items {probing.items()} (collisions move to the next free slot)")
+    # Removing leaves a tombstone so that 17 can still be found past the gap.
+    print(
+        f"remove(9) -> {probing.remove(9)}, tombstones() {probing.tombstones()}, "
+        f"get(17) -> {probing.get(17)!r}"
+    )
+    try:
+        probing.get(9)
+    except KeyError as error:
+        print(f"get(9) after remove -> error: KeyError {error}")
+
+
+if __name__ == "__main__":
+    main()

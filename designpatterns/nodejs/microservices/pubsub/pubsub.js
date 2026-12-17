@@ -213,3 +213,56 @@ export class PubSubBroker {
     return this.#get(subscription).queue.length;
   }
 }
+
+/**
+ * Runnable demo: two subscriptions (`billing` on `orders.*`, `email` on
+ * `orders.created`) each get their own copy of a published message. A
+ * message that is polled but not acknowledged becomes visible again after
+ * the visibility timeout and is redelivered with a higher attempt count; an
+ * ack removes it from that subscription only. A fake clock drives the
+ * timeout. Ends with the topic and subscription errors.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/pubsub/pubsub.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Publish-Subscribe: topics, wildcards, ack, redelivery ==');
+  let now = 0;
+  const broker = new PubSubBroker({ visibilityTimeoutMs: 1_000, now: () => now });
+  broker.subscribe('billing', 'orders.*');
+  broker.subscribe('email', 'orders.created');
+  const created = broker.publish('orders.created', 'o-1');
+  const shipped = broker.publish('orders.shipped', 'o-1');
+  broker.publish('users.created', 'u-1'); // no subscriber matches: dropped
+  console.log(`publish orders.created, orders.shipped, users.created -> ids ${created}, ${shipped}; pending billing ${broker.pendingCount('billing')}, email ${broker.pendingCount('email')}`);
+  const fmt = (msgs) => msgs.map((m) => `${m.id} ${m.topic} attempt ${m.attempt}`).join('; ') || 'nothing';
+  console.log(`t=0 poll(billing) -> ${fmt(broker.poll('billing', 10))}`);
+  // Polled messages are invisible until the timeout, so a second poll sees nothing.
+  console.log(`t=500 poll(billing) -> ${fmt((now = 500, broker.poll('billing', 10)))}`);
+  console.log(`ack(billing, ${shipped}) -> ${broker.ack('billing', shipped)}`);
+  now = 1_000;
+  // m1 was never acked, so it comes back; that is at-least-once delivery.
+  console.log(`t=1000 poll(billing) -> ${fmt(broker.poll('billing', 10))}`);
+  console.log(`ack(billing, ${created}) -> ${broker.ack('billing', created)}; pending billing ${broker.pendingCount('billing')}, email ${broker.pendingCount('email')}`);
+  console.log(`poll(email, 1) -> ${fmt(broker.poll('email', 1))}`);
+  console.log(`ack(email, 'm99') -> ${broker.ack('email', 'm99')}`);
+  console.log(`topicMatches('orders.*', 'orders.eu.created') -> ${topicMatches('orders.*', 'orders.eu.created')} (one * is one segment)`);
+  const attempts = [
+    ["subscribe('billing', ...) again", () => broker.subscribe('billing', 'orders.*')],
+    ["subscribe('x', 'orders.cr*')", () => broker.subscribe('x', 'orders.cr*')],
+    ["publish('orders..created')", () => broker.publish('orders..created', 'o-2')],
+    ["poll('audit', 1)", () => broker.poll('audit', 1)],
+  ];
+  for (const [label, attempt] of attempts) {
+    try {
+      attempt();
+    } catch (err) {
+      console.log(`${label} -> error: ${err.name}: ${err.message}`);
+    }
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

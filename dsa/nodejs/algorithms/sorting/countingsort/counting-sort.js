@@ -47,3 +47,52 @@ export function countingSort(input, keyOf = /** @type {KeyOf<T>} */ (identityKey
   }
   return out;
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link countingSort}: small integers (negatives too), records sorted by an
+ * integer key (stable), the empty array and the error for a non-integer key.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/sorting/countingsort/counting-sort.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Counting sort ==');
+  const input = [4, 2, 2, 8, 3, 3, 1];
+  run(`countingSort(${show(input)})`, () => countingSort(input));
+  console.log(`input afterwards -> ${show(input)} (not mutated)`);
+  // Keys are shifted by the minimum, so negatives need no special case.
+  run('with negatives [3, -1, 0, -5, 2]', () => countingSort([3, -1, 0, -5, 2]));
+  // Records: count by key, then place in input order, so equal keys stay in order (stable).
+  const people = [['ann', 30], ['bob', 25], ['cy', 30], ['dee', 25]];
+  run(`sort ${show(people)} by age (stable)`, () => countingSort(people, (p) => p[1]));
+  run('edge case: empty array', () => countingSort([]));
+  run('error: non-integer key [1, 2.5]', () => countingSort([1, 2.5]));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

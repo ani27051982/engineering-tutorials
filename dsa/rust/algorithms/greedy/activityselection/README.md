@@ -2,6 +2,17 @@
 
 `activity_selection` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `greedy_activityselection`.
+
+```bash
+cd dsa/rust
+cargo run --example greedy_activityselection    # or: make run EXAMPLE=greedy_activityselection
+```
+
 ## What it is
 
 Given activities as `(start, finish)` pairs, choose as many as possible that do not overlap. Two

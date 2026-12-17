@@ -36,3 +36,13 @@ ValidPalindrome.isPalindrome("race a car");      // false
   ASCII only.
 - Treating digits and letters as interchangeable after lower-casing (`"0P"` is not a palindrome).
 - Building `text.toLowerCase().replaceAll(...)` and reversing it: correct but O(n) extra memory.
+
+## How to run
+`ValidPalindrome` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.twopointers.validpalindrome.ValidPalindrome
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.twopointers.validpalindrome.ValidPalindrome
+```

@@ -48,5 +48,13 @@ assert closest_pair([[0, 0], [10, 10], [1, 1], [5, 5]]) == 2
 * A strip test using `abs(dx) < best` with `best` squared (mixing units).
 * Sorting the strip by `x` instead of `y` and stopping the inner loop too early.
 
+## How to run
+Run the demo in `main()` at the end of `closest_pair.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.divideandconquer.closestpair.closest_pair
+```
+
 ## Related lessons
 [Merge sort with inversions](../mergesort/README.md), [Strassen](../strassen/README.md).

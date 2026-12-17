@@ -84,6 +84,15 @@ Matrix.fromRows([[1, 3], [2, 4]]).searchSorted(4); // [1, 1]
 - Treating `[[]]` as an empty matrix: it is one row with zero columns, rejected here.
 - Staircase search from the top-LEFT corner: both moves increase the value, so it cannot decide.
 
+## How to run
+`matrix.js` ends with a small `main()` demo that prints each step. It runs only when the
+file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node datastructures/matrix/matrix.js
+```
+
 ## Related lessons
 - [`../graph`](../graph/README.md): the adjacency matrix representation.
 - [`../../algorithms/divideandconquer`](../../algorithms/divideandconquer/README.md): Strassen multiplication.

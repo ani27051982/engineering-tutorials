@@ -97,4 +97,38 @@ public final class NQueens {
             }
         }
     }
+
+    /**
+     * Demo of the N-queens backtracking search: all solutions for n = 4 drawn as boards, the
+     * solution counts for n = 1..8 (none for 2 and 3), an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.backtracking.nqueens.NQueens}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== N-queens ==");
+        List<List<Integer>> four = nQueensSolutions(4);
+        // Each solution lists the queen's column for row 0, 1, 2, ...: one queen per row by construction.
+        System.out.println("nQueensSolutions(4) -> " + four);
+        for (int r = 0; r < 4; r++) {
+            StringBuilder row = new StringBuilder("  ");
+            for (int c = 0; c < 4; c++) {
+                row.append(four.get(0).get(r) == c ? 'Q' : '.');
+            }
+            System.out.println(row);
+        }
+        StringBuilder counts = new StringBuilder();
+        for (int n = 1; n <= 8; n++) {
+            counts.append(n == 1 ? "" : ", ").append(n).append(": ").append(nQueensCount(n));
+        }
+        System.out.println("nQueensCount for n = 1..8 -> " + counts);
+        // Edge case: the empty board has exactly one (empty) solution.
+        System.out.println("nQueensSolutions(0) -> " + nQueensSolutions(0) + ", nQueensCount(0) -> " + nQueensCount(0));
+        try {
+            nQueensCount(-1);
+        } catch (IllegalArgumentException e) {
+            System.out.println("nQueensCount(-1) -> error: " + e.getMessage());
+        }
+    }
 }

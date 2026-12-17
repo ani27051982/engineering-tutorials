@@ -2,6 +2,17 @@
 
 `gcd` and `lcm` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `math_gcdlcm`.
+
+```bash
+cd dsa/rust
+cargo run --example math_gcdlcm    # or: make run EXAMPLE=math_gcdlcm
+```
+
 ## What it is
 
 The **greatest common divisor** of two integers is the largest number dividing both; the **least

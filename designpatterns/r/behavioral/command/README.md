@@ -46,3 +46,14 @@ h$undo(); ed$text   # "Hello"
 * Undoing `delete(n)` by re-adding `n` characters you never stored.
 * Forgetting to clear redo on a new command (redo then applies to the wrong text).
 * Recording a command before it has executed successfully.
+
+## How to run
+
+`command.R` ends with a demo that exercises this lesson and prints each step; it sits in
+an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript behavioral/command/command.R
+```

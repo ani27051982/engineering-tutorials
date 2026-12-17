@@ -45,6 +45,16 @@ Tarjan.tarjan(6, edges); // [[0, 1, 2], [3, 4], [5]]
   related algorithms, such as bridge finding, rely on.)
 - Forgetting to clear the on-stack flag when popping.
 
+## How to run
+`Tarjan` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.graphordering.tarjan.Tarjan
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.graphordering.tarjan.Tarjan
+```
+
 ## Related lessons
 [kosaraju](../kosaraju/README.md), [topologicalsortdfs](../topologicalsortdfs/README.md),
 [cycledetection](../../graphtraversal/cycledetection/README.md).

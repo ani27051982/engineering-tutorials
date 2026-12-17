@@ -39,6 +39,16 @@ An activity with `start > finish` throws `IllegalArgumentException`.
 - Returning indices into the sorted list instead of the original input.
 - Ignoring the tie-break, so different (equally large) answers come back across languages.
 
+## How to run
+`ActivitySelection` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.greedy.activityselection.ActivitySelection
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.greedy.activityselection.ActivitySelection
+```
+
 ## Related lessons
 - [jobsequencing](../jobsequencing/README.md): another scheduling greedy, with deadlines and profits.
 - [sorting](../../sorting/README.md): the O(n log n) step that does the real work here.

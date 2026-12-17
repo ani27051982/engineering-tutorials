@@ -114,3 +114,64 @@ export class RetryPolicy {
 export function retry(operation, options) {
   return new RetryPolicy(options).execute(operation);
 }
+
+/**
+ * Runnable demo: a `RetryPolicy` with exponential backoff (100 ms doubling,
+ * capped at 300 ms) retries a dependency that fails twice before it
+ * succeeds. The injected `sleep` only records the delays, so nothing really
+ * waits. Then shows giving up after `maxAttempts`, an error that
+ * `shouldRetry` marks as not worth retrying, and an invalid policy.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/retry/retry.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+async function main() {
+  console.log('== Retry: exponential backoff ==');
+  const slept = [];
+  const options = {
+    maxAttempts: 4,
+    baseDelayMs: 100,
+    multiplier: 2,
+    maxDelayMs: 300,
+    sleep: async (ms) => {
+      slept.push(ms);
+    },
+    // A 4xx means "your request is wrong": retrying cannot help.
+    shouldRetry: (err) => !(err.statusCode >= 400 && err.statusCode < 500),
+  };
+  const policy = new RetryPolicy(options);
+  console.log(`delayFor(0..3) -> ${[0, 1, 2, 3].map((i) => policy.delayFor(i)).join(', ')} ms (capped at maxDelayMs)`);
+  const flaky = async (attempt) => {
+    if (attempt < 3) throw new Error(`timeout on attempt ${attempt}`);
+    return `ok on attempt ${attempt}`;
+  };
+  console.log(`execute(fails twice) -> ${await policy.execute(flaky)}; slept [${slept.join(', ')}]`);
+  slept.length = 0;
+  try {
+    await policy.execute(async () => {
+      throw new Error('service down');
+    });
+  } catch (err) {
+    console.log(`execute(always fails) -> error: ${err.name}: ${err.message} (attempts ${err.attempts}); slept [${slept.join(', ')}]`);
+  }
+  slept.length = 0;
+  try {
+    await retry(async () => {
+      const err = new Error('bad request');
+      err.statusCode = 400;
+      throw err;
+    }, options);
+  } catch (err) {
+    console.log(`retry(400 error) -> error: ${err.name}: ${err.message} (attempts ${err.attempts}, slept ${slept.length} times)`);
+  }
+  try {
+    new RetryPolicy({ ...options, maxAttempts: 0 });
+  } catch (err) {
+    console.log(`new RetryPolicy({ maxAttempts: 0 }) -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

@@ -47,6 +47,15 @@ closestPair([[1, 2]]);                            // throws RangeError
 - Using `sqrt` and floats, then comparing distances with `===`.
 - Re-sorting the strip by y in every call: correct, but O(n log^2 n).
 
+## How to run
+`closest-pair.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/divideandconquer/closestpair/closest-pair.js
+```
+
 ## Related lessons
 [mergesort (inversions)](../mergesort/README.md) (the same merge step),
 [strassen](../strassen/README.md).

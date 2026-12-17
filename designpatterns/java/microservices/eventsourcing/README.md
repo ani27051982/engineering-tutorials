@@ -4,6 +4,18 @@ Package `microservices.eventsourcing` · tests: `tests/unit/microservices/events
 
 This is the compact pattern lesson. [`system-design/event-sourcing-cqrs`](../../../../system-design/event-sourcing-cqrs/) goes further (snapshots, projections, schema changes).
 
+## How to run
+
+`AccountService.java` has a `main` that runs this lesson on a small example and prints one line per step: an account's state is never stored, only its events (opened, deposited, withdrawn, closed); the balance is rebuilt by replaying them. Shows the history, a rejected overdraft that appends nothing, an append with a stale expected version failing with a concurrency conflict, closing only an empty account, and the closed account refusing work.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.eventsourcing.AccountService
+# or without make:
+mvn -q compile && java -cp target/classes microservices.eventsourcing.AccountService
+```
+
 ## Concept
 A bank account's state is never stored. Only its events are, in an append-only `EventStore` with one stream per account: `AccountOpened`, `MoneyDeposited`, `MoneyWithdrawn`, `AccountClosed`. The balance is whatever `BankAccount.replay` gives.
 

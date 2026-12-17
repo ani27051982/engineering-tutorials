@@ -2,6 +2,18 @@
 
 Package `microservices.outbox` · tests: `tests/unit/microservices/outbox/`, plus the integration and regression suites.
 
+## How to run
+
+`OutboxRelay.java` has a `main` that runs this lesson on a small example and prints one line per step: the order row and its `order.created` event are written in one local transaction (a failed write leaves neither), a relay publishes pending events afterwards, a failed publish keeps the event for the next run, and a lost acknowledgement causes a second delivery that the idempotent consumer skips.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.outbox.OutboxRelay
+# or without make:
+mvn -q compile && java -cp target/classes microservices.outbox.OutboxRelay
+```
+
 ## Concept
 Saves a business change and the event describing it in the same transaction, then a relay publishes pending events. `OrderStore.saveOrder` writes the order and appends `order.created` atomically (a failing write rolls both back); `OutboxRelay.runOnce` publishes in order and marks events sent, stopping at the first failure; `IdempotentConsumer` de-duplicates by event id.
 

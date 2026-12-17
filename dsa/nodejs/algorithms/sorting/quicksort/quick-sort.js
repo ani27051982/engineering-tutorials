@@ -102,3 +102,55 @@ function swap(a, i, j) {
   a[i] = a[j];
   a[j] = tmp;
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link quickSort}: a small unsorted array, the untouched input, a custom
+ * comparator, the inputs that break naive quick sorts (sorted, all equal) and the edge cases.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/sorting/quicksort/quick-sort.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Quick sort ==');
+  const input = [10, 7, 8, 9, 1, 5];
+  run(`quickSort(${show(input)})`, () => quickSort(input));
+  console.log(`input afterwards -> ${show(input)} (not mutated)`);
+  run('descending comparator (a, b) => b - a', () => quickSort(input, (a, b) => b - a));
+  // Already sorted input is the classic worst case for a first/last-element pivot; the
+  // lesson's median-of-three pivot and smaller-side recursion keep it fast and shallow.
+  const sorted = Array.from({ length: 20_000 }, (_, i) => i);
+  run('20,000 already sorted numbers: first five', () => quickSort(sorted).slice(0, 5));
+  // Many duplicates: the three-way partition (< pivot, == pivot, > pivot) settles them at once.
+  run('all equal [4, 4, 4, 4]', () => quickSort([4, 4, 4, 4]));
+  run('edge case: empty array', () => quickSort([]));
+  // There is no error path: every array is valid input.
+  run('edge case: one element [3]', () => quickSort([3]));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

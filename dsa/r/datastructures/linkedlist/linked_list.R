@@ -190,3 +190,76 @@ LinkedList <- R6::R6Class("LinkedList",
     count = 0L
   )
 )
+
+# ---- Demo -------------------------------------------------------------------
+
+#' Demo: the three linked-list variants: pushes, pops, find/remove, reverse, rotate and Josephus.
+#'
+#' Run it from dsa/r (any other working directory works too: load_all.R is
+#' found from this file's own path):
+#'
+#'     Rscript datastructures/linkedlist/linked_list.R
+#'
+#' The block runs only when Rscript executes this file as a script, where
+#' `sys.nframe()` is 0. load_all.R, run_tests.R and
+#' dsa_r_check_unique_names() source the file from inside a function
+#' (`sys.nframe() > 0`), so for them it does nothing; the demo's helpers live
+#' inside local() so it adds no top-level names either.
+if (sys.nframe() == 0L) {
+  # Load every lesson the way the tests do. source() runs at top level so
+  # that load_all.R can find its own folder from the path it was given.
+  source(local({
+    script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)[[1L]]
+    dir <- dirname(normalizePath(sub("^--file=", "", script)))
+    while (!file.exists(file.path(dir, "load_all.R"))) {
+      if (identical(dirname(dir), dir)) stop("cannot find load_all.R above ", script)
+      dir <- dirname(dir)
+    }
+    file.path(dir, "load_all.R")
+  }))
+  local({
+    # fmt(): one value as text; vectors and lists in [..], strings quoted.
+    fmt <- function(x) {
+      if (is.null(x)) return("NULL")
+      if (is.environment(x)) return(paste0("<", class(x)[[1L]], ">"))
+      if (is.list(x)) return(paste0("[", paste(vapply(x, fmt, ""), collapse = ", "), "]"))
+      text <- if (is.character(x)) sprintf("\"%s\"", x) else
+        vapply(x, function(v) format(v, scientific = FALSE, digits = 10), "")
+      if (length(x) == 1L) text else paste0("[", paste(text, collapse = ", "), "]")
+    }
+    # show(): print "label -> value"; a tutorial error is caught and printed,
+    # so the demo can show an error path and keep going.
+    show <- function(label, expr) {
+      value <- tryCatch(fmt(expr), tutorial_error = function(e) paste("error:", conditionMessage(e)))
+      cat(label, " -> ", value, "\n", sep = "")
+    }
+    say <- function(...) cat(sprintf(...), "\n", sep = "")
+
+    cat("== Linked lists (singly, doubly, circular) ==\n")
+    lst <- LinkedList$new()
+    lst$push_back(2); lst$push_front(1); lst$push_back(3)
+    show("singly: push_back 2, push_front 1, push_back 3", lst$to_list())
+    show("singly: find(3)", lst$find(3))
+    lst$reverse()  # relinks the nodes in place, no copying
+    show("singly: reverse()", lst$to_list())
+    show("singly: pop_back()", lst$pop_back())
+    show("singly: remove(7) (absent)", lst$remove(7))
+
+    d <- DoublyLinkedList$new()
+    d$push_back(1); d$push_back(3); d$insert(1, 2)
+    show("doubly: push 1, 3, insert(1, 2)", d$to_list())
+    # Walking prev links backwards must give the same values reversed.
+    show("doubly: to_list_reverse()", d$to_list_reverse())
+    show("doubly: remove_at(0)", d$remove_at(0))
+    show("doubly: get(5)", d$get(5))  # error path
+
+    ring <- CircularLinkedList$new()
+    for (x in 1:5) ring$push_back(x)
+    ring$rotate(2)
+    show("circular: 1..5 then rotate(2)", ring$to_list())
+    show("circular: cycle(7)", ring$cycle(7))
+    show("circular: josephus(2)", ring$josephus(2))
+    show("circular: size() after josephus", ring$size())  # edge case: the ring is empty
+    show("singly: pop_front() on empty", LinkedList$new()$pop_front())  # error path
+  })
+}

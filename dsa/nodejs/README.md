@@ -19,7 +19,7 @@ shared file beyond its own category or topic barrel.
 ```
 dsa/nodejs/
 ├── package.json                  "type": "module", test scripts, no dependencies
-├── Makefile                      test-unit / test-integration / test-regression / test
+├── Makefile                      test-unit / test-integration / test-regression / test; run / run-all (demos)
 ├── index.js                      re-exports datastructures/ and algorithms/ (never edited)
 ├── datastructures/
 │   ├── index.js                  re-exports all 15 topic barrels (never edited)
@@ -70,6 +70,7 @@ dsa/nodejs/
     ├── helpers/                  fixtures.js, sorting-contract.js, random.js, core-outcome.js,
     │                             core-random-graph.js (read, don't edit)
     ├── unit/                     mirrors the code tree: one *.test.js per code file, plus barrels.test.js
+    │                             and main-programs.test.js (runs every lesson's demo)
     │   ├── datastructures/<topic>/<file>.test.js
     │   └── algorithms/<category>/<algorithm>/<file>.test.js   (graphutil: algorithms/graphutil/<file>.test.js)
     ├── integration/              one scenario per file: <area>-<topics>-<scenario>.test.js
@@ -98,6 +99,27 @@ folder has an `index.js` barrel and a `README.md` index.
 Run a single file: `node --test tests/unit/datastructures/queue/queue.test.js`.
 Filter by name: `node --test --test-name-pattern="wrap" "tests/**/*.test.js"`.
 
+## Running the lessons
+
+Every lesson folder has one code file that ends with a `main()` demo: it builds the lesson's
+object or calls its algorithm on a small input and prints one line per step, including an edge
+case and a caught error. Run it directly with Node (from this folder):
+
+```bash
+cd dsa/nodejs
+node datastructures/array/dynamic-array.js
+node algorithms/sorting/mergesort/merge-sort.js
+```
+
+`make run FILE=<path>` does the same. `make run-all` runs every demo in turn (printing
+`==> <file>` before each) and stops at the first failure. The demo only runs when the file is
+the entry point, thanks to the last line of the file,
+`if (process.argv[1] === import.meta.filename) main();` (Node 20.11+), so importing a lesson
+(the tests, `index.js`) prints nothing. In folders with variants the demo lives in the main file
+and loads the others with `await import()` (e.g. `linked-list.js` also shows the doubly linked and
+circular lists). Each lesson README has a "How to run" section with the exact command;
+`tests/unit/main-programs.test.js` runs every demo as part of `make test-unit`.
+
 ## Adding a lesson
 
 Everything below is additive. The only existing file a lesson edits is the
@@ -114,23 +136,28 @@ Everything below is additive. The only existing file a lesson edits is the
    (`tests/unit/barrels.test.js` fails on a clash, because `export *` would
    silently drop the name).
 3. **README**: `README.md` next to the code (what, how step by step, complexity,
-   when to use, usage, common mistakes); add a linked row to the
+   when to use, usage, common mistakes, how to run); add a linked row to the
    category/topic README.
-4. **Graph lessons** take plain inputs `(n, edges, directed, source)` and use
+4. **Demo**: give the main code file a `main()` (JSDoc saying what it shows and how to run
+   it) at the end, followed by the guard `if (process.argv[1] === import.meta.filename) main();`.
+   Use the lesson's public API on a small input: the main operations, one edge case and one
+   caught error. Exactly one file per lesson folder has the guard;
+   `tests/unit/main-programs.test.js` and `make run-all` find it automatically.
+5. **Graph lessons** take plain inputs `(n, edges, directed, source)` and use
    `algorithms/graphutil/adjacency.js` (`buildAdjacencyList`, `inDegrees`,
    `checkVertex`, `UNREACHABLE`), `min-heap.js` (`MinHeap`), `union-find.js`
    (`UnionFind`, used by Kruskal) and `groups.js` (`normaliseGroups`,
    `normaliseEdges`: canonical order for components and edge lists).
    Import `UNREACHABLE` from graphutil, never redefine it.
-5. **Unit tests**: mirror the code path,
+6. **Unit tests**: mirror the code path,
    `tests/unit/algorithms/<category>/<algorithm>/<kebab-name>.test.js`
    (`tests/unit/datastructures/<topic>/<kebab-name>.test.js`). A sort calls
    `describeSortContract(name, sort, { comparator, stable })` from
    `tests/helpers/sorting-contract.js`, then adds its own cases.
-6. **Integration tests**: one scenario per file,
+7. **Integration tests**: one scenario per file,
    `tests/integration/<area>-<topics>-<scenario>.test.js`
    (e.g. `algorithms-greedy-huffman-heap.test.js`).
-7. **Regression tests**: one file per fixture file,
+8. **Regression tests**: one file per fixture file,
    `tests/regression/<area>-<name>.test.js` (a new key in an existing file gets
    its own `<area>-<name>-<algorithm>.test.js`), using `tests/helpers/fixtures.js`:
    - `loadFixture('algorithms/<category>.json')` (path relative to `dsa/fixtures/regression`);

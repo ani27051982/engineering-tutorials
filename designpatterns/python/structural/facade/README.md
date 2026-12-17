@@ -47,3 +47,14 @@ assert receipt.total_cents == 2500 and shop.inventory.available("book") == 3
 - Undoing in the wrong order (release stock before refunding); undo in the
   reverse of the order you did things.
 - Hiding the subsystems completely, forcing every new use case through the facade.
+
+## How to run
+
+The `main()` at the end of [order_facade.py](order_facade.py) is a runnable
+demo (one `place_order` call, and how a failure leaves every subsystem as it
+was); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m structural.facade.order_facade
+```

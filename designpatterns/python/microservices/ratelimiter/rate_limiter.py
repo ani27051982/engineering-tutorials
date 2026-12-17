@@ -137,3 +137,40 @@ class RateLimiter:
 def _check_limits(capacity: int, refill_per_second: int) -> None:
     if capacity < 1 or refill_per_second < 1:
         raise ValueError("capacity and refill_per_second must be >= 1")
+
+
+def main() -> None:
+    """Demo: a token bucket per API key: burst, reject with retry-after, refill over time, per-key override.
+
+    Time is a fake millisecond clock, so refills are deterministic.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.ratelimiter.rate_limiter
+    """
+    print("== Rate Limiter (token bucket) ==")
+    now = [0]
+    limiter = RateLimiter(capacity=3, refill_per_second=2, clock=lambda: now[0])
+
+    def ask(key: str) -> str:
+        d = limiter.try_acquire(key)
+        return f"allowed={d.allowed} remaining={d.remaining} retry_after_ms={d.retry_after_ms}"
+
+    # A full bucket allows a burst of `capacity` requests.
+    for i in range(1, 5):
+        print(f"t=0 ms key-a request {i} -> {ask('key-a')}")
+    print(f"t=0 ms key-b request 1 -> {ask('key-b')} (each key has its own bucket)")
+    now[0] = 500  # 2 tokens per second -> 1 token after 500 ms
+    print(f"t=500 ms key-a -> {ask('key-a')}")
+    print(f"t=500 ms key-a -> {ask('key-a')}")
+    limiter.set_override("partner", capacity=10, refill_per_second=5)
+    print(f"set_override('partner', 10, 5) -> limits_for('partner') {limiter.limits_for('partner')}")
+    print(f"t=500 ms partner -> {ask('partner')}")
+    try:
+        limiter.try_acquire("")
+    except ValueError as exc:
+        print(f"try_acquire('') -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

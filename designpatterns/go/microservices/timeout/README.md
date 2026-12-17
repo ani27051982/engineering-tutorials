@@ -88,3 +88,17 @@ fmt.Println(errors.Is(err, timeout.ErrCallTimeout), deadline.Remaining()) // tru
 * Making a call when the budget is already spent instead of failing fast.
 * Treating "finished exactly at the timeout" as a timeout (off by one).
 * Sleeping on the real clock in tests; inject the clock instead.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./microservices/timeout/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

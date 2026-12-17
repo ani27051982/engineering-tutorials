@@ -76,3 +76,25 @@ def lis_sequence(nums: Sequence[int]) -> list[int]:
             result.append(nums[i])
             need -= 1
     return result
+
+
+def main() -> None:
+    """Find the length and one longest strictly increasing subsequence, then a type error.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.dynamicprogramming.longestincreasingsubsequence.longest_increasing_subsequence
+    """
+    print("== Longest increasing subsequence ==")
+    nums = [10, 9, 2, 5, 3, 7, 101, 18]
+    print(f"lis_length({nums}) -> {lis_length(nums)}, lis_sequence -> {lis_sequence(nums)}")
+    # Strictly increasing: equal values cannot both be in it.
+    print(f"lis_length([7, 7, 7]) -> {lis_length([7, 7, 7])}, lis_sequence([]) -> {lis_sequence([])}")
+    try:
+        lis_length([1, "2", 3])  # type: ignore[list-item]
+    except TypeError as error:
+        print(f"lis_length([1, '2', 3]) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

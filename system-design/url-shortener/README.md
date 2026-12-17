@@ -181,6 +181,18 @@ curl -s  localhost:8080/stats/<code>
 * **Analytics store down:** in production clicks go to a queue
   asynchronously, so redirects keep working; here analytics is in memory.
 
+## How to run
+
+`make run` starts the server in [src/index.js](src/index.js) on port 8080 (`PORT` changes it; `npm start` does the same); there is no demo that finishes on its own, so `make run-all` starts the same server, waits for `/health` and stops it (commands run from this folder):
+
+```bash
+make run                # PORT=8080 node src/index.js (Ctrl-C to stop); also: npm start
+make run PORT=9000      # another port
+curl -s -XPOST localhost:8080/shorten -H 'content-type: application/json' -d '{"url":"https://example.com"}'
+curl -s localhost:8080/health
+make run-all            # starts the server, waits up to 20 s for /health, prints OK and stops it
+```
+
 ## Tests
 
 ```

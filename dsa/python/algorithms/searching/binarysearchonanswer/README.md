@@ -65,5 +65,13 @@ assert min_eating_speed([3, 6, 7, 11], 8) == 4
 * `math.ceil(p / k)` on huge piles: float rounding; use `(p + k - 1) // k`.
 * An infinite loop from `lo = mid` when the loop condition is `lo < hi` instead of `hi - lo > 1`.
 
+## How to run
+Run the demo in `main()` at the end of `binary_search_on_answer.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.searching.binarysearchonanswer.binary_search_on_answer
+```
+
 ## Related lessons
 [binarysearch](../binarysearch/README.md), [ternarysearch](../ternarysearch/README.md).

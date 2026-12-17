@@ -3,6 +3,17 @@
 `DisjointSet` in [`mod.rs`](mod.rs): the elements `0..n` partitioned into groups, with near-constant
 time "merge two groups" and "are these two in the same group?".
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `disjointset`.
+
+```bash
+cd dsa/rust
+cargo run --example disjointset    # or: make run EXAMPLE=disjointset
+```
+
 ## What it is
 
 Each group is a tree of `parent` links; its root is the group's **representative**. Two elements are

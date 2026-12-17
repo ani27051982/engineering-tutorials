@@ -62,3 +62,14 @@ WebBff$new(catalog)$product_detail("p1")$related[[1]]$id # "p2"
 - Offering a next page when the last page is exactly full (the client then fetches an empty page).
 - Treating a page past the end as an error; infinite scroll asks for it all the time.
 - One BFF per screen instead of per client type.
+
+## How to run
+
+`backendforfrontend.R` ends with a demo that exercises this lesson and prints each step;
+it sits in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed
+as a script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/backendforfrontend/backendforfrontend.R
+```

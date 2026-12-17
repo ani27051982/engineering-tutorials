@@ -31,3 +31,24 @@ def longest_substring_without_repeats(s: str) -> str:
         if i - start + 1 > best_length:  # strict: keep the leftmost window on ties
             best_start, best_length = start, i - start + 1
     return s[best_start:best_start + best_length]
+
+
+def main() -> None:
+    """Grow and shrink a window to find the longest run of distinct characters, then a type error.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.slidingwindow.longestsubstringwithoutrepeats.longest_substring_without_repeats
+    """
+    print("== Longest substring without repeating characters ==")
+    for text in ("abcabcbb", "bbbbb", "pwwkew", "abba", ""):
+        # On a repeat the left edge jumps past the earlier copy, never backwards ("abba").
+        print(f"longest_substring_without_repeats({text!r}) -> {longest_substring_without_repeats(text)!r}")
+    try:
+        longest_substring_without_repeats(None)  # type: ignore[arg-type]
+    except TypeError as error:
+        print(f"longest_substring_without_repeats(None) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

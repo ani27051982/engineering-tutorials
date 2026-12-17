@@ -209,3 +209,53 @@ LoginDialog <- R6::R6Class(
   ),
   private = list(factory = NULL, remember = NULL, log_in = NULL, cancel = NULL)
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Abstract Factory lesson: runs only when this file is executed.
+#'
+#' Builds the same LoginDialog with the light and the dark factory, so every
+#' widget in one dialog has the same theme, and shows the unknown-theme error.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript creational/abstractfactory/abstractfactory.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Abstract Factory ==\n")
+  show("themes()", themes())
+  for (t in themes()) {
+    dialog <- LoginDialog$new(factory_for(t))
+    show(sprintf("LoginDialog(factory_for('%s'))$render()", t), dialog$render())
+  }
+  f <- factory_for(" Light ") # case and surrounding spaces are forgiven
+  box <- f$create_checkbox("Subscribe")
+  box$toggle()
+  show("factory_for(' Light ')$create_checkbox('Subscribe'), toggled", box$render())
+  dark <- LoginDialog$new(factory_for("dark"))
+  dark$toggle_remember()
+  show("dark dialog after toggle_remember(), first widget", dark$render()[1])
+  # Error paths: no silent fallback theme, and blank labels are refused.
+  show("factory_for('blue')", attempt(factory_for("blue")))
+  show("create_button('   ')", attempt(f$create_button("   ")))
+})

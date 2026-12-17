@@ -45,6 +45,14 @@ shell_sort(c(23, 12, 1, 8, 34, 54, 2, 3))   # 1 2 3 8 12 23 34 54
 * Comparing with `a[j - 1]` instead of `a[j - gap]` inside a gapped pass.
 * Expecting stability: elements jump over equal ones.
 
+## How to run
+[`shell_sort.R`](shell_sort.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/sorting/shellsort/shell_sort.R
+```
+
 ## Related lessons
 [insertionsort](../insertionsort/README.md) (the gap-1 pass),
 [timsort](../timsort/README.md) (also builds on insertion sort for small pieces).

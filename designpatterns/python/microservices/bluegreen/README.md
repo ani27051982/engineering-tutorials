@@ -85,3 +85,14 @@ assert bg.rollback() == "blue"                      # instant: v1 never stopped
   atomic.
 - Database migrations that the old version cannot run against, which turns
   the instant rollback into an outage.
+
+## How to run
+
+The `main()` at the end of [blue_green.py](blue_green.py) is a runnable demo
+(deploy to the idle side, health-check, switch atomically, roll back, refuse an
+unhealthy version); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.bluegreen.blue_green
+```

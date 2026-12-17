@@ -9,6 +9,18 @@ application object keeps serving. In Kubernetes the sidecar is a second
 container in the pod (Envoy, the Linkerd proxy); here it is an object wrapping
 a handler, which keeps the idea and drops the networking.
 
+## How to run
+
+`Sidecar.java` has a `main` that runs this lesson on a small example and prints one line per step: the app contains business logic only; the sidecar next to it adds the request id, injects the platform's auth token (replacing whatever the caller sent), retries a failed GET once (never a POST), and keeps per-route metrics and a log. The config is swapped at run time without touching the app; a null token is rejected.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.sidecar.Sidecar
+# or without make:
+mvn -q compile && java -cp target/classes microservices.sidecar.Sidecar
+```
+
 ## How it works
 
 For each request the sidecar, in this order:

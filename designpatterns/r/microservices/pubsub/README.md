@@ -59,3 +59,14 @@ broker$ack("billing", id)                     # TRUE; email still has its copy
 - Letting `*` match any number of segments, or matching by string prefix.
 - A visibility timeout shorter than the processing time, which causes duplicate deliveries.
 - Assuming exactly-once delivery and writing a non-idempotent consumer.
+
+## How to run
+
+`pubsub.R` ends with a demo that exercises this lesson and prints each step; it sits in
+an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/pubsub/pubsub.R
+```

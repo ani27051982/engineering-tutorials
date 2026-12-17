@@ -57,3 +57,14 @@ e$text()   # "Hello"
 * Dropping the newest snapshot instead of the oldest when the history is full.
 * Restoring without popping, so every undo returns to the same state.
 * Using `substr()` positions off by one: R strings are 1-based, the cursor is 0-based.
+
+## How to run
+
+`memento.R` ends with a demo that exercises this lesson and prints each step; it sits in
+an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript behavioral/memento/memento.R
+```

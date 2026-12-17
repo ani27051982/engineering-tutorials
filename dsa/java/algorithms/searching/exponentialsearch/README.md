@@ -39,6 +39,16 @@ Works on any `Comparable`; the list must be ascending.
   before `bound`, is skipped.
 - Forgetting `min(bound, n - 1)`: the final range runs past the end of the list.
 
+## How to run
+`ExponentialSearch` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.searching.exponentialsearch.ExponentialSearch
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.searching.exponentialsearch.ExponentialSearch
+```
+
 ## Related lessons
 [binarysearch](../binarysearch/README.md) (the second phase),
 [jumpsearch](../jumpsearch/README.md), [timsort](../../sorting/timsort/README.md).

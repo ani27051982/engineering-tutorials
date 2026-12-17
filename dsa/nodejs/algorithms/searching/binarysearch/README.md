@@ -42,3 +42,12 @@ searchRotated([4, 5, 6, 7, 0, 1, 2], 0);   // 4
 - `(lo + hi) / 2` without flooring gives a fractional index in JavaScript.
 - Running it on unsorted data: no error, just wrong answers.
 - `searchRotated` with duplicates: `xs[lo] <= xs[mid]` no longer tells which half is sorted.
+
+## How to run
+`binary-search.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/searching/binarysearch/binary-search.js
+```

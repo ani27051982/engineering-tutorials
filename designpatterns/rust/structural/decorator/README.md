@@ -46,3 +46,17 @@ assert_eq!(drink.description(), "Espresso, Milk, Whip");
 * Using floats for money (`1.10 + 2.20`); keep integer cents.
 * A decorator that forgets to call the wrapped object (drops the inner price).
 * Silently ignoring unknown add-ons instead of returning an error.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example structural_decorator
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

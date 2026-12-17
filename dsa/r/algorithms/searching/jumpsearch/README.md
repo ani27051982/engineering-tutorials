@@ -48,6 +48,14 @@ jump_search(c(0, 1, 1, 2, 3, 5, 8, 13, 21), 4)   # -1
   exact integer square root never rounds wrong.
 * Forgetting that `step` must be at least 1, or not handling the empty vector.
 
+## How to run
+[`jump_search.R`](jump_search.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/searching/jumpsearch/jump_search.R
+```
+
 ## Related lessons
 [binarysearch](../binarysearch/README.md), [exponentialsearch](../exponentialsearch/README.md),
 [linearsearch](../linearsearch/README.md) (the scan inside one block).

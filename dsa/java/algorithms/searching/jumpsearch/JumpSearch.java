@@ -1,5 +1,6 @@
 package algorithms.searching.jumpsearch;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -67,5 +68,33 @@ public final class JumpSearch {
             root++;
         }
         return root;
+    }
+
+    /**
+     * Demo of jump search: jumps sqrt(n) elements at a time over a sorted list, then scans one
+     * block. Shows a hit, the first of several duplicates, a miss, an edge case and a caught
+     * error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.searching.jumpsearch.JumpSearch}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Jump search ==");
+        List<Integer> sorted = new ArrayList<>();
+        for (int i = 0; i < 16; i++) {
+            sorted.add(i * 3); // 0, 3, ..., 45: 16 values, so the block size is 4
+        }
+        System.out.println("list -> " + sorted);
+        System.out.println("jumpSearch(list, 27) -> " + jumpSearch(sorted, 27) + " (skips blocks [0, 4) and [4, 8), scans [8, 12))");
+        System.out.println("jumpSearch(list, 28) -> " + jumpSearch(sorted, 28) + " (not found)");
+        System.out.println("jumpSearch([1, 2, 2, 2, 3], 2) -> " + jumpSearch(List.of(1, 2, 2, 2, 3), 2) + " (first match)");
+        // Edge cases: an empty list, and a target past the last element.
+        System.out.println("jumpSearch([], 5) -> " + jumpSearch(List.<Integer>of(), 5) + ", jumpSearch(list, 99) -> " + jumpSearch(sorted, 99));
+        try {
+            jumpSearch(sorted, null);
+        } catch (NullPointerException e) {
+            System.out.println("jumpSearch(list, null) -> error: NullPointerException (null cannot be compared)");
+        }
     }
 }

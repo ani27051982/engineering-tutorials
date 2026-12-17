@@ -43,4 +43,26 @@ public final class Subsets {
             current.remove(current.size() - 1);
         }
     }
+
+    /**
+     * Demo of subsets by backtracking: the power set of three values in backtracking pre-order,
+     * the 2^n growth, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.backtracking.subsets.Subsets}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Subsets ==");
+        // Every node of the recursion tree is a subset: record it, then try adding each later item.
+        System.out.println("subsets([1, 2, 3]) -> " + subsets(new int[] {1, 2, 3}));
+        System.out.println("subsets([1, 2, 3, 4, 5, 6]).size() -> " + subsets(new int[] {1, 2, 3, 4, 5, 6}).size() + " (2^6)");
+        // Edge case: the empty set has one subset, itself.
+        System.out.println("subsets([]) -> " + subsets(new int[0]));
+        try {
+            subsets(null);
+        } catch (NullPointerException e) {
+            System.out.println("subsets(null) -> error: NullPointerException (an array is required)");
+        }
+    }
 }

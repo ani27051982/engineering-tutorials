@@ -64,3 +64,51 @@ export function rabinKarpSearch(text, pattern) {
   }
   return out;
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link rabinKarpHash} and {@link rabinKarpSearch}: the polynomial hash, a
+ * search, overlapping matches, no match and the error for an empty pattern.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/stringmatching/rabinkarp/rabin-karp.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Rabin-Karp ==');
+  console.log(`base ${RABIN_KARP_BASE}, modulus ${RABIN_KARP_MOD}`);
+  // "ab" = 97 * 256 + 98; the rolling update removes the left char and appends the right one.
+  run('rabinKarpHash("ab")', () => rabinKarpHash('ab'));
+  run('rabinKarpHash("") (empty)', () => rabinKarpHash(''));
+  // A hash match is only a candidate: the substring is compared to rule out collisions.
+  run('rabinKarpSearch("the cat sat on the mat", "at")', () => rabinKarpSearch('the cat sat on the mat', 'at'));
+  run('rabinKarpSearch("aaaa", "aa") (overlapping)', () => rabinKarpSearch('aaaa', 'aa'));
+  run('rabinKarpSearch("abc", "abcd") (pattern longer than text)', () => rabinKarpSearch('abc', 'abcd'));
+  run('error: empty pattern', () => rabinKarpSearch('abc', ''));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

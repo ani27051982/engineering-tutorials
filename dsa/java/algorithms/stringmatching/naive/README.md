@@ -34,6 +34,16 @@ An empty pattern throws `IllegalArgumentException`.
 - Loop bound `i < n - m`, missing the last alignment (`"same"` in `"same"`).
 - Skipping ahead by `m` after a match, which misses overlapping matches.
 
+## How to run
+`NaiveSearch` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.stringmatching.naive.NaiveSearch
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.stringmatching.naive.NaiveSearch
+```
+
 ## Related lessons
 - [kmp](../kmp/README.md), [rabinkarp](../rabinkarp/README.md), [zalgorithm](../zalgorithm/README.md):
   the same contract in linear (expected) time.

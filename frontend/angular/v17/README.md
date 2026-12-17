@@ -13,7 +13,7 @@ catalogue with a cart, sign-in, a protected dashboard, what's new) as a
 standalone app with control flow in every template and signal-based
 component APIs throughout.
 
-## Run it
+## How to run
 
 Node.js **20** (`.nvmrc`; `nvm use`). From this folder:
 

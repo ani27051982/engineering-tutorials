@@ -134,3 +134,46 @@ export class AppConfig {
     return Object.fromEntries(this.#settings);
   }
 }
+
+/**
+ * Runnable demo: shows that every `getInstance()` call returns the same
+ * lazily created object, that settings written through one reference are
+ * seen through another, and the two ways the class fails loudly (direct
+ * construction and an unknown key).
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node creational/singleton/app-config.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Singleton: AppConfig ==');
+  const before = AppConfig.instancesCreated;
+  const a = AppConfig.getInstance();
+  const b = AppConfig.getInstance();
+  console.log(`getInstance() twice -> same object: ${a === b}`);
+  // Lazy creation: the instance is built on the first call only.
+  console.log(`instances created by those two calls -> ${AppConfig.instancesCreated - before}`);
+  console.log(`defaults -> ${JSON.stringify(a.toJSON())}`);
+  a.set('logLevel', 'debug');
+  // b is the same object, so a write through a is visible through b.
+  console.log(`a.set('logLevel', 'debug'); b.get('logLevel') -> ${b.get('logLevel')}`);
+  console.log(`has('timeout') -> ${a.has('timeout')}`);
+  try {
+    a.get('timeout');
+  } catch (err) {
+    console.log(`get('timeout') -> error: ${err.name}: ${err.message}`);
+  }
+  try {
+    new AppConfig();
+  } catch (err) {
+    console.log(`new AppConfig() -> error: ${err.name}: ${err.message}`);
+  }
+  // Test-only escape hatch: a fresh instance starts from the defaults again.
+  AppConfig.resetForTesting();
+  const c = AppConfig.getInstance();
+  console.log(`after resetForTesting(): new object ${c !== a}, logLevel -> ${c.get('logLevel')}`);
+}
+
+if (process.argv[1] === import.meta.filename) main();

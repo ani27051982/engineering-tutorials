@@ -30,3 +30,13 @@ isPalindrome('race a car');                       // false
 - Treating Unicode letters (é) as alphanumeric when the contract says ASCII only.
 - Building `text.toLowerCase().replace(...)` and reversing it: correct, but O(n) extra memory.
 - Forgetting that the empty string (and a string of only punctuation) is a palindrome.
+
+## How to run
+`valid-palindrome.js` ends with a small `main()` demo that prints each step. It runs only
+when the file is executed directly; importing it (as the tests and `index.js` do) prints
+nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/twopointers/validpalindrome/valid-palindrome.js
+```

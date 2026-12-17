@@ -45,6 +45,15 @@ Prim.prim(2, new int[][] {{0, 1, 9}, {1, 0, 4}, {0, 1, 6}}); // [[0, 1, 4]]
 - Growing only from vertex 0: other components are silently left out.
 - Pushing edges to vertices already in the tree (harmless with the stale check, but wasteful).
 
+## How to run
+`Prim` has a `main` that demonstrates this lesson and prints each step. From the repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.minimumspanningtree.prim.Prim
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.minimumspanningtree.prim.Prim
+```
+
 ## Related lessons
 [kruskal](../kruskal/README.md), [dijkstra](../../shortestpath/dijkstra/README.md) (the same heap
 loop, with path cost instead of edge cost).

@@ -31,4 +31,27 @@ public final class LongestCommonSubsequence {
         }
         return dp[a.length()][b.length()];
     }
+
+    /**
+     * Demo of the longest common subsequence: the classic DNA-like example, identical and
+     * disjoint strings, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.dynamicprogramming.longestcommonsubsequence.LongestCommonSubsequence}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Longest common subsequence ==");
+        // A subsequence keeps order but may skip characters: "GTAB" is in both strings.
+        System.out.println("lcs(\"AGGTAB\", \"GXTXAYB\") -> " + lcs("AGGTAB", "GXTXAYB") + " (GTAB)");
+        System.out.println("lcs(\"ABCBDAB\", \"BDCABA\") -> " + lcs("ABCBDAB", "BDCABA"));
+        System.out.println("lcs(\"same\", \"same\") -> " + lcs("same", "same") + ", lcs(\"abc\", \"xyz\") -> " + lcs("abc", "xyz"));
+        // Edge case: the empty string shares nothing with anything.
+        System.out.println("lcs(\"\", \"abc\") -> " + lcs("", "abc"));
+        try {
+            lcs(null, "abc");
+        } catch (NullPointerException e) {
+            System.out.println("lcs(null, \"abc\") -> error: NullPointerException (a string is required)");
+        }
+    }
 }

@@ -61,3 +61,14 @@ it$next_item(); api$fetch_count()   # 1: page 2 not fetched yet
 * A reverse loop that starts one past the end or stops before index 1.
 * Fetching every page up front, or one more page after `has_more = FALSE`.
 * Building iterators in a loop without `force()`, so every closure sees the last value.
+
+## How to run
+
+`iterator.R` ends with a demo that exercises this lesson and prints each step; it sits
+in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript behavioral/iterator/iterator.R
+```

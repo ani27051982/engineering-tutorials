@@ -57,3 +57,11 @@ assert tree.inorder() == [20, 30, 40, 60, 70, 80]
   fixtures expect the **successor**.
 * Forgetting to update the parent's pointer (or the root) after unlinking a node.
 * Counting height in edges instead of nodes (here an empty tree is 0, one node is 1).
+
+## How to run
+Run the demo in `main()` at the end of `binary_search_tree.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m datastructures.binarysearchtree.binary_search_tree
+```

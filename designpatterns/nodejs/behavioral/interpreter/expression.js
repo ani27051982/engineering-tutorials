@@ -395,3 +395,46 @@ export function parse(source) {
 export function evaluate(source, context = {}) {
   return parse(source).evaluate(context);
 }
+
+/**
+ * Runnable demo: tokenizes and parses a pricing rule once, prints its
+ * canonical tree, then evaluates the same tree with different contexts
+ * (a plain object and a `Map`). Shows precedence, unary minus, truncating
+ * division, and the three errors: a syntax error, an unknown variable and
+ * division by zero.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node behavioral/interpreter/expression.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Interpreter: integer expressions ==');
+  const source = 'price * qty - qty / 10 * price';
+  console.log(`tokenize('(a + 1) * b') -> ${tokenize('(a + 1) * b').map((t) => `${t.kind}:${t.text}`).join(' ')}`);
+  // Parse once, keep the tree, evaluate it as often as needed.
+  const rule = parse(source);
+  console.log(`parse('${source}') -> ${rule} (${rule.constructor.name} at the root)`);
+  console.log(`evaluate({ price: 1000, qty: 25 }) -> ${rule.evaluate({ price: 1000, qty: 25 })} (every tenth item free)`);
+  console.log(`evaluate(Map price=250 qty=9) -> ${rule.evaluate(new Map([['price', 250], ['qty', 9]]))}`);
+  for (const text of ['2 + 3 * 4', '(2 + 3) * 4', '-7 / 2', '--5', '0 * -1']) {
+    console.log(`evaluate('${text}') -> ${evaluate(text)} as ${parse(text)}`);
+  }
+  const attempts = [
+    ["parse('2 +')", () => parse('2 +')],
+    ["parse('3 $ 4')", () => parse('3 $ 4')],
+    ["evaluate('x + 1', {})", () => evaluate('x + 1', {})],
+    ["evaluate('toString', {})", () => evaluate('toString', {})],
+    ["evaluate('10 / (5 - 5)')", () => evaluate('10 / (5 - 5)')],
+  ];
+  for (const [label, attempt] of attempts) {
+    try {
+      attempt();
+    } catch (err) {
+      console.log(`${label} -> error: ${err.name}: ${err.message}`);
+    }
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

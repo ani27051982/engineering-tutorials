@@ -32,3 +32,29 @@ def max_sum_subarray(nums: Sequence[int], k: int) -> int:
         if window > best:
             best = window
     return best
+
+
+def main() -> None:
+    """Slide a fixed window to find the best sum of k neighbours, then a window that is too big.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.slidingwindow.maxsumsubarray.max_sum_subarray
+    """
+    print("== Maximum sum of k consecutive elements ==")
+    nums = [2, 1, 5, 1, 3, 2]
+    # Each slide adds the entering element and subtracts the leaving one: O(1) per step.
+    print(f"max_sum_subarray({nums}, 3) -> {max_sum_subarray(nums, 3)} (5 + 1 + 3)")
+    print(
+        f"max_sum_subarray([-3, -1, -2], 2) -> {max_sum_subarray([-3, -1, -2], 2)} "
+        "(all negative: start from the first window, not 0)"
+    )
+    print(f"max_sum_subarray({nums}, 6) -> {max_sum_subarray(nums, 6)} (the whole list)")
+    try:
+        max_sum_subarray(nums, 7)
+    except ValueError as error:
+        print(f"max_sum_subarray({nums}, 7) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

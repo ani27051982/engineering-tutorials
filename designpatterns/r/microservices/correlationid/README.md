@@ -117,3 +117,14 @@ visible.
 - Forgetting to forward it on one hop (a retry wrapper, a queue, a thread
   pool), or forwarding two differently-cased copies of the header.
 - Not echoing it in the response, so the client cannot report it.
+
+## How to run
+
+`correlationid.R` ends with a demo that exercises this lesson and prints each step; it
+sits in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as
+a script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/correlationid/correlationid.R
+```

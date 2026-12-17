@@ -76,3 +76,33 @@ def _two_colouring(n: int, edges: Iterable[Edge]) -> list[int] | None:
                 elif colour[v] == colour[u]:
                     return None  # odd cycle (a self-loop included)
     return colour
+
+
+def main() -> None:
+    """Two-colour graphs with BFS: an even cycle, an odd cycle, a forest, then a bad vertex count.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.graphtraversal.bipartitecheck.bipartite_check
+    """
+    print("== Bipartite check ==")
+    square = [[0, 1], [1, 2], [2, 3], [3, 0]]
+    triangle = [[0, 1], [1, 2], [2, 0]]
+    print(
+        f"is_bipartite(4, {square}) -> {is_bipartite(4, square)}, coloring {bipartite_coloring(4, square)}"
+    )
+    # An odd cycle can never alternate two colours all the way round.
+    print(
+        f"is_bipartite(3, {triangle}) -> {is_bipartite(3, triangle)}, "
+        f"coloring {bipartite_coloring(3, triangle)}"
+    )
+    # Every component is coloured separately, each starting at its smallest vertex with colour 0.
+    print(f"bipartite_coloring(5, [[0, 1], [3, 4]]) -> {bipartite_coloring(5, [[0, 1], [3, 4]])}")
+    try:
+        is_bipartite(-1, [])
+    except ValueError as error:
+        print(f"is_bipartite(-1, []) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

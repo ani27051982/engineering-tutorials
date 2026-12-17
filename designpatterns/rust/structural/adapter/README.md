@@ -43,3 +43,17 @@ let avg = average_celsius(&[&legacy, &modern]).unwrap(); // 60.0
 * Converting in the wrong order: `f - 32 * 5 / 9` instead of `(f - 32) * 5 / 9`.
 * Comparing floats with `==` in tests; compare with a small tolerance.
 * Letting legacy types leak past the adapter into the rest of the code.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example structural_adapter
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

@@ -58,3 +58,14 @@ dlq$entries()[[1]]$attempts # 3
 * Redriving without fixing the cause, or with the old attempt count.
 * No alert on the DLQ, so it fills up unnoticed.
 * Dead-lettering transient failures after one attempt.
+
+## How to run
+
+`deadletterqueue.R` ends with a demo that exercises this lesson and prints each step; it
+sits in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as
+a script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/deadletterqueue/deadletterqueue.R
+```

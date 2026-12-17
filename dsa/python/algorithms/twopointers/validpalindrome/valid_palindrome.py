@@ -30,3 +30,28 @@ def is_palindrome(text: str) -> bool:
             i += 1
             j -= 1
     return True
+
+
+def main() -> None:
+    """Check palindromes from both ends, skipping punctuation and case, then a non-string input.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.twopointers.validpalindrome.valid_palindrome
+    """
+    print("== Valid palindrome ==")
+    print(
+        "is_palindrome('A man, a plan, a canal: Panama') -> "
+        f"{is_palindrome('A man, a plan, a canal: Panama')}"
+    )
+    print(f"is_palindrome('race a car') -> {is_palindrome('race a car')}")
+    # Edge case: nothing left after skipping punctuation reads the same both ways.
+    print(f"is_palindrome('') -> {is_palindrome('')}, is_palindrome('.,!') -> {is_palindrome('.,!')}")
+    try:
+        is_palindrome(None)  # type: ignore[arg-type]
+    except TypeError as error:
+        print(f"is_palindrome(None) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

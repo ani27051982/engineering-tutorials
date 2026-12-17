@@ -2,6 +2,17 @@
 
 `is_power_of_two` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `bitmanipulation_poweroftwo`.
+
+```bash
+cd dsa/rust
+cargo run --example bitmanipulation_poweroftwo    # or: make run EXAMPLE=bitmanipulation_poweroftwo
+```
+
 ## What it is
 
 Is `n` one of 1, 2, 4, 8, …? A power of two has exactly one set bit, so the test is a single AND.

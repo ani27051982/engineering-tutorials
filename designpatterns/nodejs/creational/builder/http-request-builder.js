@@ -192,3 +192,54 @@ export class HttpRequestBuilder {
     });
   }
 }
+
+/**
+ * Runnable demo: builds a GET and a POST request step by step, shows that
+ * the built `HttpRequest` is frozen, and shows `build()` rejecting invalid
+ * combinations (a GET with a body, a missing URL, a bad timeout). No request
+ * is ever sent: the lesson is about constructing the object.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node creational/builder/http-request-builder.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Builder: HttpRequestBuilder ==');
+  const get = new HttpRequestBuilder()
+    .url('https://api.example.com/search')
+    .query('q', 'blue shoes')
+    .query('tag', 'sale')
+    .query('tag', 'new')
+    .build();
+  console.log(`GET with defaults -> ${get.method} ${get.fullUrl()} (timeout ${get.timeoutMs} ms)`);
+  const post = new HttpRequestBuilder()
+    .method('post')
+    .url('https://api.example.com/orders')
+    .header('Content-Type', 'application/json')
+    .header('content-type', 'application/json; charset=utf-8')
+    .body('{"sku":"A1"}')
+    .timeout(5000)
+    .build();
+  // Header names are stored lower-case, so the second call overwrote the first.
+  console.log(`POST -> ${post.method} ${post.fullUrl()} headers=${JSON.stringify(post.headers)} body=${post.body} timeout=${post.timeoutMs}`);
+  // The product is immutable once built: validation cannot be bypassed later.
+  console.log(`Object.isFrozen(request) -> ${Object.isFrozen(post)}, headers frozen -> ${Object.isFrozen(post.headers)}`);
+  const attempts = [
+    ['GET with a body', () => new HttpRequestBuilder().url('https://x.test').body('oops').build()],
+    ['no url', () => new HttpRequestBuilder().build()],
+    ['relative url', () => new HttpRequestBuilder().url('/orders').build()],
+    ['timeout(0)', () => new HttpRequestBuilder().url('https://x.test').timeout(0).build()],
+    ['method(TRACE)', () => new HttpRequestBuilder().url('https://x.test').method('TRACE').build()],
+  ];
+  for (const [label, attempt] of attempts) {
+    try {
+      attempt();
+    } catch (err) {
+      console.log(`build() ${label} -> error: ${err.name}: ${err.message}`);
+    }
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

@@ -49,3 +49,49 @@ export function minimumWindowSubstring(s, t) {
   }
   return bestStart < 0 ? '' : s.slice(bestStart, bestStart + bestLength);
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link minimumWindowSubstring}: the classic example, multiplicity (`"aa"`),
+ * no valid window and the empty pattern.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/slidingwindow/minimumwindowsubstring/minimum-window-substring.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Minimum window substring ==');
+  run('minimumWindowSubstring("ADOBECODEBANC", "ABC")', () => minimumWindowSubstring('ADOBECODEBANC', 'ABC'));
+  // Multiplicity counts: "aa" needs two a's, so the window must hold both.
+  run('minimumWindowSubstring("baacab", "aa")', () => minimumWindowSubstring('baacab', 'aa'));
+  run('minimumWindowSubstring("a", "aa") (not enough a\'s)', () => minimumWindowSubstring('a', 'aa'));
+  run('minimumWindowSubstring("abc", "B") (case-sensitive)', () => minimumWindowSubstring('abc', 'B'));
+  // There is no error path: "no window" is the empty string, as is an empty pattern.
+  run('edge case: empty pattern', () => minimumWindowSubstring('abc', ''));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

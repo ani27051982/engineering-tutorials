@@ -47,6 +47,15 @@ rabinKarpSearch('aaaa', 'aa');                // [0, 1, 2]
   products must stay below 2^53 (which is why the modulus is ~10^9, not ~10^18).
 - Recomputing the window hash from scratch: O(n·m) every time.
 
+## How to run
+`rabin-karp.js` ends with a small `main()` demo that prints each step. It runs only when the
+file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/stringmatching/rabinkarp/rabin-karp.js
+```
+
 ## Related lessons
 [naive](../naive/README.md), [kmp](../kmp/README.md),
 [maxsumsubarray](../../slidingwindow/maxsumsubarray/README.md) (the same sliding update),

@@ -41,3 +41,14 @@ svc$calls   # 1
 * Caching errors, or caching forever with no invalidation path.
 * A proxy whose interface drifts from the real subject, so it is no longer a drop-in.
 * Sharing one cache environment between instances by making it an R6 field default.
+
+## How to run
+
+`proxy.R` ends with a demo that exercises this lesson and prints each step; it sits in
+an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript structural/proxy/proxy.R
+```

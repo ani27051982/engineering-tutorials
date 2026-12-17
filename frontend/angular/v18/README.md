@@ -13,7 +13,7 @@ catalogue with a cart, sign-in, a protected dashboard, what's new) as a
 standalone app that runs **without zone.js**: every piece of state is a
 signal, and zoneless change detection renders it.
 
-## Run it
+## How to run
 
 Node.js **20** (`.nvmrc`; `nvm use`). From this folder:
 

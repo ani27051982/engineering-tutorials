@@ -100,6 +100,14 @@ longest_common_prefix(c("flower", "flow", "flight"))   # "fl"
 * In R: `nchar()` and `substr()` are vectorised, and `strsplit()` returns a
   list; these functions check that each argument is a single string first.
 
+## How to run
+[`string_builder.R`](string_builder.R) ends with a demo that runs every part of this lesson (all the files above) on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript datastructures/string/string_builder.R
+```
+
 ## Related lessons
 * [Trie](../trie/README.md) (prefix queries over many words),
   [dynamic array](../array/README.md) (the same doubling idea).

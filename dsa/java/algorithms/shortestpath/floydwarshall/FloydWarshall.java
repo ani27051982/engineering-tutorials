@@ -3,6 +3,7 @@ package algorithms.shortestpath.floydwarshall;
 import algorithms.graphutil.GraphUtil;
 import algorithms.graphutil.GraphUtil.Edge;
 
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -78,5 +79,32 @@ public final class FloydWarshall {
             }
         }
         return d;
+    }
+
+    /**
+     * Demo of Floyd-Warshall: the all-pairs distance matrix of a small directed graph with a
+     * negative edge, the undirected case, an edge case and a caught error for a negative cycle.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.shortestpath.floydwarshall.FloydWarshall}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Floyd-Warshall ==");
+        int[][] edges = {{0, 1, 3}, {1, 2, -2}, {0, 2, 4}, {2, 3, 1}};
+        System.out.println("directed edges {u, v, w} " + Arrays.deepToString(edges) + ", n = 4");
+        // k is the OUTER loop: after round k, d[i][j] uses only vertices 0..k as stops.
+        Long[][] d = floydWarshall(4, edges, true);
+        for (int i = 0; i < d.length; i++) {
+            System.out.println("  from " + i + " -> " + Arrays.toString(d[i]) + (i == 0 ? " (null: unreachable)" : ""));
+        }
+        System.out.println("floydWarshall(undirected [[0, 1, 5], [1, 2, 1]]) -> " + Arrays.deepToString(floydWarshall(3, new int[][] {{0, 1, 5}, {1, 2, 1}}, false)));
+        // Edge case: no vertices gives an empty matrix.
+        System.out.println("floydWarshall(n = 0) -> " + Arrays.deepToString(floydWarshall(0, new int[0][], true)));
+        try {
+            floydWarshall(2, new int[][] {{0, 1, 1}, {1, 0, -2}}, true);
+        } catch (IllegalArgumentException e) {
+            System.out.println("floydWarshall(cycle 0 -> 1 -> 0 of weight -1) -> error: " + e.getMessage());
+        }
     }
 }

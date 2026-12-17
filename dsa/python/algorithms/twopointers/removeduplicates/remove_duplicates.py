@@ -23,3 +23,28 @@ def remove_duplicates(sorted_items: Sequence[int]) -> list[int]:
         if not out or sorted_items[fast] != out[-1]:
             out.append(sorted_items[fast])
     return out
+
+
+def main() -> None:
+    """Keep one copy of each value of a sorted list with a slow and a fast pointer, then a type error.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.twopointers.removeduplicates.remove_duplicates
+    """
+    print("== Remove duplicates from a sorted list ==")
+    items = [1, 1, 2, 3, 3, 3, 4]
+    # Duplicates are neighbours in sorted input, so comparing with the last kept value is enough.
+    print(f"remove_duplicates({items}) -> {remove_duplicates(items)} (input unchanged: {items})")
+    print(
+        f"remove_duplicates([7, 7, 7]) -> {remove_duplicates([7, 7, 7])}, "
+        f"remove_duplicates([]) -> {remove_duplicates([])}"
+    )
+    try:
+        remove_duplicates(None)  # type: ignore[arg-type]
+    except TypeError as error:
+        print(f"remove_duplicates(None) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

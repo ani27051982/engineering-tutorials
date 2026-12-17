@@ -44,3 +44,11 @@ s$size()  # 1
   which copies the whole vector: O(n) per pop.
 * Keeping popped values referenced in the backing list (a memory leak); the
   slot is cleared on `pop`.
+
+## How to run
+[`stack.R`](stack.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript datastructures/stack/stack.R
+```

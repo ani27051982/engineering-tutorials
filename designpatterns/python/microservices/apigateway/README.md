@@ -71,3 +71,14 @@ assert gateway.handle(Request("GET", "/usersx")).body == "home"
   connection instead of a 502/503.
 - Sending localhost test traffic through an `HTTP_PROXY` (the HTTP test builds
   an opener with an empty `ProxyHandler`).
+
+## How to run
+
+The `main()` at the end of [gateway.py](gateway.py) is a runnable demo (route
+requests by longest prefix, keep the request id, and turn failures into status
+codes); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.apigateway.gateway
+```

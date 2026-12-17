@@ -52,3 +52,14 @@ order.cancel(); // throws InvalidTransitionError; still 'SHIPPED'
 - Dispatching on a user-supplied event name without checking it
   (`order.apply('constructor')` must be rejected).
 - Storing per-order data in shared state objects.
+
+## How to run
+
+`order-state.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node behavioral/state/order-state.js
+```

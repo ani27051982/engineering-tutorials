@@ -48,6 +48,16 @@ interpolationSearch([1, 2, 4, 8, 16], 3);                          // -1
   product loses precision past 2^53, so the lesson falls back to BigInt there.
 - Returning the first hit instead of stepping left: not the leftmost copy.
 
+## How to run
+`interpolation-search.js` ends with a small `main()` demo that prints each step. It runs
+only when the file is executed directly; importing it (as the tests and `index.js` do)
+prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/searching/interpolationsearch/interpolation-search.js
+```
+
 ## Related lessons
 [binarysearch](../binarysearch/README.md) · [jumpsearch](../jumpsearch/README.md) ·
 [exponentialsearch](../exponentialsearch/README.md)

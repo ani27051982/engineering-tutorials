@@ -34,3 +34,13 @@ topologicalSortKahn(2, [[0, 1], [1, 0]]);                                    // 
 - Returning a partial order on a cyclic graph instead of signalling the cycle.
 - Seeding the queue in arbitrary order (e.g. from a `Set` of unknown order): valid but not reproducible.
 - Using a stack instead of a queue: still a valid order, but not the one the shared fixtures expect.
+
+## How to run
+`topological-sort-kahn.js` ends with a small `main()` demo that prints each step. It runs
+only when the file is executed directly; importing it (as the tests and `index.js` do)
+prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/graphordering/topologicalsortkahn/topological-sort-kahn.js
+```

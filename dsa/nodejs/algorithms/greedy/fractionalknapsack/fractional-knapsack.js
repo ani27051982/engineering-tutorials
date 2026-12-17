@@ -49,3 +49,50 @@ export function fractionalKnapsack(weights, values, capacity) {
   }
   return total;
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link fractionalKnapsack}: the classic example where part of the last item
+ * is taken, everything fits, capacity 0 and the errors for invalid input.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/greedy/fractionalknapsack/fractional-knapsack.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Fractional knapsack ==');
+  // Ratios 6, 5, 4: take items 1 and 2 whole (30 kg), then 20/30 of item 3 = 80.
+  run('fractionalKnapsack([10, 20, 30], [60, 100, 120], 50)', () =>
+    fractionalKnapsack([10, 20, 30], [60, 100, 120], 50));
+  run('everything fits: capacity 100', () => fractionalKnapsack([10, 20, 30], [60, 100, 120], 100));
+  // Compare with the 0/1 knapsack (dynamicprogramming/knapsack): 220 there, 240 here.
+  run('edge case: capacity 0', () => fractionalKnapsack([10], [60], 0));
+  run('error: weight 0', () => fractionalKnapsack([0], [5], 10));
+  run('error: 2 weights, 1 value', () => fractionalKnapsack([1, 2], [3], 5));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

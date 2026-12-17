@@ -51,3 +51,14 @@ alice$received()            # "bob (direct): psst"
 * Echoing a broadcast to its sender.
 * Checking membership by name only.
 * Walking the live member list while a `receive()` makes someone leave (deliver to a copy).
+
+## How to run
+
+`mediator.R` ends with a demo that exercises this lesson and prints each step; it sits
+in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript behavioral/mediator/mediator.R
+```

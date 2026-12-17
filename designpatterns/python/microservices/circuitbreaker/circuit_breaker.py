@@ -139,3 +139,52 @@ class CircuitBreaker:
             raise
         self._on_success()
         return result
+
+
+def main() -> None:
+    """Demo: the breaker trips after repeated failures, short-circuits, then recovers through HALF_OPEN.
+
+    Time is a fake millisecond clock, so the reset timeout is deterministic.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.circuitbreaker.circuit_breaker
+    """
+    print("== Circuit Breaker ==")
+    now = [0]
+    breaker = CircuitBreaker(failure_threshold=2, reset_timeout_ms=1_000, clock=lambda: now[0])
+    backend = {"up": False, "calls": 0}
+
+    def call_backend() -> str:
+        backend["calls"] += 1
+        if not backend["up"]:
+            raise ConnectionError("payments service refused the connection")
+        return "paid"
+
+    def attempt(label: str) -> None:
+        try:
+            result = breaker.call(call_backend)
+            print(f"{label} -> {result} (state {breaker.state}, backend calls {backend['calls']})")
+        except CircuitOpenError as exc:
+            print(f"{label} -> short-circuited: {exc} (state {breaker.state}, backend calls {backend['calls']})")
+        except ConnectionError as exc:
+            print(f"{label} -> error: {exc} (state {breaker.state}, failures {breaker.failure_count})")
+
+    attempt("call 1 (backend down)")
+    attempt("call 2 (backend down)")
+    # OPEN: the failing backend is not called at all, so it gets time to recover.
+    now[0] = 500
+    attempt("call 3 at 500 ms")
+    now[0] = 1_000
+    backend["up"] = True
+    # After the reset timeout one trial call goes through (HALF_OPEN); success closes the breaker.
+    attempt("call 4 at 1000 ms (backend back)")
+    attempt("call 5")
+    try:
+        CircuitBreaker(failure_threshold=0, reset_timeout_ms=1_000, clock=lambda: 0)
+    except ValueError as exc:
+        print(f"CircuitBreaker(failure_threshold=0) -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

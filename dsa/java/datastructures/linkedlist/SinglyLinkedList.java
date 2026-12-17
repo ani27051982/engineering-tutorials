@@ -229,4 +229,67 @@ public final class SinglyLinkedList<T> {
     public String toString() {
         return toList().toString();
     }
+
+    /**
+     * Demo of the three linked lists in this lesson: singly (push/pop at both ends, in-place
+     * reverse), doubly (O(1) pop at the back, walking backwards, insert by index) and circular
+     * (rotation and the Josephus problem). Ends with an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=datastructures.linkedlist.SinglyLinkedList}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Singly linked list ==");
+        SinglyLinkedList<Integer> list = new SinglyLinkedList<>();
+        list.pushBack(2);
+        list.pushFront(1);
+        list.pushBack(3);
+        list.pushBack(4);
+        System.out.println("pushBack 2, pushFront 1, pushBack 3, 4 -> " + list + " (size " + list.size() + ")");
+        System.out.println("peekFront -> " + list.peekFront() + ", find(3) -> " + list.find(3) + ", find(9) -> " + list.find(9));
+        list.reverse();
+        System.out.println("reverse -> " + list);
+        System.out.println("remove(2) -> " + list.remove(2) + ", now " + list);
+        // popBack walks the whole list to find the new tail: O(n) without a prev pointer.
+        System.out.println("popBack -> " + list.popBack() + ", popFront -> " + list.popFront() + ", now " + list);
+
+        System.out.println("== Doubly linked list ==");
+        DoublyLinkedList<Integer> d = new DoublyLinkedList<>();
+        d.pushBack(1);
+        d.pushBack(3);
+        d.pushFront(0);
+        d.insert(2, 2);
+        System.out.println("pushBack 1, 3, pushFront 0, insert(2, 2) -> " + d.toList());
+        System.out.println("get(2) -> " + d.get(2) + ", toListReverse -> " + d.toListReverse());
+        // The prev pointer makes popBack O(1).
+        System.out.println("popBack -> " + d.popBack() + ", removeAt(0) -> " + d.removeAt(0) + ", now " + d.toList());
+        d.reverse();
+        System.out.println("reverse -> " + d.toList() + ", peekFront " + d.peekFront() + ", peekBack " + d.peekBack());
+
+        System.out.println("== Circular linked list ==");
+        CircularLinkedList<String> turns = new CircularLinkedList<>();
+        for (String p : List.of("ann", "bob", "cy")) {
+            turns.pushBack(p);
+        }
+        System.out.println("pushBack ann, bob, cy -> " + turns.toList());
+        turns.rotate(1);
+        System.out.println("rotate(1) -> " + turns.toList() + " (next player's turn)");
+        System.out.println("cycle(5) -> " + turns.cycle(5) + " (wraps around)");
+        CircularLinkedList<Integer> circle = new CircularLinkedList<>();
+        for (int i = 1; i <= 7; i++) {
+            circle.pushBack(i);
+        }
+        System.out.println("josephus(3) on 1..7 -> elimination order " + circle.josephus(3));
+
+        // Edge case: reversing an empty list is a no-op, not an error.
+        SinglyLinkedList<Integer> empty = new SinglyLinkedList<>();
+        empty.reverse();
+        System.out.println("reverse() on an empty list -> " + empty);
+        try {
+            empty.popFront();
+        } catch (NoSuchElementException e) {
+            System.out.println("popFront() on an empty list -> error: " + e.getMessage());
+        }
+    }
 }

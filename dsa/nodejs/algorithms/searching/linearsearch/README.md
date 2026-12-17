@@ -28,3 +28,12 @@ linearSearch([4, 2, 9], 7);      // -1
 - Using `==` instead of `===` (`'1' == 1` is true in JavaScript).
 - Expecting it to find `NaN`: `NaN === NaN` is false (use `Number.isNaN` if you need that).
 - Running it repeatedly over the same large array: sort once and binary search instead.
+
+## How to run
+`linear-search.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/searching/linearsearch/linear-search.js
+```

@@ -48,6 +48,14 @@ assert manacher("forgeeksskeegfor") == "geeksskeeg"
 * Picking the rightmost (or last-found) palindrome on ties.
 * Sentinels `^`/`$` that can occur in the input; this version uses bounds checks.
 
+## How to run
+Run the demo in `main()` at the end of `manacher.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.stringmatching.manacher.manacher
+```
+
 ## Related lessons
 [Z-algorithm](../zalgorithm/README.md) (same mirrored-box reuse),
 [valid palindrome](../../twopointers/validpalindrome/README.md).

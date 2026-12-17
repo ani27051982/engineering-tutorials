@@ -29,3 +29,12 @@ pairSum([5], 10);                    // [] (an element cannot pair with itself)
 - `i <= j`: an element would pair with itself.
 - Running it on unsorted input: the "move left if too small" argument no longer holds.
 - Returning values instead of indices (the shared fixtures expect indices).
+
+## How to run
+`pair-sum.js` ends with a small `main()` demo that prints each step. It runs only when the
+file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/twopointers/pairsum/pair-sum.js
+```

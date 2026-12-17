@@ -78,3 +78,17 @@ assert_eq!(dialog.render()[0], "[Dark Checkbox: x Remember me]");
   then goes unnoticed. Return `WidgetError::UnknownTheme` instead.
 * `match theme { ... }` in the client: that is the branching the factory
   exists to remove.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example creational_abstractfactory
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

@@ -2,6 +2,17 @@
 
 `lis_length` and `lis_sequence` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `dynamicprogramming_longestincreasingsubsequence`.
+
+```bash
+cd dsa/rust
+cargo run --example dynamicprogramming_longestincreasingsubsequence    # or: make run EXAMPLE=dynamicprogramming_longestincreasingsubsequence
+```
+
 ## What it is
 
 A subsequence keeps elements in their original order but may skip some. The longest increasing

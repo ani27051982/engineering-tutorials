@@ -85,4 +85,43 @@ public final class CommandHistory {
     public boolean canRedo() {
         return !redoStack.isEmpty();
     }
+
+    /**
+     * Runnable demo of the Command lesson: edits are command objects, so the history can undo and
+     * redo them in order; a new command clears the redo stack; undo on an empty history returns
+     * false; an invalid command is rejected before it is recorded.
+     *
+     * <p>Run from {@code designpatterns/java}: {@code make run CLASS=behavioral.command.CommandHistory}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Command: CommandHistory ==");
+        TextEditor editor = new TextEditor();
+        CommandHistory history = new CommandHistory();
+        history.execute(new AppendCommand(editor, "Hello"));
+        history.execute(new AppendCommand(editor, ", world"));
+        System.out.println("append \"Hello\", append \", world\" -> \"" + editor.text() + "\"");
+        history.execute(new DeleteCommand(editor, 7));
+        System.out.println("delete 7 -> \"" + editor.text() + "\"");
+        // Each command remembers what it needs to reverse itself (DeleteCommand keeps the removed text).
+        history.undo();
+        System.out.println("undo -> \"" + editor.text() + "\"");
+        history.undo();
+        System.out.println("undo -> \"" + editor.text() + "\", canRedo=" + history.canRedo());
+        history.redo();
+        System.out.println("redo -> \"" + editor.text() + "\"");
+        // A fresh command forks history: the old redo branch is gone.
+        history.execute(new AppendCommand(editor, "!"));
+        System.out.println("append \"!\" -> \"" + editor.text() + "\", canRedo=" + history.canRedo());
+        while (history.undo()) {
+            // undo everything
+        }
+        System.out.println("undo until empty -> \"" + editor.text() + "\", undo() now returns " + history.undo());
+        try {
+            history.execute(new DeleteCommand(editor, -1));
+        } catch (IllegalArgumentException e) {
+            System.out.println("DeleteCommand(-1) -> error: " + e.getMessage() + ", canUndo=" + history.canUndo());
+        }
+    }
 }

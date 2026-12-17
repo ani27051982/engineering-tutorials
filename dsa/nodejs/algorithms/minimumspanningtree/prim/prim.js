@@ -56,3 +56,51 @@ export function prim(n, edges) {
   }
   return forest;
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link prim}: the tree grown from vertex 0 on the same graph as the Kruskal
+ * demo (same total weight), a disconnected graph and the error for a bad endpoint.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/minimumspanningtree/prim/prim.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log("== Prim's minimum spanning tree ==");
+  const edges = [[0, 1, 4], [0, 2, 3], [1, 2, 1], [1, 3, 2], [2, 3, 4], [3, 4, 2], [4, 5, 6]];
+  console.log(`graph: 6 vertices, edges ${show(edges)}`);
+  // Grows one tree: always the cheapest heap edge leaving it; stale edges (both ends inside) are skipped.
+  const tree = prim(6, edges);
+  console.log(`chosen edges [inTree, newVertex, w] -> ${show(tree)}`);
+  console.log(`total weight -> ${tree.reduce((sum, [, , w]) => sum + w, 0)} (same as Kruskal)`);
+  run('disconnected: 0-1 and 2-3', () => prim(4, [[0, 1, 5], [2, 3, 7]]));
+  run('edge case: no vertices', () => prim(0, []));
+  run('error: edge [0, 4] with 3 vertices', () => prim(3, [[0, 4, 1]]));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

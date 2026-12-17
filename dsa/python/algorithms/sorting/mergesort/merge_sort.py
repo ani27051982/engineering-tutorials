@@ -82,3 +82,30 @@ def _merge(a: list[Any], lo: int, mid: int, hi: int, key: Callable[[Any], Any]) 
 def _identity(value: Any) -> Any:
     """Return ``value`` unchanged (the default sort key)."""
     return value
+
+
+def main() -> None:
+    """Sort a small list with merge sort, show stability with a key, a deep input and a type error.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.sorting.mergesort.merge_sort
+    """
+    print("== Merge sort ==")
+    numbers = [38, 27, 43, 3, 9, 82, 10]
+    print(f"merge_sort({numbers}) -> {merge_sort(numbers)}")
+    # The merge takes from the LEFT half on ties, which is what makes merge sort stable.
+    people = [("ann", 30), ("bob", 25), ("cy", 30), ("di", 25)]
+    print(f"merge_sort(people, key=age) -> {merge_sort(people, key=lambda p: p[1])}")
+    # Bottom-up (no recursion), so a long input cannot hit Python's recursion limit.
+    big = list(range(5000, 0, -1))
+    print(f"merge_sort(5000 descending numbers)[:5] -> {merge_sort(big)[:5]}")
+    print(f"merge_sort([]) -> {merge_sort([])}")
+    try:
+        merge_sort([3, "a", 1])  # type: ignore[type-var]
+    except TypeError as error:
+        print(f"merge_sort([3, 'a', 1]) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

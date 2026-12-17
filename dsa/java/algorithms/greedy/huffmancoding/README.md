@@ -52,6 +52,16 @@ An empty list, a frequency `<= 0` or a repeated symbol throws `IllegalArgumentEx
 - Swapping left and right (the second popped node must get bit `1`).
 - Giving a single symbol the empty code `""`.
 
+## How to run
+`HuffmanCoding` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.greedy.huffmancoding.HuffmanCoding
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.greedy.huffmancoding.HuffmanCoding
+```
+
 ## Related lessons
 - [heap / priority queue](../../../datastructures/heap/README.md): the queue that drives the merges.
 - [activityselection](../activityselection/README.md): another greedy proved by an exchange argument.

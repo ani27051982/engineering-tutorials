@@ -49,5 +49,14 @@ ternarySearch([]);                   // throws RangeError
 - Looping down to `lo === hi` with third-points: for ranges of 2-3 elements m1 and m2 coincide
   with the ends; scanning the last few elements is simpler and safe.
 
+## How to run
+`ternary-search.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/searching/ternarysearch/ternary-search.js
+```
+
 ## Related lessons
 [binarysearch](../binarysearch/README.md) · [binarysearchonanswer](../binarysearchonanswer/README.md)

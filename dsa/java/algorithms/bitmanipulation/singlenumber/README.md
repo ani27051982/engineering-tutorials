@@ -32,5 +32,15 @@ An empty array throws `IllegalArgumentException`.
 - Starting the accumulator at `nums[0]` and then XOR-ing `nums[0]` again (cancels it).
 - Using a sum instead of XOR (pairs do not cancel).
 
+## How to run
+`SingleNumber` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.bitmanipulation.singlenumber.SingleNumber
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.bitmanipulation.singlenumber.SingleNumber
+```
+
 ## Related lessons
 - [countsetbits](../countsetbits/README.md), [poweroftwo](../poweroftwo/README.md): other bit identities.

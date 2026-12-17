@@ -136,3 +136,52 @@ class Sidecar:
     def log(self) -> list[str]:
         """One line per request: ``"<id> <METHOD> <path> -> <status> attempts=<n>"``."""
         return list(self._log)
+
+
+def main() -> None:
+    """Demo: the sidecar adds auth, a request id, one GET retry and metrics without touching the app.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.sidecar.sidecar
+    """
+    print("== Sidecar ==")
+    flaky = {"/stock": 1}  # how many more times this path fails before it works
+
+    def app(request: Request) -> Response:
+        # The app only does business logic; it trusts the headers the sidecar set.
+        left = flaky.get(request.path, 0)
+        if left:
+            flaky[request.path] = left - 1
+            return Response(503, "warming up")
+        return Response(200, f"auth={request.headers.get(AUTHORIZATION_HEADER, '-')}")
+
+    sidecar = Sidecar(app, SidecarConfig(auth_token="s3cret"))
+    for request in (
+        Request("GET", "/orders", headers={AUTHORIZATION_HEADER: "Bearer forged"}),
+        Request("GET", "/stock"),
+        Request("POST", "/stock"),
+    ):
+        response = sidecar.handle(request)
+        print(f"{request.method} {request.path} -> {response.status} {response.body!r} "
+              f"[{REQUEST_ID_HEADER}: {response.headers[REQUEST_ID_HEADER]}]")
+    flaky["/stock"] = 1
+    # POST is not retried: a write that failed after the app acted would happen twice.
+    print(f"POST /stock while warming up -> {sidecar.handle(Request('POST', '/stock')).status} (no retry)")
+    # The platform team changes the config; the app code is untouched.
+    sidecar.reconfigure(SidecarConfig(auth_token="", retry_idempotent=False))
+    print(f"after reconfigure (no token) GET /orders -> {sidecar.handle(Request('GET', '/orders')).body!r}")
+    print("log ->")
+    for line in sidecar.log():
+        print(f"  {line}")
+    print(f"metrics -> {[(m.route, m.count, m.errors) for m in sidecar.metrics()]}")
+
+    def crashing(request: Request) -> Response:
+        raise RuntimeError("null pointer")
+
+    status = Sidecar(crashing, SidecarConfig()).handle(Request("POST", "/x")).status
+    print(f"app that raises -> {status} (the sidecar never raises)")
+
+
+if __name__ == "__main__":
+    main()

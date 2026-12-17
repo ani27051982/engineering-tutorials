@@ -55,6 +55,14 @@ sum(sapply(chosen, `[`, 3))   # 16, the same total as kruskal(5, edges)
   (`prim_only_spans_component_of_vertex_zero`).
 * Taking a self-loop because its weight is very negative.
 
+## How to run
+[`prim.R`](prim.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/minimumspanningtree/prim/prim.R
+```
+
 ## Related lessons
 [kruskal](../kruskal/README.md), [dijkstra](../../shortestpath/dijkstra/README.md)
 (the same heap loop, ordered by path length instead of edge weight).

@@ -138,3 +138,60 @@ CommandHistory <- R6::R6Class(
   ),
   private = list(undo_stack = list(), redo_stack = list())
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Command lesson: runs only when this file is executed.
+#'
+#' Runs editor commands through a CommandHistory, undoes and redoes them, and
+#' shows that a new command clears the redo stack.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript behavioral/command/command.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Command ==\n")
+  editor <- TextEditor$new()
+  quoted <- function() sprintf("'%s'", editor$text) # quotes make spaces and "" visible
+  history <- CommandHistory$new()
+  history$execute(AppendCommand$new(editor, "Hello"))
+  history$execute(AppendCommand$new(editor, ", world"))
+  show("append 'Hello', append ', world'", quoted())
+  history$execute(DeleteCommand$new(editor, 5))
+  show("delete 5", quoted())
+  history$undo()
+  show("undo", quoted())
+  history$undo()
+  show("undo", quoted())
+  history$redo()
+  show("redo", quoted())
+  # A new command after an undo starts a new branch: the old redo is gone.
+  history$undo()
+  history$execute(AppendCommand$new(editor, "!"))
+  show("undo, then append '!'; can_redo()", c(quoted(), history$can_redo()))
+  # Edge case: undo past the beginning is a silent no-op that returns FALSE.
+  history$undo(); history$undo()
+  show("undo twice more; text / third undo() result", c(quoted(), history$undo()))
+  show("DeleteCommand$new(editor, -1)", attempt(DeleteCommand$new(editor, -1)))
+})

@@ -35,3 +35,13 @@ List<Integer> sorted = HeapSort.heapSort(List.of(5, 2, 9, 1)); // [1, 2, 5, 9]
   and `2i + 1`.
 - Sifting within the whole array instead of the shrinking heap prefix, which pulls already
   placed maxima back into the heap.
+
+## How to run
+`HeapSort` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.sorting.heapsort.HeapSort
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.sorting.heapsort.HeapSort
+```

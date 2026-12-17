@@ -49,6 +49,14 @@ job_sequencing(jobs)   # profit 142, count 3, schedule "c" "a" "e"
 * A 0-based slot table where deadline 1 maps to no slot (R's 1-based vectors fit slots naturally).
 * Capping the slot table at n slots: the profit stays right but the slot order changes.
 
+## How to run
+[`job_sequencing.R`](job_sequencing.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/greedy/jobsequencing/job_sequencing.R
+```
+
 ## Related lessons
 * [activityselection](../activityselection/README.md): scheduling without profits.
 * Disjoint set (datastructures/disjointset): the "next free slot" speed-up.

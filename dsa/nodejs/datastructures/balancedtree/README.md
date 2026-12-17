@@ -103,6 +103,16 @@ rb.validate();                                  // true
 - Forgetting to colour the root black at the end of the insert fix-up.
 - Recursion in a red-black/AVL tree is fine (depth O(log n)); in a plain BST it is not.
 
+## How to run
+`avl-tree.js` ends with a small `main()` demo that prints each step. It runs only when the
+file is executed directly; importing it (as the tests and `index.js` do) prints nothing. The
+same demo also exercises `RedBlackTree`.
+
+```bash
+cd dsa/nodejs
+node datastructures/balancedtree/avl-tree.js
+```
+
 ## Related lessons
 - [`../binarysearchtree`](../binarysearchtree/README.md): the unbalanced starting point.
 - [`../binarytree`](../binarytree/README.md): traversals.

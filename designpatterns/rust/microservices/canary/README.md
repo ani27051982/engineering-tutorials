@@ -95,3 +95,17 @@ assert_eq!(release.state(), CanaryState::RolledBack); // everyone is back on v1
 - Comparing the rate with `>=`, which rolls back a canary that is exactly
   within its budget, or with floating point, which rounds.
 - Keeping metrics across stages, so old failures roll back a fixed canary.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example microservices_canary
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

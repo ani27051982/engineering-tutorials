@@ -41,5 +41,14 @@ permutations([]);          // [[]]
 - Pushing `current` itself instead of a copy: every result ends up empty.
 - Tracking used *values* in a set: duplicates then disappear.
 
+## How to run
+`permutations.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/backtracking/permutations/permutations.js
+```
+
 ## Related lessons
 [subsets](../subsets/README.md), [nqueens](../nqueens/README.md).

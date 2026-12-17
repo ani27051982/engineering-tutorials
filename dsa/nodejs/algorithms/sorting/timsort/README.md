@@ -52,6 +52,15 @@ timSort([[5, 'a'], [5, 'b'], [4, 'c']], (p, q) => p[0] - q[0]);
   (Java's `TimSort` could throw `ArrayIndexOutOfBoundsException`); check W as well.
 - Taking from the right run on ties when merging.
 
+## How to run
+`tim-sort.js` ends with a small `main()` demo that prints each step. It runs only when the
+file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/sorting/timsort/tim-sort.js
+```
+
 ## Related lessons
 [mergesort](../mergesort/README.md) (the merge step) · [insertionsort](../insertionsort/README.md)
 (short runs) · [searching/binarysearch](../../searching/binarysearch/README.md) (upper bound for insertion)

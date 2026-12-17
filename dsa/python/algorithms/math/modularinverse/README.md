@@ -50,5 +50,13 @@ assert (10 * mod_inverse(10, 17)) % 17 == 1
 * Returning 0 or 1 when no inverse exists (`2 mod 4`) instead of failing.
 * Not reducing a negative `a` first.
 
+## How to run
+Run the demo in `main()` at the end of `modular_inverse.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.math.modularinverse.modular_inverse
+```
+
 ## Related lessons
 [GCD and LCM](../gcdlcm/README.md), [fast power](../fastpower/README.md).

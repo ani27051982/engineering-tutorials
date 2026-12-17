@@ -41,3 +41,11 @@ assert quick_sort(list(range(10_000))) == list(range(10_000))  # sorted input is
 * Two-way partition on many equal keys: O(n²) again (named regression test).
 * Recursing into both sides: the stack can grow to O(n) in the worst case.
 * Advancing `i` after swapping with `gt`: the swapped-in element has not been examined yet.
+
+## How to run
+Run the demo in `main()` at the end of `quick_sort.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.sorting.quicksort.quick_sort
+```

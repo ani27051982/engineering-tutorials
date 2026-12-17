@@ -52,6 +52,14 @@ sqrt(closest_pair(list(c(0, 0), c(3, 4))))   # 5, take the root only at the end
 * Comparing the strip points with *every* other strip point (O(n²) again)
   instead of stopping when `dy² >= best`.
 
+## How to run
+[`closest_pair.R`](closest_pair.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/divideandconquer/closestpair/closest_pair.R
+```
+
 ## Related lessons
 * [mergesort (inversions)](../mergesort/README.md): the same merge, used for the y order.
 * [strassen](../strassen/README.md): another divide and conquer with a clever combine.

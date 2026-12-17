@@ -43,5 +43,13 @@ assert exponential_search([1, 2, 2, 2, 9], 2) == 1
 * Searching `[bound // 2, bound)` and missing the target at index `bound`, or
   reading `items[bound]` past the end: clamp to `n - 1`.
 
+## How to run
+Run the demo in `main()` at the end of `exponential_search.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.searching.exponentialsearch.exponential_search
+```
+
 ## Related lessons
 [binarysearch](../binarysearch/README.md), [jumpsearch](../jumpsearch/README.md), [timsort](../../sorting/timsort/README.md).

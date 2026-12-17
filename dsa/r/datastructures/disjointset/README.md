@@ -85,6 +85,14 @@ ds$groups()           # list(c(0, 1), 2, c(3, 4))
 * A recursive `find` with path compression overflows R's stack on long
   chains before they are compressed; this lesson's two-pass loop does not.
 
+## How to run
+[`disjoint_set.R`](disjoint_set.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript datastructures/disjointset/disjoint_set.R
+```
+
 ## Related lessons
 * [Graph](../graph/README.md) and [BFS](../../algorithms/graphtraversal/bfs/README.md):
   an integration test checks that `groups()` matches BFS reachability.

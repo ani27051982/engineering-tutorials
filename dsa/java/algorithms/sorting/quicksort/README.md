@@ -43,3 +43,13 @@ List<String> sorted = QuickSort.quickSort(List.of("pear", "apple", "kiwi")); // 
 - Recursing on both sides: O(n) stack depth in the worst case.
 - Two-way partitioning with many equal keys: quadratic on "all elements equal".
 - Advancing `i` after swapping with `gt`: the swapped-in element has not been examined yet.
+
+## How to run
+`QuickSort` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.sorting.quicksort.QuickSort
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.sorting.quicksort.QuickSort
+```

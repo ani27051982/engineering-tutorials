@@ -53,6 +53,14 @@ radix_sort_by_key(list(list(10, "a"), list(-5, "b"), list(10, "c")))   # (-5,b) 
 * 32-bit overflow of `max - min` (up to 2·10^9 here). R doubles are exact to
   2^53, so this R version is safe.
 
+## How to run
+[`radix_sort.R`](radix_sort.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/sorting/radixsort/radix_sort.R
+```
+
 ## Related lessons
 [countingsort](../countingsort/README.md) (one pass of radix sort),
 [bucketsort](../bucketsort/README.md).

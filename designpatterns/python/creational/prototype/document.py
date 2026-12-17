@@ -84,3 +84,48 @@ class PrototypeRegistry:
     def names(self) -> list[str]:
         """Return the registered names in sorted order."""
         return sorted(self._prototypes)
+
+
+def main() -> None:
+    """Demo: deep clones are independent, shallow clones share state, and the registry.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m creational.prototype.document
+    """
+    print("== Prototype (Document.clone, PrototypeRegistry) ==")
+    report = Document(
+        title="Weekly report",
+        tags=["internal"],
+        sections=[Section("Summary", ["All green."])],
+        metadata={"owner": "ops"},
+    )
+    copy_ = report.clone()
+    copy_.title = "Weekly report (draft)"
+    copy_.tags.append("draft")
+    copy_.sections[0].paragraphs.append("One open ticket.")
+    print(f"clone and edit the clone -> clone tags {copy_.tags}, paragraphs {copy_.sections[0].paragraphs}")
+    print(f"prototype untouched -> tags {report.tags}, paragraphs {report.sections[0].paragraphs}")
+    # The classic bug: a shallow copy shares the nested lists with the original.
+    shallow = report.shallow_clone()
+    shallow.tags.append("oops")
+    print(f"shallow_clone().tags.append('oops') -> prototype tags now {report.tags}")
+    report.tags.remove("oops")
+
+    registry = PrototypeRegistry()
+    registry.register("report", report)
+    registry.register("memo", Document("Memo", tags=["short"]))
+    # register() stored a clone, so editing our own object later does not change the template.
+    report.title = "changed after register"
+    a = registry.create("report")
+    b = registry.create("report")
+    print(f"names() -> {registry.names()}")
+    print(f"create('report') twice -> titles {a.title!r}, {b.title!r}; same object: {a is b}")
+    try:
+        registry.create("invoice")
+    except UnknownPrototypeError as exc:
+        print(f"create('invoice') -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

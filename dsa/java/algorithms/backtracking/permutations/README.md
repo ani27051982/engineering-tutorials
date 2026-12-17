@@ -38,6 +38,16 @@ There are no error cases.
 - Sorting the input first (changes the order the contract expects).
 - Adding the live `current` list instead of a copy (every result ends up empty).
 
+## How to run
+`Permutations` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.backtracking.permutations.Permutations
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.backtracking.permutations.Permutations
+```
+
 ## Related lessons
 - [subsets](../subsets/README.md): choose / recurse / undo, but each element is in or out.
 - [nqueens](../nqueens/README.md): permutations of columns with diagonal pruning.

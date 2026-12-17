@@ -55,6 +55,16 @@ There are no error cases; an empty array gives `0` and `[]`.
 - Treating `tails` as the answer sequence, or rebuilding from the patience piles and expecting
   the canonical `[2, 5, 7, 101]` (you get `[2, 3, 7, 18]`, also longest but different).
 
+## How to run
+`LongestIncreasingSubsequence` has a `main` that demonstrates this lesson and prints each step.
+From the repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.dynamicprogramming.longestincreasingsubsequence.LongestIncreasingSubsequence
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.dynamicprogramming.longestincreasingsubsequence.LongestIncreasingSubsequence
+```
+
 ## Related lessons
 - [longestcommonsubsequence](../longestcommonsubsequence/README.md): LIS of `a` equals the LCS
   of `a` and its sorted distinct values.

@@ -57,3 +57,14 @@ assert registry.create("report").tags == ["finance"]
 - Storing the caller's object in the registry instead of a clone, so later
   edits to that object silently change the template.
 - Cloning objects that wrap OS resources.
+
+## How to run
+
+The `main()` at the end of [document.py](document.py) is a runnable demo (deep
+clones are independent, shallow clones share state, and the registry); run it
+from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m creational.prototype.document
+```

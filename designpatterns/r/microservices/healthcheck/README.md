@@ -81,3 +81,14 @@ health$liveness()$http_status        # 200
 * Marking optional features as critical.
 * An off-by-one TTL (`<=`) that serves a stale result one tick too long.
 * Expensive checks with no cache, run on every probe.
+
+## How to run
+
+`healthcheck.R` ends with a demo that exercises this lesson and prints each step; it
+sits in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as
+a script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/healthcheck/healthcheck.R
+```

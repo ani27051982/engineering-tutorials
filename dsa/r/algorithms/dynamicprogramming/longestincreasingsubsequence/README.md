@@ -72,6 +72,14 @@ lis_length(c(7, 7, 7, 7))                    # 1 (strict)
   that gives `2 3 7 18` for the classic example, not the canonical `2 5 7 101`.
 * Forgetting the empty input (`max()` of an empty vector is `-Inf` in R).
 
+## How to run
+[`longest_increasing_subsequence.R`](longest_increasing_subsequence.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/dynamicprogramming/longestincreasingsubsequence/longest_increasing_subsequence.R
+```
+
 ## Related lessons
 * [longestcommonsubsequence](../longestcommonsubsequence/README.md): LIS of
   `x` equals the LCS of `x` and `sort(unique(x))`.

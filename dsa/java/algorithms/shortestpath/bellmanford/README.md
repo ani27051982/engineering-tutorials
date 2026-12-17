@@ -46,6 +46,16 @@ here, because `-1` is a perfectly valid distance with negative weights.
 - Adding an undirected edge in one direction only (missing the `u → v → u` negative cycle).
 - Reporting a negative cycle that the source cannot reach.
 
+## How to run
+`BellmanFord` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.shortestpath.bellmanford.BellmanFord
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.shortestpath.bellmanford.BellmanFord
+```
+
 ## Related lessons
 [dijkstra](../dijkstra/README.md), [floydwarshall](../floydwarshall/README.md),
 [astar](../astar/README.md).

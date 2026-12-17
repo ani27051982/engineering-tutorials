@@ -94,3 +94,14 @@ flags.evaluate('missing', new EvaluationContext('u'), true).reason;             
 - A kill switch that is checked after the allowlist, so testers can never be
   switched off in an emergency.
 - Forgetting to delete flags after the rollout reaches 100 %.
+
+## How to run
+
+`feature-flags.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/featureflags/feature-flags.js
+```

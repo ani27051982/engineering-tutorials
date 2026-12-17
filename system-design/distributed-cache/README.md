@@ -252,6 +252,16 @@ serves 20k reads/s.
   added (keys simply miss on their new owner and reload), and membership
   discovery (the node list is passed in).
 
+## How to run
+
+`make run` starts three cache nodes on 127.0.0.1, runs a cache-aside workload against them and stops one to show failover ([cmd/cluster](cmd/cluster/main.go)); it finishes on its own (add `-serve` to keep the nodes up), and `make run-all` runs it as a check (commands run from this folder):
+
+```bash
+make run                    # go run ./cmd/cluster
+go run ./cmd/cluster -serve # keep the nodes running afterwards (Ctrl-C to stop)
+make run-all                # go run ./cmd/cluster
+```
+
 ## Tests
 
 ```

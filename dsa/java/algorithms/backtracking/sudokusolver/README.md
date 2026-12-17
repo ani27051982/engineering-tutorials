@@ -42,6 +42,16 @@ A wrong shape, a value outside 0..9, clashing givens, or an unsolvable puzzle th
 - Accepting a grid whose givens already clash (the search may then "solve" around them).
 - Solving the caller's grid in place.
 
+## How to run
+`SudokuSolver` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.backtracking.sudokusolver.SudokuSolver
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.backtracking.sudokusolver.SudokuSolver
+```
+
 ## Related lessons
 - [nqueens](../nqueens/README.md): the same backtracking skeleton on a smaller rule set.
 - [ratinamaze](../ratinamaze/README.md): backtracking over grid moves.

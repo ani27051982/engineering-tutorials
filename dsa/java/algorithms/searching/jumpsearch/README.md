@@ -41,6 +41,16 @@ Works on any `Comparable`; the list must be ascending.
   surprises and the step must never be 0.
 - Scanning past the block end or past `n`.
 
+## How to run
+`JumpSearch` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.searching.jumpsearch.JumpSearch
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.searching.jumpsearch.JumpSearch
+```
+
 ## Related lessons
 [binarysearch](../binarysearch/README.md), [exponentialsearch](../exponentialsearch/README.md),
 [linearsearch](../linearsearch/README.md).

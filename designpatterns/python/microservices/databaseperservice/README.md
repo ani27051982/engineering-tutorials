@@ -95,3 +95,14 @@ assert customers.available_credit("c1") == 10_000
   credit.
 - Calling another service inside a local database transaction and assuming
   both commit together. They do not.
+
+## How to run
+
+The `main()` at the end of [services.py](services.py) is a runnable demo (the
+order service reaches customer credit only through the customer service's API);
+run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.databaseperservice.services
+```

@@ -52,3 +52,14 @@ OutboxRelay$new(store, function(e) bus$publish(e$topic, e))$run_once()
 * Publishing directly inside the business transaction (dual write).
 * Skipping a failed event and publishing later ones (out-of-order delivery).
 * Marking an event processed before the consumer's work succeeded.
+
+## How to run
+
+`outbox.R` ends with a demo that exercises this lesson and prints each step; it sits in
+an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/outbox/outbox.R
+```

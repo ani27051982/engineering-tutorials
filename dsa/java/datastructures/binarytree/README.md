@@ -83,6 +83,16 @@ t.toLevelOrder();        // [1, 3, 2, null, null, 4]
 - Deep recursion on a degenerate (path-shaped) tree overflows the Java stack; the iterative
   versions don't.
 
+## How to run
+`BinaryTree` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=datastructures.binarytree.BinaryTree
+# or, without make:
+mvn -q compile && java -cp target/classes datastructures.binarytree.BinaryTree
+```
+
 ## Related lessons
 [binarysearchtree](../binarysearchtree/README.md), [balancedtree](../balancedtree/README.md),
 [stack](../stack/README.md) (the explicit stack), [queue](../queue/README.md) (level order),

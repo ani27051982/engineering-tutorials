@@ -46,3 +46,11 @@ copy all n elements on every swap.
   fails with a C stack error). Guarded by a named regression test.
 * Two-way partition with many equal keys: also O(n²); three-way keeps it fast.
 * Recursing into both sides: worst-case depth n instead of log n.
+
+## How to run
+[`quick_sort.R`](quick_sort.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/sorting/quicksort/quick_sort.R
+```

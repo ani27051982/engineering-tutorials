@@ -43,6 +43,15 @@ manacher('');        // ''
 - Keeping the rightmost palindrome on ties.
 - Off-by-one when mapping back from `t` to `s` (the start is `(i - p[i]) / 2`).
 
+## How to run
+`manacher.js` ends with a small `main()` demo that prints each step. It runs only when the
+file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/stringmatching/manacher/manacher.js
+```
+
 ## Related lessons
 [zalgorithm](../zalgorithm/README.md) (the same "reuse the mirror" idea),
 [validpalindrome](../../twopointers/validpalindrome/README.md).

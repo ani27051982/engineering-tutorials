@@ -48,3 +48,27 @@ def dijkstra(n: int, edges: Iterable[Edge], directed: bool, source: int) -> list
                 dist[v] = candidate
                 heapq.heappush(heap, (candidate, v))
     return [-1 if d is None else d for d in dist]
+
+
+def main() -> None:
+    """Find shortest distances on a small weighted graph, then the negative-weight error.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.shortestpath.dijkstra.dijkstra
+    """
+    print("== Dijkstra ==")
+    # The direct edge 0 -> 2 costs 4, but 0 -> 1 -> 2 costs 1 + 2 = 3: greedy by distance finds it.
+    edges = [[0, 1, 1], [0, 2, 4], [1, 2, 2], [1, 3, 6], [2, 3, 3]]
+    print(f"dijkstra(5, {edges}, directed, 0) -> {dijkstra(5, edges, True, 0)} (-1: vertex 4 unreachable)")
+    print(f"dijkstra(5, edges, undirected, 3) -> {dijkstra(5, edges, False, 3)}")
+    # Edges without a weight count as 1, so on an unweighted graph this is BFS distance.
+    print(f"dijkstra(3, [[0, 1], [1, 2]], undirected, 0) -> {dijkstra(3, [[0, 1], [1, 2]], False, 0)}")
+    try:
+        dijkstra(2, [[0, 1, -1]], True, 0)
+    except ValueError as error:
+        print(f"dijkstra(2, [[0, 1, -1]], directed, 0) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

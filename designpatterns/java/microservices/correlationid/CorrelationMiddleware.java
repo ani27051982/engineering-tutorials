@@ -1,5 +1,7 @@
 package microservices.correlationid;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.BiConsumer;
@@ -149,5 +151,47 @@ public final class CorrelationMiddleware {
             return text;
         }
         return "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\"";
+    }
+
+    /**
+     * Runnable demo of the Correlation ID lesson: the gateway's middleware assigns one id per
+     * request (or keeps a valid incoming one), every log line of every service carries it, the
+     * downstream call forwards it in {@code X-Correlation-ID}, and the response returns it. An
+     * invalid incoming id is replaced, so a caller cannot inject junk into the logs.
+     *
+     * <p>Run from {@code designpatterns/java}:
+     * {@code make run CLASS=microservices.correlationid.CorrelationMiddleware}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Correlation ID: CorrelationMiddleware ==");
+        List<String> lines = new ArrayList<>();
+        BiConsumer<String, String> sink = (service, line) -> lines.add(service + " | " + line);
+        LongSupplier clock = () -> 1000;
+        Handler pay = new CorrelationMiddleware("payments", CorrelationId.sequentialIds("pay-"), clock, sink)
+                .wrap((request, ctx) -> {
+                    ctx.log("INFO", "payment captured", Map.of("amount_cents", "1999"));
+                    return Response.of(200, "paid");
+                });
+        Handler gw = new CorrelationMiddleware("gateway", CorrelationId.sequentialIds("gw-"), clock, sink)
+                .wrap((request, ctx) -> {
+                    ctx.log("INFO", "request received");
+                    // ctx.call adds the header, so the handler cannot forget to forward the id.
+                    return ctx.call(pay, new Request("POST", "/payments"));
+                });
+        Response fresh = gw.handle(new Request("GET", "/checkout"));
+        System.out.println("GET /checkout (no id) -> " + fresh.status() + " " + fresh.body() + ", "
+                + CorrelationId.CORRELATION_HEADER + ": " + fresh.header(CorrelationId.CORRELATION_HEADER));
+        Response kept = gw.handle(new Request("GET", "/checkout").withHeader(CorrelationId.CORRELATION_HEADER, "client-77"));
+        System.out.println("GET /checkout (valid id client-77) -> " + kept.header(CorrelationId.CORRELATION_HEADER));
+        String junk = "evil\" level=ERROR";
+        System.out.println("isValidCorrelationId(" + junk + ") -> " + CorrelationId.isValidCorrelationId(junk));
+        Response replaced = gw.handle(new Request("GET", "/checkout").withHeader(CorrelationId.CORRELATION_HEADER, junk));
+        System.out.println("GET /checkout (invalid id) -> replaced by " + replaced.header(CorrelationId.CORRELATION_HEADER));
+        System.out.println("log lines ->");
+        for (String line : lines) {
+            System.out.println("  " + line);
+        }
     }
 }

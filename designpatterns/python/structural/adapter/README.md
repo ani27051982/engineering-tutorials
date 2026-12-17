@@ -50,3 +50,14 @@ assert average_celsius(sensors) == 25.0
 - Leaking the adaptee's quirks (units, error types) through the adapter.
 - Subclassing the legacy class instead of wrapping it, which ties the adapter
   to one implementation and exposes all its old methods.
+
+## How to run
+
+The `main()` at the end of [temperature.py](temperature.py) is a runnable demo
+(a legacy Fahrenheit sensor used, through the adapter, by Celsius-only client
+code); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m structural.adapter.temperature
+```

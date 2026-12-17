@@ -218,3 +218,38 @@ class LoginDialog:
     def render(self) -> list[str]:
         """Return one line per widget: the checkbox, then "Log in", then "Cancel"."""
         return [self._remember.render(), *(b.render() for b in self._buttons)]
+
+
+def main() -> None:
+    """Demo: the same ``LoginDialog`` built from the light and the dark factory.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m creational.abstractfactory.widgets
+    """
+    print("== Abstract Factory (themed widgets) ==")
+    print(f"themes() -> {themes()}")
+    for theme in ("light", " DARK "):
+        # The dialog is the same code each time; only the factory differs,
+        # so every widget in it is guaranteed to share one theme.
+        dialog = LoginDialog(factory_for(theme))
+        print(f"LoginDialog(factory_for({theme!r})) -> theme {dialog.theme}")
+        for line in dialog.render():
+            print(f"  {line}")
+    dark = LoginDialog(DarkThemeFactory())
+    dark.toggle_remember()
+    print(f"dark dialog after toggle_remember() -> {dark.render()[0]}")
+    button = LightThemeFactory().create_button("OK")
+    print(f"LightThemeFactory().create_button('OK') -> {button.render()} ({type(button).__name__})")
+    try:
+        factory_for("solarized")
+    except UnknownThemeError as exc:
+        print(f"factory_for('solarized') -> error: {exc}")
+    try:
+        DarkThemeFactory().create_button("   ")
+    except ValueError as exc:
+        print(f"create_button('   ') -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

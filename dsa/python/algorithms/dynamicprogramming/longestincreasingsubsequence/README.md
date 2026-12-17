@@ -65,6 +65,14 @@ assert lis_length([7, 7, 7, 7]) == 1   # strictly increasing
   (`[2, 3, 7, 18]` happens to be valid here, but in general it is not even a subsequence).
 * Expecting patience-pile reconstruction to give the canonical answer: it returns `[2, 3, 7, 18]`.
 
+## How to run
+Run the demo in `main()` at the end of `longest_increasing_subsequence.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.dynamicprogramming.longestincreasingsubsequence.longest_increasing_subsequence
+```
+
 ## Related lessons
 [Longest common subsequence](../longestcommonsubsequence/README.md) (LIS of `a` = LCS of `a`
 and `sorted(set(a))`), [binary search](../../searching/binarysearch/README.md) (`lower_bound`).

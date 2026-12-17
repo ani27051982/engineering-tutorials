@@ -48,6 +48,14 @@ assert fast_power(7, 0, 1) == 0       # anything mod 1 is 0
 * Returning 1 for `exp = 0` even when `mod = 1`.
 * Overflow of `b * b` when the modulus is too large for the integer type.
 
+## How to run
+Run the demo in `main()` at the end of `fast_power.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.math.fastpower.fast_power
+```
+
 ## Related lessons
 [Modular inverse](../modularinverse/README.md), [GCD and LCM](../gcdlcm/README.md),
 [power of two](../../bitmanipulation/poweroftwo/README.md).

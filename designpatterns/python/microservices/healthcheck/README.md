@@ -84,3 +84,14 @@ assert health.liveness().http_status == 200
 * Marking optional features as critical.
 * An off-by-one TTL (`<=`) that serves a stale result one tick too long.
 * Expensive checks with no cache, run on every probe.
+
+## How to run
+
+The `main()` at the end of [health_check.py](health_check.py) is a runnable
+demo (liveness vs readiness, critical vs optional components, cached check
+results); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.healthcheck.health_check
+```

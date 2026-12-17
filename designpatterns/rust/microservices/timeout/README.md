@@ -87,3 +87,17 @@ assert_eq!(deadline.remaining_ms(), 100);
 * Making a call when the budget is already spent instead of failing fast.
 * Treating "finished exactly at the timeout" as a timeout (off by one).
 * Sleeping on the real clock in tests; inject the clock instead.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example microservices_timeout
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

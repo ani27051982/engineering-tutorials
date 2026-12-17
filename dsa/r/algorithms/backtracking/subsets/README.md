@@ -47,6 +47,14 @@ subsets(c(1, 2, 3))
   different order.
 * Appending the live `current` list instead of a copy (all entries end up equal).
 
+## How to run
+[`subsets.R`](subsets.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/backtracking/subsets/subsets.R
+```
+
 ## Related lessons
 * [bitmasksubsets](../../bitmanipulation/bitmasksubsets/README.md): the same power set in mask order.
 * [permutations](../permutations/README.md).

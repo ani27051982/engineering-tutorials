@@ -188,3 +188,65 @@ CanaryRelease <- R6::R6Class(
     }
   )
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Canary lesson: runs only when this file is executed.
+#'
+#' Sends a stable share of users to a canary by FNV-1a bucket, promotes through
+#' the 1/5/25/50/100 % stages, and rolls back automatically when the canary's
+#' error rate crosses the threshold.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/canary/canary.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Canary ==\n")
+  show("fnv1a32('hello')", fnv1a32("hello"))
+  show("stable_bucket('user-42') (same every run)", stable_bucket("user-42"))
+  users <- sprintf("user-%d", 1:200)
+  ok <- function(req) http_response(200L, "ok")
+  release <- CanaryRelease$new(stable = ok, canary = ok, threshold_per_mille = 100, min_requests = 10)
+  show("state / percent before promote()", c(release$state(), release$percent()))
+  # A user's bucket never changes, so a user does not flip between versions.
+  for (i in 1:3) {
+    release$promote()
+    on_canary <- sum(vapply(users, function(u) release$route(u) == CANARY, TRUE))
+    show(sprintf("promote() to %d%%: users of 200 on canary", release$percent()), on_canary)
+  }
+  # Now the canary starts failing half its requests.
+  failures <- 0
+  bad <- CanaryRelease$new(stable = ok, canary = function(req) {
+    failures <<- failures + 1
+    if (failures %% 2 == 0) stop("NPE in v2") else http_response(200L, "ok")
+  }, threshold_per_mille = 100, min_requests = 10)
+  bad$promote(); bad$promote(); bad$promote() # 25 %
+  for (u in users) bad$serve(u, list(path = "/"))
+  m <- bad$metrics(CANARY)
+  show("failing canary at 25%: state / percent", c(bad$state(), bad$percent()))
+  show("canary requests / errors before rollback stopped it", c(m$requests, m$errors))
+  show("stable requests (everyone after rollback)", bad$metrics(STABLE)$requests)
+  show("promote() after rollback", attempt(bad$promote()))
+  show("record('beta', TRUE)", attempt(bad$record("beta", TRUE)))
+})

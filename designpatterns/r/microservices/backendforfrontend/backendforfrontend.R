@@ -187,3 +187,58 @@ WebBff <- R6::R6Class(
   ),
   private = list(catalog = NULL, page_size = 4L, related_limit = 3L)
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Backend for Frontend lesson: runs only when this file is executed.
+#'
+#' Serves one CatalogService to two clients: the mobile BFF returns small pages
+#' of thumbnails, the web BFF returns full rows, totals and related products.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/backendforfrontend/backendforfrontend.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Backend for Frontend ==\n")
+  product <- function(id, name, category, price, stock) list(id = id, name = name, category = category,
+    price_cents = price, stock = stock, description = paste("All about", name), image_url = sprintf("https://img.example/%s.jpg", id))
+  catalog <- CatalogService$new(list(
+    product("p1", "Kettle", "kitchen", 2999, 4), product("p2", "Mug", "kitchen", 899, 0),
+    product("p3", "Lamp", "living", 4599, 2), product("p4", "Teapot", "kitchen", 1999, 7),
+    product("p5", "Rug", "living", 8999, 1)))
+  mobile <- MobileBff$new(catalog, page_size = 2)
+  web <- WebBff$new(catalog, page_size = 4, related_limit = 2)
+  m1 <- mobile$product_list(1)
+  show("mobile product_list(1): ids / next_page", list(paste(vapply(m1$items, function(i) i$id, ""), collapse = " "), m1$next_page))
+  show("mobile item fields", names(m1$items[[1]]))
+  show("mobile product_list(3): next_page is NULL (last page)", is.null(mobile$product_list(3)$next_page))
+  w1 <- web$product_list(1)
+  show("web product_list(1): items / total_items / total_pages", c(length(w1$items), w1$total_items, w1$total_pages))
+  show("web item fields", names(w1$items[[1]]))
+  # Same product, two shapes: the web detail adds related products.
+  show("mobile product_detail('p2')", sprintf("%s in_stock=%s", mobile$product_detail("p2")$name, mobile$product_detail("p2")$in_stock))
+  show("web product_detail('p1')$related", vapply(web$product_detail("p1")$related, function(r) r$name, ""))
+  show("mobile product_list(0)", attempt(mobile$product_list(0)))
+  show("web product_detail('p9')", attempt(web$product_detail("p9")))
+})

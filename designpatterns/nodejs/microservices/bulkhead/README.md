@@ -89,3 +89,14 @@ const page = await catalog.execute(() => fetchPage('sku-1')); // payments cannot
 * Letting the synchronous wrapper grab a free slot while others wait in the
   queue (it would overtake them).
 * No timeout on the protected call: a hung call holds its slot forever.
+
+## How to run
+
+`bulkhead.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/bulkhead/bulkhead.js
+```

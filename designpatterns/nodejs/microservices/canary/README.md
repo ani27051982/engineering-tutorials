@@ -93,3 +93,14 @@ release.state();                                 // 'ROLLED_BACK'; release.perce
 - Comparing the rate with `>=`, which rolls back a canary that is exactly
   within its budget, or with floating point, which rounds.
 - Keeping metrics across stages, so old failures roll back a fixed canary.
+
+## How to run
+
+`canary-release.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/canary/canary-release.js
+```

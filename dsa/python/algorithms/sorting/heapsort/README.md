@@ -41,3 +41,11 @@ assert heap_sort([4, 10, 3, 5, 1]) == [1, 3, 4, 5, 10]
 * Sifting down against the whole list instead of the shrinking heap size.
 * Building the heap top-down with sift-down from index 0: it must go from the last parent upward.
 * Using a min-heap and expecting ascending order in place: you get descending order.
+
+## How to run
+Run the demo in `main()` at the end of `heap_sort.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.sorting.heapsort.heap_sort
+```

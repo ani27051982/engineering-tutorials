@@ -61,3 +61,14 @@ broker.ack('billing', id);                          // true; email still has its
 - Letting `*` match any number of segments, or matching by string prefix.
 - A visibility timeout shorter than the processing time, which causes duplicate deliveries.
 - Assuming exactly-once delivery and writing a non-idempotent consumer.
+
+## How to run
+
+`pubsub.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/pubsub/pubsub.js
+```

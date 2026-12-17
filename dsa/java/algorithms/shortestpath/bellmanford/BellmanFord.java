@@ -89,4 +89,31 @@ public final class BellmanFord {
         }
         return false;
     }
+
+    /**
+     * Demo of Bellman-Ford: shortest distances with a negative edge (which Dijkstra cannot
+     * handle), an unreachable vertex, the undirected case and a caught error for a negative
+     * cycle.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.shortestpath.bellmanford.BellmanFord}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Bellman-Ford ==");
+        int[][] edges = {{0, 1, 4}, {0, 2, 5}, {2, 1, -3}, {1, 3, 2}};
+        System.out.println("directed edges {u, v, w} " + Arrays.deepToString(edges) + ", n = 5");
+        // 0 -> 2 -> 1 costs 5 - 3 = 2, cheaper than 0 -> 1 (4); n - 1 rounds of relaxing every
+        // edge are enough because a shortest path has at most n - 1 edges.
+        System.out.println("bellmanFord(directed, from 0) -> " + bellmanFord(5, edges, true, 0) + " (null: unreachable)");
+        System.out.println("bellmanFord(undirected, positive weights) -> " + bellmanFord(3, new int[][] {{0, 1, 2}, {1, 2, 3}}, false, 0));
+        // Edge case: the source alone.
+        System.out.println("bellmanFord(n = 1, no edges) -> " + bellmanFord(1, new int[0][], true, 0));
+        try {
+            // 1 -> 2 -> 1 sums to -1: walking it again and again lowers the cost forever.
+            bellmanFord(3, new int[][] {{0, 1, 1}, {1, 2, 1}, {2, 1, -2}}, true, 0);
+        } catch (IllegalArgumentException e) {
+            System.out.println("bellmanFord(cycle 1 -> 2 -> 1 of weight -1) -> error: " + e.getMessage());
+        }
+    }
 }

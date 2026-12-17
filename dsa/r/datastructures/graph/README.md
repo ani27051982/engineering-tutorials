@@ -97,6 +97,14 @@ bfs(4, g$edges(), directed = FALSE, source = 0)   # 0 1 2 3, the algorithm lesso
   (`algorithms/graphutil`), which keep **insertion order**; this class
   returns neighbours **sorted**.
 
+## How to run
+[`adjacency_list_graph.R`](adjacency_list_graph.R) ends with a demo that runs every part of this lesson (all the files above) on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript datastructures/graph/adjacency_list_graph.R
+```
+
 ## Related lessons
 * [BFS](../../algorithms/graphtraversal/bfs/README.md),
   [DFS](../../algorithms/graphtraversal/dfs/README.md),

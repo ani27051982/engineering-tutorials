@@ -48,3 +48,26 @@ def three_sum(nums: Sequence[int], target: int) -> list[list[int]]:
                     lo += 1
                 hi -= 1
     return triplets
+
+
+def main() -> None:
+    """Find every distinct triplet with a given sum: sort, fix one value, pair-sum the rest.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.twopointers.threesum.three_sum
+    """
+    print("== Three sum ==")
+    nums = [-1, 0, 1, 2, -1, -4]
+    # Skipping repeated values keeps [-1, 0, 1] from being reported twice.
+    print(f"three_sum({nums}, 0) -> {three_sum(nums, 0)}")
+    print(f"three_sum([0, 0, 0, 0], 0) -> {three_sum([0, 0, 0, 0], 0)}")
+    print(f"three_sum([1, 2], 3) -> {three_sum([1, 2], 3)} (fewer than three numbers)")
+    try:
+        three_sum([1, "2", 3], 6)  # type: ignore[list-item]
+    except TypeError as error:
+        print(f"three_sum([1, '2', 3], 6) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

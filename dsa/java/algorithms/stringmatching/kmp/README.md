@@ -45,6 +45,16 @@ An empty pattern throws `IllegalArgumentException` (`prefixFunction("")` is just
 - Using the `pi[0] = -1` convention from some textbooks and leaking it into the output.
 - Falling back with `if` instead of `while`.
 
+## How to run
+`KnuthMorrisPratt` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.stringmatching.kmp.KnuthMorrisPratt
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.stringmatching.kmp.KnuthMorrisPratt
+```
+
 ## Related lessons
 - [naive](../naive/README.md): the shared contract and the reference.
 - [zalgorithm](../zalgorithm/README.md): another linear-time prefix-matching table.

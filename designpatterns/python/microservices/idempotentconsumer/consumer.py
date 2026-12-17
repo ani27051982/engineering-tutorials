@@ -150,3 +150,54 @@ class RecordFirstConsumer:
     def value(self, key: str) -> int:
         """Committed value of ``key`` (0 if absent)."""
         return self._state.get(key, 0)
+
+
+def main() -> None:
+    """Demo: duplicate deliveries are skipped, a failed handler is retried, ids expire after retention.
+
+    Time is a fake millisecond clock, so the retention window is deterministic.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.idempotentconsumer.consumer
+    """
+    print("== Idempotent Consumer ==")
+    now = [0]
+    fail_next = [False]
+
+    def credit_points(message: Message, tx: ConsumerTransaction) -> None:
+        tx.put("points", tx.get("points") + int(message.body))
+        if fail_next[0]:
+            fail_next[0] = False
+            raise ConnectionError("ledger write timed out")
+
+    consumer = IdempotentMessageConsumer(credit_points, clock=lambda: now[0], retention_ms=60_000)
+    print(f"handle m1 (+10) -> processed {consumer.handle(Message('m1', '10'))}, points {consumer.value('points')}")
+    # At-least-once delivery: the broker sends m1 again; the effect must not double.
+    print(f"handle m1 again -> processed {consumer.handle(Message('m1', '10'))}, points {consumer.value('points')}, "
+          f"duplicates {consumer.duplicates()}")
+    fail_next[0] = True
+    try:
+        consumer.handle(Message("m2", "5"))
+    except ConnectionError as exc:
+        print(f"handle m2 (+5) fails -> error: {exc}; points {consumer.value('points')} (no partial write)")
+    print(f"redeliver m2 -> processed {consumer.handle(Message('m2', '5'))}, points {consumer.value('points')}")
+    print(f"remembered ids -> {consumer.remembered()}")
+    now[0] = 60_000
+    # After the retention window the id is forgotten, so a very late duplicate is processed again.
+    print(f"at 60000 ms remembered ids -> {consumer.remembered()}; m1 again -> processed "
+          f"{consumer.handle(Message('m1', '10'))}")
+
+    # Anti-pattern: the id is recorded before the effect, so a failure loses the message.
+    broken = RecordFirstConsumer(credit_points)
+    fail_next[0] = True
+    try:
+        broken.handle(Message("m3", "7"))
+    except ConnectionError:
+        pass
+    print(f"RecordFirstConsumer: m3 fails, redelivered -> processed {broken.handle(Message('m3', '7'))}, "
+          f"points {broken.value('points')} (the +7 is lost)")
+
+
+if __name__ == "__main__":
+    main()

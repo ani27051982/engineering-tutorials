@@ -53,3 +53,14 @@ assert notifier.send("device-7", "Your order shipped") == "PUSH to device-7: You
   `"Email"` registered is never found as `"email"`.
 - Returning `None` for an unknown channel: the error surfaces far away, as an
   `AttributeError` on `None.send`. Fail fast with a clear exception.
+
+## How to run
+
+The `main()` at the end of [notification_factory.py](notification_factory.py)
+is a runnable demo (create notifiers by channel name, register a new channel,
+and the error paths); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m creational.factorymethod.notification_factory
+```

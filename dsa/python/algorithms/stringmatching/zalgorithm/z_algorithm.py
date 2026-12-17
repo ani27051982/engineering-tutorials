@@ -54,3 +54,27 @@ def z_search(text: str, pattern: str) -> list[int]:
     m = len(pattern)
     z = z_array(pattern + text)
     return [i - m for i in range(m, m + len(text) - m + 1) if z[i] >= m]
+
+
+def main() -> None:
+    """Show the Z-array and a search on the Z-array of pattern + text, then an empty pattern.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.stringmatching.zalgorithm.z_algorithm
+    """
+    print("== Z-algorithm ==")
+    # z[i] = length of the longest prefix of the string that also starts at i.
+    print(f"z_array('aabxaab') -> {z_array('aabxaab')}")
+    # No separator needed: a match is any text position whose z-value reaches len(pattern).
+    print(f"z_search('baabaa', 'aab') -> {z_search('baabaa', 'aab')}")
+    print(f"z_search('aaaa', 'aa') -> {z_search('aaaa', 'aa')} (overlaps included)")
+    print(f"z_array('') -> {z_array('')}")
+    try:
+        z_search("abc", "")
+    except ValueError as error:
+        print(f"z_search('abc', '') -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

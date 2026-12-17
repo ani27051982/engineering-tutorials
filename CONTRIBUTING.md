@@ -164,6 +164,13 @@ checked-in files differ.
 * Each `dsa/<lang>/README.md` lists every lesson and has an "Adding a lesson"
   section with that language's file names, shared test helpers and the
   files a new lesson must not edit.
+* Every lesson can be run on its own. Put the entry point in the lesson's own file:
+  `public static void main` (Java), `if __name__ == "__main__":` (Python), a `main()` guarded by
+  `process.argv[1] === import.meta.filename` (Node.js), an `if (sys.nframe() == 0L)` block (R).
+  Go and Rust can't run `main` from a library file, so they use `<lesson>/demo/main.go` and
+  `<lesson>/demo.rs` (an `[[example]]` in `Cargo.toml`). The demo is deterministic, prints one
+  line per step and shows an error path; the lesson README's **How to run** section gives the
+  exact command, and `make run-all` (run by CI) must stay green.
 * Every public type and function has a doc comment in the language's own
   style (Javadoc, docstrings, JSDoc, Go doc, rustdoc, roxygen-style comments).
 * Comments inside the code explain *why* and the invariants, not what each

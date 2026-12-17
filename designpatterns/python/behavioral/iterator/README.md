@@ -85,3 +85,14 @@ assert api.fetch_count() == 2
 - Iterating the live list while it is being changed.
 - Loading every page up front, or asking for one more empty page after the
   last one.
+
+## How to run
+
+The `main()` at the end of [playlist.py](playlist.py) is a runnable demo
+(forward, reverse and filtered playlist iterators, and a lazy paged API); run
+it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m behavioral.iterator.playlist
+```

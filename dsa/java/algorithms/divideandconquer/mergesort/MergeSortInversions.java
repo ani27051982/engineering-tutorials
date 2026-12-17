@@ -1,6 +1,7 @@
 package algorithms.divideandconquer.mergesort;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -78,5 +79,32 @@ public final class MergeSortInversions {
         }
         System.arraycopy(buffer, lo, a, lo, hi - lo);
         return count;
+    }
+
+    /**
+     * Demo of merge sort with inversion counting: while merging, every time a value from the
+     * right half is taken first it jumps over all values still waiting on the left, and each of
+     * those is one inversion. Shows sorted, reversed and duplicate input, an edge case and a
+     * caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.divideandconquer.mergesort.MergeSortInversions}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Merge sort with inversion count ==");
+        // A reversed list has the maximum n(n-1)/2 inversions; equal values are not inversions.
+        for (int[] items : new int[][] {{2, 4, 1, 3, 5}, {1, 2, 3, 4}, {4, 3, 2, 1}, {2, 2, 1}}) {
+            Result r = mergeSortCountInversions(items);
+            System.out.println("mergeSortCountInversions(" + Arrays.toString(items) + ") -> sorted " + r.sorted() + ", inversions " + r.inversions());
+        }
+        // Edge case: nothing to count.
+        Result empty = mergeSortCountInversions(new int[0]);
+        System.out.println("mergeSortCountInversions([]) -> sorted " + empty.sorted() + ", inversions " + empty.inversions());
+        try {
+            mergeSortCountInversions(null);
+        } catch (NullPointerException e) {
+            System.out.println("mergeSortCountInversions(null) -> error: NullPointerException (an array is required)");
+        }
     }
 }

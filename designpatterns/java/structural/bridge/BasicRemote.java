@@ -76,4 +76,46 @@ public class BasicRemote {
             device.setChannel(device.channel() == 1 ? device.channelCount() : device.channel() - 1);
         }
     }
+
+    /**
+     * Runnable demo of the Bridge lesson: the remote hierarchy (basic, advanced) and the device
+     * hierarchy (TV, radio) vary independently, so every remote drives every device. Shows power,
+     * volume clamping, channel wrap-around, the advanced remote's mute and tune, and an
+     * out-of-range channel.
+     *
+     * <p>Run from {@code designpatterns/java}: {@code make run CLASS=structural.bridge.BasicRemote}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Bridge: remotes x devices ==");
+        BasicRemote basicTv = new BasicRemote(new Tv());
+        System.out.println("new BasicRemote(Tv) -> " + basicTv.device().status());
+        basicTv.togglePower();
+        basicTv.volumeUp();
+        basicTv.channelUp();
+        System.out.println("togglePower, volumeUp, channelUp -> " + basicTv.device().status());
+        // Volume is clamped by the device, not the remote: every remote gets the same rule for free.
+        for (int i = 0; i < 12; i++) {
+            basicTv.volumeUp();
+        }
+        System.out.println("volumeUp x12 -> " + basicTv.device().status() + " (clamped)");
+
+        BasicRemote basicRadio = new BasicRemote(new Radio());
+        basicRadio.togglePower();
+        basicRadio.channelDown();
+        System.out.println("BasicRemote(Radio) on, channelDown from 1 -> " + basicRadio.device().status()
+                + " (wraps to the last of " + Radio.CHANNELS + ")");
+
+        AdvancedRemote advancedTv = new AdvancedRemote(new Tv());
+        advancedTv.togglePower();
+        advancedTv.tune(42);
+        advancedTv.mute();
+        System.out.println("AdvancedRemote(Tv) on, tune(42), mute -> " + advancedTv.device().status());
+        try {
+            advancedTv.tune(100);
+        } catch (IllegalArgumentException e) {
+            System.out.println("tune(100) on a " + Tv.CHANNELS + "-channel TV -> error: " + e.getMessage());
+        }
+    }
 }

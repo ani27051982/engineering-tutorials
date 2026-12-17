@@ -51,4 +51,28 @@ public final class Permutations {
             used[i] = false;
         }
     }
+
+    /**
+     * Demo of permutations by backtracking: all orderings of three values, the n! growth,
+     * repeated values (not merged), an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.backtracking.permutations.Permutations}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Permutations ==");
+        // Choose an unused position, recurse, then undo the choice: the backtracking pattern.
+        System.out.println("permutations([1, 2, 3]) -> " + permutations(new int[] {1, 2, 3}));
+        System.out.println("permutations([3, 1, 2]) starts -> " + permutations(new int[] {3, 1, 2}).subList(0, 3) + " (order of the INPUT positions)");
+        System.out.println("permutations([1, 2, 3, 4, 5]).size() -> " + permutations(new int[] {1, 2, 3, 4, 5}).size() + " (5!)");
+        System.out.println("permutations([1, 1, 2]) -> " + permutations(new int[] {1, 1, 2}) + " (equal values are not merged)");
+        // Edge case: the empty input has exactly one arrangement, the empty one.
+        System.out.println("permutations([]) -> " + permutations(new int[0]));
+        try {
+            permutations(null);
+        } catch (NullPointerException e) {
+            System.out.println("permutations(null) -> error: NullPointerException (an array is required)");
+        }
+    }
 }

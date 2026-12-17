@@ -117,3 +117,35 @@ class Checkout:
     def total(self, unit_cents: int, quantity: int) -> int:
         """Return the total according to the current strategy."""
         return self._strategy.price(unit_cents, quantity)
+
+
+def main() -> None:
+    """Demo: one ``Checkout`` priced with three strategies swapped at run time.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m behavioral.strategy.pricing
+    """
+    print("== Strategy (pricing) ==")
+    checkout = Checkout(RegularPricing())
+    print(f"regular: 12 x 333 cents -> {checkout.total(333, 12)}")
+    # Same checkout object, different rule: only the strategy changes.
+    checkout.set_strategy(PercentageDiscount(15))
+    print(f"15% off: 1 x 333 cents -> {checkout.total(333, 1)} (rounded half up, integer maths)")
+    checkout.set_strategy(BulkDiscount(threshold=10, discount_cents=50))
+    print(f"bulk (10+ items, 50 off each): 9 x 333 -> {checkout.total(333, 9)}, 10 x 333 -> {checkout.total(333, 10)}")
+    checkout.set_strategy(create_strategy("bulk", {"threshold": 1, "discount_cents": 500}))
+    print(f"bulk with a discount above the price (edge case) -> {checkout.total(333, 3)} (floored at 0)")
+    print(f"zero items -> {checkout.total(333, 0)}")
+    try:
+        create_strategy("half-price", {})
+    except ValueError as exc:
+        print(f"create_strategy('half-price') -> error: {exc}")
+    try:
+        PercentageDiscount(150)
+    except ValueError as exc:
+        print(f"PercentageDiscount(150) -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

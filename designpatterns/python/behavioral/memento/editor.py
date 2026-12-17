@@ -158,3 +158,46 @@ class History(Generic[S]):
     def is_empty(self) -> bool:
         """Return whether nothing is stored."""
         return not self._stack
+
+
+def main() -> None:
+    """Demo: save snapshots into a bounded History, undo edits, and the error paths.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m behavioral.memento.editor
+    """
+    print("== Memento (editor snapshots) ==")
+    editor = Editor()
+    history: History[Snapshot] = History(max_size=2)
+    for word in ("Hello", " big", " world"):
+        history.push(editor.save())  # snapshot BEFORE each change
+        editor.type(word)
+        print(f"save, type {word!r} -> {editor.text()!r} (cursor {editor.cursor()}, history {history.size()})")
+    editor.move_to(5)
+    editor.backspace(2)
+    print(f"move_to(5), backspace(2) -> {editor.text()!r} (cursor {editor.cursor()})")
+    # The caretaker only holds opaque tokens; it cannot read them.
+    newest = history.pop()
+    print(f"pop() -> {newest!r} (opaque to the caretaker)")
+    editor.restore(newest)
+    print(f"restore it (undo ' world' and the backspace) -> {editor.text()!r} (cursor {editor.cursor()})")
+    editor.restore(history.pop())
+    print(f"pop() and restore again -> {editor.text()!r} (cursor {editor.cursor()})")
+    # max_size=2 dropped the oldest snapshot (the empty editor), so nothing is left.
+    try:
+        history.pop()
+    except EmptyHistoryError as exc:
+        print(f"pop() a third time -> error: {exc}")
+    try:
+        editor.restore(Editor().save())
+    except ValueError as exc:
+        print(f"restore another editor's snapshot -> error: {exc}")
+    try:
+        editor.move_to(99)
+    except ValueError as exc:
+        print(f"move_to(99) -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

@@ -63,4 +63,29 @@ public final class TernarySearch {
         }
         return best;
     }
+
+    /**
+     * Demo of ternary search: finds the peak of a unimodal list (strictly rising, then strictly
+     * falling) by discarding a third each step. Also a peak at either end, an edge case and a
+     * caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.searching.ternarysearch.TernarySearch}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Ternary search ==");
+        List<Integer> hill = List.of(1, 4, 8, 12, 9, 5, 2);
+        // Compare a[m1] and a[m2]: the smaller side cannot hold the peak, so drop that third.
+        System.out.println("ternarySearch(" + hill + ") -> index " + ternarySearch(hill) + " (value 12)");
+        System.out.println("ternarySearch([1, 2, 3, 4]) -> " + ternarySearch(List.of(1, 2, 3, 4)) + " (rising only: peak at the end)");
+        System.out.println("ternarySearch([9, 7, 3]) -> " + ternarySearch(List.of(9, 7, 3)) + " (falling only: peak at the start)");
+        // Edge case: a single element is its own peak.
+        System.out.println("ternarySearch([42]) -> " + ternarySearch(List.of(42)));
+        try {
+            ternarySearch(List.<Integer>of());
+        } catch (NoSuchElementException e) {
+            System.out.println("ternarySearch([]) -> error: " + e.getMessage());
+        }
+    }
 }

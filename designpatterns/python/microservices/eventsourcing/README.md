@@ -97,3 +97,14 @@ assert accounts.history("a1") == ["AccountOpened", "MoneyDeposited", "MoneyWithd
   rules would reject them.
 - Storing the current state "as well" and letting the two disagree.
 - Writing a batch event by event, so a failure half-way leaves part of it.
+
+## How to run
+
+The `main()` at the end of [bank_account.py](bank_account.py) is a runnable
+demo (an account whose state is replayed from its events, plus business rules
+and a version conflict); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.eventsourcing.bank_account
+```

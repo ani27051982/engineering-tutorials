@@ -341,7 +341,7 @@ that compile to vector instructions. The example adds and dot-multiplies `int` a
 tail loop for the leftover elements. Compile and run with `--add-modules jdk.incubator.vector`
 (already in the pom); the JVM prints "WARNING: Using incubator modules".
 
-## Run it
+## How to run
 
 ```bash
 # use the JDK from .java-version (25)
@@ -359,6 +359,53 @@ java --enable-preview --add-modules jdk.incubator.vector -cp target/classes \
      com.tutorials.java25.preview.stablevalues.StableValuesExample
 java samples/compact/Greeting.java        # a compact source file, no compile step
 ```
+
+### Run the examples
+
+Every class in the table below has its own `main`, which prints the same deterministic demo that
+the regression suite compares with `tests/regression/golden/`. From this folder, on the JDK in
+`.java-version`:
+
+```bash
+make run DEMO=com.tutorials.java25.compactsource.CompactSourceFilesExample   # one example
+make run-all      # compile once, then every class in the table; stops at the first failure
+make list-mains   # the classes run-all runs
+```
+
+Without make, with the JVM flags the test JVM gets from `pom.xml` (the Makefile's `JAVA_FLAGS`):
+
+```bash
+mvn -q compile && java --enable-preview --add-modules jdk.incubator.vector -cp target/classes \
+     com.tutorials.java25.compactsource.CompactSourceFilesExample
+```
+
+`InstanceMainProgram` (in `compactsource`) has only an instance `main()`, so it is not in the
+table and `make run-all` leaves it to `CompactSourceFilesExample`, which launches it. Launch it
+yourself with `make run DEMO=com.tutorials.java25.compactsource.InstanceMainProgram`.
+
+### Main class per feature
+
+| Feature | Main class |
+|---|---|
+| AOT command-line ergonomics and AOT method profiling | `com.tutorials.java25.aotcache.AotCacheExample` |
+| Compact source files and instance main methods, `java.lang.IO` | `com.tutorials.java25.compactsource.CompactSourceFilesExample` |
+| Flexible constructor bodies (statements before `super(...)`) | `com.tutorials.java25.flexibleconstructors.FlexibleConstructorsExample` |
+| `ForkJoinPool` is a `ScheduledExecutorService`, `submitWithTimeout` | `com.tutorials.java25.forkjoin.ForkJoinSchedulingExample` |
+| `HttpResponse.BodyHandlers.limiting`, `HttpResponse.connectionLabel` | `com.tutorials.java25.httpclient.HttpClientApisExample` |
+| `Reader.readAllAsString`, `Reader.readAllLines`, `CharSequence.getChars`, `stdin.encoding` | `com.tutorials.java25.ioapis.ReaderApisExample` |
+| JFR method timing and tracing, CPU-time profiling, cooperative sampling | `com.tutorials.java25.jfr.MethodTimingExample` |
+| Compact object headers; Generational Shenandoah | `com.tutorials.java25.jvmfeatures.JvmFeaturesExample` |
+| Key Derivation Function API (`javax.crypto.KDF`, HKDF) | `com.tutorials.java25.kdf.KeyDerivationExample` |
+| `Math.powExact`, `unsignedPowExact`, `unsignedMultiplyExact` | `com.tutorials.java25.mathapis.ExactArithmeticExample` |
+| Module import declarations (`import module java.base;`) | `com.tutorials.java25.moduleimports.ModuleImportsExample` |
+| PEM encodings of cryptographic objects | `com.tutorials.java25.preview.pem.PemExample` |
+| Primitive types in patterns, `instanceof` and `switch` | `com.tutorials.java25.preview.primitivepatterns.PrimitivePatternsExample` |
+| Stable values | `com.tutorials.java25.preview.stablevalues.StableValuesExample` |
+| Structured concurrency | `com.tutorials.java25.preview.structuredconcurrency.StructuredConcurrencyExample` |
+| Vector API | `com.tutorials.java25.preview.vectorapi.VectorApiExample` |
+| Scoped values | `com.tutorials.java25.scopedvalues.ScopedValuesExample` |
+| SHAKE128-256 / SHAKE256-512 `MessageDigest` algorithms | `com.tutorials.java25.securityapis.ShakeDigestExample` |
+| `Deflater` / `Inflater` implement `AutoCloseable` | `com.tutorials.java25.zipapis.InflaterDeflaterExample` |
 
 ## Upgrading from Java 24
 

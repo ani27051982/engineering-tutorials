@@ -40,6 +40,16 @@ ShellSort.shellSort(List.of(23, 4, 42, 8, 15, 16)); // [4, 8, 15, 16, 23, 42]
 - Comparing with the neighbour at `j - 1` instead of `j - gap` inside the gapped pass.
 - Expecting stability.
 
+## How to run
+`ShellSort` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.sorting.shellsort.ShellSort
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.sorting.shellsort.ShellSort
+```
+
 ## Related lessons
 [insertionsort](../insertionsort/README.md) (the gap = 1 case),
 [bubblesort](../bubblesort/README.md), [quicksort](../quicksort/README.md).

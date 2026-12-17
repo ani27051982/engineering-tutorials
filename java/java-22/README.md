@@ -177,7 +177,7 @@ Unchanged from Java 21: `StructuredTaskScope.ShutdownOnFailure` / `ShutdownOnSuc
 `ScopedValue.where(KEY, value).run/call/get`. `RequestFanOutPreviewIntegrationTest` combines them
 with a gatherer and a string template.
 
-## Run it
+## How to run
 
 Use the JDK named in `.java-version` (22):
 
@@ -197,6 +197,43 @@ By hand after `mvn -q compile`:
 java --enable-preview --add-modules jdk.incubator.vector --enable-native-access=ALL-UNNAMED \
      -cp target/classes com.tutorials.java22.preview.gatherers.GatherersExample
 ```
+
+### Run the examples
+
+Every class in the table below has its own `main`, which prints the same deterministic demo that
+the regression suite compares with `tests/regression/golden/`. From this folder, on the JDK in
+`.java-version`:
+
+```bash
+make run DEMO=com.tutorials.java22.unnamedvariables.UnnamedVariablesExample   # one example
+make run-all      # compile once, then every class in the table; stops at the first failure
+make list-mains   # the classes run-all runs
+```
+
+Without make, with the JVM flags the test JVM gets from `pom.xml` (the Makefile's `JAVA_FLAGS`):
+
+```bash
+mvn -q compile && java --enable-preview --add-modules jdk.incubator.vector --enable-native-access=ALL-UNNAMED \
+     -cp target/classes com.tutorials.java22.unnamedvariables.UnnamedVariablesExample
+```
+
+### Main class per feature
+
+| Feature | Main class |
+|---|---|
+| Other new APIs (`Class.forPrimitiveName`, `UTF_32*`, `equiDoubles`, ...) | `com.tutorials.java22.coreapis.CoreApisExample` |
+| Foreign Function & Memory API | `com.tutorials.java22.ffm.ForeignFunctionMemoryExample` |
+| `java.text.ListFormat` | `com.tutorials.java22.listformat.ListFormatExample` |
+| Launch multi-file source-code programs | `com.tutorials.java22.multifilelaunch.MultiFileLaunchExample` |
+| Class-File API | `com.tutorials.java22.preview.classfile.ClassFileExample` |
+| Stream gatherers | `com.tutorials.java22.preview.gatherers.GatherersExample` |
+| Implicitly declared classes and instance main methods | `com.tutorials.java22.preview.implicitclasses.ImplicitClassesExample` |
+| Scoped values | `com.tutorials.java22.preview.scopedvalues.ScopedValuesExample` |
+| Statements before `super(...)` | `com.tutorials.java22.preview.statementsbeforesuper.StatementsBeforeSuperExample` |
+| String templates | `com.tutorials.java22.preview.stringtemplates.StringTemplatesExample` |
+| Structured concurrency | `com.tutorials.java22.preview.structuredconcurrency.StructuredConcurrencyExample` |
+| Unnamed variables and patterns | `com.tutorials.java22.unnamedvariables.UnnamedVariablesExample` |
+| Vector API | `com.tutorials.java22.vectorapi.VectorApiExample` |
 
 ## Upgrading from Java 21
 

@@ -59,3 +59,14 @@ view.listCategory('kitchen'); // [{ sku: 'p1', name: 'Mug', priceCents: 1200, in
 - Projecting from the start every time without a checkpoint, so events apply twice.
 - Validating in the projector: an event that exists has already happened.
 - Treating the stale read right after a command as a bug.
+
+## How to run
+
+`cqrs.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/cqrs/cqrs.js
+```

@@ -9,6 +9,17 @@ Two hash tables from `i64` keys to values, one file each:
 
 Shared rules (bucket function, capacity, load factor) are in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `hashtable`.
+
+```bash
+cd dsa/rust
+cargo run --example hashtable    # or: make run EXAMPLE=hashtable
+```
+
 ## What it is
 
 A map that finds a key in O(1) expected time. A **hash function** turns the key into a bucket

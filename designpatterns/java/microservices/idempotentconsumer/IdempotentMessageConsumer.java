@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.LongSupplier;
 
 /**
@@ -104,5 +105,57 @@ public final class IdempotentMessageConsumer {
         while (it.hasNext() && now - it.next().getValue() >= retentionMs) {
             it.remove();
         }
+    }
+
+    /**
+     * Runnable demo of the Idempotent Consumer lesson on a fake clock: a redelivered message id is
+     * recognised and skipped, a failing handler records neither the effect nor the id (so the
+     * retry still works), and ids are forgotten after the retention window. The record-first
+     * variant shows the bug this ordering prevents: a failure after recording the id loses the
+     * effect for good.
+     *
+     * <p>Run from {@code designpatterns/java}:
+     * {@code make run CLASS=microservices.idempotentconsumer.IdempotentMessageConsumer}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Idempotent Consumer ==");
+        AtomicLong now = new AtomicLong();
+        boolean[] failNext = {false};
+        MessageHandler credit = (m, tx) -> {
+            String[] p = m.body().split(":");
+            tx.put(p[0], tx.get(p[0]) + Long.parseLong(p[1]));
+            if (failNext[0]) {
+                failNext[0] = false;
+                throw new IllegalStateException("handler crashed after writing");
+            }
+        };
+        IdempotentMessageConsumer billing = new IdempotentMessageConsumer(credit, now::get, 60_000);
+        System.out.println("handle(m1 acct-1:500) -> " + billing.handle(new Message("m1", "acct-1:500")));
+        System.out.println("handle(m1) redelivered -> " + billing.handle(new Message("m1", "acct-1:500"))
+                + ", balance " + billing.value("acct-1") + ", duplicates " + billing.duplicates());
+        failNext[0] = true;
+        try {
+            billing.handle(new Message("m2", "acct-1:300"));
+        } catch (IllegalStateException e) {
+            // The id and the effect commit together, so a failure rolls back both.
+            System.out.println("handle(m2) fails -> error: " + e.getMessage() + ", balance " + billing.value("acct-1"));
+        }
+        System.out.println("handle(m2) retried -> " + billing.handle(new Message("m2", "acct-1:300"))
+                + ", balance " + billing.value("acct-1"));
+        now.set(60_000);
+        System.out.println("t=60000 (retention 60000) -> remembered ids " + billing.remembered()
+                + "; an m1 arriving now would be applied again");
+
+        RecordFirstConsumer buggy = new RecordFirstConsumer(credit);
+        failNext[0] = true;
+        try {
+            buggy.handle(new Message("m3", "acct-2:700"));
+        } catch (IllegalStateException e) {
+            System.out.println("record-first handle(m3) fails -> error: " + e.getMessage());
+        }
+        System.out.println("record-first handle(m3) retried -> " + buggy.handle(new Message("m3", "acct-2:700"))
+                + ", balance " + buggy.value("acct-2") + " (the credit is lost)");
     }
 }

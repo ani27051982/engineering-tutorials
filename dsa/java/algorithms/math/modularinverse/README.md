@@ -38,6 +38,16 @@ ModularInverse.modInverse(2, 4);   // throws: gcd(2, 4) = 2
 - Returning 0 or 1 when no inverse exists instead of failing (`2 mod 4`).
 - Forgetting to reduce a negative `a` first.
 
+## How to run
+`ModularInverse` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.math.modularinverse.ModularInverse
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.math.modularinverse.ModularInverse
+```
+
 ## Related lessons
 - [gcdlcm](../gcdlcm/README.md): plain Euclid.
 - [fastpower](../fastpower/README.md): the Fermat alternative for prime moduli.

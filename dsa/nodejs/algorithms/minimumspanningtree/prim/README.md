@@ -44,6 +44,15 @@ prim(2, [[0, 0, -5], [0, 1, 1]]);             // [[0, 1, 1]]  (self-loop never c
 - Comparing two MSTs edge by edge: with equal weights several MSTs exist; compare total weight and
   edge count (and the normalised edge set only when the MST is unique).
 
+## How to run
+`prim.js` ends with a small `main()` demo that prints each step. It runs only when the file
+is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/minimumspanningtree/prim/prim.js
+```
+
 ## Related lessons
 [kruskal](../kruskal/README.md) · [dijkstra](../../shortestpath/dijkstra/README.md) (same heap pattern) ·
 [graphutil MinHeap](../../graphutil/README.md)

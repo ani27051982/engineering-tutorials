@@ -75,6 +75,14 @@ min_eating_speed(c(3, 6, 7, 11), 8)         # 4
 * `mid * mid` overflowing 64 bits near n = 2^53 in other languages (compare
   `mid <= n %/% mid` there); R doubles stay exact enough here.
 
+## How to run
+[`integer_sqrt.R`](integer_sqrt.R) ends with a demo that runs every part of this lesson (all the files above) on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/searching/binarysearchonanswer/integer_sqrt.R
+```
+
 ## Related lessons
 [binarysearch](../binarysearch/README.md) (the same loop on an array),
 [ternarysearch](../ternarysearch/README.md).

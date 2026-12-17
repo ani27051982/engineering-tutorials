@@ -49,5 +49,13 @@ assert sieve(97)[-1] == 97
 * Allocating before checking `n < 2` (a negative size).
 * Starting the crossing at `2·p`: still correct, just slower.
 
+## How to run
+Run the demo in `main()` at the end of `sieve.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.math.sieve.sieve
+```
+
 ## Related lessons
 [GCD and LCM](../gcdlcm/README.md), [fast power](../fastpower/README.md).

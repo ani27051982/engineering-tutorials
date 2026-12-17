@@ -90,4 +90,45 @@ public final class RetryingConsumer {
     public List<String> acked() {
         return List.copyOf(acked);
     }
+
+    /**
+     * Runnable demo of the Dead Letter Queue lesson: a poison message is retried a bounded number
+     * of times (re-queued at the tail so it does not block the others) and then parked in the DLQ
+     * with its reason, while good messages are acknowledged. After the bug is fixed, a redrive
+     * moves the parked message back and it succeeds.
+     *
+     * <p>Run from {@code designpatterns/java}:
+     * {@code make run CLASS=microservices.deadletterqueue.RetryingConsumer}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Dead Letter Queue: RetryingConsumer ==");
+        WorkQueue queue = new WorkQueue();
+        DeadLetterQueue dlq = new DeadLetterQueue();
+        boolean[] fixed = {false};
+        RetryingConsumer consumer = new RetryingConsumer(queue, dlq, m -> {
+            if (m.body().startsWith("poison") && !fixed[0]) {
+                throw new IllegalStateException("cannot parse " + m.body());
+            }
+        }, 3);
+        queue.publish("m1", "poison-order");
+        queue.publish("m2", "hello");
+        queue.publish("m3", "world");
+        System.out.println("publish m1 (poison), m2, m3 -> depth " + queue.depth());
+        // drain() returns every delivery in order: the poison message keeps moving to the tail.
+        for (Delivery d : consumer.drain()) {
+            System.out.println("  " + d);
+        }
+        System.out.println("acked " + consumer.acked() + ", queue depth " + queue.depth() + ", dlq " + dlq.entries());
+        System.out.println("processNext() on an empty queue -> " + consumer.processNext());
+        fixed[0] = true;
+        System.out.println("bug fixed, redrive -> moved " + dlq.redrive(queue) + ", dlq size " + dlq.size());
+        System.out.println("drain -> " + consumer.drain() + ", acked " + consumer.acked());
+        try {
+            new RetryingConsumer(queue, dlq, m -> { }, 0);
+        } catch (IllegalArgumentException e) {
+            System.out.println("maxAttempts 0 -> error: " + e.getMessage());
+        }
+    }
 }

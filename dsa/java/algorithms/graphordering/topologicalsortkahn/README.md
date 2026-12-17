@@ -37,3 +37,13 @@ TopologicalSortKahn.topologicalSort(2, new int[][] {{0, 1}, {1, 0}}); // [] (cyc
 - Using a priority queue or stack and expecting the same order as the reference: the fixture
   order depends on FIFO with ascending-id seeding.
 - Running it on an undirected graph, where every edge is a 2-cycle.
+
+## How to run
+`TopologicalSortKahn` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.graphordering.topologicalsortkahn.TopologicalSortKahn
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.graphordering.topologicalsortkahn.TopologicalSortKahn
+```

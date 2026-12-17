@@ -95,6 +95,14 @@ matrix_search_sorted(list(c(1, 4), c(2, 5)), 5)      # 1 1
 * Using `seq(lo, hi)` or `lo:hi` when `lo > hi`: in R it counts *down*
   (`3:1`), which is why the spiral guards every side with a boundary check.
 
+## How to run
+[`matrix.R`](matrix.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript datastructures/matrix/matrix.R
+```
+
 ## Related lessons
 * [Dynamic array](../array/README.md) (row-major storage),
   [binary search](../../algorithms/searching/binarysearch/README.md).

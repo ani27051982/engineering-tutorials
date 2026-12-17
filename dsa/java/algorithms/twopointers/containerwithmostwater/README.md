@@ -34,3 +34,13 @@ Returns a `long` (0 for fewer than two lines) so large heights cannot overflow.
 ## Common mistakes
 - Moving the taller line: can skip the optimal pair.
 - Computing the area in `int`: width × height can exceed 2³¹ − 1.
+
+## How to run
+`ContainerWithMostWater` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.twopointers.containerwithmostwater.ContainerWithMostWater
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.twopointers.containerwithmostwater.ContainerWithMostWater
+```

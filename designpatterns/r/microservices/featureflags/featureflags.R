@@ -183,3 +183,63 @@ check_percent <- function(percent) {
     flag_error("rollout percent must be in 0..100, got ", format(percent))
   }
 }
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Feature Flags lesson: runs only when this file is executed.
+#'
+#' Evaluates flags in their fixed rule order (kill switch, allowlist,
+#' denylist, attribute rules, percentage rollout, default) and prints the reason.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/featureflags/featureflags.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Feature Flags ==\n")
+  flags <- FeatureFlags$new()
+  flags$define(FlagDefinition("new-checkout", allowlist = "alice", denylist = "mallory",
+    rules = list(AttributeRule("plan", "beta", TRUE)), rollout_percent = 20))
+  check <- function(user, attrs = list()) {
+    e <- flags$evaluate("new-checkout", EvaluationContext(user, attrs), default = FALSE)
+    sprintf("%s (%s)", e$value, e$reason)
+  }
+  show("alice (allowlisted)", check("alice"))
+  show("mallory with plan=beta (denylist beats rules)", check("mallory", list(plan = "beta")))
+  show("bob with plan=beta", check("bob", list(plan = "beta")))
+  # Rollout uses a stable bucket of "flag:user", so each user keeps their answer.
+  rolled <- vapply(sprintf("user-%d", 1:100), function(u) flags$is_enabled("new-checkout", EvaluationContext(u)), TRUE)
+  show("users 1..100 at 20% rollout, enabled count", sum(rolled))
+  flags$set_rollout("new-checkout", 100)
+  show("set_rollout(100); carol", check("carol"))
+  show("anonymous user (no id, no rollout)", check(""))
+  # The kill switch wins over everything, even the allowlist.
+  flags$kill("new-checkout")
+  show("kill(); alice", check("alice"))
+  flags$enable("new-checkout")
+  show("enable(); alice", check("alice"))
+  e <- flags$evaluate("dark-mode", EvaluationContext("alice"), default = TRUE)
+  show("unknown flag 'dark-mode' with default TRUE", sprintf("%s (%s)", e$value, e$reason))
+  show("set_rollout('new-checkout', 150)", attempt(flags$set_rollout("new-checkout", 150)))
+  show("define the same flag twice", attempt(flags$define(FlagDefinition("new-checkout"))))
+})

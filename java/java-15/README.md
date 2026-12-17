@@ -211,7 +211,7 @@ buffer and empty datagrams behave as before. Fallback in 15–17: `-Djdk.net.use
 * **RMI Activation deprecated for removal (JEP 385)** – removed in 17.
 * **Solaris/SPARC ports removed (JEP 381)** – JVM / tooling, no code.
 
-## Run it
+## How to run
 
 Use the JDK named in `.java-version` (15). Preview features need exactly this version.
 
@@ -224,6 +224,41 @@ make test-regression
 make golden             # rewrite tests/regression/golden/*.txt after an intended change
 mvn -q compile && java --enable-preview -cp target/classes com.tutorials.java15.records.RecordsExample
 ```
+
+### Run the examples
+
+Every class in the table below has its own `main`, which prints the same deterministic demo that
+the regression suite compares with `tests/regression/golden/`. From this folder, on the JDK in
+`.java-version`:
+
+```bash
+make run DEMO=com.tutorials.java15.textblocks.TextBlocksExample   # one example
+make run-all      # compile once, then every class in the table; stops at the first failure
+make list-mains   # the classes run-all runs
+```
+
+Without make, with the JVM flags the test JVM gets from `pom.xml` (the Makefile's `JAVA_FLAGS`):
+
+```bash
+mvn -q compile && java --enable-preview -cp target/classes \
+     com.tutorials.java15.textblocks.TextBlocksExample
+```
+
+### Main class per feature
+
+| Feature | Main class |
+|---|---|
+| Reimplemented `DatagramSocket` | `com.tutorials.java15.datagramsocket.DatagramSocketExample` |
+| EdDSA signatures (Ed25519 / Ed448) | `com.tutorials.java15.eddsa.EdDsaExample` |
+| Helpful NPE messages on by default | `com.tutorials.java15.helpfulnpe.HelpfulNpeExample` |
+| Hidden classes | `com.tutorials.java15.hiddenclasses.HiddenClassesExample` |
+| JVM / tooling changes (ZGC and Shenandoah production, biased locking, Nashorn removed) | `com.tutorials.java15.jvmchanges.JvmChangesExample` |
+| Pattern matching for `instanceof` | `com.tutorials.java15.patternmatching.PatternMatchingExample` |
+| Records | `com.tutorials.java15.records.RecordsExample` |
+| Sealed classes | `com.tutorials.java15.sealedclasses.SealedClassesExample` |
+| Smaller APIs (`Math.absExact`, `TreeMap` overrides, Unicode 13, ...) | `com.tutorials.java15.smallapis.SmallApisExample` |
+| `String.formatted`, `stripIndent`, `translateEscapes`, `CharSequence.isEmpty` | `com.tutorials.java15.stringapi.StringApiExample` |
+| Text blocks | `com.tutorials.java15.textblocks.TextBlocksExample` |
 
 ## Upgrading from Java 14
 

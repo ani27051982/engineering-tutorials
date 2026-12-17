@@ -46,5 +46,13 @@ assert interpolation_search([7, 7, 7, 7], 7) == 0
 * Computing the product in 32-bit integers in other languages: overflow.
 * Returning the first hit instead of the leftmost copy.
 
+## How to run
+Run the demo in `main()` at the end of `interpolation_search.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.searching.interpolationsearch.interpolation_search
+```
+
 ## Related lessons
 [binarysearch](../binarysearch/README.md), [jumpsearch](../jumpsearch/README.md).

@@ -2,6 +2,17 @@
 
 `single_number` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `bitmanipulation_singlenumber`.
+
+```bash
+cd dsa/rust
+cargo run --example bitmanipulation_singlenumber    # or: make run EXAMPLE=bitmanipulation_singlenumber
+```
+
 ## What it is
 
 Every value in the list appears exactly twice, except one: find it in one pass with O(1) extra

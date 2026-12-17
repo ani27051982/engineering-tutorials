@@ -28,3 +28,367 @@ path = "tests/regression/main.rs"
 [dev-dependencies]
 # Used only by the regression suite to read the shared JSON fixtures.
 serde_json = "1"
+
+# Runnable demos, one per lesson (see "Running the lessons" in README.md). Rust cannot put
+# `fn main` inside a library module, so each lesson folder has a `demo.rs`
+# next to its `mod.rs`, built as an example that uses the crate like any other
+# caller: `cargo run --example <name>`. Names: data structures use the topic
+# (`array`), algorithms use `<category>_<algorithm>` (`sorting_mergesort`).
+# A new lesson adds its demo here; the regression test
+# `lessons_every_lesson_has_a_demo` checks that none is missing.
+
+[[example]]
+name = "array"
+path = "datastructures/array/demo.rs"
+
+[[example]]
+name = "balancedtree"
+path = "datastructures/balancedtree/demo.rs"
+
+[[example]]
+name = "binarysearchtree"
+path = "datastructures/binarysearchtree/demo.rs"
+
+[[example]]
+name = "binarytree"
+path = "datastructures/binarytree/demo.rs"
+
+[[example]]
+name = "disjointset"
+path = "datastructures/disjointset/demo.rs"
+
+[[example]]
+name = "graph"
+path = "datastructures/graph/demo.rs"
+
+[[example]]
+name = "hashtable"
+path = "datastructures/hashtable/demo.rs"
+
+[[example]]
+name = "heap"
+path = "datastructures/heap/demo.rs"
+
+[[example]]
+name = "linkedlist"
+path = "datastructures/linkedlist/demo.rs"
+
+[[example]]
+name = "matrix"
+path = "datastructures/matrix/demo.rs"
+
+[[example]]
+name = "queue"
+path = "datastructures/queue/demo.rs"
+
+[[example]]
+name = "rangequery"
+path = "datastructures/rangequery/demo.rs"
+
+[[example]]
+name = "stack"
+path = "datastructures/stack/demo.rs"
+
+[[example]]
+name = "string"
+path = "datastructures/string/demo.rs"
+
+[[example]]
+name = "trie"
+path = "datastructures/trie/demo.rs"
+
+[[example]]
+name = "backtracking_nqueens"
+path = "algorithms/backtracking/nqueens/demo.rs"
+
+[[example]]
+name = "backtracking_permutations"
+path = "algorithms/backtracking/permutations/demo.rs"
+
+[[example]]
+name = "backtracking_ratinamaze"
+path = "algorithms/backtracking/ratinamaze/demo.rs"
+
+[[example]]
+name = "backtracking_subsets"
+path = "algorithms/backtracking/subsets/demo.rs"
+
+[[example]]
+name = "backtracking_sudokusolver"
+path = "algorithms/backtracking/sudokusolver/demo.rs"
+
+[[example]]
+name = "bitmanipulation_bitmasksubsets"
+path = "algorithms/bitmanipulation/bitmasksubsets/demo.rs"
+
+[[example]]
+name = "bitmanipulation_countsetbits"
+path = "algorithms/bitmanipulation/countsetbits/demo.rs"
+
+[[example]]
+name = "bitmanipulation_poweroftwo"
+path = "algorithms/bitmanipulation/poweroftwo/demo.rs"
+
+[[example]]
+name = "bitmanipulation_singlenumber"
+path = "algorithms/bitmanipulation/singlenumber/demo.rs"
+
+[[example]]
+name = "divideandconquer_closestpair"
+path = "algorithms/divideandconquer/closestpair/demo.rs"
+
+[[example]]
+name = "divideandconquer_mergesort"
+path = "algorithms/divideandconquer/mergesort/demo.rs"
+
+[[example]]
+name = "divideandconquer_quickselect"
+path = "algorithms/divideandconquer/quickselect/demo.rs"
+
+[[example]]
+name = "divideandconquer_strassen"
+path = "algorithms/divideandconquer/strassen/demo.rs"
+
+[[example]]
+name = "dynamicprogramming_coinchange"
+path = "algorithms/dynamicprogramming/coinchange/demo.rs"
+
+[[example]]
+name = "dynamicprogramming_editdistance"
+path = "algorithms/dynamicprogramming/editdistance/demo.rs"
+
+[[example]]
+name = "dynamicprogramming_fibonacci"
+path = "algorithms/dynamicprogramming/fibonacci/demo.rs"
+
+[[example]]
+name = "dynamicprogramming_knapsack"
+path = "algorithms/dynamicprogramming/knapsack/demo.rs"
+
+[[example]]
+name = "dynamicprogramming_longestcommonsubsequence"
+path = "algorithms/dynamicprogramming/longestcommonsubsequence/demo.rs"
+
+[[example]]
+name = "dynamicprogramming_longestincreasingsubsequence"
+path = "algorithms/dynamicprogramming/longestincreasingsubsequence/demo.rs"
+
+[[example]]
+name = "dynamicprogramming_matrixchainmultiplication"
+path = "algorithms/dynamicprogramming/matrixchainmultiplication/demo.rs"
+
+[[example]]
+name = "graphordering_kosaraju"
+path = "algorithms/graphordering/kosaraju/demo.rs"
+
+[[example]]
+name = "graphordering_tarjan"
+path = "algorithms/graphordering/tarjan/demo.rs"
+
+[[example]]
+name = "graphordering_topologicalsortdfs"
+path = "algorithms/graphordering/topologicalsortdfs/demo.rs"
+
+[[example]]
+name = "graphordering_topologicalsortkahn"
+path = "algorithms/graphordering/topologicalsortkahn/demo.rs"
+
+[[example]]
+name = "graphtraversal_bfs"
+path = "algorithms/graphtraversal/bfs/demo.rs"
+
+[[example]]
+name = "graphtraversal_bipartitecheck"
+path = "algorithms/graphtraversal/bipartitecheck/demo.rs"
+
+[[example]]
+name = "graphtraversal_connectedcomponents"
+path = "algorithms/graphtraversal/connectedcomponents/demo.rs"
+
+[[example]]
+name = "graphtraversal_cycledetection"
+path = "algorithms/graphtraversal/cycledetection/demo.rs"
+
+[[example]]
+name = "graphtraversal_dfs"
+path = "algorithms/graphtraversal/dfs/demo.rs"
+
+[[example]]
+name = "greedy_activityselection"
+path = "algorithms/greedy/activityselection/demo.rs"
+
+[[example]]
+name = "greedy_fractionalknapsack"
+path = "algorithms/greedy/fractionalknapsack/demo.rs"
+
+[[example]]
+name = "greedy_huffmancoding"
+path = "algorithms/greedy/huffmancoding/demo.rs"
+
+[[example]]
+name = "greedy_jobsequencing"
+path = "algorithms/greedy/jobsequencing/demo.rs"
+
+[[example]]
+name = "math_fastpower"
+path = "algorithms/math/fastpower/demo.rs"
+
+[[example]]
+name = "math_gcdlcm"
+path = "algorithms/math/gcdlcm/demo.rs"
+
+[[example]]
+name = "math_modularinverse"
+path = "algorithms/math/modularinverse/demo.rs"
+
+[[example]]
+name = "math_sieve"
+path = "algorithms/math/sieve/demo.rs"
+
+[[example]]
+name = "minimumspanningtree_kruskal"
+path = "algorithms/minimumspanningtree/kruskal/demo.rs"
+
+[[example]]
+name = "minimumspanningtree_prim"
+path = "algorithms/minimumspanningtree/prim/demo.rs"
+
+[[example]]
+name = "searching_binarysearch"
+path = "algorithms/searching/binarysearch/demo.rs"
+
+[[example]]
+name = "searching_binarysearchonanswer"
+path = "algorithms/searching/binarysearchonanswer/demo.rs"
+
+[[example]]
+name = "searching_exponentialsearch"
+path = "algorithms/searching/exponentialsearch/demo.rs"
+
+[[example]]
+name = "searching_interpolationsearch"
+path = "algorithms/searching/interpolationsearch/demo.rs"
+
+[[example]]
+name = "searching_jumpsearch"
+path = "algorithms/searching/jumpsearch/demo.rs"
+
+[[example]]
+name = "searching_linearsearch"
+path = "algorithms/searching/linearsearch/demo.rs"
+
+[[example]]
+name = "searching_ternarysearch"
+path = "algorithms/searching/ternarysearch/demo.rs"
+
+[[example]]
+name = "shortestpath_astar"
+path = "algorithms/shortestpath/astar/demo.rs"
+
+[[example]]
+name = "shortestpath_bellmanford"
+path = "algorithms/shortestpath/bellmanford/demo.rs"
+
+[[example]]
+name = "shortestpath_dijkstra"
+path = "algorithms/shortestpath/dijkstra/demo.rs"
+
+[[example]]
+name = "shortestpath_floydwarshall"
+path = "algorithms/shortestpath/floydwarshall/demo.rs"
+
+[[example]]
+name = "slidingwindow_longestsubstringwithoutrepeats"
+path = "algorithms/slidingwindow/longestsubstringwithoutrepeats/demo.rs"
+
+[[example]]
+name = "slidingwindow_maxsumsubarray"
+path = "algorithms/slidingwindow/maxsumsubarray/demo.rs"
+
+[[example]]
+name = "slidingwindow_minimumwindowsubstring"
+path = "algorithms/slidingwindow/minimumwindowsubstring/demo.rs"
+
+[[example]]
+name = "sorting_bubblesort"
+path = "algorithms/sorting/bubblesort/demo.rs"
+
+[[example]]
+name = "sorting_bucketsort"
+path = "algorithms/sorting/bucketsort/demo.rs"
+
+[[example]]
+name = "sorting_countingsort"
+path = "algorithms/sorting/countingsort/demo.rs"
+
+[[example]]
+name = "sorting_heapsort"
+path = "algorithms/sorting/heapsort/demo.rs"
+
+[[example]]
+name = "sorting_insertionsort"
+path = "algorithms/sorting/insertionsort/demo.rs"
+
+[[example]]
+name = "sorting_mergesort"
+path = "algorithms/sorting/mergesort/demo.rs"
+
+[[example]]
+name = "sorting_quicksort"
+path = "algorithms/sorting/quicksort/demo.rs"
+
+[[example]]
+name = "sorting_radixsort"
+path = "algorithms/sorting/radixsort/demo.rs"
+
+[[example]]
+name = "sorting_selectionsort"
+path = "algorithms/sorting/selectionsort/demo.rs"
+
+[[example]]
+name = "sorting_shellsort"
+path = "algorithms/sorting/shellsort/demo.rs"
+
+[[example]]
+name = "sorting_timsort"
+path = "algorithms/sorting/timsort/demo.rs"
+
+[[example]]
+name = "stringmatching_kmp"
+path = "algorithms/stringmatching/kmp/demo.rs"
+
+[[example]]
+name = "stringmatching_manacher"
+path = "algorithms/stringmatching/manacher/demo.rs"
+
+[[example]]
+name = "stringmatching_naive"
+path = "algorithms/stringmatching/naive/demo.rs"
+
+[[example]]
+name = "stringmatching_rabinkarp"
+path = "algorithms/stringmatching/rabinkarp/demo.rs"
+
+[[example]]
+name = "stringmatching_zalgorithm"
+path = "algorithms/stringmatching/zalgorithm/demo.rs"
+
+[[example]]
+name = "twopointers_containerwithmostwater"
+path = "algorithms/twopointers/containerwithmostwater/demo.rs"
+
+[[example]]
+name = "twopointers_pairsum"
+path = "algorithms/twopointers/pairsum/demo.rs"
+
+[[example]]
+name = "twopointers_removeduplicates"
+path = "algorithms/twopointers/removeduplicates/demo.rs"
+
+[[example]]
+name = "twopointers_threesum"
+path = "algorithms/twopointers/threesum/demo.rs"
+
+[[example]]
+name = "twopointers_validpalindrome"
+path = "algorithms/twopointers/validpalindrome/demo.rs"

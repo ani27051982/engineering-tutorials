@@ -50,3 +50,14 @@ registry.create('weekly').sections[0].paragraphs; // [] (untouched)
 - Registering the caller's object instead of a copy: later edits leak into
   every future clone.
 - Using `structuredClone` and then calling a method on the result.
+
+## How to run
+
+`document-prototype.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node creational/prototype/document-prototype.js
+```

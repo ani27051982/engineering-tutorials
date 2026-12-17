@@ -39,4 +39,27 @@ public final class ContainerWithMostWater {
         }
         return best;
     }
+
+    /**
+     * Demo of the container with most water: start with the widest pair of lines and always
+     * move the shorter one inward. Shows the classic example, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.twopointers.containerwithmostwater.ContainerWithMostWater}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Container with most water ==");
+        List<Integer> heights = List.of(1, 8, 6, 2, 5, 4, 8, 3, 7);
+        // Lines 1 and 8 (heights 8 and 7, width 7): area 7 * 7 = 49.
+        System.out.println("maxArea(" + heights + ") -> " + maxArea(heights));
+        System.out.println("maxArea([4, 3, 2, 1, 4]) -> " + maxArea(List.of(4, 3, 2, 1, 4)) + " (the two ends)");
+        // Edge case: fewer than two lines hold no water.
+        System.out.println("maxArea([5]) -> " + maxArea(List.of(5)) + ", maxArea([]) -> " + maxArea(List.of()));
+        try {
+            maxArea(null);
+        } catch (NullPointerException e) {
+            System.out.println("maxArea(null) -> error: NullPointerException (a list is required)");
+        }
+    }
 }

@@ -78,3 +78,14 @@ assert result.steps == ("open", "header", "row:1", "close")
 - Quoting a CSV value without doubling the quotes inside it.
 - Making every step abstract: steps most formats do not need should be hooks
   with a do-nothing default.
+
+## How to run
+
+The `main()` at the end of [exporter.py](exporter.py) is a runnable demo (the
+same rows through the CSV and Markdown exporters, and the steps the template
+ran); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m behavioral.templatemethod.exporter
+```

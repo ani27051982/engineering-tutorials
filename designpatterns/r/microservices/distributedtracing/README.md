@@ -125,3 +125,14 @@ sure the error paths end it too (see `tests/integration/test-observability-stack
 - Deciding sampling again in each service instead of honouring the flag.
 - Forgetting to end a span on the error path (use `on.exit()` or `tryCatch(finally = )`), so the
   trace shows a hole exactly where the failure was.
+
+## How to run
+
+`distributedtracing.R` ends with a demo that exercises this lesson and prints each step;
+it sits in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed
+as a script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/distributedtracing/distributedtracing.R
+```

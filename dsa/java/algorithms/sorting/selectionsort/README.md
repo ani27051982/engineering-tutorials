@@ -35,6 +35,16 @@ SelectionSort.selectionSort(List.of(64, 25, 12, 22, 11)); // [11, 12, 22, 25, 64
 - Swapping inside the inner loop every time a smaller element appears (that is a different,
   worse algorithm); remember the index, swap once.
 
+## How to run
+`SelectionSort` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.sorting.selectionsort.SelectionSort
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.sorting.selectionsort.SelectionSort
+```
+
 ## Related lessons
 [heapsort](../heapsort/README.md) (selection with a heap), [bubblesort](../bubblesort/README.md),
 [insertionsort](../insertionsort/README.md).

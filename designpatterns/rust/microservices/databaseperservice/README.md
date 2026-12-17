@@ -78,3 +78,17 @@ assert_eq!(customers.available_credit("c1"), Ok(10_000));
 * A non-idempotent release: a retried compensation hands out extra credit.
 * Calling another service inside a local database transaction and assuming
   both commit together.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example microservices_databaseperservice
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

@@ -181,3 +181,51 @@ create_exporter <- function(format, columns) {
     export_error(sprintf("unknown export format '%s'", format), "unknown_format_error")
   )
 }
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Template Method lesson: runs only when this file is executed.
+#'
+#' Exports the same rows as CSV (with and without a header) and as a Markdown
+#' table; export() fixes the steps, the subclasses only fill them in.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript behavioral/templatemethod/templatemethod.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Template Method ==\n")
+  columns <- c("sku", "name", "price")
+  rows <- list(c("A1", "Pen", "1.50"), c("B2", "Notebook, A5", "3.20"))
+  print_lines <- function(lines) cat(paste0("  ", lines), sep = "\n")
+  for (format in c("csv", "csv_no_header", "markdown")) {
+    result <- create_exporter(format, columns)$export(rows)
+    # The steps log shows the fixed skeleton; skipped hooks are not logged.
+    show(sprintf("create_exporter('%s')$export(rows) steps", format), paste(result$steps, collapse = " > "))
+    print_lines(result$lines)
+  }
+  # Edge case: no rows still runs header and footer hooks.
+  show("markdown export(list()) steps", paste(create_exporter("markdown", columns)$export(list())$steps, collapse = " > "))
+  show("export a row with 2 of 3 cells", attempt(create_exporter("csv", columns)$export(list(c("A1", "Pen")))))
+  show("create_exporter('xml', columns)", attempt(create_exporter("xml", columns)))
+})

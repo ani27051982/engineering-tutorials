@@ -52,5 +52,13 @@ floyd_warshall(3, list(c(0, 1, 2), c(1, 2, 3)), directed = TRUE)
 * Initialising a parallel edge by overwriting instead of taking the minimum.
 * Adding to "infinity" in fixed-width integers (overflow); R's `Inf` is safe.
 
+## How to run
+[`floyd_warshall.R`](floyd_warshall.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/shortestpath/floydwarshall/floyd_warshall.R
+```
+
 ## Related lessons
 [bellmanford](../bellmanford/README.md), [dijkstra](../dijkstra/README.md).

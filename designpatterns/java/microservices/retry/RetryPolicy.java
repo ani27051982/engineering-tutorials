@@ -1,5 +1,7 @@
 package microservices.retry;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.LongUnaryOperator;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -75,6 +77,60 @@ public final class RetryPolicy {
                 // No sleep after the final attempt: there is nothing left to wait for.
                 sleeper.sleep(jitter.applyAsLong(config.delayFor(attempt - 1)));
             }
+        }
+    }
+
+    /**
+     * Runnable demo of the Retry lesson with a recording sleeper (nothing really sleeps): a flaky
+     * call succeeds on the third attempt after capped exponential backoff, a call that keeps
+     * failing gives up with {@link RetryExhaustedException}, a non-retryable failure is re-thrown
+     * at once, and an invalid configuration is rejected.
+     *
+     * <p>Run from {@code designpatterns/java}: {@code make run CLASS=microservices.retry.RetryPolicy}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Retry: RetryPolicy ==");
+        RetryConfig config = new RetryConfig(4, 100, 2, 250);
+        System.out.println("RetryConfig(4 attempts, base 100, x2, max 250) -> delays " + config.delayFor(0) + ", "
+                + config.delayFor(1) + ", " + config.delayFor(2) + " (capped)");
+        // The sleeper is injected, so the demo records the waits instead of blocking.
+        List<Long> waits = new ArrayList<>();
+        RetryPolicy retry = new RetryPolicy(config, waits::add);
+        int[] calls = {0};
+        String body = retry.execute(() -> {
+            calls[0]++;
+            if (calls[0] < 3) {
+                throw new IllegalStateException("timeout #" + calls[0]);
+            }
+            return "200 OK";
+        });
+        System.out.println("flaky call -> " + body + " after " + calls[0] + " attempts, slept " + waits);
+
+        waits.clear();
+        try {
+            retry.execute(() -> {
+                throw new IllegalStateException("connection refused");
+            });
+        } catch (RetryExhaustedException e) {
+            System.out.println("always failing -> error: " + e.getMessage() + " (attempts " + e.attempts()
+                    + ", slept " + waits + ")");
+        }
+        // Only transient failures are worth retrying; a bad request will fail the same way again.
+        RetryPolicy selective = new RetryPolicy(config, waits::add, d -> d, e -> e instanceof IllegalStateException);
+        waits.clear();
+        try {
+            selective.execute(() -> {
+                throw new IllegalArgumentException("400 bad request");
+            });
+        } catch (IllegalArgumentException e) {
+            System.out.println("non-retryable failure -> error: " + e.getMessage() + " (slept " + waits + ")");
+        }
+        try {
+            new RetryConfig(0, 100, 2, 250);
+        } catch (IllegalArgumentException e) {
+            System.out.println("RetryConfig(0 attempts) -> error: " + e.getMessage());
         }
     }
 }

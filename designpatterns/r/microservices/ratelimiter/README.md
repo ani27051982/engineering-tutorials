@@ -91,3 +91,14 @@ limiter$try_acquire("free-key")
   unsigned maths, wrapping to a huge refill).
 * An override that resets the bucket to full, handing out free tokens.
 * One global bucket for all clients, so one client can starve the others.
+
+## How to run
+
+`ratelimiter.R` ends with a demo that exercises this lesson and prints each step; it
+sits in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as
+a script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/ratelimiter/ratelimiter.R
+```

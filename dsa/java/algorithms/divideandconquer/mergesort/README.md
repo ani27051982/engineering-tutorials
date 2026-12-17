@@ -45,6 +45,16 @@ There are no error cases; the input is not modified.
 - Adding 1 instead of `len(left) - i` when a right value is taken.
 - Counting in an `int`: a reversed list of 100,000 values has ~5·10⁹ inversions.
 
+## How to run
+`MergeSortInversions` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.divideandconquer.mergesort.MergeSortInversions
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.divideandconquer.mergesort.MergeSortInversions
+```
+
 ## Related lessons
 - [sorting/mergesort](../../sorting/mergesort/README.md): the same algorithm as a stable sort.
 - [quickselect](../quickselect/README.md): divide and conquer that recurses into one side only.

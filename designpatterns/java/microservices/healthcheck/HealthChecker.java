@@ -2,6 +2,7 @@ package microservices.healthcheck;
 
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
@@ -141,5 +142,51 @@ public final class HealthChecker {
         } catch (RuntimeException e) {
             return CheckResult.down("check failed: " + e.getMessage());
         }
+    }
+
+    /**
+     * Runnable demo of the Health Check lesson on a fake clock: liveness answers "is the process
+     * alive" and ignores dependencies, readiness aggregates the registered checks (a failing
+     * non-critical check makes it DEGRADED but still 200, a failing critical one DOWN and 503),
+     * results are cached for the TTL, and a check that throws counts as DOWN.
+     *
+     * <p>Run from {@code designpatterns/java}:
+     * {@code make run CLASS=microservices.healthcheck.HealthChecker}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Health Check: HealthChecker ==");
+        AtomicLong now = new AtomicLong();
+        boolean[] dbUp = {true};
+        boolean[] recsUp = {true};
+        HealthChecker health = new HealthChecker(now::get, 5_000);
+        health.register("database", true, () -> dbUp[0] ? CheckResult.up("ping 3 ms") : CheckResult.down("no ping"));
+        health.register("recommendations", false, () -> recsUp[0] ? CheckResult.up("") : CheckResult.down("circuit open"));
+        show("t=0 all up, readiness", health.readiness());
+        recsUp[0] = false;
+        // Still inside the TTL: the cached results are served, so the outage is not visible yet.
+        now.set(1_000);
+        show("t=1000 recommendations down (cached)", health.readiness());
+        now.set(5_000);
+        show("t=5000 cache expired", health.readiness());
+        dbUp[0] = false;
+        now.set(10_000);
+        show("t=10000 database down", health.readiness());
+        show("liveness", health.liveness());
+        health.register("search", false, () -> {
+            throw new IllegalStateException("search client not initialised");
+        });
+        now.set(15_000);
+        show("t=15000 search check throws", health.readiness());
+    }
+
+    private static void show(String label, HealthReport report) {
+        StringBuilder parts = new StringBuilder();
+        // HealthReport keeps an unordered copy; sort by name so the demo prints the same every run.
+        new TreeMap<>(report.components()).forEach((name, c) -> parts.append(parts.length() == 0 ? "" : ", ").append(name)
+                .append('=').append(c.status()).append(c.details().isEmpty() ? "" : " (" + c.details() + ")"));
+        System.out.println(label + " -> " + report.status() + " HTTP " + report.httpStatus()
+                + (parts.length() == 0 ? "" : " [" + parts + "]"));
     }
 }

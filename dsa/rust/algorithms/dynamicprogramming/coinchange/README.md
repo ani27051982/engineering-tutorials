@@ -2,6 +2,17 @@
 
 `coin_change` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `dynamicprogramming_coinchange`.
+
+```bash
+cd dsa/rust
+cargo run --example dynamicprogramming_coinchange    # or: make run EXAMPLE=dynamicprogramming_coinchange
+```
+
 ## What it is
 
 Given coin denominations with an unlimited supply of each, find the fewest coins that sum to an

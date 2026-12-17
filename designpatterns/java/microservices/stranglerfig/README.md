@@ -9,6 +9,18 @@ mode legacy still answers, while `GET`s are also sent to the modern service
 and any difference is recorded, so new code is tested on real traffic before
 anyone depends on it.
 
+## How to run
+
+`StranglerRouter.java` has a `main` that runs this lesson on a small example and prints one line per step: requests go to the legacy monolith until a route prefix is moved. In shadow mode legacy still answers while the new service is called too and differences are recorded; after `migrate` the new service answers; `rollback` puts legacy back in one call. Invalid prefixes and double migrations are rejected.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.stranglerfig.StranglerRouter
+# or without make:
+mvn -q compile && java -cp target/classes microservices.stranglerfig.StranglerRouter
+```
+
 ## How it works
 
 - Each routed prefix has a mode: `shadow` or `migrated`. A prefix must

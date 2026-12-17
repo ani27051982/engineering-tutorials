@@ -269,4 +269,46 @@ public final class HttpRequest {
             return new HttpRequest(this);
         }
     }
+
+    /**
+     * Runnable demo of the Builder lesson: a full POST request built step by step, the defaults
+     * of a minimal GET, a builder reused after {@code build()} without changing the first request,
+     * and the validation that {@code build()} runs once over the whole combination.
+     *
+     * <p>Run from {@code designpatterns/java}: {@code make run CLASS=creational.builder.HttpRequest}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Builder: HttpRequest ==");
+        Builder builder = builder()
+                .method("post")
+                .url("https://api.example.com/orders")
+                .header("Content-Type", "application/json")
+                .queryParam("dryRun", "true")
+                .queryParam("note", "a b&c")
+                .body("{\"sku\":\"A1\"}")
+                .timeout(Duration.ofSeconds(5));
+        HttpRequest post = builder.build();
+        System.out.println("POST request -> method=" + post.method() + ", headers=" + post.headers()
+                + ", body=" + post.body().orElse("") + ", timeout=" + post.timeout());
+        // fullUrl() URL-encodes each query value, so "a b&c" cannot break the query string.
+        System.out.println("fullUrl() -> " + post.fullUrl());
+        HttpRequest get = builder().url("https://example.com/health").build();
+        System.out.println("minimal GET -> method=" + get.method() + ", body present=" + get.body().isPresent()
+                + ", timeout=" + get.timeout() + " (DEFAULT_TIMEOUT)");
+        // The built request copied the builder's maps, so later builder calls cannot reach it.
+        builder.header("X-Late", "1");
+        System.out.println("builder.header(X-Late) after build -> first request headers still " + post.headers());
+        try {
+            builder().url("https://example.com").body("oops").build();
+        } catch (IllegalStateException e) {
+            System.out.println("GET with a body -> error: " + e.getMessage());
+        }
+        try {
+            builder().method("POST").build();
+        } catch (IllegalStateException e) {
+            System.out.println("POST without url -> error: " + e.getMessage());
+        }
+    }
 }

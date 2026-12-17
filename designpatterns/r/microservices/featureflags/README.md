@@ -89,3 +89,14 @@ flags$evaluate("missing", EvaluationContext("u"), TRUE)$reason # "unknown_flag"
 - A kill switch that is checked after the allowlist, so testers can never be
   switched off in an emergency.
 - Forgetting to delete flags after the rollout reaches 100 %.
+
+## How to run
+
+`featureflags.R` ends with a demo that exercises this lesson and prints each step; it
+sits in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as
+a script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/featureflags/featureflags.R
+```

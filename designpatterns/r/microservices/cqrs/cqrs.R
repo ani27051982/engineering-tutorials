@@ -159,3 +159,59 @@ CatalogProjector <- R6::R6Class(
   ),
   private = list(write_model = NULL, view = NULL)
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the CQRS lesson: runs only when this file is executed.
+#'
+#' Sends commands to the CatalogWriteModel, projects its events into a
+#' denormalised ProductListView, and shows projection lag and a rejected command.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/cqrs/cqrs.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== CQRS ==\n")
+  write <- CatalogWriteModel$new()
+  view <- ProductListView$new()
+  projector <- CatalogProjector$new(write, view)
+  write$create_product("pen-1", "Gel pen", "stationery", 250)
+  write$create_product("nb-1", "Notebook", "stationery", 450)
+  write$create_product("mug-1", "Mug", "kitchen", 900)
+  write$adjust_stock("pen-1", 20)
+  # The read side is eventually consistent: it sees nothing until projected.
+  show("lag() before projecting", projector$lag())
+  show("project() applied events", projector$project())
+  rows <- function(category) vapply(view$list_category(category), function(r)
+    sprintf("%s %s %d %s", r$sku, r$name, r$price_cents, if (r$in_stock) "in-stock" else "sold-out"), "")
+  show("view$categories()", view$categories())
+  show("list_category('stationery')", rows("stationery"))
+  write$change_price("nb-1", 399)
+  show("change_price('nb-1', 399); lag()", projector$lag())
+  projector$project()
+  show("after project(): list_category('stationery')", rows("stationery"))
+  show("list_category('garden') (unknown)", length(view$list_category("garden")))
+  show("adjust_stock('mug-1', -1)", attempt(write$adjust_stock("mug-1", -1)))
+  show("create_product('pen-1', ...) again", attempt(write$create_product("pen-1", "Pen", "stationery", 100)))
+})

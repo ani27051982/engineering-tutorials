@@ -168,3 +168,54 @@ export class DisjointSet {
     }
   }
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link DisjointSet}: unions that merge groups, connectivity queries, set
+ * sizes and counts, the canonical group listing, and the errors for bad elements.
+ *
+ * Run from `dsa/nodejs`: `node datastructures/disjointset/disjoint-set.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Disjoint set (union-find) ==');
+  const ds = new DisjointSet(6);
+  console.log(`new DisjointSet(6) -> count ${ds.count()}, groups ${show(ds.groups())}`);
+  // Union by rank keeps trees shallow; path compression flattens them on every find.
+  run('union(0, 1), union(1, 2), union(3, 4)', () => [ds.union(0, 1), ds.union(1, 2), ds.union(3, 4)]);
+  run('union(0, 2) (already together)', () => ds.union(0, 2));
+  run('connected(0, 2), connected(0, 3)', () => [ds.connected(0, 2), ds.connected(0, 3)]);
+  run('sizeOf(1), count()', () => [ds.sizeOf(1), ds.count()]);
+  run('find(2) === find(0) (same representative)', () => ds.find(2) === ds.find(0));
+  run('groups()', () => ds.groups());
+  run('edge case: new DisjointSet(0).count()', () => new DisjointSet(0).count());
+  run('find(6) (out of range)', () => ds.find(6));
+  run('new DisjointSet(-1)', () => new DisjointSet(-1));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

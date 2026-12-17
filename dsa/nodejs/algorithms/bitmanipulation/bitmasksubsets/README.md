@@ -42,5 +42,15 @@ bitmaskSubsets([]);          // [[]]
 - Stopping at `mask < 2^n - 1`: the full set is lost.
 - `1 << n` for `n >= 31` in JavaScript overflows 32 bits (another reason for the limit).
 
+## How to run
+`bitmask-subsets.js` ends with a small `main()` demo that prints each step. It runs only
+when the file is executed directly; importing it (as the tests and `index.js` do) prints
+nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/bitmanipulation/bitmasksubsets/bitmask-subsets.js
+```
+
 ## Related lessons
 [subsets](../../backtracking/subsets/README.md), [countsetbits](../countsetbits/README.md).

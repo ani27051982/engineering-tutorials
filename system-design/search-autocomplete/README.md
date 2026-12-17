@@ -340,6 +340,17 @@ suggestion requests per search after the client waits for a pause in typing
 | One shard down | prefixes in its range get nothing | in production: replicas per shard; the router can return what the other shards answered for scatter-gather prefixes |
 | Hot prefix (`w` during a storm) | one shard overloaded | balanced boundaries, replicas, edge caching of short prefixes |
 
+## How to run
+
+`make run` serves the demo index from [autocomplete/http_api.py](autocomplete/http_api.py) on port 8084 (see [API](#api)), and `make run-all` runs the query-log workload in [autocomplete/workload.py](autocomplete/workload.py), which finishes on its own (commands run from this folder):
+
+```bash
+make run        # python3 -m autocomplete.http_api -> http://127.0.0.1:8084 (Ctrl-C to stop)
+curl 'http://127.0.0.1:8084/suggest?q=wea'
+curl 'http://127.0.0.1:8084/suggest?q=amzon'
+make run-all    # python3 -m autocomplete.workload (finishes on its own)
+```
+
 ## Tests
 
 ```

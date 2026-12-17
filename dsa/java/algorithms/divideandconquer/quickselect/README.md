@@ -42,6 +42,16 @@ QuickSelect.quickselect(new int[] {7, 7, 7}, 3);          // 7
 - A Hoare-style partition that does not move on all-equal input, looping forever.
 - Partitioning the caller's array in place.
 
+## How to run
+`QuickSelect` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.divideandconquer.quickselect.QuickSelect
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.divideandconquer.quickselect.QuickSelect
+```
+
 ## Related lessons
 - [sorting/quicksort](../../sorting/quicksort/README.md): the same partition, both sides.
 - [mergesort](../mergesort/README.md): the other half of the divide-and-conquer pair.

@@ -2,6 +2,18 @@
 
 Package `tutorials/dsa/algorithms/greedy/activityselection`, file `activity_selection.go`.
 
+## How to run
+
+The demo runs the lesson's code on small inputs and prints each step, the
+edge cases and, where the API can fail, the error it returns. Go cannot put a
+runnable `main` in a library package, so the demo is `demo/main.go`, a small
+`package main` next to the lesson. Run it from the language folder:
+
+```bash
+cd dsa/go
+go run ./algorithms/greedy/activityselection/demo
+```
+
 ## What it is
 
 Given activities `[start, finish]` sharing one resource (a room, a machine),

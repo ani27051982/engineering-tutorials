@@ -79,3 +79,14 @@ root$find_by_extension("txt")  # "root/c.txt" "root/docs/a.txt"
 * `grepl(".txt", name)`: the dot is a regex wildcard and the match is anywhere, so
   `notes.txt.bak` and `atxt` both match.
 * `sort()` / `order()` without `method = "radix"`: the order follows the locale.
+
+## How to run
+
+`composite.R` ends with a demo that exercises this lesson and prints each step; it sits
+in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript structural/composite/composite.R
+```

@@ -1,5 +1,7 @@
 package algorithms.backtracking.sudokusolver;
 
+import java.util.Arrays;
+
 /**
  * Sudoku solver: fill a 9x9 grid so every row, column and 3x3 box holds 1..9 once, by
  * backtracking over the empty cells. Exponential in the worst case, fast on real puzzles.
@@ -107,5 +109,54 @@ public final class SudokuSolver {
             }
         }
         return true;
+    }
+
+    /**
+     * Demo of the sudoku solver: fills a classic puzzle by backtracking over the empty cells and
+     * prints the solved grid, leaves the input untouched, then catches two errors (clashing
+     * givens and a wrong shape).
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.backtracking.sudokusolver.SudokuSolver}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Sudoku solver ==");
+        int[][] puzzle = {
+            {5, 3, 0, 0, 7, 0, 0, 0, 0},
+            {6, 0, 0, 1, 9, 5, 0, 0, 0},
+            {0, 9, 8, 0, 0, 0, 0, 6, 0},
+            {8, 0, 0, 0, 6, 0, 0, 0, 3},
+            {4, 0, 0, 8, 0, 3, 0, 0, 1},
+            {7, 0, 0, 0, 2, 0, 0, 0, 6},
+            {0, 6, 0, 0, 0, 0, 2, 8, 0},
+            {0, 0, 0, 4, 1, 9, 0, 0, 5},
+            {0, 0, 0, 0, 8, 0, 0, 7, 9},
+        };
+        // Try 1..9 in each empty cell; a digit that leads to a dead end is reset to 0 on the way back.
+        int[][] solved = sudokuSolve(puzzle);
+        System.out.println("sudokuSolve(puzzle with 51 empty cells) ->");
+        for (int[] row : solved) {
+            StringBuilder line = new StringBuilder("  ");
+            for (int v : row) {
+                line.append(v);
+            }
+            System.out.println(line);
+        }
+        System.out.println("input afterwards, first row -> " + Arrays.toString(puzzle[0]) + " (not modified)");
+        try {
+            int[][] clash = new int[9][9];
+            clash[0][0] = 5;
+            clash[0][8] = 5; // two 5s in row 0
+            sudokuSolve(clash);
+        } catch (IllegalArgumentException e) {
+            System.out.println("sudokuSolve(two 5s in row 0) -> error: " + e.getMessage());
+        }
+        // Edge case handled as an error: the grid must be exactly 9x9.
+        try {
+            sudokuSolve(new int[4][4]);
+        } catch (IllegalArgumentException e) {
+            System.out.println("sudokuSolve(4x4 grid) -> error: " + e.getMessage());
+        }
     }
 }

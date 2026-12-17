@@ -55,6 +55,14 @@ assert quickselect([3, 2, 3, 1, 2, 4, 5, 5, 6], 4) == 3
   Lomuto always removes the pivot from the range, so it terminates.
 * Sorting or partitioning the caller's list in place by accident.
 
+## How to run
+Run the demo in `main()` at the end of `quickselect.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.divideandconquer.quickselect.quickselect
+```
+
 ## Related lessons
 [Quick sort](../../sorting/quicksort/README.md) (same partition),
 [merge sort with inversions](../mergesort/README.md).

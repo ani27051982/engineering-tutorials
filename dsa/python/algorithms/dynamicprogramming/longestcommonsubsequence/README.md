@@ -39,3 +39,11 @@ assert lcs("abc", "def") == 0
 * Confusing subsequence with substring (contiguous): different recurrence.
 * Off-by-one between string indexes and table indexes (`table` has `len + 1` rows and columns).
 * Building the table with `[[0] * m] * n`: every row is the same list object.
+
+## How to run
+Run the demo in `main()` at the end of `longest_common_subsequence.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.dynamicprogramming.longestcommonsubsequence.longest_common_subsequence
+```

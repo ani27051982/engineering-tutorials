@@ -134,3 +134,61 @@ OrderDetailsComposer <- R6::R6Class(
   ),
   private = list(users = NULL, orders = NULL, recommendations = NULL)
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the API Composition lesson: runs only when this file is executed.
+#'
+#' Builds one order-details response from three services with
+#' OrderDetailsComposer: required parts must succeed, an optional part may fail
+#' and is reported in `errors` instead.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/apicomposition/apicomposition.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== API Composition ==\n")
+  users <- list(get_user = function(id) if (id == "u-1") list(name = "Asha") else stop(sprintf("no user %s", id)))
+  orders <- list(get_order = function(id) list(items = list(
+    list(sku = "pen", quantity = 3, unit_price_cents = 250),
+    list(sku = "pad", quantity = 1, unit_price_cents = 900))))
+  recs_up <- TRUE
+  recommendations <- list(recommend = function(id) if (recs_up) c("ink", "eraser") else stop("recs timeout"))
+  composer <- OrderDetailsComposer$new(users, orders, recommendations)
+  d <- composer$get_order_details("u-1", "o-7")
+  show("get_order_details('u-1', 'o-7'): user / items / total cents",
+       list(d$user_name, d$item_count, d$total_cents))
+  show("recommendations / errors", list(paste(d$recommendations, collapse = " "), length(d$errors)))
+  # The optional part fails: the page still renders, minus recommendations.
+  recs_up <- FALSE
+  d <- composer$get_order_details("u-1", "o-7")
+  show("recommendations down: total / recommendations NULL? / errors", list(d$total_cents, is.null(d$recommendations), d$errors))
+  # A required part fails: the whole composition fails.
+  show("get_order_details('u-9', 'o-7')", attempt(composer$get_order_details("u-9", "o-7")))
+  # The generic ApiComposer underneath, used directly.
+  generic <- ApiComposer$new()
+  generic$add_part("a", TRUE, function() 1)$add_part("b", FALSE, function() NULL)
+  show("ApiComposer: part 'b' returning NULL is kept", "b" %in% names(generic$compose()$values))
+  show("add_part('a', ...) twice", attempt(generic$add_part("a", TRUE, function() 2)))
+})

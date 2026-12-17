@@ -34,3 +34,12 @@ dijkstra(2, [[0, 1, -1]], true, 0);                                   // throws 
 - Not skipping stale heap entries (`if (done[u]) continue`): correct but slow.
 - Using a linear scan for the minimum: O(V^2), fine for dense graphs but not sparse ones.
 - Returning `Infinity` where the shared fixtures expect `-1`.
+
+## How to run
+`dijkstra.js` ends with a small `main()` demo that prints each step. It runs only when the
+file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/shortestpath/dijkstra/dijkstra.js
+```

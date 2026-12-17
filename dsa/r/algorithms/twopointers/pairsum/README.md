@@ -34,3 +34,11 @@ pair_sum(c(1, 2, 3), 7)               # integer(0)
 * Running it on unsorted input: the "discard" rule is only valid when sorted.
 * `while (i <= j)`: pairs an element with itself.
 * Returning 1-based R positions; the shared fixtures are 0-based.
+
+## How to run
+[`pair_sum.R`](pair_sum.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/twopointers/pairsum/pair_sum.R
+```

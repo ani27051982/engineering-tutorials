@@ -2,6 +2,17 @@
 
 `sudoku_solve` and `parse_grid` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `backtracking_sudokusolver`.
+
+```bash
+cd dsa/rust
+cargo run --example backtracking_sudokusolver    # or: make run EXAMPLE=backtracking_sudokusolver
+```
+
 ## What it is
 
 Complete a 9×9 grid (`0` = empty) so that every row, every column and every 3×3 box contains the

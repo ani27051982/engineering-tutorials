@@ -176,4 +176,52 @@ public final class Bulkhead {
     public synchronized boolean isSaturated() {
         return active.size() == maxConcurrent;
     }
+
+    /**
+     * Runnable demo of the Bulkhead lesson: each downstream gets its own small pool of slots and a
+     * FIFO queue, so a slow payments service can fill its own bulkhead (active, queued, rejected)
+     * while calls to the catalog still run. Shows release handing the slot to the oldest waiter,
+     * the synchronous wrapper failing fast when full, and releasing an unknown call.
+     *
+     * <p>Run from {@code designpatterns/java}: {@code make run CLASS=microservices.bulkhead.Bulkhead}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Bulkhead ==");
+        BulkheadRegistry registry = new BulkheadRegistry();
+        Bulkhead payments = registry.register("payments", 1, 1);
+        Bulkhead catalog = registry.register("catalog", 2, 0);
+        System.out.println("registry -> " + registry.names() + " (payments: 1 slot + 1 queued, catalog: 2 slots)");
+        // acquire/release model calls that start now and finish later.
+        System.out.println("payments acquire(p1) -> " + payments.acquire("p1"));
+        System.out.println("payments acquire(p2) -> " + payments.acquire("p2"));
+        System.out.println("payments acquire(p3) -> " + payments.acquire("p3") + ", saturated=" + payments.isSaturated()
+                + ", rejected=" + payments.rejectedCount());
+        // Isolation: payments being full does not touch the catalog's slots.
+        System.out.println("catalog execute(page) while payments is full -> " + catalog.execute(() -> "page sku-1")
+                + ", catalog active after=" + catalog.activeCount());
+        System.out.println("payments release(p1) -> " + payments.release("p1") + " takes the slot; active="
+                + payments.activeCount() + ", queued=" + payments.queuedCount());
+        try {
+            payments.execute(() -> "charge");
+        } catch (BulkheadFullException e) {
+            System.out.println("payments execute(charge) with no free slot -> error: " + e.getMessage()
+                    + " (HTTP " + e.httpStatus() + ")");
+        }
+        try {
+            catalog.execute(() -> {
+                throw new IllegalStateException("catalog 500");
+            });
+        } catch (IllegalStateException e) {
+            // The wrapper releases the slot in finally, so a failing call cannot leak capacity.
+            System.out.println("catalog execute(failing call) -> error: " + e.getMessage() + ", active after="
+                    + catalog.activeCount());
+        }
+        try {
+            payments.release("p9");
+        } catch (IllegalArgumentException e) {
+            System.out.println("payments release(p9) -> error: " + e.getMessage());
+        }
+    }
 }

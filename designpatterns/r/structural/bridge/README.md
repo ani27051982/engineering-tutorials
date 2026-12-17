@@ -69,3 +69,14 @@ remote$device()$status()   # "Radio: on, volume 0, channel 5"
 * Porting the channel wrap `(c - 2) %% n + 1` from R to Java, JavaScript, Go or Rust:
   R's `%%` is floored, theirs keeps the sign and gives channel 0. The code writes the wrap
   out so it reads the same in every language.
+
+## How to run
+
+`bridge.R` ends with a demo that exercises this lesson and prints each step; it sits in
+an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript structural/bridge/bridge.R
+```

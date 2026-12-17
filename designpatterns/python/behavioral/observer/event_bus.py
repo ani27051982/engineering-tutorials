@@ -104,3 +104,51 @@ class CallbackSubscriber:
     def on_event(self, topic: str, message: Any) -> None:
         """Forward the delivery to the callback."""
         self._callback(topic, message)
+
+
+def main() -> None:
+    """Demo: subscribers on topics, duplicate subscribe, unsubscribe during delivery, a failing subscriber.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m behavioral.observer.event_bus
+    """
+    print("== Observer (EventBus) ==")
+    bus = EventBus()
+    log: list[str] = []
+    billing = RecordingSubscriber("billing", log)
+    email = RecordingSubscriber("email", log)
+    added = (bus.subscribe(billing, "order.paid"), bus.subscribe(email, "order.paid"))
+    print(f"subscribe billing, email to 'order.paid' -> {added}")
+    print(f"subscribe billing again -> {bus.subscribe(billing, 'order.paid')} (no double delivery)")
+    print(f"publish('order.paid', 'ord-1') -> {bus.publish('order.paid', 'ord-1')} deliveries, log {log}")
+    print(f"publish('order.shipped', 'ord-1') -> {bus.publish('order.shipped', 'ord-1')} deliveries (nobody listens)")
+
+    # A one-shot subscriber removes itself while handling the message; the bus
+    # iterates over a snapshot, so the subscriber after it is not skipped.
+    def once(topic: str, message: object) -> None:
+        log.append(f"once:{message}")
+        bus.unsubscribe(one_shot, topic)
+
+    one_shot = CallbackSubscriber("once", once)
+    audit = RecordingSubscriber("audit", log)
+    bus.subscribe(one_shot, "order.paid")
+    bus.subscribe(audit, "order.paid")
+    log.clear()
+    bus.publish("order.paid", "ord-2")
+    print(f"publish 'ord-2' with a one-shot subscriber -> log {log}")
+    print(f"subscribers('order.paid') now -> {bus.subscribers('order.paid')}")
+    print(f"unsubscribe something not subscribed -> {bus.unsubscribe(one_shot, 'order.paid')}")
+
+    def broken(topic: str, message: object) -> None:
+        raise RuntimeError("mail server down")
+
+    bus.subscribe(CallbackSubscriber("broken", broken), "order.refunded")
+    try:
+        bus.publish("order.refunded", "ord-3")
+    except RuntimeError as exc:
+        print(f"publish to a failing subscriber -> error: {exc} (propagates to the publisher)")
+
+
+if __name__ == "__main__":
+    main()

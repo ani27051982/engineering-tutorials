@@ -117,4 +117,32 @@ public final class ClosestPair {
         long dy = p[1] - q[1];
         return dx * dx + dy * dy;
     }
+
+    /**
+     * Demo of the divide-and-conquer closest pair: the smallest squared distance among a few
+     * points (a pair straddling the split line included), duplicate points, an edge case and a
+     * caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.divideandconquer.closestpair.ClosestPair}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Closest pair of points ==");
+        int[][] points = {{2, 3}, {12, 30}, {40, 50}, {5, 1}, {12, 10}, {3, 4}};
+        // Squared distances stay exact integers; take the square root only for display.
+        long best = closestPair(points);
+        System.out.println("closestPair(" + Arrays.deepToString(points) + ") -> " + best + " (distance " + Math.sqrt(best) + ", (2, 3) and (3, 4))");
+        // (4, 0) and (5, 0) end up in different halves: only the strip check finds them.
+        int[][] straddle = {{0, 0}, {4, 0}, {5, 0}, {10, 0}};
+        System.out.println("closestPair(" + Arrays.deepToString(straddle) + ") -> " + closestPair(straddle) + " (found in the strip around the split)");
+        System.out.println("closestPair([[1, 1], [7, 7], [1, 1]]) -> " + closestPair(new int[][] {{1, 1}, {7, 7}, {1, 1}}) + " (duplicate points)");
+        // Edge case: exactly two points.
+        System.out.println("closestPair([[0, 0], [3, 4]]) -> " + closestPair(new int[][] {{0, 0}, {3, 4}}));
+        try {
+            closestPair(new int[][] {{1, 2}});
+        } catch (IllegalArgumentException e) {
+            System.out.println("closestPair(one point) -> error: " + e.getMessage());
+        }
+    }
 }

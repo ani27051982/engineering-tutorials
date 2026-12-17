@@ -43,3 +43,14 @@ factory$create("email")$send("alice@example.com", "Your order shipped")
   "attempt to apply non-function". Fail at the factory with a clear message.
 * Putting the `switch()` in every caller instead of in one factory.
 * Registering an *instance* instead of a constructor, so every caller shares one object.
+
+## How to run
+
+`factorymethod.R` ends with a demo that exercises this lesson and prints each step; it
+sits in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as
+a script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript creational/factorymethod/factorymethod.R
+```

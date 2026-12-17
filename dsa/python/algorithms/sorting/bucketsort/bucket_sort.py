@@ -73,3 +73,29 @@ def _insertion_sort_in_place(bucket: list[Any], sort_key: Callable[[Any], int]) 
 def _identity(value: int) -> int:
     """Return ``value`` unchanged (the default sort key)."""
     return value
+
+
+def main() -> None:
+    """Spread integers into buckets and sort each, including negatives and records, then a bad key.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.sorting.bucketsort.bucket_sort
+    """
+    print("== Bucket sort ==")
+    numbers = [29, 25, 3, 49, 9, 37, 21, 43]
+    # n buckets over [min, max]: uniformly spread keys land about one per bucket.
+    print(f"bucket_sort({numbers}) -> {bucket_sort(numbers)}")
+    print(f"bucket_sort([5, -3, 0, -3, 8]) -> {bucket_sort([5, -3, 0, -3, 8])}")
+    scores = [("ann", 70), ("bob", 55), ("cy", 70), ("di", 55)]
+    print(f"bucket_sort(scores, key=score) -> {bucket_sort(scores, key=lambda s: s[1])}")
+    # Edge case: all keys equal means one bucket gets everything (the O(n^2) worst case).
+    print(f"bucket_sort([7, 7, 7]) -> {bucket_sort([7, 7, 7])}, bucket_sort([]) -> {bucket_sort([])}")
+    try:
+        bucket_sort([1.5, 2])  # type: ignore[list-item]
+    except TypeError as error:
+        print(f"bucket_sort([1.5, 2]) -> error: {error} (keys must be integers)")
+
+
+if __name__ == "__main__":
+    main()

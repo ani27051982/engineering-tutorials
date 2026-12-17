@@ -6,6 +6,7 @@ import algorithms.graphutil.GraphUtil.Edge;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
 
@@ -67,5 +68,30 @@ public final class ConnectedComponents {
             components.add(component);
         }
         return GraphGroups.normalise(components); // sorts inside each component
+    }
+
+    /**
+     * Demo of connected components: groups the vertices of an undirected graph by starting a
+     * traversal from every vertex not seen yet. Shows isolated vertices, an edge case and a
+     * caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.graphtraversal.connectedcomponents.ConnectedComponents}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Connected components ==");
+        int[][] edges = {{0, 1}, {1, 2}, {3, 4}, {6, 5}};
+        System.out.println("edges " + Arrays.deepToString(edges) + ", n = 8");
+        // Each new traversal start is the smallest unseen vertex, so 7 (no edges) is its own group.
+        System.out.println("connectedComponents -> " + connectedComponents(8, edges));
+        System.out.println("connectedComponents(n = 3, no edges) -> " + connectedComponents(3, new int[0][]));
+        // Edge case: no vertices, no components.
+        System.out.println("connectedComponents(n = 0) -> " + connectedComponents(0, new int[0][]));
+        try {
+            connectedComponents(-1, new int[0][]);
+        } catch (IllegalArgumentException e) {
+            System.out.println("connectedComponents(n = -1) -> error: " + e.getMessage());
+        }
     }
 }

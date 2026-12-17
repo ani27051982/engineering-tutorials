@@ -47,3 +47,32 @@ def dfs(n: int, edges: Iterable[Edge], directed: bool, source: int) -> list[int]
         else:
             stack.pop()  # every neighbour done: "return" from this frame
     return order
+
+
+def main() -> None:
+    """Walk a small graph depth-first, directed and undirected, then a bad source vertex.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.graphtraversal.dfs.dfs
+    """
+    print("== Depth-first search ==")
+    #   0 - 1 - 3
+    #   |   |
+    #   2 - 4      5 (isolated)
+    edges = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 4]]
+    # Goes as deep as possible first: 0, 1, 3, back up, 4, 2 (compare BFS: 0, 1, 2, 3, 4).
+    print(f"dfs(6, {edges}, undirected, 0) -> {dfs(6, edges, False, 0)}")
+    print(f"dfs(6, edges, directed, 0) -> {dfs(6, edges, True, 0)}")
+    print(
+        f"dfs(6, edges, undirected, 5) -> {dfs(6, edges, False, 5)} "
+        "(an isolated vertex reaches only itself)"
+    )
+    try:
+        dfs(6, edges, False, -1)
+    except IndexError as error:
+        print(f"dfs(6, edges, undirected, -1) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

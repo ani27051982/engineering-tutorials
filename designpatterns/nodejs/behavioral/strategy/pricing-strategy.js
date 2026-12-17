@@ -165,3 +165,52 @@ function validateLine(unitPriceCents, quantity) {
     throw new RangeError(`quantity must be a non-negative integer, got ${quantity}`);
   }
 }
+
+/**
+ * Runnable demo: prices the same cart with each strategy by swapping the
+ * calculator's strategy at run time, shows the bulk threshold and the
+ * half-up rounding of the percentage strategy, and prints the errors for an
+ * unknown strategy name and a negative quantity.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node behavioral/strategy/pricing-strategy.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Strategy: pricing a cart ==');
+  const cart = [
+    { unitPriceCents: 1000, quantity: 2 },
+    { unitPriceCents: 250, quantity: 12 },
+  ];
+  console.log(`cart -> 2 x 1000 + 12 x 250 cents`);
+  const calculator = new PriceCalculator();
+  console.log(`default (regular) total -> ${calculator.total(cart)} cents`);
+  // Same calculator, different algorithm: only the strategy object changes.
+  const choices = [
+    ['percentage', { percent: 15 }],
+    ['bulk', { threshold: 10, discount_cents: 50 }],
+  ];
+  for (const [name, params] of choices) {
+    calculator.setStrategy(createPricingStrategy(name, params));
+    console.log(`setStrategy(${name} ${JSON.stringify(params)}) total -> ${calculator.total(cart)} cents`);
+  }
+  // 333 * 0.85 = 283.05, and integer half-up rounding gives 283.
+  console.log(`percentage 15 on 1 x 333 -> ${new PercentagePricing(15).price(333, 1)} cents`);
+  // A discount bigger than the unit price clamps at zero instead of going negative.
+  console.log(`bulk(1, 500) on 3 x 200 -> ${new BulkPricing(1, 500).price(200, 3)} cents`);
+  console.log(`regular on an empty cart -> ${new PriceCalculator().total([])} cents`);
+  try {
+    createPricingStrategy('free');
+  } catch (err) {
+    console.log(`createPricingStrategy('free') -> error: ${err.name}: ${err.message}`);
+  }
+  try {
+    new RegularPricing().price(100, -1);
+  } catch (err) {
+    console.log(`regular.price(100, -1) -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

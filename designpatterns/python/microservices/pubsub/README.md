@@ -62,3 +62,14 @@ assert broker.ack("billing", message_id)               # email still has its cop
 - Letting `*` match any number of segments, or matching by string prefix.
 - A visibility timeout shorter than the processing time, which causes duplicate deliveries.
 - Assuming exactly-once delivery and writing a non-idempotent consumer.
+
+## How to run
+
+The `main()` at the end of [pubsub.py](pubsub.py) is a runnable demo (fan-out
+to subscriptions, wildcard topics, ack, and redelivery after the visibility
+timeout); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.pubsub.pubsub
+```

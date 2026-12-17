@@ -42,4 +42,28 @@ public final class PairSum {
         }
         return List.of();
     }
+
+    /**
+     * Demo of the two-pointer pair sum: in a sorted list, move the left pointer up when the sum
+     * is too small and the right pointer down when it is too big. Shows a hit, a miss,
+     * negatives, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.twopointers.pairsum.PairSum}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Pair sum (two pointers) ==");
+        List<Integer> sorted = List.of(1, 2, 4, 7, 11, 15);
+        System.out.println("pairSum(" + sorted + ", 15) -> " + pairSum(sorted, 15) + " (indices of 4 and 11)");
+        System.out.println("pairSum(" + sorted + ", 100) -> " + pairSum(sorted, 100) + " (no pair)");
+        System.out.println("pairSum([-5, -1, 0, 3, 8], 3) -> " + pairSum(List.of(-5, -1, 0, 3, 8), 3));
+        // Edge case: one element cannot pair with itself.
+        System.out.println("pairSum([5], 10) -> " + pairSum(List.of(5), 10));
+        try {
+            pairSum(null, 3);
+        } catch (NullPointerException e) {
+            System.out.println("pairSum(null, 3) -> error: NullPointerException (a list is required)");
+        }
+    }
 }

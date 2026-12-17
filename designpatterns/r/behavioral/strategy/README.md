@@ -50,3 +50,14 @@ price_line_item(bulk_pricing(10, 100), 1000, 10)        # 9000
 * Floating-point money (`19.99 * 3`).
 * `round()` for money in R: `round(2.5)` is 2.
 * Creating closures in a loop without evaluating their parameters (lazy evaluation).
+
+## How to run
+
+`strategy.R` ends with a demo that exercises this lesson and prints each step; it sits
+in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript behavioral/strategy/strategy.R
+```

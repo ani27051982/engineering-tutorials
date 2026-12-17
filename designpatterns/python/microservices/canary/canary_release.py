@@ -137,3 +137,54 @@ class CanaryRelease:
     def stage_metrics(self) -> VersionMetrics:
         """The canary's metrics in the current stage (what the rollback rule looks at)."""
         return VersionMetrics(self._stage[0], self._stage[1])
+
+
+def main() -> None:
+    """Demo: a canary promoted through its stages by stable user buckets, then an automatic rollback.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.canary.canary_release
+    """
+    print("== Canary release ==")
+    users = [f"user-{i}" for i in range(1, 201)]
+
+    def ok(name: str) -> Handler:
+        return lambda request: Response(200, name)
+
+    release = CanaryRelease(ok("v1"), ok("v2"), threshold_per_mille=50, min_requests=5)
+    print(f"new release -> {release.state()} at {release.percent()} %")
+    for _ in range(3):
+        percent = release.promote()
+        on_canary = sum(1 for u in users if release.route(u) == CANARY)
+        print(f"promote -> {percent} %: {on_canary} of {len(users)} users on the canary")
+    # Routing is by a stable hash, so a user keeps the same version on every request.
+    print(f"route('user-7') twice -> {release.route('user-7')}, {release.route('user-7')}")
+    for user in users[:40]:
+        release.serve(user, Request("GET", "/"))
+    print(f"serve 40 requests -> stable {release.metrics(STABLE)}, canary {release.metrics(CANARY)}")
+
+    broken = CanaryRelease(ok("v1"), lambda request: Response(500, "boom"), threshold_per_mille=50, min_requests=5)
+    broken.promote()
+    broken.promote()
+    broken.promote()  # 25 %
+    served = 0
+    for user in users:
+        if broken.state() is CanaryState.ROLLED_BACK:
+            break
+        broken.serve(user, Request("GET", "/"))
+        served += 1
+    print(f"failing canary -> {broken.state()} after {served} requests, canary stage {broken.stage_metrics()}, "
+          f"percent {broken.percent()}")
+    try:
+        broken.promote()
+    except CanaryError as exc:
+        print(f"promote after rollback -> error: {exc}")
+    try:
+        CanaryRelease(ok("v1"), ok("v2"), threshold_per_mille=2_000)
+    except CanaryError as exc:
+        print(f"threshold_per_mille=2000 -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

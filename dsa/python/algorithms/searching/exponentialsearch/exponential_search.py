@@ -58,3 +58,27 @@ def exponential_search(items: Sequence[C], target: C) -> int:
     if lo < n and not target < items[lo] and not items[lo] < target:
         return lo
     return -1
+
+
+def main() -> None:
+    """Double the bound until it passes the target, then binary search: hits, misses, a type error.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.searching.exponentialsearch.exponential_search
+    """
+    print("== Exponential search ==")
+    items = list(range(0, 200, 2))
+    # Probes indexes 1, 2, 4, 8 until items[bound] >= target; cost depends on the target's index.
+    print(f"exponential_search(0, 2, ..., 198, 14) -> {exponential_search(items, 14)}")
+    print(f"exponential_search(0, 2, ..., 198, 15) -> {exponential_search(items, 15)} (not found)")
+    print(f"exponential_search([2, 2, 2], 2) -> {exponential_search([2, 2, 2], 2)} (leftmost)")
+    print(f"exponential_search([], 1) -> {exponential_search([], 1)}")
+    try:
+        exponential_search([1, 2, 3], "2")
+    except TypeError as error:
+        print(f"exponential_search([1, 2, 3], '2') -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

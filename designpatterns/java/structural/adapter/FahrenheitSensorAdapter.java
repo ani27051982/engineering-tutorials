@@ -1,5 +1,7 @@
 package structural.adapter;
 
+import java.util.List;
+
 /**
  * Makes a {@link LegacyFahrenheitSensor} usable wherever a {@link TemperatureSensor} is expected:
  * the (object) Adapter pattern.
@@ -45,5 +47,34 @@ public final class FahrenheitSensorAdapter implements TemperatureSensor {
     @Override
     public String sensorId() {
         return "legacy-" + legacy.getSerialNumber();
+    }
+
+    /**
+     * Runnable demo of the Adapter lesson: a legacy Fahrenheit sensor is wrapped so that code
+     * written against {@link TemperatureSensor} reads Celsius; the adapter reads the legacy sensor
+     * live on every call, and a missing sensor is rejected.
+     *
+     * <p>Run from {@code designpatterns/java}:
+     * {@code make run CLASS=structural.adapter.FahrenheitSensorAdapter}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Adapter: FahrenheitSensorAdapter ==");
+        LegacyFahrenheitSensor legacy = new LegacyFahrenheitSensor("SN-9", 98.6);
+        TemperatureSensor sensor = new FahrenheitSensorAdapter(legacy);
+        System.out.println("legacy SN-9 reads " + legacy.getTemperatureFahrenheit() + " F -> adapter "
+                + sensor.sensorId() + " reads " + String.format("%.1f", sensor.readCelsius()) + " C");
+        // The adapter keeps no copy of the reading, so a new legacy value shows up immediately.
+        legacy.simulateReading(212);
+        System.out.println("simulateReading(212) -> readCelsius() = " + String.format("%.1f", sensor.readCelsius()));
+        for (double f : List.of(32.0, -40.0, 0.0)) {
+            System.out.println("fahrenheitToCelsius(" + f + ") -> " + String.format("%.2f", fahrenheitToCelsius(f)));
+        }
+        try {
+            new FahrenheitSensorAdapter(null);
+        } catch (IllegalArgumentException e) {
+            System.out.println("new FahrenheitSensorAdapter(null) -> error: " + e.getMessage());
+        }
     }
 }

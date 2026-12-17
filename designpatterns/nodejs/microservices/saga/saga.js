@@ -110,3 +110,78 @@ async function compensate(completed, context, log) {
   }
   return allOk;
 }
+
+/**
+ * Runnable demo: an order saga with three local steps (reserve stock,
+ * charge card, book courier), each paired with a compensation. The happy
+ * path completes; a declined card undoes the stock reservation; a failed
+ * courier booking undoes the payment and the stock in reverse order; and a
+ * compensation that itself fails is reported as `COMPENSATION_FAILED`.
+ * The services are small in-memory objects, so the effect of each undo is
+ * printed.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/saga/saga.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+async function main() {
+  console.log('== Saga: orchestrated steps with compensation ==');
+  const stock = { A1: 5 };
+  const payments = new Map();
+  let refundWorks = true;
+  const steps = [
+    {
+      name: 'reserve_stock',
+      action: (c) => {
+        if (stock[c.sku] < c.qty) throw new Error('out of stock');
+        stock[c.sku] -= c.qty;
+      },
+      compensate: (c) => {
+        stock[c.sku] += c.qty;
+      },
+    },
+    {
+      name: 'charge_card',
+      action: (c) => {
+        if (c.customer === 'declined') throw new Error('card declined');
+        c.paymentId = `pay-${payments.size + 1}`;
+        payments.set(c.paymentId, 'charged');
+      },
+      compensate: (c) => {
+        if (!refundWorks) throw new Error('payment service down');
+        payments.set(c.paymentId, 'refunded');
+      },
+    },
+    {
+      name: 'book_courier',
+      action: (c) => {
+        if (c.address === '') throw new Error('no address');
+      },
+      compensate: () => {},
+    },
+  ];
+  const saga = new Saga(steps);
+  const order = (customer, address = '1 Main St') => ({ sku: 'A1', qty: 2, customer, address });
+  const show = async (label, ctx) => {
+    const { status, log, error } = await saga.run(ctx);
+    console.log(
+      `${label} -> ${status} [${log.join(', ')}]${error ? ` (${error.message})` : ''}; stock A1 ${stock.A1}, payments ${JSON.stringify(Object.fromEntries(payments))}`,
+    );
+  };
+  await show('happy path', order('c1'));
+  await show('card declined', order('declined'));
+  // Compensations run in reverse: refund the payment, then release the stock.
+  await show('courier fails', order('c2', ''));
+  refundWorks = false;
+  // The failed undo is logged, the remaining undos still run, and the status says so.
+  await show('courier fails, refund fails', order('c3', ''));
+  try {
+    new Saga([steps[0], steps[0]]);
+  } catch (err) {
+    console.log(`new Saga([reserve_stock, reserve_stock]) -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

@@ -13,7 +13,7 @@ separate files); every algorithm lives in its own folder
 ## Layout
 ```
 dsa/python/
-├── Makefile                 test-unit / test-integration / test-regression / test
+├── Makefile                 test-unit / test-integration / test-regression / test / run-all
 ├── pyproject.toml           pytest config: pythonpath ".", markers, --strict-markers
 ├── requirements-dev.txt     pytest
 ├── datastructures/
@@ -61,6 +61,7 @@ dsa/python/
     ├── support_datastructures.py  helpers for the newer data-structure fixtures (keys, KeyError)
     ├── support_more.py      helpers for the "more algorithms" fixtures (expect, case_id)
     ├── unit/
+    │   ├── test_main_programs.py  runs every lesson's main() demo
     │   ├── datastructures/  test_<module>.py, one file per data-structure module
     │   └── algorithms/      <category>/test_<algorithm>.py, one file per algorithm
     ├── integration/         test_<area>_<scenario>.py, one file per scenario
@@ -83,6 +84,47 @@ folder is imported from its own module, e.g.
 * pytest: `python3 -m pip install -r requirements-dev.txt`
 * GNU make (or run the pytest commands below directly).
 
+## Running the lessons
+
+Every lesson can be run on its own. Its primary module (the first file named in the
+lesson's README, e.g. `binary_heap.py` for the heap folder) ends with a `main()` that
+builds a small example, shows the main operations, an edge case and an error path,
+and prints one line per step. The variants in the same folder (doubly linked list,
+deque, max-heap, ...) are shown by that same `main()`. Run one lesson from this folder
+with `python3 -m` and the module's dotted path:
+
+```bash
+cd dsa/python
+python3 -m datastructures.array.dynamic_array
+python3 -m algorithms.sorting.mergesort.merge_sort
+```
+
+The output looks like this:
+
+```
+== Dynamic array ==
+new array -> [] (size 0, capacity 4)
+push 10, 20, 30, 40, 50 -> [10, 20, 30, 40, 50] (size 5, capacity 8)
+...
+get(99) -> error: index 99 out of range [0, 6)
+```
+
+Run every demo, stopping at the first failure:
+
+```bash
+make run-all
+```
+
+`python3 -m` (rather than `python3 path/to/file.py`) is needed because the lessons use
+absolute imports such as `from datastructures.queue import Queue`, which only resolve
+with this folder on the import path. Python may print `RuntimeWarning: '...' found in
+sys.modules after import of package ...` first: the lesson package's `__init__.py`
+re-exports the module's classes, so the module is already imported when `-m` runs it
+again as `__main__`. It is harmless; `make run-all` hides it with
+`-W ignore::RuntimeWarning:runpy`, and you can pass the same flag yourself.
+The unit test `tests/unit/test_main_programs.py` runs every demo and checks that each
+lesson folder has exactly one.
+
 ## Running the tests
 
 Run from this folder:
@@ -102,7 +144,8 @@ What each suite covers:
 * **Unit**: one file per data-structure module (`tests/unit/datastructures/test_<module>.py`, e.g.
   `test_doubly_linked_list.py`) and one per algorithm module
   (`tests/unit/algorithms/<category>/test_<module>.py`), plus
-  `tests/unit/algorithms/graphutil/test_adjacency.py` for the graph support code.
+  `tests/unit/algorithms/graphutil/test_adjacency.py` for the graph support code and
+  `tests/unit/test_main_programs.py`, which runs every lesson's `main()` demo.
 * **Integration** (one file per scenario, named after its area, 24 files), for example:
   * every sort agrees with `sorted()` and works with `binary_search` / `lower_bound`; jump,
     interpolation and exponential search agree with binary search;
@@ -161,8 +204,9 @@ of its own. For an algorithm `<algorithm>` in category `<category>`:
 | What | Where |
 |---|---|
 | Code | `algorithms/<category>/<algorithm>/<snake_name>.py` with docstrings, type hints and Big-O |
+| Demo | a `main()` (docstring) at the end of that module, followed by `if __name__ == "__main__":` / `main()`, that prints the lesson's steps, one edge case and one caught error; `make run-all` and `tests/unit/test_main_programs.py` find it by the guard |
 | Package | `algorithms/<category>/<algorithm>/__init__.py` re-exporting the public names (`__all__`) |
-| README | `algorithms/<category>/<algorithm>/README.md`: what it is, how it works step by step, complexity, when to use it, usage snippet, common mistakes |
+| README | `algorithms/<category>/<algorithm>/README.md`: what it is, how it works step by step, complexity, when to use it, usage snippet, common mistakes, and a "How to run" section with the `python3 -m` command (before "Related lessons" if there is one) |
 | Category index | a row in `algorithms/<category>/README.md` linking the folder |
 | Unit test | `tests/unit/algorithms/<category>/test_<snake_name>.py` (the package `__init__.py` already exists for all 15 categories) |
 | Integration test | `tests/integration/test_<area>_<scenario>.py`, one file per scenario, e.g. `test_algorithms_shortestpath_bellmanford_dijkstra.py` |
@@ -170,7 +214,8 @@ of its own. For an algorithm `<algorithm>` in category `<category>`:
 | Named bug test | `tests/regression/test_named_bugs_algorithms_<category>_<algorithm>.py` |
 
 A data structure `<topic>` follows the same pattern: code and README in
-`datastructures/<topic>/` (variants are separate files in the same folder), unit
+`datastructures/<topic>/` (variants are separate files in the same folder; give the
+primary module the `main()` demo and let it show the variants too), unit
 tests in `tests/unit/datastructures/test_<snake_name>.py`, fixture replay in
 `tests/regression/test_fixtures_datastructures_<topic>.py`, named bugs in
 `tests/regression/test_named_bugs_datastructures_<topic>.py`.

@@ -54,3 +54,17 @@ assert!(std::sync::Arc::ptr_eq(&cfg, &AppConfig::global()));
 * Calling the reset from production code.
 * Using a singleton for things that differ per request or per test (users, clocks, database handles).
 * Forgetting that every test in the process shares it.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example creational_singleton
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

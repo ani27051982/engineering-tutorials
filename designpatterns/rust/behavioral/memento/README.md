@@ -70,3 +70,17 @@ assert_eq!(editor.text(), "Hello");
 * Dropping the newest snapshot instead of the oldest when the history is full.
 * Restoring without popping, so every undo returns to the same state.
 * Counting bytes instead of characters when moving the cursor.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example behavioral_memento
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

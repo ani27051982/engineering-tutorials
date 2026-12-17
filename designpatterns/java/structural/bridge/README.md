@@ -2,6 +2,18 @@
 
 Package `structural.bridge` · tests: `tests/unit/structural/bridge/`, plus the integration and regression suites.
 
+## How to run
+
+`BasicRemote.java` has a `main` that runs this lesson on a small example and prints one line per step: the remote hierarchy (basic, advanced) and the device hierarchy (TV, radio) vary independently, so every remote drives every device. Shows power, volume clamping, channel wrap-around, the advanced remote's mute and tune, and an out-of-range channel.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=structural.bridge.BasicRemote
+# or without make:
+mvn -q compile && java -cp target/classes structural.bridge.BasicRemote
+```
+
 ## Concept
 Splits an abstraction from its implementation so the two vary independently. Remotes (`BasicRemote`, `AdvancedRemote`) are the abstraction; devices (`Tv`, `Radio`) are the implementation. A remote only uses the `Device` interface, so every remote drives every device. Behaviour matches `fixtures/regression/bridge.json`.
 

@@ -206,4 +206,66 @@ public final class ChainingHashTable<K extends Comparable<? super K>, V> {
         }
         return out;
     }
+
+    /**
+     * Demo of both hash tables in this lesson: integer keys 1, 9, 17 and -7 collide in bucket 1
+     * of an 8-slot table, which chaining keeps in one list and linear probing spreads over the
+     * next free slots. Shows put/update, get, remove (a tombstone in probing), the resize at load
+     * factor 3/4, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=datastructures.hashtable.ChainingHashTable}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Hash table: separate chaining ==");
+        ChainingHashTable<Integer, String> t = new ChainingHashTable<>();
+        // Integer.hashCode() is the value, so floorMod(k, 8) == 1 for all four keys: one long chain.
+        t.put(1, "one");
+        t.put(9, "nine");
+        t.put(17, "seventeen");
+        t.put(-7, "minus seven");
+        System.out.println("put 1, 9, 17, -7 (all bucket 1) -> size " + t.size() + ", capacity " + t.capacity() + ", keys " + t.keys());
+        System.out.println("put(1, \"uno\") -> " + t.put(1, "uno") + " (existing key, value replaced)");
+        System.out.println("get(1) -> " + t.get(1) + ", get(17) -> " + t.get(17));
+        System.out.println("remove(9) -> " + t.remove(9) + ", contains(9) -> " + t.contains(9));
+        t.put(2, "two");
+        t.put(3, "three");
+        t.put(4, "four");
+        // Adding the 7th key would push the load factor past 3/4 of 8, so the table doubles first.
+        t.put(5, "five");
+        System.out.println("put 2, 3, 4, 5 -> size " + t.size() + ", capacity " + t.capacity() + " (resized)");
+        System.out.println("items -> " + entries(t.items()));
+        try {
+            t.get(42);
+        } catch (NoSuchElementException e) {
+            System.out.println("get(42) -> error: " + e.getMessage());
+        }
+
+        System.out.println("== Hash table: linear probing ==");
+        LinearProbingHashTable<Integer, String> p = new LinearProbingHashTable<>();
+        p.put(1, "one");
+        p.put(9, "nine");   // slot 1 taken, probes on to slot 2
+        p.put(17, "seventeen"); // slots 1 and 2 taken, lands in 3
+        System.out.println("put 1, 9, 17 -> size " + p.size() + ", capacity " + p.capacity() + ", empty slots " + p.emptySlots());
+        // Removing 9 leaves a tombstone: emptying slot 2 would cut the probe path from 1 to 17.
+        System.out.println("remove(9) -> " + p.remove(9) + ", get(17) still -> " + p.get(17) + ", empty slots still " + p.emptySlots() + " (a tombstone is not empty)");
+        System.out.println("put(9, \"nueve\") -> " + p.put(9, "nueve") + ", items " + entries(p.items()));
+        // Edge case: removing a missing key is not an error, it just reports false.
+        System.out.println("remove(100) -> " + p.remove(100) + ", isEmpty -> " + p.isEmpty());
+        try {
+            p.get(100);
+        } catch (NoSuchElementException e) {
+            System.out.println("get(100) -> error: " + e.getMessage());
+        }
+    }
+
+    /** Formats entries as {@code [1=uno, 17=seventeen]}. */
+    private static String entries(List<Entry<Integer, String>> items) {
+        List<String> out = new ArrayList<>();
+        for (Entry<Integer, String> e : items) {
+            out.add(e.key() + "=" + e.value());
+        }
+        return out.toString();
+    }
 }

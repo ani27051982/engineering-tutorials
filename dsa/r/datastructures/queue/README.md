@@ -143,6 +143,14 @@ d$capacity()          # 4
 * The same R lazy-evaluation detail as `Queue`: `write_slot()` forces its
   arguments before detaching the list.
 
+## How to run
+[`queue.R`](queue.R) ends with a demo that runs every part of this lesson (all the files above) on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript datastructures/queue/queue.R
+```
+
 ## Related lessons
 * [Doubly linked list](../linkedlist/README.md#doubly-linked-list): the same
   interface with nodes instead of a buffer.

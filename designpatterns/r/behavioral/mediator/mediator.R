@@ -124,3 +124,58 @@ ChatRoom <- R6::R6Class(
     }
   )
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Mediator lesson: runs only when this file is executed.
+#'
+#' Lets users talk through a ChatRoom (broadcast and direct messages) without
+#' holding references to each other, then shows the membership errors.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript behavioral/mediator/mediator.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Mediator ==\n")
+  room <- ChatRoom$new()
+  alice <- User$new("alice", room); bob <- User$new("bob", room); carol <- User$new("carol", room)
+  room$join(alice); room$join(bob); room$join(carol)
+  show("members()", room$members())
+  show("alice$send('hi all') reached", alice$send("hi all"))
+  bob$send_to("carol", "lunch?")
+  show("carol$received()", carol$received())
+  show("alice$received()", alice$received())
+  # Leaving keeps the inbox; rejoining puts the user last in delivery order.
+  room$leave(bob)
+  show("bob leaves; carol$send('bye') reached", carol$send("bye"))
+  room$join(bob)
+  show("bob rejoins; members()", room$members())
+  show("bob$received() (kept after leaving)", bob$received())
+  show("alice$send_to('alice', ...)", attempt(alice$send_to("alice", "note to self")))
+  show("alice$send_to('dave', ...)", attempt(alice$send_to("dave", "hello?")))
+  show("room$join(alice) again", attempt(room$join(alice)))
+  # An outsider who borrows a member's name cannot speak for that member.
+  impostor <- User$new("alice", room)
+  show("impostor named 'alice' sends", attempt(impostor$send("I am alice")))
+})

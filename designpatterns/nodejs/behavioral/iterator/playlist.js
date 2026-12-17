@@ -301,3 +301,56 @@ export class PaginatedIterator extends IteratorBase {
     return this.#page[this.#posInPage++];
   }
 }
+
+/**
+ * Runnable demo: walks one playlist forwards, backwards and filtered by
+ * genre without exposing its internal array, uses `for...of` through
+ * `Symbol.iterator`, then walks a paged API lazily and counts how many
+ * pages it had to fetch. Ends with the exhausted-iterator error and an
+ * invalid page size.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node behavioral/iterator/playlist.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Iterator: playlist and paged API ==');
+  const playlist = new Playlist();
+  playlist.add('Blue Train', 'jazz');
+  playlist.add('Paranoid', 'rock');
+  playlist.add('So What', 'jazz');
+  playlist.add('Black Dog', 'rock');
+  playlist.add('Take Five', 'jazz');
+  const drain = (iterator) => {
+    const titles = [];
+    while (iterator.hasNext()) titles.push(iterator.next().title);
+    return titles.join(', ');
+  };
+  console.log(`iterator() -> ${drain(playlist.iterator())}`);
+  console.log(`reverseIterator() -> ${drain(playlist.reverseIterator())}`);
+  console.log(`genreIterator('jazz') -> ${drain(playlist.genreIterator('jazz'))}`);
+  console.log(`genreIterator('pop') (no match) -> [${drain(playlist.genreIterator('pop'))}]`);
+  console.log(`for...of -> ${[...playlist].map((song) => song.genre).join(', ')}`);
+  const api = new PagedSongApi([...playlist], 2);
+  const paged = new PaginatedIterator(api);
+  // Pages load lazily: reading the first song fetches only page 0.
+  const first = paged.next();
+  console.log(`PaginatedIterator first next() -> ${first.title} (pages fetched ${api.fetchCount()})`);
+  const rest = [];
+  while (paged.hasNext()) rest.push(paged.next().title);
+  console.log(`rest -> ${rest.join(', ')} (pages fetched ${api.fetchCount()} for ${playlist.size()} songs)`);
+  try {
+    paged.next();
+  } catch (err) {
+    console.log(`next() after the end -> error: ${err.name}: ${err.message}`);
+  }
+  try {
+    new PagedSongApi([], 0);
+  } catch (err) {
+    console.log(`new PagedSongApi([], 0) -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

@@ -139,4 +139,33 @@ public final class HuffmanCoding {
         assign(node.right(), path, codes);
         path.setLength(path.length() - 1);
     }
+
+    /**
+     * Demo of Huffman coding: the prefix-free code for six symbols (rare symbols get longer
+     * codes), the total encoded size compared with a fixed 3-bit code, a single symbol as edge
+     * case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.greedy.huffmancoding.HuffmanCoding}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Huffman coding ==");
+        List<SymbolFrequency> freqs = List.of(
+                new SymbolFrequency("a", 45), new SymbolFrequency("b", 13), new SymbolFrequency("c", 12),
+                new SymbolFrequency("d", 16), new SymbolFrequency("e", 9), new SymbolFrequency("f", 5));
+        // Repeatedly merge the two rarest nodes; the frequent "a" ends up one edge from the root.
+        for (SymbolCode sc : huffmanCodes(freqs)) {
+            System.out.println("  " + sc.symbol() + " -> " + sc.code());
+        }
+        long fixed = 3L * (45 + 13 + 12 + 16 + 9 + 5);
+        System.out.println("huffmanTotalBits -> " + huffmanTotalBits(freqs) + " bits (a fixed 3-bit code needs " + fixed + ")");
+        // Edge case: one symbol still needs one bit per occurrence.
+        System.out.println("huffmanCodes([x: 7]) -> " + huffmanCodes(List.of(new SymbolFrequency("x", 7))).get(0).code() + ", total bits " + huffmanTotalBits(List.of(new SymbolFrequency("x", 7))));
+        try {
+            huffmanCodes(List.of());
+        } catch (IllegalArgumentException e) {
+            System.out.println("huffmanCodes([]) -> error: " + e.getMessage());
+        }
+    }
 }

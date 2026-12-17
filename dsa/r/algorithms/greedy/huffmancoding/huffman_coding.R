@@ -146,3 +146,59 @@ huffman_total_bits <- function(freqs) {
   freq <- more_huffman_input(freqs)$freq
   sum(freq * nchar(codes))
 }
+
+# ---- Demo -------------------------------------------------------------------
+
+#' Demo: prefix-free codes from symbol frequencies.
+#'
+#' Run it from dsa/r (any other working directory works too: load_all.R is
+#' found from this file's own path):
+#'
+#'     Rscript algorithms/greedy/huffmancoding/huffman_coding.R
+#'
+#' The block runs only when Rscript executes this file as a script, where
+#' `sys.nframe()` is 0. load_all.R, run_tests.R and
+#' dsa_r_check_unique_names() source the file from inside a function
+#' (`sys.nframe() > 0`), so for them it does nothing; the demo's helpers live
+#' inside local() so it adds no top-level names either.
+if (sys.nframe() == 0L) {
+  # Load every lesson the way the tests do. source() runs at top level so
+  # that load_all.R can find its own folder from the path it was given.
+  source(local({
+    script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)[[1L]]
+    dir <- dirname(normalizePath(sub("^--file=", "", script)))
+    while (!file.exists(file.path(dir, "load_all.R"))) {
+      if (identical(dirname(dir), dir)) stop("cannot find load_all.R above ", script)
+      dir <- dirname(dir)
+    }
+    file.path(dir, "load_all.R")
+  }))
+  local({
+    # fmt(): one value as text; vectors and lists in [..], strings quoted.
+    fmt <- function(x) {
+      if (is.null(x)) return("NULL")
+      if (is.environment(x)) return(paste0("<", class(x)[[1L]], ">"))
+      if (is.list(x)) return(paste0("[", paste(vapply(x, fmt, ""), collapse = ", "), "]"))
+      text <- if (is.character(x)) sprintf("\"%s\"", x) else
+        vapply(x, function(v) format(v, scientific = FALSE, digits = 10), "")
+      if (length(x) == 1L) text else paste0("[", paste(text, collapse = ", "), "]")
+    }
+    # show(): print "label -> value"; a tutorial error is caught and printed,
+    # so the demo can show an error path and keep going.
+    show <- function(label, expr) {
+      value <- tryCatch(fmt(expr), tutorial_error = function(e) paste("error:", conditionMessage(e)))
+      cat(label, " -> ", value, "\n", sep = "")
+    }
+    say <- function(...) cat(sprintf(...), "\n", sep = "")
+
+    cat("== Huffman coding ==\n")
+    freqs <- c(a = 45, b = 13, c = 12, d = 16, e = 9, f = 5)
+    codes <- huffman_codes(freqs)
+    say("huffman_codes(a 45, b 13, c 12, d 16, e 9, f 5) -> %s", paste(names(codes), codes, sep = "=", collapse = " "))
+    # Frequent symbols get short codes: total bits instead of 3 bits x 100 symbols.
+    show("huffman_total_bits(same)", huffman_total_bits(freqs))
+    one <- huffman_codes(c(z = 7))
+    say("huffman_codes(z 7) -> %s", paste(names(one), one, sep = "=", collapse = " "))  # edge case: one symbol
+    show("huffman_codes(a 0)", huffman_codes(c(a = 0)))  # error path
+  })
+}

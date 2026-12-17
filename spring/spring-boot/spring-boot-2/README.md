@@ -214,7 +214,7 @@ Tests live in the packages `unit`, `integration` and `regression`, outside the a
 so every context test names the configuration explicitly (`@SpringBootTest(classes = ...)` or
 `@ContextConfiguration(classes = ...)` for slices).
 
-## Run it
+## How to run
 
 ```bash
 export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64   # the JDK in .java-version

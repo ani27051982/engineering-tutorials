@@ -51,6 +51,16 @@ lesson (`IllegalArgumentException` / `IndexOutOfBoundsException`).
 - Starting the DFS only at vertex 0.
 - Deep recursion on huge graphs: use an explicit stack there.
 
+## How to run
+`CycleDetection` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.graphtraversal.cycledetection.CycleDetection
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.graphtraversal.cycledetection.CycleDetection
+```
+
 ## Related lessons
 [dfs](../dfs/README.md), [topologicalsortdfs](../../graphordering/topologicalsortdfs/README.md)
 (the same three colours), [connectedcomponents](../connectedcomponents/README.md),

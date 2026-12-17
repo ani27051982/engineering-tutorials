@@ -166,4 +166,32 @@ public final class DisjointSet {
         }
         return out;
     }
+
+    /**
+     * Demo of the disjoint set (union-find): unions, connectivity queries, set sizes and groups,
+     * a redundant union and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=datastructures.disjointset.DisjointSet}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Disjoint set ==");
+        DisjointSet s = new DisjointSet(6);
+        System.out.println("new DisjointSet(6) -> " + s.count() + " sets " + s.groups());
+        System.out.println("union(0, 1) -> " + s.union(0, 1));
+        System.out.println("union(3, 4) -> " + s.union(3, 4));
+        System.out.println("union(1, 2) -> " + s.union(1, 2) + ", groups " + s.groups());
+        System.out.println("connected(0, 2) -> " + s.connected(0, 2) + ", connected(0, 3) -> " + s.connected(0, 3));
+        System.out.println("sizeOf(2) -> " + s.sizeOf(2) + ", count -> " + s.count());
+        // Edge case: joining two elements that are already together changes nothing. Kruskal's
+        // algorithm relies on this "false" to reject an edge that would close a cycle.
+        System.out.println("union(2, 0) -> " + s.union(2, 0) + " (already in the same set)");
+        System.out.println("find(2) == find(0) -> " + (s.find(2) == s.find(0)));
+        try {
+            s.find(6);
+        } catch (IndexOutOfBoundsException e) {
+            System.out.println("find(6) -> error: " + e.getMessage());
+        }
+    }
 }

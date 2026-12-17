@@ -43,6 +43,14 @@ count_set_bits(2^31 - 1)   # 31
   this lesson rejects negatives up front.
 * Passing doubles above 2^31 to `bitwAnd()` in R (NA with a warning).
 
+## How to run
+[`count_set_bits.R`](count_set_bits.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/bitmanipulation/countsetbits/count_set_bits.R
+```
+
 ## Related lessons
 * [poweroftwo](../poweroftwo/README.md): the same `n & (n − 1)` trick.
 * [bitmasksubsets](../bitmasksubsets/README.md): subset sizes are popcounts.

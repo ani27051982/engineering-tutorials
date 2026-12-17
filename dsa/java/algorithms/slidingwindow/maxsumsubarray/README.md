@@ -34,6 +34,16 @@ MaxSumSubarray.maxSumSubarray(new int[] {-8, -7, -9}, 1);       // -7
 - Off by one in the loop bound, dropping the last window.
 - Recomputing each window from scratch.
 
+## How to run
+`MaxSumSubarray` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.slidingwindow.maxsumsubarray.MaxSumSubarray
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.slidingwindow.maxsumsubarray.MaxSumSubarray
+```
+
 ## Related lessons
 - [longestsubstringwithoutrepeats](../longestsubstringwithoutrepeats/README.md) and
   [minimumwindowsubstring](../minimumwindowsubstring/README.md): windows that grow and shrink.

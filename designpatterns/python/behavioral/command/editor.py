@@ -140,3 +140,44 @@ class CommandHistory:
     def can_redo(self) -> bool:
         """Return whether :meth:`redo` would do something."""
         return bool(self._redo)
+
+
+def main() -> None:
+    """Demo: append and delete as command objects, then undo and redo them.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m behavioral.command.editor
+    """
+    print("== Command (undo/redo editor) ==")
+    editor = TextEditor()
+    history = CommandHistory()
+    history.execute(AppendCommand(editor, "Hello"))
+    history.execute(AppendCommand(editor, ", world"))
+    print(f"append 'Hello', append ', world' -> {editor.text!r}")
+    history.execute(DeleteCommand(editor, 6))
+    print(f"delete 6 -> {editor.text!r}")
+    history.undo()
+    print(f"undo -> {editor.text!r}")
+    history.undo()
+    print(f"undo -> {editor.text!r}")
+    history.redo()
+    print(f"redo -> {editor.text!r} (can_redo {history.can_redo()})")
+    # A new command after undo clears the redo stack: redo would replay onto a different past.
+    history.undo()
+    history.execute(AppendCommand(editor, "!"))
+    print(f"undo, then append '!' -> {editor.text!r}, can_redo {history.can_redo()}")
+    # Deleting more than there is removes what exists; undo restores exactly that.
+    history.execute(DeleteCommand(editor, 100))
+    print(f"delete 100 (more than the text) -> {editor.text!r}")
+    history.undo()
+    print(f"undo -> {editor.text!r}")
+    print(f"undo on a fresh history -> {CommandHistory().undo()} (nothing to undo)")
+    try:
+        DeleteCommand(editor, -1)
+    except ValueError as exc:
+        print(f"DeleteCommand(editor, -1) -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

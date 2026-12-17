@@ -257,3 +257,48 @@ class WebBff:
             view.id, view.name, view.description, view.price_cents, view.image_url, view.category, view.in_stock,
             related,
         )
+
+
+def main() -> None:
+    """Demo: one catalog served by two BFFs, each shaping the data for its own client.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.backendforfrontend.bff
+    """
+    print("== Backend for Frontend ==")
+    catalog = CatalogService([
+        Product("p1", "Desk lamp", "LED, dimmable", 2_999, "https://img.example.com/p1.jpg", "home", 12, 900),
+        Product("p2", "Mug", "350 ml stoneware", 899, "https://img.example.com/p2.jpg", "kitchen", 0, 400),
+        Product("p3", "Rug", "Wool, 120 x 180", 8_900, "https://img.example.com/p3.jpg", "home", 3, 4_000),
+        Product("p4", "Cushion", "Linen cover", 1_999, "https://img.example.com/p4.jpg", "home", 5, 300),
+        Product("p5", "Kettle", "1.7 l", 3_499, "https://img.example.com/p5.jpg", "kitchen", 7, 1_100),
+    ])
+    mobile = MobileBff(catalog)
+    web = WebBff(catalog)
+    # Mobile: small pages for infinite scroll, a thumbnail, no stock count.
+    page = mobile.product_list(1)
+    print(f"mobile product_list(1) -> {[c.name for c in page.items]}, next_page {page.next_page}")
+    print(f"  first card -> {page.items[0]}")
+    print(f"mobile product_list(3) -> {[c.name for c in mobile.product_list(3).items]}, "
+          f"next_page {mobile.product_list(3).next_page}")
+    print(f"mobile product_detail('p2') -> {mobile.product_detail('p2')}")
+    # Web: bigger numbered pages and related items aggregated server-side.
+    web_page = web.product_list(1)
+    print(f"web product_list(1) -> {len(web_page.items)} items, page {web_page.page} of {web_page.total_pages}")
+    detail = web.product_detail("p1")
+    related = [r.name for r in detail.related]
+    print(f"web product_detail('p1') -> {detail.name}: {detail.description}, related {related}")
+    print(f"web product_list(9) past the end (edge case) -> {web.product_list(9).items}")
+    try:
+        mobile.product_detail("p9")
+    except UnknownProductError as exc:
+        print(f"mobile product_detail('p9') -> error: {type(exc).__name__} {exc}")
+    try:
+        web.product_list(0)
+    except InvalidPageError as exc:
+        print(f"web product_list(0) -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

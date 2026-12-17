@@ -90,4 +90,37 @@ public final class EventBus<E> {
         List<Subscriber<E>> list = topics.get(topic);
         return list == null ? 0 : list.size();
     }
+
+    /**
+     * Runnable demo of the Observer lesson: subscribers register for topics, a publish reaches only
+     * that topic's subscribers in subscription order, a duplicate subscribe is ignored, and an
+     * unsubscribed observer stops hearing events. A null subscriber is rejected.
+     *
+     * <p>Run from {@code designpatterns/java}: {@code make run CLASS=behavioral.observer.EventBus}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Observer: EventBus ==");
+        EventBus<String> bus = new EventBus<>();
+        // The publisher only knows the bus and a topic name, never who is listening.
+        Subscriber<String> billing = (topic, orderId) -> System.out.println("  billing got " + topic + " " + orderId);
+        Subscriber<String> email = (topic, orderId) -> System.out.println("  email got " + topic + " " + orderId);
+        System.out.println("subscribe(billing, order.created) -> " + bus.subscribe(billing, "order.created"));
+        System.out.println("subscribe(email, order.created) -> " + bus.subscribe(email, "order.created"));
+        System.out.println("subscribe(billing, order.created) again -> " + bus.subscribe(billing, "order.created"));
+        System.out.println("publish(order.created, o1):");
+        System.out.println("  -> delivered to " + bus.publish("order.created", "o1"));
+        System.out.println("publish(order.shipped, o1) with no subscribers -> " + bus.publish("order.shipped", "o1"));
+        System.out.println("unsubscribe(email) -> " + bus.unsubscribe(email, "order.created")
+                + ", again -> " + bus.unsubscribe(email, "order.created"));
+        System.out.println("publish(order.created, o2):");
+        System.out.println("  -> delivered to " + bus.publish("order.created", "o2")
+                + ", subscriberCount = " + bus.subscriberCount("order.created"));
+        try {
+            bus.subscribe(null, "order.created");
+        } catch (IllegalArgumentException e) {
+            System.out.println("subscribe(null) -> error: " + e.getMessage());
+        }
+    }
 }

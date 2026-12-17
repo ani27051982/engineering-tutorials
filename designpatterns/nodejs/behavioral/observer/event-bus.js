@@ -126,3 +126,49 @@ export class RecordingSubscriber {
     this.log.push(`${this.name}:${message}`);
   }
 }
+
+/**
+ * Runnable demo: two subscribers listen on `order.created`, one on
+ * `order.shipped`; publishing notifies exactly the subscribers of that
+ * topic in subscription order. Shows duplicate subscription being ignored,
+ * unsubscribe, a topic with no subscribers, and a failing subscriber that
+ * does not stop the others (its error comes back in an `AggregateError`).
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node behavioral/observer/event-bus.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Observer: EventBus ==');
+  const log = [];
+  const billing = new RecordingSubscriber('billing', log);
+  const email = new RecordingSubscriber('email', log);
+  const bus = new EventBus();
+  bus.subscribe(billing, 'order.created');
+  bus.subscribe(email, 'order.created');
+  bus.subscribe(email, 'order.shipped');
+  console.log(`subscribe(billing, 'order.created') again -> ${bus.subscribe(billing, 'order.created')} (already subscribed)`);
+  console.log(`publish('order.created', 'A-1') -> notified ${bus.publish('order.created', 'A-1')}; log [${log.join(', ')}]`);
+  log.length = 0;
+  console.log(`publish('order.shipped', 'A-1') -> notified ${bus.publish('order.shipped', 'A-1')}; log [${log.join(', ')}]`);
+  console.log(`publish('order.cancelled', 'A-1') -> notified ${bus.publish('order.cancelled', 'A-1')}`);
+  console.log(`unsubscribe(billing, 'order.created') -> ${bus.unsubscribe(billing, 'order.created')}, count now ${bus.subscriberCount('order.created')}`);
+  const broken = { update: () => { throw new Error('mail server down'); } };
+  bus.subscribe(broken, 'order.created');
+  log.length = 0;
+  try {
+    bus.publish('order.created', 'A-2');
+  } catch (err) {
+    // email still ran: one failing subscriber must not starve the rest.
+    console.log(`publish with a failing subscriber -> error: ${err.name}: ${err.message} [${err.errors.map((e) => e.message).join(', ')}]; log [${log.join(', ')}]`);
+  }
+  try {
+    bus.subscribe({}, 'order.created');
+  } catch (err) {
+    console.log(`subscribe({}) -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

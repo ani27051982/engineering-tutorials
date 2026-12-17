@@ -57,3 +57,17 @@ match breaker.call(|| call_inventory_service()) {
 * Counting total failures instead of consecutive ones (one bad minute a day trips it forever).
 * Using wall-clock time, which can jump backwards; use a monotonic clock.
 * Treating a rejected call as a failure of the dependency.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example microservices_circuitbreaker
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

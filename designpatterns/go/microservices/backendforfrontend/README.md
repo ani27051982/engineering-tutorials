@@ -64,3 +64,17 @@ w, _ := web.ProductDetail("p1") // w.Related == []RelatedItem{{ID: "p2", ...}}
 - Offering a next page when the last page is exactly full (the client then fetches an empty page).
 - Treating a page past the end as an error; infinite scroll asks for it all the time.
 - One BFF per screen instead of per client type.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./microservices/backendforfrontend/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

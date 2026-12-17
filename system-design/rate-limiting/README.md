@@ -158,6 +158,15 @@ bucket 13 each.
 * **Shared NAT:** `ByIP` puts a whole office behind one key; prefer API
   keys or user ids where you have them (`ByHeader` falls back to IP).
 
+## How to run
+
+`make run` runs [cmd/demo](cmd/demo/main.go): the five limiters answering the same timeline on a manual clock, then the middleware returning `429` with `Retry-After` on an httptest server on 127.0.0.1, one line per step; it finishes in under a second, and `make run-all` runs it as a check (commands run from this folder):
+
+```bash
+make run        # go run ./cmd/demo
+make run-all    # the same demo; exits non-zero if a limiter or the middleware misbehaves
+```
+
 ## Tests
 
 ```

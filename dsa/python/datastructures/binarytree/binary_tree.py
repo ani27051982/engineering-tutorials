@@ -295,3 +295,45 @@ class BinaryTree(Generic[T]):
     def __repr__(self) -> str:
         """Debug view: the level-order list."""
         return f"BinaryTree({self.to_level_order()!r})"
+
+
+def main() -> None:
+    """Build a tree from a level-order list and walk it every classic way.
+
+    Run from ``dsa/python``::
+
+        python3 -m datastructures.binarytree.binary_tree
+    """
+    print("== Binary tree ==")
+    #        1
+    #       / \
+    #      2   3
+    #     / \    \
+    #    4   5    6
+    tree: BinaryTree[int] = BinaryTree([1, 2, 3, 4, 5, None, 6])
+    print(f"build from [1, 2, 3, 4, 5, None, 6] -> size {tree.size()}, height {tree.height()}")
+    print(f"preorder() -> {tree.preorder()}")
+    print(f"inorder() -> {tree.inorder()}")
+    print(f"postorder() -> {tree.postorder()}")
+    # The explicit-stack versions must agree with the recursive ones.
+    print(f"postorder_iterative() -> {tree.postorder_iterative()}")
+    print(f"level_order() -> {tree.level_order()}")
+    print(f"lca(4, 5) -> {tree.lca(4, 5)}, lca(4, 6) -> {tree.lca(4, 6)}")
+    tree.mirror()
+    print(f"mirror() -> to_level_order() {tree.to_level_order()}")
+    empty: BinaryTree[int] = BinaryTree([])
+    print(
+        f"empty tree -> size {empty.size()}, height {empty.height()}, level_order() {empty.level_order()}"
+    )
+    try:
+        tree.lca(4, 99)
+    except KeyError as error:
+        print(f"lca(4, 99) -> error: value {error} is not in the tree")
+    try:
+        BinaryTree([1, None, None, 7])
+    except ValueError as error:
+        print(f"build from [1, None, None, 7] -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

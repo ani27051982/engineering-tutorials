@@ -55,5 +55,13 @@ assert permutations([]) == [[]]
 * Forgetting to unmark `used[i]` after the recursive call.
 * Appending `current` itself instead of a copy.
 
+## How to run
+Run the demo in `main()` at the end of `permutations.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.backtracking.permutations.permutations
+```
+
 ## Related lessons
 [Subsets](../subsets/README.md), [n-queens](../nqueens/README.md).

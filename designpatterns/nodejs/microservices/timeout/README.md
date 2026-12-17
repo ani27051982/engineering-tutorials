@@ -89,3 +89,14 @@ await deadline.call((t) => inventory.call(t), 300)       // gets min(400, 300)
 * Making a call when the budget is already spent instead of failing fast.
 * Treating "finished exactly at the timeout" as a timeout (off by one).
 * Sleeping on the real clock in tests; inject the clock instead.
+
+## How to run
+
+`timeout.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/timeout/timeout.js
+```

@@ -238,6 +238,16 @@ node for rebalancing traffic.
   repair) belongs to the storage system, see the sharding and
   distributed-cache lessons.
 
+## How to run
+
+`make run` starts the key router from [cmd/router](cmd/router/main.go) on port 8080 (see [API](#api)); it serves until stopped, so `make run-all` builds it into `bin/`, starts it, waits for `/healthz` and stops it (commands run from this folder):
+
+```bash
+make run        # go run ./cmd/router -nodes a,b,c -> http://127.0.0.1:8080 (Ctrl-C to stop)
+curl 'http://127.0.0.1:8080/route/user-42?replicas=2'
+make run-all    # builds bin/router, starts it, waits up to 20 s for /healthz, prints OK and stops it
+```
+
 ## Tests
 
 ```

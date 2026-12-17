@@ -174,3 +174,50 @@ class DiscoveryClient:
             n = self._counters.get(service, 0)
             self._counters[service] = n + 1
         return healthy[n % len(healthy)]
+
+
+def main() -> None:
+    """Demo: register instances, round-robin over the healthy ones, and watch leases expire.
+
+    Time is a fake millisecond clock, so the expiry is deterministic.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.servicediscovery.service_discovery
+    """
+    print("== Service Discovery ==")
+    now = [0]
+    registry = ServiceRegistry(ttl_ms=1_000, clock=lambda: now[0])
+    client = DiscoveryClient(registry)
+    registry.register("orders", "orders-1", "10.0.0.1:8080")
+    registry.register("orders", "orders-2", "10.0.0.2:8080")
+    picks = [client.next_instance("orders").address for _ in range(3)]
+    print(f"register orders-1, orders-2; next_instance x3 -> {picks}")
+    now[0] = 600
+    registry.heartbeat("orders", "orders-1")
+    now[0] = 1_200
+    # orders-2 sent no heartbeat for 1200 ms (>= ttl), so it is no longer handed out.
+    healthy = [i.instance_id for i in registry.healthy_instances("orders")]
+    print(f"at 1200 ms (only orders-1 sent a heartbeat) -> healthy {healthy}")
+    print(f"next_instance -> {client.next_instance('orders').instance_id}")
+    print(f"evict_expired() -> removed {registry.evict_expired()}")
+    print(f"deregister orders-1 -> {registry.deregister('orders', 'orders-1')}, again -> "
+          f"{registry.deregister('orders', 'orders-1')} (idempotent)")
+    try:
+        client.next_instance("orders")
+    except UnknownServiceError as exc:
+        print(f"next_instance('orders') -> error: {exc}")
+    registry.register("billing", "billing-1", "10.0.1.1:9090")
+    now[0] = 5_000
+    try:
+        client.next_instance("billing")
+    except NoHealthyInstanceError as exc:
+        print(f"next_instance('billing') after its lease ran out -> error: {exc}")
+    try:
+        registry.heartbeat("billing", "billing-9")
+    except UnknownInstanceError as exc:
+        print(f"heartbeat('billing', 'billing-9') -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

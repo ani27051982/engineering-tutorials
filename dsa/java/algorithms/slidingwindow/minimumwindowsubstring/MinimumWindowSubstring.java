@@ -62,4 +62,28 @@ public final class MinimumWindowSubstring {
         }
         return bestStart < 0 ? "" : s.substring(bestStart, bestStart + bestLength);
     }
+
+    /**
+     * Demo of the minimum window substring: grow the window until it holds every needed
+     * character (with multiplicity), then shrink it from the left while it stays valid. Shows a
+     * repeated letter in the target, no solution, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.slidingwindow.minimumwindowsubstring.MinimumWindowSubstring}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Minimum window substring ==");
+        System.out.println("minimumWindowSubstring(\"ADOBECODEBANC\", \"ABC\") -> \"" + minimumWindowSubstring("ADOBECODEBANC", "ABC") + "\"");
+        // "aa" needs two a's: the window must keep both.
+        System.out.println("minimumWindowSubstring(\"baaca\", \"aa\") -> \"" + minimumWindowSubstring("baaca", "aa") + "\"");
+        System.out.println("minimumWindowSubstring(\"abc\", \"d\") -> \"" + minimumWindowSubstring("abc", "d") + "\" (no window)");
+        // Edge case: an empty target needs nothing, so the answer is empty.
+        System.out.println("minimumWindowSubstring(\"abc\", \"\") -> \"" + minimumWindowSubstring("abc", "") + "\"");
+        try {
+            minimumWindowSubstring(null, "a");
+        } catch (NullPointerException e) {
+            System.out.println("minimumWindowSubstring(null, \"a\") -> error: NullPointerException (a string is required)");
+        }
+    }
 }

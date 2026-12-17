@@ -62,3 +62,14 @@ d$errors          # "recommendations"
 - Answering 500 for a partial result instead of returning what you have plus an `errors` list.
 - Calling a service once per item in a loop (N+1 calls) instead of one batch call.
 - No timeout per call, so one slow optional service makes the whole page slow.
+
+## How to run
+
+`apicomposition.R` ends with a demo that exercises this lesson and prints each step; it
+sits in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as
+a script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/apicomposition/apicomposition.R
+```

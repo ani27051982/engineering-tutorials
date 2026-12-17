@@ -168,3 +168,33 @@ def _merge_at(a: list[Any], runs: list[tuple[int, int]], i: int, key: _Key) -> N
 def _identity(value: Any) -> Any:
     """Return ``value`` unchanged (the default sort key)."""
     return value
+
+
+def main() -> None:
+    """Sort with Timsort: natural runs, stability with a key, a large input, then a type error.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.sorting.timsort.tim_sort
+    """
+    print("== Timsort ==")
+    numbers = [5, 2, 9, 1, 5, 6]
+    # Shorter than MIN_RUN: the first natural run ([5]) is extended by binary insertion sort.
+    print(f"tim_sort({numbers}) -> {tim_sort(numbers)}")
+    # A strictly descending run is reversed in place, so reverse-sorted input is ONE run, no merges.
+    descending = list(range(100, 0, -1))
+    print(f"tim_sort(100 down to 1)[:5] -> {tim_sort(descending)[:5]}")
+    people = [("ann", 30), ("bob", 25), ("cy", 30), ("di", 25)]
+    print(f"tim_sort(people, key=age) -> {tim_sort(people, key=lambda p: p[1])}")
+    # Unordered input longer than MIN_RUN becomes several runs of MIN_RUN, merged on the run stack.
+    mixed = [(i * 37) % 101 for i in range(100)]
+    print(f"tim_sort(100 numbers, MIN_RUN={MIN_RUN}) == sorted() -> {tim_sort(mixed) == sorted(mixed)}")
+    print(f"tim_sort([]) -> {tim_sort([])}")
+    try:
+        tim_sort([3, "a", 1])  # type: ignore[type-var]
+    except TypeError as error:
+        print(f"tim_sort([3, 'a', 1]) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

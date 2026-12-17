@@ -53,3 +53,50 @@ export function jobSequencing(jobs) {
     schedule: filled.map((i) => jobs[i][0]),
   };
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link jobSequencing}: unit-time jobs with deadlines, a job that does not
+ * fit, no jobs and the errors for an invalid deadline or profit.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/greedy/jobsequencing/job-sequencing.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Job sequencing with deadlines ==');
+  const jobs = [['a', 2, 100], ['b', 1, 19], ['c', 2, 27], ['d', 1, 25], ['e', 3, 15]];
+  console.log(`jobs [id, deadline, profit] -> ${show(jobs)}`);
+  // Most profitable first, each in the LATEST free slot before its deadline: a -> slot 2,
+  // c -> slot 1, d and b find no slot, e -> slot 3.
+  run('jobSequencing(jobs)', () => jobSequencing(jobs));
+  run('edge case: no jobs', () => jobSequencing([]));
+  run('error: deadline 0', () => jobSequencing([['x', 0, 10]]));
+  run('error: negative profit', () => jobSequencing([['x', 1, -5]]));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

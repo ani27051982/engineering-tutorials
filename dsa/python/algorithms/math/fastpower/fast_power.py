@@ -40,3 +40,31 @@ def fast_power(base: int, exp: int, mod: int) -> int:
         b = b * b % mod
         exp >>= 1
     return result
+
+
+def main() -> None:
+    """Raise to a power modulo m by squaring, then a negative exponent.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.math.fastpower.fast_power
+    """
+    print("== Fast modular exponentiation ==")
+    # 3^13: 13 = 0b1101, so multiply in 3^1, 3^4 and 3^8; about log2(13) squarings.
+    print(f"fast_power(3, 13, 1000) -> {fast_power(3, 13, 1000)} (3^13 = {3**13})")
+    print(
+        f"fast_power(2, 10**18, 1_000_007) -> {fast_power(2, 10**18, 1_000_007)} "
+        f"(agrees with pow: {pow(2, 10**18, 1_000_007)})"
+    )
+    print(
+        f"fast_power(5, 0, 7) -> {fast_power(5, 0, 7)}, fast_power(5, 3, 1) -> {fast_power(5, 3, 1)} "
+        "(everything is 0 mod 1)"
+    )
+    try:
+        fast_power(2, -1, 7)
+    except ValueError as error:
+        print(f"fast_power(2, -1, 7) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

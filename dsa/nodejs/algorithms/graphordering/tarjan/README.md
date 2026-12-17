@@ -50,6 +50,15 @@ tarjan(0, []);   // []
   and breaks the bridges/articulation-point variant.
 - Forgetting to clear the on-stack flag when popping.
 
+## How to run
+`tarjan.js` ends with a small `main()` demo that prints each step. It runs only when the
+file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/graphordering/tarjan/tarjan.js
+```
+
 ## Related lessons
 [kosaraju](../kosaraju/README.md) (same output) · [dfs](../../graphtraversal/dfs/README.md) ·
 [topologicalsortdfs](../topologicalsortdfs/README.md)

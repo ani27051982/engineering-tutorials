@@ -36,3 +36,11 @@ assert max_area([2]) == 0
 * Moving the taller wall: can skip the best container.
 * Using `max` instead of `min` of the two heights.
 * Forgetting that fewer than two walls hold nothing (`0`).
+
+## How to run
+Run the demo in `main()` at the end of `container_with_most_water.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.twopointers.containerwithmostwater.container_with_most_water
+```

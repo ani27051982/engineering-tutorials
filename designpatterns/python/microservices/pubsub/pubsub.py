@@ -207,3 +207,47 @@ class PubSubBroker:
         """
         with self._lock:
             return len(self._get(subscription).queue)
+
+
+def main() -> None:
+    """Demo: fan-out to subscriptions, wildcard topics, ack, and redelivery after the visibility timeout.
+
+    Time is a fake millisecond clock, so redelivery is deterministic.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.pubsub.pubsub
+    """
+    print("== Publish-Subscribe broker ==")
+    now = [0]
+    broker = PubSubBroker(visibility_timeout_ms=5_000, clock=lambda: now[0])
+    broker.subscribe("billing", "orders.created")
+    broker.subscribe("analytics", "orders.*")
+    first = broker.publish("orders.created", "order 1")
+    broker.publish("orders.cancelled", "order 2")
+    print(f"publish orders.created ({first}), orders.cancelled -> pending billing "
+          f"{broker.pending_count('billing')}, analytics {broker.pending_count('analytics')}")
+    print(f"'orders.*' matches 'orders.created.eu'? -> {topic_matches('orders.*', 'orders.created.eu')}")
+    billing = broker.poll("billing", 10)
+    print(f"billing polls -> {[(m.id, m.payload, m.attempt) for m in billing]}")
+    print(f"billing acks {first} -> {broker.ack('billing', first)}; pending {broker.pending_count('billing')}")
+    # analytics takes both messages but crashes before acking them.
+    taken = broker.poll("analytics", 10)
+    print(f"analytics polls -> {[m.id for m in taken]} (no ack: the consumer crashed)")
+    print(f"analytics polls again at once -> {broker.poll('analytics', 10)} (still invisible)")
+    now[0] = 5_000
+    redelivered = broker.poll("analytics", 10)
+    print(f"at 5000 ms -> redelivered {[(m.id, m.attempt) for m in redelivered]}")
+    print(f"ack a message never delivered to billing -> {broker.ack('billing', 'm99')}")
+    try:
+        broker.subscribe("billing", "orders.created")
+    except DuplicateSubscriptionError as exc:
+        print(f"subscribe 'billing' again -> error: DuplicateSubscriptionError {exc}")
+    try:
+        broker.publish("orders..created", "x")
+    except InvalidTopicError as exc:
+        print(f"publish('orders..created') -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

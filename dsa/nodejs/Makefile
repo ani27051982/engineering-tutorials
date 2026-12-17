@@ -7,7 +7,11 @@
 # `tests/unit/` does NOT work on Node 22 (it tries to run the directory as a file).
 NODE ?= node
 
-.PHONY: test-unit test-integration test-regression test
+# Every lesson file that ends with the runnable-demo guard
+# `if (process.argv[1] === import.meta.filename) main();` (one per lesson folder).
+DEMOS = $(shell grep -rl --include='*.js' 'process.argv\[1\] === import.meta.filename' datastructures algorithms | sort)
+
+.PHONY: test-unit test-integration test-regression test run run-all
 
 test-unit:
 	$(NODE) --test "tests/unit/**/*.test.js"
@@ -20,3 +24,13 @@ test-regression:
 
 test:
 	$(NODE) --test "tests/unit/**/*.test.js" "tests/integration/**/*.test.js" "tests/regression/**/*.test.js"
+
+# Run one lesson's demo: make run FILE=datastructures/array/dynamic-array.js
+# (the same as `node <file>`).
+run:
+	@test -n "$(FILE)" || { echo 'usage: make run FILE=<path/to/lesson.js>'; exit 2; }
+	$(NODE) $(FILE)
+
+# Run every lesson's demo in turn; stops with a non-zero exit at the first failure.
+run-all:
+	@set -e; for f in $(DEMOS); do echo "==> $$f"; $(NODE) "$$f"; done

@@ -43,6 +43,16 @@ fractionalKnapsack([0], [5], 3);                        // throws RangeError
   cross-multiplication is exact and just as easy).
 - Using it for the 0/1 problem.
 
+## How to run
+`fractional-knapsack.js` ends with a small `main()` demo that prints each step. It runs only
+when the file is executed directly; importing it (as the tests and `index.js` do) prints
+nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/greedy/fractionalknapsack/fractional-knapsack.js
+```
+
 ## Related lessons
 [knapsack (0/1, DP)](../../dynamicprogramming/knapsack/README.md),
 [activityselection](../activityselection/README.md).

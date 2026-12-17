@@ -44,6 +44,15 @@ quickselect([1, 2, 3], 0);            // throws RangeError (k is 1-based)
 - A Hoare-style partition that never moves on all-equal input: an infinite loop.
 - Partitioning the caller's array in place without saying so.
 
+## How to run
+`quickselect.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/divideandconquer/quickselect/quickselect.js
+```
+
 ## Related lessons
 [quicksort](../../sorting/quicksort/README.md), [heap](../../../datastructures/heap/README.md),
 [mergesort (inversions)](../mergesort/README.md).

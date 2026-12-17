@@ -55,3 +55,17 @@ fmt.Println(req.FullURL())
 * Validating in each setter only: cross-field rules (body vs method) need the
   final state.
 * Exported mutable fields on the product, which undo the validation.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./creational/builder/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

@@ -113,4 +113,43 @@ public final class Document {
         sections.add(new Section(heading, List.of(paragraphs)));
         return this;
     }
+
+    /**
+     * Runnable demo of the Prototype lesson: an invoice template is registered once, every
+     * {@code create} returns an independent deep copy, and changing a copy's nested sections, tags
+     * or metadata never touches the template. An unknown template name is rejected.
+     *
+     * <p>Run from {@code designpatterns/java}: {@code make run CLASS=creational.prototype.Document}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Prototype: Document ==");
+        Document template = new Document("Invoice").addSection("Items").addSection("Terms", "Pay within 30 days");
+        template.tags().add("finance");
+        template.metadata().put("currency", "EUR");
+        PrototypeRegistry registry = new PrototypeRegistry();
+        registry.register("invoice", template);
+        System.out.println("register(\"invoice\") -> names " + registry.names());
+
+        Document mine = registry.create("invoice");
+        mine.setTitle("Invoice #42");
+        mine.sections().get(0).paragraphs().add("1 x Widget");
+        mine.tags().add("customer-acme");
+        mine.metadata().put("currency", "USD");
+        System.out.println("copy edited -> title=" + mine.title() + ", items=" + mine.sections().get(0).paragraphs()
+                + ", tags=" + mine.tags() + ", metadata=" + mine.metadata());
+        // A shallow copy would share the nested lists; the deep copy keeps the template pristine.
+        Document fresh = registry.create("invoice");
+        System.out.println("next create -> title=" + fresh.title() + ", items=" + fresh.sections().get(0).paragraphs()
+                + ", tags=" + fresh.tags() + ", metadata=" + fresh.metadata());
+        // register() stored its own deep copy, so editing the original object afterwards is harmless too.
+        template.setTitle("Changed after register");
+        System.out.println("original renamed after register -> registry copy title " + registry.create("invoice").title());
+        try {
+            registry.create("receipt");
+        } catch (IllegalArgumentException e) {
+            System.out.println("create(\"receipt\") -> error: " + e.getMessage());
+        }
+    }
 }

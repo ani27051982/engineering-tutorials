@@ -58,3 +58,14 @@ view$list_category("kitchen")[[1]]$name # "Mug"
 * Projecting from the start every time instead of from a checkpoint.
 * Recording the event before validating the command.
 * Hiding the lag from users instead of designing for it.
+
+## How to run
+
+`cqrs.R` ends with a demo that exercises this lesson and prints each step; it sits in an
+`if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a script,
+never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/cqrs/cqrs.R
+```

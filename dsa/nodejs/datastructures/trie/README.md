@@ -83,6 +83,15 @@ trie.startsWith('bana');   // false
 - Treating "the path exists" as "the word exists": a prefix is not a word unless marked.
 - Sorting autocomplete with `localeCompare`: that is locale order, not character-code order.
 
+## How to run
+`trie.js` ends with a small `main()` demo that prints each step. It runs only when the file
+is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node datastructures/trie/trie.js
+```
+
 ## Related lessons
 - [`../hashtable`](../hashtable/README.md): exact lookup without prefix queries.
 - [`../../algorithms/stringmatching`](../../algorithms/stringmatching/README.md): searching inside one long text.

@@ -2,6 +2,18 @@
 
 Package `behavioral.templatemethod` · tests: `tests/unit/behavioral/templatemethod/`, plus the integration and regression suites.
 
+## How to run
+
+`DataExporter.java` has a `main` that runs this lesson on a small example and prints one line per step: the same `export` skeleton (open, header, rows, footer, close) runs for CSV, CSV without a header and a Markdown table; each subclass only fills in its steps. Shows CSV quoting, the steps recorded, and a row of the wrong width.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=behavioral.templatemethod.DataExporter
+# or without make:
+mvn -q compile && java -cp target/classes behavioral.templatemethod.DataExporter
+```
+
 ## Concept
 Fixes the steps of an algorithm in a base class and lets subclasses fill in the steps. `DataExporter.export(rows)` is the template method (`final`); `CsvExporter` and `MarkdownTableExporter` only say what a header, a row and a footer look like. Behaviour matches `templatemethod.json`.
 

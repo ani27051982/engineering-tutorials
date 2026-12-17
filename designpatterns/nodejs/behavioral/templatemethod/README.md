@@ -73,3 +73,14 @@ const { lines, steps } = new CsvExporter(['name', 'note']).export([['Smith, Ann'
 - Quoting a CSV value without doubling the quotes inside it.
 - Making every step abstract instead of giving optional steps a do-nothing
   default.
+
+## How to run
+
+`data-exporter.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node behavioral/templatemethod/data-exporter.js
+```

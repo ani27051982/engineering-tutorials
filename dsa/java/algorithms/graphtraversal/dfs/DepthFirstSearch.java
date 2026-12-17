@@ -4,6 +4,7 @@ import algorithms.graphutil.GraphUtil;
 import algorithms.graphutil.GraphUtil.Edge;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -49,6 +50,35 @@ public final class DepthFirstSearch {
             if (!seen[e.to()]) {
                 visit(adjacency, e.to(), seen, order);
             }
+        }
+    }
+
+    /**
+     * Demo of depth-first search: the pre-order in which a small graph is explored from vertex
+     * 0 (compare it with BFS on the same graph), directed versus undirected, an edge case and a
+     * caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.graphtraversal.dfs.DepthFirstSearch}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Depth-first search ==");
+        //   0 - 1 - 3
+        //   |   |
+        //   2 - 4   5 (isolated)
+        int[][] edges = {{0, 1}, {0, 2}, {1, 3}, {1, 4}, {2, 4}};
+        System.out.println("edges " + Arrays.deepToString(edges) + ", n = 6");
+        // DFS follows one branch as deep as it goes before backing up: 0, 1, 3, then 4, 2.
+        System.out.println("dfs(undirected, from 0) -> " + dfs(6, edges, false, 0) + " (BFS gives [0, 1, 2, 3, 4])");
+        System.out.println("dfs(directed, from 0) -> " + dfs(6, edges, true, 0));
+        System.out.println("dfs(directed, from 4) -> " + dfs(6, edges, true, 4) + " (no edge leaves 4)");
+        // Edge case: a vertex with no edges is visited alone.
+        System.out.println("dfs(undirected, from 5) -> " + dfs(6, edges, false, 5));
+        try {
+            dfs(6, new int[][] {{0, 1, 2, 3}}, false, 0);
+        } catch (IllegalArgumentException e) {
+            System.out.println("dfs(edge {0, 1, 2, 3}) -> error: " + e.getMessage());
         }
     }
 }

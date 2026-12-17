@@ -109,6 +109,14 @@ assert rb.remove(4) and rb.validate()
   variable) the sibling cannot be found.
 * Using the predecessor on remove: the shared fixtures expect the successor.
 
+## How to run
+Run the demo in `main()` at the end of `avl_tree.py`; it prints each step of the lesson, the red-black tree included. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m datastructures.balancedtree.avl_tree
+```
+
 ## Related lessons
 [binarysearchtree](../binarysearchtree/README.md), [binarytree](../binarytree/README.md),
 [heap](../heap/README.md), [hashtable](../hashtable/README.md).

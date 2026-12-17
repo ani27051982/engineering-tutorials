@@ -41,6 +41,15 @@ editDistance('A', 'a');              // 1 (case-sensitive)
 - Comparing case-insensitively by accident (`toLowerCase` somewhere upstream).
 - Overwriting the single row in place without saving the diagonal value first.
 
+## How to run
+`edit-distance.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/dynamicprogramming/editdistance/edit-distance.js
+```
+
 ## Related lessons
 [longestcommonsubsequence](../longestcommonsubsequence/README.md) (the same table shape),
 [knapsack](../knapsack/README.md) (another rolling-row DP).

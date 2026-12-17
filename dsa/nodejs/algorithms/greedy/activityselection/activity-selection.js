@@ -44,3 +44,51 @@ export function activitySelection(activities) {
   }
   return chosen;
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link activitySelection}: the classic schedule, touching activities,
+ * no activities and the error for an activity that ends before it starts.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/greedy/activityselection/activity-selection.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Activity selection ==');
+  const activities = [[1, 4], [3, 5], [0, 6], [5, 7], [3, 9], [5, 9], [6, 10], [8, 11], [8, 12], [2, 14], [12, 16]];
+  // Always take the activity that FINISHES first: it leaves the most room for the rest.
+  const picked = activitySelection(activities);
+  console.log(`activitySelection(11 activities) -> indices ${show(picked)}`);
+  console.log(`  chosen [start, finish] -> ${show(picked.map((i) => activities[i]))}`);
+  // Touching is allowed: [1, 2] then [2, 3] do not overlap.
+  run('activitySelection([[1, 2], [2, 3], [3, 4]]) (touching)', () => activitySelection([[1, 2], [2, 3], [3, 4]]));
+  run('edge case: no activities', () => activitySelection([]));
+  run('error: [5, 3] starts after it finishes', () => activitySelection([[1, 2], [5, 3]]));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

@@ -128,3 +128,41 @@ class ChatRoom:
         # share a member's name must not be able to speak for that member.
         if self._members.get(user.name) is not user:
             raise MembershipError(f"{user.name} is not in the room")
+
+
+def main() -> None:
+    """Demo: users broadcast and send direct messages through a room, join and leave.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m behavioral.mediator.chat_room
+    """
+    print("== Mediator (chat room) ==")
+    room = ChatRoom()
+    ana, ben, cy = User("ana", room), User("ben", room), User("cy", room)
+    for user in (ana, ben, cy):
+        room.join(user)
+    print(f"members -> {room.members()}")
+    print(f"ana.send('hi all') -> delivered to {ana.send('hi all')}")
+    ben.send_to("cy", "lunch?")
+    print(f"ben.send_to('cy', 'lunch?') -> cy inbox {cy.received()}")
+    room.leave(ana)
+    print(f"ana leaves; ben.send('bye ana') -> delivered to {ben.send('bye ana')}; cy got {cy.received()[-1]!r}")
+    try:
+        ana.send("still here?")
+    except MembershipError as exc:
+        print(f"ana.send after leaving -> error: {exc}")
+    # An impostor with a member's name cannot speak for that member.
+    impostor = User("ben", room)
+    try:
+        room.join(impostor)
+    except MembershipError as exc:
+        print(f"join a second 'ben' -> error: {exc}")
+    try:
+        ben.send_to("ben", "note to self")
+    except ValueError as exc:
+        print(f"ben.send_to('ben', ...) -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

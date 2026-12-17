@@ -461,3 +461,63 @@ Aggregator <- R6::R6Class(
   ),
   private = list(items = list(), dropped = 0L)
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Log Aggregation lesson: runs only when this file is executed.
+#'
+#' Has two services log in different formats (JSON and key=value) into one
+#' Aggregator, which parses both into one record shape, counts lines it cannot
+#' parse, and answers queries by service, level, time and field.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/logaggregation/logaggregation.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Log Aggregation ==\n")
+  now <- 1000
+  agg <- Aggregator$new()
+  sink <- function(service, line) agg$ingest(service, line)
+  orders <- ServiceLogger$new("orders", "json", function() now, sink)
+  payments <- ServiceLogger$new("payments", "kv", function() now, sink)
+  show("orders$log('INFO', ...) wrote", orders$log("INFO", "order placed", list(order_id = "o-7")))
+  now <- 1005
+  show("payments$log('ERROR', ...) wrote", payments$log("ERROR", "card declined", list(order_id = "o-7", code = "51")))
+  now <- 1010
+  orders$log("warn", "slow query", list(ms = 950))
+  # Lines from elsewhere: one valid, two broken ones the aggregator must drop.
+  agg$ingest("legacy", "ts=999 level=DEBUG msg=\"cache warm\"")
+  agg$ingest("legacy", "{\"ts\": 1001, \"level\": \"INFO\"")
+  agg$ingest("legacy", "level=INFO msg=no-timestamp")
+  show("records / dropped_count()", c(length(agg$records()), agg$dropped_count()))
+  fmt <- function(rs) vapply(rs, function(r) sprintf("%.0f %s %s '%s'", r$timestamp_ms, r$service, r$level, r$message), "")
+  show("query() all, sorted by ts", fmt(agg$query()))
+  show("query(min_level = 'WARN')", fmt(agg$query(log_query(min_level = "WARN"))))
+  # One request across services: filter on a shared field.
+  show("query(fields = list(order_id = 'o-7'))", fmt(agg$query(log_query(fields = list(order_id = "o-7")))))
+  show("query(service = 'orders', from_ts = 1005)", fmt(agg$query(log_query(service = "orders", from_ts = 1005))))
+  show("count_by_level()", sprintf("%s=%d", LOG_LEVELS, agg$count_by_level()))
+  show("query(from_ts = 10, to_ts = 5)", attempt(agg$query(log_query(from_ts = 10, to_ts = 5))))
+  show("query(min_level = 'LOUD')", attempt(agg$query(log_query(min_level = "LOUD"))))
+})

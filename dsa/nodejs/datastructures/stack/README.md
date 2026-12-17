@@ -39,3 +39,12 @@ s.size();   // 1
 - Using the array's FRONT (`unshift`/`shift`): every operation becomes O(n).
 - Relying on `Array#pop()` returning `undefined` for "empty": you can no longer store
   `undefined`, and bugs pass silently. This stack throws instead.
+
+## How to run
+`stack.js` ends with a small `main()` demo that prints each step. It runs only when the file
+is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node datastructures/stack/stack.js
+```

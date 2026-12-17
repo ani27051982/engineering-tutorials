@@ -107,6 +107,14 @@ h$capacity()                              # 16: the 7th key passed 3/4 of 8
 * Counting an update as a new key (size grows, a resize happens for nothing).
 * Forgetting to re-bucket every entry after growing: the bucket depends on the capacity.
 
+## How to run
+[`chaining_hash_table.R`](chaining_hash_table.R) ends with a demo that runs every part of this lesson (all the files above) on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript datastructures/hashtable/chaining_hash_table.R
+```
+
 ## Related lessons
 * [Trie](../trie/README.md) (a map keyed by strings, with prefix queries),
   [balanced trees](../balancedtree/README.md) (ordered maps).

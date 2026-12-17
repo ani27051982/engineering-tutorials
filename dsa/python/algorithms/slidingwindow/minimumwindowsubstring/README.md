@@ -46,6 +46,14 @@ assert minimum_window_substring("aAbB", "ab") == "aAb"
 * Counting `missing` down for surplus characters too, so the window looks valid too early.
 * `<=` when comparing lengths: returns a later window on ties.
 
+## How to run
+Run the demo in `main()` at the end of `minimum_window_substring.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.slidingwindow.minimumwindowsubstring.minimum_window_substring
+```
+
 ## Related lessons
 [Longest substring without repeats](../longestsubstringwithoutrepeats/README.md),
 [maximum sum window](../maxsumsubarray/README.md).

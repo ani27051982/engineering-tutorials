@@ -147,3 +147,55 @@ order_coffee <- function(base, addons = character(), menu = coffee_menu()) {
   }
   drink
 }
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Decorator lesson: runs only when this file is executed.
+#'
+#' Wraps beverages in add-on decorators by hand and through order_coffee(),
+#' showing that cost and description build up layer by layer (prices in cents).
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript structural/decorator/decorator.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Decorator ==\n")
+  # One line per drink: "<description> = <cost> cents".
+  describe <- function(d) sprintf("%s = %d cents", d$description(), d$cost())
+  drink <- Espresso$new()
+  show("Espresso$new()", describe(drink))
+  drink <- Milk$new(drink)
+  show("Milk(Espresso)", describe(drink))
+  drink <- Whip$new(Sugar$new(drink))
+  show("Whip(Sugar(Milk(Espresso)))", describe(drink))
+  # The same add-on twice is just two wrappers.
+  double_milk <- Milk$new(Milk$new(HouseBlend$new()))
+  show("Milk(Milk(HouseBlend))", describe(double_milk))
+  # order_coffee() builds the chain from menu keys.
+  latte <- order_coffee("house_blend", c("milk", "whip"))
+  show("order_coffee('house_blend', c('milk', 'whip'))", describe(latte))
+  show("order_coffee('espresso') with no add-ons", order_coffee("espresso")$cost())
+  show("order_coffee('mocha')", attempt(order_coffee("mocha")))
+  show("order_coffee('espresso', 'caramel')", attempt(order_coffee("espresso", "caramel")))
+})

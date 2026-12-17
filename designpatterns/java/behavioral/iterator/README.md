@@ -2,6 +2,18 @@
 
 Package `behavioral.iterator` · tests: `tests/unit/behavioral/iterator/`, plus the integration and regression suites.
 
+## How to run
+
+`Playlist.java` has a `main` that runs this lesson on a small example and prints one line per step: one playlist walked forwards, backwards and filtered by genre without exposing its list, then a paged API walked lazily so each page is fetched only when the iteration reaches it. An exhausted iterator throws.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=behavioral.iterator.Playlist
+# or without make:
+mvn -q compile && java -cp target/classes behavioral.iterator.Playlist
+```
+
 ## Concept
 Walks a collection without exposing how it is stored. A `Playlist` hands out iterators instead of its list: forward, reverse, and filtered by genre. A fake paged web API (`PagedSongApi`) is walked with the same `java.util.Iterator` interface by `PaginatedIterator`, which fetches pages lazily, so the caller cannot tell a list from a remote, paged source. Behaviour matches `iterator.json` (contract: `designpatterns/contracts/gof2.md`).
 

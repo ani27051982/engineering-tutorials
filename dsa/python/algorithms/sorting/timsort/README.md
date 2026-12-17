@@ -53,5 +53,13 @@ assert tim_sort([[5, "a"], [5, "b"], [4, "c"]], key=lambda r: r[0]) == [[4, "c"]
   can violate the invariant, which crashed Java and CPython on crafted inputs.
 * Taking the right element on ties when merging.
 
+## How to run
+Run the demo in `main()` at the end of `tim_sort.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.sorting.timsort.tim_sort
+```
+
 ## Related lessons
 [mergesort](../mergesort/README.md), [insertionsort](../insertionsort/README.md).

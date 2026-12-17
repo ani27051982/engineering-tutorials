@@ -80,6 +80,14 @@ assert dsu.union(3, 0) is False
 * Recursive `find` on a long chain (Python's recursion limit); this one is iterative.
 * Decrementing the set count when the two elements were already together.
 
+## How to run
+Run the demo in `main()` at the end of `disjoint_set.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m datastructures.disjointset.disjoint_set
+```
+
 ## Related lessons
 [graph](../graph/README.md), [connected components and Kruskal](../../algorithms/minimumspanningtree/README.md),
 [bfs](../../algorithms/graphtraversal/bfs/README.md).

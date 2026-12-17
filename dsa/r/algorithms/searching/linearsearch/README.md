@@ -33,3 +33,11 @@ linear_search(c(4, 2, 7), 9)      # -1
   other five languages.
 * Using `which(xs == target)[1]`: correct but returns `NA`, not `-1`, when
   nothing matches.
+
+## How to run
+[`linear_search.R`](linear_search.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/searching/linearsearch/linear_search.R
+```

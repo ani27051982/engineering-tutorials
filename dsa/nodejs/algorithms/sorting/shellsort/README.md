@@ -43,6 +43,15 @@ shellSort([9, 8, 7, 6, 5, 4]);   // [4, 5, 6, 7, 8, 9]
 - Expecting stability: a long gapped move can jump an element over an equal one.
 - Comparing `a[j]` instead of the saved `value` while shifting (the slot was overwritten).
 
+## How to run
+`shell-sort.js` ends with a small `main()` demo that prints each step. It runs only when the
+file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/sorting/shellsort/shell-sort.js
+```
+
 ## Related lessons
 [insertionsort](../insertionsort/README.md) (the inner loop) · [timsort](../timsort/README.md) ·
 [heapsort](../heapsort/README.md) (another in-place O(1)-memory choice)

@@ -62,3 +62,17 @@ assert!(!chain.approve(3_000_000).unwrap().approved());
 * Returning nothing at the end of the chain instead of an explicit rejection.
 * Validating in every handler (or in none) instead of once at the entry point.
 * Recording the handler's name only when it approves, so a rejection hides who looked.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example behavioral_chainofresponsibility
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

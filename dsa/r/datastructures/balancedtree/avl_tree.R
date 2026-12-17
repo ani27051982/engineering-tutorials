@@ -244,3 +244,73 @@ AvlTree <- R6::R6Class("AvlTree",
     }
   )
 )
+
+# ---- Demo -------------------------------------------------------------------
+
+#' Demo: sorted inserts stay balanced in an AVL tree and a red-black tree.
+#'
+#' Run it from dsa/r (any other working directory works too: load_all.R is
+#' found from this file's own path):
+#'
+#'     Rscript datastructures/balancedtree/avl_tree.R
+#'
+#' The block runs only when Rscript executes this file as a script, where
+#' `sys.nframe()` is 0. load_all.R, run_tests.R and
+#' dsa_r_check_unique_names() source the file from inside a function
+#' (`sys.nframe() > 0`), so for them it does nothing; the demo's helpers live
+#' inside local() so it adds no top-level names either.
+if (sys.nframe() == 0L) {
+  # Load every lesson the way the tests do. source() runs at top level so
+  # that load_all.R can find its own folder from the path it was given.
+  source(local({
+    script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)[[1L]]
+    dir <- dirname(normalizePath(sub("^--file=", "", script)))
+    while (!file.exists(file.path(dir, "load_all.R"))) {
+      if (identical(dirname(dir), dir)) stop("cannot find load_all.R above ", script)
+      dir <- dirname(dir)
+    }
+    file.path(dir, "load_all.R")
+  }))
+  local({
+    # fmt(): one value as text; vectors and lists in [..], strings quoted.
+    fmt <- function(x) {
+      if (is.null(x)) return("NULL")
+      if (is.environment(x)) return(paste0("<", class(x)[[1L]], ">"))
+      if (is.list(x)) return(paste0("[", paste(vapply(x, fmt, ""), collapse = ", "), "]"))
+      text <- if (is.character(x)) sprintf("\"%s\"", x) else
+        vapply(x, function(v) format(v, scientific = FALSE, digits = 10), "")
+      if (length(x) == 1L) text else paste0("[", paste(text, collapse = ", "), "]")
+    }
+    # show(): print "label -> value"; a tutorial error is caught and printed,
+    # so the demo can show an error path and keep going.
+    show <- function(label, expr) {
+      value <- tryCatch(fmt(expr), tutorial_error = function(e) paste("error:", conditionMessage(e)))
+      cat(label, " -> ", value, "\n", sep = "")
+    }
+    say <- function(...) cat(sprintf(...), "\n", sep = "")
+
+    cat("== Balanced trees (AVL and red-black) ==\n")
+    avl <- AvlTree$new()
+    for (x in 1:7) avl$insert(x)
+    # Sorted input would give a plain BST of height 7; rotations keep it at 3.
+    say("AVL insert 1..7 -> preorder %s, height %d", fmt(avl$preorder()), avl$height())
+    show("AVL insert(4) again (duplicate)", avl$insert(4))
+    show("AVL remove(4)", avl$remove(4))
+    say("AVL after remove -> inorder %s, preorder %s, valid %s",
+        fmt(avl$inorder()), fmt(avl$preorder()), avl$validate())
+    say("AVL min/max -> %s / %s", fmt(avl$min()), fmt(avl$max()))
+
+    rb <- RedBlackTree$new()
+    colors <- function() paste(vapply(rb$preorder_colors(), function(p) paste0(p[[1]], p[[2]]), ""), collapse = " ")
+    for (x in 1:3) rb$insert(x)
+    # Inserting 3 under red 2 is a red-red violation, fixed by one rotation.
+    say("RB insert 1..3 -> preorder with colours %s", colors())
+    for (x in 4:7) rb$insert(x)
+    say("RB insert 4..7 -> %s, height %d, black height %d, valid %s",
+        colors(), rb$height(), rb$black_height(), rb$validate())
+    show("RB contains(5)", rb$contains(5))
+    show("RB remove(9) (absent)", rb$remove(9))
+    show("empty AVL min()", AvlTree$new()$min())  # error path
+    show("AVL insert(\"x\")", avl$insert("x"))      # error path: keys are numbers
+  })
+}

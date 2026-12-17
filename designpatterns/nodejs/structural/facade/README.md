@@ -40,3 +40,14 @@ facade.placeOrder({ customerId: 'c1', sku: 'A1', quantity: 2, unitPriceCents: 12
 - Letting subsystem errors escape half-way, leaving stock reserved forever.
 - Putting business rules into the facade instead of the subsystems.
 - Hiding the subsystems completely when some callers legitimately need them.
+
+## How to run
+
+`order-facade.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node structural/facade/order-facade.js
+```

@@ -49,6 +49,15 @@ kruskal(4, [[0, 1, 3], [2, 3, 1]]);   // [[2, 3, 1], [0, 1, 3]]  (a forest of 2 
 - Union-find without union by rank or path compression: still correct, but O(V) per find in the worst case.
 - Accepting a (negative) self-loop: it never connects anything.
 
+## How to run
+`kruskal.js` ends with a small `main()` demo that prints each step. It runs only when the
+file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/minimumspanningtree/kruskal/kruskal.js
+```
+
 ## Related lessons
 [prim](../prim/README.md) (same total weight) · [connectedcomponents](../../graphtraversal/connectedcomponents/README.md) ·
 [cycledetection](../../graphtraversal/cycledetection/README.md)

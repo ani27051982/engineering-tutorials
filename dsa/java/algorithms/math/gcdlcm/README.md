@@ -40,6 +40,16 @@ does not fit in a `long`).
 - `a * b / gcd` overflowing before the division (in 32-bit, 123456 · 789012 overflows).
 - Dividing by `gcd(0, 0) = 0` in `lcm(0, 0)`.
 
+## How to run
+`GcdLcm` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.math.gcdlcm.GcdLcm
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.math.gcdlcm.GcdLcm
+```
+
 ## Related lessons
 - [modularinverse](../modularinverse/README.md): the *extended* Euclidean algorithm.
 - [fastpower](../fastpower/README.md): the other workhorse of modular arithmetic.

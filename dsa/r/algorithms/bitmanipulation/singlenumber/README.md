@@ -47,5 +47,13 @@ single_number(c(-1, -1, -2147483647))  # -2147483647
 * Starting the accumulator at the first element and then XOR-ing it again.
 * In R: XOR-ing 32-bit integers directly can hit the NA pattern.
 
+## How to run
+[`single_number.R`](single_number.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/bitmanipulation/singlenumber/single_number.R
+```
+
 ## Related lessons
 * [countsetbits](../countsetbits/README.md), [poweroftwo](../poweroftwo/README.md).

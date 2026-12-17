@@ -41,5 +41,13 @@ assert selection_sort([64, 25, 12, 22, 11]) == [11, 12, 22, 25, 64]
   slow bubble sort); remember the index and swap once.
 * Starting the inner loop at `i` instead of `i + 1` (harmless but wasteful).
 
+## How to run
+Run the demo in `main()` at the end of `selection_sort.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.sorting.selectionsort.selection_sort
+```
+
 ## Related lessons
 [heapsort](../heapsort/README.md) (selection with a heap), [bubblesort](../bubblesort/README.md).

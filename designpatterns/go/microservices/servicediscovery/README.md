@@ -56,3 +56,17 @@ errors.Is(err, servicediscovery.ErrNoHealthyInstance) // true
 - Returning expired instances until a background eviction job happens to run.
 - Caching lookups forever in the client, so new instances never get traffic.
 - Forgetting to deregister on graceful shutdown (callers then wait a whole TTL for nothing).
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./microservices/servicediscovery/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

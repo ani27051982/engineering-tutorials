@@ -90,3 +90,14 @@ if (!allowed) res.writeHead(429, { 'Retry-After-Ms': String(retryAfterMs) });
   unsigned maths, wrapping to a huge refill).
 * An override that resets the bucket to full, handing out free tokens.
 * One global bucket for all clients, so one client can starve the others.
+
+## How to run
+
+`rate-limiter.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/ratelimiter/rate-limiter.js
+```

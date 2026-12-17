@@ -46,5 +46,13 @@ assert count_set_bits(2**31 - 1) == 31
   right shift spins forever in fixed-width languages. Check the range first.
 * Writing `n & n - 1` in C-like languages is fine, but `n & n - 1 == 0` is not (precedence).
 
+## How to run
+Run the demo in `main()` at the end of `count_set_bits.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.bitmanipulation.countsetbits.count_set_bits
+```
+
 ## Related lessons
 [Power of two](../poweroftwo/README.md) (same trick), [bitmask subsets](../bitmasksubsets/README.md).

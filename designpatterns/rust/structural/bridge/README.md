@@ -76,3 +76,17 @@ assert_eq!(remote.device().status(), "Radio: on, volume 0, channel 5");
 * Clamping in the remote instead of the device: a second remote forgets it.
 * Wrapping channels with `(c - 2) % n + 1`: Rust's `%` keeps the sign, so
   channel 1 goes down to 0. Write the wrap out (or use `rem_euclid`).
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example structural_bridge
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

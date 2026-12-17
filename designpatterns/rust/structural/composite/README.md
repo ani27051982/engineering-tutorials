@@ -85,3 +85,17 @@ assert_eq!(root.find_by_extension("txt"), ["root/c.txt", "root/docs/a.txt"]);
 * Matching with `name.contains(".txt")`, which finds `notes.txt.bak`.
 * Holding a `borrow()` of the children while calling `add` on the same
   directory: `RefCell` panics at run time.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example structural_composite
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

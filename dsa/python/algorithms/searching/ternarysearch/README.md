@@ -46,5 +46,13 @@ assert ternary_search([1, 2, 3]) == 2   # strictly increasing counts as unimodal
   `m2 == hi` and the loop can stall; stop at ≤ 3 elements and scan.
 * Forgetting the empty-list case (there is no maximum).
 
+## How to run
+Run the demo in `main()` at the end of `ternary_search.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.searching.ternarysearch.ternary_search
+```
+
 ## Related lessons
 [binarysearch](../binarysearch/README.md), [binarysearchonanswer](../binarysearchonanswer/README.md).

@@ -44,6 +44,15 @@ zSearch('a$b$a', '$');                        // [1, 3] (no separator to collide
 - A `$` separator that also occurs in the text: matches leak across the boundary.
 - Starting every `z[i]` from 0: correct but O(n^2).
 
+## How to run
+`z-algorithm.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/stringmatching/zalgorithm/z-algorithm.js
+```
+
 ## Related lessons
 [kmp](../kmp/README.md) (the prefix function carries the same information), [naive](../naive/README.md),
 [manacher](../manacher/README.md).

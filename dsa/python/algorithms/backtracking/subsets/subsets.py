@@ -32,3 +32,25 @@ def subsets(items: Sequence[int]) -> list[list[int]]:
 
     extend(0)
     return result
+
+
+def main() -> None:
+    """List every subset in backtracking pre-order, then a non-sequence input.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.backtracking.subsets.subsets
+    """
+    print("== Subsets ==")
+    # Every node of the recursion tree is a subset, recorded on the way down.
+    print(f"subsets([1, 2, 3]) -> {subsets([1, 2, 3])}")
+    print(f"subsets([]) -> {subsets([])} (just the empty set)")
+    print(f"len(subsets(range(10))) -> {len(subsets(list(range(10))))} (2^10)")
+    try:
+        subsets(None)  # type: ignore[arg-type]
+    except TypeError as error:
+        print(f"subsets(None) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

@@ -47,3 +47,50 @@ export function threeSum(nums, target) {
   }
   return out;
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link threeSum}: the classic zero-sum example with duplicates, a non-zero
+ * target, no match and too few numbers.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/twopointers/threesum/three-sum.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Three sum ==');
+  const nums = [-1, 0, 1, 2, -1, -4];
+  // Two -1s in the input, yet each distinct triplet is reported once.
+  run(`threeSum(${show(nums)}, 0)`, () => threeSum(nums, 0));
+  run('threeSum([1, 2, 3, 4, 5, 6], 10)', () => threeSum([1, 2, 3, 4, 5, 6], 10));
+  run('threeSum([0, 0, 0, 0], 0) (one triplet, not four)', () => threeSum([0, 0, 0, 0], 0));
+  run('threeSum([1, 2, 3], 100) (no match)', () => threeSum([1, 2, 3], 100));
+  // There is no error path: fewer than three numbers simply give [].
+  run('edge case: two numbers [1, -1]', () => threeSum([1, -1], 0));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

@@ -5,6 +5,17 @@
 | Segment tree | [`segmenttree.rs`](segmenttree.rs) | `SegmentTree` | range sum, range minimum | point assignment |
 | Fenwick tree (binary indexed tree) | [`fenwicktree.rs`](fenwicktree.rs) | `FenwickTree` | prefix sum, range sum | point add, point assignment |
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `rangequery`.
+
+```bash
+cd dsa/rust
+cargo run --example rangequery    # or: make run EXAMPLE=rangequery
+```
+
 ## What it is
 
 Both answer "what is the sum of `a[l..=r]`?" in O(log n) **while the array keeps changing**. The

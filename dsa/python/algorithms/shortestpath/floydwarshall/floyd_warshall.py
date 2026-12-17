@@ -76,3 +76,28 @@ def _parse_edge(edge: Edge) -> tuple[int, int, int]:
     if len(edge) == 3:
         return edge[0], edge[1], edge[2]
     raise ValueError(f"edge must be [u, v] or [u, v, w], got {list(edge)!r}")
+
+
+def main() -> None:
+    """Compute all-pairs shortest distances, then the negative-cycle error.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.shortestpath.floydwarshall.floyd_warshall
+    """
+    print("== Floyd-Warshall ==")
+    edges = [[0, 1, 3], [1, 2, -1], [0, 2, 5], [2, 3, 2]]
+    print(f"floyd_warshall(4, {edges}, directed):")
+    # Row i is the distance from i to every vertex; None means there is no path.
+    for i, row in enumerate(floyd_warshall(4, edges, True)):
+        print(f"  from {i} -> {row}")
+    print(f"floyd_warshall(2, [], undirected) -> {floyd_warshall(2, [], False)}")
+    try:
+        floyd_warshall(2, [[0, 1, -1]], False)
+    except ValueError as error:
+        # An undirected negative edge is a two-edge negative cycle (0 -> 1 -> 0).
+        print(f"floyd_warshall(2, [[0, 1, -1]], undirected) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

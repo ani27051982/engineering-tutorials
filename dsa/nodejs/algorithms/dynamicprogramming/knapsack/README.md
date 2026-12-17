@@ -31,3 +31,12 @@ knapsack([2], [3], 4);                     // 3 (not 6: one copy only)
 - Scanning capacities upward with a 1-D table: items get reused (that solves the *unbounded* knapsack).
 - Greedy by value/weight ratio: optimal only for the *fractional* knapsack ([fractionalknapsack](../../greedy/fractionalknapsack/README.md)).
 - Mismatched `weights` and `values` lengths, or a negative capacity: `RangeError`.
+
+## How to run
+`knapsack.js` ends with a small `main()` demo that prints each step. It runs only when the
+file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/dynamicprogramming/knapsack/knapsack.js
+```

@@ -121,3 +121,69 @@ Queue <- R6::R6Class("Queue",
     }
   )
 )
+
+# ---- Demo -------------------------------------------------------------------
+
+#' Demo: the ring-buffer Queue (FIFO) and the Deque (both ends).
+#'
+#' Run it from dsa/r (any other working directory works too: load_all.R is
+#' found from this file's own path):
+#'
+#'     Rscript datastructures/queue/queue.R
+#'
+#' The block runs only when Rscript executes this file as a script, where
+#' `sys.nframe()` is 0. load_all.R, run_tests.R and
+#' dsa_r_check_unique_names() source the file from inside a function
+#' (`sys.nframe() > 0`), so for them it does nothing; the demo's helpers live
+#' inside local() so it adds no top-level names either.
+if (sys.nframe() == 0L) {
+  # Load every lesson the way the tests do. source() runs at top level so
+  # that load_all.R can find its own folder from the path it was given.
+  source(local({
+    script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)[[1L]]
+    dir <- dirname(normalizePath(sub("^--file=", "", script)))
+    while (!file.exists(file.path(dir, "load_all.R"))) {
+      if (identical(dirname(dir), dir)) stop("cannot find load_all.R above ", script)
+      dir <- dirname(dir)
+    }
+    file.path(dir, "load_all.R")
+  }))
+  local({
+    # fmt(): one value as text; vectors and lists in [..], strings quoted.
+    fmt <- function(x) {
+      if (is.null(x)) return("NULL")
+      if (is.environment(x)) return(paste0("<", class(x)[[1L]], ">"))
+      if (is.list(x)) return(paste0("[", paste(vapply(x, fmt, ""), collapse = ", "), "]"))
+      text <- if (is.character(x)) sprintf("\"%s\"", x) else
+        vapply(x, function(v) format(v, scientific = FALSE, digits = 10), "")
+      if (length(x) == 1L) text else paste0("[", paste(text, collapse = ", "), "]")
+    }
+    # show(): print "label -> value"; a tutorial error is caught and printed,
+    # so the demo can show an error path and keep going.
+    show <- function(label, expr) {
+      value <- tryCatch(fmt(expr), tutorial_error = function(e) paste("error:", conditionMessage(e)))
+      cat(label, " -> ", value, "\n", sep = "")
+    }
+    say <- function(...) cat(sprintf(...), "\n", sep = "")
+
+    cat("== Queue and deque ==\n")
+    q <- Queue$new()
+    for (x in 1:5) q$enqueue(x)  # the 5th value makes the ring buffer grow from 4
+    show("queue: enqueue 1..5", q$to_list())
+    show("queue: dequeue()", q$dequeue())
+    show("queue: peek()", q$peek())
+    q$enqueue(6)  # wraps around into the slot dequeue freed
+    say("queue: enqueue(6) -> %s (size %d)", fmt(q$to_list()), q$size())
+
+    d <- Deque$new()
+    d$push_back(2); d$push_front(1); d$push_back(3)
+    show("deque: push_back 2, push_front 1, push_back 3", d$to_list())
+    show("deque: get(2)", d$get(2))
+    show("deque: pop_back()", d$pop_back())
+    show("deque: pop_front()", d$pop_front())
+    say("deque: size %d, capacity %d", d$size(), d$capacity())
+    show("empty queue is_empty()", Queue$new()$is_empty())  # edge case
+    show("empty queue dequeue()", Queue$new()$dequeue())    # error path
+    show("deque: get(5)", d$get(5))                         # error path
+  })
+}

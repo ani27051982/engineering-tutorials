@@ -30,3 +30,51 @@ export function knapsack(weights, values, capacity) {
   });
   return best[capacity];
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link knapsack}: the classic three-item example (greedy by value fails),
+ * capacity 0, no items and the errors for mismatched or invalid input.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/dynamicprogramming/knapsack/knapsack.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== 0/1 knapsack ==');
+  const weights = [10, 20, 30];
+  const values = [60, 100, 120];
+  // Best is items 2 and 3 (20 + 30 = 50 kg, value 220), not the "best ratio" item 1 first.
+  run(`knapsack(${show(weights)}, ${show(values)}, 50)`, () => knapsack(weights, values, 50));
+  run('knapsack([1, 3, 4, 5], [1, 4, 5, 7], 7)', () => knapsack([1, 3, 4, 5], [1, 4, 5, 7], 7));
+  run('edge case: capacity 0', () => knapsack(weights, values, 0));
+  run('edge case: no items', () => knapsack([], [], 10));
+  run('error: 2 weights, 1 value', () => knapsack([1, 2], [3], 5));
+  run('error: negative capacity', () => knapsack([1], [1], -1));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

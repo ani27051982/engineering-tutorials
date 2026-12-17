@@ -34,3 +34,13 @@ LongestCommonSubsequence.lcs("AGGTAB", "GXTXAYB"); // 4 ("GTAB")
   on a mismatch instead of taking the max.
 - Off-by-one between string indices (0-based) and table indices (1-based because of the empty
   prefix row).
+
+## How to run
+`LongestCommonSubsequence` has a `main` that demonstrates this lesson and prints each step. From
+the repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.dynamicprogramming.longestcommonsubsequence.LongestCommonSubsequence
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.dynamicprogramming.longestcommonsubsequence.LongestCommonSubsequence
+```

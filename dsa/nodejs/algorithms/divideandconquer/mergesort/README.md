@@ -45,6 +45,16 @@ mergeSortCountInversions([2, 2, 2, 2]);      // { sorted: [2, 2, 2, 2], inversio
 - Adding 1 instead of `left.length - i` when taking from the right half.
 - Counting with a 32-bit integer: n = 100,000 reversed gives ~5·10^9 inversions.
 
+## How to run
+`merge-sort-inversions.js` ends with a small `main()` demo that prints each step. It runs
+only when the file is executed directly; importing it (as the tests and `index.js` do)
+prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/divideandconquer/mergesort/merge-sort-inversions.js
+```
+
 ## Related lessons
 [sorting/mergesort](../../sorting/mergesort/README.md), [quickselect](../quickselect/README.md),
 [closestpair](../closestpair/README.md).

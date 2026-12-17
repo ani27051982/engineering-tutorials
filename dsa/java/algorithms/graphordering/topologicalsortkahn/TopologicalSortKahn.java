@@ -5,6 +5,7 @@ import algorithms.graphutil.GraphUtil.Edge;
 import datastructures.queue.CircularQueue;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -59,5 +60,32 @@ public final class TopologicalSortKahn {
             }
         }
         return order.size() == n ? order : List.of();
+    }
+
+    /**
+     * Demo of Kahn's topological sort: orders course prerequisites by repeatedly taking a vertex
+     * with no remaining incoming edges, reports a cycle as an empty order, then an edge case and
+     * a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.graphordering.topologicalsortkahn.TopologicalSortKahn}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Topological sort (Kahn) ==");
+        // u -> v means "u before v": 0 before 2, 1 before 2, 2 before 3, 1 before 4.
+        int[][] edges = {{0, 2}, {1, 2}, {2, 3}, {1, 4}};
+        System.out.println("edges " + Arrays.deepToString(edges) + ", n = 5");
+        System.out.println("topologicalSort -> " + topologicalSort(5, edges) + " (every edge points forward)");
+        // In a cycle no vertex ever reaches in-degree 0, so fewer than n vertices come out.
+        int[][] cyclic = {{0, 1}, {1, 2}, {2, 0}};
+        System.out.println("topologicalSort(cycle " + Arrays.deepToString(cyclic) + ") -> " + topologicalSort(3, cyclic) + " (no valid order)");
+        // Edge case: no edges at all, so any order works; vertices come out in index order.
+        System.out.println("topologicalSort(n = 3, no edges) -> " + topologicalSort(3, new int[0][]));
+        try {
+            topologicalSort(2, new int[][] {{0, 2}});
+        } catch (IndexOutOfBoundsException e) {
+            System.out.println("topologicalSort(edge {0, 2}, n = 2) -> error: " + e.getMessage());
+        }
     }
 }

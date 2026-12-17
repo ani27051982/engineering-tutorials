@@ -39,6 +39,16 @@ There are no error cases; `""` gives `""`. Comparison is case-sensitive (`"Aa"` 
   `"pwwkew"` must give `"wke"`, not `"kew"`).
 - Restarting the scan from `start` after a repeat, which is O(n²).
 
+## How to run
+`LongestSubstringWithoutRepeats` has a `main` that demonstrates this lesson and prints each step.
+From the repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.slidingwindow.longestsubstringwithoutrepeats.LongestSubstringWithoutRepeats
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.slidingwindow.longestsubstringwithoutrepeats.LongestSubstringWithoutRepeats
+```
+
 ## Related lessons
 - [minimumwindowsubstring](../minimumwindowsubstring/README.md): shrink while valid instead of
   while invalid.

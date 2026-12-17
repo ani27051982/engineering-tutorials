@@ -37,4 +37,28 @@ public final class CountSetBits {
         }
         return count;
     }
+
+    /**
+     * Demo of counting set bits with Kernighan's trick ({@code n & (n - 1)} clears the lowest
+     * 1 bit, so the loop runs once per set bit). Shows a few values in binary, an edge case and
+     * a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.bitmanipulation.countsetbits.CountSetBits}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Count set bits ==");
+        for (long n : new long[] {5, 7, 8, 255, 1023}) {
+            System.out.println("countSetBits(" + n + " = 0b" + Long.toBinaryString(n) + ") -> " + countSetBits(n));
+        }
+        System.out.println("countSetBits(2^31 - 1) -> " + countSetBits(Integer.MAX_VALUE) + " (the largest accepted value)");
+        // Edge case: zero has no set bits, so the loop never runs.
+        System.out.println("countSetBits(0) -> " + countSetBits(0));
+        try {
+            countSetBits(-1);
+        } catch (IllegalArgumentException e) {
+            System.out.println("countSetBits(-1) -> error: " + e.getMessage());
+        }
+    }
 }

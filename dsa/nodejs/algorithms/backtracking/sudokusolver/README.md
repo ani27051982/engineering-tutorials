@@ -40,6 +40,15 @@ sudokuSolve([[1, 2, 3]]);             // throws RangeError (wrong shape)
   succeed around the clash.
 - Solving in place and surprising the caller by mutating their grid.
 
+## How to run
+`sudoku-solver.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/backtracking/sudokusolver/sudoku-solver.js
+```
+
 ## Related lessons
 [nqueens](../nqueens/README.md), [bitmasksubsets](../../bitmanipulation/bitmasksubsets/README.md)
 (bitmask candidate sets).

@@ -2,6 +2,17 @@
 
 `BinarySearchTree<T: Ord>` in [`mod.rs`](mod.rs): an unbalanced BST of distinct values.
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `binarysearchtree`.
+
+```bash
+cd dsa/rust
+cargo run --example binarysearchtree    # or: make run EXAMPLE=binarysearchtree
+```
+
 ## Concept
 
 For every node, values in the left subtree are smaller and values in the right subtree are

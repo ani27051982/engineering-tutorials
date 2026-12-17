@@ -94,3 +94,29 @@ def strassen(a: Sequence[Sequence[int]], b: Sequence[Sequence[int]]) -> Matrix:
 
     full = _multiply_square(pad(a), pad(b))
     return [row[:cols] for row in full[:rows]]  # strip the padding
+
+
+def main() -> None:
+    """Multiply matrices with seven sub-products instead of eight, then mismatched shapes.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.divideandconquer.strassen.strassen
+    """
+    print("== Strassen matrix multiplication ==")
+    a = [[1, 2], [3, 4]]
+    b = [[5, 6], [7, 8]]
+    print(f"strassen({a}, {b}) -> {strassen(a, b)}")
+    # Non-square and odd sizes are padded with zeros up to a power of two, then trimmed.
+    c = [[1, 2, 3], [4, 5, 6]]
+    d = [[7, 8], [9, 10], [11, 12]]
+    print(f"strassen({c}, {d}) -> {strassen(c, d)}")
+    print(f"strassen([[3]], [[4]]) -> {strassen([[3]], [[4]])}")
+    try:
+        strassen(c, c)
+    except ValueError as error:
+        print(f"strassen(2x3, 2x3) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

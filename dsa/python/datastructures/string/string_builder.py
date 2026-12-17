@@ -136,3 +136,68 @@ class StringBuilder:
     def __repr__(self) -> str:
         """Debug view: text and capacity."""
         return f"StringBuilder({self.to_string()!r}, capacity={self.capacity()})"
+
+
+def main() -> None:
+    """Show the string builder growing and editing in place, then the string functions.
+
+    Run from ``dsa/python``::
+
+        python3 -m datastructures.string.string_builder
+    """
+    # Imported here so that importing this module never pulls in the other file of the lesson.
+    from datastructures.string.string_functions import (
+        is_anagram,
+        longest_common_prefix,
+        reverse_words,
+        rle_decode,
+        rle_encode,
+    )
+
+    print("== String builder ==")
+    builder = StringBuilder()
+    builder.append("hello")
+    builder.append(" world")
+    print(
+        f"append 'hello', ' world' -> {builder.to_string()!r} "
+        f"(length {builder.length()}, capacity {builder.capacity()})"
+    )
+    # Crossing capacity 16 doubles the buffer once, like the dynamic array.
+    builder.append(", again and again")
+    print(f"append ', again and again' -> length {builder.length()}, capacity {builder.capacity()}")
+    builder.delete(5, builder.length())
+    builder.insert(0, ">> ")
+    print(f"delete(5, length) then insert(0, '>> ') -> {builder.to_string()!r}")
+    builder.reverse()
+    print(f"reverse() -> {builder.to_string()!r}, char_at(0) -> {builder.char_at(0)!r}")
+    builder.clear()
+    print(f"clear() -> {builder.to_string()!r} (capacity stays {builder.capacity()})")
+    try:
+        builder.char_at(0)
+    except IndexError as error:
+        print(f"char_at(0) on empty builder -> error: {error}")
+
+    print("== String functions ==")
+    print(f"reverse_words('  the sky   is blue ') -> {reverse_words('  the sky   is blue ')!r}")
+    print(
+        f"is_anagram('listen', 'silent') -> {is_anagram('listen', 'silent')}, "
+        f"is_anagram('aab', 'abb') -> {is_anagram('aab', 'abb')}"
+    )
+    print(
+        f"rle_encode('aaabccdddd') -> {rle_encode('aaabccdddd')!r}, "
+        f"rle_decode('3a1b2c4d') -> {rle_decode('3a1b2c4d')!r}"
+    )
+    print(
+        "longest_common_prefix(['flower', 'flow', 'flight']) -> "
+        f"{longest_common_prefix(['flower', 'flow', 'flight'])!r}"
+    )
+    print(f"longest_common_prefix([]) -> {longest_common_prefix([])!r}")
+    # Digits would make the encoding ambiguous ("3" + "1" vs "31"), so they are refused.
+    try:
+        rle_encode("a1")
+    except ValueError as error:
+        print(f"rle_encode('a1') -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

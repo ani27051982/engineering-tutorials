@@ -47,6 +47,14 @@ ternary_search(1:10)                  # 9 (a monotone vector is unimodal too)
   elements wide, m1 and m2 stop moving. Finish with a small scan instead.
 * Using it on data that is not unimodal at all.
 
+## How to run
+[`ternary_search.R`](ternary_search.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/searching/ternarysearch/ternary_search.R
+```
+
 ## Related lessons
 [binarysearch](../binarysearch/README.md),
 [binarysearchonanswer](../binarysearchonanswer/README.md).

@@ -52,3 +52,17 @@ let result = policy.execute(&mut sleeper, |attempt| fetch_price(attempt));
 * Retrying non-idempotent operations (double charges) or permanent errors.
 * Unbounded exponent overflow on long retry chains.
 * All clients retrying on the same schedule (add jitter in production).
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example microservices_retry
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

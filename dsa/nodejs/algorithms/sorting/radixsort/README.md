@@ -49,5 +49,14 @@ radixSort([[2, 'b'], [1, 'x'], [2, 'a']], (r) => r[0]);
 - Starting from the most significant digit without recursion: MSD needs a different algorithm.
 - Overflow in typed languages: `max - min` reaches 2·10^9 for keys in ±10^9; use 64-bit integers.
 
+## How to run
+`radix-sort.js` ends with a small `main()` demo that prints each step. It runs only when the
+file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/sorting/radixsort/radix-sort.js
+```
+
 ## Related lessons
 [countingsort](../countingsort/README.md) (the per-digit step) · [bucketsort](../bucketsort/README.md)

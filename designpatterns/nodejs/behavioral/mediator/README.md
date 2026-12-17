@@ -72,3 +72,14 @@ bob.sendTo('alice', 'hey');  // alice.received() -> ['bob (direct): hey']
 - Echoing a broadcast back to its sender.
 - Checking membership by name only, so an impostor can speak for a member.
 - Walking the live member collection while a delivery makes someone leave.
+
+## How to run
+
+`chat-room.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node behavioral/mediator/chat-room.js
+```

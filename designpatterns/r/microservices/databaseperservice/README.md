@@ -67,3 +67,14 @@ customers$available_credit("c1") # 10000
 * Storing the order before the credit check succeeds.
 * A non-idempotent release: a retried compensation hands out extra credit.
 * Calling another service inside a local transaction and assuming both commit together.
+
+## How to run
+
+`databaseperservice.R` ends with a demo that exercises this lesson and prints each step;
+it sits in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed
+as a script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/databaseperservice/databaseperservice.R
+```

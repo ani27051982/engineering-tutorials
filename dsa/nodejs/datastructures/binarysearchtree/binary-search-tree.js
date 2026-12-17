@@ -251,3 +251,58 @@ export class BinarySearchTree {
     return this.#root;
   }
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link BinarySearchTree}: inserts (duplicates ignored), traversals, search,
+ * min/max, height, deleting a node with two children, and the errors on an empty tree.
+ *
+ * Run from `dsa/nodejs`: `node datastructures/binarysearchtree/binary-search-tree.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Binary search tree ==');
+  //         50
+  //       /    \
+  //     30      70
+  //    /  \    /  \
+  //   20  40  60  80
+  const tree = BinarySearchTree.from([50, 30, 70, 20, 40, 60, 80]);
+  console.log(`from [50, 30, 70, 20, 40, 60, 80] -> inorder ${show(tree.inorder())} (sorted)`);
+  console.log(`preorder -> ${show(tree.preorder())} (size ${tree.size()}, height ${tree.height()})`);
+  run('insert(40) again (duplicate)', () => tree.insert(40));
+  run('contains(60), contains(65)', () => [tree.contains(60), tree.contains(65)]);
+  run('min(), max()', () => [tree.min(), tree.max()]);
+  // Two children: copy the in-order successor (60) up, then delete it from the right subtree.
+  run('remove(50) (root with two children)', () => tree.remove(50));
+  console.log(`after remove -> preorder ${show(tree.preorder())}`);
+  run('edge case: remove(99) (absent)', () => tree.remove(99));
+  run('min() on an empty tree', () => new BinarySearchTree().min());
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

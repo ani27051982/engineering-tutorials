@@ -35,5 +35,14 @@ isPowerOfTwo(-2 ** 31);  // false
   passes and 2, 4, 8 are rejected.
 - Using floating-point `Math.log2(n) % 1 === 0`: rounding errors for large values.
 
+## How to run
+`power-of-two.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/bitmanipulation/poweroftwo/power-of-two.js
+```
+
 ## Related lessons
 [countsetbits](../countsetbits/README.md), [fastpower](../../math/fastpower/README.md).

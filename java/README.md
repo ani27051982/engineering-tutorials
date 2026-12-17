@@ -42,6 +42,7 @@ java-<N>/
 ├── .java-version            the JDK this folder needs (read by CI's setup-java)
 ├── pom.xml                  release flag = N, JUnit 5; enable-preview only where previews exist
 ├── Makefile                 test-unit | test-integration | test-regression | test | golden
+│                            | run DEMO=<class> | run-all | list-mains
 ├── README.md                feature table, one section per feature, upgrade notes
 ├── src/main/java/com/tutorials/java<N>/<feature>/   one package per feature
 │                            every example: small static methods + demo(PrintStream) + main
@@ -66,12 +67,25 @@ cd java/java-21
 JAVA_HOME=/path/to/jdk-21 make test        # unit, integration, regression
 make test-unit                             # one suite
 make golden                                # rewrite the golden files after an intended change
-java -cp target/classes com.tutorials.java21.virtualthreads.VirtualThreadsExample   # one demo
+make run DEMO=com.tutorials.java21.virtualthreads.VirtualThreadsExample   # one demo
 ```
 
 Folders with previews add `--enable-preview` to javac and to the test JVM, so add it when you run
 one of their demos by hand. From here, `make test-21` runs one version and `make test` runs every
 version, giving each one `JAVA_HOME_<N>_X64` or `JAVA_HOME_<N>` when that variable is set.
+
+## Running the examples
+
+Every example class has its own `main`, so each tutorial runs on its own. In a version folder,
+`make run DEMO=com.tutorials.java<N>.<package>.<Class>` compiles and runs one example,
+`make run-all` compiles once and runs every class with a `public static void main` under
+`src/main/java` (printing `==> <class>` before each and stopping at the first failure), and
+`make list-mains` lists them. Both start the JVM with the same flags the pom gives the test JVM
+(`JAVA_FLAGS` in that folder's Makefile: `--enable-preview`, `--add-modules`, ...), so preview
+and incubator demos need nothing extra. Each folder's README has a "How to run" section with the
+plain `mvn -q compile && java ... -cp target/classes <class>` command and a table of every
+feature's main class. From here, `make run-all-21` runs one version's examples and `make run-all`
+runs every version's, choosing each JDK the same way as `make test`.
 
 ## Previews and incubators
 

@@ -224,3 +224,42 @@ class WeightVisitor(CartVisitor):
     def total_grams(self) -> int:
         """Weight of everything visited."""
         return self._grams
+
+
+def main() -> None:
+    """Demo: three visitors (tax, shipping, weight) walk one cart without changing the item classes.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m behavioral.visitor.cart
+    """
+    print("== Visitor (shopping cart) ==")
+    cart = ShoppingCart()
+    cart.add(Book("Dune", 1_999, 450)).add(Electronics("Headphones", 8_999, 1_200))
+    cart.add(create_item("food", "Coffee beans", 1_250, 250))
+    print(f"items -> {[f'{type(i).__name__}:{i.name}' for i in cart.items()]}")
+    tax = TaxVisitor()
+    cart.accept(tax)
+    print(f"TaxVisitor -> per item {tax.per_item_cents()}, total {tax.total_cents()} cents")
+    shipping = ShippingVisitor()
+    cart.accept(shipping)
+    print(f"ShippingVisitor -> per item {shipping.per_item_cents()}, total {shipping.total_cents()} cents")
+    # Added later: a new operation is a new visitor, no item class changed.
+    weight = WeightVisitor()
+    cart.accept(weight)
+    print(f"WeightVisitor -> {weight.total_grams()} g")
+    empty = TaxVisitor()
+    ShoppingCart().accept(empty)
+    print(f"TaxVisitor on an empty cart (edge case) -> {empty.total_cents()} cents")
+    try:
+        create_item("toy", "Kite", 500, 100)
+    except InvalidItemError as exc:
+        print(f"create_item('toy', ...) -> error: {exc}")
+    try:
+        Book("Free", -1, 100)
+    except InvalidItemError as exc:
+        print(f"Book with a negative price -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

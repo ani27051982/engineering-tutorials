@@ -78,3 +78,17 @@ assert_eq!(out.steps, ["open", "header", "row:1", "close"]);
 * Quoting a CSV value without doubling the quotes inside it.
 * Making every step a required method: steps most formats do not need should
   be hooks with a default body.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example behavioral_templatemethod
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

@@ -19,7 +19,7 @@ This folder builds the same five screens as v12, but every route moved from
 | Language | TypeScript 5.2 |
 | Tests | Jest 29 through `next/jest` (SWC), Testing Library (React 14) |
 
-## Run it
+## How to run
 
 ```bash
 nvm use                 # Node 18

@@ -75,4 +75,51 @@ public final class NotificationFactory {
         }
         return channel.trim().toLowerCase(Locale.ROOT);
     }
+
+    /**
+     * Runnable demo of the Factory Method lesson: the caller asks for a channel by name and gets a
+     * {@link Notifier} without naming a concrete class; a new channel is registered at run time;
+     * an unknown channel is rejected.
+     *
+     * <p>Run from {@code designpatterns/java}:
+     * {@code make run CLASS=creational.factorymethod.NotificationFactory}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Factory Method: NotificationFactory ==");
+        NotificationFactory factory = new NotificationFactory();
+        System.out.println("channels() -> " + factory.channels());
+        // Names are trimmed and case-insensitive, so user input like " SMS " still works.
+        for (String channel : List.of("email", " SMS ", "push")) {
+            Notifier notifier = factory.create(channel);
+            System.out.println("create(\"" + channel + "\") -> " + notifier.getClass().getSimpleName()
+                    + ": " + notifier.send("ann@example.com", "Your order shipped"));
+        }
+        String longText = "x".repeat(200);
+        String sms = factory.create("sms").send("+15550100", longText);
+        // SMS has a hard length limit, so this notifier (and only this one) truncates the text.
+        System.out.println("sms with a 200-char message -> text part has "
+                + sms.substring(sms.indexOf(": ") + 2).length() + " chars (MAX_LENGTH "
+                + SmsNotifier.MAX_LENGTH + ")");
+        // Open for extension: a new channel needs a registration, not an edit of the factory.
+        factory.register("slack", () -> new Notifier() {
+            @Override
+            public String channel() {
+                return "slack";
+            }
+
+            @Override
+            public String send(String to, String message) {
+                return "[SLACK] to " + to + ": " + message;
+            }
+        });
+        System.out.println("register(slack) -> channels " + factory.channels() + ", "
+                + factory.create("slack").send("#ops", "deploy done"));
+        try {
+            factory.create("fax");
+        } catch (IllegalArgumentException e) {
+            System.out.println("create(\"fax\") -> error: " + e.getMessage());
+        }
+    }
 }

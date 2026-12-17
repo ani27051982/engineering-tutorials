@@ -77,3 +77,29 @@ def n_queens_count(n: int) -> int:
 
     _search(n, tally)
     return count
+
+
+def main() -> None:
+    """Place n queens with backtracking: draw a 4x4 solution, count solutions, then a negative n.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.backtracking.nqueens.n_queens
+    """
+    print("== N-queens ==")
+    # Each solution lists the queen's column for row 0, 1, 2, ...
+    solutions = n_queens_solutions(4)
+    print(f"n_queens_solutions(4) -> {solutions}")
+    for column in solutions[0]:
+        print("  " + " ".join("Q" if c == column else "." for c in range(4)))
+    print(f"n_queens_count(0..8) -> {[n_queens_count(n) for n in range(9)]}")
+    # Edge case: n = 2 and n = 3 have no solution at all.
+    print(f"n_queens_solutions(3) -> {n_queens_solutions(3)}")
+    try:
+        n_queens_count(-1)
+    except ValueError as error:
+        print(f"n_queens_count(-1) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

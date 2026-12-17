@@ -2,6 +2,18 @@
 
 Package `creational.builder` · tests: `tests/unit/creational/builder/`, plus the integration and regression suites.
 
+## How to run
+
+`HttpRequest.java` has a `main` that runs this lesson on a small example and prints one line per step: a full POST request built step by step, the defaults of a minimal GET, a builder reused after `build()` without changing the first request, and the validation that `build()` runs once over the whole combination.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=creational.builder.HttpRequest
+# or without make:
+mvn -q compile && java -cp target/classes creational.builder.HttpRequest
+```
+
 ## Concept
 Builds an immutable `HttpRequest` step by step: method (default GET), URL (required), headers, query parameters, body and timeout. `build()` validates the combination once and returns an object that can never be half-configured.
 

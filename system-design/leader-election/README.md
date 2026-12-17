@@ -291,6 +291,16 @@ timeout 150-300 ms, heartbeat every 50 ms, lease TTL 10 s renewed every 3 s.
   persistence to disk. This is an election lesson; the persistent fields are
   marked in [raft.go](raft.go).
 
+## How to run
+
+`make run` runs the five-node Raft demo from [cmd/demo](cmd/demo/main.go) in real time with a status endpoint per node on ports 8081-8085; it runs until Ctrl-C, so `make run-all` builds it into `bin/`, starts it, waits for node 1's `/healthz` and stops it (commands run from this folder):
+
+```bash
+make run        # go run ./cmd/demo (Ctrl-C to stop)
+curl http://127.0.0.1:8081/status
+make run-all    # builds bin/demo, starts it, waits up to 20 s for 127.0.0.1:8081/healthz, prints OK and stops it
+```
+
 ## Tests
 
 ```

@@ -2,6 +2,17 @@
 
 `huffman_codes` and `huffman_total_bits` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `greedy_huffmancoding`.
+
+```bash
+cd dsa/rust
+cargo run --example greedy_huffmancoding    # or: make run EXAMPLE=greedy_huffmancoding
+```
+
 ## What it is
 
 A binary code where frequent symbols get short codewords and rare ones long codewords, and no

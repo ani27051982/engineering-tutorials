@@ -33,3 +33,13 @@ RemoveDuplicates.removeDuplicates(List.of(0, 0, 1, 1, 1, 2, 2, 3)); // [0, 1, 2,
 - Using it on unsorted data: only *adjacent* duplicates are removed.
 - Comparing with `!=` on boxed `Integer`s (identity, not value); compare with `compareTo` or
   `equals`.
+
+## How to run
+`RemoveDuplicates` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.twopointers.removeduplicates.RemoveDuplicates
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.twopointers.removeduplicates.RemoveDuplicates
+```

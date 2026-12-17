@@ -48,6 +48,15 @@ countingSort([1.5]);                                       // throws TypeError
 - Using `Math.min(...xs)` on very large arrays: spreading hundreds of thousands of
   arguments can throw `RangeError`; a plain loop does not.
 
+## How to run
+`counting-sort.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/sorting/countingsort/counting-sort.js
+```
+
 ## Related lessons
 [radixsort](../radixsort/README.md) (one stable counting pass per digit) ·
 [bucketsort](../bucketsort/README.md)

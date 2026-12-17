@@ -97,4 +97,35 @@ public final class BinarySearch {
         }
         return -1;
     }
+
+    /**
+     * Demo of binary search: the leftmost match among duplicates, the lower bound (insertion
+     * point) of a missing value, search in a rotated sorted array, an edge case and a caught
+     * error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.searching.binarysearch.BinarySearch}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Binary search ==");
+        List<Integer> sorted = List.of(1, 3, 3, 3, 5, 8, 13);
+        System.out.println("binarySearch(" + sorted + ", 8) -> " + binarySearch(sorted, 8));
+        // Keep searching left after a hit, so duplicates always report their first index.
+        System.out.println("binarySearch(" + sorted + ", 3) -> " + binarySearch(sorted, 3) + " (leftmost of three)");
+        System.out.println("binarySearch(" + sorted + ", 4) -> " + binarySearch(sorted, 4) + " (not found)");
+        System.out.println("lowerBound(" + sorted + ", 4) -> " + lowerBound(sorted, 4) + " (where 4 would be inserted)");
+        System.out.println("lowerBound(" + sorted + ", 99) -> " + lowerBound(sorted, 99) + " (past the end)");
+        List<Integer> rotated = List.of(15, 18, 2, 3, 6, 12);
+        // One half of a rotated array is always sorted; check whether the target lies in it.
+        System.out.println("searchRotated(" + rotated + ", 3) -> " + searchRotated(rotated, 3));
+        System.out.println("searchRotated(" + rotated + ", 18) -> " + searchRotated(rotated, 18));
+        // Edge case: an empty list.
+        System.out.println("binarySearch([], 1) -> " + binarySearch(List.<Integer>of(), 1) + ", lowerBound([], 1) -> " + lowerBound(List.<Integer>of(), 1));
+        try {
+            binarySearch(sorted, null);
+        } catch (NullPointerException e) {
+            System.out.println("binarySearch(list, null) -> error: NullPointerException (null cannot be compared)");
+        }
+    }
 }

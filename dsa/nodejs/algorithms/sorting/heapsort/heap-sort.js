@@ -64,3 +64,51 @@ function swap(a, i, j) {
   a[i] = a[j];
   a[j] = tmp;
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link heapSort}: a small unsorted array, the untouched input, a custom
+ * comparator, duplicates and the edge cases.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/sorting/heapsort/heap-sort.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Heap sort ==');
+  const input = [12, 11, 13, 5, 6, 7];
+  run(`heapSort(${show(input)})`, () => heapSort(input));
+  console.log(`input afterwards -> ${show(input)} (not mutated)`);
+  // A max-heap built with the comparator puts the "largest" last, so (a, b) => b - a sorts descending.
+  run('descending comparator (a, b) => b - a', () => heapSort(input, (a, b) => b - a));
+  run('duplicates [3, 1, 2, 3, 1]', () => heapSort([3, 1, 2, 3, 1]));
+  run('edge case: empty array', () => heapSort([]));
+  // There is no error path: every array is valid input.
+  run('edge case: one element [9]', () => heapSort([9]));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

@@ -1,6 +1,7 @@
 package algorithms.sorting.timsort;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -179,5 +180,53 @@ public final class TimSort {
         // Anything left in the right run is already in place.
         runs.set(i, new Run(left.start(), left.length() + right.length()));
         runs.remove(i + 1);
+    }
+
+    /**
+     * Demo of Timsort: sorts a small list and shows that the input is left untouched, then input
+     * made of natural runs, that equal keys keep their order (stable), an edge case and a caught
+     * error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.sorting.timsort.TimSort}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Timsort ==");
+        List<Integer> input = new ArrayList<>(List.of(5, 2, 9, 1, 5, 6));
+        System.out.println("timSort(" + input + ") -> " + timSort(input));
+        System.out.println("input afterwards -> " + input + " (a new list is returned)");
+        // Two ascending runs of 40: each is extended or kept as a run, then the two are merged once.
+        List<Integer> runs = new ArrayList<>();
+        for (int i = 0; i < 40; i++) {
+            runs.add(2 * i + 1); // odd numbers, ascending
+        }
+        for (int i = 0; i < 40; i++) {
+            runs.add(2 * i); // even numbers, ascending
+        }
+        List<Integer> merged = timSort(runs);
+        System.out.println("timSort(two runs of 40, MIN_RUN " + MIN_RUN + ") -> first 10 " + merged.subList(0, 10) + ", last " + merged.get(merged.size() - 1));
+        // Stability: a Card compares by rank only, so the two 5s are "equal" and must keep their
+        // input order (hearts before spades). Sorting by a second key relies on this.
+        record Card(int rank, String suit) implements Comparable<Card> {
+            @Override
+            public int compareTo(Card other) {
+                return Integer.compare(rank, other.rank);
+            }
+
+            @Override
+            public String toString() {
+                return rank + " " + suit;
+            }
+        }
+        List<Card> cards = List.of(new Card(5, "hearts"), new Card(2, "clubs"), new Card(5, "spades"), new Card(1, "diamonds"));
+        System.out.println("timSort(" + cards + ") -> " + timSort(cards));
+        // Edge cases: nothing (or nothing more) to sort.
+        System.out.println("timSort([]) -> " + timSort(List.<Integer>of()) + ", timSort([7]) -> " + timSort(List.of(7)));
+        try {
+            timSort(Arrays.asList(3, null, 1));
+        } catch (NullPointerException e) {
+            System.out.println("timSort([3, null, 1]) -> error: NullPointerException (null cannot be compared)");
+        }
     }
 }

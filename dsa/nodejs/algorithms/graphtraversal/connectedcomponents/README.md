@@ -41,6 +41,16 @@ connectedComponents(0, []);                        // []
 - Treating edges as directed: `[[1, 0]]` would then put 0 and 1 in different components when started from 0.
 - Comparing results without normalising: BFS and DFS discover members in different orders.
 
+## How to run
+`connected-components.js` ends with a small `main()` demo that prints each step. It runs
+only when the file is executed directly; importing it (as the tests and `index.js` do)
+prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/graphtraversal/connectedcomponents/connected-components.js
+```
+
 ## Related lessons
 [bfs](../bfs/README.md) · [bipartitecheck](../bipartitecheck/README.md) ·
 [kruskal](../../minimumspanningtree/kruskal/README.md) (union-find)

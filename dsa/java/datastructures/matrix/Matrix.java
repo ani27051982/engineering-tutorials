@@ -288,4 +288,36 @@ public final class Matrix {
     private String shape() {
         return rows + "x" + cols;
     }
+
+    /**
+     * Demo of the matrix lesson: element access, add, multiply, transpose, rotation, spiral
+     * order and the staircase search in a sorted matrix, then an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=datastructures.matrix.Matrix}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Matrix ==");
+        Matrix a = Matrix.of(new int[][] {{1, 2, 3}, {4, 5, 6}});
+        System.out.println("a = " + a + " (" + a.rows() + "x" + a.cols() + "), a.get(1, 2) -> " + a.get(1, 2));
+        System.out.println("a + a -> " + a.add(a));
+        System.out.println("transpose(a) -> " + a.transpose());
+        // (2x3) * (3x2) = 2x2: the inner dimensions must match.
+        System.out.println("a * transpose(a) -> " + a.multiply(a.transpose()));
+        System.out.println("rotateClockwise(a) -> " + a.rotateClockwise());
+        System.out.println("spiralOrder(a) -> " + a.spiralOrder());
+        Matrix sorted = Matrix.of(new int[][] {{1, 4, 7}, {2, 5, 8}, {3, 6, 9}});
+        // Rows and columns ascending: start top-right and step left or down, O(rows + cols).
+        System.out.println("searchSorted(6) in " + sorted + " -> " + Arrays.toString(sorted.searchSorted(6)));
+        System.out.println("searchSorted(10) -> " + Arrays.toString(sorted.searchSorted(10)) + " (absent)");
+        // Edge case: a 0x0 matrix is allowed and spirals to nothing.
+        Matrix empty = Matrix.of(new int[0][]);
+        System.out.println("0x0 matrix -> " + empty + ", spiralOrder " + empty.spiralOrder());
+        try {
+            a.multiply(a);
+        } catch (IllegalArgumentException e) {
+            System.out.println("a * a -> error: " + e.getMessage());
+        }
+    }
 }

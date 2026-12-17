@@ -46,5 +46,13 @@ assert not is_power_of_two(-8)
   intent clear anyway.
 * Counting bits with a loop or using floating-point `log2` (rounding errors for large n).
 
+## How to run
+Run the demo in `main()` at the end of `power_of_two.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.bitmanipulation.poweroftwo.power_of_two
+```
+
 ## Related lessons
 [Count set bits](../countsetbits/README.md), [fast power](../../math/fastpower/README.md).

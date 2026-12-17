@@ -61,3 +61,17 @@ The integration test `outbox_observer_test.go` relays into the observer
 * Marking sent before publishing (events lost on a crash).
 * Consumers that are not idempotent.
 * Skipping a failed event and publishing later ones (reorders events).
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./microservices/outbox/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

@@ -73,3 +73,14 @@ assert breaker.state is BreakerState.CLOSED
 - Not restarting the timeout after a failed trial (traffic floods back at once).
 - Counting total failures instead of consecutive ones.
 - Reading the wall clock directly, which makes tests slow and flaky.
+
+## How to run
+
+The `main()` at the end of [circuit_breaker.py](circuit_breaker.py) is a
+runnable demo (the breaker trips after repeated failures, short-circuits, then
+recovers through HALF_OPEN); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.circuitbreaker.circuit_breaker
+```

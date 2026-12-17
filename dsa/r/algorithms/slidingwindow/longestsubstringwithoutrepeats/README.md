@@ -46,6 +46,14 @@ nchar(longest_substring_without_repeats("pwwkew"))  # 3
   (`"abba"` would give 3).
 * Updating on `>=`: a later window of the same length replaces the leftmost.
 
+## How to run
+[`longest_substring_without_repeats.R`](longest_substring_without_repeats.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/slidingwindow/longestsubstringwithoutrepeats/longest_substring_without_repeats.R
+```
+
 ## Related lessons
 * [minimumwindowsubstring](../minimumwindowsubstring/README.md): shrink-while-valid windows.
 * [maxsumsubarray](../maxsumsubarray/README.md): fixed-size windows.

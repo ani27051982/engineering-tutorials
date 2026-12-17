@@ -197,3 +197,61 @@ PubSubBroker <- R6::R6Class(
     }
   )
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Publish-Subscribe lesson: runs only when this file is executed.
+#'
+#' Fans messages out to per-subscription queues (with "*" wildcards), shows
+#' acknowledgement, redelivery after the visibility timeout and topic validation.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/pubsub/pubsub.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Publish-Subscribe ==\n")
+  now <- 0
+  broker <- PubSubBroker$new(visibility_timeout_ms = 5000, clock = function() now)
+  broker$subscribe("billing", "order.created")
+  broker$subscribe("audit", "order.*")
+  broker$publish("order.created", list(id = "o-1"))
+  broker$publish("order.shipped", list(id = "o-1"))
+  broker$publish("user.created", list(id = "u-1")) # nobody listens: dropped
+  show("pending billing / audit", c(broker$pending_count("billing"), broker$pending_count("audit")))
+  ids <- function(msgs) vapply(msgs, function(m) sprintf("%s %s #%d", m$id, m$topic, m$attempt), "")
+  # Each subscription has its own queue: billing's ack does not affect audit.
+  got <- broker$poll("billing", 10)
+  show("poll('billing')", ids(got))
+  show("ack('billing', m1)", broker$ack("billing", got[[1]]$id))
+  audit <- broker$poll("audit", 10)
+  show("poll('audit')", ids(audit))
+  broker$ack("audit", audit[[1]]$id) # m2 is not acked
+  show("poll('audit') again at t=0 (m2 still invisible)", ids(broker$poll("audit", 10)))
+  now <- 5000
+  show("t=5 s poll('audit') (redelivered)", ids(broker$poll("audit", 10)))
+  show("topic_matches('order.*', 'order.created.v2')", topic_matches("order.*", "order.created.v2"))
+  show("publish('order.*', ...)", attempt(broker$publish("order.*", list())))
+  show("subscribe('audit', 'x') again", attempt(broker$subscribe("audit", "x")))
+  show("poll('nobody', 1)", attempt(broker$poll("nobody", 1)))
+})

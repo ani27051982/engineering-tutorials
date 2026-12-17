@@ -106,3 +106,14 @@ assert [n.span.name for n in tree.critical_path()] == ["GET /checkout", "POST /o
 - Deciding sampling again in each service instead of honouring the flag.
 - Forgetting to end a span on the error path (use `try`/`finally`), so the
   trace shows a hole exactly where the failure was.
+
+## How to run
+
+The `main()` at the end of [tracing.py](tracing.py) is a runnable demo (one
+request traced across a gateway and two services, rebuilt as a waterfall); run
+it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.distributedtracing.tracing
+```

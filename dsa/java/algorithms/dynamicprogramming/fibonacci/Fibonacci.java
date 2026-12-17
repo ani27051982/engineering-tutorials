@@ -74,4 +74,32 @@ public final class Fibonacci {
             throw new IllegalArgumentException("n must be in [0, " + MAX_FIBONACCI_N + "], got " + n);
         }
     }
+
+    /**
+     * Demo of the two dynamic-programming styles: top-down memoisation and bottom-up tabulation
+     * agree on F(n), including the largest n that fits in a {@code long}. Ends with an edge case
+     * and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.dynamicprogramming.fibonacci.Fibonacci}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Fibonacci ==");
+        StringBuilder first = new StringBuilder();
+        for (int n = 0; n <= 10; n++) {
+            first.append(n == 0 ? "" : ", ").append(fibonacciBottomUp(n));
+        }
+        System.out.println("F(0..10) -> " + first);
+        // Plain recursion would make about 1.6^50 calls here; with the memo each F(k) is computed once.
+        System.out.println("fibonacciMemo(50) -> " + fibonacciMemo(50) + ", fibonacciBottomUp(50) -> " + fibonacciBottomUp(50));
+        System.out.println("F(" + MAX_FIBONACCI_N + ") -> " + fibonacciBottomUp(MAX_FIBONACCI_N) + " (the largest that fits in a long)");
+        // Edge case: the base cases.
+        System.out.println("fibonacciMemo(0) -> " + fibonacciMemo(0) + ", fibonacciMemo(1) -> " + fibonacciMemo(1));
+        try {
+            fibonacciBottomUp(MAX_FIBONACCI_N + 1);
+        } catch (IllegalArgumentException e) {
+            System.out.println("fibonacciBottomUp(" + (MAX_FIBONACCI_N + 1) + ") -> error: " + e.getMessage());
+        }
+    }
 }

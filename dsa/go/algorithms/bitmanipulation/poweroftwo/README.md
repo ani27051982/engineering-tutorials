@@ -2,6 +2,18 @@
 
 Package `tutorials/dsa/algorithms/bitmanipulation/poweroftwo`, file `power_of_two.go`.
 
+## How to run
+
+The demo runs the lesson's code on small inputs and prints each step, the
+edge cases and, where the API can fail, the error it returns. Go cannot put a
+runnable `main` in a library package, so the demo is `demo/main.go`, a small
+`package main` next to the lesson. Run it from the language folder:
+
+```bash
+cd dsa/go
+go run ./algorithms/bitmanipulation/poweroftwo/demo
+```
+
 ## What it is
 
 Is `n` one of 1, 2, 4, 8, ...? In binary a power of two has exactly one 1

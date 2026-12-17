@@ -36,3 +36,11 @@ assert linear_search([4, 2, 9], 7) == -1
 * Returning the last match instead of the first.
 * Using `items.index(x)` and forgetting it raises `ValueError` instead of returning `-1`.
 * Writing a linear scan inside a loop over the same data: O(n²) where a `set` gives O(n).
+
+## How to run
+Run the demo in `main()` at the end of `linear_search.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.searching.linearsearch.linear_search
+```

@@ -52,6 +52,14 @@ assert matrix_chain([10, 20])["parenthesization"] == "A1"
 * Filling the table by `i` instead of by chain length, reading halves not computed yet.
 * `<=` when comparing costs: keeps the *last* optimal `k` and changes the bracketing.
 
+## How to run
+Run the demo in `main()` at the end of `matrix_chain_multiplication.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.dynamicprogramming.matrixchainmultiplication.matrix_chain_multiplication
+```
+
 ## Related lessons
 [Strassen](../../divideandconquer/strassen/README.md) (the multiplication itself),
 [longest common subsequence](../longestcommonsubsequence/README.md) (another 2-D table).

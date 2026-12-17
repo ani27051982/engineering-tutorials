@@ -85,6 +85,14 @@ assert trie.node_count() == 1 + 4 + 3   # root, c-a-r-e, d-o-g
 * Treating the empty string specially or forgetting it is a valid word.
 * `starts_with("")` answering true on an empty trie.
 
+## How to run
+Run the demo in `main()` at the end of `trie.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m datastructures.trie.trie
+```
+
 ## Related lessons
 [hashtable](../hashtable/README.md), [string](../string/README.md),
 [binarytree](../binarytree/README.md) (tree walks).

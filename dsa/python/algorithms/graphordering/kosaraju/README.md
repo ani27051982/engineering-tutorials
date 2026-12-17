@@ -49,5 +49,13 @@ assert kosaraju(8, edges) == [[0, 1, 2], [3, 4, 5], [6, 7]]
 * Processing pass 2 in increasing finish time.
 * Using discovery order instead of finish order in pass 1.
 
+## How to run
+Run the demo in `main()` at the end of `kosaraju.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.graphordering.kosaraju.kosaraju
+```
+
 ## Related lessons
 [tarjan](../tarjan/README.md), [topologicalsortdfs](../topologicalsortdfs/README.md), [connectedcomponents](../../graphtraversal/connectedcomponents/README.md).

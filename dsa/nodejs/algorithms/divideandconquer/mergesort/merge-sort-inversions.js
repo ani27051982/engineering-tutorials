@@ -58,3 +58,49 @@ export function mergeSortCountInversions(items) {
   const [sorted, inversions] = sortCount([...items]);
   return { sorted, inversions };
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link mergeSortCountInversions}: the sorted output and inversion count for a
+ * small array, sorted and reversed input, equal values and the empty array.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/divideandconquer/mergesort/merge-sort-inversions.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Merge sort with inversion count ==');
+  // Inversions of [2, 4, 1, 3, 5]: (2,1), (4,1), (4,3). The merge counts a whole block at once.
+  run('mergeSortCountInversions([2, 4, 1, 3, 5])', () => mergeSortCountInversions([2, 4, 1, 3, 5]));
+  run('sorted [1, 2, 3, 4] (0 inversions)', () => mergeSortCountInversions([1, 2, 3, 4]));
+  run('reversed [4, 3, 2, 1] (n(n-1)/2 = 6)', () => mergeSortCountInversions([4, 3, 2, 1]));
+  run('equal values [2, 2, 2] (not inversions)', () => mergeSortCountInversions([2, 2, 2]));
+  // There is no error path: every numeric array is valid input.
+  run('edge case: empty array', () => mergeSortCountInversions([]));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

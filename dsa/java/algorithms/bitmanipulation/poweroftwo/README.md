@@ -35,5 +35,15 @@ There are no error cases.
 - Operator precedence: in Java, C and JavaScript `==` binds tighter than `&`, so
   `n & (n - 1) == 0` is parsed as `n & ((n - 1) == 0)` (a compile error in Java, a silent bug in C/JS).
 
+## How to run
+`PowerOfTwo` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.bitmanipulation.poweroftwo.PowerOfTwo
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.bitmanipulation.poweroftwo.PowerOfTwo
+```
+
 ## Related lessons
 - [countsetbits](../countsetbits/README.md): the loop version of the same trick.

@@ -192,3 +192,67 @@ export class SegmentTree {
     );
   }
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link SegmentTree} and the `FenwickTree` variant in this folder: range sums
+ * (and range minimums for the segment tree), point updates, prefix sums, and the errors for a
+ * bad range or a non-integer value.
+ *
+ * Run from `dsa/nodejs`: `node datastructures/rangequery/segment-tree.js`
+ *
+ * @returns {Promise<void>}
+ */
+async function main() {
+  // Loaded lazily so importing this module never loads the Fenwick lesson.
+  const { FenwickTree } = await import('./fenwick-tree.js');
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  const values = [5, 2, 6, 1, 3, 4];
+  console.log('== Segment tree ==');
+  const seg = new SegmentTree(values);
+  console.log(`new SegmentTree(${show(values)}) -> size ${seg.size()}`);
+  // Each node stores the sum and min of its segment, so a query combines O(log n) nodes.
+  run('rangeSum(1, 3), rangeMin(1, 3) (inclusive)', () => [seg.rangeSum(1, 3), seg.rangeMin(1, 3)]);
+  seg.update(3, 10);
+  console.log(`update(3, 10) -> ${show(seg.toList())}`);
+  run('rangeSum(1, 3), rangeMin(1, 3) after the update', () => [seg.rangeSum(1, 3), seg.rangeMin(1, 3)]);
+  run('edge case: rangeSum(4, 4) (one element)', () => seg.rangeSum(4, 4));
+  run('rangeSum(3, 1) (l > r)', () => seg.rangeSum(3, 1));
+  run('rangeSum(0, 0) on an empty tree', () => new SegmentTree([]).rangeSum(0, 0));
+
+  console.log('== Fenwick tree (binary indexed tree) ==');
+  const fen = new FenwickTree(values);
+  // prefixSum walks i -= i & -i: one step per set bit of the index.
+  run('prefixSum(3), rangeSum(2, 4)', () => [fen.prefixSum(3), fen.rangeSum(2, 4)]);
+  // add() changes by a delta; update() sets a value (it adds the difference).
+  fen.add(0, 10);
+  fen.update(5, 0);
+  console.log(`add(0, 10), update(5, 0) -> ${show(fen.toList())}`);
+  run('rangeSum(0, 5)', () => fen.rangeSum(0, 5));
+  run('add(1, 0.5) (non-integer delta)', () => fen.add(1, 0.5));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

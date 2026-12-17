@@ -60,3 +60,26 @@ def _sift_down(a: list[C], root: int, size: int) -> None:
             return
         a[root], a[largest] = a[largest], a[root]
         root = largest
+
+
+def main() -> None:
+    """Sort a small list with heap sort, show the edge cases, then a type error.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.sorting.heapsort.heap_sort
+    """
+    print("== Heap sort ==")
+    numbers = [12, 11, 13, 5, 6, 7]
+    # Build a max-heap in place, then repeatedly swap the maximum to the end and sift down.
+    print(f"heap_sort({numbers}) -> {heap_sort(numbers)}")
+    print(f"heap_sort([2, 2, 1, 1]) -> {heap_sort([2, 2, 1, 1])}")
+    print(f"heap_sort([]) -> {heap_sort([])}, heap_sort([4]) -> {heap_sort([4])}")
+    try:
+        heap_sort([3, "a", 1])  # type: ignore[type-var]
+    except TypeError as error:
+        print(f"heap_sort([3, 'a', 1]) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

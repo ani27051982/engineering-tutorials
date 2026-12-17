@@ -12,9 +12,9 @@ folder names exist in the Java, Python, Node.js, Go and Rust versions of this re
 designpatterns/r/
 ├── load_all.R                 sources every topic file in a fixed order
 ├── run_tests.R                Rscript run_tests.R unit|integration|regression
-├── Makefile                   test-unit, test-integration, test-regression, test
+├── Makefile                   test-unit, test-integration, test-regression, test, run-all
 ├── creational/
-│   ├── singleton/             singleton.R      README.md
+│   ├── singleton/             singleton.R      README.md   (each <pattern>.R ends with a demo)
 │   ├── factorymethod/         factorymethod.R  README.md
 │   ├── abstractfactory/       abstractfactory.R  README.md
 │   ├── builder/               builder.R        README.md
@@ -70,6 +70,40 @@ To play with the code interactively:
 source("load_all.R")
 order_coffee("espresso", c("milk", "whip"))$description()
 ```
+
+## Running the lessons
+
+Every lesson file ends with a small demo that builds the lesson's objects, walks through
+the main operations, an edge case and an error path, and prints one line per step. Run
+one lesson with `Rscript` (from this folder, or with the path from anywhere):
+
+```bash
+cd designpatterns/r
+Rscript creational/singleton/singleton.R
+```
+
+Run every demo, stopping at the first failure:
+
+```bash
+make run-all
+```
+
+The demo is a block at the end of the file guarded by `if (sys.nframe() == 0L)`. Only a
+file executed at the top level by `Rscript` has no enclosing call frame; `source()`,
+`sys.source()`, `load_all.R` and `run_tests.R` evaluate the file inside a call, so they
+skip the block. The block finds `load_all.R` by walking up from the script's own path,
+loads every lesson into a `local()` scope (so the demo adds no global names) and uses
+the injected clocks and sleepers of the microservice lessons, so every demo is
+deterministic and finishes instantly. `tests/unit/test-main-programs.R` checks that every
+lesson folder has exactly one such demo and that loading a lesson never runs it.
+
+## Adding a lesson
+
+1. Create `<category>/<pattern>/<pattern>.R` and a `README.md` next to it.
+2. Add the file to `DESIGN_PATTERN_FILES` in `load_all.R`.
+3. Give it a demo: end the file with the guarded `if (sys.nframe() == 0L) local({ ... })`
+   block (copy one from another lesson) and add a `## How to run` section to its README.
+4. Add unit tests (`tests/unit/test-<pattern>.R`) and, if it has a fixture, a regression test.
 
 ## How the tests are wired
 

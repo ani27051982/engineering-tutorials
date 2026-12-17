@@ -45,3 +45,11 @@ insertion_sort_by_key(list(list(2, "x"), list(1, "y"), list(2, "z")))   # (1,y) 
 * Swapping at every step instead of shifting: same result, three times the writes.
 * Using `>=` instead of `>` in the shift loop: equal keys jump over each
   other and the sort is no longer stable.
+
+## How to run
+[`insertion_sort.R`](insertion_sort.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/sorting/insertionsort/insertion_sort.R
+```

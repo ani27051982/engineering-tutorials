@@ -113,3 +113,48 @@ default_chain <- function() {
   head$set_next(Manager$new())$set_next(Director$new())
   head
 }
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Chain of Responsibility lesson: runs only when this file is executed.
+#'
+#' Sends expense claims of different sizes down the default approval chain and
+#' prints who approved each one and the path it walked.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript behavioral/chainofresponsibility/chainofresponsibility.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Chain of Responsibility ==\n")
+  chain <- default_chain()
+  describe <- function(r) sprintf("approved_by=%s path=%s", r$approved_by, paste(r$path, collapse = " > "))
+  for (amount in c(25000, 100000, 100001, 1500000, 2500000, 0)) {
+    show(sprintf("approve(%.0f cents)", amount), describe(chain$approve(amount)))
+  }
+  # The client can start further down: a chain is just a linked list of handlers.
+  show("Manager$new()$approve(50000) (no successor)", describe(Manager$new()$approve(50000)))
+  show("Manager alone, approve(600000)", describe(Manager$new()$approve(600000)))
+  show("approve(-5)", attempt(chain$approve(-5)))
+  show("approve(12.5)", attempt(chain$approve(12.5)))
+})

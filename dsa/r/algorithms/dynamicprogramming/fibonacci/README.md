@@ -49,3 +49,11 @@ not. `fibonacci_memo` recurses n deep, so keep n small.
 * Plain recursion: `fib(40)` takes hundreds of millions of calls.
 * Integer arithmetic (`1L`) overflowing to `NA`.
 * An off-by-one base case (`fib(1) = 1`, `fib(2) = 1`, not `fib(0) = 1`).
+
+## How to run
+[`fibonacci.R`](fibonacci.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/dynamicprogramming/fibonacci/fibonacci.R
+```

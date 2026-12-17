@@ -46,6 +46,15 @@ fastPower(2, -1, 5);      // throws RangeError
 - Multiplying two residues near 10^9 in plain JS numbers: the product exceeds 2^53 and loses digits.
 - Using `exp >>= 1` on exponents of 2^31 or more (32-bit truncation in JS).
 
+## How to run
+`fast-power.js` ends with a small `main()` demo that prints each step. It runs only when the
+file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/math/fastpower/fast-power.js
+```
+
 ## Related lessons
 [modularinverse](../modularinverse/README.md), [gcdlcm](../gcdlcm/README.md),
 [fibonacci](../../dynamicprogramming/fibonacci/README.md).

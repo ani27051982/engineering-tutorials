@@ -2,6 +2,18 @@
 
 Package `microservices.circuitbreaker` · tests: `tests/unit/microservices/circuitbreaker/`, plus the integration and regression suites.
 
+## How to run
+
+`CircuitBreaker.java` has a `main` that runs this lesson on a small example and prints one line per step: consecutive failures trip the breaker OPEN, calls are then rejected without reaching the backend, after the reset timeout one trial call is let through (HALF_OPEN), and its success closes the breaker again; a failed trial re-opens it.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.circuitbreaker.CircuitBreaker
+# or without make:
+mvn -q compile && java -cp target/classes microservices.circuitbreaker.CircuitBreaker
+```
+
 ## Concept
 Stops calling a failing dependency for a while so it can recover and callers fail fast. States CLOSED, OPEN, HALF_OPEN, exactly as `circuitbreaker.json`, with an injected clock.
 

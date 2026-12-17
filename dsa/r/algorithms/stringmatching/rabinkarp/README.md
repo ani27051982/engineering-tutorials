@@ -54,6 +54,14 @@ rabin_karp_search("cavsowwxuuevcavsow", "wxuuev")   # 6, not 0 6 12
 * A negative remainder after the subtraction (in Java, Go, JS, Rust).
 * Overflow: `h · 256` needs 64-bit integers or exact doubles.
 
+## How to run
+[`rabin_karp.R`](rabin_karp.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/stringmatching/rabinkarp/rabin_karp.R
+```
+
 ## Related lessons
 * [naive](../naive/README.md): the verification step is a naive comparison.
 * Hash table (datastructures/hashtable): the same hashing ideas.

@@ -90,3 +90,17 @@ if errors.Is(err, bulkhead.ErrBulkheadFull) { /* fall back */ }
 * Letting the synchronous wrapper grab a free slot while others wait in the
   queue (it would overtake them).
 * No timeout on the protected call: a hung call holds its slot forever.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./microservices/bulkhead/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

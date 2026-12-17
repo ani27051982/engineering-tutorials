@@ -52,6 +52,14 @@ assert n_queens_count(8) == 92
 * Appending the live `columns` list instead of a copy: every stored solution ends up empty.
 * Returning a partial board for `n = 2` or `3` instead of no solution.
 
+## How to run
+Run the demo in `main()` at the end of `n_queens.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.backtracking.nqueens.n_queens
+```
+
 ## Related lessons
 [Sudoku solver](../sudokusolver/README.md), [permutations](../permutations/README.md)
 (n-queens is a permutation of columns with extra constraints).

@@ -161,3 +161,56 @@ AdvancedRemote <- R6::R6Class(
     }
   )
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Bridge lesson: runs only when this file is executed.
+#'
+#' Drives a Tv with a BasicRemote and a Radio with an AdvancedRemote (and swaps
+#' them), so one remote class works with any Device, plus the bad-channel error.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript structural/bridge/bridge.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Bridge ==\n")
+  tv <- Tv$new()
+  remote <- BasicRemote$new(tv)
+  show("new Tv", tv$status())
+  # Remotes ignore buttons while the device is off.
+  remote$volume_up()
+  show("volume_up() while off", tv$status())
+  remote$toggle_power(); remote$volume_up(); remote$channel_down()
+  show("toggle_power(), volume_up(), channel_down() (wraps 1 to 99)", tv$status())
+  radio <- Radio$new()
+  adv <- AdvancedRemote$new(radio)
+  adv$toggle_power(); adv$tune(5); adv$channel_up(); adv$mute()
+  show("Radio via AdvancedRemote: on, tune(5), channel_up() (wraps to 1), mute()", radio$status())
+  # The same AdvancedRemote class drives the Tv too: no TvAdvancedRemote needed.
+  tv_adv <- AdvancedRemote$new(tv)
+  for (i in 1:10) tv_adv$volume_up()
+  show("AdvancedRemote on the Tv, volume_up() x10 (clamped at 100)", tv$status())
+  show("radio remote tune(9) (Radio has 5 channels)", attempt(adv$tune(9)))
+  show("BasicRemote$new('tv')", attempt(BasicRemote$new("tv")))
+})

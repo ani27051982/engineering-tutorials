@@ -29,3 +29,26 @@ def pair_sum(sorted_items: Sequence[int], target: int) -> list[int]:
         else:
             j -= 1
     return []
+
+
+def main() -> None:
+    """Find two values with a given sum by closing in from both ends, then a type error.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.twopointers.pairsum.pair_sum
+    """
+    print("== Pair sum (two pointers) ==")
+    items = [1, 2, 4, 7, 11, 15]
+    # Too small -> move the left pointer right; too big -> move the right pointer left.
+    print(f"pair_sum({items}, 15) -> {pair_sum(items, 15)} (4 + 11)")
+    print(f"pair_sum({items}, 100) -> {pair_sum(items, 100)} (no pair)")
+    print(f"pair_sum([5], 10) -> {pair_sum([5], 10)} (one element cannot pair with itself)")
+    try:
+        pair_sum([1, 2, 3], None)  # type: ignore[arg-type]
+    except TypeError as error:
+        print(f"pair_sum([1, 2, 3], None) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

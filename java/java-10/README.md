@@ -240,7 +240,7 @@ Oracle Java SE root CAs, so TLS to public sites works out of the box (the test o
 
 ---
 
-## Run it
+## How to run
 
 * JDK: the version in `.java-version` (10). Without a JDK 10, use JDK 11 and the release flag,
   which makes javac accept only the Java 10 language and API:
@@ -250,6 +250,38 @@ Oracle Java SE root CAs, so TLS to public sites works out of the box (the test o
   `make golden` (rewrite `tests/regression/golden/*.txt`, then review the diff), `make clean`.
 * One demo: `mvn -q compile && java -cp target/classes com.tutorials.java10.localvariabletypeinference.VarExample`
 * Try the container flags: `java -XX:ActiveProcessorCount=2 -XX:MaxRAMPercentage=50 -cp target/classes com.tutorials.java10.jvm.ContainerAwarenessExample`
+
+### Run the examples
+
+Every class in the table below has its own `main`, which prints the same deterministic demo that
+the regression suite compares with `tests/regression/golden/`. From this folder, on the JDK in
+`.java-version`:
+
+```bash
+make run DEMO=com.tutorials.java10.localvariabletypeinference.VarExample   # one example
+make run-all      # compile once, then every class in the table; stops at the first failure
+make list-mains   # the classes run-all runs
+```
+
+Without make (this version needs no JVM flags: the pom gives the test JVM none):
+
+```bash
+mvn -q compile && java -cp target/classes com.tutorials.java10.localvariabletypeinference.VarExample
+```
+
+### Main class per feature
+
+| Feature | Main class |
+|---|---|
+| `RuntimeMXBean.getPid()`, `StampedLock` stamp checks | `com.tutorials.java10.apiadditions.ManagementAndLockAdditionsExample` |
+| Charset-based I/O, `Reader.transferTo`, `ByteArrayOutputStream.toString(Charset)` | `com.tutorials.java10.io.CharsetIoAdditionsExample` |
+| Container awareness (cgroup limits, `-XX:ActiveProcessorCount`, RAM percentages) | `com.tutorials.java10.jvm.ContainerAwarenessExample` |
+| Unicode locale extensions + `DateTimeFormatter.localizedBy` | `com.tutorials.java10.localeextensions.UnicodeLocaleExtensionsExample` |
+| Local-variable type inference (`var`) | `com.tutorials.java10.localvariabletypeinference.VarExample` |
+| Local-variable type inference (`var`) | `com.tutorials.java10.localvariabletypeinference.VarNonDenotableTypesExample` |
+| `Optional.orElseThrow()` (+ `OptionalInt/Long/Double`) | `com.tutorials.java10.optional.OptionalOrElseThrowExample` |
+| `List/Set/Map.copyOf`; `Collectors.toUnmodifiableList/Set/Map` | `com.tutorials.java10.unmodifiablecopies.UnmodifiableCopiesExample` |
+| Time-based release versioning (`Runtime.Version.feature()`, `java.version.date`) | `com.tutorials.java10.versioning.TimeBasedVersionExample` |
 
 ## Upgrading from Java 9
 

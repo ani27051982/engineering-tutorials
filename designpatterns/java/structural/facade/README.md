@@ -2,6 +2,18 @@
 
 Package `structural.facade` · tests: `tests/unit/structural/facade/`, plus the integration and regression suites.
 
+## How to run
+
+`OrderFacade.java` has a `main` that runs this lesson on a small example and prints one line per step: one `placeOrder` call reserves stock, charges the customer and ships; when a later step fails, the facade undoes the earlier ones (released stock, refund) before reporting the failure.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=structural.facade.OrderFacade
+# or without make:
+mvn -q compile && java -cp target/classes structural.facade.OrderFacade
+```
+
 ## Concept
 Gives one simple entry point to a set of subsystems. `OrderFacade.placeOrder(...)` coordinates `Inventory` (reserve stock), `PaymentService` (charge) and `ShippingService` (ship), and undoes earlier steps in reverse order if a later one fails.
 

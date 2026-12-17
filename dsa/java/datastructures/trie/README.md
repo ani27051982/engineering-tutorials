@@ -73,6 +73,15 @@ t.startsWith("cart");   // false: the branch was pruned
 - Confusing `search` (whole word) with `startsWith` (any prefix).
 - Forgetting the empty string is a legal word (stored at the root).
 
+## How to run
+`Trie` has a `main` that demonstrates this lesson and prints each step. From the repository root:
+```bash
+cd dsa/java
+make run CLASS=datastructures.trie.Trie
+# or, without make:
+mvn -q compile && java -cp target/classes datastructures.trie.Trie
+```
+
 ## Related lessons
 [hashtable](../hashtable/README.md) (exact-match alternative),
 [string](../string/README.md), [binarysearch](../../algorithms/searching/binarysearch/README.md)

@@ -50,3 +50,14 @@ assert drink.description() == "Espresso, Milk, Whip"
 - Forgetting to delegate to the inner object, so the wrapped price is lost.
 - Making decorators modify the wrapped object instead of returning a new
   total: the base espresso would then cost more for everyone.
+
+## How to run
+
+The `main()` at the end of [coffee.py](coffee.py) is a runnable demo (wrap
+drinks in add-ons, stack the same add-on twice, and use the menu builder); run
+it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m structural.decorator.coffee
+```

@@ -225,6 +225,14 @@ unlist(ring$josephus(2))    # 4 1 3 2 5; the ring is now empty
   set `tail` to `NULL`).
 * `rotate(k)` stepping `k` times instead of `k mod size` times.
 
+## How to run
+[`linked_list.R`](linked_list.R) ends with a demo that runs every part of this lesson (all the files above) on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript datastructures/linkedlist/linked_list.R
+```
+
 ## Related lessons
 * [Queue and deque](../queue/README.md): the same operations on a circular buffer.
 * [Stack](../stack/README.md), [dynamic array](../array/README.md).

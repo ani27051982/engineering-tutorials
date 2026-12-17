@@ -45,6 +45,15 @@ kosaraju(1, [[0, 0]]);                   // [[0]] (a self-loop merges nothing)
 - Taking pass-2 starts in increasing finish time (or plain vertex order).
 - Recording discovery order instead of finish order in pass 1.
 
+## How to run
+`kosaraju.js` ends with a small `main()` demo that prints each step. It runs only when the
+file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/graphordering/kosaraju/kosaraju.js
+```
+
 ## Related lessons
 [tarjan](../tarjan/README.md) (same output) · [topologicalsortdfs](../topologicalsortdfs/README.md) (finish order) ·
 [connectedcomponents](../../graphtraversal/connectedcomponents/README.md) (the undirected version)

@@ -109,3 +109,14 @@ c(hits[[1]]$service, hits[[1]]$message, logs$dropped_count())
 - Inclusive `to_ts`: two adjacent windows then count the boundary line twice.
 - Writing values unquoted in `key=value` lines when they contain spaces or
   `=`, so the parser reads them as extra keys.
+
+## How to run
+
+`logaggregation.R` ends with a demo that exercises this lesson and prints each step; it
+sits in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as
+a script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/logaggregation/logaggregation.R
+```

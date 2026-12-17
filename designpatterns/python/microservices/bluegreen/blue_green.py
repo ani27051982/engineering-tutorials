@@ -132,3 +132,43 @@ class BlueGreenDeployment:
         deployment = self._envs[self._live]
         assert deployment is not None  # the live side always has a deployment
         return deployment.handler(request)
+
+
+def main() -> None:
+    """Demo: deploy to the idle side, health-check, switch atomically, roll back, refuse an unhealthy version.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.bluegreen.blue_green
+    """
+    print("== Blue/Green deployment ==")
+
+    def version_app(version: str, healthy: bool = True) -> Handler:
+        def handler(request: Request) -> Response:
+            if request.path == "/health":
+                return Response(200 if healthy else 503, "ok" if healthy else "db migration pending")
+            return Response(200, f"served by {version}")
+
+        return handler
+
+    deployment = BlueGreenDeployment("v1", version_app("v1"))
+    print(f"start -> live {deployment.live()} ({deployment.version_of(BLUE)}), idle {deployment.idle()} "
+          f"({deployment.version_of(GREEN) or 'empty'})")
+    print(f"deploy v2 -> installed on {deployment.deploy('v2', version_app('v2'))}; "
+          f"users still get {deployment.handle(Request('GET', '/')).body!r}")
+    print(f"switch_over -> live {deployment.switch_over()}; users get {deployment.handle(Request('GET', '/')).body!r}")
+    # Blue still holds v1, so rollback is one flip, not a redeploy.
+    print(f"rollback -> live {deployment.rollback()}; users get {deployment.handle(Request('GET', '/')).body!r}")
+    deployment.deploy("v3", version_app("v3", healthy=False))
+    try:
+        deployment.switch_over()
+    except DeploymentError as exc:
+        print(f"deploy unhealthy v3, switch_over -> error: {exc}; live still {deployment.live()}")
+    try:
+        deployment.version_of("purple")
+    except DeploymentError as exc:
+        print(f"version_of('purple') -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

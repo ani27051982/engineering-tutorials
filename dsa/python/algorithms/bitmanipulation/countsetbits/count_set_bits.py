@@ -32,3 +32,24 @@ def count_set_bits(n: int) -> int:
         n &= n - 1  # drop the lowest set bit
         count += 1
     return count
+
+
+def main() -> None:
+    """Count 1 bits by clearing the lowest set bit each step, then an out-of-range input.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.bitmanipulation.countsetbits.count_set_bits
+    """
+    print("== Count set bits ==")
+    # n & (n - 1) clears the lowest 1 bit, so the loop runs once per set bit, not once per bit.
+    for n in (0, 1, 11, 255, 2**31 - 1):
+        print(f"count_set_bits({n}) -> {count_set_bits(n)} (binary {n:b})")
+    try:
+        count_set_bits(-1)
+    except ValueError as error:
+        print(f"count_set_bits(-1) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

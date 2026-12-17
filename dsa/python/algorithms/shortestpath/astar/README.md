@@ -55,5 +55,13 @@ assert astar_grid([".#."], [0, 0], [0, 2]) == -1
 * Mixing up `(row, col)` and `(x, y)`.
 * Treating a wall start/goal as an error instead of "no path".
 
+## How to run
+Run the demo in `main()` at the end of `astar.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.shortestpath.astar.astar
+```
+
 ## Related lessons
 [dijkstra](../dijkstra/README.md), [bfs](../../graphtraversal/bfs/README.md).

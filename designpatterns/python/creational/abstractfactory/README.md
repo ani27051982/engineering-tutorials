@@ -78,3 +78,14 @@ assert dialog.render() == [
   configuration then goes unnoticed. Fail fast instead.
 - Putting `if theme == "dark"` checks in the client: that is exactly the
   branching the factory is meant to remove.
+
+## How to run
+
+The `main()` at the end of [widgets.py](widgets.py) is a runnable demo (the
+same `LoginDialog` built from the light and the dark factory); run it from the
+language folder:
+
+```bash
+cd designpatterns/python
+python3 -m creational.abstractfactory.widgets
+```

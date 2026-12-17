@@ -55,3 +55,11 @@ assert arr.capacity() == 8 and arr.index_of(4) == 4
 * Accepting negative indexes because the backing Python list does; this array rejects them.
 * Forgetting that `insert` allows `i == size` (append) while `get`/`set`/`remove` do not.
 * Leaving the freed slot pointing at the removed object (a small memory leak in long-lived arrays).
+
+## How to run
+Run the demo in `main()` at the end of `dynamic_array.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m datastructures.array.dynamic_array
+```

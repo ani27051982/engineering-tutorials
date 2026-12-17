@@ -172,3 +172,59 @@ export class Deadline {
     return this.#limiter.call(timeoutMs === undefined ? remaining : Math.min(remaining, timeoutMs), downstream);
   }
 }
+
+/**
+ * Runnable demo: a `TimeLimiter` gives one downstream call 500 ms; a fast
+ * service answers, a slow one is cut off with `CallTimeoutError`. Then a
+ * 1000 ms `Deadline` is shared by a chain of calls: each call gets only the
+ * time that is left, and once the budget is spent the next call is not made
+ * at all (`DeadlineExceededError`). Simulated services advance a
+ * `ManualClock`, so nothing really waits.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/timeout/timeout.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+async function main() {
+  console.log('== Timeout: time limiter and request deadline ==');
+  const clock = new ManualClock();
+  const limiter = new TimeLimiter(clock.now);
+  const fast = new SimulatedDownstream(clock, 200, 'fast answer');
+  const slow = new SimulatedDownstream(clock, 900, 'slow answer');
+  console.log(`limiter.call(500, fast 200 ms) -> ${await limiter.call(500, fast.call)} (clock ${clock.now()} ms)`);
+  try {
+    await limiter.call(500, slow.call);
+  } catch (err) {
+    // The caller gives up at the timeout instead of waiting the full 900 ms.
+    console.log(`limiter.call(500, slow 900 ms) -> error: ${err.name}: ${err.message} (status ${err.statusCode}, clock ${clock.now()} ms)`);
+  }
+
+  clock.set(0);
+  const deadline = new Deadline(clock.now, 1000);
+  const pricing = new SimulatedDownstream(clock, 600, 'price 1999');
+  const inventory = new SimulatedDownstream(clock, 700, 'stock 4');
+  const shipping = new SimulatedDownstream(clock, 10, 'ship tomorrow');
+  console.log(`deadline 1000 ms, pricing (600 ms) -> ${await deadline.call(pricing.call)}; remaining ${deadline.remainingMs()} ms`);
+  try {
+    // Only 400 ms are left, and the per-call cap of 300 ms is smaller still.
+    await deadline.call(inventory.call, 300);
+  } catch (err) {
+    console.log(`inventory (700 ms, cap 300) -> error: ${err.name}: ${err.message}; remaining ${deadline.remainingMs()} ms`);
+  }
+  clock.advance(200);
+  console.log(`after 200 ms more -> expired ${deadline.isExpired()}`);
+  try {
+    await deadline.call(shipping.call);
+  } catch (err) {
+    console.log(`shipping -> error: ${err.name}: ${err.message} (shipping calls made: ${shipping.calls})`);
+  }
+  try {
+    await limiter.call(0, fast.call);
+  } catch (err) {
+    console.log(`limiter.call(0, ...) -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

@@ -71,3 +71,68 @@ export class Stack {
     if (this.#items.length === 0) throw new EmptyCollectionError(`${operation} on an empty stack`);
   }
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link Stack}: push, peek and pop in LIFO order, a bracket-matching use case,
+ * the empty stack and the error for popping it.
+ *
+ * Run from `dsa/nodejs`: `node datastructures/stack/stack.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Stack ==');
+  const s = new Stack();
+  for (const v of ['a', 'b', 'c']) s.push(v);
+  console.log(`push "a", "b", "c" -> size ${s.size()}`);
+  run('peek() (top, not removed)', () => s.peek());
+  // Last in, first out.
+  run('pop(), pop()', () => [s.pop(), s.pop()]);
+  run('size() after two pops', () => s.size());
+
+  // A classic use: brackets must close in the reverse order they opened.
+  /** @param {string} text @returns {boolean} */
+  const balanced = (text) => {
+    const open = new Stack();
+    /** @type {Record<string, string>} */
+    const pairs = { ')': '(', ']': '[', '}': '{' };
+    for (const ch of text) {
+      if ('([{'.includes(ch)) open.push(ch);
+      else if (ch in pairs && (open.isEmpty() || open.pop() !== pairs[ch])) return false;
+    }
+    return open.isEmpty();
+  };
+  run('balanced("{[()()]}")', () => balanced('{[()()]}'));
+  run('balanced("([)]")', () => balanced('([)]'));
+
+  s.pop();
+  run('edge case: isEmpty() after popping everything', () => s.isEmpty());
+  run('pop() on an empty stack', () => s.pop());
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

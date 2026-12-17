@@ -33,3 +33,12 @@ insertionSort(['b', 'a'], (x, y) => x.localeCompare(y));   // ['a', 'b']
 - Shifting while `compare(a[j], value) >= 0`: equal elements jump over each other and the sort is no longer stable.
 - Swapping at every step instead of shifting and writing once: correct but three times the writes.
 - Forgetting the `j >= 0` guard and reading `a[-1]` (`undefined` in JavaScript, so no error, just wrong results).
+
+## How to run
+`insertion-sort.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/sorting/insertionsort/insertion-sort.js
+```

@@ -183,3 +183,43 @@ class Trie:
             count += 1
             stack.extend(current.children.values())
         return count
+
+
+def main() -> None:
+    """Show inserts, prefix queries, autocomplete and pruning delete, then a non-string word.
+
+    Run from ``dsa/python``::
+
+        python3 -m datastructures.trie.trie
+    """
+    print("== Trie ==")
+    trie = Trie()
+    words = ["car", "cart", "care", "cat", "dog"]
+    for word in words:
+        trie.insert(word)
+    # "car", "cart", "care" and "cat" share the c-a nodes, so far fewer nodes than letters.
+    print(f"insert {words} -> size {trie.size()}, node_count() {trie.node_count()}")
+    print(f"insert('car') again -> {trie.insert('car')} (already stored)")
+    print(
+        f"search('car') -> {trie.search('car')}, search('ca') -> {trie.search('ca')} (a prefix, not a word)"
+    )
+    print(
+        f"starts_with('ca') -> {trie.starts_with('ca')}, count_prefix('car') -> {trie.count_prefix('car')}"
+    )
+    print(f"autocomplete('car') -> {trie.autocomplete('car')}")
+    print(f"delete('cart') -> {trie.delete('cart')}, autocomplete('car') -> {trie.autocomplete('car')}")
+    print(
+        f"delete('dog') -> {trie.delete('dog')}, starts_with('d') -> {trie.starts_with('d')} "
+        "(branch pruned)"
+    )
+    # Edge case: the empty prefix matches every stored word.
+    print(f"autocomplete('') -> {trie.autocomplete('')}")
+    print(f"delete('zebra') -> {trie.delete('zebra')} (absent words are not an error)")
+    try:
+        trie.insert(None)  # type: ignore[arg-type]
+    except TypeError as error:
+        print(f"insert(None) -> error: {error} (words must be strings)")
+
+
+if __name__ == "__main__":
+    main()

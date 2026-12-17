@@ -41,3 +41,11 @@ dijkstra(5, edges, directed = TRUE, source = 0)   # 0 3 1 4 -1
 * Negative weights: a vertex popped as "final" can later get shorter.
 * Not skipping stale heap entries, which relaxes edges with outdated distances.
 * Marking a vertex finished when it is pushed instead of when it is popped.
+
+## How to run
+[`dijkstra.R`](dijkstra.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/shortestpath/dijkstra/dijkstra.R
+```

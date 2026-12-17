@@ -207,3 +207,56 @@ class OrderDetailsComposer:
             recommendations=composition.values.get("recommendations"),
             errors=[failure.part for failure in composition.errors],
         )
+
+
+def main() -> None:
+    """Demo: compose order details from three services; an optional part may fail, a required one may not.
+
+    The downstream services are small in-memory fakes defined inside the demo.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.apicomposition.api_composition
+    """
+    print("== API Composition (order details) ==")
+
+    class Users:
+        def get_user(self, user_id: str) -> User:
+            if user_id != "u1":
+                raise LookupError(f"no user {user_id}")
+            return User("u1", "Ana")
+
+    class Orders:
+        def get_order(self, order_id: str) -> Order:
+            return Order(order_id, "u1", [OrderLine("book", 2, 1_250), OrderLine("pen", 3, 199)])
+
+    class Recommendations:
+        def __init__(self) -> None:
+            self.up = True
+
+        def recommend(self, user_id: str) -> list[str]:
+            if not self.up:
+                raise TimeoutError("recommendation service timed out")
+            return ["notebook", "ink"]
+
+    recommendations = Recommendations()
+    composer = OrderDetailsComposer(Users(), Orders(), recommendations)
+    details = composer.get_order_details("u1", "o-9")
+    print(f"all services up -> {details.user_name}, {details.item_count} items, total {details.total_cents} cents, "
+          f"recommendations {details.recommendations}, errors {details.errors}")
+    # The optional part fails: the answer is still useful, and says what is missing.
+    recommendations.up = False
+    degraded = composer.get_order_details("u1", "o-9")
+    print(f"recommendations down -> total {degraded.total_cents} cents, recommendations "
+          f"{degraded.recommendations}, errors {degraded.errors}")
+    # A required part fails: there is no meaningful answer, so the whole call fails.
+    try:
+        composer.get_order_details("u2", "o-9")
+    except CompositionError as exc:
+        print(f"unknown user -> error: {exc}")
+    generic = ApiComposer().add_part("a", True, lambda: 1).add_part("b", False, lambda: 1 // 0).compose()
+    print(f"ApiComposer with a failing optional part -> values {generic.values}, errors {generic.errors}")
+
+
+if __name__ == "__main__":
+    main()

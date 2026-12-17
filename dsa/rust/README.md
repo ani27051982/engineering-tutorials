@@ -2,16 +2,19 @@
 
 The Rust edition of the DSA tutorials. Every data structure has its own folder under
 `datastructures/`, and every algorithm has its own folder under `algorithms/<category>/`, each with
-a `mod.rs` (code + unit tests) and a `README.md` (the lesson). The same folder names and shared
+a `mod.rs` (code + unit tests), a `README.md` (the lesson) and a `demo.rs` (a runnable `main` that
+prints the lesson at work). The same folder names and shared
 fixtures exist for Java, Python, Node.js, Go and R (see `../../CONTRIBUTING.md`).
 
 ## Layout
 
 ```
 dsa/rust/
-├── Cargo.toml            crate `dsa`, edition 2021, lib at lib.rs, serde_json as dev-dependency only
+├── Cargo.toml            crate `dsa`, edition 2021, lib at lib.rs, serde_json as dev-dependency only,
+│                         one [[example]] per lesson demo
 ├── Cargo.lock
-├── Makefile              test-unit, test-integration, test-regression, test (+ test-doc, lint, fmt)
+├── Makefile              test-unit, test-integration, test-regression, test (+ test-doc, lint, fmt,
+│                         run, run-all)
 ├── build.rs              declares every test file of tests/integration and tests/regression
 ├── lib.rs                crate root: `pub mod algorithms; pub mod datastructures; pub mod error;`
 ├── error.rs              DsaError, the one error type shared by every lesson
@@ -73,6 +76,32 @@ its topic folder, e.g. `dsa::datastructures::queue::deque::Deque`. Unit tests ar
 * Network access on the first build, to download `serde_json` (used only by the tests).
 * Optional: `clippy` and `rustfmt` components for `make lint` and `make fmt`.
 
+## Running the lessons
+
+Every lesson folder has a `demo.rs` with a `fn main` that builds the lesson's object or calls its
+algorithm on a small input and prints one line per step, including an edge case and an error path.
+Rust can't put `main` inside a library file such as `mod.rs`, so each demo is a separate example
+crate, registered in `Cargo.toml` as an `[[example]]` and using the library like any other caller
+(`use dsa::...`). Example names: a data structure uses its topic (`array`, `linkedlist`), an
+algorithm uses `<category>_<algorithm>` (`sorting_mergesort`, `shortestpath_dijkstra`).
+
+Run one lesson, from this folder:
+
+```bash
+cd dsa/rust
+cargo run --example array               # or: make run EXAMPLE=array
+cargo run --example sorting_mergesort   # or: make run EXAMPLE=sorting_mergesort
+```
+
+Run every demo (builds the examples once, prints `==> <name>` before each, stops at the first
+failure):
+
+```bash
+make run-all
+```
+
+`cargo build --examples` compiles them all; `make lint` lints them with the rest of the crate.
+
 ## Running the tests
 
 | Command | Runs | Cargo command |
@@ -82,7 +111,9 @@ its topic folder, e.g. `dsa::datastructures::queue::deque::Deque`. Unit tests ar
 | `make test-regression` | `tests/regression/main.rs` | `cargo test --test regression` |
 | `make test` | all three | |
 | `make test-doc` | the examples in the doc comments | `cargo test --doc` |
-| `make lint` | clippy, warnings as errors | `cargo clippy --all-targets -- -D warnings` |
+| `make lint` | clippy, warnings as errors (examples included) | `cargo clippy --all-targets -- -D warnings` |
+| `make run EXAMPLE=<name>` | one lesson's demo | `cargo run --example <name>` |
+| `make run-all` | every lesson's demo | `cargo build --examples`, then `cargo run --example` each |
 
 Run one lesson's tests with a filter, for example `cargo test --lib sorting::quicksort`,
 `cargo test --test integration algorithms_sorting` or `cargo test --test regression dijkstra`.
@@ -199,7 +230,9 @@ graph lessons replay `graphtraversal.json`, `shortestpath.json`, `minimumspannin
 `graphordering.json`), plus `*_named_bugs.rs` files, where each test name says which bug it
 prevents, for example `quick_sort_on_10000_sorted_elements_does_not_overflow_the_stack`,
 `queue_wrap_then_grow_keeps_fifo_order` and
-`bst_remove_root_with_two_children_uses_in_order_successor`.
+`bst_remove_root_with_two_children_uses_in_order_successor`. `lessons_every_lesson_has_a_demo.rs`
+checks that every lesson folder has a `demo.rs` with a `fn main`, registered in `Cargo.toml` under
+its lesson name, so a new lesson without a demo fails the suite.
 
 ## Adding a lesson
 
@@ -219,6 +252,11 @@ category or topic you own. Nothing central needs editing.
   declared with `pub mod <file>;` in that topic's `mod.rs` and described in its README.
 * Every public item needs a doc comment (`#![warn(missing_docs)]`, and `make lint` denies
   warnings); put Big-O in the doc comments and a runnable example where it helps.
+* Give it a demo: add `demo.rs` next to the lesson's `mod.rs` (a `//!` header saying what it shows
+  and how to run it, then `fn main` printing a heading and one line per step, with an edge case
+  and an error path; deterministic, no network), register it in `Cargo.toml` as
+  `[[example]] name = "<topic>"` or `"<category>_<algorithm>"`, `path = "<folder>/demo.rs"`, and
+  add a `## How to run` section to the lesson's README. Do not add `mod demo;` anywhere.
 
 **Tests**
 
@@ -243,7 +281,8 @@ category or topic you own. Nothing central needs editing.
   `crate::support::with_small_stack` runs a closure on a 256 KiB stack.
 
 **Files that must not need editing**: `lib.rs`, `algorithms/mod.rs`, `datastructures/mod.rs`,
-`algorithms/graphutil/mod.rs`, `build.rs`, `Cargo.toml`, `Makefile`, `tests/*/main.rs`,
+`algorithms/graphutil/mod.rs`, `build.rs`, `Cargo.toml` (apart from appending the new lesson's
+`[[example]]` table), `Makefile` (`run-all` reads the example names from `Cargo.toml`), `tests/*/main.rs`,
 `tests/*/support.rs`, `tests/regression/core_regression_helpers.rs`,
 `tests/regression/datastructures_ds_replay.rs`, and other lessons' files (including existing test
 files such as `algorithms_sorting_fixture.rs`).

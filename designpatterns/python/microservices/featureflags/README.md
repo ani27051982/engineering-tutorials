@@ -88,3 +88,14 @@ assert flags.evaluate("missing", EvaluationContext("u"), True).reason is Reason.
 - A kill switch that is checked after the allowlist, so testers can never be
   switched off in an emergency.
 - Forgetting to delete flags after the rollout reaches 100 %.
+
+## How to run
+
+The `main()` at the end of [feature_flags.py](feature_flags.py) is a runnable
+demo (evaluate one flag for different users and see which rule decided, then
+the kill switch); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.featureflags.feature_flags
+```

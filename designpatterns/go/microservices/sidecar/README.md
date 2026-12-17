@@ -89,3 +89,17 @@ s.Handle(apigateway.Request{Method: "GET", Path: "/orders"})
 - Matching `X-Request-Id` case-sensitively, so `x-request-id` from a client is
   ignored and the request ends up with two ids.
 - Returning the app's error from the proxy: the sidecar must always answer.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./microservices/sidecar/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

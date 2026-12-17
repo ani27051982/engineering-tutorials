@@ -84,4 +84,30 @@ public final class RabinKarp {
         }
         return out;
     }
+
+    /**
+     * Demo of Rabin-Karp: a rolling polynomial hash slides over the text in O(1) per step, and
+     * characters are compared only when the hashes agree. Shows the hash itself, matches, an
+     * edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.stringmatching.rabinkarp.RabinKarp}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Rabin-Karp ==");
+        // hash("ab") = 'a' * BASE + 'b' = 97 * 256 + 98, reduced mod MOD.
+        System.out.println("rabinKarpHash(\"ab\") -> " + rabinKarpHash("ab") + " (BASE " + BASE + ", MOD " + MOD + ")");
+        System.out.println("rabinKarpHash(\"abc\") -> " + rabinKarpHash("abc"));
+        System.out.println("rabinKarpSearch(\"abracadabra\", \"abra\") -> " + rabinKarpSearch("abracadabra", "abra"));
+        // Equal hashes are double-checked character by character, so a collision cannot give a false match.
+        System.out.println("rabinKarpSearch(\"aaaa\", \"aa\") -> " + rabinKarpSearch("aaaa", "aa") + " (overlapping)");
+        // Edge case: the empty string hashes to 0.
+        System.out.println("rabinKarpHash(\"\") -> " + rabinKarpHash(""));
+        try {
+            rabinKarpSearch("abc", "");
+        } catch (IllegalArgumentException e) {
+            System.out.println("rabinKarpSearch(\"abc\", \"\") -> error: " + e.getMessage());
+        }
+    }
 }

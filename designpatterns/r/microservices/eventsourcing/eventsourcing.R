@@ -244,3 +244,60 @@ AccountService <- R6::R6Class(
     }
   )
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Event Sourcing lesson: runs only when this file is executed.
+#'
+#' Stores a bank account as a stream of events, rebuilds its balance by
+#' replaying them, and shows the business-rule and optimistic-concurrency errors.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/eventsourcing/eventsourcing.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Event Sourcing ==\n")
+  store <- EventStore$new()
+  bank <- AccountService$new(store)
+  bank$open_account("acc-1", "Asha")
+  bank$deposit("acc-1", 10000)
+  bank$withdraw("acc-1", 2500)
+  bank$deposit("acc-1", 500)
+  show("history('acc-1')", bank$history("acc-1"))
+  # There is no balance column: the balance is the replay of the stream.
+  show("balance('acc-1') (replayed)", bank$balance("acc-1"))
+  show("store$version('acc-1')", store$version("acc-1"))
+  # Time travel: replay only the first two events.
+  show("balance after the first 2 events", BankAccount$new("acc-1", store$read_stream("acc-1")[1:2])$balance_cents)
+  show("withdraw('acc-1', 99999)", attempt(bank$withdraw("acc-1", 99999)))
+  # Two writers load version 4; the second append is rejected.
+  first <- bank$load("acc-1"); second <- bank$load("acc-1")
+  store$append("acc-1", first$version, first$withdraw(1000))
+  show("stale writer appends at version 4", attempt(store$append("acc-1", second$version, second$withdraw(1000))))
+  show("close_account('acc-1') with money left", attempt(bank$close_account("acc-1")))
+  bank$withdraw("acc-1", bank$balance("acc-1"))
+  bank$close_account("acc-1")
+  show("empty and close; deposit('acc-1', 100)", attempt(bank$deposit("acc-1", 100)))
+  show("store$read_all() event count (all streams)", length(store$read_all()))
+})

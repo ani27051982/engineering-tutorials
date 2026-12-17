@@ -6,6 +6,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 
 /**
  * Collects log lines from many services, parses both formats into {@link LogRecord}s, drops and
@@ -125,5 +126,46 @@ public final class Aggregator {
      */
     public Map<LogLevel, Long> countByLevel() {
         return countByLevel(LogQuery.all());
+    }
+
+    /**
+     * Runnable demo of the Log Aggregation lesson on a fake clock: two services log in different
+     * formats (JSON and key=value), the aggregator parses both into one record shape, counts lines
+     * it cannot parse instead of failing, and answers queries by service, level, time range and
+     * field. An unknown level name is rejected.
+     *
+     * <p>Run from {@code designpatterns/java}:
+     * {@code make run CLASS=microservices.logaggregation.Aggregator}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Log Aggregation: Aggregator ==");
+        long[] now = {1000};
+        Aggregator logs = new Aggregator();
+        ServiceLogger orders = new ServiceLogger("orders", ServiceLogger.Format.JSON, () -> now[0], logs::ingest);
+        ServiceLogger payments = new ServiceLogger("payments", ServiceLogger.Format.KV, () -> now[0], logs::ingest);
+        System.out.println("orders (JSON) -> " + orders.log(LogLevel.INFO, "order created", Map.of("order_id", "42")));
+        now[0] = 1010;
+        System.out.println("payments (KV) -> " + payments.log(LogLevel.ERROR, "card declined", Map.of("order_id", "42")));
+        now[0] = 1020;
+        orders.log(LogLevel.WARN, "retrying payment", Map.of("order_id", "42"));
+        orders.log(LogLevel.INFO, "order created", Map.of("order_id", "43"));
+        // A malformed line is counted, not fatal: one bad logger must not stop the pipeline.
+        System.out.println("ingest(payments, \"not a log line\") -> " + logs.ingest("payments", "not a log line")
+                + ", droppedCount " + logs.droppedCount());
+        System.out.println("records() -> " + logs.records().size() + " parsed records");
+        for (LogRecord r : logs.query(LogQuery.all().withField("order_id", "42"))) {
+            System.out.println("  order_id=42: " + r.timestampMs() + " " + r.service() + " " + r.level() + " " + r.message());
+        }
+        System.out.println("query(minLevel WARN) -> " + logs.query(LogQuery.all().withMinLevel(LogLevel.WARN)).size() + " records");
+        System.out.println("query(service orders, time 1000..1010) -> "
+                + logs.query(LogQuery.all().withService("orders").withTimeRange(1000L, 1010L)).size() + " record");
+        System.out.println("countByLevel() -> " + new TreeMap<>(logs.countByLevel()));
+        try {
+            LogQuery.all().withMinLevel("LOUD");
+        } catch (IllegalArgumentException e) {
+            System.out.println("withMinLevel(\"LOUD\") -> error: " + e.getMessage());
+        }
     }
 }

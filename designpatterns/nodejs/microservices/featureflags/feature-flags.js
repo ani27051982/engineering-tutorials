@@ -234,3 +234,69 @@ export class FeatureFlags {
     return this.evaluate(name, context, defaultValue).value;
   }
 }
+
+/**
+ * Runnable demo: one `new-checkout` flag evaluated for different users, in
+ * rule order: allowlist, denylist, attribute rule, percentage rollout and
+ * default, each answer printed with its reason. Then the rollout is raised
+ * (the same 100 users only ever switch from off to on), the kill switch
+ * turns it off for everyone, an unknown flag falls back to the caller's
+ * default, and invalid definitions are rejected.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/featureflags/feature-flags.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Feature Flags: rule order, rollout, kill switch ==');
+  const flags = new FeatureFlags();
+  flags.define(
+    new FlagDefinition({
+      name: 'new-checkout',
+      allowlist: ['qa-1'],
+      denylist: ['vip-7'],
+      rules: [new AttributeRule('country', 'DE', true), new AttributeRule('plan', 'legacy', false)],
+      rolloutPercent: 10,
+    }),
+  );
+  const ask = (label, context, defaultValue = false) => {
+    const { value, reason } = flags.evaluate('new-checkout', context, defaultValue);
+    console.log(`${label} -> ${value} (${reason})`);
+  };
+  ask("qa-1 (allowlisted)", new EvaluationContext('qa-1'));
+  // The denylist is checked before rules, so a German VIP is still excluded.
+  ask("vip-7 in DE (denylisted)", new EvaluationContext('vip-7', { country: 'DE' }));
+  ask("u-1 in DE (rule)", new EvaluationContext('u-1', { country: 'DE' }));
+  ask("u-2 on plan legacy (rule)", new EvaluationContext('u-2', { plan: 'legacy' }));
+  ask("anonymous user", new EvaluationContext());
+  const users = Array.from({ length: 100 }, (_, i) => new EvaluationContext(`user-${i}`));
+  const onAt = () => new Set(users.filter((c) => flags.isEnabled('new-checkout', c)).map((c) => c.userId));
+  const at10 = onAt();
+  console.log(`rollout 10 % -> ${at10.size}/100 users on (reason for one of them: ${flags.evaluate('new-checkout', users.find((c) => at10.has(c.userId)), false).reason})`);
+  flags.setRollout('new-checkout', 50);
+  const at50 = onAt();
+  // Stable buckets: raising the percentage only adds users, it never removes one.
+  console.log(`setRollout 50 % -> ${at50.size}/100 users on; everyone from 10 % still on: ${[...at10].every((u) => at50.has(u))}`);
+  flags.kill('new-checkout');
+  ask('after kill(), qa-1', new EvaluationContext('qa-1'), true);
+  flags.enable('new-checkout');
+  ask('after enable(), qa-1', new EvaluationContext('qa-1'));
+  const missing = flags.evaluate('dark-mode', new EvaluationContext('u-1'), true);
+  console.log(`evaluate('dark-mode') (never defined) -> ${missing.value} (${missing.reason})`);
+  const attempts = [
+    ['define new-checkout again', () => flags.define(new FlagDefinition({ name: 'new-checkout' }))],
+    ['setRollout 150', () => flags.setRollout('new-checkout', 150)],
+    ["kill('dark-mode')", () => flags.kill('dark-mode')],
+  ];
+  for (const [label, attempt] of attempts) {
+    try {
+      attempt();
+    } catch (err) {
+      console.log(`${label} -> error: ${err.name}: ${err.message}`);
+    }
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

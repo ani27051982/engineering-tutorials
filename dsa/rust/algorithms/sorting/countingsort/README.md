@@ -2,6 +2,17 @@
 
 `counting_sort`, `counting_sort_by_key` and `COUNTING_SORT_MAX_RANGE` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `sorting_countingsort`.
+
+```bash
+cd dsa/rust
+cargo run --example sorting_countingsort    # or: make run EXAMPLE=sorting_countingsort
+```
+
 ## What it is
 
 A sort for integer keys that never compares two elements: it counts how many times each key

@@ -69,6 +69,16 @@ s.groups();              // [[0, 1], [2], [3, 4]]
 - Recursive `find` on a long chain overflowing the stack (this version is iterative).
 - Decrementing the set count when the two elements were already connected.
 
+## How to run
+`DisjointSet` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=datastructures.disjointset.DisjointSet
+# or, without make:
+mvn -q compile && java -cp target/classes datastructures.disjointset.DisjointSet
+```
+
 ## Related lessons
 [graph](../graph/README.md), the minimum spanning tree category
 ([kruskal](../../algorithms/minimumspanningtree/README.md)).

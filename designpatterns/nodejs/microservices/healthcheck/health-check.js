@@ -137,3 +137,64 @@ export class HealthChecker {
     return { status: anyDown ? HealthStatus.DEGRADED : HealthStatus.UP, httpStatus: 200, components };
   }
 }
+
+/**
+ * Runnable demo: a service with a critical database check and an optional
+ * recommendations check. Readiness is UP when both pass, DEGRADED (still
+ * HTTP 200) when only the optional one fails, and DOWN (HTTP 503) when the
+ * database fails, while liveness stays UP: a broken dependency should take
+ * the instance out of the load balancer, not get it restarted. Results are
+ * cached for `ttlMs`, which a fake clock shows. Also shows a check that
+ * throws and a duplicate registration.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/healthcheck/health-check.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+async function main() {
+  console.log('== Health Check: liveness vs readiness ==');
+  let now = 0;
+  let dbUp = true;
+  let recsUp = true;
+  let dbChecks = 0;
+  const health = new HealthChecker({ now: () => now, ttlMs: 5000 });
+  health.register('database', true, async () => {
+    dbChecks += 1;
+    if (!dbUp) throw new Error('connection refused');
+    return up('ping 3 ms');
+  });
+  health.register('recommendations', false, () => (recsUp ? up() : down('circuit open')));
+  const report = async (label) => {
+    const ready = await health.readiness();
+    const parts = Object.values(ready.components).map((c) => `${c.name}=${c.status}${c.details ? ` (${c.details})` : ''}`);
+    console.log(`${label} readiness -> ${ready.status} ${ready.httpStatus} [${parts.join(', ')}]; db checks run ${dbChecks}`);
+  };
+  await report('t=0 all up');
+  recsUp = false;
+  dbUp = false;
+  // Within the TTL the cached results are reused, so nothing changes yet.
+  now = 1000;
+  await report('t=1000 (cached)');
+  dbUp = true;
+  now = 5000;
+  await report('t=5000 recommendations down');
+  dbUp = false;
+  now = 10_000;
+  await report('t=10000 database down');
+  const live = await health.liveness();
+  console.log(`liveness -> ${live.status} ${live.httpStatus} (the process itself is fine)`);
+  const stuck = new HealthChecker({ now: () => now, ttlMs: 0, livenessProbe: () => down('event loop blocked') });
+  const stuckLive = await stuck.liveness();
+  console.log(`liveness with a failing probe -> ${stuckLive.status} ${stuckLive.httpStatus}`);
+  const empty = await stuck.readiness();
+  console.log(`readiness with no components -> ${empty.status} ${empty.httpStatus}`);
+  try {
+    health.register('database', true, () => up());
+  } catch (err) {
+    console.log(`register('database') again -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

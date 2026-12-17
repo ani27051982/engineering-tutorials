@@ -68,3 +68,17 @@ assert_eq!(collect(&mut paged).len(), 1);
 * Fetching all pages up front, or one more page after `has_more == false`.
 * Iterating over the live `Vec` while adding to it (the borrow checker stops
   this in Rust; the copy-on-create rule keeps the behaviour the same everywhere).
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example behavioral_iterator
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

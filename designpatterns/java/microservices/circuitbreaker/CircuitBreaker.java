@@ -1,5 +1,6 @@
 package microservices.circuitbreaker;
 
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
@@ -123,5 +124,58 @@ public final class CircuitBreaker {
     private void trip() {
         state = CircuitState.OPEN;
         openedAt = clock.getAsLong();
+    }
+
+    /**
+     * Runnable demo of the Circuit Breaker lesson on a fake clock: consecutive failures trip the
+     * breaker OPEN, calls are then rejected without reaching the backend, after the reset timeout
+     * one trial call is let through (HALF_OPEN), and its success closes the breaker again; a failed
+     * trial re-opens it.
+     *
+     * <p>Run from {@code designpatterns/java}:
+     * {@code make run CLASS=microservices.circuitbreaker.CircuitBreaker}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Circuit Breaker ==");
+        AtomicLong now = new AtomicLong();
+        CircuitBreaker breaker = new CircuitBreaker(3, 5_000, now::get);
+        int[] backendCalls = {0};
+        boolean[] backendUp = {false};
+        Supplier<String> backend = () -> {
+            backendCalls[0]++;
+            if (!backendUp[0]) {
+                throw new IllegalStateException("503 from inventory");
+            }
+            return "stock=7";
+        };
+        System.out.println("new CircuitBreaker(threshold 3, reset 5000 ms) -> " + breaker.state());
+        for (int i = 1; i <= 3; i++) {
+            attempt(breaker, backend, "call " + i);
+        }
+        // OPEN: fail fast, the struggling backend gets no traffic at all.
+        int before = backendCalls[0];
+        now.set(1_000);
+        attempt(breaker, backend, "t=1000 call");
+        System.out.println("  backend calls while open: " + (backendCalls[0] - before));
+        now.set(5_000);
+        attempt(breaker, backend, "t=5000 trial (backend still down)");
+        now.set(10_000);
+        backendUp[0] = true;
+        attempt(breaker, backend, "t=10000 trial (backend recovered)");
+        attempt(breaker, backend, "next call");
+    }
+
+    private static void attempt(CircuitBreaker breaker, Supplier<String> backend, String label) {
+        try {
+            String result = breaker.call(backend);
+            System.out.println(label + " -> " + result + ", state " + breaker.state());
+        } catch (CircuitOpenException e) {
+            System.out.println(label + " -> rejected: " + e.getMessage() + ", state " + breaker.state());
+        } catch (IllegalStateException e) {
+            System.out.println(label + " -> error: " + e.getMessage() + ", state " + breaker.state()
+                    + ", failures " + breaker.consecutiveFailures());
+        }
     }
 }

@@ -44,6 +44,16 @@ gives an empty array, use `isBipartite` to tell the two apart. Edges are treated
 - Ignoring self-loops (they make the graph non-bipartite).
 - Treating "no colouring returned" as "not bipartite" for the empty graph.
 
+## How to run
+`BipartiteCheck` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.graphtraversal.bipartitecheck.BipartiteCheck
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.graphtraversal.bipartitecheck.BipartiteCheck
+```
+
 ## Related lessons
 [bfs](../bfs/README.md), [connectedcomponents](../connectedcomponents/README.md),
 [cycledetection](../cycledetection/README.md).

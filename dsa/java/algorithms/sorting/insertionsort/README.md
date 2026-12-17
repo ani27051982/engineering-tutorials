@@ -39,3 +39,13 @@ never modifies its input. Elements must be non-null.
 - Using `>=` instead of `>` in the inner loop: still sorted, but no longer stable.
 - Swapping at every step instead of shifting and writing once (correct, but three times the writes).
 - Forgetting the `j >= 0` bound and running off the front of the array.
+
+## How to run
+`InsertionSort` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.sorting.insertionsort.InsertionSort
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.sorting.insertionsort.InsertionSort
+```

@@ -41,6 +41,16 @@ InterpolationSearch.interpolationSearch(List.of(5, 5, 5), 5);             // 0
 - Computing `(target - lo value) * (hi - lo)` in `int`: overflows for large values.
 - Dropping the `items[lo] <= target <= items[hi]` guard: the probe can land outside the range.
 
+## How to run
+`InterpolationSearch` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.searching.interpolationsearch.InterpolationSearch
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.searching.interpolationsearch.InterpolationSearch
+```
+
 ## Related lessons
 [binarysearch](../binarysearch/README.md), [jumpsearch](../jumpsearch/README.md),
 [exponentialsearch](../exponentialsearch/README.md).

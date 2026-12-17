@@ -109,3 +109,14 @@ tree.criticalPath(); // the gateway node, then the orders node
 - Deciding sampling again in each service instead of honouring the flag.
 - Forgetting to end a span on the error path (end it in a `finally` block), so the
   trace shows a hole exactly where the failure was.
+
+## How to run
+
+`distributed-tracing.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/distributedtracing/distributed-tracing.js
+```

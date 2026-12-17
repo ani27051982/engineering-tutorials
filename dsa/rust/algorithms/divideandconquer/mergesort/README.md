@@ -3,6 +3,17 @@
 `merge_sort_count_inversions` in [`mod.rs`](mod.rs), returning
 `SortedWithInversions { sorted, inversions }`.
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `divideandconquer_mergesort`.
+
+```bash
+cd dsa/rust
+cargo run --example divideandconquer_mergesort    # or: make run EXAMPLE=divideandconquer_mergesort
+```
+
 ## What it is
 
 An **inversion** is a pair of positions `i < j` with `items[i] > items[j]`. The count measures how

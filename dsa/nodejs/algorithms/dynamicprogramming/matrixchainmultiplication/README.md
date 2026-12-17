@@ -45,6 +45,16 @@ matrixChain([10, 0, 5]);        // throws RangeError
 - Taking the last minimising `k` (`<=`) instead of the first: same cost, different string.
 - Forgetting that `n` matrices need `n + 1` dimensions.
 
+## How to run
+`matrix-chain-multiplication.js` ends with a small `main()` demo that prints each step. It
+runs only when the file is executed directly; importing it (as the tests and `index.js` do)
+prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/dynamicprogramming/matrixchainmultiplication/matrix-chain-multiplication.js
+```
+
 ## Related lessons
 [strassen](../../divideandconquer/strassen/README.md) (multiplying the matrices themselves),
 [knapsack](../knapsack/README.md), [editdistance](../editdistance/README.md).

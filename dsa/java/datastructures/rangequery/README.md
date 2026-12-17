@@ -85,6 +85,16 @@ ft.rangeSum(0, 1);       // 4
 - Allocating `2n` segment-tree slots for an n that is not a power of two (needs up to 4n).
 - `int` sums that overflow.
 
+## How to run
+`SegmentTree` has a `main` that demonstrates this lesson (it covers `FenwickTree` too) and prints
+each step. From the repository root:
+```bash
+cd dsa/java
+make run CLASS=datastructures.rangequery.SegmentTree
+# or, without make:
+mvn -q compile && java -cp target/classes datastructures.rangequery.SegmentTree
+```
+
 ## Related lessons
 [array](../array/README.md), [binarysearch](../../algorithms/searching/binarysearch/README.md)
 (both rely on halving), [bitmanipulation](../../algorithms/bitmanipulation/README.md) (`i & -i`).

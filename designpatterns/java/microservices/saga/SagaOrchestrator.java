@@ -67,4 +67,36 @@ public final class SagaOrchestrator {
         }
         return new SagaResult(allUndone ? SagaStatus.COMPENSATED : SagaStatus.COMPENSATION_FAILED, log);
     }
+
+    /**
+     * Runnable demo of the Saga lesson: an order runs as three local steps (reserve stock, charge
+     * card, ship). When every step succeeds the saga completes; when shipping fails, the
+     * orchestrator runs the compensations of the completed steps in reverse order, so stock and
+     * money end up where they started. The log shows every step.
+     *
+     * <p>Run from {@code designpatterns/java}: {@code make run CLASS=microservices.saga.SagaOrchestrator}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Saga: SagaOrchestrator ==");
+        int[] stock = {5};
+        long[] chargedCents = {0};
+        for (String address : new String[] {"1 Main St", ""}) {
+            SagaResult result = new SagaOrchestrator(List.of(
+                    SagaStep.of("reserve_stock", () -> stock[0]--, () -> stock[0]++),
+                    SagaStep.of("charge_card", () -> chargedCents[0] += 999, () -> chargedCents[0] -= 999),
+                    SagaStep.of("ship", () -> {
+                        if (address.isBlank()) {
+                            throw new IllegalArgumentException("no shipping address");
+                        }
+                    }, () -> { }))).run();
+            System.out.println("order to " + (address.isBlank() ? "<blank address>" : address) + " -> " + result.status());
+            System.out.println("  log " + result.log());
+            // There is no global transaction: consistency comes from the compensations.
+            System.out.println("  stock " + stock[0] + ", charged " + chargedCents[0] + " cents");
+        }
+        SagaResult empty = new SagaOrchestrator(List.of()).run();
+        System.out.println("saga with no steps -> " + empty.status() + ", log " + empty.log());
+    }
 }

@@ -257,7 +257,10 @@ for mappings.
   `tests/regression/golden/*`; `BehaviourPinsTest` pins trailing-slash matching, no suffix
   matching, JSON as default, limit boundaries, ignored client ids and functional error handling.
 
-## Run it
+## How to run
+
+A Spring MVC app without Boot is deployed to a servlet container, so its `main` is the small
+embedded-Tomcat launcher [`tests/support/DevServer.java`](tests/support/DevServer.java); `make run` starts it.
 
 ```bash
 export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64   # the JDK in .java-version

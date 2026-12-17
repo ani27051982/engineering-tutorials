@@ -241,3 +241,65 @@ export class IdempotentConsumer {
     this.handle(event);
   }
 }
+
+/**
+ * Runnable demo: placing an order writes the order row and its
+ * `OrderPlaced` event in one transaction; a failing event write rolls back
+ * both, so there is never an order without its event. The relay then
+ * publishes pending events in order, stops at a broker failure and resumes
+ * on the next run. A replayed event (as after a crash between publish and
+ * `markSent`) is ignored by the idempotent consumer. The broker is a plain
+ * function, so the demo stays in-process.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/outbox/outbox.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+async function main() {
+  console.log('== Transactional Outbox: order + event in one transaction ==');
+  let failEventWrite = false;
+  const store = new OrderStore({
+    faultInjector: (op) => {
+      if (failEventWrite && op === 'appendEvent') throw new WriteFailedError(op);
+    },
+  });
+  store.placeOrder({ id: 'o1', customerId: 'c1', totalCents: 1000 });
+  store.placeOrder({ id: 'o2', customerId: 'c2', totalCents: 2500 });
+  console.log(`placeOrder(o1), placeOrder(o2) -> orders ${store.orderCount}, pending events ${store.pendingEvents().map((e) => e.id).join(', ')}`);
+  failEventWrite = true;
+  try {
+    store.placeOrder({ id: 'o3', customerId: 'c3', totalCents: 700 });
+  } catch (err) {
+    // Rolled back: no order o3 and no event, never one without the other.
+    console.log(`placeOrder(o3) with a failing event write -> error: ${err.name}: ${err.message}; getOrder('o3') ${store.getOrder('o3')}, orders ${store.orderCount}`);
+  }
+  failEventWrite = false;
+
+  const billed = [];
+  const billing = new IdempotentConsumer('billing', (event) => billed.push(event.payload.orderId));
+  let brokerUp = false;
+  const publish = (event) => {
+    if (!brokerUp) throw new Error('broker unreachable');
+    billing.handle(event);
+  };
+  const relay = new OutboxRelay(store, publish);
+  const first = await relay.runOnce();
+  console.log(`relay.runOnce() broker down -> published ${first.published}, failed ${first.failed} (${first.error.message}); pending ${store.pendingEvents().length}`);
+  brokerUp = true;
+  const second = await relay.runOnce();
+  console.log(`relay.runOnce() broker up -> published ${second.published}; billed [${billed.join(', ')}]; pending ${store.pendingEvents().length}`);
+  console.log(`events -> ${store.allEvents().map((e) => `${e.id} ${e.type} ${e.status} attempts ${e.attempts}`).join('; ')}`);
+  // Simulate the relay crashing after publishing but before markSent: the event goes out again.
+  const replay = store.allEvents()[0];
+  console.log(`billing.handle(${replay.id} again) -> ${billing.handle(replay)}; duplicates ${billing.duplicates}, billed [${billed.join(', ')}]`);
+  console.log(`relay.runOnce() with nothing pending -> published ${(await relay.runOnce()).published}`);
+  try {
+    store.markSent('evt-99');
+  } catch (err) {
+    console.log(`markSent('evt-99') -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

@@ -84,3 +84,17 @@ assert_eq!(rule.to_string(), "((price * qty) - ((qty / 10) * price))");
 * Using `div_euclid` (or porting Python's `//`) and getting `-4` for `-7 / 2`.
 * Plain `+`/`*` on `i64`: debug builds panic on overflow, release builds wrap.
 * Accepting leftover tokens: `1 2` must be an error, not `1`.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example behavioral_interpreter
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

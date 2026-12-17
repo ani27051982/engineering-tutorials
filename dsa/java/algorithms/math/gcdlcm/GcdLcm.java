@@ -54,4 +54,27 @@ public final class GcdLcm {
         }
         return Math.abs(a) / gcd(a, b) * Math.abs(b);
     }
+
+    /**
+     * Demo of Euclid's gcd and the lcm built from it: a few pairs, negative inputs, zeros, and
+     * the overflow-safe order of operations in lcm. These functions have no error path; the last
+     * line shows the documented silent overflow instead.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.math.gcdlcm.GcdLcm}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== GCD and LCM ==");
+        // gcd(48, 18) = gcd(18, 12) = gcd(12, 6) = gcd(6, 0) = 6.
+        System.out.println("gcd(48, 18) -> " + gcd(48, 18) + ", lcm(48, 18) -> " + lcm(48, 18));
+        System.out.println("gcd(17, 5) -> " + gcd(17, 5) + " (coprime), lcm(4, 6) -> " + lcm(4, 6));
+        System.out.println("gcd(-12, 8) -> " + gcd(-12, 8) + ", lcm(-4, 6) -> " + lcm(-4, 6) + " (results are never negative)");
+        // Edge cases: gcd(a, 0) = |a|, gcd(0, 0) = 0, and lcm with a 0 is 0.
+        System.out.println("gcd(7, 0) -> " + gcd(7, 0) + ", gcd(0, 0) -> " + gcd(0, 0) + ", lcm(0, 5) -> " + lcm(0, 5));
+        // Dividing by the gcd BEFORE multiplying keeps the intermediate value small.
+        long big = 3_000_000_000L;
+        System.out.println("lcm(3e9, 6e9) -> " + lcm(big, 2 * big) + " (3e9 * 6e9 would overflow a long first)");
+        System.out.println("lcm(Long.MAX_VALUE, 2) -> " + lcm(Long.MAX_VALUE, 2) + " (too big for a long: overflows silently, as documented)");
+    }
 }

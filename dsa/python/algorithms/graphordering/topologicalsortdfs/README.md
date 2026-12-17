@@ -47,5 +47,13 @@ assert topological_sort_dfs(2, [[0, 1], [1, 0]]) == []
   mistaken for a cycle, or a real back edge is missed.
 * Starting only from vertex 0: a cycle elsewhere goes unnoticed.
 
+## How to run
+Run the demo in `main()` at the end of `topological_sort_dfs.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.graphordering.topologicalsortdfs.topological_sort_dfs
+```
+
 ## Related lessons
 [topologicalsortkahn](../topologicalsortkahn/README.md), [cycledetection](../../graphtraversal/cycledetection/README.md), [dfs](../../graphtraversal/dfs/README.md).

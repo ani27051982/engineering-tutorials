@@ -41,3 +41,50 @@ export function exponentialSearch(sorted, target) {
   }
   return lo < n && sorted[lo] === target ? lo : -1;
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link exponentialSearch}: a target near the front (found in few doublings),
+ * one far away, the leftmost of duplicates, a miss and the empty array.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/searching/exponentialsearch/exponential-search.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Exponential search ==');
+  const sorted = Array.from({ length: 100 }, (_, i) => i * 3); // 0, 3, 6, ..., 297
+  // Bounds double 1, 2, 4, 8, ... until they pass the target, then binary search that range.
+  run('exponentialSearch(0, 3, ..., 297, 9) (near the front)', () => exponentialSearch(sorted, 9));
+  run('exponentialSearch(0, 3, ..., 297, 291) (far away)', () => exponentialSearch(sorted, 291));
+  run('exponentialSearch([2, 4, 4, 4, 7], 4) (leftmost)', () => exponentialSearch([2, 4, 4, 4, 7], 4));
+  run('exponentialSearch(0, 3, ..., 297, 100) (absent)', () => exponentialSearch(sorted, 100));
+  // There is no error path: a miss returns -1.
+  run('edge case: empty array', () => exponentialSearch([], 1));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

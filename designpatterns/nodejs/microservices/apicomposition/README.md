@@ -61,3 +61,14 @@ const details = await composer.getOrderDetails('u-1', 'o-1');
 - Answering 500 for a partial result instead of returning what you have plus an `errors` list.
 - Calling a service once per item in a loop (N+1 calls) instead of one batch call.
 - No timeout per call, so one slow optional service makes the whole page slow.
+
+## How to run
+
+`api-composition.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/apicomposition/api-composition.js
+```

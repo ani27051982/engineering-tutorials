@@ -1,6 +1,7 @@
 package algorithms.sorting.shellsort;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -47,5 +48,31 @@ public final class ShellSort {
             }
         }
         return a;
+    }
+
+    /**
+     * Demo of shell sort: sorts a small list and shows that the input is left untouched, then
+     * reverse-sorted input, that it also sorts any {@link Comparable} such as strings, an edge
+     * case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.sorting.shellsort.ShellSort}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Shell sort ==");
+        List<Integer> input = new ArrayList<>(List.of(5, 2, 9, 1, 5, 6));
+        System.out.println("shellSort(" + input + ") -> " + shellSort(input));
+        System.out.println("input afterwards -> " + input + " (a new list is returned)");
+        // Large gaps first move far-away elements quickly; the final gap-1 pass is a plain insertion sort.
+        System.out.println("shellSort([9, 8, 7, 6, 5, 4, 3, 2, 1, 0]) -> " + shellSort(List.of(9, 8, 7, 6, 5, 4, 3, 2, 1, 0)));
+        System.out.println("shellSort([pear, fig, apple, kiwi]) -> " + shellSort(List.of("pear", "fig", "apple", "kiwi")) + " (any Comparable works)");
+        // Edge cases: nothing (or nothing more) to sort.
+        System.out.println("shellSort([]) -> " + shellSort(List.<Integer>of()) + ", shellSort([7]) -> " + shellSort(List.of(7)));
+        try {
+            shellSort(Arrays.asList(3, null, 1));
+        } catch (NullPointerException e) {
+            System.out.println("shellSort([3, null, 1]) -> error: NullPointerException (null cannot be compared)");
+        }
     }
 }

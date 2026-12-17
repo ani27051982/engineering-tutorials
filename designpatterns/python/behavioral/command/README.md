@@ -66,3 +66,14 @@ assert editor.text == "Hello World"
   actually removed (wrong when `n` exceeded the length).
 - Recording a command before it succeeded, so undo "reverses" something that
   never happened.
+
+## How to run
+
+The `main()` at the end of [editor.py](editor.py) is a runnable demo (append
+and delete as command objects, then undo and redo them); run it from the
+language folder:
+
+```bash
+cd designpatterns/python
+python3 -m behavioral.command.editor
+```

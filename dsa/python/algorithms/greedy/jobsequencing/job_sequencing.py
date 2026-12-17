@@ -59,3 +59,26 @@ def job_sequencing(jobs: Sequence[tuple[str, int, int]]) -> JobSchedule:
         "count": len(filled),
         "schedule": [jobs[i][0] for i in filled],
     }
+
+
+def main() -> None:
+    """Schedule unit jobs by profit into the latest free slot, then an invalid deadline.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.greedy.jobsequencing.job_sequencing
+    """
+    print("== Job sequencing with deadlines ==")
+    jobs = [("a", 2, 100), ("b", 1, 19), ("c", 2, 27), ("d", 1, 25), ("e", 3, 15)]
+    # Highest profit first, each in the LATEST free slot before its deadline,
+    # which keeps the early slots open for jobs with tight deadlines.
+    print(f"job_sequencing({jobs}) -> {job_sequencing(jobs)}")
+    print(f"job_sequencing([]) -> {job_sequencing([])}")
+    try:
+        job_sequencing([("x", 0, 10)])
+    except ValueError as error:
+        print(f"job_sequencing([('x', 0, 10)]) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

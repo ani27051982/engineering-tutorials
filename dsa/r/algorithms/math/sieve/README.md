@@ -44,6 +44,14 @@ length(sieve(1000))  # 168
 * Allocating a vector for a negative `n`.
 * Crossing out from `2p` (correct but slower) or from `p` itself (wrong).
 
+## How to run
+[`sieve.R`](sieve.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/math/sieve/sieve.R
+```
+
 ## Related lessons
 * [gcdlcm](../gcdlcm/README.md), [modularinverse](../modularinverse/README.md):
   for a prime modulus every non-zero value has an inverse.

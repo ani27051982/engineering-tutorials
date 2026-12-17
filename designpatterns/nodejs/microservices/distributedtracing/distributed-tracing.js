@@ -437,3 +437,71 @@ export function buildTrace(spans) {
   if (reached !== spans.length) throw new TraceError('cycle in parent ids');
   return tree;
 }
+
+/**
+ * Runnable demo: a checkout request crosses three services (gateway, orders,
+ * payments). Each service starts its span from the `traceparent` header it
+ * received, so all spans share one trace id and point at their parent. A
+ * fake clock gives the spans fixed durations; the collected spans are then
+ * rebuilt into a tree, rendered, and the critical path is printed. Also
+ * shows a failed span, an invalid header (which starts a new trace) and
+ * changing a span after it ended.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/distributedtracing/distributed-tracing.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Distributed Tracing: spans across three services ==');
+  let now = 0;
+  const clock = () => now;
+  const collector = new SpanCollector();
+  const ids = new SequentialIdGenerator();
+  const tracer = (service) => new Tracer({ service, clock, ids, collector });
+  const gateway = tracer('gateway');
+  const orders = tracer('orders');
+  const payments = tracer('payments');
+
+  const root = gateway.startSpan('GET /checkout');
+  // The context travels in the traceparent header of each outgoing call.
+  const toOrders = inject(root.context(), { 'content-type': 'application/json' });
+  console.log(`gateway -> orders headers ${JSON.stringify(toOrders)}`);
+  now = 2;
+  const orderSpan = orders.startSpanFromHeaders('POST /orders', toOrders);
+  orderSpan.setAttribute('order.items', 3);
+  now = 5;
+  const lookup = orders.startSpan('SELECT stock', orderSpan.context());
+  now = 9;
+  lookup.end();
+  const paySpan = payments.startSpanFromHeaders('POST /charge', inject(orderSpan.context(), {}));
+  now = 25;
+  paySpan.setStatus(SpanStatus.ERROR);
+  paySpan.setAttribute('error', 'card declined');
+  paySpan.end();
+  now = 27;
+  orderSpan.end();
+  now = 30;
+  root.end();
+
+  console.log(`one trace id for all spans -> ${collector.traceIds().join(', ')} (${collector.spans().length} spans)`);
+  const tree = buildTrace(collector.trace(root.traceId));
+  console.log('buildTrace(...).render() ->');
+  for (const line of tree.render()) console.log(`  ${line}`);
+  // The critical path follows the child that finished last at each level.
+  console.log(`criticalPath() -> ${tree.criticalPath().map((n) => `${n.span.service}:${n.span.name}`).join(' > ')}`);
+  const failed = collector.spans().find((s) => s.status === SpanStatus.ERROR);
+  console.log(`failed span -> ${failed.service}:${failed.name} ${durationMs(failed)} ms ${JSON.stringify(failed.attributes)}`);
+  // A malformed header is ignored, so the callee starts a fresh trace.
+  console.log(`parseTraceparent('00-xyz') -> ${parseTraceparent('00-xyz')}`);
+  const orphan = orders.startSpanFromHeaders('GET /orders', { traceparent: 'garbage' });
+  console.log(`span from a bad header -> new trace ${orphan.traceId !== root.traceId}, parentId ${orphan.parentId}`);
+  try {
+    root.setAttribute('late', true);
+  } catch (err) {
+    console.log(`root.setAttribute after end() -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

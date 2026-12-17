@@ -1,6 +1,7 @@
 package algorithms.stringmatching.kmp;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -79,5 +80,30 @@ public final class KnuthMorrisPratt {
             }
         }
         return out;
+    }
+
+    /**
+     * Demo of Knuth-Morris-Pratt: the prefix function of a pattern (how far to fall back after a
+     * mismatch, so the text pointer never moves backwards) and the matches it finds, an edge
+     * case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.stringmatching.kmp.KnuthMorrisPratt}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Knuth-Morris-Pratt ==");
+        // pi[i] = length of the longest proper prefix of pattern[0..i] that is also its suffix.
+        System.out.println("prefixFunction(\"ababaca\") -> " + Arrays.toString(prefixFunction("ababaca")));
+        System.out.println("prefixFunction(\"aabaaab\") -> " + Arrays.toString(prefixFunction("aabaaab")));
+        System.out.println("kmpSearch(\"ababcabcabababd\", \"ababd\") -> " + kmpSearch("ababcabcabababd", "ababd"));
+        System.out.println("kmpSearch(\"aaaaa\", \"aa\") -> " + kmpSearch("aaaaa", "aa") + " (overlapping)");
+        // Edge cases: an empty pattern has an empty prefix function; a longer pattern never matches.
+        System.out.println("prefixFunction(\"\") -> " + Arrays.toString(prefixFunction("")) + ", kmpSearch(\"ab\", \"abc\") -> " + kmpSearch("ab", "abc"));
+        try {
+            kmpSearch("abc", "");
+        } catch (IllegalArgumentException e) {
+            System.out.println("kmpSearch(\"abc\", \"\") -> error: " + e.getMessage());
+        }
     }
 }

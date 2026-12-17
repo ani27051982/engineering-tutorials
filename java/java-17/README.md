@@ -215,7 +215,7 @@ new Session(InstantSource.fixed(Instant.parse("2021-09-14T10:00:00Z")), Duration
   only checks that they ship.
 * **New macOS rendering pipeline (JEP 382)** and **macOS/AArch64 port (JEP 391)**: JVM / tooling, no code.
 
-## Run it
+## How to run
 
 Use the JDK named in `.java-version` (17). The pattern-switch preview needs exactly this version.
 
@@ -235,6 +235,53 @@ The sample in `samples/sealed-shapes/` is compiled and run by `CompilerIntegrati
 javac --release 17 --enable-preview -d /tmp/shapes samples/sealed-shapes/ShapesApp.java
 java --enable-preview -cp /tmp/shapes ShapesApp
 ```
+
+### Run the examples
+
+Every class in the table below has its own `main`, which prints the same deterministic demo that
+the regression suite compares with `tests/regression/golden/` (the child-JVM entry points marked
+in the table print what the integration tests check instead). From this folder, on the JDK in
+`.java-version`:
+
+```bash
+make run DEMO=com.tutorials.java17.sealedclasses.SealedClassesExample   # one example
+make run-all      # compile once, then every class in the table; stops at the first failure
+make list-mains   # the classes run-all runs
+```
+
+Without make, with the JVM flags the test JVM gets from `pom.xml` (the Makefile's `JAVA_FLAGS`):
+
+```bash
+mvn -q compile && java --enable-preview -cp target/classes \
+     com.tutorials.java17.sealedclasses.SealedClassesExample
+```
+
+`FilterFactoryMain` is the child JVM of the deserialization-filter example. It shows the JVM-wide
+filter factory only when one is configured, so `make run` and `make run-all` start it with the
+same system property as `JvmFlagsIntegrationTest`:
+
+```bash
+java --enable-preview -Djdk.serialFilterFactory=com.tutorials.java17.deserializationfilters.RejectDateFilterFactory \
+     -cp target/classes com.tutorials.java17.deserializationfilters.FilterFactoryMain
+```
+
+(Pass `api` as its argument instead to install the factory in code.)
+
+### Main class per feature
+
+| Feature | Main class |
+|---|---|
+| Context-specific deserialization filters | `com.tutorials.java17.deserializationfilters.DeserializationFiltersExample` |
+| Context-specific deserialization filters: JVM-wide filter factory (child-JVM entry point) | `com.tutorials.java17.deserializationfilters.FilterFactoryMain` |
+| Strongly encapsulate JDK internals | `com.tutorials.java17.encapsulation.EncapsulationExample` |
+| Restore always-strict floating-point semantics | `com.tutorials.java17.floatingpoint.StrictFloatingPointExample` |
+| `java.util.HexFormat` | `com.tutorials.java17.hexformat.HexFormatExample` |
+| `java.time.InstantSource` | `com.tutorials.java17.instantsource.InstantSourceExample` |
+| JVM / tooling changes (Security Manager and Applet deprecations, removals, incubators) | `com.tutorials.java17.jvmchanges.JvmChangesExample` |
+| Pattern matching for `switch` | `com.tutorials.java17.patternswitch.PatternSwitchExample` |
+| Enhanced pseudo-random number generators (`RandomGenerator`) | `com.tutorials.java17.randomgenerator.RandomGeneratorExample` |
+| Sealed classes | `com.tutorials.java17.sealedclasses.SealedClassesExample` |
+| `Map.Entry.copyOf`, `Process.inputReader/errorReader`, `MethodHandles.tableSwitch` | `com.tutorials.java17.smallapis.SmallApisExample` |
 
 ## Upgrading from Java 16
 

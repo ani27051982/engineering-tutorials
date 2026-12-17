@@ -81,3 +81,49 @@ export function closestPair(points) {
   };
   return solve(0, pts.length)[0];
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link closestPair}: the squared distance of the closest pair among a few
+ * points, duplicate points, exactly two points and the error for fewer than two.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/divideandconquer/closestpair/closest-pair.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Closest pair of points ==');
+  const points = [[2, 3], [12, 30], [40, 50], [5, 1], [12, 10], [3, 4]];
+  // [2, 3] and [3, 4] are closest: dx = 1, dy = 1, squared distance 2 (distance sqrt(2)).
+  const best = closestPair(points);
+  console.log(`closestPair(${show(points)}) -> ${best} (distance ${Math.sqrt(best).toFixed(4)})`);
+  run('duplicate points [1, 1] twice', () => closestPair([[1, 1], [5, 5], [1, 1]]));
+  run('edge case: exactly two points [0, 0], [3, 4]', () => closestPair([[0, 0], [3, 4]]));
+  run('error: one point', () => closestPair([[0, 0]]));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

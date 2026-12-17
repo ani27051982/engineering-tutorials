@@ -194,3 +194,64 @@ export class RecordFirstConsumer {
     return this.#state.get(key) ?? 0;
   }
 }
+
+/**
+ * Runnable demo: a billing consumer that adds `account:amount` messages to
+ * balances. A redelivered message id is skipped, so the balance is charged
+ * once. A handler that throws commits nothing (neither the effect nor the
+ * id), so the retry is processed normally. Ids are remembered only for the
+ * retention window; a fake clock moves past it. Ends with the
+ * `RecordFirstConsumer` bug, which loses a payment after a failed attempt.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/idempotentconsumer/idempotent-consumer.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Idempotent Consumer: de-duplication with a retention window ==');
+  let now = 0;
+  let failNext = false;
+  const handler = (message, tx) => {
+    const [account, amount] = message.body.split(':');
+    tx.put(account, tx.get(account) + Number(amount));
+    // Fails after writing into the transaction: those writes must be discarded.
+    if (failNext) {
+      failNext = false;
+      throw new Error('ledger unavailable');
+    }
+  };
+  const billing = new IdempotentMessageConsumer(handler, () => now, 60_000);
+  const deliver = (label, message, consumer = billing) => {
+    try {
+      const processed = consumer.handle(message);
+      console.log(`${label} handle(${message.messageId} ${message.body}) -> ${processed}; acct-1 ${consumer.value('acct-1')}`);
+    } catch (err) {
+      console.log(`${label} handle(${message.messageId} ${message.body}) -> error: ${err.message}; acct-1 ${consumer.value('acct-1')}`);
+    }
+  };
+  deliver('t=0', new Message('m1', 'acct-1:500'));
+  // At-least-once delivery: the broker sends m1 again.
+  deliver('t=0', new Message('m1', 'acct-1:500'));
+  failNext = true;
+  deliver('t=10', new Message('m2', 'acct-1:250'));
+  deliver('t=10 retry', new Message('m2', 'acct-1:250'));
+  console.log(`duplicates() -> ${billing.duplicates()}, remembered() -> ${billing.remembered()}`);
+  now = 60_000;
+  // m1 is exactly retentionMs old, so it is forgotten and would be processed again.
+  console.log(`t=60000 remembered() -> ${billing.remembered()} (m1 dropped after the retention window)`);
+
+  failNext = true;
+  const buggy = new RecordFirstConsumer(handler);
+  deliver('RecordFirstConsumer', new Message('m9', 'acct-1:700'), buggy);
+  deliver('RecordFirstConsumer retry', new Message('m9', 'acct-1:700'), buggy);
+  console.log('RecordFirstConsumer marked m9 done before the failure, so the 700 is lost');
+  try {
+    new IdempotentMessageConsumer(handler, () => now, 0);
+  } catch (err) {
+    console.log(`retentionMs 0 -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

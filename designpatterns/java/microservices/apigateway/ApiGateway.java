@@ -102,4 +102,48 @@ public final class ApiGateway {
         }
         return response.withHeader(REQUEST_ID_HEADER, requestId);
     }
+
+    /**
+     * Runnable demo of the API Gateway lesson, fully in-process (no socket is opened): one entry
+     * point routes by longest path prefix to registered service handlers, stamps every request and
+     * response with a request id (or keeps the caller's), and turns a missing route, a missing
+     * service and a crashing service into 404 / 502 responses. A malformed route is rejected.
+     * {@link HttpGatewayServer} puts the same gateway behind real HTTP; the integration tests use it.
+     *
+     * <p>Run from {@code designpatterns/java}: {@code make run CLASS=microservices.apigateway.ApiGateway}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== API Gateway (in-process) ==");
+        Router router = new Router()
+                .addRoute("/users", "user-service")
+                .addRoute("/users/admin", "admin-service")
+                .addRoute("/orders", "order-service")
+                .addRoute("/reports", "report-service");
+        // A fixed id sequence keeps the demo output identical on every run.
+        AtomicLong ids = new AtomicLong();
+        ApiGateway gateway = new ApiGateway(router, () -> "req-" + ids.incrementAndGet())
+                .register("user-service", req -> GatewayResponse.of(200, "user-service saw " + req.path()
+                        + " id=" + req.headers().get(REQUEST_ID_HEADER)))
+                .register("admin-service", req -> GatewayResponse.of(200, "admin-service saw " + req.path()))
+                .register("order-service", req -> {
+                    throw new IllegalStateException("database down");
+                });
+        String[] paths = {"/users/42", "/users/admin/audit", "/usersettings", "/orders/7", "/reports/daily"};
+        for (String path : paths) {
+            GatewayResponse r = gateway.handle(GatewayRequest.get(path));
+            System.out.println("GET " + path + " -> " + r.status() + " " + r.body() + " [" + REQUEST_ID_HEADER + ": "
+                    + r.headers().get(REQUEST_ID_HEADER) + "]");
+        }
+        // A caller that already has an id (for example from an upstream proxy) keeps it end to end.
+        GatewayResponse traced = gateway.handle(GatewayRequest.get("/users/1").withHeader(REQUEST_ID_HEADER, "abc-123"));
+        System.out.println("GET /users/1 with " + REQUEST_ID_HEADER + ": abc-123 -> " + traced.status() + " "
+                + traced.body());
+        try {
+            new Router().addRoute("users/", "x");
+        } catch (IllegalArgumentException e) {
+            System.out.println("addRoute(\"users/\") -> error: " + e.getMessage());
+        }
+    }
 }

@@ -86,3 +86,57 @@ lis_sequence <- function(nums) {
   }
   out
 }
+
+# ---- Demo -------------------------------------------------------------------
+
+#' Demo: the LIS length (patience sorting) and one canonical LIS.
+#'
+#' Run it from dsa/r (any other working directory works too: load_all.R is
+#' found from this file's own path):
+#'
+#'     Rscript algorithms/dynamicprogramming/longestincreasingsubsequence/longest_increasing_subsequence.R
+#'
+#' The block runs only when Rscript executes this file as a script, where
+#' `sys.nframe()` is 0. load_all.R, run_tests.R and
+#' dsa_r_check_unique_names() source the file from inside a function
+#' (`sys.nframe() > 0`), so for them it does nothing; the demo's helpers live
+#' inside local() so it adds no top-level names either.
+if (sys.nframe() == 0L) {
+  # Load every lesson the way the tests do. source() runs at top level so
+  # that load_all.R can find its own folder from the path it was given.
+  source(local({
+    script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)[[1L]]
+    dir <- dirname(normalizePath(sub("^--file=", "", script)))
+    while (!file.exists(file.path(dir, "load_all.R"))) {
+      if (identical(dirname(dir), dir)) stop("cannot find load_all.R above ", script)
+      dir <- dirname(dir)
+    }
+    file.path(dir, "load_all.R")
+  }))
+  local({
+    # fmt(): one value as text; vectors and lists in [..], strings quoted.
+    fmt <- function(x) {
+      if (is.null(x)) return("NULL")
+      if (is.environment(x)) return(paste0("<", class(x)[[1L]], ">"))
+      if (is.list(x)) return(paste0("[", paste(vapply(x, fmt, ""), collapse = ", "), "]"))
+      text <- if (is.character(x)) sprintf("\"%s\"", x) else
+        vapply(x, function(v) format(v, scientific = FALSE, digits = 10), "")
+      if (length(x) == 1L) text else paste0("[", paste(text, collapse = ", "), "]")
+    }
+    # show(): print "label -> value"; a tutorial error is caught and printed,
+    # so the demo can show an error path and keep going.
+    show <- function(label, expr) {
+      value <- tryCatch(fmt(expr), tutorial_error = function(e) paste("error:", conditionMessage(e)))
+      cat(label, " -> ", value, "\n", sep = "")
+    }
+    say <- function(...) cat(sprintf(...), "\n", sep = "")
+
+    cat("== Longest increasing subsequence ==\n")
+    xs <- c(10, 9, 2, 5, 3, 7, 101, 18)
+    show("lis_length(10, 9, 2, 5, 3, 7, 101, 18)", lis_length(xs))
+    show("lis_sequence(10, 9, 2, 5, 3, 7, 101, 18)", lis_sequence(xs))
+    show("lis_length(c(7, 7, 7, 7))", lis_length(c(7, 7, 7, 7)))  # strictly increasing: 1
+    show("lis_sequence(numeric(0))", lis_sequence(numeric(0)))     # edge case
+    show("lis_length(c(1, NA))", lis_length(c(1, NA)))             # error path
+  })
+}

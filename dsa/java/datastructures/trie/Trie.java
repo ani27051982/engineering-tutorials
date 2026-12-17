@@ -199,4 +199,37 @@ public final class Trie {
         }
         return n;
     }
+
+    /**
+     * Demo of the trie: inserting words that share prefixes, exact search versus prefix search,
+     * prefix counts, autocomplete, delete with branch pruning, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=datastructures.trie.Trie}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Trie ==");
+        Trie t = new Trie();
+        for (String w : List.of("car", "cart", "cat", "dog")) {
+            t.insert(w);
+        }
+        // "car", "cart" and "cat" share the nodes for "c" and "ca", so 4 words need only 9 nodes.
+        System.out.println("insert car, cart, cat, dog -> size " + t.size() + ", nodeCount " + t.nodeCount());
+        System.out.println("insert(\"car\") again -> " + t.insert("car"));
+        System.out.println("search(\"car\") -> " + t.search("car") + ", search(\"ca\") -> " + t.search("ca") + " (a prefix, not a word)");
+        System.out.println("startsWith(\"ca\") -> " + t.startsWith("ca") + ", startsWith(\"do\") -> " + t.startsWith("do") + ", startsWith(\"z\") -> " + t.startsWith("z"));
+        System.out.println("countPrefix(\"car\") -> " + t.countPrefix("car"));
+        System.out.println("autocomplete(\"ca\") -> " + t.autocomplete("ca"));
+        // Deleting "cart" removes the node for 't' below "car": nothing else uses it.
+        System.out.println("delete(\"cart\") -> " + t.delete("cart") + ", startsWith(\"cart\") -> " + t.startsWith("cart") + ", nodeCount " + t.nodeCount());
+        System.out.println("delete(\"cow\") -> " + t.delete("cow") + " (never stored)");
+        // Edge case: the empty prefix matches every word.
+        System.out.println("autocomplete(\"\") -> " + t.autocomplete("") + ", countPrefix(\"\") -> " + t.countPrefix(""));
+        try {
+            t.insert(null);
+        } catch (NullPointerException e) {
+            System.out.println("insert(null) -> error: NullPointerException (a word must not be null)");
+        }
+    }
 }

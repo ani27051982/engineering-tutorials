@@ -81,3 +81,17 @@ d.Render() // [Dark Checkbox: _ Remember me] [Dark Button: Log in] [Dark Button:
   then goes unnoticed. Return `ErrUnknownTheme` instead.
 * `switch theme` statements in the client: that is the branching the factory
   exists to remove.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./creational/abstractfactory/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

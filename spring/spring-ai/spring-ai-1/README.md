@@ -220,7 +220,7 @@ model gets irrelevant context and answers anyway); allowing empty context
 **When.** Tests against real models, prompt changes, model upgrades. **Common mistakes.** Using the
 same weak model as generator and judge; asserting exact wording instead of evaluation results.
 
-## Run it
+## How to run
 
 ```bash
 make test               # unit + integration + regression (JDK 21)

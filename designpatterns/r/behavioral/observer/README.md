@@ -51,3 +51,14 @@ bus$publish("order.created", "o1")
   last value).
 * Iterating the live subscriber list while handlers modify it.
 * Expecting delivery to survive a crash: this bus is in-memory only.
+
+## How to run
+
+`observer.R` ends with a demo that exercises this lesson and prints each step; it sits
+in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript behavioral/observer/observer.R
+```

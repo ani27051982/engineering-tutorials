@@ -308,3 +308,44 @@ class Aggregator:
         for record in self.query(q):
             counts[record.level] += 1
         return counts
+
+
+def main() -> None:
+    """Demo: two services log in different formats; the aggregator parses both and answers queries.
+
+    Time is a fake millisecond clock, so the timestamps are deterministic.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.logaggregation.log_aggregation
+    """
+    print("== Log aggregation ==")
+    now = [1_000]
+    aggregator = Aggregator()
+    orders = ServiceLogger("orders", "json", lambda: now[0], aggregator.ingest)
+    payments = ServiceLogger("payments", "kv", lambda: now[0], aggregator.ingest)
+    print(f"orders (json) writes -> {orders.log('INFO', 'order placed', {'order_id': 'o-1', 'user': 'ana'})}")
+    now[0] = 1_020
+    print(f"payments (kv) writes -> {payments.log(LogLevel.WARN, 'card retry', {'order_id': 'o-1', 'attempt': '2'})}")
+    now[0] = 1_050
+    payments.log("ERROR", "card declined", {"order_id": "o-1"})
+    orders.log("DEBUG", "cache miss", {"order_id": "o-2"})
+    # A line no parser understands is counted, not silently lost.
+    print(f"ingest a broken line -> {aggregator.ingest('legacy', 'oops: not structured')}, "
+          f"dropped {aggregator.dropped_count()}")
+    print("query(order_id=o-1) across both services ->")
+    for record in aggregator.query(LogQuery(fields={"order_id": "o-1"})):
+        print(f"  {record.timestamp_ms} {record.service} {record.level.name} {record.message} {record.fields}")
+    warn_up = aggregator.query(LogQuery(min_level="warn"))
+    print(f"query(min_level=warn) -> {[r.message for r in warn_up]}")
+    counts = aggregator.count_by_level()
+    print(f"count_by_level -> {{{', '.join(f'{level.name}: {n}' for level, n in counts.items())}}}")
+    print(f"query(service='search') (edge case) -> {aggregator.query(LogQuery(service='search'))}")
+    try:
+        LogLevel.parse("LOUD")
+    except ValueError as exc:
+        print(f"LogLevel.parse('LOUD') -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

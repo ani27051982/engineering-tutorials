@@ -189,4 +189,34 @@ public final class Strassen {
             }
         }
     }
+
+    /**
+     * Demo of Strassen's multiplication: a 2x2 product built from seven half-size products, a
+     * non-square product (zero-padded to a power of two and cut back), agreement with the naive
+     * product, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.divideandconquer.strassen.Strassen}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Strassen ==");
+        int[][] a = {{1, 2}, {3, 4}};
+        int[][] b = {{5, 6}, {7, 8}};
+        System.out.println("strassen(" + Arrays.deepToString(a) + ", " + Arrays.deepToString(b) + ") -> " + Arrays.deepToString(strassen(a, b)));
+        // 2x3 times 3x2: both are padded to 4x4 so every level splits evenly into quadrants.
+        int[][] c = {{1, 2, 3}, {4, 5, 6}};
+        int[][] d = {{7, 8}, {9, 10}, {11, 12}};
+        long[][] product = strassen(c, d);
+        System.out.println("strassen(2x3, 3x2) -> " + Arrays.deepToString(product));
+        long[][] naive = naiveMultiply(new long[][] {{1, 2, 3}, {4, 5, 6}}, new long[][] {{7, 8}, {9, 10}, {11, 12}});
+        System.out.println("naiveMultiply(2x3, 3x2) -> " + Arrays.deepToString(naive) + ", same: " + Arrays.deepEquals(product, naive));
+        // Edge case: 1x1 matrices are the recursion's base case.
+        System.out.println("strassen([[6]], [[7]]) -> " + Arrays.deepToString(strassen(new int[][] {{6}}, new int[][] {{7}})));
+        try {
+            strassen(c, a);
+        } catch (IllegalArgumentException e) {
+            System.out.println("strassen(2x3, 2x2) -> error: " + e.getMessage());
+        }
+    }
 }

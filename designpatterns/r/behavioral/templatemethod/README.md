@@ -78,3 +78,14 @@ out$steps  # "open" "header" "row:1" "close"
   written when the bad row is found.
 * Quoting a CSV value without doubling the quotes inside it.
 * `gsub("|", "\\|", x)` without `fixed = TRUE`: `|` is a regex alternation.
+
+## How to run
+
+`templatemethod.R` ends with a demo that exercises this lesson and prints each step; it
+sits in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as
+a script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript behavioral/templatemethod/templatemethod.R
+```

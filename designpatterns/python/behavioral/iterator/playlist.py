@@ -257,3 +257,43 @@ class PaginatedIterator(_PythonProtocol[Song]):
         song = self._page[self._pos_in_page]
         self._pos_in_page += 1
         return song
+
+
+def main() -> None:
+    """Demo: forward, reverse and filtered playlist iterators, and a lazy paged API.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m behavioral.iterator.playlist
+    """
+    print("== Iterator (playlist) ==")
+    playlist = Playlist()
+    for title, genre in (("Blue", "jazz"), ("Roads", "rock"), ("So What", "jazz"), ("Creep", "rock")):
+        playlist.add(title, genre)
+    print(f"forward -> {[song.title for song in playlist]}")
+    print(f"reverse -> {[song.title for song in playlist.reverse_iterator()]}")
+    jazz = playlist.genre_iterator("jazz")
+    # has_next() looks ahead but never advances: asking twice still returns the same song.
+    print(f"genre 'jazz': has_next() {jazz.has_next()}, has_next() {jazz.has_next()}, next() {jazz.next().title}")
+    print(f"  rest -> {[song.title for song in jazz]}")
+    print(f"genre 'polka' -> has_next() {playlist.genre_iterator('polka').has_next()}")
+
+    songs = [Song(f"Track {i}", "pop") for i in range(1, 6)]
+    api = PagedSongApi(songs, page_size=2)
+    paged = PaginatedIterator(api)
+    print(f"PaginatedIterator created -> pages fetched {api.fetch_count()} (lazy)")
+    print(f"first song -> {paged.next().title}, pages fetched {api.fetch_count()}")
+    rest = [song.title for song in paged]
+    print(f"rest -> {rest}, pages fetched {api.fetch_count()}")
+    try:
+        paged.next()
+    except IteratorExhaustedError as exc:
+        print(f"next() at the end -> error: {exc}")
+    try:
+        PagedSongApi(songs, page_size=0)
+    except ValueError as exc:
+        print(f"PagedSongApi(page_size=0) -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

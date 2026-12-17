@@ -43,6 +43,15 @@ ratInMaze([[1, 1], [1]]);                                              // throws
 - Forgetting to unmark the cell on the way back: later paths through it are lost.
 - Marking the cell *before* checking the target, then never unmarking it on the early return.
 
+## How to run
+`rat-in-a-maze.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/backtracking/ratinamaze/rat-in-a-maze.js
+```
+
 ## Related lessons
 [dfs](../../graphtraversal/dfs/README.md), [bfs](../../graphtraversal/bfs/README.md),
 [nqueens](../nqueens/README.md).

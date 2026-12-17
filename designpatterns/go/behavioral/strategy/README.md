@@ -53,3 +53,17 @@ total, _ := c.Quote(1999, 3) // 5397
 * Rounding with plain integer division (that truncates: 283.05 must be 283,
   but 0.5 must become 1).
 * Off-by-one on the bulk threshold (it is inclusive).
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./behavioral/strategy/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

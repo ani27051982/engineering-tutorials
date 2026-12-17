@@ -52,5 +52,13 @@ assert bellman_ford(3, [[0, 1, -1]], directed=True, source=0) == [0, -1, None]
 * Using `-1` (or a big constant) for "unreachable" when weights can be negative.
 * Forgetting that an undirected negative edge is a negative cycle.
 
+## How to run
+Run the demo in `main()` at the end of `bellman_ford.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.shortestpath.bellmanford.bellman_ford
+```
+
 ## Related lessons
 [dijkstra](../dijkstra/README.md), [floydwarshall](../floydwarshall/README.md).

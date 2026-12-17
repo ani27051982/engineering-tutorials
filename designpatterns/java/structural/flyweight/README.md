@@ -2,6 +2,18 @@
 
 Package `structural.flyweight` · tests: `tests/unit/structural/flyweight/`, plus the integration and regression suites.
 
+## How to run
+
+`Forest.java` has a `main` that runs this lesson on a small example and prints one line per step: thousands of trees share a handful of `TreeType` objects (name, color, texture), while each tree keeps only its own coordinates. Shows the sharing, drawing and the memory estimate, plus a blank field being rejected.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=structural.flyweight.Forest
+# or without make:
+mvn -q compile && java -cp target/classes structural.flyweight.Forest
+```
+
 ## Concept
 Shares the common, immutable part of many objects instead of copying it into each one. A forest has many trees but few kinds: every oak shares one `TreeType("Oak", "green", "rough")`, and each `Tree` keeps only `x`, `y` and a reference to it. Behaviour matches `fixtures/regression/flyweight.json`.
 

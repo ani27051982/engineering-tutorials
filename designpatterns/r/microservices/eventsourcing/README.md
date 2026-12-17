@@ -68,3 +68,14 @@ tryCatch(store$append("a1", 1, list(money_deposited(100))),
   withdraw it.
 * Validating while replaying: a stored event already happened and must apply.
 * Editing or deleting stored events instead of appending a correcting one.
+
+## How to run
+
+`eventsourcing.R` ends with a demo that exercises this lesson and prints each step; it
+sits in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as
+a script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/eventsourcing/eventsourcing.R
+```

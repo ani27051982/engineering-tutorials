@@ -1,5 +1,6 @@
 package algorithms.searching.interpolationsearch;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -57,5 +58,35 @@ public final class InterpolationSearch {
             }
         }
         return -1;
+    }
+
+    /**
+     * Demo of interpolation search: on evenly spread values the first probe lands on the
+     * target; also a skewed list, duplicates, a miss, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.searching.interpolationsearch.InterpolationSearch}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Interpolation search ==");
+        List<Integer> even = new ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            even.add(10 * i);
+        }
+        // Probe at lo + (target - a[lo]) * (hi - lo) / (a[hi] - a[lo]): exact for a straight line.
+        System.out.println("interpolationSearch(" + even + ", 70) -> " + interpolationSearch(even, 70));
+        System.out.println("interpolationSearch(" + even + ", 75) -> " + interpolationSearch(even, 75) + " (not found)");
+        // Skewed data makes the estimate poor (many probes), but the answer is still right.
+        List<Integer> skewed = List.of(1, 2, 3, 4, 5, 1000);
+        System.out.println("interpolationSearch(" + skewed + ", 5) -> " + interpolationSearch(skewed, 5));
+        System.out.println("interpolationSearch([4, 4, 4, 4], 4) -> " + interpolationSearch(List.of(4, 4, 4, 4), 4) + " (first match; equal ends must not divide by zero)");
+        // Edge case: an empty list.
+        System.out.println("interpolationSearch([], 3) -> " + interpolationSearch(List.of(), 3));
+        try {
+            interpolationSearch(null, 3);
+        } catch (NullPointerException e) {
+            System.out.println("interpolationSearch(null, 3) -> error: NullPointerException (no list to search)");
+        }
     }
 }

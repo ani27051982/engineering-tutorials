@@ -67,3 +67,17 @@ assert_eq!(web.product_detail("p1").unwrap().related[0].id, "p2");
 - Offering a next page when the last page is exactly full (the client then fetches an empty page).
 - Treating a page past the end as an error; infinite scroll asks for it all the time.
 - One BFF per screen instead of per client type.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example microservices_backendforfrontend
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

@@ -2,6 +2,18 @@
 
 Package `microservices.servicediscovery` · tests: `tests/unit/microservices/servicediscovery/`, plus the integration and regression suites (`servicediscovery.json`).
 
+## How to run
+
+`ServiceRegistry.java` has a `main` that runs this lesson on a small example and prints one line per step: instances register, a client spreads calls round robin over the healthy ones, an instance that stops sending heartbeats expires after the TTL and is skipped, and a service with no healthy instance throws.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.servicediscovery.ServiceRegistry
+# or without make:
+mvn -q compile && java -cp target/classes microservices.servicediscovery.ServiceRegistry
+```
+
 ## What it is
 Services find each other's *current* network addresses at run time instead of reading them from configuration. Every running instance registers with a **service registry** and keeps sending heartbeats; an instance that stops (crash, network split, scale-in) simply stops heartbeating and drops out after a time to live (TTL). This lesson shows **client-side discovery**: the caller asks the registry for the healthy instances and balances the load itself (round robin). In *server-side* discovery a load balancer or platform (for example a Kubernetes `Service`) does the lookup and the caller sees one address.
 

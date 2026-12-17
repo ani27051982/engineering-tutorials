@@ -54,3 +54,14 @@ gw$handle(list(method = "GET", path = "/users/7"))$status   # 200
 * `startsWith(path, prefix)` alone: `/users` would capture `/usersx`.
 * Picking the first match instead of the longest.
 * Letting one crashing backend crash the gateway instead of answering 502.
+
+## How to run
+
+`apigateway.R` ends with a demo that exercises this lesson and prints each step; it sits
+in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/apigateway/apigateway.R
+```

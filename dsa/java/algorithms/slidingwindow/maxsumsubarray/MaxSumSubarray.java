@@ -1,5 +1,7 @@
 package algorithms.slidingwindow.maxsumsubarray;
 
+import java.util.Arrays;
+
 /**
  * Maximum sum of a fixed-size window: slide a window of exactly k elements across the array,
  * updating its sum in O(1) per step. O(n) time, O(1) extra space.
@@ -40,5 +42,31 @@ public final class MaxSumSubarray {
             best = Math.max(best, window);
         }
         return best;
+    }
+
+    /**
+     * Demo of the fixed-size sliding window: the largest sum of k consecutive values, updating
+     * the window sum in O(1) per step instead of re-adding k values. Shows negatives, the
+     * {@code long} sum, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.slidingwindow.maxsumsubarray.MaxSumSubarray}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Maximum sum subarray of size k ==");
+        int[] nums = {2, 1, 5, 1, 3, 2};
+        // Slide right by one: add the value entering the window, subtract the one leaving it.
+        System.out.println("maxSumSubarray(" + Arrays.toString(nums) + ", k = 3) -> " + maxSumSubarray(nums, 3) + " (5 + 1 + 3)");
+        System.out.println("maxSumSubarray([-4, -2, -7, -1], k = 2) -> " + maxSumSubarray(new int[] {-4, -2, -7, -1}, 2) + " (all negative)");
+        int big = Integer.MAX_VALUE;
+        System.out.println("maxSumSubarray([MAX, MAX, MAX], k = 3) -> " + maxSumSubarray(new int[] {big, big, big}, 3) + " (no int overflow)");
+        // Edge case: k = n is the whole array.
+        System.out.println("maxSumSubarray(" + Arrays.toString(nums) + ", k = 6) -> " + maxSumSubarray(nums, 6));
+        try {
+            maxSumSubarray(nums, 7);
+        } catch (IllegalArgumentException e) {
+            System.out.println("maxSumSubarray(k = 7) -> error: " + e.getMessage());
+        }
     }
 }

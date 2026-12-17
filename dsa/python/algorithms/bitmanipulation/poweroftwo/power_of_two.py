@@ -20,3 +20,26 @@ def is_power_of_two(n: int) -> bool:
     Complexity: O(1).
     """
     return n > 0 and (n & (n - 1)) == 0
+
+
+def main() -> None:
+    """Test for powers of two with one AND, including zero and negatives, then a non-integer.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.bitmanipulation.poweroftwo.power_of_two
+    """
+    print("== Power of two ==")
+    # A power of two has exactly one 1 bit, so n & (n - 1) clears it to 0.
+    for n in (1, 2, 16, 1024, 6, 12):
+        print(f"is_power_of_two({n}) -> {is_power_of_two(n)}")
+    # Edge cases: 0 & -1 is 0 too, so the n > 0 check is what rejects zero and negatives.
+    print(f"is_power_of_two(0) -> {is_power_of_two(0)}, is_power_of_two(-8) -> {is_power_of_two(-8)}")
+    try:
+        is_power_of_two(2.0)  # type: ignore[arg-type]
+    except TypeError as error:
+        print(f"is_power_of_two(2.0) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

@@ -127,4 +127,39 @@ public final class AStar {
                     + rows + " x " + cols + " grid");
         }
     }
+
+    /**
+     * Demo of A* on a grid: the shortest number of moves around a wall, guided by the Manhattan
+     * distance to the goal, plus an unreachable goal, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.shortestpath.astar.AStar}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== A* on a grid ==");
+        String[] grid = {
+            "....#",
+            ".##.#",
+            "...#.",
+            "#....",
+        };
+        for (String row : grid) {
+            System.out.println("  " + row);
+        }
+        // The Manhattan distance never overestimates (each move changes it by at most 1), so the
+        // first time the goal is popped its distance is optimal.
+        System.out.println("astarGrid((0, 0) -> (3, 4)) -> " + astarGrid(grid, new int[] {0, 0}, new int[] {3, 4}) + " moves");
+        System.out.println("astarGrid((0, 0) -> (0, 3)) -> " + astarGrid(grid, new int[] {0, 0}, new int[] {0, 3}) + " moves");
+        // A wall can never be entered, not even as the goal.
+        System.out.println("astarGrid((0, 0) -> (0, 4)) -> " + astarGrid(grid, new int[] {0, 0}, new int[] {0, 4}) + " (the goal is a wall)");
+        System.out.println("astarGrid(a 3x3 grid walled in the middle column) -> " + astarGrid(new String[] {".#.", ".#.", ".#."}, new int[] {0, 0}, new int[] {0, 2}) + " (no path)");
+        // Edge case: start == goal costs nothing.
+        System.out.println("astarGrid((2, 2) -> (2, 2)) -> " + astarGrid(grid, new int[] {2, 2}, new int[] {2, 2}));
+        try {
+            astarGrid(grid, new int[] {0, 0}, new int[] {9, 9});
+        } catch (IndexOutOfBoundsException e) {
+            System.out.println("astarGrid(goal (9, 9)) -> error: " + e.getMessage());
+        }
+    }
 }

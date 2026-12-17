@@ -157,4 +157,39 @@ public final class BinarySearchOnAnswer {
         }
         return hours;
     }
+
+    /**
+     * Demo of binary search on the answer: integer square root, the smallest ship capacity that
+     * moves all packages in time, and the slowest eating speed that finishes all piles in time.
+     * Each searches a range of candidate answers for the point where a monotonic "is this
+     * enough?" test flips from false to true. Ends with an edge case and caught errors.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.searching.binarysearchonanswer.BinarySearchOnAnswer}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Binary search on the answer ==");
+        System.out.println("integerSquareRoot(17) -> " + integerSquareRoot(17) + " (4 * 4 <= 17 < 5 * 5)");
+        // Large n: the search range is capped at the largest root whose square fits in a long,
+        // so mid * mid never overflows.
+        System.out.println("integerSquareRoot(Long.MAX_VALUE) -> " + integerSquareRoot(Long.MAX_VALUE));
+        int[] weights = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+        // Capacity c is enough if a greedy left-to-right loading needs <= days; that test is monotonic in c.
+        System.out.println("shipWithinDays([1..10], 5) -> " + shipWithinDays(weights, 5));
+        System.out.println("shipWithinDays([1..10], 1) -> " + shipWithinDays(weights, 1) + " (everything in one day: the total)");
+        System.out.println("minEatingSpeed([3, 6, 7, 11], 8) -> " + minEatingSpeed(new int[] {3, 6, 7, 11}, 8));
+        // Edge case: exactly one hour per pile forces the speed up to the biggest pile.
+        System.out.println("minEatingSpeed([3, 6, 7, 11], 4) -> " + minEatingSpeed(new int[] {3, 6, 7, 11}, 4));
+        try {
+            integerSquareRoot(-1);
+        } catch (IllegalArgumentException e) {
+            System.out.println("integerSquareRoot(-1) -> error: " + e.getMessage());
+        }
+        try {
+            minEatingSpeed(new int[] {3, 6, 7, 11}, 3);
+        } catch (IllegalArgumentException e) {
+            System.out.println("minEatingSpeed([3, 6, 7, 11], 3) -> error: " + e.getMessage());
+        }
+    }
 }

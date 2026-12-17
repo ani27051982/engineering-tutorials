@@ -83,3 +83,14 @@ res.writeHead(ready.httpStatus).end(JSON.stringify(ready)); // 200 UP/DEGRADED, 
 * Marking optional features as critical.
 * An off-by-one TTL (`<=`) that serves a stale result one tick too long.
 * Expensive checks with no cache, run on every probe.
+
+## How to run
+
+`health-check.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/healthcheck/health-check.js
+```

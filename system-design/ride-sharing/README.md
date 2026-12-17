@@ -318,6 +318,16 @@ Status codes: 400 bad input (out-of-range coordinates, missing fields, wrong sur
 trip's state does not allow (the body carries the current `status`) or a driver going offline
 mid-trip.
 
+## How to run
+
+`make run` compiles the project and starts the ride service in `RideSharingApplication` on port 8084 (see [API](#api) for the routes); its `main` serves until stopped, so `make run-all` starts it, waits for it to answer and stops it (commands run from this folder):
+
+```bash
+make run        # mvn -q compile && java -cp target/classes com.tutorials.ridesharing.RideSharingApplication (Ctrl-C to stop)
+curl -s 'http://127.0.0.1:8084/geohash?lat=52.52&lon=13.405&precision=6'
+make run-all    # compiles, starts it, waits up to 20 s for an answer on 127.0.0.1:8084, prints OK and stops it
+```
+
 ## Tests
 
 ```

@@ -5,6 +5,7 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.LongSupplier;
 
 /**
@@ -226,5 +227,50 @@ public final class PubSubBroker {
      */
     public synchronized int pendingCount(String subscription) {
         return get(subscription).queue().size();
+    }
+
+    /**
+     * Runnable demo of the Publish-Subscribe lesson on a fake clock: each subscription gets its own
+     * copy of every matching message (exact topics and {@code *} wildcards), a polled message that
+     * is not acknowledged within the visibility timeout is redelivered with a higher attempt
+     * number, and an ack removes it for that subscription only. Invalid topics are rejected.
+     *
+     * <p>Run from {@code designpatterns/java}: {@code make run CLASS=microservices.pubsub.PubSubBroker}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Publish-Subscribe: PubSubBroker ==");
+        AtomicLong now = new AtomicLong();
+        PubSubBroker broker = new PubSubBroker(1_000, now::get);
+        broker.subscribe("billing", "orders.*");
+        broker.subscribe("email", "orders.created");
+        System.out.println("subscribe billing -> orders.*, email -> orders.created");
+        String first = broker.publish("orders.created", "o-1");
+        broker.publish("orders.cancelled", "o-2");
+        System.out.println("publish orders.created o-1 (" + first + "), orders.cancelled o-2 -> pending billing="
+                + broker.pendingCount("billing") + ", email=" + broker.pendingCount("email"));
+        System.out.println("topicMatches(orders.*, orders.created.eu) -> " + topicMatches("orders.*", "orders.created.eu")
+                + " (* is exactly one segment)");
+        List<Message> polled = broker.poll("billing", 10);
+        System.out.println("billing poll -> " + polled);
+        broker.ack("billing", polled.get(1).id());
+        // o-1 was polled but never acked: once the visibility timeout passes it comes back.
+        now.set(1_000);
+        System.out.println("ack o-2 only, t=1000 -> billing poll " + broker.poll("billing", 10));
+        System.out.println("billing ack(" + first + ") -> " + broker.ack("billing", first) + ", pending billing="
+                + broker.pendingCount("billing") + ", email still " + broker.pendingCount("email"));
+        System.out.println("email poll -> " + broker.poll("email", 10));
+        System.out.println("unsubscribe(email) -> " + broker.unsubscribe("email") + ", again -> " + broker.unsubscribe("email"));
+        try {
+            broker.publish("orders..created", "x");
+        } catch (InvalidTopicException e) {
+            System.out.println("publish(orders..created) -> error: " + e.getMessage());
+        }
+        try {
+            broker.subscribe("billing", "payments.*");
+        } catch (DuplicateSubscriptionException e) {
+            System.out.println("subscribe(billing) again -> error: " + e.getMessage());
+        }
     }
 }

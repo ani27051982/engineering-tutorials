@@ -89,4 +89,31 @@ public final class BipartiteCheck {
         }
         return colour;
     }
+
+    /**
+     * Demo of the bipartite check: BFS 2-colouring of an even cycle (bipartite) and an odd cycle
+     * (not), the colouring itself, a disconnected graph, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.graphtraversal.bipartitecheck.BipartiteCheck}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Bipartite check ==");
+        int[][] square = {{0, 1}, {1, 2}, {2, 3}, {3, 0}};
+        System.out.println("isBipartite(square " + Arrays.deepToString(square) + ") -> " + isBipartite(4, square));
+        System.out.println("bipartiteColoring(square) -> " + Arrays.toString(bipartiteColoring(4, square)));
+        // An odd cycle forces two neighbours to share a colour, so no 2-colouring exists.
+        int[][] triangle = {{0, 1}, {1, 2}, {2, 0}};
+        System.out.println("isBipartite(triangle) -> " + isBipartite(3, triangle) + ", colouring " + Arrays.toString(bipartiteColoring(3, triangle)));
+        // Every component is coloured separately, starting a fresh BFS where the last one stopped.
+        System.out.println("bipartiteColoring(n = 5, edges [[0, 1], [3, 4]]) -> " + Arrays.toString(bipartiteColoring(5, new int[][] {{0, 1}, {3, 4}})));
+        // Edge case: a self-loop can never be 2-coloured.
+        System.out.println("isBipartite(self-loop [[0, 0]]) -> " + isBipartite(1, new int[][] {{0, 0}}));
+        try {
+            isBipartite(2, new int[][] {{0, 2}});
+        } catch (IndexOutOfBoundsException e) {
+            System.out.println("isBipartite(edge {0, 2}, n = 2) -> error: " + e.getMessage());
+        }
+    }
 }

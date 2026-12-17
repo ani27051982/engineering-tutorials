@@ -72,3 +72,14 @@ assert forest.memory_estimate().saved > 0
   types; or validating after caching, which leaves bad types behind.
 - Storing extrinsic state (position) inside the flyweight, which defeats the
   sharing.
+
+## How to run
+
+The `main()` at the end of [forest.py](forest.py) is a runnable demo (many
+trees share a few `TreeType` objects; the memory estimate shows the saving);
+run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m structural.flyweight.forest
+```

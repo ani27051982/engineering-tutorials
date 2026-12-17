@@ -240,7 +240,7 @@ build. With Docker available you would add the dependency and a `compose.yaml` w
 * `@DynamicPropertySource` to point the app at a server started by the test (`support.FakePricingServer`).
 * `TestObservationRegistry` for observations, `RuntimeHintsPredicates` for AOT hints, `OutputCaptureExtension` for logs.
 
-## Run it
+## How to run
 
 ```bash
 export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64

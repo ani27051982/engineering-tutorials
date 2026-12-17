@@ -2,6 +2,17 @@
 
 `linear_search` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `searching_linearsearch`.
+
+```bash
+cd dsa/rust
+cargo run --example searching_linearsearch    # or: make run EXAMPLE=searching_linearsearch
+```
+
 ## What it is
 
 The simplest search: look at each element in turn until one equals the target. It needs no order

@@ -67,3 +67,29 @@ def radix_sort(items: Sequence[Any], *, key: Callable[[Any], int] | None = None)
 def _identity(value: int) -> int:
     """Return ``value`` unchanged (the default sort key)."""
     return value
+
+
+def main() -> None:
+    """Sort integers digit by digit, including negatives and records by key, then a non-integer key.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.sorting.radixsort.radix_sort
+    """
+    print("== Radix sort (LSD, base 10) ==")
+    numbers = [170, 45, 75, 90, 802, 24, 2, 66]
+    # Three passes (ones, tens, hundreds); each pass is a stable bucket distribution.
+    print(f"radix_sort({numbers}) -> {radix_sort(numbers)}")
+    # Keys are shifted by the minimum first, which sidesteps digit tricks on negatives.
+    print(f"radix_sort([-45, 12, -3, 0, 7]) -> {radix_sort([-45, 12, -3, 0, 7])}")
+    orders = [("x", 102), ("y", 7), ("z", 102), ("w", 7)]
+    print(f"radix_sort(orders, key=amount) -> {radix_sort(orders, key=lambda o: o[1])}")
+    print(f"radix_sort([]) -> {radix_sort([])}")
+    try:
+        radix_sort([1.5, 2])  # type: ignore[list-item]
+    except TypeError as error:
+        print(f"radix_sort([1.5, 2]) -> error: {error} (keys must be integers)")
+
+
+if __name__ == "__main__":
+    main()

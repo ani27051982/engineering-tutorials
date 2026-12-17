@@ -2,6 +2,18 @@
 
 Package `microservices.retry` · tests: `tests/unit/microservices/retry/`, plus the integration and regression suites.
 
+## How to run
+
+`RetryPolicy.java` has a `main` that runs this lesson on a small example and prints one line per step: a flaky call succeeds on the third attempt after capped exponential backoff, a call that keeps failing gives up with `RetryExhaustedException`, a non-retryable failure is re-thrown at once, and an invalid configuration is rejected.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.retry.RetryPolicy
+# or without make:
+mvn -q compile && java -cp target/classes microservices.retry.RetryPolicy
+```
+
 ## Concept
 Re-runs a failing call, waiting `min(base * multiplier^i, maxDelay)` before retry `i`. Sleep is injected (tests record delays), jitter is an optional hook that defaults to none, and a predicate decides which failures are retryable. Matches `retry.json`.
 

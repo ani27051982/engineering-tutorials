@@ -169,3 +169,63 @@ export class StranglerRouter {
     return [...this.#modes.keys()].sort().map((prefix) => `${prefix}=${this.#modes.get(prefix)}`);
   }
 }
+
+/**
+ * Runnable demo: routes start on the legacy monolith. `/orders` is first
+ * shadowed (legacy answers, the new service is called on GETs only and any
+ * difference is recorded), then migrated to the new service, then rolled
+ * back with one call. A longer prefix can be migrated on its own, and
+ * matching respects path segments. Ends with invalid and conflicting route
+ * changes.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/stranglerfig/strangler-router.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+async function main() {
+  console.log('== Strangler Fig: shadow, migrate, rollback per route ==');
+  let modernCalls = 0;
+  const router = new StranglerRouter(
+    ({ path }) => ({ status: 200, body: `legacy:${path}` }),
+    ({ path }) => {
+      modernCalls += 1;
+      // The new service still disagrees with legacy about order 2.
+      return { status: 200, body: path.endsWith('/2') ? 'modern:different' : `legacy:${path}` };
+    },
+  );
+  const send = async (method, path) => {
+    const res = await router.handle({ method, path });
+    console.log(`${method} ${path} -> ${res.body} (route ${router.route(path)}, modern calls ${modernCalls})`);
+  };
+  await send('GET', '/orders/1');
+  router.shadow('/orders');
+  console.log(`shadow('/orders') -> routes [${router.routes().join(', ')}]`);
+  await send('GET', '/orders/1');
+  await send('GET', '/orders/2');
+  // A shadowed write is not sent to the new service: it would happen twice.
+  await send('POST', '/orders');
+  console.log(`mismatches() -> ${JSON.stringify(router.mismatches())}`);
+  router.migrate('/orders');
+  await send('GET', '/orders/1');
+  console.log(`route('/ordersx') -> ${router.route('/ordersx')} (whole segments only)`);
+  router.rollback('/orders');
+  console.log(`rollback('/orders') -> route('/orders/1') ${router.route('/orders/1')}`);
+  router.migrate('/orders/reports');
+  console.log(`migrate('/orders/reports') -> /orders/reports/q1 ${router.route('/orders/reports/q1')}, /orders/9 ${router.route('/orders/9')}`);
+  const attempts = [
+    ["migrate('/orders/reports') again", () => router.migrate('/orders/reports')],
+    ["rollback('/users')", () => router.rollback('/users')],
+    ["shadow('orders/')", () => router.shadow('orders/')],
+  ];
+  for (const [label, attempt] of attempts) {
+    try {
+      attempt();
+    } catch (err) {
+      console.log(`${label} -> error: ${err.name}: ${err.message}`);
+    }
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

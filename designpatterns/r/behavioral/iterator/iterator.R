@@ -258,3 +258,57 @@ PaginatedIterator <- R6::R6Class(
     }
   )
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Iterator lesson: runs only when this file is executed.
+#'
+#' Walks a Playlist forwards, backwards and filtered by genre, then pages
+#' through a fake API lazily with PaginatedIterator, plus the exhausted error.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript behavioral/iterator/iterator.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Iterator ==\n")
+  playlist <- Playlist$new()
+  playlist$add("Blue Train", "jazz"); playlist$add("Paranoid", "rock")
+  playlist$add("So What", "jazz"); playlist$add("Hey Jude", "rock")
+  titles <- function(it) vapply(collect_items(it), function(s) s$title, character(1))
+  show("iterator()", titles(playlist$iterator()))
+  show("reverse_iterator()", titles(playlist$reverse_iterator()))
+  show("genre_iterator('jazz')", titles(playlist$genre_iterator("jazz")))
+  show("genre_iterator('pop') (none)", length(titles(playlist$genre_iterator("pop"))))
+  # has_next() never advances: calling it twice still yields the first song.
+  it <- playlist$iterator()
+  it$has_next(); it$has_next()
+  show("has_next() twice, then next_item()$title", it$next_item()$title)
+  # PaginatedIterator fetches a page only when the current one is used up.
+  api <- PagedSongApi$new(playlist$songs(), page_size = 3)
+  paged <- PaginatedIterator$new(api)
+  show("paged: first next_item(), pages fetched so far", c(paged$next_item()$title, api$fetch_count()))
+  show("paged: the rest, pages fetched in total", c(titles(paged), api$fetch_count()))
+  show("next_item() on an exhausted iterator", attempt(paged$next_item()))
+  show("PagedSongApi$new(list(), 0)", attempt(PagedSongApi$new(list(), 0)))
+})

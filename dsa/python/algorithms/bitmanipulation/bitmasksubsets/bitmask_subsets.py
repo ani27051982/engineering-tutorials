@@ -28,3 +28,26 @@ def bitmask_subsets(items: Sequence[int]) -> list[list[int]]:
     if n > MAX_ITEMS:
         raise ValueError(f"at most {MAX_ITEMS} items, got {n}")
     return [[items[i] for i in range(n) if mask >> i & 1] for mask in range(1 << n)]
+
+
+def main() -> None:
+    """List subsets by counting in binary (bit i set = take item i), then too many items.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.bitmanipulation.bitmasksubsets.bitmask_subsets
+    """
+    print("== Subsets via bitmasks ==")
+    items = [1, 2, 3]
+    for mask, subset in enumerate(bitmask_subsets(items)):
+        print(f"  mask {mask:03b} -> {subset}")
+    print(f"bitmask_subsets([]) -> {bitmask_subsets([])}")
+    # 2^n grows fast, so the lesson caps n to keep the output manageable.
+    try:
+        bitmask_subsets(list(range(MAX_ITEMS + 1)))
+    except ValueError as error:
+        print(f"bitmask_subsets({MAX_ITEMS + 1} items) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

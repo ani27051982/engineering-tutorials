@@ -71,3 +71,14 @@ rule.toString(); // '((price * qty) - ((qty / 10) * price))'
 - Looking variables up with `context[name]`, which finds `toString` on every
   object.
 - Ignoring leftover tokens (`1 2` must be an error).
+
+## How to run
+
+`expression.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node behavioral/interpreter/expression.js
+```

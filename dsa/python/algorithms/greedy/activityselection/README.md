@@ -48,6 +48,14 @@ assert activity_selection([[1, 3], [3, 5]]) == [0, 1]   # touching is fine
 * `>` instead of `>=`: touching activities wrongly treated as overlapping.
 * Returning positions in the sorted order instead of the original indices.
 
+## How to run
+Run the demo in `main()` at the end of `activity_selection.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.greedy.activityselection.activity_selection
+```
+
 ## Related lessons
 [Job sequencing](../jobsequencing/README.md) (another scheduling greedy),
 [merge sort](../../sorting/mergesort/README.md) (the sort underneath).

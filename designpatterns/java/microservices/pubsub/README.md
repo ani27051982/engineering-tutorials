@@ -2,6 +2,18 @@
 
 Package `microservices.pubsub` · tests: `tests/unit/microservices/pubsub/`, plus the integration and regression suites (`pubsub.json`).
 
+## How to run
+
+`PubSubBroker.java` has a `main` that runs this lesson on a small example and prints one line per step: each subscription gets its own copy of every matching message (exact topics and `*` wildcards), a polled message that is not acknowledged within the visibility timeout is redelivered with a higher attempt number, and an ack removes it for that subscription only. Invalid topics are rejected.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.pubsub.PubSubBroker
+# or without make:
+mvn -q compile && java -cp target/classes microservices.pubsub.PubSubBroker
+```
+
 ## What it is
 Publishers send messages to **topics** on a broker (`orders.created`). Each **subscription** has a topic pattern and **its own queue**, so every matching subscription gets its own copy (fan-out). Consumers pull messages when they are ready, acknowledge what they processed, and anything not acknowledged in time is delivered again (at-least-once delivery).
 

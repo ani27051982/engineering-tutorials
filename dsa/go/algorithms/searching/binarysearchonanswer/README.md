@@ -3,6 +3,18 @@
 Package `tutorials/dsa/algorithms/searching/binarysearchonanswer`, files
 `integer_sqrt.go`, `ship_within_days.go` and `min_eating_speed.go`.
 
+## How to run
+
+The demo runs the lesson's code on small inputs and prints each step, the
+edge cases and, where the API can fail, the error it returns. Go cannot put a
+runnable `main` in a library package, so the demo is `demo/main.go`, a small
+`package main` next to the lesson. Run it from the language folder:
+
+```bash
+cd dsa/go
+go run ./algorithms/searching/binarysearchonanswer/demo
+```
+
 ## What it is
 
 Binary search does not need an array. If a yes/no predicate over candidate

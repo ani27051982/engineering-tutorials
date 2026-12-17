@@ -244,3 +244,63 @@ export function createHttpServer(gateway) {
     res.end(response.body);
   });
 }
+
+/**
+ * Runnable demo: one gateway routes requests to two in-process services by
+ * longest path prefix, stamps every request and response with an
+ * `x-request-id` (or keeps the caller's), and turns failures into statuses:
+ * 404 with no route, 502 with no handler or a plain error, and the error's
+ * own `statusCode` when it has one. Everything runs through
+ * `gateway.handle()`; no HTTP server is started (see `createHttpServer` and
+ * the integration test for the real-HTTP version).
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/apigateway/api-gateway.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+async function main() {
+  console.log('== API Gateway: routing, request ids, error mapping ==');
+  const gateway = new ApiGateway()
+    .route('/users', 'user-service')
+    .route('/users/admin', 'admin-service')
+    .route('/orders', 'order-service')
+    .route('/billing', 'billing-service')
+    .register('user-service', (req) => ({ status: 200, body: `user-service saw ${req.method} ${req.path}` }))
+    .register('admin-service', () => ({ status: 200, body: 'admin-service' }))
+    .register('order-service', async (req) => {
+      if (req.path.endsWith('/broken')) throw new Error('database timeout');
+      const err = new Error('breaker open');
+      err.statusCode = 503;
+      throw err;
+    });
+  // billing-service has a route but no handler, on purpose.
+  const requests = [
+    { path: '/users/42?verbose=1' },
+    { path: '/users/admin/audit' },
+    { path: '/usersx' },
+    { method: 'POST', path: '/users', headers: { 'x-request-id': 'client-abc' } },
+    { path: '/orders/7' },
+    { path: '/orders/broken' },
+    { path: '/billing/1' },
+  ];
+  for (const request of requests) {
+    const res = await gateway.handle(request);
+    console.log(
+      `${request.method ?? 'GET'} ${request.path} -> ${res.status} [${res.headers['x-request-id']}] ${res.body}`,
+    );
+  }
+  try {
+    gateway.route('/orders', 'other');
+  } catch (err) {
+    console.log(`route('/orders') again -> error: ${err.name}: ${err.message}`);
+  }
+  try {
+    gateway.route('users/', 'x');
+  } catch (err) {
+    console.log(`route('users/') -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

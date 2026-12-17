@@ -44,5 +44,14 @@ threeSum([0, 0], 0);                  // []
 - Hard-coding target 0.
 - Sorting the caller's array in place.
 
+## How to run
+`three-sum.js` ends with a small `main()` demo that prints each step. It runs only when the
+file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/twopointers/threesum/three-sum.js
+```
+
 ## Related lessons
 [pairsum](../pairsum/README.md), [removeduplicates](../removeduplicates/README.md).

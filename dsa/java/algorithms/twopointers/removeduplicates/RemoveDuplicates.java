@@ -1,6 +1,7 @@
 package algorithms.twopointers.removeduplicates;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -32,5 +33,28 @@ public final class RemoveDuplicates {
             }
         }
         return out;
+    }
+
+    /**
+     * Demo of removing duplicates from a sorted list with a slow write pointer and a fast read
+     * pointer. Shows integers and strings, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.twopointers.removeduplicates.RemoveDuplicates}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Remove duplicates (two pointers) ==");
+        // Sorted input puts equal values next to each other, so one comparison with the last kept value suffices.
+        System.out.println("removeDuplicates([1, 1, 2, 3, 3, 3, 4]) -> " + removeDuplicates(List.of(1, 1, 2, 3, 3, 3, 4)));
+        System.out.println("removeDuplicates([a, a, b, c, c]) -> " + removeDuplicates(List.of("a", "a", "b", "c", "c")));
+        System.out.println("removeDuplicates([7, 7, 7]) -> " + removeDuplicates(List.of(7, 7, 7)));
+        // Edge case: nothing to remove.
+        System.out.println("removeDuplicates([]) -> " + removeDuplicates(List.<Integer>of()));
+        try {
+            removeDuplicates(Arrays.asList(1, null, 2));
+        } catch (NullPointerException e) {
+            System.out.println("removeDuplicates([1, null, 2]) -> error: NullPointerException (null cannot be compared)");
+        }
     }
 }

@@ -38,5 +38,15 @@ Different lengths, a negative capacity, a weight `<= 0` or a value `< 0` throws
 - Sorting by value or by weight instead of by ratio.
 - Comparing ratios as doubles; usually fine, but cross-multiplication is exact.
 
+## How to run
+`FractionalKnapsack` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.greedy.fractionalknapsack.FractionalKnapsack
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.greedy.fractionalknapsack.FractionalKnapsack
+```
+
 ## Related lessons
 - [knapsack](../../dynamicprogramming/knapsack/README.md): the 0/1 version, where greedy fails.

@@ -37,6 +37,16 @@ maxSumSubarray([1, 2], 3);               // throws RangeError
 - Loop bound `i < n - 1` (or similar) that drops the last window.
 - Accepting `k > n` or `k = 0` silently.
 
+## How to run
+`max-sum-subarray.js` ends with a small `main()` demo that prints each step. It runs only
+when the file is executed directly; importing it (as the tests and `index.js` do) prints
+nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/slidingwindow/maxsumsubarray/max-sum-subarray.js
+```
+
 ## Related lessons
 [longestsubstringwithoutrepeats](../longestsubstringwithoutrepeats/README.md) (a variable-size window),
 [rabinkarp](../../stringmatching/rabinkarp/README.md) (a rolling hash is a sliding window too).

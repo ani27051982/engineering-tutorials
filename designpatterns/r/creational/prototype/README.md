@@ -46,3 +46,14 @@ doc$sections[[1]]$add_paragraph("All green")   # template unchanged
 * Assuming `clone(deep = TRUE)` handles lists of R6 objects. It does not.
 * Using an environment as an R6 field *default*: it is created once and shared by every
   instance. Create it in `initialize()`.
+
+## How to run
+
+`prototype.R` ends with a demo that exercises this lesson and prints each step; it sits
+in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript creational/prototype/prototype.R
+```

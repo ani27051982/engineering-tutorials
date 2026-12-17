@@ -8,6 +8,18 @@ budget, so the request as a whole cannot overrun it.
 
 Code: TimeLimiter.java, Deadline.java, SimulatedDownstream.java, ManualClock.java, Downstream.java, CallTimeoutException.java, DeadlineExceededException.java.
 
+## How to run
+
+`TimeLimiter.java` has a `main` that runs this lesson on a small example and prints one line per step: a per-call time limiter lets a fast downstream answer and cuts a slow one off at its timeout, and a request deadline shares one budget across several calls so each call gets `min(remaining budget, its own timeout)`; once the budget is spent no call is made at all.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.timeout.TimeLimiter
+# or without make:
+mvn -q compile && java -cp target/classes microservices.timeout.TimeLimiter
+```
+
 ## How it works
 
 ```text

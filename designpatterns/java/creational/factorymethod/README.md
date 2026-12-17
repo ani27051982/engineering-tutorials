@@ -2,6 +2,18 @@
 
 Package `creational.factorymethod` · tests: `tests/unit/creational/factorymethod/`, plus the integration and regression suites.
 
+## How to run
+
+`NotificationFactory.java` has a `main` that runs this lesson on a small example and prints one line per step: the caller asks for a channel by name and gets a `Notifier` without naming a concrete class; a new channel is registered at run time; an unknown channel is rejected.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=creational.factorymethod.NotificationFactory
+# or without make:
+mvn -q compile && java -cp target/classes creational.factorymethod.NotificationFactory
+```
+
 ## Concept
 Callers ask a factory for "a notifier for channel X" and receive an object that implements `Notifier`, without naming (or importing) the concrete class. `NotificationFactory.create("email")` returns an `EmailNotifier`, `"sms"` an `SmsNotifier`, `"push"` a `PushNotifier`.
 

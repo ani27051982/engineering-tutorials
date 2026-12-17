@@ -99,6 +99,14 @@ for table in (ChainingHashTable(), LinearProbingHashTable()):
 * Forgetting to re-hash every key on resize (the bucket depends on the capacity).
 * Growing (or counting) on an update of an existing key.
 
+## How to run
+Run the demo in `main()` at the end of `chaining_hash_table.py`; it prints each step of the lesson, the linear-probing table included. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m datastructures.hashtable.chaining_hash_table
+```
+
 ## Related lessons
 [array](../array/README.md) (growth by doubling), [linkedlist](../linkedlist/README.md)
 (chains), [balancedtree](../balancedtree/README.md) (ordered maps), [trie](../trie/README.md) (string keys).

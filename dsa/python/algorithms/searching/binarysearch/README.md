@@ -53,3 +53,11 @@ assert search_rotated([4, 5, 6, 0, 1, 2], 1) == 4
 * Returning as soon as `items[mid] == target`: you get *a* copy, not the leftmost one (named regression test).
 * In Java/C/C++ `(lo + hi) / 2` overflows; write `lo + (hi - lo) / 2`. (Python ints do not overflow.)
 * `search_rotated` with duplicates: `[1, 1, 1, 0, 1]` cannot tell which half is sorted, so it needs distinct values.
+
+## How to run
+Run the demo in `main()` at the end of `binary_search.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.searching.binarysearch.binary_search
+```

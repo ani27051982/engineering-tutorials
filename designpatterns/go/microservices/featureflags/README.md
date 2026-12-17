@@ -99,3 +99,17 @@ flags.Evaluate("missing", qa, true).Reason       // featureflags.ReasonUnknownFl
 - A kill switch that is checked after the allowlist, so testers can never be
   switched off in an emergency.
 - Forgetting to delete flags after the rollout reaches 100 %.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./microservices/featureflags/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

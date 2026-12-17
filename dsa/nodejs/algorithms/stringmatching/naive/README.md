@@ -39,5 +39,14 @@ naiveSearch('abc', '');                            // throws RangeError
 - Jumping `i += m` after a match: loses overlapping matches.
 - Allowing an empty pattern, which "matches" at every index.
 
+## How to run
+`naive-search.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/stringmatching/naive/naive-search.js
+```
+
 ## Related lessons
 [kmp](../kmp/README.md), [rabinkarp](../rabinkarp/README.md), [zalgorithm](../zalgorithm/README.md).

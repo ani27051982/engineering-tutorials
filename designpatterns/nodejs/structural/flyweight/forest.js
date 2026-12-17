@@ -183,3 +183,48 @@ export class Forest {
     return { withFlyweight, withoutFlyweight, saved: withoutFlyweight - withFlyweight };
   }
 }
+
+/**
+ * Runnable demo: plants a thousand trees of only three kinds and shows that
+ * the factory created three shared `TreeType` flyweights, that two trees of
+ * the same kind point at the very same object, and how much memory the
+ * sharing saves by the lesson's estimate. Ends with the blank-field error.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node structural/flyweight/forest.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Flyweight: a forest of shared tree types ==');
+  const forest = new Forest();
+  const kinds = [
+    ['Oak', 'green', 'rough'],
+    ['Pine', 'dark green', 'needles'],
+    ['Birch', 'white', 'smooth'],
+  ];
+  // Positions are extrinsic (stored per tree); name/color/texture are shared.
+  for (let i = 0; i < 1000; i += 1) {
+    const [name, color, texture] = kinds[i % kinds.length];
+    forest.plantTree(i, (i * 7) % 50, name, color, texture);
+  }
+  console.log(`planted -> ${forest.treeCount()} trees, ${forest.typeCount()} shared types`);
+  console.log(`first three draw() -> ${forest.draw().slice(0, 3).join(' | ')}`);
+  const a = forest.plantTree(5000, 0, 'Oak', 'green', 'rough');
+  const b = forest.plantTree(5001, 0, 'Oak', 'green', 'rough');
+  console.log(`two new Oaks share one TreeType -> ${a.type === b.type}, still ${forest.typeCount()} types`);
+  // Only the exact same three fields share a flyweight.
+  forest.plantTree(0, 1, 'Oak', 'autumn red', 'rough');
+  console.log(`an Oak in 'autumn red' -> ${forest.typeCount()} types`);
+  const { withFlyweight, withoutFlyweight, saved } = forest.memoryEstimate();
+  console.log(`memoryEstimate() -> with ${withFlyweight} B, without ${withoutFlyweight} B, saved ${saved} B`);
+  console.log(`empty Forest().memoryEstimate() -> ${JSON.stringify(new Forest().memoryEstimate())}`);
+  try {
+    forest.plantTree(1, 1, 'Elm', ' ', 'rough');
+  } catch (err) {
+    console.log(`plantTree(..., color ' ') -> error: ${err.name}: ${err.message} (types still ${forest.typeCount()})`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

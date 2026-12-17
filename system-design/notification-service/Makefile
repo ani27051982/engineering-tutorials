@@ -2,7 +2,7 @@
 PYTHON ?= python3
 PYTEST = $(PYTHON) -m pytest
 
-.PHONY: test test-unit test-integration test-regression golden
+.PHONY: test test-unit test-integration test-regression golden run run-all
 
 test: test-unit test-integration test-regression
 
@@ -19,3 +19,31 @@ test-regression:
 # change is intentional, then review the diff like any other code change.
 golden:
 	$(PYTHON) -m tests.regression.generate_golden
+
+# Start the notification API on 127.0.0.1:8083 (Ctrl-C to stop).
+run:
+	$(PYTHON) -m notifications.http_api
+
+# No demo here runs to completion, so run-all checks the server that `make run` starts.
+SERVE_PREP = true
+SERVE_CMD = $(PYTHON) -m notifications.http_api
+SERVE_URL = http://127.0.0.1:8083/stats
+
+# Smoke check behind run-all: start the server in the background, wait up to
+# 20 s for SERVE_URL to answer 2xx on loopback, print OK, then stop it (the
+# trap kills it however the recipe ends). It refuses to start if something
+# already answers on that address, so it never checks the wrong server.
+run-all:
+	@pid=; \
+	trap 'if [ -n "$$pid" ]; then kill $$pid 2>/dev/null; wait $$pid 2>/dev/null; fi' EXIT; \
+	if curl -s -o /dev/null --max-time 2 "$(SERVE_URL)"; then \
+	  echo "run-all: something already answers on $(SERVE_URL); stop it first" >&2; exit 1; \
+	fi; \
+	$(SERVE_PREP) || exit 1; \
+	$(SERVE_CMD) & pid=$$!; \
+	i=0; while [ $$i -lt 40 ]; do \
+	  if curl -fs -o /dev/null --max-time 2 "$(SERVE_URL)"; then echo "OK: the server answered $(SERVE_URL)"; exit 0; fi; \
+	  kill -0 $$pid 2>/dev/null || { echo "run-all: the server exited before answering $(SERVE_URL)" >&2; exit 1; }; \
+	  sleep 0.5; i=$$((i+1)); \
+	done; \
+	echo "run-all: no answer from $(SERVE_URL) within 20 s" >&2; exit 1

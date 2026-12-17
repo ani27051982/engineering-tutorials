@@ -89,3 +89,14 @@ router$routes()            # "/search=shadow"
   of flipping the route.
 - Never finishing: the legacy system is only gone when `/` is migrated and
   legacy is switched off.
+
+## How to run
+
+`stranglerfig.R` ends with a demo that exercises this lesson and prints each step; it
+sits in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as
+a script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/stranglerfig/stranglerfig.R
+```

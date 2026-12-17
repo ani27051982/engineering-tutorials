@@ -38,3 +38,12 @@ quickSort(['b', 'a'], (x, y) => x.localeCompare(y));    // ['a', 'b']
 - Two-way partition with many equal keys: quadratic (named regression test with 50,000 equal values).
 - Recursing into both sides: worst-case depth O(n) even with a good pivot rule.
 - Expecting stability: equal elements can be reordered.
+
+## How to run
+`quick-sort.js` ends with a small `main()` demo that prints each step. It runs only when the
+file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/sorting/quicksort/quick-sort.js
+```

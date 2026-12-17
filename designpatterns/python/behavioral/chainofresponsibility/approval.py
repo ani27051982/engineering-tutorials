@@ -120,3 +120,30 @@ def default_chain() -> Approver:
     head = TeamLead()
     head.set_next(Manager()).set_next(Director())
     return head
+
+
+def main() -> None:
+    """Demo: claims of different sizes walk TeamLead -> Manager -> Director.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m behavioral.chainofresponsibility.approval
+    """
+    print("== Chain of Responsibility (expense approval) ==")
+    chain = default_chain()
+    for amount in (50_000, 100_000, 100_001, 1_500_000, 2_500_000):
+        result = chain.approve(amount)
+        print(f"approve({amount} cents) -> {result.approved_by} via {' -> '.join(result.path)}")
+    # The client can start anywhere: a chain that begins at Manager skips the team lead.
+    manager = Manager()
+    manager.set_next(Director())
+    print(f"approve(50000) starting at Manager -> {manager.approve(50_000).approved_by}")
+    print(f"approve(0) (edge case) -> {chain.approve(0).approved_by}")
+    try:
+        chain.approve(-1)
+    except InvalidAmountError as exc:
+        print(f"approve(-1) -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

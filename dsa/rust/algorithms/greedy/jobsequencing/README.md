@@ -2,6 +2,17 @@
 
 `job_sequencing` in [`mod.rs`](mod.rs), returning a `JobSchedule { profit, count, schedule }`.
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `greedy_jobsequencing`.
+
+```bash
+cd dsa/rust
+cargo run --example greedy_jobsequencing    # or: make run EXAMPLE=greedy_jobsequencing
+```
+
 ## What it is
 
 Each job `(id, deadline, profit)` takes one unit of time and pays its profit only if it is done by

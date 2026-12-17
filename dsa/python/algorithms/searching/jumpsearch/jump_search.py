@@ -57,3 +57,30 @@ def jump_search(items: Sequence[C], target: C) -> int:
         if not items[i] < target:
             return i  # neither smaller nor larger: equal
     return -1
+
+
+def main() -> None:
+    """Jump ahead in sqrt(n) blocks, then scan one block: hits, duplicates, misses, a type error.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.searching.jumpsearch.jump_search
+    """
+    print("== Jump search ==")
+    items = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]
+    # n = 12, so blocks of isqrt(12) = 3: block ends 1, 5, 21 are compared, then [8, 13, 21] is scanned.
+    print(f"jump_search({items}, 21) -> {jump_search(items, 21)}")
+    print(f"jump_search({items}, 1) -> {jump_search(items, 1)} (leftmost duplicate)")
+    print(
+        f"jump_search({items}, 4) -> {jump_search(items, 4)}, "
+        f"jump_search({items}, 100) -> {jump_search(items, 100)}"
+    )
+    print(f"jump_search([], 1) -> {jump_search([], 1)}")
+    try:
+        jump_search([1, 2, 3], "2")
+    except TypeError as error:
+        print(f"jump_search([1, 2, 3], '2') -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

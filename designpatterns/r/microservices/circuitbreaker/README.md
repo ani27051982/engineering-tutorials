@@ -52,3 +52,14 @@ result <- tryCatch(cb$call(function() fetch_price()),
 * Counting total failures instead of *consecutive* ones.
 * Keeping the old `opened_at` when a half-open trial fails (the breaker re-closes too soon).
 * Using wall-clock `Sys.time()` inside the breaker, which makes tests slow and flaky.
+
+## How to run
+
+`circuitbreaker.R` ends with a demo that exercises this lesson and prints each step; it
+sits in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as
+a script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/circuitbreaker/circuitbreaker.R
+```

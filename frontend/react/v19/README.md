@@ -14,7 +14,7 @@ reporting (`onCaughtError` / `onUncaughtError`). Several old APIs are gone
 The app is the same five screens as every other React folder; compare a
 file with its neighbour in `../v18` to see what changed.
 
-## Run it
+## How to run
 
 Node.js **22** (see `.nvmrc`), then:
 

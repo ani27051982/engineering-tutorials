@@ -57,3 +57,17 @@ assert!(matches!(client.next_instance("orders"), Err(DiscoveryError::NoHealthyIn
 - Returning expired instances until a background eviction job happens to run.
 - Caching lookups forever in the client, so new instances never get traffic.
 - Forgetting to deregister on graceful shutdown (callers then wait a whole TTL for nothing).
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example microservices_servicediscovery
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

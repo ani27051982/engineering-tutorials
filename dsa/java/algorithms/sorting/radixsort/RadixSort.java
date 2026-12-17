@@ -1,6 +1,7 @@
 package algorithms.sorting.radixsort;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.ToIntFunction;
 
@@ -85,5 +86,31 @@ public final class RadixSort {
             }
         }
         return a;
+    }
+
+    /**
+     * Demo of LSD radix sort: sorts integers (negatives included) one decimal digit at a time,
+     * sorts words by length with the stable by-key variant, then an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.sorting.radixsort.RadixSort}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Radix sort ==");
+        List<Integer> input = new ArrayList<>(List.of(170, 45, 75, -90, 802, 24, 2, 66));
+        // Digits are taken from value - min, so negatives work; each pass must be stable, or the
+        // order established by the lower digits would be lost.
+        System.out.println("radixSort(" + input + ") -> " + radixSort(input));
+        System.out.println("input afterwards -> " + input + " (a new list is returned)");
+        List<String> words = List.of("pear", "fig", "apple", "kiwi", "plum");
+        System.out.println("radixSortByKey(" + words + ", length) -> " + radixSortByKey(words, String::length) + " (stable)");
+        // Edge case: extreme values; the span max - min is computed in a long, so nothing overflows.
+        System.out.println("radixSort([MAX_VALUE, 0, MIN_VALUE]) -> " + radixSort(List.of(Integer.MAX_VALUE, 0, Integer.MIN_VALUE)));
+        try {
+            radixSort(Arrays.asList(3, null, 1));
+        } catch (NullPointerException e) {
+            System.out.println("radixSort([3, null, 1]) -> error: NullPointerException (null has no digits)");
+        }
     }
 }

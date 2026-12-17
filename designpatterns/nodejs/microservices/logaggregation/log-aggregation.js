@@ -341,3 +341,55 @@ export class Aggregator {
     return counts;
   }
 }
+
+/**
+ * Runnable demo: two services log in different formats (orders writes JSON
+ * lines, payments writes key=value lines) into one aggregator, which parses
+ * both into the same record shape. A line it cannot parse is counted as
+ * dropped instead of crashing ingestion. Then the aggregated logs are
+ * queried by service, minimum level, time range and field, and counted by
+ * level. A fake clock gives fixed timestamps. Ends with an invalid query.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/logaggregation/log-aggregation.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Log Aggregation: two formats, one searchable store ==');
+  let now = 1000;
+  const logs = new Aggregator();
+  const sink = (service, line) => logs.ingest(service, line);
+  const orders = new ServiceLogger({ service: 'orders', format: 'json', clock: () => now, sink });
+  const payments = new ServiceLogger({ service: 'payments', format: 'kv', clock: () => now, sink });
+  console.log(`orders.log(INFO) wrote -> ${orders.log('INFO', 'order created', { order_id: '42' })}`);
+  now = 1010;
+  console.log(`payments.log(ERROR) wrote -> ${payments.log('ERROR', 'card declined', { order_id: '42', code: 'insufficient_funds' })}`);
+  now = 1020;
+  orders.log('WARN', 'payment failed, order on hold', { order_id: '42' });
+  now = 1030;
+  orders.log('DEBUG', 'cache miss', { key: 'user:7' });
+  orders.log('INFO', 'order created', { order_id: '43' });
+  // Malformed input is skipped and counted, never fatal for the pipeline.
+  console.log(`ingest('payments', 'not a log line') -> ${logs.ingest('payments', 'not a log line')}; droppedCount ${logs.droppedCount()}`);
+  const show = (records) => records.map((r) => `${r.timestampMs} ${r.service} ${r.level} "${r.message}"`).join(' | ') || 'none';
+  console.log(`records() -> ${logs.records().length} parsed`);
+  console.log(`query({ fields: { order_id: '42' } }) -> ${show(logs.query({ fields: { order_id: '42' } }))}`);
+  console.log(`query({ minLevel: 'WARN' }) -> ${show(logs.query({ minLevel: 'WARN' }))}`);
+  console.log(`query({ service: 'orders', fromTs: 1020, toTs: 1030 }) -> ${show(logs.query({ service: 'orders', fromTs: 1020, toTs: 1030 }))}`);
+  console.log(`query({ service: 'shipping' }) -> ${show(logs.query({ service: 'shipping' }))}`);
+  console.log(`countByLevel() -> ${JSON.stringify(logs.countByLevel())}`);
+  try {
+    logs.query({ minLevel: 'FATAL' });
+  } catch (err) {
+    console.log(`query({ minLevel: 'FATAL' }) -> error: ${err.name}: ${err.message}`);
+  }
+  try {
+    logs.query({ fromTs: 2000, toTs: 1000 });
+  } catch (err) {
+    console.log(`query({ fromTs: 2000, toTs: 1000 }) -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

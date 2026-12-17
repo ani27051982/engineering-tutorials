@@ -50,3 +50,17 @@ assert_eq!(bus.publish("order.created", &"o1".to_string()), vec!["billing:o1", "
 * Allowing duplicate subscriptions, so one subscriber gets every message twice.
 * Removing subscribers while iterating over the same list.
 * Forgetting to unsubscribe (in garbage-collected languages this leaks memory).
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example behavioral_observer
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

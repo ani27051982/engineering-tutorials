@@ -31,3 +31,13 @@ LinearSearch.linearSearch(List.of(9, 2, 7, 2), 5); // -1
 - Comparing objects with `==` (identity) instead of `equals`.
 - Returning the last match instead of the first by not stopping early.
 - Searching the same unsorted list in a loop: O(n²) overall where a hash set is O(n).
+
+## How to run
+`LinearSearch` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.searching.linearsearch.LinearSearch
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.searching.linearsearch.LinearSearch
+```

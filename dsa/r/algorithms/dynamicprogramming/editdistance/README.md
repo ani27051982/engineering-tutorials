@@ -52,6 +52,14 @@ edit_distance("A", "a")             # 1 (case-sensitive)
 * Off-by-one between the table index and the string position (R vectors
   start at 1, so column `j` lives at `j + 1`).
 
+## How to run
+[`edit_distance.R`](edit_distance.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/dynamicprogramming/editdistance/edit_distance.R
+```
+
 ## Related lessons
 * [longestcommonsubsequence](../longestcommonsubsequence/README.md): the same
   table shape; with only inserts and deletes, distance = |a| + |b| − 2·LCS.

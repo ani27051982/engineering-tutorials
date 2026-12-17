@@ -61,3 +61,17 @@ assert_eq!(alice.received(), ["bob (direct): psst"]);
 * Echoing a broadcast to its sender.
 * Checking membership by name only, so an impostor can send as a member.
 * Strong references in both directions (`Rc` cycle): users are never freed.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example behavioral_mediator
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

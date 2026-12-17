@@ -17,7 +17,7 @@ The app is the same five screens as every other React folder. Everything
 here is an **ES6 class component**: hooks, fragments, portals, error
 boundaries and the new context API do not exist yet (see `../v16`).
 
-## Run it
+## How to run
 
 Node.js **20** (see `.nvmrc`), then:
 

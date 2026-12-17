@@ -53,3 +53,14 @@ billing$value("acct")               # 500
 * Recording the id before the effect, or in a separate transaction after it.
 * Keeping ids forever, or for less than the redelivery window.
 * De-duplicating on the body instead of a message id: two equal payments are not a duplicate.
+
+## How to run
+
+`idempotentconsumer.R` ends with a demo that exercises this lesson and prints each step;
+it sits in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed
+as a script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/idempotentconsumer/idempotentconsumer.R
+```

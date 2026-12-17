@@ -60,3 +60,17 @@ ok, _ := broker.Ack("billing", id)               // true; email still has its co
 - Letting `*` match any number of segments, or matching by string prefix.
 - A visibility timeout shorter than the processing time, which causes duplicate deliveries.
 - Assuming exactly-once delivery and writing a non-idempotent consumer.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./microservices/pubsub/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

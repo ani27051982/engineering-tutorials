@@ -29,3 +29,25 @@ def single_number(nums: Sequence[int]) -> int:
     for x in nums:
         acc ^= x
     return acc
+
+
+def main() -> None:
+    """Find the value without a partner by XOR-ing everything, then an empty list.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.bitmanipulation.singlenumber.single_number
+    """
+    print("== Single number ==")
+    # x ^ x = 0 and x ^ 0 = x, so every pair cancels whatever the order.
+    print(f"single_number([4, 1, 2, 1, 2]) -> {single_number([4, 1, 2, 1, 2])}")
+    print(f"single_number([-3, 7, 7]) -> {single_number([-3, 7, 7])} (negatives work too)")
+    print(f"single_number([9]) -> {single_number([9])}")
+    try:
+        single_number([])
+    except ValueError as error:
+        print(f"single_number([]) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

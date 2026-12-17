@@ -90,3 +90,17 @@ cart.Accept(tax)
 * Rounding the sum of exact taxes instead of each item's tax.
 * Choosing Visitor when the element kinds change often; every new kind
   touches every visitor.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./behavioral/visitor/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

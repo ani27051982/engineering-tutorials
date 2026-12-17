@@ -44,3 +44,49 @@ export function permutations(items) {
   go();
   return out;
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link permutations}: all orders of three items, the n! count, equal values
+ * (not merged) and the empty input.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/backtracking/permutations/permutations.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Permutations (backtracking) ==');
+  // Choose an unused position, recurse, un-choose: positions are tried in increasing order.
+  run('permutations([1, 2, 3])', () => permutations([1, 2, 3]));
+  run('permutations(["a", "b", "c", "d"]).length (4! = 24)', () => permutations(['a', 'b', 'c', 'd']).length);
+  // Equal values are not merged: [1, 1, 2] still gives 3! = 6 lists.
+  run('permutations([1, 1, 2])', () => permutations([1, 1, 2]));
+  // There is no error path: [] has exactly one arrangement, the empty one.
+  run('edge case: permutations([])', () => permutations([]));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

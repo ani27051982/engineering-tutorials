@@ -168,6 +168,16 @@ Josephus problem. Common mistakes: removing the tail without making its predeces
 tail; a single node whose `next` is null instead of itself; rotating by `k` steps instead of
 `k mod size`; a loop that never ends because it waits for `null` in a ring.
 
+## How to run
+`linked-list.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+The same demo also exercises `DoublyLinkedList` and `CircularLinkedList`.
+
+```bash
+cd dsa/nodejs
+node datastructures/linkedlist/linked-list.js
+```
+
 ## Related lessons
 - [`../array`](../array/README.md): contiguous storage, O(1) random access.
 - [`../queue`](../queue/README.md): the deque gives O(1) at both ends on an array.

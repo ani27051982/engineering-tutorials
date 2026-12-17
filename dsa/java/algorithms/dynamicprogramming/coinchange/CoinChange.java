@@ -49,4 +49,29 @@ public final class CoinChange {
         }
         return dp[amount] > amount ? -1 : dp[amount];
     }
+
+    /**
+     * Demo of coin change (fewest coins): a case where greedy "largest coin first" fails, an
+     * amount that cannot be made, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.dynamicprogramming.coinchange.CoinChange}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Coin change ==");
+        int[] coins = {1, 2, 5};
+        System.out.println("coinChange(" + Arrays.toString(coins) + ", 11) -> " + coinChange(coins, 11) + " (5 + 5 + 1)");
+        // Greedy takes 4 + 1 + 1 (3 coins); the DP tries every last coin and finds 3 + 3.
+        int[] tricky = {1, 3, 4};
+        System.out.println("coinChange(" + Arrays.toString(tricky) + ", 6) -> " + coinChange(tricky, 6) + " (3 + 3, greedy would use 3 coins)");
+        System.out.println("coinChange([2], 3) -> " + coinChange(new int[] {2}, 3) + " (cannot be made)");
+        // Edge case: amount 0 needs no coins.
+        System.out.println("coinChange(" + Arrays.toString(coins) + ", 0) -> " + coinChange(coins, 0));
+        try {
+            coinChange(new int[] {0, 1}, 5);
+        } catch (IllegalArgumentException e) {
+            System.out.println("coinChange([0, 1], 5) -> error: " + e.getMessage());
+        }
+    }
 }

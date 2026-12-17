@@ -57,6 +57,14 @@ assert puzzle[0][2] == 0   # input unchanged
   searches forever before failing.
 * Solving in place and surprising the caller; this version copies.
 
+## How to run
+Run the demo in `main()` at the end of `sudoku_solver.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.backtracking.sudokusolver.sudoku_solver
+```
+
 ## Related lessons
 [N-queens](../nqueens/README.md) (same choose/check/undo skeleton),
 [rat in a maze](../ratinamaze/README.md).

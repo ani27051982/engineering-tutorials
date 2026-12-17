@@ -59,6 +59,16 @@ Invalid input throws `IllegalArgumentException`: a negative `n`; empty `weights`
 - Summing weights or hours in `int`: large inputs overflow.
 - Using a predicate that is not monotonic: binary search then returns an arbitrary flip point.
 
+## How to run
+`BinarySearchOnAnswer` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.searching.binarysearchonanswer.BinarySearchOnAnswer
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.searching.binarysearchonanswer.BinarySearchOnAnswer
+```
+
 ## Related lessons
 [binarysearch](../binarysearch/README.md) (lower bound, the same loop on an array),
 [ternarysearch](../ternarysearch/README.md).

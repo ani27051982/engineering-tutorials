@@ -74,3 +74,14 @@ bob.send_to("alice", "hey")  # alice: ["bob (direct): hey"]
 - Echoing a broadcast back to its sender.
 - Checking membership by name only, so an impostor can speak for a member.
 - Iterating the live member list while a delivery makes someone leave.
+
+## How to run
+
+The `main()` at the end of [chat_room.py](chat_room.py) is a runnable demo
+(users broadcast and send direct messages through a room, join and leave); run
+it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m behavioral.mediator.chat_room
+```

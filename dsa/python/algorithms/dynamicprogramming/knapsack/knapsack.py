@@ -30,3 +30,27 @@ def knapsack(weights: Sequence[int], values: Sequence[int], capacity: int) -> in
         for c in range(capacity, w - 1, -1):
             best[c] = max(best[c], best[c - w] + v)
     return best[capacity]
+
+
+def main() -> None:
+    """Solve 0/1 knapsack where greedy-by-ratio fails, show edge cases, then mismatched inputs.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.dynamicprogramming.knapsack.knapsack
+    """
+    print("== 0/1 knapsack ==")
+    weights, values = [1, 3, 4, 5], [1, 4, 5, 7]
+    # Best is the items of weight 3 + 4 (value 9); picking by value/weight ratio first
+    # would take the items of weight 5 + 1 (value 8).
+    print(f"knapsack({weights}, {values}, 7) -> {knapsack(weights, values, 7)}")
+    print(f"knapsack({weights}, {values}, 0) -> {knapsack(weights, values, 0)} (nothing fits)")
+    print(f"knapsack([], [], 10) -> {knapsack([], [], 10)}")
+    try:
+        knapsack([1, 2], [3], 5)
+    except ValueError as error:
+        print(f"knapsack([1, 2], [3], 5) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

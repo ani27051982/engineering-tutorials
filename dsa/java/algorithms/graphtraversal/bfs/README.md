@@ -39,3 +39,13 @@ Weights in `{u, v, w}` edges are ignored.
   be queued many times by different neighbours.
 - Using a stack (or recursion) by accident: that is DFS and loses the shortest-path property.
 - Forgetting that unreachable vertices are simply absent from the result.
+
+## How to run
+`BreadthFirstSearch` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.graphtraversal.bfs.BreadthFirstSearch
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.graphtraversal.bfs.BreadthFirstSearch
+```

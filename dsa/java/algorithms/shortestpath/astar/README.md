@@ -49,5 +49,14 @@ AStar.astarGrid(grid, new int[] {0, 0}, new int[] {2, 2}); // 6
   distance).
 - Confusing `(row, col)` with `(x, y)`.
 
+## How to run
+`AStar` has a `main` that demonstrates this lesson and prints each step. From the repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.shortestpath.astar.AStar
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.shortestpath.astar.AStar
+```
+
 ## Related lessons
 [dijkstra](../dijkstra/README.md), [bfs](../../graphtraversal/bfs/README.md).

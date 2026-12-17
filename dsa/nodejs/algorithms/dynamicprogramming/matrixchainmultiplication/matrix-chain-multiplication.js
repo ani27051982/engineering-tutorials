@@ -56,3 +56,48 @@ export function matrixChain(dims) {
   const paren = (i, j) => (i === j ? `A${i}` : `(${paren(i, split[i][j])}${paren(split[i][j] + 1, j)})`);
   return { cost: cost[1][n], parenthesization: paren(1, n) };
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link matrixChain}: the cheapest parenthesisation of a three- and a
+ * four-matrix chain, a single matrix and the errors for invalid dimensions.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/dynamicprogramming/matrixchainmultiplication/matrix-chain-multiplication.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Matrix chain multiplication ==');
+  // A1 is 10x30, A2 30x5, A3 5x60: (A1A2)A3 costs 1500 + 3000 = 4500, A1(A2A3) costs 27000.
+  run('matrixChain([10, 30, 5, 60])', () => matrixChain([10, 30, 5, 60]));
+  run('matrixChain([40, 20, 30, 10, 30])', () => matrixChain([40, 20, 30, 10, 30]));
+  run('edge case: one matrix [5, 7]', () => matrixChain([5, 7]));
+  run('error: [5] (no matrix)', () => matrixChain([5]));
+  run('error: a dimension of 0', () => matrixChain([3, 0, 4]));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

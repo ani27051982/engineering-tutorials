@@ -193,7 +193,7 @@ U+1F970 and U+1F9B0. `Character.isDefined`, `getName`, case mapping and regex cl
 - **Microbenchmark suite (JEP 230)** and **one AArch64 port (JEP 340):** JDK build and source-tree
   changes; nothing visible to Java programs.
 
-## Run it
+## How to run
 
 ```bash
 export JAVA_HOME=/path/to/jdk-12     # exactly 12: the preview code needs it
@@ -207,6 +207,40 @@ mvn -q compile
 java -cp target/classes com.tutorials.java12.collectors.TeeingExample
 java --enable-preview -cp target/classes com.tutorials.java12.switchexpressions.SwitchExpressionsExample
 ```
+
+### Run the examples
+
+Every class in the table below has its own `main`, which prints the same deterministic demo that
+the regression suite compares with `tests/regression/golden/`. From this folder, on the JDK in
+`.java-version`:
+
+```bash
+make run DEMO=com.tutorials.java12.switchexpressions.SwitchExpressionsExample   # one example
+make run-all      # compile once, then every class in the table; stops at the first failure
+make list-mains   # the classes run-all runs
+```
+
+Without make, with the JVM flags the test JVM gets from `pom.xml` (the Makefile's `JAVA_FLAGS`):
+
+```bash
+mvn -q compile && java --enable-preview -cp target/classes \
+     com.tutorials.java12.switchexpressions.SwitchExpressionsExample
+```
+
+### Main class per feature
+
+| Feature | Main class |
+|---|---|
+| `Collectors.teeing` | `com.tutorials.java12.collectors.TeeingExample` |
+| Compact number formatting | `com.tutorials.java12.compactnumber.CompactNumberExample` |
+| `exceptionallyAsync`, `exceptionallyCompose`, `exceptionallyComposeAsync` | `com.tutorials.java12.completablefuture.ExceptionallyExample` |
+| JVM Constants API (`ClassDesc`, `MethodTypeDesc`, `Constable`), `Class.arrayType`... | `com.tutorials.java12.constants.ConstantsApiExample` |
+| `Files.mismatch` | `com.tutorials.java12.files.FilesMismatchExample` |
+| `InputStream.skipNBytes` | `com.tutorials.java12.iostreams.SkipNBytesExample` |
+| JVM / tooling (Shenandoah, default CDS archives, G1 memory return) | `com.tutorials.java12.jvm.JvmFeaturesExample` |
+| `String.indent`, `String.transform` | `com.tutorials.java12.stringapi.StringIndentTransformExample` |
+| Switch expressions (arrow labels, several labels, `break value`) | `com.tutorials.java12.switchexpressions.SwitchExpressionsExample` |
+| Unicode 11 | `com.tutorials.java12.unicode.Unicode11Example` |
 
 ## Upgrading from Java 11
 

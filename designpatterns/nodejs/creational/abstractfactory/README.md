@@ -71,3 +71,14 @@ factoryFor('  Light ').createButton('OK').render(); // '[Light Button: OK]'
   then goes unnoticed. Fail fast instead.
 - Putting `if (theme === 'dark')` checks in the client: that is exactly the
   branching the factory is meant to remove.
+
+## How to run
+
+`widget-factory.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node creational/abstractfactory/widget-factory.js
+```

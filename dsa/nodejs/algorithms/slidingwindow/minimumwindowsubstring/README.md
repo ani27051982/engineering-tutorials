@@ -42,6 +42,16 @@ minimumWindowSubstring('aAbB', 'ab');             // 'aAb' (case-sensitive)
 - Recording on `<=`: returns a later window when two are equally short.
 - Checking validity by comparing whole count maps each step (O(alphabet) per step).
 
+## How to run
+`minimum-window-substring.js` ends with a small `main()` demo that prints each step. It runs
+only when the file is executed directly; importing it (as the tests and `index.js` do)
+prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/slidingwindow/minimumwindowsubstring/minimum-window-substring.js
+```
+
 ## Related lessons
 [longestsubstringwithoutrepeats](../longestsubstringwithoutrepeats/README.md),
 [maxsumsubarray](../maxsumsubarray/README.md).

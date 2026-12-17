@@ -102,6 +102,15 @@ tree.toLevelOrder();       // [1, 3, 2, 6, null, 5, 4]
 - Height conventions: here a single node has height 1 (nodes, not edges), as in the BST lesson.
 - Using `Array#shift()` as the BFS queue: O(n) per call; keep a head index instead.
 
+## How to run
+`binary-tree.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node datastructures/binarytree/binary-tree.js
+```
+
 ## Related lessons
 - [`../binarysearchtree`](../binarysearchtree/README.md): adds the ordering rule.
 - [`../balancedtree`](../balancedtree/README.md): BSTs that stay shallow.

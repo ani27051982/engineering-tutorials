@@ -133,3 +133,61 @@ PrototypeRegistry <- R6::R6Class(
   ),
   private = list(items = list())
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Prototype lesson: runs only when this file is executed.
+#'
+#' Copies a configured Document with copy() and shows that the copy is deep
+#' (sections and metadata are independent), then uses a PrototypeRegistry.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript creational/prototype/prototype.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Prototype ==\n")
+  base <- Document$new("Report template", tags = c("draft"))
+  base$add_section(Section$new("Summary", "Write the summary here."))
+  base$add_section(Section$new("Details"))
+  assign("owner", "team-a", envir = base$metadata)
+  show("base$headings()", base$headings())
+  copy <- base$copy()
+  copy$title <- "Q3 report"
+  copy$sections[[1]]$add_paragraph("Revenue grew 4%.")
+  assign("owner", "team-b", envir = copy$metadata)
+  # The copy got its own Section objects and its own metadata environment.
+  show("copy: title / paragraphs in section 1", c(copy$title, length(copy$sections[[1]]$paragraphs)))
+  show("base after editing copy: title / paragraphs in section 1",
+       c(base$title, length(base$sections[[1]]$paragraphs)))
+  show("owner in base / copy", c(get("owner", base$metadata), get("owner", copy$metadata)))
+  # Contrast: R6's own clone(deep = TRUE) does not descend into lists.
+  shallow <- base$clone()
+  show("base$clone() shares section objects?", identical(shallow$sections[[1]], base$sections[[1]]))
+  registry <- PrototypeRegistry$new()
+  registry$register("report", base)
+  registry$register("memo", Document$new("Memo", list(Section$new("To"))))
+  show("registry$names()", registry$names())
+  show("registry$create('memo')$headings()", registry$create("memo")$headings())
+  show("registry$create('invoice')", attempt(registry$create("invoice")))
+})

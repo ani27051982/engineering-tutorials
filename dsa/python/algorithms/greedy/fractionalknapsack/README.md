@@ -49,6 +49,14 @@ assert abs(fractional_knapsack([3], [10], 1) - 10 / 3) < 1e-9
   for the total, but cross-multiplication keeps the order exact and reproducible).
 * Comparing the float result with `==` in tests; use a tolerance.
 
+## How to run
+Run the demo in `main()` at the end of `fractional_knapsack.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.greedy.fractionalknapsack.fractional_knapsack
+```
+
 ## Related lessons
 [0/1 knapsack](../../dynamicprogramming/knapsack/README.md) (why greedy fails without splitting),
 [activity selection](../activityselection/README.md).

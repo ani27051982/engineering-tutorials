@@ -39,3 +39,11 @@ heap_sort(c(4, 10, 3, 5, 1))   # 1 3 4 5 10
 * Sifting down over the whole vector instead of only the heap part `1..end`.
 * Building the heap by sifting UP every element: still correct, but O(n log n)
   instead of O(n).
+
+## How to run
+[`heap_sort.R`](heap_sort.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/sorting/heapsort/heap_sort.R
+```

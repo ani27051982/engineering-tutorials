@@ -66,3 +66,17 @@ with `net/http/httptest`.
 * `strings.HasPrefix(path, prefix)` without the segment boundary check.
 * First match instead of longest match (route order then changes behaviour).
 * Generating a new request id at every hop, which breaks tracing.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./microservices/apigateway/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

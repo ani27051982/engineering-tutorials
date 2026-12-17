@@ -2,6 +2,17 @@
 
 `count_set_bits` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `bitmanipulation_countsetbits`.
+
+```bash
+cd dsa/rust
+cargo run --example bitmanipulation_countsetbits    # or: make run EXAMPLE=bitmanipulation_countsetbits
+```
+
 ## What it is
 
 The number of 1 bits in an integer, also called the population count or Hamming weight:

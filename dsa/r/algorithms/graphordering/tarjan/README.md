@@ -53,6 +53,14 @@ tarjan(4, list(c(0, 1), c(1, 0), c(2, 3), c(3, 2), c(2, 0)))   # list(c(0, 1), c
   breaks the bridge/articulation-point variants, so learn the classic form.
 * Forgetting to clear the on-stack flag when popping a component.
 
+## How to run
+[`tarjan.R`](tarjan.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/graphordering/tarjan/tarjan.R
+```
+
 ## Related lessons
 [kosaraju](../kosaraju/README.md), [topologicalsortdfs](../topologicalsortdfs/README.md)
 (Tarjan emits SCCs in reverse topological order of the component graph).

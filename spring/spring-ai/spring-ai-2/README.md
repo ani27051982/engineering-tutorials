@@ -217,7 +217,7 @@ QuestionAnswerAdvisor.builder(vectorStore)
 **Common mistakes.** No similarity threshold; random document ids (duplicates on re-ingestion);
 judging a model with itself as the evaluator.
 
-## Run it
+## How to run
 
 ```bash
 make test               # unit + integration + regression (JDK 21)

@@ -2,6 +2,9 @@ package structural.proxy;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.LongSupplier;
 
 /**
@@ -85,5 +88,46 @@ public final class CachingProxy implements DataService {
      */
     public int misses() {
         return misses;
+    }
+
+    /**
+     * Runnable demo of the Proxy lesson: a caching proxy answers repeated reads without calling
+     * the slow service until its TTL runs out (on a fake clock, so nothing sleeps), and an
+     * access-control proxy stacked in front refuses a guest before the call goes any further.
+     *
+     * <p>Run from {@code designpatterns/java}: {@code make run CLASS=structural.proxy.CachingProxy}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Proxy: CachingProxy and AccessControlProxy ==");
+        SlowDataService backend = new SlowDataService(Map.of("u1", "Ann", "u2", "Bob"));
+        AtomicLong now = new AtomicLong(0);
+        CachingProxy cache = new CachingProxy(backend, 1_000, now::get);
+        System.out.println("fetch(u1) -> " + cache.fetch("u1") + " (miss, backend calls " + backend.backendCalls() + ")");
+        System.out.println("fetch(u1) -> " + cache.fetch("u1") + " (hit, backend calls " + backend.backendCalls() + ")");
+        // The proxy cannot see the update, so it serves the stale value until the TTL expires.
+        backend.update("u1", "Ann Smith");
+        now.set(500);
+        System.out.println("backend.update(u1), t=500 -> " + cache.fetch("u1") + " (still cached)");
+        now.set(1_000);
+        System.out.println("t=1000 (TTL 1000 reached) -> " + cache.fetch("u1") + ", hits " + cache.hits()
+                + ", misses " + cache.misses());
+        try {
+            cache.fetch("u9");
+        } catch (NoSuchElementException e) {
+            System.out.println("fetch(u9) -> error: " + e.getMessage());
+        }
+
+        DataService staffView = new AccessControlProxy(cache, "staff", Set.of("admin", "staff"));
+        System.out.println("staff fetch(u2) -> " + staffView.fetch("u2"));
+        int callsBefore = backend.backendCalls();
+        DataService guestView = new AccessControlProxy(cache, "guest", Set.of("admin", "staff"));
+        try {
+            guestView.fetch("u2");
+        } catch (AccessDeniedException e) {
+            System.out.println("guest fetch(u2) -> error: " + e.getMessage() + " (backend calls unchanged: "
+                    + (backend.backendCalls() == callsBefore) + ")");
+        }
     }
 }

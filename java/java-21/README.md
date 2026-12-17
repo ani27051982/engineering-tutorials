@@ -241,7 +241,7 @@ final Java 22 API (`allocateUtf8String` here, `allocateFrom` in 22). Run with
 SIMD with `IntVector`/`FloatVector` and `VectorSpecies.SPECIES_PREFERRED`, plus a scalar tail.
 Incubator modules need `--add-modules jdk.incubator.vector` at compile and run time.
 
-## Run it
+## How to run
 
 Use the JDK named in `.java-version` (21):
 
@@ -261,6 +261,48 @@ Or by hand after `mvn -q compile`:
 java --enable-preview --add-modules jdk.incubator.vector --enable-native-access=ALL-UNNAMED \
      -cp target/classes com.tutorials.java21.virtualthreads.VirtualThreadsExample
 ```
+
+### Run the examples
+
+Every class in the table below has its own `main`, which prints the same deterministic demo that
+the regression suite compares with `tests/regression/golden/`. From this folder, on the JDK in
+`.java-version`:
+
+```bash
+make run DEMO=com.tutorials.java21.virtualthreads.VirtualThreadsExample   # one example
+make run-all      # compile once, then every class in the table; stops at the first failure
+make list-mains   # the classes run-all runs
+```
+
+Without make, with the JVM flags the test JVM gets from `pom.xml` (the Makefile's `JAVA_FLAGS`):
+
+```bash
+mvn -q compile && java --enable-preview --add-modules jdk.incubator.vector --enable-native-access=ALL-UNNAMED \
+     -cp target/classes com.tutorials.java21.virtualthreads.VirtualThreadsExample
+```
+
+### Main class per feature
+
+| Feature | Main class |
+|---|---|
+| `Character.isEmoji` and friends, `\p{IsEmoji}` | `com.tutorials.java21.emoji.EmojiExample` |
+| Foreign Function & Memory API | `com.tutorials.java21.ffm.ForeignMemoryExample` |
+| Generational ZGC | `com.tutorials.java21.generationalzgc.GenerationalZgcExample` |
+| `HttpClient` is `AutoCloseable` | `com.tutorials.java21.httpclient.HttpClientCloseExample` |
+| Unnamed classes and instance main methods | `com.tutorials.java21.instancemain.InstanceMainExample` |
+| Key Encapsulation Mechanism API | `com.tutorials.java21.kem.KemExample` |
+| `Math.clamp` | `com.tutorials.java21.mathclamp.MathClampExample` |
+| Record patterns | `com.tutorials.java21.recordpatterns.RecordPatternsExample` |
+| Scoped values | `com.tutorials.java21.scopedvalues.ScopedValuesExample` |
+| Sequenced collections | `com.tutorials.java21.sequencedcollections.SequencedCollectionsExample` |
+| `Collections.shuffle(List, RandomGenerator)` | `com.tutorials.java21.shuffle.ShuffleExample` |
+| String `indexOf(ch, from, to)`, `splitWithDelimiters`, `StringBuilder.repeat` | `com.tutorials.java21.stringapis.StringApisExample` |
+| String templates | `com.tutorials.java21.stringtemplates.StringTemplatesExample` |
+| Structured concurrency | `com.tutorials.java21.structuredconcurrency.StructuredConcurrencyExample` |
+| Pattern matching for switch | `com.tutorials.java21.switchpatterns.SwitchPatternsExample` |
+| Unnamed patterns and variables | `com.tutorials.java21.unnamed.UnnamedPatternsExample` |
+| Vector API | `com.tutorials.java21.vectorapi.VectorApiExample` |
+| Virtual threads | `com.tutorials.java21.virtualthreads.VirtualThreadsExample` |
 
 ## Upgrading from Java 20
 

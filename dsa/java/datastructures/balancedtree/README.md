@@ -91,6 +91,16 @@ rb.validate();           // true
   nephew in the mirror cases; giving the successor its own colour instead of the removed node's.
 - Both: not checking invariants in tests. `validate()` makes every bug loud.
 
+## How to run
+`AvlTree` has a `main` that demonstrates this lesson (it covers `RedBlackTree` too) and prints
+each step. From the repository root:
+```bash
+cd dsa/java
+make run CLASS=datastructures.balancedtree.AvlTree
+# or, without make:
+mvn -q compile && java -cp target/classes datastructures.balancedtree.AvlTree
+```
+
 ## Related lessons
 [binarysearchtree](../binarysearchtree/README.md) (the unbalanced original, same API),
 [binarytree](../binarytree/README.md) (traversals), [heap](../heap/README.md) (a weaker,

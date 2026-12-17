@@ -109,3 +109,32 @@ def make_beverage(base: str, addons: list[str]) -> Beverage:
             raise KeyError(f"unknown add-on {name!r}")
         drink = ADDONS[name](drink)
     return drink
+
+
+def main() -> None:
+    """Demo: wrap drinks in add-ons, stack the same add-on twice, and use the menu builder.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m structural.decorator.coffee
+    """
+    print("== Decorator (coffee add-ons) ==")
+    drink: Beverage = Espresso()
+    print(f"Espresso() -> {drink.description()}: {drink.cost()} cents")
+    # Each wrapper adds its own price on top of whatever it wraps.
+    drink = Milk(drink)
+    print(f"Milk(...) -> {drink.description()}: {drink.cost()} cents")
+    drink = Whip(Whip(drink))
+    print(f"Whip(Whip(...)) -> {drink.description()}: {drink.cost()} cents")
+    plain = make_beverage("house_blend", [])
+    print(f"make_beverage('house_blend', []) -> {plain.description()}: {plain.cost()} cents")
+    sweet = make_beverage("house_blend", ["sugar", "milk"])
+    print(f"make_beverage('house_blend', ['sugar', 'milk']) -> {sweet.description()}: {sweet.cost()} cents")
+    try:
+        make_beverage("espresso", ["caramel"])
+    except KeyError as exc:
+        print(f"make_beverage('espresso', ['caramel']) -> error: {exc.args[0]}")
+
+
+if __name__ == "__main__":
+    main()

@@ -281,3 +281,42 @@ class AVLTree(Generic[K]):
     def __repr__(self) -> str:
         """Debug view: the preorder (which determines the shape)."""
         return f"AVLTree(preorder={self.preorder()!r})"
+
+
+def main() -> None:
+    """Show the AVL tree staying shallow on sorted input, then the red-black tree.
+
+    Run from ``dsa/python``::
+
+        python3 -m datastructures.balancedtree.avl_tree
+    """
+    # Imported here so that importing this module never pulls in the variant.
+    from datastructures.balancedtree.red_black_tree import RedBlackTree
+
+    print("== AVL tree ==")
+    avl: AVLTree[int] = AVLTree()
+    # Sorted input is the worst case for a plain BST (height 7); rotations keep this at 3.
+    for key in range(1, 8):
+        avl.insert(key)
+    print(f"insert 1..7 in order -> preorder {avl.preorder()}, height {avl.height()}")
+    print(f"inorder() -> {avl.inorder()}, validate() -> {avl.validate()}")
+    print(f"insert(4) again -> {avl.insert(4)} (duplicates are ignored)")
+    print(f"remove(1), remove(2) -> {avl.remove(1)}, {avl.remove(2)}; preorder {avl.preorder()}")
+    print(f"contains(5) -> {avl.contains(5)}, min() -> {avl.min()}, max() -> {avl.max()}")
+    try:
+        AVLTree[int]().max()
+    except ValueError as error:
+        print(f"max() on empty tree -> error: {error}")
+
+    print("== Red-black tree ==")
+    rb: RedBlackTree[int] = RedBlackTree()
+    for key in range(1, 8):
+        rb.insert(key)
+    print(f"insert 1..7 in order -> height {rb.height()}, black_height() {rb.black_height()}")
+    print(f"preorder_colors() -> {rb.preorder_colors()}")
+    print(f"remove(4) -> {rb.remove(4)}, inorder {rb.inorder()}, validate() -> {rb.validate()}")
+    print(f"remove(42) -> {rb.remove(42)} (absent keys are not an error)")
+
+
+if __name__ == "__main__":
+    main()

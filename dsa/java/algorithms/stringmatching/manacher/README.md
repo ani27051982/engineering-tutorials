@@ -42,6 +42,16 @@ There are no error cases.
 - Picking the rightmost palindrome on ties (`"aba"` instead of `"bab"`).
 - Wrong start index when mapping back from `t` to `s`.
 
+## How to run
+`Manacher` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.stringmatching.manacher.Manacher
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.stringmatching.manacher.Manacher
+```
+
 ## Related lessons
 - [zalgorithm](../zalgorithm/README.md): the same "reuse what the box already proved" idea.
 - [validpalindrome](../../twopointers/validpalindrome/README.md): checking one palindrome with two pointers.

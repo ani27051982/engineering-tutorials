@@ -64,3 +64,28 @@ def bubble_sort(items: Sequence[Any], *, key: Callable[[Any], Any] | None = None
 def _identity(value: Any) -> Any:
     """Return ``value`` unchanged (the default sort key)."""
     return value
+
+
+def main() -> None:
+    """Sort a small list with bubble sort, show it is stable, then a type error.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.sorting.bubblesort.bubble_sort
+    """
+    print("== Bubble sort ==")
+    numbers = [5, 2, 9, 1, 5, 6]
+    print(f"bubble_sort({numbers}) -> {bubble_sort(numbers)} (input unchanged: {numbers})")
+    # Swapping only on a strict ">" never moves equal keys past each other: stable.
+    people = [("ann", 30), ("bob", 25), ("cy", 30), ("di", 25)]
+    print(f"bubble_sort(people, key=age) -> {bubble_sort(people, key=lambda p: p[1])}")
+    # A pass with no swaps proves the list is sorted, so sorted input costs one O(n) pass.
+    print(f"bubble_sort([1, 2, 3]) -> {bubble_sort([1, 2, 3])}, bubble_sort([]) -> {bubble_sort([])}")
+    try:
+        bubble_sort([3, "a", 1])  # type: ignore[type-var]
+    except TypeError as error:
+        print(f"bubble_sort([3, 'a', 1]) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

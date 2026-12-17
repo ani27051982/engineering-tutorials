@@ -80,3 +80,33 @@ def astar_grid(grid: Sequence[str], start: Sequence[int], goal: Sequence[int]) -
                 h = heuristic(nr, nc)
                 heapq.heappush(heap, (g + 1 + h, h, counter, g + 1, nr, nc))
     return -1
+
+
+def main() -> None:
+    """Find shortest path lengths on a grid with walls, then a start outside the grid.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.shortestpath.astar.astar
+    """
+    print("== A* on a grid ==")
+    grid = [
+        "....#",
+        ".##.#",
+        "...#.",
+        "#....",
+    ]
+    for line in grid:
+        print(f"  {line}")
+    # Manhattan distance never overestimates, so the first time the goal is popped its cost is optimal.
+    print(f"astar_grid(grid, [0, 0], [3, 4]) -> {astar_grid(grid, [0, 0], [3, 4])}")
+    print(f"astar_grid(grid, [0, 0], [0, 0]) -> {astar_grid(grid, [0, 0], [0, 0])} (start is the goal)")
+    print(f"astar_grid(['.#.'], [0, 0], [0, 2]) -> {astar_grid(['.#.'], [0, 0], [0, 2])} (walled off)")
+    try:
+        astar_grid(grid, [0, 0], [9, 9])
+    except IndexError as error:
+        print(f"astar_grid(grid, [0, 0], [9, 9]) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

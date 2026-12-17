@@ -2,6 +2,17 @@
 
 `subsets` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `backtracking_subsets`.
+
+```bash
+cd dsa/rust
+cargo run --example backtracking_subsets    # or: make run EXAMPLE=backtracking_subsets
+```
+
 ## What it is
 
 All `2ⁿ` subsets (the power set) of a list, in **backtracking pre-order**. Elements keep their

@@ -49,3 +49,50 @@ export function quickselect(items, k) {
     else hi = store - 1;
   }
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link quickselect}: the k-th smallest for several k (1-based), duplicates,
+ * a one-element array and the errors for k out of range.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/divideandconquer/quickselect/quickselect.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Quickselect (k-th smallest) ==');
+  const items = [7, 10, 4, 3, 20, 15];
+  // Partition once, then continue only in the side that holds index k - 1.
+  for (const k of [1, 3, 6]) run(`quickselect(${show(items)}, ${k})`, () => quickselect(items, k));
+  console.log(`input afterwards -> ${show(items)} (not mutated)`);
+  run('quickselect([5, 1, 5, 1], 3) (duplicates count separately)', () => quickselect([5, 1, 5, 1], 3));
+  run('edge case: quickselect([42], 1)', () => quickselect([42], 1));
+  run('error: k = 0 (k is 1-based)', () => quickselect(items, 0));
+  run('error: empty array', () => quickselect([], 1));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

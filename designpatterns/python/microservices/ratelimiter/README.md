@@ -91,3 +91,14 @@ assert (decision.allowed, decision.retry_after_ms) == (False, 1000)   # send 429
   unsigned maths, wrapping to a huge refill).
 * An override that resets the bucket to full, handing out free tokens.
 * One global bucket for all clients, so one client can starve the others.
+
+## How to run
+
+The `main()` at the end of [rate_limiter.py](rate_limiter.py) is a runnable
+demo (a token bucket per API key: burst, reject with retry-after, refill over
+time, per-key override); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.ratelimiter.rate_limiter
+```

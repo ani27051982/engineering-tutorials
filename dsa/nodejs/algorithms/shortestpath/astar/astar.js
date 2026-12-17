@@ -93,3 +93,56 @@ function checkGrid(grid) {
     if (!/^[.#]*$/.test(row)) throw new RangeError(`grid rows may contain only '.' and '#', got "${row}"`);
   }
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link astarGrid}: the fewest moves across a small maze (Manhattan
+ * heuristic), a walled-off goal, start = goal and the error for a start outside the grid.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/shortestpath/astar/astar.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== A* on a grid ==');
+  const maze = [
+    '.....',
+    '.###.',
+    '...#.',
+    '.#...',
+  ];
+  maze.forEach((row) => console.log(`  ${row}`));
+  // f = g (moves so far) + h (Manhattan distance to the goal): h never overestimates, so the
+  // first time the goal is popped its g is optimal.
+  run('astarGrid(maze, [0, 0], [3, 4])', () => astarGrid(maze, [0, 0], [3, 4]));
+  run('astarGrid(maze, [2, 0], [0, 4])', () => astarGrid(maze, [2, 0], [0, 4]));
+  run('goal walled off (no path)', () => astarGrid(['.#.', '##.', '...'], [0, 0], [2, 2]));
+  run('edge case: start equals goal', () => astarGrid(maze, [0, 0], [0, 0]));
+  run('error: start [9, 9] outside the grid', () => astarGrid(maze, [9, 9], [0, 0]));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

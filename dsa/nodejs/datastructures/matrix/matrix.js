@@ -226,3 +226,60 @@ export class Matrix {
     return `${this.rowCount()} x ${this.columnCount()}`;
   }
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link Matrix}: addition, multiplication, transpose, clockwise rotation,
+ * spiral order, the staircase search in a sorted matrix, and the shape errors.
+ *
+ * Run from `dsa/nodejs`: `node datastructures/matrix/matrix.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Matrix ==');
+  const a = Matrix.fromRows([[1, 2, 3], [4, 5, 6]]);
+  const b = Matrix.fromRows([[7, 8], [9, 10], [11, 12]]);
+  console.log(`a = ${show(a.toRows())} (${a.rowCount()} x ${a.columnCount()})`);
+  console.log(`b = ${show(b.toRows())}`);
+  run('a.add(a)', () => a.add(a).toRows());
+  // (2 x 3) times (3 x 2) = 2 x 2: entry (i, j) is row i of a dotted with column j of b.
+  run('a.multiply(b)', () => a.multiply(b).toRows());
+  run('a.transpose()', () => a.transpose().toRows());
+  run('a.rotateClockwise()', () => a.rotateClockwise().toRows());
+  const square = Matrix.fromRows([[1, 2, 3], [4, 5, 6], [7, 8, 9]]);
+  run('spiralOrder() of 1..9', () => square.spiralOrder());
+  // Rows and columns ascend: start top-right, go left if too big, down if too small.
+  const sorted = Matrix.fromRows([[1, 4, 7], [2, 5, 8], [3, 6, 9]]);
+  run('searchSorted(6), searchSorted(10)', () => [sorted.searchSorted(6), sorted.searchSorted(10)]);
+  run('edge case: Matrix.zeros(2, 2)', () => Matrix.zeros(2, 2).toRows());
+  run('a.add(b) (shapes differ)', () => a.add(b));
+  run('a.multiply(a) (2 x 3 times 2 x 3)', () => a.multiply(a));
+  run('Matrix.fromRows([[1, 2], [3]]) (ragged)', () => Matrix.fromRows([[1, 2], [3]]));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

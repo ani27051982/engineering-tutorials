@@ -10,7 +10,7 @@ deprecated.
 The app is built the Angular 12 way: **NgModules everywhere**. A root
 `AppModule`, a `SharedModule`, and one lazy-loaded feature module per lesson.
 
-## Run it
+## How to run
 
 Node.js **14** (see `.nvmrc`; `nvm use`).
 

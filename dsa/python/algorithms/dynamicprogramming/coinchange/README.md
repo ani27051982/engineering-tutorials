@@ -39,3 +39,11 @@ assert coin_change([1, 3, 4], 6) == 2    # 3 + 3 (greedy would give 4 + 1 + 1)
 * Greedy coin change: wrong for `[1, 3, 4]` and amount 6.
 * Using `sys.maxsize` as infinity and then adding 1 (overflow in fixed-width languages).
 * Forgetting `best[0] = 0`, or returning the "infinity" value instead of `-1`.
+
+## How to run
+Run the demo in `main()` at the end of `coin_change.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.dynamicprogramming.coinchange.coin_change
+```

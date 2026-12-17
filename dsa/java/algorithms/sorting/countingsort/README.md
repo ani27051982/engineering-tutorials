@@ -43,6 +43,16 @@ version used by the regression fixtures); `countingSort(List<Integer>)` sorts in
 - Forgetting the `min` offset: negative keys index out of bounds.
 - Computing `max - min` in `int` for keys of opposite sign: it overflows. Use `long`.
 
+## How to run
+`CountingSort` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.sorting.countingsort.CountingSort
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.sorting.countingsort.CountingSort
+```
+
 ## Related lessons
 [radixsort](../radixsort/README.md), [bucketsort](../bucketsort/README.md),
 [mergesort](../mergesort/README.md) (stable comparison sort).

@@ -200,3 +200,59 @@ export class BlueGreenDeployment {
     return this.#envs.get(this.#live).handler(request);
   }
 }
+
+/**
+ * Runnable demo: v1 runs on blue. v2 is deployed to the idle green side
+ * while users keep hitting v1, passes its health check and becomes live in
+ * one switch; `rollback()` flips back instantly because blue was never
+ * stopped. A broken v3 fails its health check, so the switch is refused and
+ * v2 keeps serving. Also shows the two-phase switch with abort and the
+ * errors for rolling back with nothing to return to.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/bluegreen/blue-green.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+async function main() {
+  console.log('== Blue/Green Deployment: two environments, one switch ==');
+  const version = (name, healthy = true) => ({ path }) =>
+    path === '/health' ? { status: healthy ? 200 : 500, body: healthy ? 'ok' : 'db migration missing' } : { status: 200, body: name };
+  const bg = new BlueGreenDeployment('v1', version('v1'));
+  const serve = async () => (await bg.handle({ method: 'GET', path: '/orders' })).body;
+  const state = () => `live ${bg.live()} (${bg.versionOf(bg.live())}), idle ${bg.idle()} (${bg.versionOf(bg.idle()) || 'empty'})`;
+  console.log(`start -> ${state()}; GET /orders -> ${await serve()}`);
+  try {
+    bg.rollback();
+  } catch (err) {
+    console.log(`rollback() before any switch -> error: ${err.name}: ${err.message}`);
+  }
+  console.log(`deploy('v2') -> ${bg.deploy('v2', version('v2'))}; users still get ${await serve()}`);
+  console.log(`switchOver() -> ${await bg.switchOver()}; ${state()}; GET /orders -> ${await serve()}`);
+  // Blue still runs v1, so going back is one flip with no redeploy.
+  console.log(`rollback() -> ${bg.rollback()}; GET /orders -> ${await serve()}`);
+  console.log(`switchOver() again -> ${await bg.switchOver()}; GET /orders -> ${await serve()}`);
+  bg.deploy('v3', version('v3', false));
+  try {
+    await bg.switchOver();
+  } catch (err) {
+    console.log(`deploy broken v3, switchOver() -> error: ${err.name}: ${err.message}; GET /orders -> ${await serve()}`);
+  }
+  bg.deploy('v3.1', version('v3.1'));
+  console.log(`deploy v3.1, beginSwitch() -> ${await bg.beginSwitch()}; isSwitching ${bg.isSwitching()}`);
+  try {
+    bg.deploy('v4', version('v4'));
+  } catch (err) {
+    console.log(`deploy during a switch -> error: ${err.name}: ${err.message}`);
+  }
+  bg.abortSwitch();
+  console.log(`abortSwitch() -> ${state()}`);
+  try {
+    bg.versionOf('red');
+  } catch (err) {
+    console.log(`versionOf('red') -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

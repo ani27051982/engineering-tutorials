@@ -103,4 +103,42 @@ public final class Forest {
         }
         return new MemoryEstimate((long) trees.size() * (COORDINATE_BYTES + REFERENCE_BYTES) + shared, without);
     }
+
+    /**
+     * Runnable demo of the Flyweight lesson: thousands of trees share a handful of {@code TreeType}
+     * objects (name, color, texture), while each tree keeps only its own coordinates. Shows the
+     * sharing, drawing and the memory estimate, plus a blank field being rejected.
+     *
+     * <p>Run from {@code designpatterns/java}: {@code make run CLASS=structural.flyweight.Forest}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Flyweight: Forest ==");
+        Forest small = new Forest();
+        small.plantTree(1, 2, "Oak", "green", "rough");
+        small.plantTree(5, 7, "Oak", "green", "rough");
+        small.plantTree(3, 3, "Birch", "white", "smooth");
+        System.out.println("plant Oak(1,2), Oak(5,7), Birch(3,3) -> trees " + small.treeCount()
+                + ", types " + small.typeCount());
+        System.out.println("draw() -> " + small.draw());
+        // Same intrinsic state -> the factory returns the very same TreeType object.
+        TreeFactory factory = small.factory();
+        System.out.println("getTreeType(Oak, green, rough) twice -> same object: "
+                + (factory.getTreeType("Oak", "green", "rough") == factory.getTreeType("Oak", "green", "rough")));
+
+        Forest big = new Forest();
+        for (int x = 0; x < 1000; x++) {
+            big.plantTree(x, x % 10, x % 2 == 0 ? "Oak" : "Pine", "green", "rough");
+        }
+        MemoryEstimate estimate = big.memoryEstimate();
+        System.out.println("1000 trees of 2 kinds -> types " + big.typeCount() + ", estimate " + estimate
+                + ", saved " + estimate.saved() + " bytes");
+        try {
+            factory.getTreeType("Maple", " ", "rough");
+        } catch (IllegalArgumentException e) {
+            System.out.println("getTreeType(Maple, blank color) -> error: " + e.getMessage()
+                    + " (types still " + factory.typeCount() + ")");
+        }
+    }
 }

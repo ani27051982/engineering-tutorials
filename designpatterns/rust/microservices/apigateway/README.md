@@ -52,3 +52,17 @@ assert_eq!(res.header("x-request-id"), Some("req-1"));
 * `path.starts_with(prefix)` alone: `/usersx` goes to the users service.
 * Picking the first match instead of the longest one.
 * Generating a new request id when the client already sent one (breaks tracing).
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example microservices_apigateway
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

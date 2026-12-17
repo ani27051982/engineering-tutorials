@@ -370,7 +370,7 @@ java-11 folder for the final API.
 
 ---
 
-## Run it
+## How to run
 
 * JDK: the version in `.java-version` (9). Without a JDK 9, use JDK 11 and the release flag,
   which makes javac accept only the Java 9 API:
@@ -382,6 +382,53 @@ java-11 folder for the final API.
 * The module sample by hand:
   `javac -d out --module-source-path samples/modules $(find samples/modules -name '*.java')`
   then `java --module-path out -m com.shop.app/com.shop.app.Main`.
+
+### Run the examples
+
+Every class in the table below has its own `main`, which prints the same deterministic demo that
+the regression suite compares with `tests/regression/golden/`. From this folder, on the JDK in
+`.java-version`:
+
+```bash
+make run DEMO=com.tutorials.java9.modules.ModulesExample   # one example
+make run-all      # compile once, then every class in the table; stops at the first failure
+make list-mains   # the classes run-all runs
+```
+
+Without make (this version needs no JVM flags: the pom gives the test JVM none):
+
+```bash
+mvn -q compile && java -cp target/classes com.tutorials.java9.modules.ModulesExample
+```
+
+### Main class per feature
+
+| Feature | Main class |
+|---|---|
+| Regex/Scanner: `Matcher.results`, `replaceAll(Function)`, `Scanner.tokens`/`findAll` | `com.tutorials.java9.apiadditions.TextAdditionsExample` |
+| java.time/math: `datesUntil`, `Duration.toXxxPart`, `Math.fma`, `BigInteger.sqrt` | `com.tutorials.java9.apiadditions.TimeAndMathAdditionsExample` |
+| `Arrays.equals`(ranges)/`compare`/`mismatch` | `com.tutorials.java9.arrays.ArraysAdditionsExample` |
+| Collection factories `List/Set/Map.of`, `Map.ofEntries` | `com.tutorials.java9.collectionfactories.CollectionFactoriesExample` |
+| CompletableFuture `orTimeout`/`completeOnTimeout`/`delayedExecutor`/`failedFuture`/`copy` | `com.tutorials.java9.completablefuture.CompletableFutureAdditionsExample` |
+| Enhanced deprecation `@Deprecated(since, forRemoval)` | `com.tutorials.java9.deprecation.EnhancedDeprecationExample` |
+| Reactive Streams `Flow` + `SubmissionPublisher` | `com.tutorials.java9.flow.FlowExample` |
+| Private interface methods | `com.tutorials.java9.interfaceprivatemethods.PrivateInterfaceMethodsExample` |
+| `InputStream.transferTo`/`readAllBytes`/`readNBytes` | `com.tutorials.java9.io.InputStreamAdditionsExample` |
+| JShell (REPL) and its `jdk.jshell` API | `com.tutorials.java9.jshell.JShellApiExample` |
+| Compact strings, indified string concatenation | `com.tutorials.java9.jvm.StringConcatExample` |
+| Module system (JPMS) | `com.tutorials.java9.modules.ModulesExample` |
+| `Objects.requireNonNullElse(Get)`, `checkIndex`... | `com.tutorials.java9.objects.ObjectsAdditionsExample` |
+| Optional `ifPresentOrElse`/`or`/`stream` | `com.tutorials.java9.optional.OptionalAdditionsExample` |
+| Process API (`ProcessHandle`) | `com.tutorials.java9.processapi.ProcessApiExample` |
+| Milling Project Coin | `com.tutorials.java9.projectcoin.ProjectCoinExample` |
+| UTF-8 property resource bundles | `com.tutorials.java9.resourcebundles.Utf8ResourceBundleExample` |
+| SHA-3, DRBG `SecureRandom`, PKCS12 default keystore | `com.tutorials.java9.security.SecurityAdditionsExample` |
+| Serialization filters (`ObjectInputFilter`) | `com.tutorials.java9.serialfilter.SerializationFilterExample` |
+| Stack-Walking API (`StackWalker`) | `com.tutorials.java9.stackwalker.StackWalkerExample` |
+| Stream `takeWhile`/`dropWhile`/`iterate`/`ofNullable`, new collectors | `com.tutorials.java9.streams.StreamAdditionsExample` |
+| Enhanced method handles | `com.tutorials.java9.varhandles.MethodHandlesExample` |
+| Variable handles (`VarHandle`) + `Thread.onSpinWait` | `com.tutorials.java9.varhandles.VarHandleExample` |
+| New version-string scheme, `Runtime.Version` | `com.tutorials.java9.versionstring.RuntimeVersionExample` |
 
 ## Upgrading from Java 8
 

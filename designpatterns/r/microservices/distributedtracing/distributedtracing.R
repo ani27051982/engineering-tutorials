@@ -416,3 +416,75 @@ build_trace <- function(spans) {
   if (reached != length(spans)) fail("cycle in parent ids")
   TraceTree$new(roots)
 }
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Distributed Tracing lesson: runs only when this file is executed.
+#'
+#' Traces one request across three services on a fake clock: spans share a
+#' trace id, the W3C traceparent header carries the context between services,
+#' and the collected spans are rebuilt into a tree with its critical path.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/distributedtracing/distributedtracing.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Distributed Tracing ==\n")
+  now <- 0
+  clock <- function() now
+  ids <- SequentialIdGenerator$new()
+  collector <- SpanCollector$new()
+  gateway <- Tracer$new("gateway", clock, ids, collector)
+  orders <- Tracer$new("orders", clock, ids, collector)
+  payments <- Tracer$new("payments", clock, ids, collector)
+  root <- gateway$start_span("GET /checkout")
+  # Crossing a service boundary: the context travels in the traceparent header.
+  headers <- inject(root$context(), list(accept = "json"))
+  show("traceparent sent to orders", headers[["traceparent"]])
+  now <- 5
+  order_span <- orders$start_span_from_headers("load order", headers)
+  now <- 25
+  order_span$set_attribute("order.id", "o-7")$set_status("OK")$end()
+  now <- 30
+  pay_span <- payments$start_span_from_headers("charge card", inject(root$context()))
+  now <- 110
+  pay_span$set_status("ERROR")$end()
+  now <- 120
+  root$end()
+  show("spans collected / traces", c(length(collector$spans()), length(collector$trace_ids())))
+  show("child's parent_id == root span_id", identical(order_span$parent_id(), root$span_id()))
+  tree <- build_trace(collector$trace(root$trace_id()))
+  cat("build_trace(...)$render() ->\n"); cat(paste0("  ", tree$render()), sep = "\n")
+  # The critical path follows the child that finished last at each level.
+  show("critical_path()", vapply(tree$critical_path(), function(n) n$span$name, ""))
+  # Edge case: an unsampled parent propagates "do not record" to its children.
+  unsampled <- parse_traceparent(sprintf("00-%s-%s-00", strrep("a", 32), strrep("b", 16)))
+  before <- length(collector$spans())
+  orders$start_span("background job", parent = unsampled)$end()
+  show("child of an unsampled parent exported?", length(collector$spans()) > before)
+  show("is.null(parse_traceparent('00-xyz')) (malformed header)", is.null(parse_traceparent("00-xyz")))
+  show("end() a span twice", attempt(root$end()))
+  show("set_status('FINE')", attempt(gateway$start_span("x")$set_status("FINE")))
+  show("build_trace(list())", attempt(build_trace(list())))
+})

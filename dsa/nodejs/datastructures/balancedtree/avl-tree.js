@@ -338,3 +338,65 @@ export class AvlTree {
     return this.#root;
   }
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link AvlTree} and the `RedBlackTree` variant in this folder: sorted inserts
+ * that would make a plain BST a list stay balanced through rotations, removal, min/max,
+ * validation and the errors on an empty tree.
+ *
+ * Run from `dsa/nodejs`: `node datastructures/balancedtree/avl-tree.js`
+ *
+ * @returns {Promise<void>}
+ */
+async function main() {
+  // Loaded lazily so importing avl-tree.js never loads the red-black lesson.
+  const { RedBlackTree } = await import('./red-black-tree.js');
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== AVL tree ==');
+  // Inserting 1..7 in order: a plain BST would be a path of height 7; rotations keep it 3.
+  const avl = AvlTree.from([1, 2, 3, 4, 5, 6, 7]);
+  console.log(`from [1..7] (sorted input) -> height ${avl.height()}, preorder ${show(avl.preorder())}`);
+  run('insert(8), insert(4) (duplicate)', () => [avl.insert(8), avl.insert(4)]);
+  run('remove(4) (the root)', () => avl.remove(4));
+  console.log(`after remove -> inorder ${show(avl.inorder())}, height ${avl.height()}`);
+  run('contains(5), min(), max()', () => [avl.contains(5), avl.min(), avl.max()]);
+  // validate() rechecks order and |balance factor| <= 1 at every node.
+  run('validate()', () => avl.validate());
+  run('edge case: new AvlTree().height()', () => new AvlTree().height());
+  run('min() on an empty tree', () => new AvlTree().min());
+
+  console.log('== Red-black tree ==');
+  const rb = RedBlackTree.from([1, 2, 3, 4, 5, 6, 7]);
+  // Every root-to-leaf path has the same number of black nodes and no red node has a red child.
+  console.log(`from [1..7] -> height ${rb.height()}, black height ${rb.blackHeight()}`);
+  run('preorderColors() [value, colour]', () => rb.preorderColors());
+  run('remove(2), validate()', () => [rb.remove(2), rb.validate()]);
+  run('inorder()', () => rb.inorder());
+  run('max() on an empty tree', () => new RedBlackTree().max());
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

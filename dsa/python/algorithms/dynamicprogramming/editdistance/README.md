@@ -60,6 +60,14 @@ assert edit_distance("A", "a") == 1
 * Charging 2 for a substitution (delete + insert): that is the LCS-based "indel" distance.
 * Comparing case-insensitively when the contract is exact.
 
+## How to run
+Run the demo in `main()` at the end of `edit_distance.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.dynamicprogramming.editdistance.edit_distance
+```
+
 ## Related lessons
 [Longest common subsequence](../longestcommonsubsequence/README.md) (same table shape),
 [knapsack](../knapsack/README.md) (the same two-row space trick).

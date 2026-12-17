@@ -103,3 +103,32 @@ def _parse_edge(edge: Edge) -> tuple[int, int, int]:
     if len(edge) == 3:
         return edge[0], edge[1], edge[2]
     raise ValueError(f"edge must be [u, v] or [u, v, w], got {list(edge)!r}")
+
+
+def main() -> None:
+    """Build a minimum spanning tree and forest with Kruskal, show UnionFind, then a malformed edge.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.minimumspanningtree.kruskal.kruskal
+    """
+    print("== Kruskal ==")
+    edges = [[0, 1, 4], [0, 2, 3], [1, 2, 1], [1, 3, 2], [2, 3, 4], [3, 4, 2]]
+    # Cheapest edges first; [2, 3, 4] is skipped because 2 and 3 are already connected.
+    tree = kruskal(5, edges)
+    print(f"kruskal(5, {edges}) -> {tree} (total weight {sum(w for _, _, w in tree)})")
+    # A disconnected graph gives a spanning FOREST: one tree per component.
+    print(f"kruskal(4, [[0, 1, 5], [2, 3, 1]]) -> {kruskal(4, [[0, 1, 5], [2, 3, 1]])}")
+    sets = UnionFind(3)
+    print(
+        f"UnionFind(3): union(0, 1) -> {sets.union(0, 1)}, union(1, 0) -> {sets.union(1, 0)} "
+        "(would close a cycle)"
+    )
+    try:
+        kruskal(2, [[0]])
+    except ValueError as error:
+        print(f"kruskal(2, [[0]]) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

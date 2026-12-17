@@ -116,4 +116,62 @@ public final class CircularQueue<T> {
         buffer = bigger;
         head = 0;
     }
+
+    /**
+     * Demo of the queue lesson: a FIFO ring buffer whose head wraps around and which unrolls
+     * into a bigger buffer when full, and the double-ended variant. Ends with an edge case and a
+     * caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=datastructures.queue.CircularQueue}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Circular queue ==");
+        CircularQueue<String> q = new CircularQueue<>();
+        q.enqueue("a");
+        q.enqueue("b");
+        q.enqueue("c");
+        System.out.println("enqueue a, b, c -> size " + q.size() + ", capacity " + q.capacity() + ", peek " + q.peek());
+        System.out.println("dequeue -> " + q.dequeue() + ", dequeue -> " + q.dequeue());
+        // The tail wraps to the start of the buffer: slots freed by dequeue are reused, no shifting.
+        q.enqueue("d");
+        q.enqueue("e");
+        q.enqueue("f");
+        System.out.println("enqueue d, e, f (wraps around) -> size " + q.size() + ", capacity " + q.capacity());
+        q.enqueue("g");
+        System.out.println("enqueue g (full, grows) -> size " + q.size() + ", capacity " + q.capacity());
+        StringBuilder out = new StringBuilder();
+        while (!q.isEmpty()) {
+            out.append(q.dequeue());
+        }
+        System.out.println("dequeue all -> " + out + " (FIFO order survived the wrap and the resize)");
+        try {
+            q.dequeue();
+        } catch (NoSuchElementException e) {
+            System.out.println("dequeue() on an empty queue -> error: " + e.getMessage());
+        }
+
+        System.out.println("== Circular deque ==");
+        CircularDeque<Integer> d = new CircularDeque<>();
+        d.pushBack(2);
+        d.pushFront(1);
+        d.pushBack(3);
+        d.pushFront(0);
+        System.out.println("pushBack 2, pushFront 1, pushBack 3, pushFront 0 -> " + d.toList() + " (capacity " + d.capacity() + ")");
+        System.out.println("get(1) -> " + d.get(1) + ", peekFront " + d.peekFront() + ", peekBack " + d.peekBack());
+        d.pushBack(4);
+        System.out.println("pushBack 4 (grows) -> " + d.toList() + " (capacity " + d.capacity() + ")");
+        System.out.println("popBack -> " + d.popBack() + ", popFront -> " + d.popFront() + ", now " + d.toList());
+        // Edge case: a deque used from one end only is a stack.
+        CircularDeque<Integer> stack = new CircularDeque<>();
+        stack.pushBack(1);
+        stack.pushBack(2);
+        System.out.println("pushBack 1, 2 then popBack -> " + stack.popBack() + " (LIFO from one end)");
+        try {
+            d.get(7);
+        } catch (IndexOutOfBoundsException e) {
+            System.out.println("get(7) -> error: " + e.getMessage());
+        }
+    }
 }

@@ -13,7 +13,7 @@ JSX runtime.
 The app is the same five screens as every other React folder; compare a
 file with its neighbour in `../v15` or `../v17` to see what changed.
 
-## Run it
+## How to run
 
 Node.js **20** (see `.nvmrc`), then:
 

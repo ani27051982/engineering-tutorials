@@ -205,6 +205,16 @@ MonotonicUlid}`, `ticket::{TicketServer, TicketPair, SegmentAllocator}`,
 `clock::{Clock, SystemClock, FakeClock}`, `rng::{Rng, SplitMix64}`,
 `server::{IdService, ServiceConfig}` and `http::Server`.
 
+## How to run
+
+`make run` starts the ID service from [cmd/idserver](cmd/idserver/main.rs) on port 8080 (see [API](#api)); it serves until stopped, so `make run-all` builds it, starts it, waits for `/healthz` and stops it (commands run from this folder):
+
+```bash
+make run        # cargo run --bin idserver -- --addr 127.0.0.1:8080 (Ctrl-C to stop)
+curl 'http://127.0.0.1:8080/snowflake?count=3'
+make run-all    # cargo build --bin idserver, starts it, waits up to 20 s for /healthz, prints OK and stops it
+```
+
 ## Tests
 
 ```

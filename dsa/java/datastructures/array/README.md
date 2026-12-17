@@ -47,3 +47,13 @@ int at = names.indexOf("Linus");  // 1
 - Off-by-one on `insert`: the valid range is `0..=size`, one more than `get`.
 - Not nulling the vacated slot on `remove`, which keeps objects alive (a memory leak in Java).
 - Growing before validating the index, so a failed `insert` still changes the capacity.
+
+## How to run
+`DynamicArray` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=datastructures.array.DynamicArray
+# or, without make:
+mvn -q compile && java -cp target/classes datastructures.array.DynamicArray
+```

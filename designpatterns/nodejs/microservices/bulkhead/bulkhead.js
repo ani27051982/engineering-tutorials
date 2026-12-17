@@ -177,3 +177,67 @@ export class BulkheadRegistry {
     return [...this.#bulkheads.keys()].sort();
   }
 }
+
+/**
+ * Runnable demo: two dependencies get separate bulkheads from one registry.
+ * The `payments` pool fills up (one active, one queued, the rest rejected)
+ * and releases hand the slot to the oldest waiter, while `catalog` keeps
+ * serving calls through `execute()` the whole time: one slow dependency
+ * cannot use up every slot. Calls are held open with promises the demo
+ * resolves itself, so there are no timers.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/bulkhead/bulkhead.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+async function main() {
+  console.log('== Bulkhead: one pool per dependency ==');
+  const registry = new BulkheadRegistry();
+  const payments = registry.register('payments', 1, 1);
+  const catalog = registry.register('catalog', 2, 0);
+  console.log(`names() -> [${registry.names().join(', ')}]`);
+  for (const id of ['p1', 'p2', 'p3']) {
+    console.log(`payments.acquire('${id}') -> ${payments.acquire(id)}`);
+  }
+  console.log(`payments: active ${payments.activeCount}, queued ${payments.queuedCount}, rejected ${payments.rejectedCount}, saturated ${payments.isSaturated}`);
+  // Payments is full, but its pool is separate, so catalog still has room.
+  console.log(`catalog.execute(fetch sku-1) while payments is full -> ${await catalog.execute(() => 'page for sku-1')}`);
+  console.log(`payments.release('p1') -> ${payments.release('p1')} promoted (FIFO)`);
+  console.log(`payments.release('p2') -> ${payments.release('p2')}`);
+
+  // execute() holds its slot until the operation settles.
+  const gates = [];
+  const slow = () => new Promise((resolve) => gates.push(resolve));
+  const first = catalog.execute(slow);
+  const second = catalog.execute(slow);
+  console.log(`two slow catalog calls in flight -> active ${catalog.activeCount}, saturated ${catalog.isSaturated}`);
+  try {
+    await catalog.execute(() => 'third');
+  } catch (err) {
+    console.log(`third catalog call -> error: ${err.name}: ${err.message} (status ${err.statusCode})`);
+  }
+  gates.forEach((resolve, i) => resolve(`slow ${i + 1} done`));
+  console.log(`after both finish -> ${await first}, ${await second}; active ${catalog.activeCount}`);
+  // A failing operation still gives its slot back (release runs in finally).
+  try {
+    await catalog.execute(() => {
+      throw new Error('catalog 500');
+    });
+  } catch (err) {
+    console.log(`failing execute -> error: ${err.message}; active ${catalog.activeCount}`);
+  }
+  try {
+    payments.release('p9');
+  } catch (err) {
+    console.log(`payments.release('p9') -> error: ${err.name}: ${err.message}`);
+  }
+  try {
+    registry.get('shipping');
+  } catch (err) {
+    console.log(`registry.get('shipping') -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

@@ -87,3 +87,14 @@ router.rollback("/orders")                          # one call puts legacy back
   of flipping the route.
 - Never finishing: the legacy system is only gone when `/` is migrated and
   legacy is switched off.
+
+## How to run
+
+The `main()` at the end of [strangler_router.py](strangler_router.py) is a
+runnable demo (move one route from legacy to modern: shadow first, then
+migrate, then roll back); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.stranglerfig.strangler_router
+```

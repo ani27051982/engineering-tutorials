@@ -3,6 +3,17 @@
 `integer_sqrt`, `ship_within_days`, `min_eating_speed` and `AnswerSearchError` in
 [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `searching_binarysearchonanswer`.
+
+```bash
+cd dsa/rust
+cargo run --example searching_binarysearchonanswer    # or: make run EXAMPLE=searching_binarysearchonanswer
+```
+
 ## What it is
 
 Binary search does not need an array. It needs a yes/no question `ok(x)` that flips exactly once

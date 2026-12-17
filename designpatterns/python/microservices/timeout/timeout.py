@@ -155,3 +155,59 @@ class Deadline:
             raise DeadlineExceededError("request budget spent; call not made")
         limit = remaining if timeout_ms is None else min(remaining, timeout_ms)
         return self._limiter.call(limit, downstream)
+
+
+def main() -> None:
+    """Demo: per-call timeouts and a request deadline shared by several calls, on simulated time.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.timeout.timeout
+    """
+    print("== Timeout and deadline ==")
+
+    class Clock:
+        """A millisecond clock that only the simulated calls move."""
+
+        def __init__(self) -> None:
+            self.now = 0
+
+        def __call__(self) -> int:
+            return self.now
+
+        def advance(self, delta_ms: int) -> None:
+            self.now += delta_ms
+
+    clock = Clock()
+    limiter = TimeLimiter(clock)
+    fast = SimulatedDownstream(clock, duration_ms=80, value="profile")
+    slow = SimulatedDownstream(clock, duration_ms=900, value="recommendations")
+    print(f"call(timeout 200, fast 80 ms) -> {limiter.call(200, fast)} (clock {clock.now} ms)")
+    try:
+        limiter.call(200, slow)
+    except CallTimeoutError as exc:
+        # The caller stopped waiting at 200 ms, not at 900 ms.
+        print(f"call(timeout 200, slow 900 ms) -> error: {exc} (clock {clock.now} ms, HTTP {exc.http_status})")
+    print(f"call(timeout 80, exactly 80 ms) -> {limiter.call(80, fast)} (finishing at the timeout is in time)")
+
+    # A deadline is one budget for the whole request: each call gets what is left.
+    deadline = Deadline(clock, budget_ms=250)
+    print(f"Deadline(250) -> {deadline.call(fast)}, remaining {deadline.remaining_ms()} ms")
+    print(f"second call -> {deadline.call(fast)}, remaining {deadline.remaining_ms()} ms")
+    try:
+        deadline.call(slow)  # a slow call may only use what is left of the budget
+    except CallTimeoutError as exc:
+        print(f"third call (slow) with 90 ms left -> error: {exc}; expired {deadline.is_expired()}")
+    calls_before = fast.calls
+    try:
+        deadline.call(fast)
+    except DeadlineExceededError as exc:
+        print(f"fourth call -> error: {exc} (downstream not called: {fast.calls == calls_before})")
+    try:
+        limiter.call(0, fast)
+    except ValueError as exc:
+        print(f"call(timeout 0) -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

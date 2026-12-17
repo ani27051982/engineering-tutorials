@@ -38,6 +38,16 @@ BucketSort.bucketSortByKey(records, Record::key);       // stable by key
 - Computing `(key - min) * n` in `int`: with keys up to 10^9 it overflows.
 - Using an unstable sort inside buckets when stability matters.
 
+## How to run
+`BucketSort` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.sorting.bucketsort.BucketSort
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.sorting.bucketsort.BucketSort
+```
+
 ## Related lessons
 [insertionsort](../insertionsort/README.md) (used inside each bucket),
 [countingsort](../countingsort/README.md), [radixsort](../radixsort/README.md).

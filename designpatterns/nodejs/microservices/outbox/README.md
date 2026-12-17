@@ -43,3 +43,14 @@ await new OutboxRelay(store, (e) => bus.publish(e.type, e)).runOnce();
 - Skipping a failed event and publishing later ones (breaks ordering).
 - Marking an id as seen *before* the handler succeeded, so a failed handling
   is never retried.
+
+## How to run
+
+`outbox.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/outbox/outbox.js
+```

@@ -38,3 +38,49 @@ export function bitmaskSubsets(items) {
   }
   return out;
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link bitmaskSubsets}: every subset of three items in mask order, the
+ * empty input and the error above 20 items.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/bitmanipulation/bitmasksubsets/bitmask-subsets.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Subsets by bitmask ==');
+  const items = ['a', 'b', 'c'];
+  // Mask m = 0..7: bit i set means items[i] is in the subset.
+  const all = bitmaskSubsets(items);
+  all.forEach((subset, mask) => console.log(`mask ${mask.toString(2).padStart(3, '0')} -> ${show(subset)}`));
+  run('edge case: bitmaskSubsets([])', () => bitmaskSubsets([]));
+  // 2^21 subsets would be millions of arrays: the lesson refuses before allocating any.
+  run('error: 21 items', () => bitmaskSubsets(Array.from({ length: 21 }, (_, i) => i)));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

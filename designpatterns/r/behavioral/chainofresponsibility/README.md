@@ -53,3 +53,14 @@ lead$approve(3000000)$approved_by      # "rejected"
 * Returning `NULL` at the end of the chain instead of an explicit rejection.
 * Validating in every handler (or in none) instead of once at the entry point.
 * Building a cycle with `set_next`; the walk then never ends.
+
+## How to run
+
+`chainofresponsibility.R` ends with a demo that exercises this lesson and prints each
+step; it sits in an `if (sys.nframe() == 0L)` block, so it runs only when the file is
+executed as a script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript behavioral/chainofresponsibility/chainofresponsibility.R
+```

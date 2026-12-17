@@ -42,3 +42,17 @@ level, _ := singleton.Instance().Get("log.level") // "debug": same object
 * Using the singleton deep inside business logic. Pass `*AppConfig` as a
   parameter instead; the tests in this folder need `ResetForTesting` exactly
   because global state is hard to isolate.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./creational/singleton/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

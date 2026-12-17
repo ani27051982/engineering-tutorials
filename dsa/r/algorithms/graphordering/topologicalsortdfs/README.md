@@ -54,6 +54,14 @@ topological_sort_dfs(3, list())                                                 
 * Appending a vertex when it is first visited (pre-order) instead of when it
   finishes.
 
+## How to run
+[`topological_sort_dfs.R`](topological_sort_dfs.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/graphordering/topologicalsortdfs/topological_sort_dfs.R
+```
+
 ## Related lessons
 [topologicalsortkahn](../topologicalsortkahn/README.md),
 [cycledetection](../../graphtraversal/cycledetection/README.md),

@@ -52,3 +52,6 @@ jobs:
         run: make test-integration
       - name: Regression tests
         run: make test-regression
+      # Every lesson has a runnable main (or demo); run them all so a broken one fails CI.
+      - name: Run every main
+        run: make run-all

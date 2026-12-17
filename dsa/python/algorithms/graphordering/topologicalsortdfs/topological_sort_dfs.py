@@ -62,3 +62,32 @@ def topological_sort_dfs(n: int, edges: Iterable[Edge]) -> list[int]:
                 stack.pop()
     post.reverse()
     return post
+
+
+def main() -> None:
+    """Order tasks by reversed DFS finishing times; then a cycle and a bad edge.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.graphordering.topologicalsortdfs.topological_sort_dfs
+    """
+    print("== Topological sort (DFS) ==")
+    # 0 = shop, 1 = cook, 2 = set table, 3 = eat: an edge u -> v means "u before v".
+    edges = [[0, 1], [1, 3], [2, 3]]
+    # A vertex finishes only after everything it points to, so reversed finish order is valid.
+    print(f"topological_sort_dfs(4, {edges}) -> {topological_sort_dfs(4, edges)}")
+    print(
+        "topological_sort_dfs(3, [[0, 1], [1, 2], [2, 0]]) -> "
+        f"{topological_sort_dfs(3, [[0, 1], [1, 2], [2, 0]])} (cycle)"
+    )
+    print(
+        f"topological_sort_dfs(2, [[1, 1]]) -> {topological_sort_dfs(2, [[1, 1]])} (a self-loop is a cycle)"
+    )
+    try:
+        topological_sort_dfs(2, [[0, 5]])
+    except IndexError as error:
+        print(f"topological_sort_dfs(2, [[0, 5]]) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

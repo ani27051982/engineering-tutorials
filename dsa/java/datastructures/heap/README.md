@@ -74,6 +74,16 @@ jobs.pop().value();      // "deploy", then "email", then "report" (FIFO among pr
 - Building with n pushes when the data is known up front (heapify is O(n)).
 - Expecting equal priorities to come out in insertion order from a plain heap.
 
+## How to run
+`MinHeap` has a `main` that demonstrates this lesson (it covers `MaxHeap` and
+`StablePriorityQueue` too) and prints each step. From the repository root:
+```bash
+cd dsa/java
+make run CLASS=datastructures.heap.MinHeap
+# or, without make:
+mvn -q compile && java -cp target/classes datastructures.heap.MinHeap
+```
+
 ## Related lessons
 [heapsort](../../algorithms/sorting/heapsort/README.md) (the same sift-down, in place),
 [dijkstra](../../algorithms/shortestpath/dijkstra/README.md) (a priority queue user),

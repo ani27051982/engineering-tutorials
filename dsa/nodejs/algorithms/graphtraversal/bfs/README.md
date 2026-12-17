@@ -32,3 +32,12 @@ bfs(3, [[1, 0], [1, 2]], true, 0);                             // [0] (edges poi
 - Marking a vertex seen when it is **dequeued** instead of enqueued: it can be queued many times.
 - Using `Array#shift()` as the queue: O(n) per dequeue, so O(V^2) on large graphs.
 - Forgetting that an undirected edge must appear in both adjacency lists.
+
+## How to run
+`bfs.js` ends with a small `main()` demo that prints each step. It runs only when the file
+is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/graphtraversal/bfs/bfs.js
+```

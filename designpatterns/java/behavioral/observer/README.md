@@ -2,6 +2,18 @@
 
 Package `behavioral.observer` · tests: `tests/unit/behavioral/observer/`, plus the integration and regression suites.
 
+## How to run
+
+`EventBus.java` has a `main` that runs this lesson on a small example and prints one line per step: subscribers register for topics, a publish reaches only that topic's subscribers in subscription order, a duplicate subscribe is ignored, and an unsubscribed observer stops hearing events. A null subscriber is rejected.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=behavioral.observer.EventBus
+# or without make:
+mvn -q compile && java -cp target/classes behavioral.observer.EventBus
+```
+
 ## Concept
 Objects subscribe to topics and are notified when something is published, without the publisher knowing who they are. `EventBus<E>` delivers in subscription order, ignores duplicate subscriptions and lets subscribers unsubscribe safely during delivery. Behaviour matches `observer.json`.
 

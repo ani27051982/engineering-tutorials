@@ -56,3 +56,14 @@ dlq.entries(); // [{ messageId: 'm1', body: 'poison', reason: 'cannot process po
 - No attempt limit, so a poison message loops forever.
 - Dropping the error when dead-lettering.
 - Redriving without resetting attempts, or before the fix is deployed.
+
+## How to run
+
+`dead-letter-queue.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/deadletterqueue/dead-letter-queue.js
+```

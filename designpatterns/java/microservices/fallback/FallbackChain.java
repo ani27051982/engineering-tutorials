@@ -2,6 +2,7 @@ package microservices.fallback;
 
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
@@ -98,5 +99,42 @@ public final class FallbackChain<V> {
 
     private static String describe(RuntimeException e) {
         return e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+    }
+
+    /**
+     * Runnable demo of the Fallback lesson: a recommendations call answers from the primary
+     * service while it works (and remembers the answer), from that last known good value when the
+     * primary fails, from a static default for a key never seen before, and fails with
+     * {@link NoFallbackLeftException} when no default is configured.
+     *
+     * <p>Run from {@code designpatterns/java}: {@code make run CLASS=microservices.fallback.FallbackChain}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Fallback: FallbackChain ==");
+        boolean[] engineUp = {true};
+        Function<String, List<String>> engine = user -> {
+            if (!engineUp[0]) {
+                throw new IllegalStateException("recommendation engine timeout");
+            }
+            return List.of("book-for-" + user, "pen");
+        };
+        FallbackChain<List<String>> recommendations = new FallbackChain<>(engine, () -> List.of("bestsellers"));
+        show("engine up, get(u42)", recommendations.get("u42"));
+        engineUp[0] = false;
+        // The source tells the caller (and a response header) how fresh the answer is.
+        show("engine down, get(u42)", recommendations.get("u42"));
+        show("engine down, get(u7) never cached", recommendations.get("u7"));
+        FallbackChain<List<String>> noDefault = new FallbackChain<>(engine);
+        try {
+            noDefault.get("u7");
+        } catch (NoFallbackLeftException e) {
+            System.out.println("no default configured, get(u7) -> error: " + e.getMessage() + " (HTTP " + e.httpStatus() + ")");
+        }
+    }
+
+    private static void show(String label, FallbackResult<List<String>> result) {
+        System.out.println(label + " -> " + result.value() + " from " + result.source().value());
     }
 }

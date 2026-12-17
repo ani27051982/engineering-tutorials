@@ -45,3 +45,13 @@ An edge `{u, v}` without weight counts as weight 1. A negative weight throws
   re-sort. Push a new entry and skip stale ones instead (lazy deletion).
 - Using `int` distances that overflow on long paths; this lesson uses `long`.
 - Using `Integer.MAX_VALUE` as infinity and adding a weight to it.
+
+## How to run
+`Dijkstra` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.shortestpath.dijkstra.Dijkstra
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.shortestpath.dijkstra.Dijkstra
+```

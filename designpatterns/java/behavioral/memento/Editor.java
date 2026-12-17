@@ -126,4 +126,51 @@ public final class Editor {
         text = snapshot.text;
         cursor = snapshot.cursor;
     }
+
+    /**
+     * Runnable demo of the Memento lesson: the editor saves opaque snapshots of its text and cursor,
+     * a bounded {@link History} keeps the newest ones, and restoring brings back an exact earlier
+     * state. Shows the size bound dropping the oldest snapshot and the errors for an empty history
+     * and a snapshot from another editor.
+     *
+     * <p>Run from {@code designpatterns/java}: {@code make run CLASS=behavioral.memento.Editor}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Memento: Editor ==");
+        Editor editor = new Editor();
+        History<Snapshot> history = new History<>(2);
+        editor.type("Hello");
+        history.push(editor.save());
+        System.out.println("type \"Hello\", save -> text=\"" + editor.text() + "\", cursor=" + editor.cursor());
+        editor.moveTo(0);
+        editor.type(">> ");
+        history.push(editor.save());
+        System.out.println("moveTo(0), type \">> \", save -> text=\"" + editor.text() + "\", cursor=" + editor.cursor());
+        editor.moveTo(editor.text().length());
+        editor.type(" World");
+        history.push(editor.save());
+        // maxSize 2: the "Hello" snapshot was the oldest, so it is gone now.
+        System.out.println("type \" World\", save -> text=\"" + editor.text() + "\", history size " + history.size());
+        editor.backspace(6);
+        System.out.println("backspace(6) -> text=\"" + editor.text() + "\"");
+        // The snapshot is opaque: callers can store it but cannot read or edit what is inside.
+        Snapshot snapshot = history.pop();
+        System.out.println("pop() -> " + snapshot + " (opaque)");
+        editor.restore(snapshot);
+        System.out.println("restore -> text=\"" + editor.text() + "\", cursor=" + editor.cursor());
+        editor.restore(history.pop());
+        System.out.println("restore older -> text=\"" + editor.text() + "\", cursor=" + editor.cursor());
+        try {
+            history.pop();
+        } catch (IllegalStateException e) {
+            System.out.println("pop() on empty history -> error: " + e.getMessage());
+        }
+        try {
+            editor.restore(new Editor().save());
+        } catch (IllegalArgumentException e) {
+            System.out.println("restore(another editor's snapshot) -> error: " + e.getMessage());
+        }
+    }
 }

@@ -2,6 +2,18 @@
 
 Package `structural.adapter` · tests: `tests/unit/structural/adapter/`, plus the integration and regression suites.
 
+## How to run
+
+`FahrenheitSensorAdapter.java` has a `main` that runs this lesson on a small example and prints one line per step: a legacy Fahrenheit sensor is wrapped so that code written against `TemperatureSensor` reads Celsius; the adapter reads the legacy sensor live on every call, and a missing sensor is rejected.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=structural.adapter.FahrenheitSensorAdapter
+# or without make:
+mvn -q compile && java -cp target/classes structural.adapter.FahrenheitSensorAdapter
+```
+
 ## Concept
 Lets a class with an incompatible interface work where another interface is expected. `LegacyFahrenheitSensor` (vendor code, Fahrenheit, `getTemperatureFahrenheit()`) is wrapped by `FahrenheitSensorAdapter`, which implements our `TemperatureSensor` (`readCelsius()`).
 

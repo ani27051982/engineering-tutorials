@@ -130,3 +130,58 @@ NotificationFactory <- R6::R6Class(
   ),
   private = list(registry = NULL)
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Factory Method lesson: runs only when this file is executed.
+#'
+#' Asks NotificationFactory for notifiers by channel name, sends through each,
+#' registers a new channel at run time and shows the unknown-channel error.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript creational/factorymethod/factorymethod.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Factory Method ==\n")
+  factory <- NotificationFactory$new()
+  show("factory$channels()", factory$channels())
+  for (ch in c("email", "sms", "push")) {
+    n <- factory$create(ch)
+    show(sprintf("create('%s')$send(...)", ch), n$send("alice", "Your order shipped"))
+  }
+  # Matching is case-insensitive; the caller never names a concrete class.
+  show("class(create('EMAIL'))[1]", class(factory$create("EMAIL"))[1])
+  # Edge case: SMS truncates bodies over 160 characters.
+  long <- strrep("a", 200)
+  sms <- factory$create("sms")$send("bob", long)
+  show("sms send of a 200-char body: length / ending", c(nchar(sms), substring(sms, nchar(sms) - 4)))
+  # Open/Closed: a new channel is a registration, not an edit to create().
+  SlackNotifier <- R6::R6Class("SlackNotifier", inherit = Notifier,
+    public = list(channel = "slack"),
+    private = list(format_message = function(to, message) sprintf("[SLACK] to=%s: %s", to, message)))
+  factory$register("slack", function() SlackNotifier$new())
+  show("register('slack'); create('slack')$send(...)", factory$create("slack")$send("#ops", "deploy done"))
+  show("create('fax')", attempt(factory$create("fax")))
+  show("create('email')$send('', 'hi')", attempt(factory$create("email")$send("", "hi")))
+})

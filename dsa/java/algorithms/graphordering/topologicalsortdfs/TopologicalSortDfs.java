@@ -4,6 +4,7 @@ import algorithms.graphutil.GraphUtil;
 import algorithms.graphutil.GraphUtil.Edge;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -72,5 +73,32 @@ public final class TopologicalSortDfs {
         colour[u] = BLACK;
         post.add(u);
         return true;
+    }
+
+    /**
+     * Demo of the DFS topological sort: reverse post-order on the same prerequisites as the Kahn
+     * demo (a different but equally valid order), a cycle and a self-loop reported as an empty
+     * order, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.graphordering.topologicalsortdfs.TopologicalSortDfs}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Topological sort (DFS) ==");
+        int[][] edges = {{0, 2}, {1, 2}, {2, 3}, {1, 4}};
+        System.out.println("edges " + Arrays.deepToString(edges) + ", n = 5");
+        // A vertex finishes only after everything it points to has finished, so reversing the
+        // finish order puts every vertex before its successors.
+        System.out.println("topologicalSortDfs -> " + topologicalSortDfs(5, edges));
+        System.out.println("topologicalSortDfs(cycle [[0, 1], [1, 0]]) -> " + topologicalSortDfs(2, new int[][] {{0, 1}, {1, 0}}));
+        System.out.println("topologicalSortDfs(self-loop [[0, 0]]) -> " + topologicalSortDfs(1, new int[][] {{0, 0}}));
+        // Edge case: no vertices.
+        System.out.println("topologicalSortDfs(n = 0) -> " + topologicalSortDfs(0, new int[0][]));
+        try {
+            topologicalSortDfs(-2, new int[0][]);
+        } catch (IllegalArgumentException e) {
+            System.out.println("topologicalSortDfs(n = -2) -> error: " + e.getMessage());
+        }
     }
 }

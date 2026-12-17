@@ -142,3 +142,57 @@ RetryingConsumer <- R6::R6Class(
   private = list(queue = NULL, dead_letters = NULL, handler = NULL, max_attempts = NULL,
                  acked_ids = character())
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Dead Letter Queue lesson: runs only when this file is executed.
+#'
+#' Retries failing messages at the tail of a WorkQueue, parks a poison message
+#' in the DeadLetterQueue after max_attempts, then redrives it once fixed.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/deadletterqueue/deadletterqueue.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Dead Letter Queue ==\n")
+  queue <- WorkQueue$new()
+  dlq <- DeadLetterQueue$new()
+  bad_skus <- "SKU-404"
+  handler <- function(message) if (message$body %in% bad_skus) stop(sprintf("unknown sku %s", message$body))
+  consumer <- RetryingConsumer$new(queue, dlq, handler, max_attempts = 3)
+  queue$publish("m-1", "SKU-1"); queue$publish("m-2", "SKU-404"); queue$publish("m-3", "SKU-3")
+  deliveries <- consumer$drain()
+  # A failing message goes to the back, so it does not block m-3.
+  show("drain() deliveries", vapply(deliveries, function(d) sprintf("%s#%d %s", d$message_id, d$attempt, d$outcome), ""))
+  show("acked()", consumer$acked())
+  letter <- dlq$entries()[[1]]
+  show("dlq entry", sprintf("%s after %d attempts: %s", letter$message_id, letter$attempts, letter$reason))
+  # After fixing the cause, redrive puts the message back with a fresh count.
+  bad_skus <- character()
+  show("fix the sku; dlq$redrive(queue)", dlq$redrive(queue))
+  show("drain() again", vapply(consumer$drain(), function(d) sprintf("%s#%d %s", d$message_id, d$attempt, d$outcome), ""))
+  show("dlq size / queue depth", c(dlq$size(), queue$depth()))
+  show("process_next() on an empty queue is NULL", is.null(consumer$process_next()))
+  show("max_attempts = 0", attempt(RetryingConsumer$new(queue, dlq, handler, 0)))
+})

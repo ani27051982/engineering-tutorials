@@ -44,5 +44,13 @@ assert bucket_sort([[3, "b"], [1, "x"], [3, "a"]], key=lambda r: r[0]) == [[1, "
 * Computing `(key - min) * n` in 32-bit arithmetic: with keys up to 10⁹ it overflows.
 * Using floating-point bucket indices: rounding can put an element in the wrong bucket.
 
+## How to run
+Run the demo in `main()` at the end of `bucket_sort.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.sorting.bucketsort.bucket_sort
+```
+
 ## Related lessons
 [insertionsort](../insertionsort/README.md) (sorts each bucket), [radixsort](../radixsort/README.md), [countingsort](../countingsort/README.md).

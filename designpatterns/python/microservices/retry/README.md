@@ -61,3 +61,14 @@ assert slept == [100, 200]
 - Retrying non-transient errors such as validation failures.
 - Retrying a call the circuit breaker just rejected.
 - Unbounded delays: always cap.
+
+## How to run
+
+The `main()` at the end of [retry_policy.py](retry_policy.py) is a runnable
+demo (retry a flaky call with exponential backoff, give up after the last
+attempt, skip non-retryable errors); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.retry.retry_policy
+```

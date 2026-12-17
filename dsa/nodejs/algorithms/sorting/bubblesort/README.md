@@ -44,6 +44,15 @@ bubbleSort([[1, 'b'], [0, 'x'], [1, 'a']], (p, q) => p[0] - q[0]);
 - Forgetting the early exit: sorted input then costs O(n^2) instead of O(n).
 - Running every pass to `n-1`: correct, but wastes the comparisons against the already-final tail.
 
+## How to run
+`bubble-sort.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/sorting/bubblesort/bubble-sort.js
+```
+
 ## Related lessons
 [insertionsort](../insertionsort/README.md) (same O(n^2), fewer moves) ·
 [selectionsort](../selectionsort/README.md) · [timsort](../timsort/README.md) (what real libraries use)

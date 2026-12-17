@@ -2,6 +2,17 @@
 
 `knapsack` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `dynamicprogramming_knapsack`.
+
+```bash
+cd dsa/rust
+cargo run --example dynamicprogramming_knapsack    # or: make run EXAMPLE=dynamicprogramming_knapsack
+```
+
 ## What it is
 
 Each item has a weight and a value. Choose a subset with total weight at most `capacity` and the

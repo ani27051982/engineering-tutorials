@@ -118,6 +118,16 @@ work-stealing schedulers, or as a stack and a queue at once. In production use `
 - Reading the back at `size − 1` instead of `(head + size − 1) mod capacity`.
 - Moving the head in `popBack`.
 
+## How to run
+`CircularQueue` has a `main` that demonstrates this lesson (it covers `CircularDeque` too) and
+prints each step. From the repository root:
+```bash
+cd dsa/java
+make run CLASS=datastructures.queue.CircularQueue
+# or, without make:
+mvn -q compile && java -cp target/classes datastructures.queue.CircularQueue
+```
+
 ## Related lessons
 [stack](../stack/README.md), [linkedlist](../linkedlist/README.md) (doubly linked list: the
 pointer-based deque), [bfs](../../algorithms/graphtraversal/bfs/README.md).

@@ -52,5 +52,13 @@ assert tarjan(2, [[0, 0], [0, 1]]) == [[0], [1]]
   classic source of confusion; the textbook uses `index[v]`).
 * Forgetting `on_stack[x] = False` when popping a component.
 
+## How to run
+Run the demo in `main()` at the end of `tarjan.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.graphordering.tarjan.tarjan
+```
+
 ## Related lessons
 [kosaraju](../kosaraju/README.md), [topologicalsortdfs](../topologicalsortdfs/README.md).

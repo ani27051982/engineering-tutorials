@@ -40,5 +40,14 @@ subsets([]);          // [[]]
 - Pushing the live `current` array instead of a copy.
 - Recursing with `go(start + 1)` instead of `go(i + 1)`: produces repeated and out-of-order subsets.
 
+## How to run
+`subsets.js` ends with a small `main()` demo that prints each step. It runs only when the
+file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/backtracking/subsets/subsets.js
+```
+
 ## Related lessons
 [bitmasksubsets](../../bitmanipulation/bitmasksubsets/README.md), [permutations](../permutations/README.md).

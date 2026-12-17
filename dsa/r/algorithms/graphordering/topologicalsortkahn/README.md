@@ -42,3 +42,11 @@ topological_sort_kahn(2, list(c(0, 1), c(1, 0)))           # integer(0): a cycle
   FIFO queue, two correct programs print different orders.
 * Returning a partial order when there is a cycle instead of signalling it.
 * Running it on an undirected graph, where every edge is a 2-cycle.
+
+## How to run
+[`topological_sort_kahn.R`](topological_sort_kahn.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/graphordering/topologicalsortkahn/topological_sort_kahn.R
+```

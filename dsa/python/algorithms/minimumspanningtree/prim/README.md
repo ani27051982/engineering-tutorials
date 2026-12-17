@@ -50,5 +50,13 @@ assert prim(3, [[0, 2, 10], [0, 1, 1], [1, 2, 1]]) == [[0, 1, 1], [1, 2, 1]]
 * Only growing from vertex 0: other components are silently dropped.
 * Marking a vertex as in the tree when its edge is pushed instead of popped.
 
+## How to run
+Run the demo in `main()` at the end of `prim.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.minimumspanningtree.prim.prim
+```
+
 ## Related lessons
 [kruskal](../kruskal/README.md), [dijkstra](../../shortestpath/dijkstra/README.md) (same heap pattern).

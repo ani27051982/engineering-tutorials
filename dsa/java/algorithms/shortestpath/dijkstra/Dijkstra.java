@@ -72,4 +72,31 @@ public final class Dijkstra {
         }
         return dist;
     }
+
+    /**
+     * Demo of Dijkstra's algorithm: shortest distances from vertex 0 in a small weighted graph,
+     * where the direct edge is not the shortest path, plus an unreachable vertex, the directed
+     * case and a caught error for a negative weight.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.shortestpath.dijkstra.Dijkstra}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Dijkstra ==");
+        // 0 -(4)- 1, 0 -(1)- 2, 2 -(2)- 1, 1 -(5)- 3, 2 -(8)- 3; vertex 4 has no edges.
+        int[][] edges = {{0, 1, 4}, {0, 2, 1}, {2, 1, 2}, {1, 3, 5}, {2, 3, 8}};
+        System.out.println("edges {u, v, w} " + Arrays.deepToString(edges) + ", n = 5");
+        // Going 0 -> 2 -> 1 (1 + 2 = 3) beats the direct edge 0 -> 1 (4).
+        System.out.println("dijkstra(undirected, from 0) -> " + Arrays.toString(dijkstra(5, edges, false, 0)) + " (-1: unreachable)");
+        System.out.println("dijkstra(directed, from 1) -> " + Arrays.toString(dijkstra(5, edges, true, 1)) + " (edges only go u -> v)");
+        // Edge case: the source is at distance 0 from itself even with no edges.
+        System.out.println("dijkstra(n = 1, no edges) -> " + Arrays.toString(dijkstra(1, new int[0][], false, 0)));
+        try {
+            // A negative edge breaks the "popped = final" rule, so it is rejected up front.
+            dijkstra(2, new int[][] {{0, 1, -3}}, true, 0);
+        } catch (IllegalArgumentException e) {
+            System.out.println("dijkstra(edge {0, 1, -3}) -> error: " + e.getMessage());
+        }
+    }
 }

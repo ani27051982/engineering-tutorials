@@ -281,7 +281,10 @@ an embedded Tomcat). `.json(...)` comparisons use JsonUnit when it is on the cla
   `subtitle: null`, record property order, `instance` set, 502 after four attempts, flat problem
   format, unknown fields ignored, unknown genre is 400).
 
-## Run it
+## How to run
+
+A Spring MVC app without Boot is deployed to a servlet container, so its `main` is the small
+embedded-Tomcat launcher [`tests/support/DevServer.java`](tests/support/DevServer.java); `make run` starts it.
 
 ```bash
 export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64

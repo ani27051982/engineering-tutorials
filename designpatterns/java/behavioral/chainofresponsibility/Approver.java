@@ -117,4 +117,38 @@ public abstract class Approver {
         }
         return next.handle(amountCents, path);
     }
+
+    /**
+     * Runnable demo of the Chain of Responsibility lesson: expenses walk the chain TeamLead ->
+     * Manager -> Director until a handler can approve them, and the result records the path
+     * walked. Also shows an amount nobody may approve, a custom chain, and a negative amount.
+     *
+     * <p>Run from {@code designpatterns/java}:
+     * {@code make run CLASS=behavioral.chainofresponsibility.Approver}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Chain of Responsibility: Approver ==");
+        Approver chain = defaultChain();
+        StringBuilder limits = new StringBuilder();
+        for (Approver a = chain; a != null; a = a.nextHandler()) {
+            limits.append(limits.length() == 0 ? "" : " -> ").append(a.name()).append(" (").append(a.limitCents()).append(")");
+        }
+        System.out.println("defaultChain() -> " + limits);
+        for (long amount : new long[] {50_000, 250_000, 1_000_000, 5_000_000}) {
+            ApprovalResult result = chain.approve(amount);
+            System.out.println("approve(" + amount + ") -> approvedBy=" + result.approvedBy() + ", path=" + result.path()
+                    + ", approved=" + result.approved());
+        }
+        // The client can build any chain it likes; starting lower down skips the first handlers.
+        Approver managerFirst = new Manager();
+        managerFirst.setNext(new Director());
+        System.out.println("Manager -> Director, approve(50000) -> " + managerFirst.approve(50_000));
+        try {
+            chain.approve(-1);
+        } catch (IllegalArgumentException e) {
+            System.out.println("approve(-1) -> error: " + e.getMessage());
+        }
+    }
 }

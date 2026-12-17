@@ -4,6 +4,7 @@ import algorithms.graphutil.GraphInput;
 import algorithms.graphutil.UnionFind;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
@@ -60,5 +61,36 @@ public final class Kruskal {
             }
         }
         return tree.toArray(new int[0][]);
+    }
+
+    /**
+     * Demo of Kruskal's algorithm: sorts the edges by weight and keeps each one that joins two
+     * different trees (checked with union-find). Shows the total weight, a disconnected graph (a
+     * spanning forest), an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.minimumspanningtree.kruskal.Kruskal}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Kruskal ==");
+        int[][] edges = {{0, 1, 4}, {0, 2, 3}, {1, 2, 1}, {1, 3, 2}, {2, 3, 4}, {3, 4, 2}};
+        System.out.println("edges {u, v, w} " + Arrays.deepToString(edges) + ", n = 5");
+        int[][] mst = kruskal(5, edges);
+        long total = 0;
+        for (int[] e : mst) {
+            total += e[2];
+        }
+        // {2, 3, 4} is skipped: 2 and 3 are already connected through 1, so it would close a cycle.
+        System.out.println("kruskal -> " + Arrays.deepToString(mst) + " (n - 1 = 4 edges, total weight " + total + ")");
+        // Disconnected input: no spanning tree exists, so the result is a minimum spanning forest.
+        System.out.println("kruskal(n = 4, edges [[0, 1, 5], [2, 3, 1]]) -> " + Arrays.deepToString(kruskal(4, new int[][] {{0, 1, 5}, {2, 3, 1}})));
+        // Edge case: a single vertex needs no edges.
+        System.out.println("kruskal(n = 1, no edges) -> " + Arrays.deepToString(kruskal(1, new int[0][])));
+        try {
+            kruskal(3, new int[][] {{0, 1, 2, 3}});
+        } catch (IllegalArgumentException e) {
+            System.out.println("kruskal(edge {0, 1, 2, 3}) -> error: " + e.getMessage());
+        }
     }
 }

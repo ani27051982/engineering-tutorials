@@ -39,3 +39,11 @@ assert is_palindrome("")
 * `str.isalnum()` alone accepts non-ASCII letters such as `é`; the shared spec counts ASCII only.
 * Building `cleaned = ...` and comparing with `cleaned[::-1]`: correct, but O(n) extra memory.
 * Forgetting to lower-case one side, so `"Aa"` fails.
+
+## How to run
+Run the demo in `main()` at the end of `valid_palindrome.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.twopointers.validpalindrome.valid_palindrome
+```

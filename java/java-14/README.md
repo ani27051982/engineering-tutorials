@@ -244,7 +244,7 @@ single thread); forgetting to enable the event type.
 - **Deprecations:** the ParallelScavenge + SerialOld combination
   (`-XX:+UseParallelGC -XX:-UseParallelOldGC`, JEP 366) and the Solaris/SPARC ports (JEP 362).
 
-## Run it
+## How to run
 
 ```bash
 export JAVA_HOME=/path/to/jdk-14     # exactly 14: the preview code needs it
@@ -261,6 +261,41 @@ java --enable-preview -cp target/classes com.tutorials.java14.records.RecordsExa
 java --enable-preview -cp target/classes com.tutorials.java14.patternmatching.InstanceofPatternExample
 java --enable-preview -cp target/classes com.tutorials.java14.textblocks.TextBlocksSecondPreviewExample
 ```
+
+### Run the examples
+
+Every class in the table below has its own `main`, which prints the same deterministic demo that
+the regression suite compares with `tests/regression/golden/`. From this folder, on the JDK in
+`.java-version`:
+
+```bash
+make run DEMO=com.tutorials.java14.switchexpressions.SwitchExpressionsExample   # one example
+make run-all      # compile once, then every class in the table; stops at the first failure
+make list-mains   # the classes run-all runs
+```
+
+Without make, with the JVM flags the test JVM gets from `pom.xml` (the Makefile's `JAVA_FLAGS`):
+
+```bash
+mvn -q compile && java --enable-preview -XX:+ShowCodeDetailsInExceptionMessages -cp target/classes \
+     com.tutorials.java14.switchexpressions.SwitchExpressionsExample
+```
+
+### Main class per feature
+
+| Feature | Main class |
+|---|---|
+| Accounting currency format (`-u-cf-account`) | `com.tutorials.java14.currency.AccountingCurrencyExample` |
+| Helpful NullPointerExceptions | `com.tutorials.java14.helpfulnpe.HelpfulNullPointerExample` |
+| `PrintStream.writeBytes(byte[])`, `write(byte[])` override | `com.tutorials.java14.iostreams.PrintStreamWriteBytesExample` |
+| JFR event streaming (`RecordingStream`) | `com.tutorials.java14.jfrstreaming.EventStreamingExample` |
+| JVM / tooling (helpful NPEs, NUMA-aware G1, ZGC on macOS and Windows) | `com.tutorials.java14.jvm.JvmFeaturesExample` |
+| Pattern matching for `instanceof` | `com.tutorials.java14.patternmatching.InstanceofPatternExample` |
+| Records | `com.tutorials.java14.records.RecordsExample` |
+| Remove the CMS garbage collector; Remove Pack200 tools and API | `com.tutorials.java14.removals.RemovalsExample` |
+| `@java.io.Serial` | `com.tutorials.java14.serial.SerialAnnotationExample` |
+| Switch expressions | `com.tutorials.java14.switchexpressions.SwitchExpressionsExample` |
+| Text blocks (`\<newline>`, `\s`) | `com.tutorials.java14.textblocks.TextBlocksSecondPreviewExample` |
 
 ## Upgrading from Java 13
 

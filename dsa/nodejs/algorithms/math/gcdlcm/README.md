@@ -43,5 +43,14 @@ lcm(0, 0);             // 0
 - `a * b / gcd` overflowing (32-bit) or losing precision (beyond 2^53).
 - Dividing by `gcd(0, 0) = 0` in the LCM.
 
+## How to run
+`gcd-lcm.js` ends with a small `main()` demo that prints each step. It runs only when the
+file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/math/gcdlcm/gcd-lcm.js
+```
+
 ## Related lessons
 [modularinverse](../modularinverse/README.md), [fastpower](../fastpower/README.md), [sieve](../sieve/README.md).

@@ -106,4 +106,30 @@ public final class Tarjan {
             }
         }
     }
+
+    /**
+     * Demo of Tarjan's algorithm: the same strongly connected components as the Kosaraju demo,
+     * found in ONE depth-first search with discovery times, low-links and a stack. Also a
+     * self-loop, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.graphordering.tarjan.Tarjan}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Tarjan (strongly connected components) ==");
+        int[][] edges = {{0, 1}, {1, 2}, {2, 0}, {2, 3}, {3, 4}, {4, 3}};
+        System.out.println("edges " + Arrays.deepToString(edges) + ", n = 6");
+        // A vertex whose low-link equals its own discovery time is the root of an SCC: pop the
+        // stack down to it.
+        System.out.println("tarjan -> " + tarjan(6, edges));
+        System.out.println("tarjan(self-loop [[0, 0], [0, 1]]) -> " + tarjan(2, new int[][] {{0, 0}, {0, 1}}) + " (a self-loop does not merge anything)");
+        // Edge case: one vertex.
+        System.out.println("tarjan(n = 1) -> " + tarjan(1, new int[0][]));
+        try {
+            tarjan(2, new int[][] {{0}});
+        } catch (IllegalArgumentException e) {
+            System.out.println("tarjan(edge {0}) -> error: " + e.getMessage());
+        }
+    }
 }

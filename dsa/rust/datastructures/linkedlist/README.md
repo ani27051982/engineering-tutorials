@@ -10,6 +10,17 @@ Three variants, one file each:
 
 The singly linked list is described first; the two variants have their own sections below.
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `linkedlist`.
+
+```bash
+cd dsa/rust
+cargo run --example linkedlist    # or: make run EXAMPLE=linkedlist
+```
+
 ## Singly linked list
 
 `LinkedList<T>` in [`mod.rs`](mod.rs): nodes linked forward, with `head` **and** `tail`.

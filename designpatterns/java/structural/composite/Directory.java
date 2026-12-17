@@ -117,4 +117,44 @@ public final class Directory extends Node {
             child.appendLines(depth + 1, out);
         }
     }
+
+    /**
+     * Runnable demo of the Composite lesson: files and directories are treated alike through
+     * {@link Node}, so size, file count, search and listing recurse without the caller checking
+     * types. Also shows a leaf refusing children and a cycle being rejected.
+     *
+     * <p>Run from {@code designpatterns/java}: {@code make run CLASS=structural.composite.Directory}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Composite: Directory ==");
+        Directory root = new Directory("root");
+        Directory docs = new Directory("docs");
+        docs.add(new File("a.txt", 40));
+        docs.add(new File("b.md", 15));
+        root.add(docs);
+        root.add(new File("c.txt", 5));
+        root.add(new File("Makefile", 2));
+        System.out.println("build root{docs{a.txt 40, b.md 15}, c.txt 5, Makefile 2}");
+        // One call on the root walks the whole tree; a File answers for itself, a Directory sums its children.
+        System.out.println("root.size() -> " + root.size() + " bytes, fileCount() -> " + root.fileCount());
+        System.out.println("docs.size() -> " + docs.size());
+        System.out.println("findByExtension(\"txt\") -> " + root.findByExtension("txt"));
+        System.out.println("listing() ->");
+        for (String line : root.listing()) {
+            System.out.println("  " + line);
+        }
+        System.out.println("new Directory(\"empty\").size() -> " + new Directory("empty").size());
+        try {
+            new File("x.txt", 1).add(new File("y.txt", 1));
+        } catch (RuntimeException e) {
+            System.out.println("file.add(child) -> error: " + e.getMessage());
+        }
+        try {
+            docs.add(root);
+        } catch (IllegalStateException e) {
+            System.out.println("docs.add(root) -> error: " + e.getMessage());
+        }
+    }
 }

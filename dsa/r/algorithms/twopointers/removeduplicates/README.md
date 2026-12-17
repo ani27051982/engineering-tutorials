@@ -35,3 +35,11 @@ remove_duplicates(c(0, 0, 1, 1, 1, 2, 2, 3))   # 0 1 2 3
 * Comparing with the previous *read* element instead of the last written one
   (works here, but breaks the in-place variants that allow k copies).
 * In R, `unique()` does the job in one call; this lesson shows the technique.
+
+## How to run
+[`remove_duplicates.R`](remove_duplicates.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/twopointers/removeduplicates/remove_duplicates.R
+```

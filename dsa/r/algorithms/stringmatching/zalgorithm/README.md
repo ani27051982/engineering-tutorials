@@ -52,6 +52,14 @@ z_search("banana", "a")   # 1 3 5
 * A separator character that can occur in the text.
 * Comparing past the end of the string while extending.
 
+## How to run
+[`z_algorithm.R`](z_algorithm.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/stringmatching/zalgorithm/z_algorithm.R
+```
+
 ## Related lessons
 * [kmp](../kmp/README.md): the prefix function carries the same information.
 * [manacher](../manacher/README.md): the same "reuse the furthest window" trick for palindromes.

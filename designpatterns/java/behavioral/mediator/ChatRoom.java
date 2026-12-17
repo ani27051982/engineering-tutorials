@@ -92,4 +92,43 @@ public final class ChatRoom implements ChatMediator {
             throw new MembershipException(user.name() + " is not in the room");
         }
     }
+
+    /**
+     * Runnable demo of the Mediator lesson: users never hold references to each other; every
+     * message goes through the room, which broadcasts or routes it. Shows join, broadcast, a direct
+     * message, leaving, and the errors for a non-member recipient and a duplicate join.
+     *
+     * <p>Run from {@code designpatterns/java}: {@code make run CLASS=behavioral.mediator.ChatRoom}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Mediator: ChatRoom ==");
+        ChatRoom room = new ChatRoom();
+        User alice = new User("alice", room);
+        User bob = new User("bob", room);
+        User carol = new User("carol", room);
+        room.join(alice);
+        room.join(bob);
+        room.join(carol);
+        System.out.println("join alice, bob, carol -> members " + room.members());
+        // The sender does not know who is listening; the room decides who receives it.
+        System.out.println("alice.send(\"hi all\") -> delivered to " + alice.send("hi all"));
+        bob.sendTo("alice", "psst");
+        System.out.println("bob.sendTo(alice, \"psst\") -> alice received " + alice.received());
+        System.out.println("carol received " + carol.received());
+        room.leave(carol);
+        System.out.println("carol leaves, bob.send(\"bye\") -> delivered to " + bob.send("bye")
+                + ", members " + room.members());
+        try {
+            alice.sendTo("carol", "where are you?");
+        } catch (MembershipException e) {
+            System.out.println("alice.sendTo(carol) -> error: " + e.getMessage());
+        }
+        try {
+            room.join(new User("bob", room));
+        } catch (MembershipException e) {
+            System.out.println("join a second bob -> error: " + e.getMessage());
+        }
+    }
 }

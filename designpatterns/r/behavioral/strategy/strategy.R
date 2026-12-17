@@ -110,3 +110,55 @@ price_line_item <- function(strategy, unit_price_cents, quantity) {
   if (!is.function(strategy)) stop("strategy must be a function")
   strategy(unit_price_cents, quantity)
 }
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Strategy lesson: runs only when this file is executed.
+#'
+#' Prices the same line item with three pricing closures picked at run time
+#' (regular, percentage, bulk) and shows the validation errors.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript behavioral/strategy/strategy.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Strategy ==\n")
+  strategies <- list(
+    regular = make_pricing_strategy("regular"),
+    "percentage 10%" = make_pricing_strategy("percentage", list(percent = 10)),
+    "bulk (>= 10 items: 50 cents off each)" = make_pricing_strategy("bulk", list(threshold = 10, discount_cents = 50))
+  )
+  # price_line_item() only knows the signature f(unit_price_cents, quantity).
+  for (name in names(strategies)) {
+    show(sprintf("%s: 12 x 499 cents", name), price_line_item(strategies[[name]], 499, 12))
+  }
+  # Edge cases: percentage rounds half up; bulk does not apply below the threshold.
+  show("percentage 10%: 1 x 5 cents (4.5 rounds to 5)", price_line_item(percentage_pricing(10), 5, 1))
+  show("bulk: 9 x 499 cents (below threshold)", price_line_item(bulk_pricing(10, 50), 499, 9))
+  show("regular: 0 items", price_line_item(regular_pricing(), 499, 0))
+  # Error paths.
+  show("make_pricing_strategy('bogo')", attempt(make_pricing_strategy("bogo")))
+  show("percentage_pricing(150)", attempt(percentage_pricing(150)))
+  show("regular: -1 items", attempt(price_line_item(regular_pricing(), 499, -1)))
+})

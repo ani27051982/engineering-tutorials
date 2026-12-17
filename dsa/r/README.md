@@ -11,7 +11,7 @@ folder name in `dsa/java`, `dsa/python`, `dsa/nodejs`, `dsa/go` and
 dsa/r/
 ├── load_all.R                 discovers and sources every .R file (see "Adding a lesson")
 ├── run_tests.R                Rscript run_tests.R <unit|integration|regression|all>
-├── Makefile                   test-unit, test-integration, test-regression, test
+├── Makefile                   test-unit, test-integration, test-regression, test, run-all
 ├── common/                    shared helpers (not a lesson)
 │   ├── errors.R               classed conditions: tutorial_index_error, tutorial_empty_error, tutorial_value_error
 │   ├── equality.R             values_equal(): 1L equals 1.0
@@ -59,7 +59,8 @@ dsa/r/
     ├── helpers.R              fixture reader, op-script replayer, shared sort checks (read, don't edit)
     ├── ds_fixture_support.R   exact comparison + keyed-script / function-case replay for the newer
     │                          data-structure fixtures (sourced by the tests that need it)
-    ├── unit/                  test-<area>_<topic>[_<algorithm or variant>].R, one file per lesson
+    ├── unit/                  test-<area>_<topic>[_<algorithm or variant>].R, one file per lesson;
+    │                          test-main_programs.R runs every lesson's demo
     ├── integration/           test-<area>_<topics>.R, one file per scenario
     └── regression/            test-fixture-<area>_<name>[_...].R (fixture replays),
                                test-bugs-<area>[_<topic>].R (named bug regressions)
@@ -96,6 +97,29 @@ To run one file while you work on it:
 source("load_all.R"); source("tests/helpers.R")
 testthat::test_file("tests/unit/test-datastructures_queue.R")
 ```
+
+## Running the lessons
+Every lesson can be run on its own. The lesson's primary file ends with a
+demo block that runs only when the file is executed as a script: it loads
+the folder with `load_all.R` (found from the file's own path, so any working
+directory works), builds the lesson's object or calls its algorithm on a
+small input, and prints one line per step, including an edge case and a
+caught error.
+
+```bash
+cd dsa/r
+Rscript datastructures/array/dynamic_array.R        # one lesson
+Rscript algorithms/sorting/mergesort/merge_sort.R
+make run-all                                        # every lesson's demo, stops at the first failure
+```
+
+Each lesson's README names its file under "How to run". The block is
+guarded by `if (sys.nframe() == 0L) { ... }`: `sys.nframe()` is 0 only at a
+script's top level, while `load_all.R`, `run_tests.R` and
+`dsa_r_check_unique_names()` source the file from inside a function, so for
+them the block does nothing and adds no top-level names.
+`tests/unit/test-main_programs.R` checks that every lesson folder has exactly
+one demo and that each one exits with status 0.
 
 ## Using the code
 ```r
@@ -159,6 +183,7 @@ Add files only:
 | Algorithm code | `algorithms/<category>/<algorithm>/<snake_case>.R` (roxygen `#'` on every function, Big-O in the doc comment) |
 | Algorithm README | `algorithms/<category>/<algorithm>/README.md`; then add a linked row to `algorithms/<category>/README.md` |
 | Data-structure code | `datastructures/<topic>/<snake_case>.R` (one file per variant, e.g. `linked_list_doubly.R`) + `README.md` |
+| Runnable demo | give the lesson a demo: copy the `if (sys.nframe() == 0L) { ... }` block from the end of another lesson's primary file to the end of yours (for a variant that inherits, the parent's file) and make it exercise your code; add a "How to run" section with `Rscript <path>` to the README. `test-main_programs.R` fails for a lesson folder without exactly one demo |
 | Unit tests | `tests/unit/test-algorithms_<category>_<algorithm>.R` or `tests/unit/test-datastructures_<topic>[_<variant>].R` |
 | Integration tests | `tests/integration/test-<area>_<topic>_<other topics>.R`, one scenario per file |
 | Fixture regression | `tests/regression/test-fixture-<area>_<fixture name>.R`, one per fixture file, e.g. `test-fixture-datastructures_heap.R` for `datastructures/heap.json` |

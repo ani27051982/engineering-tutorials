@@ -280,7 +280,7 @@ Both need `-XX:+UnlockExperimentalVMOptions` before `-XX:+UseEpsilonGC` / `-XX:+
   no Java API to call.
 - **JEP 315, AArch64 intrinsics:** faster `Math.sin/cos/log` and string intrinsics on ARM64.
 
-## Run it
+## How to run
 
 ```bash
 # with JDK 11 (.java-version says 11)
@@ -296,6 +296,43 @@ mvn -q compile
 java -cp target/classes com.tutorials.java11.httpclient.HttpClientExample
 java samples/sourcelaunch/Hello.java Ada
 ```
+
+### Run the examples
+
+Every class in the table below has its own `main`, which prints the same deterministic demo that
+the regression suite compares with `tests/regression/golden/`. From this folder, on the JDK in
+`.java-version`:
+
+```bash
+make run DEMO=com.tutorials.java11.httpclient.HttpClientExample   # one example
+make run-all      # compile once, then every class in the table; stops at the first failure
+make list-mains   # the classes run-all runs
+```
+
+Without make (this version needs no JVM flags: the pom gives the test JVM none):
+
+```bash
+mvn -q compile && java -cp target/classes com.tutorials.java11.httpclient.HttpClientExample
+```
+
+### Main class per feature
+
+| Feature | Main class |
+|---|---|
+| `Files.readString` / `writeString`, `Path.of` | `com.tutorials.java11.files.FilesExample` |
+| `Optional.isEmpty`, `Predicate.not`, `toArray(IntFunction)`, `asMatchPredicate` | `com.tutorials.java11.functional.FunctionalAdditionsExample` |
+| HTTP Client | `com.tutorials.java11.httpclient.HttpClientExample` |
+| Null streams, `InputStream.readNBytes(int)`, `ByteArrayOutputStream.writeBytes` | `com.tutorials.java11.iostreams.NullStreamsExample` |
+| Flight Recorder | `com.tutorials.java11.jfr.FlightRecorderExample` |
+| Epsilon no-op GC; ZGC | `com.tutorials.java11.jvm.GarbageCollectorsExample` |
+| `var` in lambda parameters | `com.tutorials.java11.lambdavar.LambdaVarExample` |
+| Nest-based access control | `com.tutorials.java11.nestmates.NestmatesExample` |
+| Remove Java EE and CORBA modules; Deprecate Nashorn, deprecate Pack200 | `com.tutorials.java11.removals.RemovalsExample` |
+| Curve25519/Curve448 key agreement, ChaCha20-Poly1305, TLS 1.3 | `com.tutorials.java11.security.ModernCryptoExample` |
+| Launch single-file source programs (`java Hello.java`, shebang scripts) | `com.tutorials.java11.sourcelaunch.SourceLaunchExample` |
+| New `String` methods (`isBlank`, `lines`, `strip*`, `repeat`), `Character.toString(int)` | `com.tutorials.java11.stringapi.StringApiExample` |
+| `TimeUnit.convert(Duration)` | `com.tutorials.java11.timeunit.TimeUnitExample` |
+| Unicode 10 | `com.tutorials.java11.unicode.Unicode10Example` |
 
 ## Upgrading from Java 10
 

@@ -45,3 +45,49 @@ export function ternarySearch(unimodal) {
   for (let i = lo + 1; i <= hi; i += 1) if (unimodal[i] > unimodal[best]) best = i;
   return best;
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link ternarySearch}: the peak of a unimodal array, peaks at either end, a
+ * one-element array and the error for an empty array.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/searching/ternarysearch/ternary-search.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Ternary search (maximum of a unimodal array) ==');
+  const hill = [1, 3, 8, 12, 9, 4, 2];
+  run(`ternarySearch(${show(hill)})`, () => ternarySearch(hill));
+  // Strictly increasing or decreasing arrays are unimodal too: the peak is at an end.
+  run('ternarySearch([1, 2, 3, 4, 5]) (peak at the end)', () => ternarySearch([1, 2, 3, 4, 5]));
+  run('ternarySearch([9, 7, 5, 1]) (peak at the start)', () => ternarySearch([9, 7, 5, 1]));
+  run('edge case: one element [42]', () => ternarySearch([42]));
+  run('error: empty array', () => ternarySearch([]));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

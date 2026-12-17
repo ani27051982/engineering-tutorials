@@ -255,3 +255,46 @@ class AccountService:
     def history(self, account_id: str) -> list[str]:
         """Event type names of the stream, oldest first (``[]`` if unknown)."""
         return [r.type for r in self._store.read_stream(account_id)]
+
+
+def main() -> None:
+    """Demo: an account whose state is replayed from its events, plus business rules and a version conflict.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.eventsourcing.bank_account
+    """
+    print("== Event Sourcing (bank account) ==")
+    store = EventStore()
+    accounts = AccountService(store)
+    print(f"open_account('acc-1', 'ana') -> version {accounts.open_account('acc-1', 'ana')}")
+    print(f"deposit 10000 -> version {accounts.deposit('acc-1', 10_000)}")
+    print(f"withdraw 2500 -> version {accounts.withdraw('acc-1', 2_500)}")
+    print(f"history -> {accounts.history('acc-1')}")
+    # The balance is never stored: it is computed by replaying the events.
+    account = BankAccount.replay("acc-1", store.read_stream("acc-1"))
+    print(f"replay -> owner {account.owner}, balance {account.balance_cents}, open {account.is_open}, "
+          f"version {account.version}")
+    try:
+        accounts.withdraw("acc-1", 99_999)
+    except AccountError as exc:
+        print(f"withdraw 99999 -> error: {exc}")
+    # Two writers both read version 3; the second append must not silently win.
+    stale = accounts.load("acc-1")
+    accounts.deposit("acc-1", 100)
+    try:
+        store.append("acc-1", stale.version, stale.deposit(500))
+    except ConcurrencyConflictError as exc:
+        print(f"append with a stale version -> error: {exc}")
+    accounts.withdraw("acc-1", accounts.balance("acc-1"))
+    print(f"withdraw the whole balance (edge case) -> balance {accounts.balance('acc-1')}")
+    accounts.close_account("acc-1")
+    try:
+        accounts.deposit("acc-1", 100)
+    except AccountError as exc:
+        print(f"deposit after close -> error: {exc}")
+    print(f"read_all() -> {[(r.position, r.type) for r in store.read_all()]}")
+
+
+if __name__ == "__main__":
+    main()

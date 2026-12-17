@@ -1,5 +1,6 @@
 package algorithms.searching.linearsearch;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -30,5 +31,31 @@ public final class LinearSearch {
             }
         }
         return -1;
+    }
+
+    /**
+     * Demo of linear search: finds values in unsorted data, returns the first of several
+     * matches, finds {@code null}, then an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.searching.linearsearch.LinearSearch}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Linear search ==");
+        List<Integer> items = List.of(7, 3, 9, 3, 1);
+        // No ordering needed: every element is checked until one matches.
+        System.out.println("linearSearch(" + items + ", 9) -> " + linearSearch(items, 9));
+        System.out.println("linearSearch(" + items + ", 3) -> " + linearSearch(items, 3) + " (the first of two matches)");
+        System.out.println("linearSearch(" + items + ", 4) -> " + linearSearch(items, 4) + " (not found)");
+        // Objects.equals is used, so null can be searched for.
+        System.out.println("linearSearch([a, null, b], null) -> " + linearSearch(Arrays.asList("a", null, "b"), null));
+        // Edge case: an empty list has nothing to match.
+        System.out.println("linearSearch([], 1) -> " + linearSearch(List.of(), 1));
+        try {
+            linearSearch(null, 1);
+        } catch (NullPointerException e) {
+            System.out.println("linearSearch(null, 1) -> error: NullPointerException (no list to scan)");
+        }
     }
 }

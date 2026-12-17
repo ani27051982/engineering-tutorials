@@ -2,6 +2,18 @@
 
 Package `behavioral.mediator` · tests: `tests/unit/behavioral/mediator/`, plus the integration and regression suites.
 
+## How to run
+
+`ChatRoom.java` has a `main` that runs this lesson on a small example and prints one line per step: users never hold references to each other; every message goes through the room, which broadcasts or routes it. Shows join, broadcast, a direct message, leaving, and the errors for a non-member recipient and a duplicate join.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=behavioral.mediator.ChatRoom
+# or without make:
+mvn -q compile && java -cp target/classes behavioral.mediator.ChatRoom
+```
+
 ## Concept
 Objects talk to one mediator instead of to each other. In this chat room a `User` holds only its name, its room and its own inbox; it never references another user. The `ChatRoom` keeps the membership list and delivers every message, so users can join and leave without anyone else changing. Behaviour matches `mediator.json` (contract: `designpatterns/contracts/gof2.md`).
 

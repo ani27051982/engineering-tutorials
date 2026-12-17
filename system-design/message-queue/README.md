@@ -272,6 +272,17 @@ Status codes: 400 bad input, 404 unknown topic/group/member/queue, 409 already e
 generation (the body carries `currentGeneration`), 416 offset out of range (the body carries
 `logStartOffset` and `logEndOffset`).
 
+## How to run
+
+`make run` compiles the project and starts the broker in `MessageQueueApplication` on port 8083 (see [API](#api) for the routes); its `main` serves until stopped, so `make run-all` starts it, waits for it to answer and stops it (commands run from this folder):
+
+```bash
+make run        # mvn -q compile && java -cp target/classes com.tutorials.messagequeue.MessageQueueApplication (Ctrl-C to stop)
+curl -s -XPOST http://127.0.0.1:8083/topics -d '{"name":"orders","partitions":3}'
+curl -s http://127.0.0.1:8083/topics
+make run-all    # compiles, starts it, waits up to 20 s for an answer on 127.0.0.1:8083, prints OK and stops it
+```
+
 ## Tests
 
 ```

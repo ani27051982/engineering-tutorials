@@ -141,4 +141,48 @@ public final class FeatureFlags {
     public boolean isEnabled(String name, EvaluationContext context) {
         return evaluate(name, context, false).value();
     }
+
+    /**
+     * Runnable demo of the Feature Flags lesson: one flag evaluated for different users shows the
+     * fixed rule order (kill switch, allowlist, denylist, attribute rules, percentage rollout,
+     * default) and the reason for every answer. The rollout is sticky per user (stable hash),
+     * the kill switch overrides everything, and an unknown flag falls back to the caller's default.
+     *
+     * <p>Run from {@code designpatterns/java}:
+     * {@code make run CLASS=microservices.featureflags.FeatureFlags}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Feature Flags ==");
+        FeatureFlags flags = new FeatureFlags();
+        flags.define(FlagDefinition.named("new-checkout").withAllowlist("qa-1").withDenylist("bot-7")
+                .withRules(new AttributeRule("country", "DE", true)).withRolloutPercent(10));
+        System.out.println("define new-checkout: allowlist qa-1, denylist bot-7, rule country=DE, rollout 10 %");
+        show(flags, "qa-1", EvaluationContext.of("qa-1"));
+        show(flags, "bot-7 (country DE)", new EvaluationContext("bot-7", Map.of("country", "DE")));
+        show(flags, "u-de (country DE)", new EvaluationContext("u-de", Map.of("country", "DE")));
+        int on = 0;
+        for (int u = 0; u < 1000; u++) {
+            on += flags.isEnabled("new-checkout", EvaluationContext.of("user-" + u)) ? 1 : 0;
+        }
+        System.out.println("1000 other users at 10 % rollout -> " + on + " enabled");
+        show(flags, "user-1", EvaluationContext.of("user-1"));
+        flags.setRollout("new-checkout", 100);
+        show(flags, "user-1 at 100 %", EvaluationContext.of("user-1"));
+        // Emergency off: one switch beats allowlists, rules and rollout.
+        flags.kill("new-checkout");
+        show(flags, "qa-1 after kill", EvaluationContext.of("qa-1"));
+        System.out.println("evaluate(missing, default true) -> " + flags.evaluate("missing", EvaluationContext.of("u"), true));
+        try {
+            flags.setRollout("new-checkout", 120);
+        } catch (FlagException e) {
+            System.out.println("setRollout(120) -> error: " + e.getMessage());
+        }
+    }
+
+    private static void show(FeatureFlags flags, String label, EvaluationContext context) {
+        Evaluation e = flags.evaluate("new-checkout", context, false);
+        System.out.println("evaluate(new-checkout, " + label + ") -> " + e.value() + " (" + e.reason().label() + ")");
+    }
 }

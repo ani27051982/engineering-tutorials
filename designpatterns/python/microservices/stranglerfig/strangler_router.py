@@ -123,3 +123,51 @@ class StranglerRouter:
     def routes(self) -> list[str]:
         """``"<prefix>=<mode>"`` for every routed prefix, sorted by prefix."""
         return [f"{prefix}={mode.value}" for prefix, mode in sorted(self._modes.items())]
+
+
+def main() -> None:
+    """Demo: move one route from legacy to modern: shadow first, then migrate, then roll back.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.stranglerfig.strangler_router
+    """
+    print("== Strangler Fig ==")
+    calls: list[str] = []
+
+    def legacy(request: Request) -> Response:
+        calls.append(f"legacy {request.method} {request.path}")
+        return Response(200, "invoice v1" if request.path.startswith("/invoices") else "legacy page")
+
+    def modern(request: Request) -> Response:
+        calls.append(f"modern {request.method} {request.path}")
+        return Response(200, "invoice v2")
+
+    router = StranglerRouter(legacy, modern)
+    print(f"route('/invoices/7') at start -> {router.route('/invoices/7')}")
+    # Shadow: legacy still answers; modern is called on the side and compared (GET only).
+    router.shadow("/invoices")
+    response = router.handle(Request("GET", "/invoices/7"))
+    print(f"shadow /invoices; GET /invoices/7 -> {response.body!r} (calls {calls})")
+    print(f"mismatches -> {router.mismatches()}")
+    calls.clear()
+    router.handle(Request("POST", "/invoices"))
+    print(f"POST /invoices while shadowing -> calls {calls} (writes are never shadowed)")
+    router.migrate("/invoices")
+    print(f"migrate /invoices; GET /invoices/7 -> {router.handle(Request('GET', '/invoices/7')).body!r}")
+    print(f"GET /invoicesx (not under /invoices) -> {router.route('/invoicesx')}")
+    print(f"routes -> {router.routes()}")
+    router.rollback("/invoices")
+    print(f"rollback /invoices -> route {router.route('/invoices/7')}, routes {router.routes()}")
+    try:
+        router.rollback("/invoices")
+    except StranglerError as exc:
+        print(f"rollback /invoices again -> error: {exc}")
+    try:
+        router.migrate("invoices")
+    except StranglerError as exc:
+        print(f"migrate('invoices') -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

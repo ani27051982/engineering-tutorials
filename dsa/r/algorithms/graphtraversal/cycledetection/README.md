@@ -60,6 +60,14 @@ has_cycle(2, list(c(0, 1), c(0, 1)), directed = FALSE)                   # TRUE 
 * Starting only from vertex 0: cycles in other components are missed
   (`cycle_check_only_from_vertex_zero`).
 
+## How to run
+[`has_cycle.R`](has_cycle.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/graphtraversal/cycledetection/has_cycle.R
+```
+
 ## Related lessons
 [dfs](../dfs/README.md), [topologicalsortdfs](../../graphordering/topologicalsortdfs/README.md)
 (the same grey test), [kruskal](../../minimumspanningtree/kruskal/README.md) (union-find).

@@ -60,3 +60,14 @@ store.append('a1', 1, [new MoneyDeposited(100)]); // throws ConcurrencyConflictE
 - Appending without the expected version: two writers that both saw 50.00 both withdraw it.
 - Validating while replaying: a stored event already happened.
 - Editing stored events instead of appending a correcting one.
+
+## How to run
+
+`event-sourcing.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/eventsourcing/event-sourcing.js
+```

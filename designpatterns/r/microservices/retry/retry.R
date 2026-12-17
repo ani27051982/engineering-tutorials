@@ -75,3 +75,61 @@ with_retry <- function(policy, fn,
     attempts = policy$max_attempts, last_error = last_error, status = last_error$status
   ))
 }
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Retry lesson: runs only when this file is executed.
+#'
+#' Retries a flaky call with capped exponential backoff, using a recording
+#' sleeper instead of real sleeps, then shows giving up and a non-retryable error.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/retry/retry.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Retry ==\n")
+  policy <- retry_policy(max_attempts = 4, base_delay_ms = 100, multiplier = 2, max_delay_ms = 250)
+  show("backoff_delay_ms for failures 1..4 (capped at 250)", vapply(1:4, function(i) backoff_delay_ms(policy, i), 0))
+  slept <- numeric()
+  record_sleep <- function(ms) slept <<- c(slept, ms) # no real waiting in the demo
+  calls <- 0
+  flaky <- function() {
+    calls <<- calls + 1
+    if (calls < 3) stop(sprintf("timeout #%d", calls))
+    "200 OK"
+  }
+  show("with_retry(flaky: fails twice)", with_retry(policy, flaky, sleep = record_sleep))
+  show("calls made", calls)
+  show("ms slept between attempts", slept)
+  slept <- numeric()
+  show("with_retry(always failing)", attempt(with_retry(policy, function() stop("refused"), sleep = record_sleep)))
+  show("slept ms between the 4 attempts", slept)
+  # retry_on decides which errors are worth retrying: a 400 is not.
+  calls <- 0
+  bad_request <- function() { calls <<- calls + 1; stop(errorCondition("400 bad request", class = "client_error")) }
+  show("with_retry(400, retry_on = not client_error)",
+       attempt(with_retry(policy, bad_request, sleep = record_sleep, retry_on = function(e) !inherits(e, "client_error"))))
+  show("calls made for the 400", calls)
+  show("retry_policy(max_attempts = 0)", attempt(retry_policy(max_attempts = 0)))
+})

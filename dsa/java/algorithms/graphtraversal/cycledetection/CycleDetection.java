@@ -5,6 +5,7 @@ import algorithms.graphutil.GraphUtil;
 import algorithms.graphutil.GraphUtil.Edge;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -118,5 +119,36 @@ public final class CycleDetection {
             }
         }
         return false;
+    }
+
+    /**
+     * Demo of cycle detection: the three-colour DFS for directed graphs and the parent-edge DFS
+     * for undirected graphs, on the same edges, plus a self-loop, an edge case and a caught
+     * error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.graphtraversal.cycledetection.CycleDetection}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Cycle detection ==");
+        int[][] triangle = {{0, 1}, {1, 2}, {0, 2}};
+        System.out.println("edges " + Arrays.deepToString(triangle));
+        // Undirected: 0-1-2-0 is a cycle. Directed: 0->1->2 and 0->2 never lead back to 0.
+        System.out.println("hasCycle(undirected) -> " + hasCycle(3, triangle, false));
+        System.out.println("hasCycle(directed) -> " + hasCycle(3, triangle, true) + " (a diamond, not a loop)");
+        int[][] loop = {{0, 1}, {1, 2}, {2, 0}};
+        // A back edge to a GREY vertex (still on the DFS stack) closes a directed cycle.
+        System.out.println("hasCycle(directed " + Arrays.deepToString(loop) + ") -> " + hasCycle(3, loop, true));
+        // In an undirected tree, the edge back to the parent must not count as a cycle.
+        System.out.println("hasCycle(undirected path [[0, 1], [1, 2]]) -> " + hasCycle(3, new int[][] {{0, 1}, {1, 2}}, false));
+        System.out.println("hasCycle(self-loop [[1, 1]]) -> " + hasCycle(2, new int[][] {{1, 1}}, true));
+        // Edge case: no vertices, no cycle.
+        System.out.println("hasCycle(n = 0) -> " + hasCycle(0, new int[0][], false));
+        try {
+            hasCycle(3, new int[][] {{0, 5}}, true);
+        } catch (IndexOutOfBoundsException e) {
+            System.out.println("hasCycle(edge {0, 5}, n = 3) -> error: " + e.getMessage());
+        }
     }
 }

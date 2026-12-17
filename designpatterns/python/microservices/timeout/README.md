@@ -89,3 +89,14 @@ assert deadline.remaining_ms() == 100
 * Making a call when the budget is already spent instead of failing fast.
 * Treating "finished exactly at the timeout" as a timeout (off by one).
 * Sleeping on the real clock in tests; inject the clock instead.
+
+## How to run
+
+The `main()` at the end of [timeout.py](timeout.py) is a runnable demo
+(per-call timeouts and a request deadline shared by several calls, on simulated
+time); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.timeout.timeout
+```

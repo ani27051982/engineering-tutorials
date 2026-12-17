@@ -138,3 +138,17 @@ Compute the response first and call `end()` once after the branches (see
 - Deciding sampling again in each service instead of honouring the flag.
 - Forgetting to end a span on the error path (every early `return` and `?` needs its own `end()`), so the
   trace shows a hole exactly where the failure was.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example microservices_distributedtracing
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

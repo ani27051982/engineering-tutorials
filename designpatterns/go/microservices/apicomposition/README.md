@@ -66,3 +66,17 @@ d, err := apicomposition.NewOrderDetailsComposer(users{}, orders{}, recs{}).GetO
 - Answering 500 for a partial result instead of returning what you have plus an `errors` list.
 - Calling a service once per item in a loop (N+1 calls) instead of one batch call.
 - No timeout per call, so one slow optional service makes the whole page slow.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./microservices/apicomposition/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

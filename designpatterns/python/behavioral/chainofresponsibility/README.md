@@ -71,3 +71,14 @@ assert result.path == ("TeamLead", "Manager")
   instead of returning `None` or raising an unrelated error.
 - Validating in every handler (or in none): validate once at the entry point.
 - Building a cycle with `set_next`; the walk then never ends.
+
+## How to run
+
+The `main()` at the end of [approval.py](approval.py) is a runnable demo
+(claims of different sizes walk TeamLead -> Manager -> Director); run it from
+the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m behavioral.chainofresponsibility.approval
+```

@@ -2,6 +2,18 @@
 
 Package `microservices.apicomposition` · tests: `tests/unit/microservices/apicomposition/`, plus the integration and regression suites (`apicomposition.json`).
 
+## How to run
+
+`OrderDetailsComposer.java` has a `main` that runs this lesson on a small example and prints one line per step: one call fetches the user, the order and the recommendations from three services and merges them into one response. When the optional recommendations fail, the response is partial and names the failed part; when a required part fails, the whole call fails.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.apicomposition.OrderDetailsComposer
+# or without make:
+mvn -q compile && java -cp target/classes microservices.apicomposition.OrderDetailsComposer
+```
+
 ## What it is
 In a microservice system the data for one screen is owned by several services. An **API composer** (often the API gateway or a BFF) answers such a query by calling each owning service and joining the results in memory. Here `GET /orders/{orderId}` for the signed-in user is built from three downstream services:
 

@@ -72,3 +72,14 @@ tax.totalCents();   // 63
 - Looking kinds up in a plain object (`KINDS[kind]`), so `'constructor'`
   passes as a kind; the factory uses a `Map`.
 - Choosing Visitor when item kinds change often.
+
+## How to run
+
+`shopping-cart.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node behavioral/visitor/shopping-cart.js
+```

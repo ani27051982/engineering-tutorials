@@ -3,7 +3,7 @@
 # live under tests/ behind build tags so `go test ./...` stays fast.
 GO ?= go
 
-.PHONY: test-unit test-integration test-regression test golden run
+.PHONY: test-unit test-integration test-regression test golden run run-all
 
 test-unit:
 	$(GO) vet -tags "integration regression" ./...
@@ -23,4 +23,8 @@ golden:
 
 # Start three cache nodes on 127.0.0.1 and run a demo workload against them.
 run:
+	$(GO) run ./cmd/cluster
+
+# Run every demo that finishes on its own (cmd/cluster stops after its workload).
+run-all:
 	$(GO) run ./cmd/cluster

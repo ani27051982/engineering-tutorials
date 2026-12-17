@@ -70,3 +70,14 @@ assert details.recommendations is None and details.errors == ["recommendations"]
 - Answering 500 for a partial result instead of returning what you have plus an `errors` list.
 - Calling a service once per item in a loop (N+1 calls) instead of one batch call.
 - No timeout per call, so one slow optional service makes the whole page slow.
+
+## How to run
+
+The `main()` at the end of [api_composition.py](api_composition.py) is a
+runnable demo (compose order details from three services; an optional part may
+fail, a required one may not); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.apicomposition.api_composition
+```

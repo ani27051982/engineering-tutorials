@@ -93,3 +93,30 @@ def huffman_total_bits(freqs: Sequence[tuple[str, int]]) -> int:
     """
     lengths = {symbol: len(code) for symbol, code in huffman_codes(freqs)}
     return sum(freq * lengths[symbol] for symbol, freq in freqs)
+
+
+def main() -> None:
+    """Build an optimal prefix-free code from symbol frequencies, then a duplicate symbol.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.greedy.huffmancoding.huffman_coding
+    """
+    print("== Huffman coding ==")
+    freqs = [("a", 45), ("b", 13), ("c", 12), ("d", 16), ("e", 9), ("f", 5)]
+    # Frequent symbols get short codes, rare ones long codes; no code is a prefix of another.
+    for symbol, code in huffman_codes(freqs):
+        print(f"  {symbol} (freq {dict(freqs)[symbol]}) -> {code}")
+    print(
+        f"huffman_total_bits(freqs) -> {huffman_total_bits(freqs)} "
+        f"(fixed 3-bit codes would need {3 * sum(f for _, f in freqs)})"
+    )
+    print(f"huffman_codes([('x', 7)]) -> {huffman_codes([('x', 7)])} (one symbol still needs one bit)")
+    try:
+        huffman_codes([("a", 1), ("a", 2)])
+    except ValueError as error:
+        print(f"huffman_codes([('a', 1), ('a', 2)]) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

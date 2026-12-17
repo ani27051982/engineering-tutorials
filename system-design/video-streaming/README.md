@@ -255,6 +255,19 @@ curl -s localhost:8080/cdn/stats
 
 Errors are JSON `{error}` with 400, 404, 405, 413 (body over 8 KB) or 415.
 
+## How to run
+
+`make run` starts the server in [src/index.js](src/index.js) on port 8080 (`PORT` changes it; `npm start` does the same), see [API](#api) for every route; there is no demo that finishes on its own, so `make run-all` starts the same server, waits for `/health` and stops it (commands run from this folder):
+
+```bash
+make run                # PORT=8080 node src/index.js (Ctrl-C to stop); also: npm start
+make run PORT=9000      # another port
+curl -s -XPOST localhost:8080/videos -H 'content-type: application/json' \
+     -d '{"title":"Demo","width":1280,"height":720,"durationMs":10000}'
+curl -s localhost:8080/videos/v1/master.m3u8
+make run-all            # starts the server, waits up to 20 s for /health, prints OK and stops it
+```
+
 ## Tests
 
 ```

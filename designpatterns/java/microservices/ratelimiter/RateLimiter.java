@@ -2,6 +2,7 @@ package microservices.ratelimiter;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.LongSupplier;
 
 /**
@@ -135,6 +136,41 @@ public final class RateLimiter {
     private static void checkKey(String apiKey) {
         if (apiKey == null || apiKey.isEmpty()) {
             throw new IllegalArgumentException("apiKey must not be empty");
+        }
+    }
+
+    /**
+     * Runnable demo of the Rate Limiter lesson on a fake clock: every API key has its own token
+     * bucket, a burst up to the capacity is allowed, the next request is refused with a
+     * {@code retryAfterMillis} hint, tokens refill over time, a partner key gets an override with a
+     * bigger bucket, and a blank key is rejected.
+     *
+     * <p>Run from {@code designpatterns/java}: {@code make run CLASS=microservices.ratelimiter.RateLimiter}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Rate Limiter: token bucket per API key ==");
+        AtomicLong now = new AtomicLong();
+        RateLimiter limiter = new RateLimiter(2, 1, now::get);
+        System.out.println("new RateLimiter(capacity 2, refill 1/s)");
+        for (int i = 1; i <= 3; i++) {
+            System.out.println("t=0 free-key request " + i + " -> " + limiter.tryAcquire("free-key"));
+        }
+        // Buckets are per key: another client is not punished for free-key's burst.
+        System.out.println("t=0 other-key -> " + limiter.tryAcquire("other-key"));
+        now.set(500);
+        System.out.println("t=500 free-key -> " + limiter.tryAcquire("free-key") + " (half a token refilled)");
+        now.set(1_000);
+        System.out.println("t=1000 free-key -> " + limiter.tryAcquire("free-key"));
+        limiter.setOverride("partner-key", 100, 50);
+        long[] limits = limiter.limitsFor("partner-key");
+        System.out.println("setOverride(partner-key, 100, 50) -> limits [" + limits[0] + ", " + limits[1] + "], request -> "
+                + limiter.tryAcquire("partner-key"));
+        try {
+            limiter.tryAcquire("");
+        } catch (IllegalArgumentException e) {
+            System.out.println("tryAcquire(\"\") -> error: " + e.getMessage());
         }
     }
 }

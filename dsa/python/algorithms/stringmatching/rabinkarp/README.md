@@ -50,6 +50,14 @@ assert rabin_karp_search("abracadabra", "abra") == [0, 7]
 * Overflow in `h * 256` with 32-bit integers; this modulus needs 64-bit or exact doubles.
 * Recomputing `256^(m-1)` for every window.
 
+## How to run
+Run the demo in `main()` at the end of `rabin_karp.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.stringmatching.rabinkarp.rabin_karp
+```
+
 ## Related lessons
 [Naive search](../naive/README.md), [KMP](../kmp/README.md),
 [fast power](../../math/fastpower/README.md) (computing `256^(m-1) mod p`).

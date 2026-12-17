@@ -65,3 +65,17 @@ assert_eq!(view.list_category("kitchen")[0].name, "Mug");
   applied twice).
 * Recording the event before validating the command.
 * Hiding the lag from users instead of designing the UI for it.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example microservices_cqrs
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

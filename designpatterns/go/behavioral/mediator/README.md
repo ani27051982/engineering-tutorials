@@ -72,3 +72,17 @@ bob.SendTo("alice", "hey") // alice.Received() == ["bob (direct): hey"]
 * Echoing a broadcast back to its sender.
 * Checking membership by name only, so an impostor can speak for a member.
 * Removing from the members slice in place while a broadcast ranges over it.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./behavioral/mediator/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

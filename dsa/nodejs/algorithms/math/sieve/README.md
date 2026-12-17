@@ -41,5 +41,14 @@ sieve(-5);   // []
 - Allocating `new Array(n + 1)` for a negative `n` (a `RangeError` in JS).
 - Using an array of booleans per number in memory-heavy languages; a byte or bit array is enough.
 
+## How to run
+`sieve.js` ends with a small `main()` demo that prints each step. It runs only when the file
+is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/math/sieve/sieve.js
+```
+
 ## Related lessons
 [gcdlcm](../gcdlcm/README.md), [fastpower](../fastpower/README.md).

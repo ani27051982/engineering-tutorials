@@ -51,6 +51,14 @@ length(rat_in_maze(matrix(1, 3, 3)))   # 12
   3×3 grid has 12 paths).
 * Marking the target cell before checking for it.
 
+## How to run
+[`rat_in_maze.R`](rat_in_maze.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/backtracking/ratinamaze/rat_in_maze.R
+```
+
 ## Related lessons
 * [bfs](../../graphtraversal/bfs/README.md) and [dfs](../../graphtraversal/dfs/README.md): reachability and shortest paths on grids.
 * [sudokusolver](../sudokusolver/README.md): mark / recurse / undo.

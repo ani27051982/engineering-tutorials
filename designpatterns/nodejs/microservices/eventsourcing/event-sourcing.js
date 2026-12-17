@@ -308,3 +308,59 @@ export class AccountService {
     return this.#store.readStream(accountId).map((r) => r.type);
   }
 }
+
+/**
+ * Runnable demo: a bank account whose state is never stored, only its
+ * events. Each command loads the account by replaying its stream, decides
+ * which events should happen and appends them. Shows the history, rebuilding
+ * an old state from a prefix of the stream, an optimistic-concurrency
+ * conflict when a writer uses a stale version, and the business errors
+ * (overdraft, closing with money left, using a closed account).
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/eventsourcing/event-sourcing.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Event Sourcing: a replayed bank account ==');
+  const store = new EventStore();
+  const accounts = new AccountService(store);
+  console.log(`openAccount('a1', 'ann') -> version ${accounts.openAccount('a1', 'ann')}`);
+  console.log(`deposit 5000 -> version ${accounts.deposit('a1', 5000)}`);
+  console.log(`withdraw 1200 -> version ${accounts.withdraw('a1', 1200)}`);
+  console.log(`balance('a1') -> ${accounts.balance('a1')} (replayed from ${store.version('a1')} events)`);
+  console.log(`history('a1') -> [${accounts.history('a1').join(', ')}]`);
+  // Any past state can be rebuilt by replaying only the first events.
+  const asOfV2 = BankAccount.replay('a1', store.readStream('a1').slice(0, 2));
+  console.log(`replay of the first 2 events -> balance ${asOfV2.balanceCents}, version ${asOfV2.version}`);
+  try {
+    // A second writer decided at version 1 but the stream is already at 3.
+    store.append('a1', 1, [new MoneyDeposited(100)]);
+  } catch (err) {
+    console.log(`append('a1', expectedVersion 1) -> error: ${err.name}: ${err.message}`);
+  }
+  const attempts = [
+    ['withdraw 9999', () => accounts.withdraw('a1', 9999)],
+    ['closeAccount with 3800 left', () => accounts.closeAccount('a1')],
+    ["deposit to unknown 'a2'", () => accounts.deposit('a2', 100)],
+  ];
+  for (const [label, attempt] of attempts) {
+    try {
+      attempt();
+    } catch (err) {
+      console.log(`${label} -> error: ${err.name}: ${err.message}`);
+    }
+  }
+  accounts.withdraw('a1', 3800);
+  console.log(`withdraw 3800, closeAccount -> version ${accounts.closeAccount('a1')}; isOpen ${accounts.load('a1').isOpen}`);
+  try {
+    accounts.deposit('a1', 10);
+  } catch (err) {
+    console.log(`deposit after close -> error: ${err.name}: ${err.message}`);
+  }
+  console.log(`readAll() -> ${store.readAll().map((r) => `#${r.position} ${r.streamId}v${r.version} ${r.type}`).join(', ')}`);
+}
+
+if (process.argv[1] === import.meta.filename) main();

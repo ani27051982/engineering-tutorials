@@ -86,3 +86,46 @@ class Saga:
                 log.append(f"undo_failed:{step.name}")
                 status = SagaStatus.COMPENSATION_FAILED
         return status
+
+
+def main() -> None:
+    """Demo: a three-step order saga that completes, compensates, and fails to compensate.
+
+    The steps only append to an in-memory ledger, so every outcome is visible.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.saga.saga
+    """
+    print("== Saga (orchestration) ==")
+    ledger: list[str] = []
+
+    def step(name: str, fail: bool = False, fail_undo: bool = False) -> SagaStep:
+        def action() -> None:
+            if fail:
+                raise RuntimeError(f"{name} failed")
+            ledger.append(f"+{name}")
+
+        def compensation() -> None:
+            if fail_undo:
+                raise RuntimeError(f"cannot undo {name}")
+            ledger.append(f"-{name}")
+
+        return SagaStep(name, action, compensation)
+
+    happy = Saga([step("reserve_stock"), step("charge_card"), step("ship")]).run()
+    print(f"all steps succeed -> {happy.status}, log {happy.log}")
+    ledger.clear()
+    # Shipping fails: the completed steps are undone in reverse order (refund, then release stock).
+    failed = Saga([step("reserve_stock"), step("charge_card"), step("ship", fail=True)]).run()
+    print(f"ship fails -> {failed.status}, log {failed.log}, error {failed.error}")
+    print(f"  ledger -> {ledger} (net effect: nothing)")
+    ledger.clear()
+    # One compensation fails: the others still run, and the status flags it for a human.
+    stuck = Saga([step("reserve_stock"), step("charge_card", fail_undo=True), step("ship", fail=True)]).run()
+    print(f"ship fails, refund fails -> {stuck.status}, log {stuck.log}")
+    print(f"empty saga (edge case) -> {Saga([]).run().status}")
+
+
+if __name__ == "__main__":
+    main()

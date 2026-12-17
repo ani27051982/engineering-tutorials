@@ -176,3 +176,47 @@ class OrderFacade:
         order_id = f"ord-{self._next_order}"
         self._next_order += 1
         return OrderReceipt(order_id, payment_id, tracking, total)
+
+
+def main() -> None:
+    """Demo: one ``place_order`` call, and how a failure leaves every subsystem as it was.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m structural.facade.order_facade
+    """
+    print("== Facade (OrderFacade) ==")
+    inventory = Inventory({"book": 5, "pen": 1})
+    payments = PaymentGateway(declined_cards={"4000-0000"})
+    shipping = ShippingService()
+    shop = OrderFacade(inventory, payments, shipping, prices={"book": 1_250, "pen": 199})
+
+    receipt = shop.place_order("book", 2, "4242-4242", "1 Main St")
+    print(f"place_order('book', 2, ...) -> {receipt}")
+    print(f"  stock book={inventory.available('book')}, captured={payments.captured_total()} cents")
+    # A declined card: the reserved stock is released again before the error escapes.
+    try:
+        shop.place_order("book", 1, "4000-0000", "1 Main St")
+    except PaymentDeclinedError as exc:
+        print(f"place_order with a declined card -> error: {exc}; stock book={inventory.available('book')}")
+    # Shipping fails last: payment is refunded and stock released, in reverse order.
+    try:
+        shop.place_order("pen", 1, "4242-4242", "   ")
+    except ShippingError as exc:
+        print(
+            f"place_order with a blank address -> error: {exc}; "
+            f"stock pen={inventory.available('pen')}, captured={payments.captured_total()} cents"
+        )
+    try:
+        shop.place_order("pen", 2, "4242-4242", "1 Main St")
+    except OutOfStockError as exc:
+        print(f"place_order('pen', 2, ...) -> error: {exc}")
+    try:
+        shop.place_order("lamp", 1, "4242-4242", "1 Main St")
+    except KeyError as exc:
+        print(f"place_order('lamp', ...) -> error: {exc.args[0]}")
+    print(f"shipments -> {shipping.shipments}")
+
+
+if __name__ == "__main__":
+    main()

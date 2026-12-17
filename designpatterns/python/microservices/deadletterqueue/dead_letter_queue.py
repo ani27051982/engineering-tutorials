@@ -177,3 +177,42 @@ class RetryingConsumer:
     def acked(self) -> list[str]:
         """Ids of successfully processed messages, in processing order."""
         return list(self._acked)
+
+
+def main() -> None:
+    """Demo: a poison message is retried, then parked in the dead letter queue, then redriven after a fix.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.deadletterqueue.dead_letter_queue
+    """
+    print("== Dead Letter Queue ==")
+    queue = WorkQueue()
+    dead_letters = DeadLetterQueue()
+    fixed = [False]
+
+    def handler(message: QueueMessage) -> None:
+        if message.body == "poison" and not fixed[0]:
+            raise ValueError(f"cannot parse {message.body!r}")
+
+    consumer = RetryingConsumer(queue, dead_letters, handler, max_attempts=3)
+    for message_id, body in (("m1", "ok"), ("m2", "poison"), ("m3", "ok")):
+        queue.publish(message_id, body)
+    print(f"publish m1, m2 (poison), m3 -> depth {queue.depth()}")
+    # The poison message goes to the back after each failure, so it does not block m3.
+    for delivery in consumer.drain():
+        print(f"  {delivery.message_id} attempt {delivery.attempt} -> {delivery.outcome}")
+    parked = [(d.message_id, d.reason, d.attempts) for d in dead_letters.entries()]
+    print(f"acked -> {consumer.acked()}, dead letters -> {parked}")
+    print(f"process_next() on an empty queue -> {consumer.process_next()}")
+    fixed[0] = True  # the bug in the handler was fixed and deployed
+    print(f"redrive -> moved {dead_letters.redrive(queue)}, depth {queue.depth()}, dead letters {dead_letters.size()}")
+    print(f"drain -> {[(d.message_id, str(d.outcome), d.attempt) for d in consumer.drain()]}")
+    try:
+        RetryingConsumer(queue, dead_letters, handler, max_attempts=0)
+    except ValueError as exc:
+        print(f"RetryingConsumer(max_attempts=0) -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

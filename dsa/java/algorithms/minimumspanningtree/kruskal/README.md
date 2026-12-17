@@ -49,6 +49,16 @@ Kruskal.kruskal(5, edges); // [[0, 1, 2], [1, 2, 3], [1, 4, 5], [0, 3, 6]], tota
 - Union-find without path compression or union by rank: long chains make it O(V) per query.
 - Accepting a negative self-loop because it is the cheapest edge.
 
+## How to run
+`Kruskal` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.minimumspanningtree.kruskal.Kruskal
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.minimumspanningtree.kruskal.Kruskal
+```
+
 ## Related lessons
 [prim](../prim/README.md), [connectedcomponents](../../graphtraversal/connectedcomponents/README.md),
 [cycledetection](../../graphtraversal/cycledetection/README.md),

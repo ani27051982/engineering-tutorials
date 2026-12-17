@@ -77,3 +77,50 @@ export function tarjan(n, edges) {
   for (let s = 0; s < n; s += 1) if (index[s] === UNVISITED) visit(s);
   return normaliseGroups(components);
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link tarjan}: the same graph as the Kosaraju demo (same components, one DFS
+ * instead of two), a cross edge that must not merge components and the error for a bad endpoint.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/graphordering/tarjan/tarjan.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log("== Tarjan's strongly connected components ==");
+  const edges = [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 3], [4, 5]];
+  // low[u] === index[u] marks the root of a component: pop it off the stack in one go.
+  run(`tarjan(6, ${show(edges)})`, () => tarjan(6, edges));
+  // 1 -> 0 reaches a finished (popped) component: the "on stack" test stops it lowering low[1].
+  run('edge 1 -> 0 into the finished component [0]', () => tarjan(2, [[1, 0]]));
+  run('cycle 0 -> 1 -> 2 -> 0 (one component)', () => tarjan(3, [[0, 1], [1, 2], [2, 0]]));
+  run('edge case: no vertices', () => tarjan(0, []));
+  run('error: vertex count 1.5', () => tarjan(1.5, []));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

@@ -78,3 +78,34 @@ def average_celsius(sensors: list[TemperatureSensor]) -> float:
     if not sensors:
         raise ValueError("need at least one sensor")
     return sum(s.read_celsius() for s in sensors) / len(sensors)
+
+
+def main() -> None:
+    """Demo: a legacy Fahrenheit sensor used, through the adapter, by Celsius-only client code.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m structural.adapter.temperature
+    """
+    print("== Adapter (Fahrenheit -> Celsius) ==")
+    legacy = LegacyFahrenheitSensor(212.0)
+    adapter = FahrenheitToCelsiusAdapter(legacy)
+    print(f"legacy.get_temperature_f() -> {legacy.get_temperature_f()} F")
+    print(f"adapter.read_celsius() -> {adapter.read_celsius():.1f} C")
+    # The adapter reads through to the live object, so later changes show up.
+    legacy.set_reading(32.0)
+    print(f"legacy.set_reading(32.0); adapter.read_celsius() -> {adapter.read_celsius():.1f} C")
+    print(f"adapter fits the TemperatureSensor protocol -> {isinstance(adapter, TemperatureSensor)}")
+    print(f"legacy sensor fits it without the adapter -> {isinstance(legacy, TemperatureSensor)}")
+    # The client mixes old and new sensors without knowing which is which.
+    cold = FahrenheitToCelsiusAdapter(LegacyFahrenheitSensor(-40.0))
+    sensors: list[TemperatureSensor] = [CelsiusSensor(20.0), adapter, cold]
+    print(f"average_celsius([20 C, 32 F, -40 F]) -> {average_celsius(sensors):.2f} C")
+    try:
+        average_celsius([])
+    except ValueError as exc:
+        print(f"average_celsius([]) -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

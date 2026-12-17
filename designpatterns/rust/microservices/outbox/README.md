@@ -55,3 +55,17 @@ OutboxRelay::new().run_once(&mut store, &mut |e: &OutboxEvent| {
 * Marking an event sent before the publish is acknowledged.
 * Skipping a failed event and publishing later ones (consumers see events out of order).
 * Consumers that are not idempotent.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example microservices_outbox
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

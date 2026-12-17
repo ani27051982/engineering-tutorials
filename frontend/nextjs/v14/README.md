@@ -19,7 +19,7 @@ This folder is v13 with sign-in and sign-out rewritten as Server Actions.
 | Language | TypeScript 5.4 |
 | Tests | Jest 29 through `next/jest` (SWC), Testing Library (React 16) against the bundled React canary |
 
-## Run it
+## How to run
 
 ```bash
 nvm use                 # Node 20

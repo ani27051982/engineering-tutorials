@@ -168,3 +168,64 @@ History <- R6::R6Class(
   ),
   private = list(stack = list(), max_size = NULL)
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Memento lesson: runs only when this file is executed.
+#'
+#' Edits text, saves sealed snapshots in a bounded History and undoes back to
+#' them; shows that snapshots cannot be read or restored by another editor.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript behavioral/memento/memento.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Memento ==\n")
+  editor <- Editor$new()
+  history <- History$new(max_size = 2)
+  state <- function() sprintf("text='%s' cursor=%d", editor$text(), editor$cursor())
+  editor$type("Hello")
+  history$push(editor$save())
+  editor$type(" world")
+  history$push(editor$save())
+  show("type('Hello'), save, type(' world'), save", state())
+  editor$move_to(5)$type(",")
+  show("move_to(5), type(',')", state())
+  editor$backspace(3)
+  show("backspace(3)", state())
+  editor$restore(history$pop())
+  show("restore(history$pop())", state())
+  editor$restore(history$pop())
+  show("restore(history$pop())", state())
+  # The caretaker can hold a snapshot but cannot read it without the key.
+  snap <- editor$save()
+  show("is.null(snapshot$open(NULL)) (wrong key)", is.null(snap$open(NULL)))
+  # Edge case: a full History drops the OLDEST snapshot.
+  small <- History$new(max_size = 1)
+  small$push(editor$save()); small$push(editor$save())
+  show("History(max_size = 1) after two pushes, size()", small$size())
+  show("history$pop() on empty", attempt(history$pop()))
+  show("another Editor restores our snapshot", attempt(Editor$new()$restore(snap)))
+  show("move_to(99)", attempt(editor$move_to(99)))
+})

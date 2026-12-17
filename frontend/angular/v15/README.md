@@ -13,7 +13,7 @@ class-based guards.
 
 This app is **fully standalone**: there is no `@NgModule` anywhere.
 
-## Run it
+## How to run
 
 Node.js **18** (see `.nvmrc`; `nvm use`).
 

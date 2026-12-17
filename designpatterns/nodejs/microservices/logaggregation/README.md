@@ -98,3 +98,14 @@ logs.countByLevel().INFO;     // 1
 - Inclusive `to_ts`: two adjacent windows then count the boundary line twice.
 - Writing values unquoted in `key=value` lines when they contain spaces or
   `=`, so the parser reads them as extra keys.
+
+## How to run
+
+`log-aggregation.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/logaggregation/log-aggregation.js
+```

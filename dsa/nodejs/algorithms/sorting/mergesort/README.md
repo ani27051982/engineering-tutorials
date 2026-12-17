@@ -36,3 +36,12 @@ mergeSortedArrays([1, 4, 9], [2, 3, 10]);   // [1, 2, 3, 4, 9, 10]
 - Taking from the right half on ties (`< 0` instead of `<= 0`): breaks stability.
 - Forgetting to copy the leftover tail of one half after the main merge loop.
 - Allocating new arrays at every level without realising the O(n) memory cost.
+
+## How to run
+`merge-sort.js` ends with a small `main()` demo that prints each step. It runs only when the
+file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/sorting/mergesort/merge-sort.js
+```

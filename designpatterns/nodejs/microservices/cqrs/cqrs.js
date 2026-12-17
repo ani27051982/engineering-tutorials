@@ -229,3 +229,55 @@ export class CatalogProjector {
     return this.#writeModel.lastPosition() - this.#view.checkpoint();
   }
 }
+
+/**
+ * Runnable demo: commands go to the write model, which validates them and
+ * records events; queries go to a separate list view shaped for the
+ * catalog page. Until the projector runs, the view is stale and `lag()`
+ * says by how much; after `project()` it catches up, and running it again
+ * applies nothing. Ends with commands the write model rejects.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/cqrs/cqrs.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== CQRS: write model, projector, list view ==');
+  const catalog = new CatalogWriteModel();
+  const view = new ProductListView();
+  const projector = new CatalogProjector(catalog, view);
+  const list = (category) => JSON.stringify(view.listCategory(category));
+  catalog.createProduct('p2', 'Teapot', 'kitchen', 3500);
+  catalog.createProduct('p1', 'Mug', 'kitchen', 1200);
+  catalog.createProduct('b1', 'Notebook', 'office', 800);
+  // The read side is eventually consistent: it has not seen these events yet.
+  console.log(`3 creates, before project -> kitchen ${list('kitchen')}, lag ${projector.lag()}`);
+  console.log(`project() -> applied ${projector.project()}; lag ${projector.lag()}`);
+  console.log(`listCategory('kitchen') -> ${list('kitchen')} (sorted by sku)`);
+  catalog.adjustStock('p1', 5);
+  catalog.changePrice('p1', 1100);
+  console.log(`adjustStock(p1, +5), changePrice(p1, 1100), project() -> applied ${projector.project()}; p1 ${JSON.stringify(view.listCategory('kitchen')[0])}`);
+  catalog.adjustStock('p1', -5);
+  projector.project();
+  console.log(`adjustStock(p1, -5), project() -> p1 inStock ${view.listCategory('kitchen')[0].inStock}`);
+  console.log(`project() again -> applied ${projector.project()} (checkpoint ${view.checkpoint()})`);
+  console.log(`categories() -> [${view.categories().join(', ')}]; listCategory('garden') -> ${list('garden')}`);
+  const attempts = [
+    ["adjustStock('b1', -1)", () => catalog.adjustStock('b1', -1)],
+    ["createProduct('p1', ...) again", () => catalog.createProduct('p1', 'Mug', 'kitchen', 1200)],
+    ["changePrice('zz', 100)", () => catalog.changePrice('zz', 100)],
+    ["changePrice('p1', 0)", () => catalog.changePrice('p1', 0)],
+  ];
+  for (const [label, attempt] of attempts) {
+    try {
+      attempt();
+    } catch (err) {
+      console.log(`${label} -> error: ${err.name}: ${err.message}`);
+    }
+  }
+  console.log(`rejected commands recorded no events -> lastPosition ${catalog.lastPosition()}`);
+}
+
+if (process.argv[1] === import.meta.filename) main();

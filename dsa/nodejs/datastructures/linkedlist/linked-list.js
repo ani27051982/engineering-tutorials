@@ -224,3 +224,77 @@ export class LinkedList {
     return this.#head;
   }
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link LinkedList} and the two variants in this folder: `DoublyLinkedList`
+ * (O(1) at both ends, walks backwards) and `CircularLinkedList` (rotate, cycle, Josephus), with
+ * the errors on empty lists.
+ *
+ * Run from `dsa/nodejs`: `node datastructures/linkedlist/linked-list.js`
+ *
+ * @returns {Promise<void>}
+ */
+async function main() {
+  // Loaded lazily so importing linked-list.js never loads the other two lessons.
+  const { DoublyLinkedList } = await import('./doubly-linked-list.js');
+  const { CircularLinkedList } = await import('./circular-linked-list.js');
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Singly linked list ==');
+  const list = LinkedList.from([2, 3]);
+  list.pushFront(1);
+  list.pushBack(4);
+  console.log(`from [2, 3], pushFront 1, pushBack 4 -> ${show(list.toList())}`);
+  run('find(3) (index)', () => list.find(3));
+  run('remove(3)', () => list.remove(3));
+  // reverse() flips every next pointer in place: no new nodes.
+  list.reverse();
+  console.log(`reverse() -> ${show(list.toList())}`);
+  // popBack is O(n) here: the node before the tail can only be found by walking from the head.
+  run('popFront(), popBack()', () => [list.popFront(), list.popBack()]);
+  run('edge case: remove(42) (absent)', () => list.remove(42));
+  run('popFront() on an empty list', () => new LinkedList().popFront());
+
+  console.log('== Doubly linked list ==');
+  const dll = DoublyLinkedList.from(['a', 'b', 'd']);
+  dll.insert(2, 'c');
+  console.log(`from ["a", "b", "d"], insert(2, "c") -> ${show(dll.toList())}`);
+  // prev pointers make the backward walk and popBack O(1).
+  console.log(`toListReverse() -> ${show(dll.toListReverse())}`);
+  run('popBack(), removeAt(0)', () => [dll.popBack(), dll.removeAt(0)]);
+  run('get(5)', () => dll.get(5));
+
+  console.log('== Circular linked list ==');
+  const ring = CircularLinkedList.from([1, 2, 3, 4, 5]);
+  ring.rotate(2);
+  console.log(`from [1..5], rotate(2) -> ${show(ring.toList())}`);
+  run('cycle(8) (wraps round the ring)', () => ring.cycle(8));
+  // Josephus: every k-th person leaves the circle; the list is empty afterwards.
+  run('josephus(3) on 1..7', () => CircularLinkedList.from([1, 2, 3, 4, 5, 6, 7]).josephus(3));
+  run('rotate(-1)', () => ring.rotate(-1));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

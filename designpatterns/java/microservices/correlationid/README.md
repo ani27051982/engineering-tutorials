@@ -9,6 +9,18 @@ support ticket.
 Behaviour matches `fixtures/regression/correlationid.json`; the exact rules
 are in `designpatterns/contracts/microservices_observability.md`.
 
+## How to run
+
+`CorrelationMiddleware.java` has a `main` that runs this lesson on a small example and prints one line per step: the gateway's middleware assigns one id per request (or keeps a valid incoming one), every log line of every service carries it, the downstream call forwards it in `X-Correlation-ID`, and the response returns it. An invalid incoming id is replaced, so a caller cannot inject junk into the logs.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.correlationid.CorrelationMiddleware
+# or without make:
+mvn -q compile && java -cp target/classes microservices.correlationid.CorrelationMiddleware
+```
+
 ## How it works
 
 ```text

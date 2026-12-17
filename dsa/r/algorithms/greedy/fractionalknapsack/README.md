@@ -49,6 +49,14 @@ fractional_knapsack(3, 10, 1)                            # 3.333333
 * Sorting by value or by weight instead of by value/weight.
 * Comparing rounded float ratios when two items have almost the same ratio.
 
+## How to run
+[`fractional_knapsack.R`](fractional_knapsack.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/greedy/fractionalknapsack/fractional_knapsack.R
+```
+
 ## Related lessons
 * [knapsack](../../dynamicprogramming/knapsack/README.md): the 0/1 version, where greedy fails.
 * [mergesort](../../sorting/mergesort/README.md): the stable merge used for the ratio order.

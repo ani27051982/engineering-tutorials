@@ -2,6 +2,17 @@
 
 `prefix_function` and `kmp_search` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `stringmatching_kmp`.
+
+```bash
+cd dsa/rust
+cargo run --example stringmatching_kmp    # or: make run EXAMPLE=stringmatching_kmp
+```
+
 ## What it is
 
 Pattern search that never re-reads the text. When a partial match fails, the naive search slides

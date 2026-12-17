@@ -39,3 +39,13 @@ List<Integer> sorted = MergeSort.mergeSort(List.of(5, 2, 9, 1)); // [1, 2, 5, 9]
 - Allocating a new buffer in every recursive call (O(n log n) allocations); allocate one buffer
   once and reuse it.
 - `(lo + hi) / 2` overflowing for very large indices; write `lo + (hi - lo) / 2`.
+
+## How to run
+`MergeSort` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.sorting.mergesort.MergeSort
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.sorting.mergesort.MergeSort
+```

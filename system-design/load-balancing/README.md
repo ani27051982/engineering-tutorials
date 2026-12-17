@@ -163,6 +163,15 @@ V = N × replicas virtual nodes (160 per backend here).
 * **Spoofed affinity:** `ClientIP` ignores `X-Forwarded-For`, which any
   client can forge.
 
+## How to run
+
+`make run` runs [cmd/demo](cmd/demo/main.go): each strategy picking among three backends, then the reverse proxy forwarding real requests to httptest backends on 127.0.0.1 and ejecting a failing one, one line per step; it finishes in under a second, and `make run-all` runs it as a check (commands run from this folder):
+
+```bash
+make run        # go run ./cmd/demo
+make run-all    # the same demo; exits non-zero if the proxy misbehaves
+```
+
 ## Tests
 
 ```

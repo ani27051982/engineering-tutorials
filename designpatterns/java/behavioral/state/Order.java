@@ -118,4 +118,40 @@ public final class Order {
         state = next;
         return next.status();
     }
+
+    /**
+     * Runnable demo of the State lesson: an order moves NEW -> PAID -> SHIPPED -> DELIVERED, each
+     * state object deciding which events it accepts; a forbidden event throws and leaves the order
+     * where it was; events can also be dispatched by name.
+     *
+     * <p>Run from {@code designpatterns/java}: {@code make run CLASS=behavioral.state.Order}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== State: Order ==");
+        Order order = new Order("o1");
+        System.out.println("new Order(o1) -> " + order.status());
+        System.out.println("pay() -> " + order.pay());
+        System.out.println("ship() -> " + order.ship());
+        try {
+            order.cancel();
+        } catch (InvalidTransitionException e) {
+            // The ShippedState simply has no cancel transition; no if/else on a status field needed.
+            System.out.println("cancel() -> error: " + e.getMessage() + "; still " + order.status());
+        }
+        System.out.println("handle(\"deliver\") -> " + order.handle("deliver"));
+        Order second = new Order("o2");
+        System.out.println("new Order(o2).cancel() -> " + second.cancel());
+        try {
+            second.pay();
+        } catch (InvalidTransitionException e) {
+            System.out.println("pay() on a cancelled order -> error: " + e.getMessage());
+        }
+        try {
+            second.handle("refund");
+        } catch (IllegalArgumentException e) {
+            System.out.println("handle(\"refund\") -> error: " + e.getMessage());
+        }
+    }
 }

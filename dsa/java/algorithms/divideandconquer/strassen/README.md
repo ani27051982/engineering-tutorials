@@ -47,6 +47,16 @@ An empty (`{}` or `{{}}`) or ragged matrix, or `cols(a) != rows(b)`, throws
 - A sign error in one of the combinations, e.g. `C22 = M1 - M2 + M3 + M6`.
 - Padding only to `max(rows(a), cols(b))` and ignoring the inner dimension.
 
+## How to run
+`Strassen` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.divideandconquer.strassen.Strassen
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.divideandconquer.strassen.Strassen
+```
+
 ## Related lessons
 - [matrixchainmultiplication](../../dynamicprogramming/matrixchainmultiplication/README.md):
   chooses the order of many products.

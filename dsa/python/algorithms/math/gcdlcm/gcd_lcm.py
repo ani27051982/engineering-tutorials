@@ -36,3 +36,25 @@ def lcm(a: int, b: int) -> int:
     if a == 0 or b == 0:
         return 0
     return abs(a) // gcd(a, b) * abs(b)
+
+
+def main() -> None:
+    """Compute gcd with Euclid's algorithm and lcm from it: zeros, negatives, then a non-number.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.math.gcdlcm.gcd_lcm
+    """
+    print("== GCD and LCM ==")
+    # gcd(48, 18) = gcd(18, 12) = gcd(12, 6) = gcd(6, 0) = 6
+    print(f"gcd(48, 18) -> {gcd(48, 18)}, lcm(4, 6) -> {lcm(4, 6)}")
+    print(f"gcd(-12, 8) -> {gcd(-12, 8)}, lcm(-4, 6) -> {lcm(-4, 6)} (always >= 0)")
+    print(f"gcd(7, 0) -> {gcd(7, 0)}, gcd(0, 0) -> {gcd(0, 0)}, lcm(0, 5) -> {lcm(0, 5)}")
+    try:
+        gcd("12", 8)  # type: ignore[arg-type]
+    except TypeError as error:
+        print(f"gcd('12', 8) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

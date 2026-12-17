@@ -75,3 +75,14 @@ editor.text(); // 'Hello'
 - Saving a reference to a mutable array or object instead of a copy.
 - Dropping the newest snapshot when the history is full.
 - Restoring a snapshot into the wrong editor.
+
+## How to run
+
+`editor-memento.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node behavioral/memento/editor-memento.js
+```

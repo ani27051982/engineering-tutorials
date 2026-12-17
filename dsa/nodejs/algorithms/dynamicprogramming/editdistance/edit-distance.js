@@ -34,3 +34,49 @@ export function editDistance(a, b) {
   }
   return prev[b.length];
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link editDistance}: the classic kitten/sitting pair, a mixed example,
+ * identical strings, case sensitivity and an empty string.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/dynamicprogramming/editdistance/edit-distance.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Edit distance (Levenshtein) ==');
+  // kitten -> sitten (substitute) -> sittin (substitute) -> sitting (insert): 3 edits.
+  run('editDistance("kitten", "sitting")', () => editDistance('kitten', 'sitting'));
+  run('editDistance("horse", "ros")', () => editDistance('horse', 'ros'));
+  run('editDistance("same", "same")', () => editDistance('same', 'same'));
+  run('editDistance("a", "A") (case-sensitive)', () => editDistance('a', 'A'));
+  // There is no error path: from "" every character must be inserted.
+  run('edge case: editDistance("", "abc")', () => editDistance('', 'abc'));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

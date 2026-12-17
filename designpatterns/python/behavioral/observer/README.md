@@ -58,3 +58,14 @@ assert log == ["billing:o1", "email:o1"]
   next subscriber; there is a named regression test for this).
 - Storing subscribers in a `set`: delivery order becomes arbitrary.
 - Allowing duplicate subscriptions, so one subscriber gets every event twice.
+
+## How to run
+
+The `main()` at the end of [event_bus.py](event_bus.py) is a runnable demo
+(subscribers on topics, duplicate subscribe, unsubscribe during delivery, a
+failing subscriber); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m behavioral.observer.event_bus
+```

@@ -78,3 +78,28 @@ def _merge_by_y(left: list[Point], right: list[Point]) -> list[Point]:
     merged.extend(left[i:])
     merged.extend(right[j:])
     return merged
+
+
+def main() -> None:
+    """Find the closest pair of points by splitting the plane, then too few points.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.divideandconquer.closestpair.closest_pair
+    """
+    print("== Closest pair of points ==")
+    points = [[2, 3], [12, 30], [40, 50], [5, 1], [12, 10], [3, 4]]
+    # The result is the SQUARED distance: it stays an exact integer, no square root needed.
+    print(f"closest_pair({points}) -> {closest_pair(points)} ([2, 3] and [3, 4]: 1^2 + 1^2)")
+    print(
+        f"closest_pair([[0, 0], [0, 0], [9, 9]]) -> {closest_pair([[0, 0], [0, 0], [9, 9]])} "
+        "(duplicate points)"
+    )
+    try:
+        closest_pair([[1, 1]])
+    except ValueError as error:
+        print(f"closest_pair([[1, 1]]) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

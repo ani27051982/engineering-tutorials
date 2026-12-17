@@ -204,3 +204,56 @@ export class DiscoveryClient {
     return healthy[n % healthy.length];
   }
 }
+
+/**
+ * Runnable demo: three instances of `orders` register, a client spreads
+ * calls over them round robin, one instance stops sending heartbeats and
+ * drops out after the TTL, and finally every instance has expired. A fake
+ * clock (`now`) moves time forward, so nothing waits. Also shows the errors
+ * for an unknown service and a heartbeat from an expired instance.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/servicediscovery/service-discovery.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Service Discovery: registry, heartbeats, round robin ==');
+  let now = 0;
+  const registry = new ServiceRegistry({ ttlMs: 10_000, now: () => now });
+  registry.register('orders', 'o-1', '10.0.0.1:8080');
+  registry.register('orders', 'o-2', '10.0.0.2:8080');
+  registry.register('orders', 'o-3', '10.0.0.3:8080');
+  const client = new DiscoveryClient(registry);
+  const picks = [1, 2, 3, 4].map(() => client.nextInstance('orders').instanceId);
+  console.log(`t=0 nextInstance x4 -> ${picks.join(', ')}`);
+  now = 6_000;
+  // o-3 is silent; the other two keep renewing their lease.
+  registry.heartbeat('orders', 'o-1');
+  registry.heartbeat('orders', 'o-2');
+  now = 10_000;
+  const healthy = registry.healthyInstances('orders').map((i) => i.instanceId);
+  // At exactly ttlMs since its last heartbeat an instance counts as expired.
+  console.log(`t=10000 healthyInstances -> [${healthy.join(', ')}] (o-3 expired at exactly the TTL)`);
+  console.log(`t=10000 evictExpired() -> removed ${registry.evictExpired()}`);
+  try {
+    registry.heartbeat('orders', 'o-3');
+  } catch (err) {
+    console.log(`heartbeat(o-3) -> error: ${err.name}: ${err.message}`);
+  }
+  console.log(`deregister(o-2) -> ${registry.deregister('orders', 'o-2')}; next -> ${client.nextInstance('orders').address}`);
+  now = 16_000;
+  try {
+    client.nextInstance('orders');
+  } catch (err) {
+    console.log(`t=16000 nextInstance('orders') -> error: ${err.name}: ${err.message}`);
+  }
+  try {
+    registry.healthyInstances('payments');
+  } catch (err) {
+    console.log(`healthyInstances('payments') -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

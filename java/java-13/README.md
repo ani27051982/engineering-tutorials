@@ -226,7 +226,7 @@ the property only as a temporary escape hatch (it was removed later).
   300); `-XX:-ZUncommit` turns it off. The integration test starts a JVM with the flags and reads
   the final values from `-XX:+PrintFlagsFinal`.
 
-## Run it
+## How to run
 
 ```bash
 export JAVA_HOME=/path/to/jdk-13     # exactly 13: the preview code needs it
@@ -243,6 +243,39 @@ java --enable-preview -cp target/classes com.tutorials.java13.switchexpressions.
 ```
 
 Run the demos from this folder: the CDS example reads `samples/` with a relative path.
+
+### Run the examples
+
+Every class in the table below has its own `main`, which prints the same deterministic demo that
+the regression suite compares with `tests/regression/golden/`. From this folder, on the JDK in
+`.java-version`:
+
+```bash
+make run DEMO=com.tutorials.java13.textblocks.TextBlocksExample   # one example
+make run-all      # compile once, then every class in the table; stops at the first failure
+make list-mains   # the classes run-all runs
+```
+
+Without make, with the JVM flags the test JVM gets from `pom.xml` (the Makefile's `JAVA_FLAGS`):
+
+```bash
+mvn -q compile && java --enable-preview -cp target/classes \
+     com.tutorials.java13.textblocks.TextBlocksExample
+```
+
+### Main class per feature
+
+| Feature | Main class |
+|---|---|
+| `ByteBuffer` absolute bulk `get`/`put`, `slice(index, length)` | `com.tutorials.java13.bytebuffer.ByteBufferBulkExample` |
+| Dynamic CDS archives; ZGC: uncommit unused memory | `com.tutorials.java13.jvm.JvmFeaturesExample` |
+| Japanese era Reiwa (`JapaneseEra.REIWA`), Unicode 12.1 | `com.tutorials.java13.reiwa.ReiwaEraExample` |
+| Reimplement the legacy Socket API | `com.tutorials.java13.socket.LegacySocketExample` |
+| Switch expressions with `yield` | `com.tutorials.java13.switchexpressions.SwitchYieldExample` |
+| `String.stripIndent`, `translateEscapes`, `formatted` | `com.tutorials.java13.textblockapi.TextBlockStringMethodsExample` |
+| Text blocks | `com.tutorials.java13.textblocks.TextBlocksExample` |
+| `DocumentBuilderFactory.newDefaultNSInstance` / `newNSInstance` | `com.tutorials.java13.xml.NamespaceAwareXmlExample` |
+| `FileSystems.newFileSystem(Path)` and `(Path, Map)` | `com.tutorials.java13.zipfs.ZipFileSystemExample` |
 
 ## Upgrading from Java 12
 

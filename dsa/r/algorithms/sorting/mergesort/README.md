@@ -48,3 +48,11 @@ merge_sort_by_key(list(list(2, "x"), list(1, "y"), list(2, "z")))   # (1,y) (2,x
   the sort is no longer stable.
 * Forgetting to copy the leftover tail of one side.
 * Growing the output with `c(out, x)` in a loop: O(n²) in R. Preallocate.
+
+## How to run
+[`merge_sort.R`](merge_sort.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/sorting/mergesort/merge_sort.R
+```

@@ -45,6 +45,14 @@ connected_components(5, list(c(4, 3), c(1, 0)))   # list(c(0, 1), 2, c(3, 4))
 * Growing each component with `c(members, u)`: O(size²) in R. Fill a
   preallocated buffer.
 
+## How to run
+[`connected_components.R`](connected_components.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/graphtraversal/connectedcomponents/connected_components.R
+```
+
 ## Related lessons
 [bfs](../bfs/README.md), [bipartitecheck](../bipartitecheck/README.md),
 [kosaraju](../../graphordering/kosaraju/README.md), [kruskal](../../minimumspanningtree/kruskal/README.md).

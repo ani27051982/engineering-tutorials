@@ -71,3 +71,50 @@ export function kosaraju(n, edges) {
   }
   return normaliseGroups(components);
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link kosaraju}: the strongly connected components of a small directed
+ * graph, a DAG (all singletons), a self-loop and the error for a bad endpoint.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/graphordering/kosaraju/kosaraju.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log("== Kosaraju's strongly connected components ==");
+  // Two cycles 0 -> 1 -> 2 -> 0 and 3 -> 4 -> 3, linked one way by 2 -> 3, plus 5 alone.
+  const edges = [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 3], [4, 5]];
+  // Pass 1 records finish order; pass 2 runs DFS on the reversed graph in reverse finish order.
+  run(`kosaraju(6, ${show(edges)})`, () => kosaraju(6, edges));
+  run('DAG 0 -> 1 -> 2 (every vertex alone)', () => kosaraju(3, [[0, 1], [1, 2]]));
+  run('self-loop 0 -> 0 does not merge anything', () => kosaraju(2, [[0, 0]]));
+  run('edge case: no vertices', () => kosaraju(0, []));
+  run('error: edge [0, 2] with 2 vertices', () => kosaraju(2, [[0, 2]]));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

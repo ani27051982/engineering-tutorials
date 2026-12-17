@@ -2,6 +2,7 @@ package algorithms.searching.exponentialsearch;
 
 import algorithms.searching.binarysearch.BinarySearch;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -49,5 +50,35 @@ public final class ExponentialSearch {
         int to = (int) Math.min(bound, n - 1) + 1; // exclusive
         int i = from + BinarySearch.lowerBound(sorted.subList(from, to), target);
         return i < to && sorted.get(i).compareTo(target) == 0 ? i : -1;
+    }
+
+    /**
+     * Demo of exponential search: doubles a bound (1, 2, 4, 8, ...) until it passes the target,
+     * then binary searches that range, which is fast when the target is near the front. Shows a
+     * hit, duplicates, a miss, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.searching.exponentialsearch.ExponentialSearch}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Exponential search ==");
+        List<Integer> sorted = new ArrayList<>();
+        for (int i = 0; i < 100; i++) {
+            sorted.add(i * 2); // 0, 2, ..., 198
+        }
+        System.out.println("list -> 0, 2, 4, ..., 198 (100 values)");
+        // 6 is at index 3: the bound only grows to 4 before the binary search, whatever the length.
+        System.out.println("exponentialSearch(list, 6) -> " + exponentialSearch(sorted, 6));
+        System.out.println("exponentialSearch(list, 150) -> " + exponentialSearch(sorted, 150));
+        System.out.println("exponentialSearch(list, 151) -> " + exponentialSearch(sorted, 151) + " (not found)");
+        System.out.println("exponentialSearch([1, 3, 3, 3, 9], 3) -> " + exponentialSearch(List.of(1, 3, 3, 3, 9), 3) + " (first match)");
+        // Edge case: an empty list.
+        System.out.println("exponentialSearch([], 1) -> " + exponentialSearch(List.<Integer>of(), 1));
+        try {
+            exponentialSearch(sorted, null);
+        } catch (NullPointerException e) {
+            System.out.println("exponentialSearch(list, null) -> error: NullPointerException (null cannot be compared)");
+        }
     }
 }

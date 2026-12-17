@@ -48,6 +48,16 @@ A negative `n` throws `IllegalArgumentException`.
 - Forgetting to unmark on the way back, so later branches see phantom queens.
 - Adding the live `columns` array instead of a copy.
 
+## How to run
+`NQueens` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.backtracking.nqueens.NQueens
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.backtracking.nqueens.NQueens
+```
+
 ## Related lessons
 - [sudokusolver](../sudokusolver/README.md), [permutations](../permutations/README.md): the same
   choose / recurse / undo pattern (a solution is a permutation of columns with extra rules).

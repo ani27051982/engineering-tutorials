@@ -95,4 +95,48 @@ public final class OrderService {
         }
         return order;
     }
+
+    /**
+     * Runnable demo of the Database per Service lesson: the order service keeps its own orders and
+     * never reads the customer table; it reserves and releases credit through the customer
+     * service's API, which owns the credit rule. Then the shared-database anti-pattern: a second
+     * writer with a copied, outdated rule over-commits a customer.
+     *
+     * <p>Run from {@code designpatterns/java}:
+     * {@code make run CLASS=microservices.databaseperservice.OrderService}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Database per Service: OrderService + CustomerService ==");
+        CustomerService customers = new CustomerService();
+        customers.registerCustomer("c1", 10_000);
+        OrderService orders = new OrderService(customers);
+        System.out.println("registerCustomer(c1, limit 10000) -> available " + customers.availableCredit("c1"));
+        Order o1 = orders.placeOrder("o1", "c1", 6_000);
+        System.out.println("placeOrder(o1, 6000) -> " + o1 + ", available " + customers.availableCredit("c1"));
+        try {
+            orders.placeOrder("o2", "c1", 6_000);
+        } catch (CreditLimitExceededException e) {
+            System.out.println("placeOrder(o2, 6000) -> error: " + e.getMessage() + "; o2 stored: "
+                    + orders.getOrder("o2").isPresent());
+        }
+        orders.cancelOrder("o1");
+        System.out.println("cancelOrder(o1) -> status " + orders.orderStatus("o1") + ", available "
+                + customers.availableCredit("c1"));
+        try {
+            orders.placeOrder("o3", "c9", 100);
+        } catch (UnknownCustomerException e) {
+            System.out.println("placeOrder(o3, unknown customer c9) -> error: " + e.getMessage());
+        }
+
+        // Anti-pattern for contrast: two services writing the same customer row.
+        SharedDatabase db = new SharedDatabase();
+        db.customers().put("c1", new SharedDatabase.CustomerRow(10_000));
+        SharedDatabaseOrderService shared = new SharedDatabaseOrderService(db);
+        shared.placeOrder("o1", "c1", 6_000);
+        shared.placeOrder("o2", "c1", 6_000);
+        System.out.println("shared database, two orders of 6000 against limit 10000 -> overCommitted(c1) = "
+                + db.overCommitted("c1") + " (each order checked only its own amount)");
+    }
 }

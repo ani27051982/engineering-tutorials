@@ -48,3 +48,30 @@ def topological_sort_kahn(n: int, edges: Iterable[Edge]) -> list[int]:
             if indegree[v] == 0:
                 ready.enqueue(v)
     return order if len(order) == n else []
+
+
+def main() -> None:
+    """Order tasks so every prerequisite comes first, using in-degrees; then a cycle and a bad edge.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.graphordering.topologicalsortkahn.topological_sort_kahn
+    """
+    print("== Topological sort (Kahn) ==")
+    # 0 = shop, 1 = cook, 2 = set table, 3 = eat: an edge u -> v means "u before v".
+    edges = [[0, 1], [1, 3], [2, 3]]
+    print(f"topological_sort_kahn(4, {edges}) -> {topological_sort_kahn(4, edges)}")
+    # A cycle leaves vertices whose in-degree never reaches 0, so no order exists.
+    print(
+        "topological_sort_kahn(3, [[0, 1], [1, 2], [2, 0]]) -> "
+        f"{topological_sort_kahn(3, [[0, 1], [1, 2], [2, 0]])} (cycle)"
+    )
+    print(f"topological_sort_kahn(3, []) -> {topological_sort_kahn(3, [])}")
+    try:
+        topological_sort_kahn(2, [[0, 5]])
+    except IndexError as error:
+        print(f"topological_sort_kahn(2, [[0, 5]]) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

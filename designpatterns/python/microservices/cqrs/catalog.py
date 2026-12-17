@@ -215,3 +215,47 @@ class CatalogProjector:
     def lag(self) -> int:
         """How many events the view has not seen yet."""
         return self._write_model.last_position() - self._view.checkpoint()
+
+
+def main() -> None:
+    """Demo: commands change the write model, a projector feeds the read model, and the view can lag.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.cqrs.catalog
+    """
+    print("== CQRS (product catalogue) ==")
+    write = CatalogWriteModel()
+    view = ProductListView()
+    projector = CatalogProjector(write, view)
+    write.create_product("lamp-1", "Desk lamp", "home", 2_999)
+    write.create_product("mug-1", "Mug", "kitchen", 899)
+    write.adjust_stock("lamp-1", 5)
+    print(f"3 commands -> last position {write.last_position()}, view lag {projector.lag()}")
+    # Until the projector runs, queries still see the old (empty) view: eventual consistency.
+    print(f"list_category('home') before projecting -> {view.list_category('home')}")
+    print(f"project() -> applied {projector.project()}, checkpoint {view.checkpoint()}")
+    print(f"categories() -> {view.categories()}")
+    print(f"list_category('home') -> {view.list_category('home')}")
+    write.change_price("mug-1", 1_099)
+    projector.project()
+    print(f"change_price('mug-1', 1099), project -> {view.list_category('kitchen')}")
+    print(f"project() again -> applied {projector.project()} (idempotent: nothing new)")
+    print(f"list_category('garden') (edge case) -> {view.list_category('garden')}")
+    try:
+        write.adjust_stock("mug-1", -1)
+    except CommandRejectedError as exc:
+        print(f"adjust_stock('mug-1', -1) with 0 in stock -> error: {exc}")
+    try:
+        write.create_product("lamp-1", "Lamp", "home", 100)
+    except CommandRejectedError as exc:
+        print(f"create_product('lamp-1', ...) again -> error: {exc}")
+    try:
+        write.change_price("lamp-1", 0)
+    except CommandRejectedError as exc:
+        print(f"change_price('lamp-1', 0) -> error: {exc}")
+    print(f"rejected commands recorded no event -> last position {write.last_position()}")
+
+
+if __name__ == "__main__":
+    main()

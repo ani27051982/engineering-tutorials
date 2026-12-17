@@ -80,3 +80,14 @@ root.findByExtension('txt');  // ['root/c.txt', 'root/docs/a.txt']
   bypass the checks in `add()`.
 - Sorting with `localeCompare`: output then differs between machines and from
   the other languages.
+
+## How to run
+
+`file-system.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node structural/composite/file-system.js
+```

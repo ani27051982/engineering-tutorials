@@ -8,6 +8,17 @@
 Both implement the `Graph` trait in [`mod.rs`](mod.rs), so code written against the trait works with
 either one.
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `graph`.
+
+```bash
+cd dsa/rust
+cargo run --example graph    # or: make run EXAMPLE=graph
+```
+
 ## What it is
 
 A graph is a set of vertices joined by edges: road networks, social networks, dependencies between

@@ -63,3 +63,14 @@ assert checkout.total(1000, 10) == 9000
   exactly at the threshold.
 - Letting the context inspect the strategy's type (`if isinstance(s, Bulk)`),
   which defeats the pattern.
+
+## How to run
+
+The `main()` at the end of [pricing.py](pricing.py) is a runnable demo (one
+`Checkout` priced with three strategies swapped at run time); run it from the
+language folder:
+
+```bash
+cd designpatterns/python
+python3 -m behavioral.strategy.pricing
+```

@@ -67,3 +67,14 @@ customers.availableCredit('c1'); // 10000
 - Storing the order before the credit check succeeds.
 - A non-idempotent release: a retried compensation hands out extra credit.
 - Calling another service inside a local database transaction and assuming both commit together.
+
+## How to run
+
+`database-per-service.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/databaseperservice/database-per-service.js
+```

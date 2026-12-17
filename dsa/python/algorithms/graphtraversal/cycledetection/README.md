@@ -55,6 +55,14 @@ assert has_cycle(2, [[0, 1], [1, 0]], directed=False) is True                   
 * Undirected graphs that do not skip the arrival edge at all: every edge looks like a cycle.
 * Starting only from vertex 0: cycles in other components are missed.
 
+## How to run
+Run the demo in `main()` at the end of `cycle_detection.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.graphtraversal.cycledetection.cycle_detection
+```
+
 ## Related lessons
 [dfs](../dfs/README.md), [topologicalsortdfs](../../graphordering/topologicalsortdfs/README.md),
 [kruskal](../../minimumspanningtree/kruskal/README.md) (union-find cycle test).

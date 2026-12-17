@@ -56,6 +56,14 @@ kmp_search("aabaabaaab", "aabaa")       # 0 3 (overlapping)
 * Off-by-one between 0-based `pi` indices and R's 1-based vectors
   (`pi[k - 1]` in the formula is `pi[k]` in R).
 
+## How to run
+[`kmp_search.R`](kmp_search.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/stringmatching/kmp/kmp_search.R
+```
+
 ## Related lessons
 * [zalgorithm](../zalgorithm/README.md): another linear prefix-matching table.
 * [naive](../naive/README.md): the baseline.

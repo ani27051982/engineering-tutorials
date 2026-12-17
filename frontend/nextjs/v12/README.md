@@ -19,7 +19,7 @@ This folder builds the same five screens as every other frontend tutorial
 | Language | TypeScript 4.9 |
 | Tests | Jest 29 through `next/jest` (SWC), Testing Library (React 14) |
 
-## Run it
+## How to run
 
 ```bash
 nvm use                 # Node 16

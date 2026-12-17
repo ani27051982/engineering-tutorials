@@ -193,3 +193,54 @@ export class AccessControlProxy {
     return this.#service.fetch(key);
   }
 }
+
+/**
+ * Runnable demo: a `CachingProxy` in front of a slow backend serves repeat
+ * reads from the cache, coalesces two concurrent reads into one backend
+ * call, expires entries after the TTL (driven by a fake clock, so no real
+ * waiting) and does not cache failures. Then an `AccessControlProxy` lets an
+ * admin read an `admin:` key and refuses a plain user.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node structural/proxy/data-proxy.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+async function main() {
+  console.log('== Proxy: caching and access control ==');
+  let clock = 0;
+  const backend = new SlowDataService({ 'user:1': 'Ada', 'admin:salary': 9000 }, { failKeys: ['user:9'] });
+  const cache = new CachingProxy(backend, { ttlMs: 1000, now: () => clock });
+  const read = async (label, key) => {
+    try {
+      const value = await cache.fetch(key);
+      console.log(`${label} fetch('${key}') -> ${value} (backend calls ${backend.calls}, hits ${cache.hits}, misses ${cache.misses})`);
+    } catch (err) {
+      console.log(`${label} fetch('${key}') -> error: ${err.name}: ${err.message} (cached entries ${cache.size})`);
+    }
+  };
+  await read('t=0', 'user:1');
+  await read('t=0', 'user:1');
+  // Two callers in flight at once share one promise, so the backend sees one call.
+  const [x, y] = await Promise.all([cache.fetch('admin:salary'), cache.fetch('admin:salary')]);
+  console.log(`two concurrent fetch('admin:salary') -> ${x}, ${y} (backend calls ${backend.calls})`);
+  clock = 1500;
+  await read('t=1500 (after TTL)', 'user:1');
+  await read('t=1500', 'user:404');
+  // A rejected promise is evicted, so the next call retries the backend.
+  await read('t=1500', 'user:9');
+
+  const policy = { 'admin:': 'admin' };
+  const adminView = new AccessControlProxy(backend, { name: 'root', roles: ['admin'] }, policy);
+  const userView = new AccessControlProxy(backend, { name: 'bob', roles: ['user'] }, policy);
+  console.log(`root fetch('admin:salary') -> ${await adminView.fetch('admin:salary')}`);
+  console.log(`bob fetch('user:1') -> ${await userView.fetch('user:1')}`);
+  try {
+    await userView.fetch('admin:salary');
+  } catch (err) {
+    console.log(`bob fetch('admin:salary') -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

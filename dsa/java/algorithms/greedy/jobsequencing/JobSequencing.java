@@ -86,4 +86,30 @@ public final class JobSequencing {
         }
         return new Schedule(profit, schedule.size(), schedule);
     }
+
+    /**
+     * Demo of job sequencing with deadlines: jobs are taken by profit, each into the latest free
+     * slot before its deadline. Shows a skipped job, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.greedy.jobsequencing.JobSequencing}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Job sequencing ==");
+        List<Job> jobs = List.of(new Job("a", 2, 100), new Job("b", 1, 19), new Job("c", 2, 27),
+                new Job("d", 1, 25), new Job("e", 3, 15));
+        System.out.println("jobs (id, deadline, profit) -> a 2 100, b 1 19, c 2 27, d 1 25, e 3 15");
+        // a takes slot 2 (its latest), c then takes slot 1, so d and b (deadline 1) find no slot.
+        Schedule s = jobSequencing(jobs);
+        System.out.println("jobSequencing -> slots " + s.schedule() + ", " + s.count() + " jobs, profit " + s.profit());
+        // Edge case: no jobs.
+        Schedule none = jobSequencing(List.of());
+        System.out.println("jobSequencing([]) -> slots " + none.schedule() + ", profit " + none.profit());
+        try {
+            jobSequencing(List.of(new Job("z", 0, 10)));
+        } catch (IllegalArgumentException e) {
+            System.out.println("jobSequencing([z with deadline 0]) -> error: " + e.getMessage());
+        }
+    }
 }

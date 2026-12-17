@@ -69,6 +69,16 @@ StringFunctions.longestCommonPrefix(List.of("flower", "flow", "flight"));  // "f
 - Anagram check with `toLowerCase()` or stripped spaces when the rule says case and spaces count.
 - `longestCommonPrefix` indexing past the end of a shorter string.
 
+## How to run
+`TextBuilder` has a `main` that demonstrates this lesson (it covers `StringFunctions` too) and
+prints each step. From the repository root:
+```bash
+cd dsa/java
+make run CLASS=datastructures.string.TextBuilder
+# or, without make:
+mvn -q compile && java -cp target/classes datastructures.string.TextBuilder
+```
+
 ## Related lessons
 [array](../array/README.md) (the same doubling growth), [trie](../trie/README.md) (prefixes),
 [stringmatching](../../algorithms/stringmatching/README.md),

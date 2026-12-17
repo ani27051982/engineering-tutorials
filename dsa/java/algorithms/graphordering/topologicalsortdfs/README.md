@@ -45,6 +45,16 @@ TopologicalSortDfs.topologicalSortDfs(3, new int[][] {{0, 1}, {1, 2}, {2, 0}}); 
   like a cycle, or real cycles are missed. You need the GREY state.
 - Appending the vertex when it is first visited (pre-order) instead of when it finishes.
 
+## How to run
+`TopologicalSortDfs` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.graphordering.topologicalsortdfs.TopologicalSortDfs
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.graphordering.topologicalsortdfs.TopologicalSortDfs
+```
+
 ## Related lessons
 [topologicalsortkahn](../topologicalsortkahn/README.md),
 [cycledetection](../../graphtraversal/cycledetection/README.md), [kosaraju](../kosaraju/README.md)

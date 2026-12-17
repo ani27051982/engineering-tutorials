@@ -34,3 +34,51 @@ export function countSetBits(n) {
   }
   return count;
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link countSetBits}: a few numbers with their binary form, zero, the
+ * largest allowed value and the error outside `[0, 2^31)`.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/bitmanipulation/countsetbits/count-set-bits.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Count set bits (Kernighan) ==');
+  // Each loop step clears the lowest set bit with n & (n - 1): 12 (1100) takes two steps.
+  for (const n of [12, 7, 255, 1024]) {
+    run(`countSetBits(${n}) [${n.toString(2)}]`, () => countSetBits(n));
+  }
+  run('edge case: countSetBits(0)', () => countSetBits(0));
+  run('countSetBits(2^31 - 1) (largest allowed)', () => countSetBits(2 ** 31 - 1));
+  // 2^31 would wrap to a negative number under JavaScript's 32-bit &, so it is rejected.
+  run('error: countSetBits(2^31)', () => countSetBits(2 ** 31));
+  run('error: countSetBits(-1)', () => countSetBits(-1));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

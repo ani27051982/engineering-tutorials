@@ -75,3 +75,17 @@ _ = orders.CancelOrder("o1")                    // credit is 10000 again
 * Storing the order before the credit check succeeds.
 * A non-idempotent release: a retried compensation hands out extra credit.
 * Calling another service inside a local database transaction and assuming both commit together.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./microservices/databaseperservice/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

@@ -41,6 +41,16 @@ There are no error cases. Sums are computed in `long`.
 - Reusing one position twice (`lo` must start at `i + 1`).
 - Sorting the caller's array in place.
 
+## How to run
+`ThreeSum` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.twopointers.threesum.ThreeSum
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.twopointers.threesum.ThreeSum
+```
+
 ## Related lessons
 - [pairsum](../pairsum/README.md): the inner loop.
 - [sorting](../../sorting/README.md): the sort that makes two pointers possible.

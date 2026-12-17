@@ -160,6 +160,26 @@ contracts in [`dsa/contracts/`](dsa/contracts) and
 tie-breaks and error cases for the fixtures. If any language drifts from the others, its
 regression suite fails.
 
+## Running a lesson
+
+Every lesson can be run on its own, and its README has a **How to run** section with the
+exact command. The `main` lives in the lesson's own file wherever the language allows it; Go
+and Rust cannot run `main` from a library file, so their demo sits next to the lesson.
+
+| Language | Where the entry point is | Run one lesson (from the language folder) |
+|---|---|---|
+| Java | `public static void main` in the lesson class | `make run CLASS=datastructures.array.DynamicArray` |
+| Python | `if __name__ == "__main__":` in the lesson module | `python3 -m datastructures.array.dynamic_array` |
+| Node.js | `main()` guarded by `process.argv[1] === import.meta.filename` | `node datastructures/array/dynamic-array.js` |
+| Go | `<lesson>/demo/main.go` | `go run ./datastructures/array/demo` |
+| Rust | `<lesson>/demo.rs`, an `[[example]]` in `Cargo.toml` | `cargo run --example array` |
+| R | `if (sys.nframe() == 0L)` block in the lesson file | `Rscript datastructures/array/dynamic_array.R` |
+
+`make run-all` in any language folder, system-design project or `java/java-<N>` runs every
+entry point in it; `make run-all` at the root runs them all (`LANG=go` picks one language).
+CI runs `make run-all` after the tests. `java/java-<N>`: `make run DEMO=<class>`; `spring/` and
+`frontend/` apps: `make run` / `make dev`.
+
 ## Running the tests
 
 Every project has the same four targets:

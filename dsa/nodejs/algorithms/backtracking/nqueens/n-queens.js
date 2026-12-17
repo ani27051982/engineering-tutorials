@@ -79,3 +79,51 @@ export function nQueensCount(n) {
   search(n, () => { count += 1; });
   return count;
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link nQueensSolutions} and {@link nQueensCount}: the two 4-queens boards
+ * drawn out, the counts for n = 0..8, the boards with no solution and the error for negative n.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/backtracking/nqueens/n-queens.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== N-Queens ==');
+  // Each solution lists the queen's column for rows 0, 1, 2, ...
+  for (const solution of nQueensSolutions(4)) {
+    console.log(`n = 4 solution ${show(solution)}:`);
+    for (const col of solution) console.log(`  ${'. '.repeat(col)}Q ${'. '.repeat(4 - col - 1)}`.trimEnd());
+  }
+  run('nQueensCount(0..8)', () => Array.from({ length: 9 }, (_, n) => nQueensCount(n)));
+  // n = 2 and n = 3 have no solution; n = 0 has one, the empty board.
+  run('edge case: nQueensSolutions(3), nQueensSolutions(0)', () => [nQueensSolutions(3), nQueensSolutions(0)]);
+  run('error: nQueensCount(-1)', () => nQueensCount(-1));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

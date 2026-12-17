@@ -2,6 +2,18 @@
 
 Package `microservices.backendforfrontend` · tests: `tests/unit/microservices/backendforfrontend/`, plus the integration and regression suites (`backendforfrontend.json`).
 
+## How to run
+
+`MobileBff.java` has a `main` that runs this lesson on a small example and prints one line per step: one general catalog service, two BFFs that shape it for their client. The mobile BFF returns small pages of slim cards with thumbnails and a `nextPage` cursor; the web BFF returns bigger pages with totals and full details plus related products. An invalid page and an unknown product are rejected.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.backendforfrontend.MobileBff
+# or without make:
+mvn -q compile && java -cp target/classes microservices.backendforfrontend.MobileBff
+```
+
 ## What it is
 One backend **per kind of client**, usually owned by the team that builds that client. Each BFF calls the same general-purpose domain services and shapes the answer to what its screens need. Here one `CatalogService` (the product domain service) sits behind a `MobileBff` and a `WebBff`.
 

@@ -89,3 +89,17 @@ let page = catalog.execute(|| fetch_page("sku-1"))?; // payments cannot block th
 * Letting the synchronous wrapper grab a free slot while others wait in the
   queue (it would overtake them).
 * No timeout on the protected call: a hung call holds its slot forever.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example microservices_bulkhead
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

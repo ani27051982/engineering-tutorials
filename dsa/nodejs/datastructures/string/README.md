@@ -84,6 +84,16 @@ rleDecode('12a1b');                   // 'aaaaaaaaaaaab'
 - RLE that omits counts of 1 (`"3ab2c"`) or reads one digit per count (`"12a"` ≠ `"1"` + `"2a"`).
 - `isAnagram` by sorting: correct, but O(n log n); a count table is O(n).
 
+## How to run
+`string-builder.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+The same demo also exercises the string functions in `string-functions.js`.
+
+```bash
+cd dsa/nodejs
+node datastructures/string/string-builder.js
+```
+
 ## Related lessons
 - [`../array`](../array/README.md): the doubling growth the builder reuses.
 - [`../trie`](../trie/README.md): many strings sharing prefixes.

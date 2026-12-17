@@ -50,6 +50,15 @@ bellmanFord(2, [[0, 1, -1]], false, 0);                                  // thro
 - Doing a single pass: edges listed "backwards" need several rounds.
 - Forgetting that an undirected negative edge is a negative cycle by itself.
 
+## How to run
+`bellman-ford.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/shortestpath/bellmanford/bellman-ford.js
+```
+
 ## Related lessons
 [dijkstra](../dijkstra/README.md) (faster, non-negative weights) ·
 [floydwarshall](../floydwarshall/README.md) (all pairs)

@@ -2,6 +2,18 @@
 
 Package `microservices.databaseperservice` · tests: `tests/unit/microservices/databaseperservice/`, plus the integration and regression suites. Behaviour matches `fixtures/regression/databaseperservice.json`; the exact rules are in `designpatterns/contracts/microservices_data.md`.
 
+## How to run
+
+`OrderService.java` has a `main` that runs this lesson on a small example and prints one line per step: the order service keeps its own orders and never reads the customer table; it reserves and releases credit through the customer service's API, which owns the credit rule. Then the shared-database anti-pattern: a second writer with a copied, outdated rule over-commits a customer.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.databaseperservice.OrderService
+# or without make:
+mvn -q compile && java -cp target/classes microservices.databaseperservice.OrderService
+```
+
 ## Concept
 Each service owns its data and other services reach it only through the owner's API, never by reading or writing its tables. `OrderService` keeps orders in its own private map and holds a reference to the customer *service*; `CustomerService` keeps customers and credit reservations in a private map that no other class can reach.
 

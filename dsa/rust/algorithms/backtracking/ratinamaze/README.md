@@ -2,6 +2,17 @@
 
 `rat_in_maze` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `backtracking_ratinamaze`.
+
+```bash
+cd dsa/rust
+cargo run --example backtracking_ratinamaze    # or: make run EXAMPLE=backtracking_ratinamaze
+```
+
 ## What it is
 
 A grid of 0s (walls) and 1s (open cells); the rat starts top-left and must reach bottom-right,

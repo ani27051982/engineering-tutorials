@@ -40,3 +40,11 @@ bfs(6, edges, directed = FALSE, source = 0)   # 0 1 2 3 4 5
   vertex can then be queued many times.
 * Using a stack instead of a queue (that is a DFS-like order).
 * Growing the result with `c(order, u)` in a loop: O(V²) in R. Preallocate.
+
+## How to run
+[`bfs.R`](bfs.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/graphtraversal/bfs/bfs.R
+```

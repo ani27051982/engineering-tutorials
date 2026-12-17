@@ -7,6 +7,18 @@ id, promotes the canary through 1, 5, 25, 50 and 100 percent, keeps metrics
 per version and rolls back to 0 percent by itself when the canary's error rate
 in the current stage exceeds a threshold.
 
+## How to run
+
+`CanaryRelease.java` has a `main` that runs this lesson on a small example and prints one line per step: users are placed in stable FNV-1a buckets 0..99, so the same user always sees the same version. A healthy canary is promoted through the stages 1, 5, 25, 50, 100 % (the share of 200 users on the canary is counted at each stage); a broken canary is rolled back automatically once its error rate passes the threshold.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.canary.CanaryRelease
+# or without make:
+mvn -q compile && java -cp target/classes microservices.canary.CanaryRelease
+```
+
 ## How it works
 
 - **Stable bucket.** `stable_bucket(user_id) = fnv1a32(user_id) mod 100`,

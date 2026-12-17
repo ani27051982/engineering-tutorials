@@ -43,6 +43,14 @@ exponential_search(c(2, 3, 4, 10, 40, 41, 42), 10)   # 3
   the end.
 * Stopping the doubling on `items[bound] <= target` and losing the leftmost copy.
 
+## How to run
+[`exponential_search.R`](exponential_search.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/searching/exponentialsearch/exponential_search.R
+```
+
 ## Related lessons
 [binarysearch](../binarysearch/README.md) (the second phase),
 [jumpsearch](../jumpsearch/README.md), [timsort](../../sorting/timsort/README.md).

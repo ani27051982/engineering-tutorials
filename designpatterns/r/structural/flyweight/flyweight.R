@@ -165,3 +165,56 @@ Forest <- R6::R6Class(
   ),
   private = list(tree_factory = NULL, trees = NULL)
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Flyweight lesson: runs only when this file is executed.
+#'
+#' Plants many trees in a Forest; trees of the same kind share one TreeType
+#' from the TreeFactory, and memory_estimate() shows the saving.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript structural/flyweight/flyweight.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Flyweight ==\n")
+  forest <- Forest$new()
+  for (i in 0:5) forest$plant_tree(i * 10, i * 5, "Oak", "green", "rough")
+  for (i in 0:3) forest$plant_tree(i * 7, 100, "Birch", "white", "smooth")
+  forest$plant_tree(50, 50, "Oak", "red", "rough") # a new colour is a new type
+  show("tree_count / type_count", c(forest$tree_count(), forest$type_count()))
+  show("draw()[1]", forest$draw()[1])
+  show("draw()[11]", forest$draw()[11])
+  # 11 trees store only x, y and a reference; the 3 types are stored once.
+  m <- forest$memory_estimate()
+  show("memory_estimate() with / without / saved (bytes)", c(m$with_flyweight, m$without_flyweight, m$saved))
+  f <- forest$factory()
+  # The factory hands back the very same object for the same intrinsic state.
+  show("get_tree_type('Oak','green','rough') twice, identical?",
+       identical(f$get_tree_type("Oak", "green", "rough"), f$get_tree_type("Oak", "green", "rough")))
+  # Edge case: values that would collide if keys were simply pasted together.
+  show("('ab','c','d') vs ('a','bc','d') are different types?",
+       !identical(f$get_tree_type("ab", "c", "d"), f$get_tree_type("a", "bc", "d")))
+  show("get_tree_type('Oak', '', 'rough')", attempt(f$get_tree_type("Oak", "", "rough")))
+})

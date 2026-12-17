@@ -4,6 +4,18 @@ Package `tutorials/dsa/datastructures/balancedtree`: `avl_tree.go`
 (`AVLTree`), `red_black_tree.go` (`RedBlackTree`, CLRS), `balancedtree.go`
 (package doc, `ErrEmpty`).
 
+## How to run
+
+The demo runs the lesson's code on small inputs and prints each step, the
+edge cases and, where the API can fail, the error it returns. Go cannot put a
+runnable `main` in a library package, so the demo is `demo/main.go`, a small
+`package main` next to the lesson. Run it from the language folder:
+
+```bash
+cd dsa/go
+go run ./datastructures/balancedtree/demo
+```
+
 ## What it is
 
 A plain binary search tree (`datastructures/binarysearchtree`) costs O(h)

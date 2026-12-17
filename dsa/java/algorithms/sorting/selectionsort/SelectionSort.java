@@ -1,6 +1,7 @@
 package algorithms.sorting.selectionsort;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -48,5 +49,31 @@ public final class SelectionSort {
             }
         }
         return a;
+    }
+
+    /**
+     * Demo of selection sort: sorts a small list and shows that the input is left untouched, then
+     * that sorted input costs just as much, that it also sorts any {@link Comparable} such as
+     * strings, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.sorting.selectionsort.SelectionSort}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Selection sort ==");
+        List<Integer> input = new ArrayList<>(List.of(5, 2, 9, 1, 5, 6));
+        System.out.println("selectionSort(" + input + ") -> " + selectionSort(input));
+        System.out.println("input afterwards -> " + input + " (a new list is returned)");
+        // Every pass scans the whole unsorted suffix for its minimum, sorted input or not: always O(n^2).
+        System.out.println("selectionSort([1, 2, 3, 4]) -> " + selectionSort(List.of(1, 2, 3, 4)) + " (still n^2/2 comparisons)");
+        System.out.println("selectionSort([pear, fig, apple, kiwi]) -> " + selectionSort(List.of("pear", "fig", "apple", "kiwi")) + " (any Comparable works)");
+        // Edge cases: nothing (or nothing more) to sort.
+        System.out.println("selectionSort([]) -> " + selectionSort(List.<Integer>of()) + ", selectionSort([7]) -> " + selectionSort(List.of(7)));
+        try {
+            selectionSort(Arrays.asList(3, null, 1));
+        } catch (NullPointerException e) {
+            System.out.println("selectionSort([3, null, 1]) -> error: NullPointerException (null cannot be compared)");
+        }
     }
 }

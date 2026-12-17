@@ -52,5 +52,13 @@ assert bitmask_subsets([]) == [[]]
 * `1 << n` overflows 32-bit integers past n = 31 in fixed-width languages; the 20-item cap
   keeps the output manageable anyway.
 
+## How to run
+Run the demo in `main()` at the end of `bitmask_subsets.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.bitmanipulation.bitmasksubsets.bitmask_subsets
+```
+
 ## Related lessons
 [Subsets (backtracking)](../../backtracking/subsets/README.md), [count set bits](../countsetbits/README.md).

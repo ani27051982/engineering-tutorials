@@ -46,5 +46,14 @@ kmpSearch('aaaa', 'aa');                        // [0, 1, 2]
 - Using `if` instead of `while` for the fallback, so only one shorter border is tried.
 - Allowing an empty pattern.
 
+## How to run
+`kmp.js` ends with a small `main()` demo that prints each step. It runs only when the file
+is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/stringmatching/kmp/kmp.js
+```
+
 ## Related lessons
 [naive](../naive/README.md), [zalgorithm](../zalgorithm/README.md), [rabinkarp](../rabinkarp/README.md).

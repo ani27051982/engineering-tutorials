@@ -297,3 +297,43 @@ export class LoginDialog {
 function titleCase(word) {
   return word.charAt(0).toUpperCase() + word.slice(1);
 }
+
+/**
+ * Runnable demo: renders the same `LoginDialog` with the light and the dark
+ * factory, so the client code stays identical while the whole widget family
+ * changes. Also shows the theme lookup (case and spaces ignored), toggling a
+ * checkbox and the two errors (unknown theme, blank label).
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node creational/abstractfactory/widget-factory.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Abstract Factory: themed widgets ==');
+  console.log(`themes() -> [${themes().join(', ')}]`);
+  // LoginDialog only knows WidgetFactory; the family is chosen once, here.
+  for (const theme of themes()) {
+    const dialog = new LoginDialog(factoryFor(theme));
+    console.log(`LoginDialog(${theme}).render() -> ${dialog.render().join(' ')}`);
+  }
+  const dialog = new LoginDialog(factoryFor('dark'));
+  dialog.toggleRemember();
+  console.log(`dark dialog after toggleRemember() -> ${dialog.render()[0]}`);
+  console.log(`factoryFor('  Light ').createButton('OK').render() -> ${factoryFor('  Light ').createButton('OK').render()}`);
+  const box = factoryFor('light').createCheckbox('Newsletter', true);
+  console.log(`light checkbox checked=true -> ${box.render()} (isChecked ${box.isChecked()})`);
+  try {
+    factoryFor('neon');
+  } catch (err) {
+    console.log(`factoryFor('neon') -> error: ${err.name}: ${err.message}`);
+  }
+  try {
+    factoryFor('dark').createButton('   ');
+  } catch (err) {
+    console.log(`createButton('   ') -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

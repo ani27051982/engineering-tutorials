@@ -47,6 +47,16 @@ There are no error cases.
 - Charging 2 for a substitution (that is delete + insert, the LCS-based distance).
 - Comparing case-insensitively when the problem does not ask for it.
 
+## How to run
+`EditDistance` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.dynamicprogramming.editdistance.EditDistance
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.dynamicprogramming.editdistance.EditDistance
+```
+
 ## Related lessons
 - [longestcommonsubsequence](../longestcommonsubsequence/README.md): same table shape; with only
   inserts and deletes the distance is `|a| + |b| - 2 · lcs`.

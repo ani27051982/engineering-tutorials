@@ -88,3 +88,17 @@ _ = rule.String() // "((price * qty) - ((qty / 10) * price))"
   getting `-4` for `-7 / 2`.
 * Short-circuiting `0 * x` and skipping an error in `x`.
 * Accepting leftover tokens: `1 2` must be an error, not `1`.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./behavioral/interpreter/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

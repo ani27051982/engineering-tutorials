@@ -60,3 +60,51 @@ export function kmpSearch(text, pattern) {
   }
   return out;
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link prefixFunction} and {@link kmpSearch}: the failure table, matches
+ * (overlapping too), no match and the error for an empty pattern.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/stringmatching/kmp/kmp.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Knuth-Morris-Pratt ==');
+  // pi[i] = length of the longest proper prefix of pattern[0..i] that is also a suffix of it.
+  run('prefixFunction("ababaca")', () => prefixFunction('ababaca'));
+  run('prefixFunction("aabaaab")', () => prefixFunction('aabaaab'));
+  // On a mismatch the text pointer never moves back; the pattern falls back via pi.
+  run('kmpSearch("ababcabcabababd", "ababd")', () => kmpSearch('ababcabcabababd', 'ababd'));
+  run('kmpSearch("aaaaa", "aaa") (overlapping)', () => kmpSearch('aaaaa', 'aaa'));
+  run('kmpSearch("abc", "d") (no match)', () => kmpSearch('abc', 'd'));
+  run('edge case: prefixFunction("")', () => prefixFunction(''));
+  run('error: kmpSearch("abc", "")', () => kmpSearch('abc', ''));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

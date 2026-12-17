@@ -200,6 +200,17 @@ GET  /accounts                     all summaries
 | Event schema change | old events no longer deserialise | stable `type()` names checked by the golden event log; add upcasters, never edit history |
 | Read-your-own-write | client reads the projection before it caught up | return the new version (ETag) and let the client wait for `version >= n` |
 
+## How to run
+
+`make run` compiles the project and starts the bank API in `BankApplication` on port 8082 (the routes are listed under [The five examples](#the-five-examples)); its `main` serves until stopped, so `make run-all` starts it, waits for it to answer and stops it (commands run from this folder):
+
+```bash
+make run        # mvn -q compile && java -cp target/classes com.tutorials.eventsourcing.BankApplication (Ctrl-C to stop)
+curl -s -XPOST http://127.0.0.1:8082/accounts -d '{"accountId":"acc-1","owner":"Ada"}'
+curl -s http://127.0.0.1:8082/accounts
+make run-all    # compiles, starts it, waits up to 20 s for an answer on 127.0.0.1:8082, prints OK and stops it
+```
+
 ## Tests
 
 ```

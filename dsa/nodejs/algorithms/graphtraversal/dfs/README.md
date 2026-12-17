@@ -31,3 +31,12 @@ dfs(6, [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5]], false, 0);   // [0, 1, 3, 4, 2,
   use an explicit stack (push neighbours in **reverse** order to keep the same visit order).
 - Marking seen after the recursive calls: vertices get visited twice on cycles.
 - An iterative version that pushes neighbours in forward order gives a different order than the recursive one.
+
+## How to run
+`dfs.js` ends with a small `main()` demo that prints each step. It runs only when the file
+is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/graphtraversal/dfs/dfs.js
+```

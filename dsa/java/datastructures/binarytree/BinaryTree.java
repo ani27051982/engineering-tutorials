@@ -2,6 +2,7 @@ package datastructures.binarytree;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -378,5 +379,43 @@ public final class BinaryTree<T> {
         }
         path.remove(path.size() - 1); // dead end: backtrack
         return false;
+    }
+
+    /**
+     * Demo of the binary tree: builds one from a level-order list with gaps, prints the
+     * recursive and iterative traversals, level order, the lowest common ancestor and a mirror,
+     * then an edge case and two caught errors.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=datastructures.binarytree.BinaryTree}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Binary tree ==");
+        // Arrays.asList, not List.of: null marks a missing child and List.of rejects nulls.
+        List<Integer> levels = Arrays.asList(1, 2, 3, 4, 5, null, 6);
+        BinaryTree<Integer> t = new BinaryTree<>(levels);
+        System.out.println("build from level order " + levels + " -> size " + t.size() + ", height " + t.height());
+        System.out.println("preorder  -> " + t.preorder() + " (iterative " + t.preorderIterative() + ")");
+        System.out.println("inorder   -> " + t.inorder() + " (iterative " + t.inorderIterative() + ")");
+        System.out.println("postorder -> " + t.postorder() + " (iterative " + t.postorderIterative() + ")");
+        System.out.println("levels    -> " + t.levelOrder());
+        System.out.println("lca(4, 5) -> " + t.lca(4, 5) + ", lca(4, 6) -> " + t.lca(4, 6));
+        t.mirror();
+        System.out.println("mirror -> level order " + t.toLevelOrder());
+        // Edge case: the empty tree.
+        BinaryTree<Integer> empty = new BinaryTree<>(List.of());
+        System.out.println("empty tree -> size " + empty.size() + ", height " + empty.height() + ", inorder " + empty.inorder());
+        try {
+            t.lca(4, 42);
+        } catch (NoSuchElementException e) {
+            System.out.println("lca(4, 42) -> error: " + e.getMessage());
+        }
+        try {
+            // The root's two children are both null, so nobody is left to adopt the 5.
+            new BinaryTree<>(Arrays.asList(1, null, null, 5));
+        } catch (IllegalArgumentException e) {
+            System.out.println("build [1, null, null, 5] -> error: " + e.getMessage());
+        }
     }
 }

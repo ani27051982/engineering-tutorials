@@ -175,3 +175,34 @@ def create_exporter(fmt: str, columns: Sequence[str]) -> DataExporter:
     if fmt == "markdown":
         return MarkdownTableExporter(columns)
     raise ExportError(f"unknown export format {fmt!r}")
+
+
+def main() -> None:
+    """Demo: the same rows through the CSV and Markdown exporters, and the steps the template ran.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m behavioral.templatemethod.exporter
+    """
+    print("== Template Method (exporters) ==")
+    columns = ["sku", "name"]
+    rows = [["b-1", "Clean Code"], ["b-2", 'Say "hi", world']]
+    for fmt in ("csv", "csv_no_header", "markdown"):
+        result = create_exporter(fmt, columns).export(rows)
+        print(f"{fmt} steps -> {list(result.steps)}")
+        for line in result.lines:
+            print(f"  {line}")
+    # No rows still runs the fixed skeleton: open, hooks, close.
+    print(f"markdown with no rows (edge case) -> {list(MarkdownTableExporter(columns).export([]).lines)}")
+    try:
+        CsvExporter(columns).export([["b-3"]])
+    except ExportError as exc:
+        print(f"export a row with 1 cell -> error: {exc} (nothing written)")
+    try:
+        create_exporter("xml", columns)
+    except ExportError as exc:
+        print(f"create_exporter('xml') -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

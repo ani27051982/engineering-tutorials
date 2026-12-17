@@ -5,6 +5,7 @@ import algorithms.graphutil.GraphUtil.Edge;
 import datastructures.queue.CircularQueue;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -53,5 +54,35 @@ public final class BreadthFirstSearch {
             }
         }
         return order;
+    }
+
+    /**
+     * Demo of breadth-first search: visits a small undirected graph level by level from vertex
+     * 0, shows how direction changes what is reachable, then an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.graphtraversal.bfs.BreadthFirstSearch}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Breadth-first search ==");
+        //   0 - 1 - 3
+        //   |   |
+        //   2 - 4   5 (isolated)
+        int[][] edges = {{0, 1}, {0, 2}, {1, 3}, {1, 4}, {2, 4}};
+        System.out.println("edges " + Arrays.deepToString(edges) + ", n = 6");
+        // A FIFO queue means every vertex at distance d is visited before any at distance d + 1.
+        System.out.println("bfs(undirected, from 0) -> " + bfs(6, edges, false, 0) + " (5 is unreachable)");
+        System.out.println("bfs(undirected, from 4) -> " + bfs(6, edges, false, 4));
+        // Directed: edges only go u -> v, so from 3 nothing else can be reached.
+        System.out.println("bfs(directed, from 1) -> " + bfs(6, edges, true, 1));
+        System.out.println("bfs(directed, from 3) -> " + bfs(6, edges, true, 3));
+        // Edge case: a single vertex with no edges.
+        System.out.println("bfs(n = 1, no edges, from 0) -> " + bfs(1, new int[0][], false, 0));
+        try {
+            bfs(6, edges, false, 9);
+        } catch (IndexOutOfBoundsException e) {
+            System.out.println("bfs(from 9) -> error: " + e.getMessage());
+        }
     }
 }

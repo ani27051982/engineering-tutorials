@@ -51,3 +51,29 @@ def quickselect(items: Sequence[int], k: int) -> int:
             lo = store + 1
         else:
             hi = store - 1
+
+
+def main() -> None:
+    """Find the k-th smallest value without fully sorting, then an out-of-range k.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.divideandconquer.quickselect.quickselect
+    """
+    print("== Quickselect ==")
+    items = [7, 10, 4, 3, 20, 15]
+    # Partition, then recurse into ONE side only: O(n) on average instead of sorting's O(n log n).
+    print(f"quickselect({items}, 3) -> {quickselect(items, 3)} (k is 1-based: the 3rd smallest)")
+    print(
+        f"quickselect({items}, 1) -> {quickselect(items, 1)}, "
+        f"quickselect({items}, 6) -> {quickselect(items, 6)}"
+    )
+    print(f"quickselect([5, 5, 5], 2) -> {quickselect([5, 5, 5], 2)}")
+    try:
+        quickselect(items, 0)
+    except ValueError as error:
+        print(f"quickselect({items}, 0) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

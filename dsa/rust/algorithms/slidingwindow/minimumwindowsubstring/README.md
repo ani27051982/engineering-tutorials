@@ -2,6 +2,17 @@
 
 `minimum_window_substring` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `slidingwindow_minimumwindowsubstring`.
+
+```bash
+cd dsa/rust
+cargo run --example slidingwindow_minimumwindowsubstring    # or: make run EXAMPLE=slidingwindow_minimumwindowsubstring
+```
+
 ## What it is
 
 The shortest substring of `s` that contains every character of `t`, **counting repeats** (`t =

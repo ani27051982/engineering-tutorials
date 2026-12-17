@@ -32,3 +32,12 @@ coinChange([2], 3);         // -1
 - Using `Infinity + 1` comparisons carelessly or returning the sentinel instead of `-1`.
 - Confusing it with "number of ways to make change" (a different recurrence that sums instead of minimising).
 - Invalid input: a 0 or negative coin, or a negative amount, throws `RangeError`.
+
+## How to run
+`coin-change.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/dynamicprogramming/coinchange/coin-change.js
+```

@@ -2,6 +2,18 @@
 
 Package `microservices.saga` · tests: `tests/unit/microservices/saga/`, plus the integration and regression suites.
 
+## How to run
+
+`SagaOrchestrator.java` has a `main` that runs this lesson on a small example and prints one line per step: an order runs as three local steps (reserve stock, charge card, ship). When every step succeeds the saga completes; when shipping fails, the orchestrator runs the compensations of the completed steps in reverse order, so stock and money end up where they started. The log shows every step.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.saga.SagaOrchestrator
+# or without make:
+mvn -q compile && java -cp target/classes microservices.saga.SagaOrchestrator
+```
+
 ## Concept
 Runs a business transaction that spans several services as a sequence of local steps, each with a compensating action. If step k fails, steps k-1..0 are compensated in reverse order. Log format `do:x`, `fail:x`, `undo:x` and status `COMPLETED`/`COMPENSATED`, exactly as `saga.json`.
 

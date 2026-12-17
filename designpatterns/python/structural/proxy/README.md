@@ -50,3 +50,14 @@ assert service.calls == 1
 - Caching errors (a missing key stays "missing" after it is created).
 - Off-by-one on expiry: decide whether an entry exactly `ttl_ms` old is fresh
   (here: it is stale) and test that boundary.
+
+## How to run
+
+The `main()` at the end of [data_service.py](data_service.py) is a runnable
+demo (a caching proxy with a fake clock, and an access-control proxy stacked on
+top); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m structural.proxy.data_service
+```

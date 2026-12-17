@@ -86,3 +86,37 @@ def search_rotated(items: Sequence[C], target: C) -> int:
             else:
                 hi = mid - 1
     return -1
+
+
+def main() -> None:
+    """Show leftmost binary search, lower bound and the rotated-array variant, then a type error.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.searching.binarysearch.binary_search
+    """
+    print("== Binary search ==")
+    items = [1, 3, 3, 3, 5, 8, 13]
+    print(f"binary_search({items}, 8) -> {binary_search(items, 8)}")
+    # Leftmost: among the three 3s the first index wins, not whichever the halving hits first.
+    print(f"binary_search({items}, 3) -> {binary_search(items, 3)}")
+    print(f"binary_search({items}, 4) -> {binary_search(items, 4)} (not found)")
+    # lower_bound is the insertion point: where 4 would go to keep the list sorted.
+    print(
+        f"lower_bound({items}, 4) -> {lower_bound(items, 4)}, "
+        f"lower_bound({items}, 99) -> {lower_bound(items, 99)}"
+    )
+    rotated = [4, 5, 6, 0, 1, 2]
+    print(
+        f"search_rotated({rotated}, 1) -> {search_rotated(rotated, 1)}, "
+        f"search_rotated({rotated}, 3) -> {search_rotated(rotated, 3)}"
+    )
+    print(f"binary_search([], 1) -> {binary_search([], 1)}")
+    try:
+        binary_search([1, 2, 3], "2")
+    except TypeError as error:
+        print(f"binary_search([1, 2, 3], '2') -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

@@ -47,3 +47,17 @@ doc.Title = "DB outage" // template unchanged
 * Copying the struct and calling it a clone (shallow copy).
 * Copying a slice with `c.Tags = d.Tags` (shares the backing array).
 * Registering the caller's pointer: the caller can then change the template.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./creational/prototype/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

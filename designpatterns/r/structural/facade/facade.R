@@ -208,3 +208,54 @@ OrderFacade <- R6::R6Class(
   ),
   private = list(inventory = NULL, payments = NULL, shipping = NULL, counter = 0L)
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Facade lesson: runs only when this file is executed.
+#'
+#' Places orders through OrderFacade$place_order() and shows how the facade
+#' undoes earlier steps when stock, payment or shipping fails.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript structural/facade/facade.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Facade ==\n")
+  inventory <- Inventory$new(list(book = 3))
+  payments <- PaymentGateway$new(declined_customers = "mallory")
+  shipping <- ShippingService$new()
+  shop <- OrderFacade$new(inventory, payments, shipping)
+  fmt <- function(r) paste(names(r), unlist(r), sep = "=", collapse = " ")
+  show("place_order('alice', 'book', 2, 1500, '1 Main St')", fmt(shop$place_order("alice", "book", 2, 1500, "1 Main St")))
+  show("stock left", inventory$available("book"))
+  show("place_order('bob', 'book', 5, ...)", fmt(shop$place_order("bob", "book", 5, 1500, "2 Side St")))
+  # A declined card: the facade releases the stock it had reserved.
+  show("place_order('mallory', 'book', 1, ...)", fmt(shop$place_order("mallory", "book", 1, 1500, "3 Elm St")))
+  show("stock after declined payment (released)", inventory$available("book"))
+  # Shipping down: payment is refunded and stock released, in reverse order.
+  shipping$set_online(FALSE)
+  show("shipping offline; place_order('carol', 'book', 1, ...)", fmt(shop$place_order("carol", "book", 1, 1500, "4 Oak St")))
+  show("stock / pay-2 refunded?", list(inventory$available("book"), payments$payment("pay-2")$refunded))
+  show("place_order('dave', 'book', 0, ...)", attempt(shop$place_order("dave", "book", 0, 1500, "x")))
+})

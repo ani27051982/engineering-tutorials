@@ -45,3 +45,14 @@ const body = await retry((attempt) => fetchInventory(), {
 - Sleeping after the last attempt (wasted time; regression test).
 - No cap on the delay.
 - Retrying non-idempotent writes without an idempotency key.
+
+## How to run
+
+`retry.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/retry/retry.js
+```

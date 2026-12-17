@@ -59,3 +59,14 @@ except NoHealthyInstanceError:
 - Returning expired instances until a background eviction job happens to run.
 - Caching lookups forever in the client, so new instances never get traffic.
 - Forgetting to deregister on graceful shutdown (callers then wait a whole TTL for nothing).
+
+## How to run
+
+The `main()` at the end of [service_discovery.py](service_discovery.py) is a
+runnable demo (register instances, round-robin over the healthy ones, and watch
+leases expire); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.servicediscovery.service_discovery
+```

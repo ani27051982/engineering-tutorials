@@ -47,6 +47,16 @@ activitySelection([[4, 2]]);                   // throws RangeError
 - Returning positions in the *sorted* list instead of the original indices.
 - Ignoring the tie-break, so equal finish times pick different activities per language.
 
+## How to run
+`activity-selection.js` ends with a small `main()` demo that prints each step. It runs only
+when the file is executed directly; importing it (as the tests and `index.js` do) prints
+nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/greedy/activityselection/activity-selection.js
+```
+
 ## Related lessons
 [jobsequencing](../jobsequencing/README.md), [fractionalknapsack](../fractionalknapsack/README.md),
 [mergesort](../../sorting/mergesort/README.md).

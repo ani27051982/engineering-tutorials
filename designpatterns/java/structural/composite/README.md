@@ -2,6 +2,18 @@
 
 Package `structural.composite` · tests: `tests/unit/structural/composite/`, plus the integration and regression suites.
 
+## How to run
+
+`Directory.java` has a `main` that runs this lesson on a small example and prints one line per step: files and directories are treated alike through `Node`, so size, file count, search and listing recurse without the caller checking types. Also shows a leaf refusing children and a cycle being rejected.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=structural.composite.Directory
+# or without make:
+mvn -q compile && java -cp target/classes structural.composite.Directory
+```
+
 ## Concept
 Treats single objects and trees of objects through one interface. A `File` (leaf) and a `Directory` (composite) are both a `Node`: ask either for `size()`, `fileCount()`, `findByExtension(ext)` or `listing()`, and a directory answers by asking its children. Behaviour matches `fixtures/regression/composite.json`.
 

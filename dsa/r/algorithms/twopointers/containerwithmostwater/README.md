@@ -35,3 +35,11 @@ max_area(c(1, 8, 6, 2, 5, 4, 8, 3, 7))   # 49 (lines 1 and 8: width 7, height 7)
 * Moving the taller side, which can skip the optimum.
 * Confusing it with "trapping rain water" (which sums water over all bars).
 * Using `max(h[i], h[j])` instead of `min`.
+
+## How to run
+[`max_area.R`](max_area.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/twopointers/containerwithmostwater/max_area.R
+```

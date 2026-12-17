@@ -58,6 +58,14 @@ tim_sort_by_key(list(list(5, "a"), list(5, "b"), list(4, "c")))   # (4,c) (5,a) 
 * Testing only short inputs: anything under 32 elements is one insertion
   sort and never reaches the merge code (the fixtures have 64+ elements).
 
+## How to run
+[`tim_sort.R`](tim_sort.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/sorting/timsort/tim_sort.R
+```
+
 ## Related lessons
 [insertionsort](../insertionsort/README.md), [mergesort](../mergesort/README.md)
 (Timsort is both, glued together), [radixsort](../radixsort/README.md).

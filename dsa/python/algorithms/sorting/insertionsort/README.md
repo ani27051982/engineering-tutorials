@@ -46,3 +46,11 @@ assert insertion_sort([[2, "b"], [1, "x"], [2, "a"]], key=lambda r: r[0]) == [[1
 * Shifting while `current <= out[j]`: equal elements then jump over each other and stability is lost.
 * Swapping at every step instead of shifting and writing once: correct but about 3x the writes.
 * Forgetting the `j >= 0` bound and reading `out[-1]` (Python silently wraps around).
+
+## How to run
+Run the demo in `main()` at the end of `insertion_sort.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.sorting.insertionsort.insertion_sort
+```

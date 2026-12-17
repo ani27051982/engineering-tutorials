@@ -56,3 +56,14 @@ assert request.method == "POST" and request.timeout_ms == 2000
 - Handing the builder's own dict to the product: building again later then
   changes requests that were already built (see the bug regression test).
 - Returning a mutable product: a "validated" request can be broken afterwards.
+
+## How to run
+
+The `main()` at the end of [http_request.py](http_request.py) is a runnable
+demo (build requests step by step, reuse the builder, and see validation fail);
+run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m creational.builder.http_request
+```

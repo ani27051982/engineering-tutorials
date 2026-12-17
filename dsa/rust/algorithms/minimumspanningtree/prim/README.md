@@ -2,6 +2,17 @@
 
 `prim` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `minimumspanningtree_prim`.
+
+```bash
+cd dsa/rust
+cargo run --example minimumspanningtree_prim    # or: make run EXAMPLE=minimumspanningtree_prim
+```
+
 ## What it is
 
 Prim grows a single tree from a start vertex, at each step adding the cheapest edge that leaves

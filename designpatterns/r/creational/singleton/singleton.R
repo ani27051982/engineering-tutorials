@@ -117,3 +117,54 @@ reset_app_config_for_tests <- function() {
   .app_config_state$instance <- NULL
   invisible(NULL)
 }
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Singleton lesson: runs only when this file is executed.
+#'
+#' Shows that get_app_config() always hands back the same AppConfig, that a
+#' change made through one reference is seen through another, and that the
+#' constructor and set() refuse bad calls.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript creational/singleton/singleton.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Singleton ==\n")
+  a <- get_app_config()
+  b <- get_app_config()
+  show("get_app_config() twice, identical(a, b)", identical(a, b))
+  show("a$keys()", a$keys())
+  show("a$get('log_level')", a$get("log_level"))
+  # a and b are the same R6 object (a reference), so b sees a's change.
+  a$set("log_level", "DEBUG")
+  show("a$set('log_level', 'DEBUG'); b$get('log_level')", b$get("log_level"))
+  show("b$get('missing', default = 'n/a')", b$get("missing", default = "n/a"))
+  # Edge case: unset() removes a key; has() then reports FALSE.
+  a$unset("max_connections")
+  show("a$unset('max_connections'); a$has('max_connections')", a$has("max_connections"))
+  # Error paths: the guarded constructor and an invalid key.
+  show("AppConfig$new()", attempt(AppConfig$new()))
+  show("a$set('', 1)", attempt(a$set("", 1)))
+})

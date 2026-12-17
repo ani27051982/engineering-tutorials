@@ -43,3 +43,14 @@ averageCelsius(sensors); // 25
   exposes both interfaces and couples to the adaptee's internals.
 - Converting once at construction time instead of on every read.
 - Comparing converted floating-point values with `===` in tests.
+
+## How to run
+
+`temperature-adapter.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node structural/adapter/temperature-adapter.js
+```

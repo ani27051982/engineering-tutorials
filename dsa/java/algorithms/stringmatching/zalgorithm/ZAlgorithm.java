@@ -1,6 +1,7 @@
 package algorithms.stringmatching.zalgorithm;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -80,5 +81,31 @@ public final class ZAlgorithm {
             }
         }
         return out;
+    }
+
+    /**
+     * Demo of the Z-algorithm: the Z-array (how far each position matches the start of the
+     * string) and pattern search on {@code pattern + separator + text}. Ends with an edge case
+     * and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.stringmatching.zalgorithm.ZAlgorithm}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Z-algorithm ==");
+        // z[i] = length of the longest common prefix of s and s[i..]; the [l, r) box reuses old work.
+        System.out.println("zArray(\"aabxaab\") -> " + Arrays.toString(zArray("aabxaab")));
+        System.out.println("zArray(\"aaaaa\") -> " + Arrays.toString(zArray("aaaaa")));
+        // A position in the text where z equals the pattern length is a match.
+        System.out.println("zSearch(\"abracadabra\", \"abra\") -> " + zSearch("abracadabra", "abra"));
+        System.out.println("zSearch(\"aaaa\", \"aa\") -> " + zSearch("aaaa", "aa") + " (overlapping)");
+        // Edge case: the empty string has an empty Z-array.
+        System.out.println("zArray(\"\") -> " + Arrays.toString(zArray("")));
+        try {
+            zSearch("abc", "");
+        } catch (IllegalArgumentException e) {
+            System.out.println("zSearch(\"abc\", \"\") -> error: " + e.getMessage());
+        }
     }
 }

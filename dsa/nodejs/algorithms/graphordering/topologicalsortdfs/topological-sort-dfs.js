@@ -58,3 +58,50 @@ export function topologicalSortDfs(n, edges) {
   }
   return finished.reverse();
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link topologicalSortDfs}: the same DAG as the Kahn demo (a different but
+ * valid order), vertices with no edges, a cycle and the error for a bad endpoint.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/graphordering/topologicalsortdfs/topological-sort-dfs.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Topological sort (reverse DFS finish order) ==');
+  const prereqs = [[0, 1], [0, 2], [1, 3], [2, 3]];
+  // 3 finishes first, then 1, 2, 0; reversed that is a valid order.
+  run(`topologicalSortDfs(4, ${show(prereqs)})`, () => topologicalSortDfs(4, prereqs));
+  run('no edges, 3 vertices (descending)', () => topologicalSortDfs(3, []));
+  // Meeting a GREY vertex (still on the DFS path) is a back edge: a cycle.
+  run('cycle 0 -> 1 -> 2 -> 0 (no order)', () => topologicalSortDfs(3, [[0, 1], [1, 2], [2, 0]]));
+  run('edge case: no vertices', () => topologicalSortDfs(0, []));
+  run('error: edge [-1, 0]', () => topologicalSortDfs(2, [[-1, 0]]));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

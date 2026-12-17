@@ -42,3 +42,14 @@ makeBeverage('house_blend', ['sugar', 'milk']).cost(); // 220
 - A decorator that forgets to delegate (it replaces instead of extending).
 - Letting a decorator wrap something that is not a component (checked here
   with a `TypeError`).
+
+## How to run
+
+`coffee.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node structural/decorator/coffee.js
+```

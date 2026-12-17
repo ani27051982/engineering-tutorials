@@ -96,3 +96,17 @@ assert_eq!((m.route.as_str(), m.count, m.errors), ("GET /orders", 2, 0));
   ignored and the request ends up with two ids.
 - Counting each attempt instead of each request, which doubles the traffic
   and the error rate of every retried route.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example microservices_sidecar
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

@@ -239,7 +239,7 @@ local address the client binds to.
   not pin code to it.
 * **JEP 422, Linux/RISC-V port**: the JDK builds and runs on 64-bit RISC-V. JVM / tooling, no code.
 
-## Run it
+## How to run
 
 Use the JDK named in `.java-version` (19). The preview examples make the build pass
 `--enable-preview --add-modules jdk.incubator.concurrent`, which only works on exactly JDK 19.
@@ -262,6 +262,47 @@ profile leaves out the `preview` / `incubator` packages and flags:
 ```
 JAVA_HOME=/path/to/jdk-21 mvn test -Pno-preview -Dmaven.compiler.release=19
 ```
+
+### Run the examples
+
+Every class in the table below has its own `main`, which prints the same deterministic demo that
+the regression suite compares with `tests/regression/golden/` (the child-JVM entry points marked
+in the table print what the integration tests check instead). From this folder, on the JDK in
+`.java-version`:
+
+```bash
+make run DEMO=com.tutorials.java19.preview.virtualthreads.VirtualThreads   # one example
+make run-all      # compile once, then every class in the table; stops at the first failure
+make list-mains   # the classes run-all runs
+```
+
+Without make, with the JVM flags the test JVM gets from `pom.xml` (the Makefile's `JAVA_FLAGS`):
+
+```bash
+mvn -q compile && java --enable-preview --add-modules jdk.incubator.concurrent --enable-native-access=ALL-UNNAMED \
+     -cp target/classes com.tutorials.java19.preview.virtualthreads.VirtualThreads
+```
+
+`StdoutEncodingProbe` is the child JVM of the console-encoding example; on its own it prints
+your terminal's `stdout.encoding`. The regression test starts it with `-Dstdout.encoding=UTF-16BE`.
+
+### Main class per feature
+
+| Feature | Main class |
+|---|---|
+| Pre-sized hash collections | `com.tutorials.java19.collectionsizing.PresizedCollections` |
+| Future state + closeable executors | `com.tutorials.java19.futurestate.FutureStates` |
+| Structured concurrency | `com.tutorials.java19.incubator.structuredconcurrency.StructuredConcurrency` |
+| Locale factories + localized skeletons | `com.tutorials.java19.localefactory.LocaleFactory` |
+| Bits and numbers | `com.tutorials.java19.numerics.BitsAndNumbers` |
+| Foreign Function & Memory API | `com.tutorials.java19.preview.foreign.ForeignMemory` |
+| Pattern matching for `switch` | `com.tutorials.java19.preview.patternswitch.ExpressionEvaluator` |
+| Record patterns | `com.tutorials.java19.preview.recordpatterns.RecordPatterns` |
+| Virtual threads | `com.tutorials.java19.preview.virtualthreads.VirtualThreads` |
+| Small API additions | `com.tutorials.java19.smallapis.SmallApiAdditions` |
+| Thread API additions | `com.tutorials.java19.threadapis.ThreadApis` |
+| Unicode 14 + console encodings: `stdout.encoding` probe (child-JVM probe) | `com.tutorials.java19.unicodeandconsole.StdoutEncodingProbe` |
+| Unicode 14 + console encodings | `com.tutorials.java19.unicodeandconsole.UnicodeAndConsole` |
 
 ## Upgrading from Java 18
 

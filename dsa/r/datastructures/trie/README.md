@@ -92,6 +92,14 @@ t$node_count()          # 8: root c ca car care d do dog
   character code; `sort(method = "radix")` is byte order.
 * Treating `starts_with("")` as always TRUE.
 
+## How to run
+[`trie.R`](trie.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript datastructures/trie/trie.R
+```
+
 ## Related lessons
 * [Hash table](../hashtable/README.md) (each node's `children` is one).
 * [String](../string/README.md): `longest_common_prefix`, which a trie also answers.

@@ -43,6 +43,14 @@ max_sum_subarray(c(-8, -3, -6, -2, -5, -4), 2)      # -7
 * Starting the best at 0: an all-negative input then returns 0.
 * An off-by-one that drops the last window.
 
+## How to run
+[`max_sum_subarray.R`](max_sum_subarray.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/slidingwindow/maxsumsubarray/max_sum_subarray.R
+```
+
 ## Related lessons
 * [longestsubstringwithoutrepeats](../longestsubstringwithoutrepeats/README.md), [minimumwindowsubstring](../minimumwindowsubstring/README.md): variable-size windows.
 * [twopointers](../../twopointers/README.md): the same two-index idea.

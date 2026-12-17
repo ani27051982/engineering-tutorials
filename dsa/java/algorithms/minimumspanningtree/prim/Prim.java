@@ -4,6 +4,7 @@ import algorithms.graphutil.GraphUtil;
 import algorithms.graphutil.GraphUtil.Edge;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.PriorityQueue;
@@ -77,6 +78,36 @@ public final class Prim {
             if (!inTree[e.to()]) { // also drops self-loops
                 heap.add(new int[] {u, e.to(), e.weight()});
             }
+        }
+    }
+
+    /**
+     * Demo of Prim's algorithm: grows one tree from vertex 0, always adding the cheapest edge
+     * that leaves it. Uses the same graph as the Kruskal demo (same total weight, different edge
+     * order), plus a disconnected graph, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.minimumspanningtree.prim.Prim}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Prim ==");
+        int[][] edges = {{0, 1, 4}, {0, 2, 3}, {1, 2, 1}, {1, 3, 2}, {2, 3, 4}, {3, 4, 2}};
+        System.out.println("edges {u, v, w} " + Arrays.deepToString(edges) + ", n = 5");
+        int[][] mst = prim(5, edges);
+        long total = 0;
+        for (int[] e : mst) {
+            total += e[2];
+        }
+        // Each row is {tree vertex, new vertex, weight}, in the order the tree grew.
+        System.out.println("prim -> " + Arrays.deepToString(mst) + " (total weight " + total + ")");
+        System.out.println("prim(n = 4, edges [[0, 1, 5], [2, 3, 1]]) -> " + Arrays.deepToString(prim(4, new int[][] {{0, 1, 5}, {2, 3, 1}})) + " (a spanning forest: restarts at vertex 2)");
+        // Edge case: no vertices.
+        System.out.println("prim(n = 0) -> " + Arrays.deepToString(prim(0, new int[0][])));
+        try {
+            prim(2, new int[][] {{0, 3, 1}});
+        } catch (IndexOutOfBoundsException e) {
+            System.out.println("prim(edge {0, 3, 1}, n = 2) -> error: " + e.getMessage());
         }
     }
 }

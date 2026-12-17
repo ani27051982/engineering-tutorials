@@ -54,3 +54,14 @@ tryCatch(registry$healthy_instances("orders"),
 - Returning expired instances until a background eviction job happens to run.
 - Caching lookups forever in the client, so new instances never get traffic.
 - Forgetting to deregister on graceful shutdown (callers then wait a whole TTL for nothing).
+
+## How to run
+
+`servicediscovery.R` ends with a demo that exercises this lesson and prints each step;
+it sits in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed
+as a script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/servicediscovery/servicediscovery.R
+```

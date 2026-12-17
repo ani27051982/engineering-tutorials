@@ -96,6 +96,14 @@ assert tree.to_level_order() == [3, 1, 5, 8, 0, 2, 6]
 * LCA returning the one node it found when the other value is missing.
 * Counting height in edges instead of nodes (here: empty 0, one node 1).
 
+## How to run
+Run the demo in `main()` at the end of `binary_tree.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m datastructures.binarytree.binary_tree
+```
+
 ## Related lessons
 [binarysearchtree](../binarysearchtree/README.md), [balancedtree](../balancedtree/README.md),
 [heap](../heap/README.md) (a complete binary tree in an array), [bfs](../../algorithms/graphtraversal/bfs/README.md)

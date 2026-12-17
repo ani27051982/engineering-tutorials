@@ -42,5 +42,13 @@ assert bubble_sort([[2, "b"], [1, "x"], [2, "a"]], key=lambda r: r[0]) == [[1, "
 * No early exit: sorted input still costs O(n²) (a named regression test counts the comparisons).
 * Not shrinking `end`: correct, but every pass re-checks the already placed tail.
 
+## How to run
+Run the demo in `main()` at the end of `bubble_sort.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.sorting.bubblesort.bubble_sort
+```
+
 ## Related lessons
 [insertionsort](../insertionsort/README.md), [selectionsort](../selectionsort/README.md), [shellsort](../shellsort/README.md).

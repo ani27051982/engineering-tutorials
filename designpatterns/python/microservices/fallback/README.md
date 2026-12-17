@@ -78,3 +78,14 @@ assert (result.value, result.source) == (["bestsellers"], FallbackSource.DEFAULT
   timeout).
 * Returning the fallback value without its source, so nobody notices the
   service is degraded.
+
+## How to run
+
+The `main()` at the end of [fallback.py](fallback.py) is a runnable demo
+(primary, then last known good value, then a static default, then a clear
+error); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.fallback.fallback
+```

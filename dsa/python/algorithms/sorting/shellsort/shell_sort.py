@@ -68,3 +68,26 @@ def shell_sort(items: Sequence[C]) -> list[C]:
                 j -= gap
             out[j] = current
     return out
+
+
+def main() -> None:
+    """Show Shell's gap sequence and a Shell sort, then the edge cases and a type error.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.sorting.shellsort.shell_sort
+    """
+    print("== Shell sort ==")
+    # Large gaps move far-away elements early; the final gap 1 is a plain insertion sort.
+    print(f"shell_gaps(10) -> {shell_gaps(10)}")
+    numbers = [23, 12, 1, 8, 34, 54, 2, 3, 9, 15]
+    print(f"shell_sort({numbers}) -> {shell_sort(numbers)}")
+    print(f"shell_sort([]) -> {shell_sort([])}, shell_gaps(1) -> {shell_gaps(1)}")
+    try:
+        shell_sort([3, "a", 1])  # type: ignore[type-var]
+    except TypeError as error:
+        print(f"shell_sort([3, 'a', 1]) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

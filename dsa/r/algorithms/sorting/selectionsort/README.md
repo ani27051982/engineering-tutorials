@@ -43,6 +43,14 @@ selection_sort(c(64, 25, 12, 22, 11))   # 11 12 22 25 64
 * Swapping inside the inner loop every time a smaller value appears: still
   correct, but it throws away selection sort's one advantage (few writes).
 
+## How to run
+[`selection_sort.R`](selection_sort.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/sorting/selectionsort/selection_sort.R
+```
+
 ## Related lessons
 [bubblesort](../bubblesort/README.md), [insertionsort](../insertionsort/README.md),
 [heapsort](../heapsort/README.md) (selection sort with a heap to find the maximum fast).

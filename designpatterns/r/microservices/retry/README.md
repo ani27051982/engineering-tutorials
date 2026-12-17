@@ -47,3 +47,14 @@ with_retry(policy, function() call_flaky_service(),
 * Sleeping after the last attempt (wasted time before reporting failure).
 * Retrying non-idempotent operations or non-retryable errors (validation errors, 4xx).
 * No cap on the delay, or no jitter across many clients.
+
+## How to run
+
+`retry.R` ends with a demo that exercises this lesson and prints each step; it sits in
+an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/retry/retry.R
+```

@@ -56,6 +56,14 @@ strassen(matrix(1:6, 2), matrix(1:6, 3))   # same as matrix(1:6, 2) %*% matrix(1
 * A sign error in `C22 = M1 − M2 + M3 + M6`.
 * Padding only to `max(nrow(a), ncol(b))` and forgetting the inner dimension.
 
+## How to run
+[`strassen.R`](strassen.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/divideandconquer/strassen/strassen.R
+```
+
 ## Related lessons
 * [matrixchainmultiplication](../../dynamicprogramming/matrixchainmultiplication/README.md): choosing the order of many products.
 * Matrix data structure (datastructures/matrix): the schoolbook multiply.

@@ -64,3 +64,14 @@ new WebBff(catalog).productDetail('p1').related; // [{ id: 'p2', name: 'Road Sho
 - Offering a next page when the last page is exactly full (the client then fetches an empty page).
 - Treating a page past the end as an error; infinite scroll asks for it all the time.
 - One BFF per screen instead of per client type.
+
+## How to run
+
+`backend-for-frontend.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/backendforfrontend/backend-for-frontend.js
+```

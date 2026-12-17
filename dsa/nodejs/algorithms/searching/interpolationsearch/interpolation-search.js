@@ -57,3 +57,52 @@ function probe(sorted, lo, hi, target) {
   const exact = (BigInt(target) - BigInt(sorted[lo])) * BigInt(hi - lo) / (BigInt(sorted[hi]) - BigInt(sorted[lo]));
   return lo + Number(exact); // BigInt division truncates, which is floor for non-negative values
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link interpolationSearch}: evenly spread keys (where it shines), the
+ * leftmost of duplicates, a miss, all-equal keys and the empty array.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/searching/interpolationsearch/interpolation-search.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Interpolation search ==');
+  // Uniform keys: the first probe position (target - lo) / (hi - lo) lands right on it.
+  const even = [10, 20, 30, 40, 50, 60, 70, 80, 90];
+  run(`interpolationSearch(${show(even)}, 70)`, () => interpolationSearch(even, 70));
+  const dups = [1, 2, 2, 2, 9, 40, 1000];
+  run(`interpolationSearch(${show(dups)}, 2) (leftmost)`, () => interpolationSearch(dups, 2));
+  run(`interpolationSearch(${show(dups)}, 41) (absent)`, () => interpolationSearch(dups, 41));
+  // All keys equal: the probe formula would divide by zero, so the lesson checks it first.
+  run('interpolationSearch([5, 5, 5], 5)', () => interpolationSearch([5, 5, 5], 5));
+  // There is no error path: a miss returns -1.
+  run('edge case: empty array', () => interpolationSearch([], 5));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

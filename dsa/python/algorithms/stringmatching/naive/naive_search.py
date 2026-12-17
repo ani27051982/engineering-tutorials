@@ -31,3 +31,25 @@ def naive_search(text: str, pattern: str) -> list[int]:
         if j == m:
             matches.append(i)
     return matches
+
+
+def main() -> None:
+    """Try the pattern at every position, overlaps included, then the empty-pattern error.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.stringmatching.naive.naive_search
+    """
+    print("== Naive string search ==")
+    print(f"naive_search('abracadabra', 'abra') -> {naive_search('abracadabra', 'abra')}")
+    # Overlapping matches count: 'aa' occurs at 0, 1 and 2 in 'aaaa'.
+    print(f"naive_search('aaaa', 'aa') -> {naive_search('aaaa', 'aa')}")
+    print(f"naive_search('abc', 'abcd') -> {naive_search('abc', 'abcd')} (pattern longer than text)")
+    try:
+        naive_search("abc", "")
+    except ValueError as error:
+        print(f"naive_search('abc', '') -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

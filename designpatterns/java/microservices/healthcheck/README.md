@@ -9,6 +9,18 @@ sending it traffic. An order service has components `database` and
 
 Code: HealthChecker.java, HealthReport.java, ComponentHealth.java, CheckResult.java, HealthStatus.java.
 
+## How to run
+
+`HealthChecker.java` has a `main` that runs this lesson on a small example and prints one line per step: liveness answers "is the process alive" and ignores dependencies, readiness aggregates the registered checks (a failing non-critical check makes it DEGRADED but still 200, a failing critical one DOWN and 503), results are cached for the TTL, and a check that throws counts as DOWN.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.healthcheck.HealthChecker
+# or without make:
+mvn -q compile && java -cp target/classes microservices.healthcheck.HealthChecker
+```
+
 ## How it works
 
 ```text

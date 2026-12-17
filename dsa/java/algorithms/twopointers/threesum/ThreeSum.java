@@ -63,4 +63,28 @@ public final class ThreeSum {
         }
         return out;
     }
+
+    /**
+     * Demo of three-sum: sort, fix the first value, then find the other two with two pointers.
+     * Shows duplicate triplets suppressed, a non-zero target, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.twopointers.threesum.ThreeSum}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Three sum ==");
+        int[] nums = {-1, 0, 1, 2, -1, -4};
+        // The two -1s could produce [-1, 0, 1] twice; skipping repeated values prevents that.
+        System.out.println("threeSum(" + Arrays.toString(nums) + ", 0) -> " + threeSum(nums, 0));
+        System.out.println("threeSum([1, 2, 3, 4, 5], 9) -> " + threeSum(new int[] {1, 2, 3, 4, 5}, 9));
+        System.out.println("threeSum([0, 0, 0, 0], 0) -> " + threeSum(new int[] {0, 0, 0, 0}, 0) + " (reported once)");
+        // Edge case: fewer than three values.
+        System.out.println("threeSum([1, 2], 3) -> " + threeSum(new int[] {1, 2}, 3));
+        try {
+            threeSum(null, 0);
+        } catch (NullPointerException e) {
+            System.out.println("threeSum(null, 0) -> error: NullPointerException (an array is required)");
+        }
+    }
 }

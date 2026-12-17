@@ -52,6 +52,15 @@ hasCycle(2, [[0, 1]], false);                         // false
 - Undirected graphs that ignore nothing: the edge you just walked looks like a cycle of length 2.
 - Starting only from vertex 0: a cycle in another component (or unreachable from 0) is missed.
 
+## How to run
+`has-cycle.js` ends with a small `main()` demo that prints each step. It runs only when the
+file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/graphtraversal/cycledetection/has-cycle.js
+```
+
 ## Related lessons
 [dfs](../dfs/README.md) · [topologicalsortdfs](../../graphordering/topologicalsortdfs/README.md)
 (same GREY test) · [kruskal](../../minimumspanningtree/kruskal/README.md) (union-find rejects cycle edges)

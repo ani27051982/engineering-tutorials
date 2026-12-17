@@ -51,3 +51,26 @@ def connected_components(n: int, edges: Iterable[Edge]) -> list[list[int]]:
                     frontier.enqueue(v)
         components.append(sorted(component))
     return components
+
+
+def main() -> None:
+    """Split an undirected graph into its connected components, then an out-of-range edge.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.graphtraversal.connectedcomponents.connected_components
+    """
+    print("== Connected components ==")
+    edges = [[0, 1], [1, 2], [3, 4], [6, 5]]
+    # Each component is sorted and the list is ordered by smallest vertex, so the answer is canonical.
+    print(f"connected_components(7, {edges}) -> {connected_components(7, edges)}")
+    print(f"connected_components(3, []) -> {connected_components(3, [])} (no edges: every vertex alone)")
+    print(f"connected_components(0, []) -> {connected_components(0, [])}")
+    try:
+        connected_components(3, [[0, 3]])
+    except IndexError as error:
+        print(f"connected_components(3, [[0, 3]]) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

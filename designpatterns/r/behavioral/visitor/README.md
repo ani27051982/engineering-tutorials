@@ -79,3 +79,14 @@ tax$total_cents()     # 63
   `round()`, which rounds 0.5 to 0.
 * Integer literals (`10L`) for money: 32-bit integers overflow to `NA`.
 * Choosing Visitor when the item kinds change often.
+
+## How to run
+
+`visitor.R` ends with a demo that exercises this lesson and prints each step; it sits in
+an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript behavioral/visitor/visitor.R
+```

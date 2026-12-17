@@ -182,3 +182,58 @@ Deadline <- R6::R6Class(
   ),
   private = list(clock = NULL, expires_at = 0)
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Timeout lesson: runs only when this file is executed.
+#'
+#' Bounds calls to simulated downstreams with a TimeLimiter on a ManualClock and
+#' propagates one request Deadline across several calls until it runs out.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/timeout/timeout.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Timeout ==\n")
+  clock <- ManualClock$new()
+  now <- function() clock$now()
+  fast <- SimulatedDownstream$new(clock, duration_ms = 80, value = "inventory: 12")
+  slow <- SimulatedDownstream$new(clock, duration_ms = 900, value = "recommendations")
+  limiter <- TimeLimiter$new(now)
+  show("limiter$call(200, fast)", limiter$call(200, fast$as_function()))
+  show("clock now (ms)", clock$now())
+  # The slow call is cut off at the timeout, so the caller waits 200 ms, not 900.
+  show("limiter$call(200, slow)", attempt(limiter$call(200, slow$as_function())))
+  show("clock now (ms)", clock$now())
+  # A deadline is one budget for the whole request; each hop gets what is left.
+  clock$set(0)
+  deadline <- Deadline$new(now, budget_ms = 300)
+  show("deadline 300 ms: call(fast)", deadline$call(fast$as_function()))
+  show("remaining_ms()", deadline$remaining_ms())
+  show("call(fast, timeout_ms = 50) (per-call cap is tighter)", attempt(deadline$call(fast$as_function(), timeout_ms = 50)))
+  show("call(slow) with the rest of the budget", attempt(deadline$call(slow$as_function())))
+  show("is_expired() / remaining_ms()", list(deadline$is_expired(), deadline$remaining_ms()))
+  show("call(fast) after expiry", attempt(deadline$call(fast$as_function())))
+  show("limiter$call(0, fast)", attempt(limiter$call(0, fast$as_function())))
+})

@@ -1,5 +1,7 @@
 package algorithms.bitmanipulation.singlenumber;
 
+import java.util.Arrays;
+
 /**
  * Single number: when every value appears twice except one, XOR of everything is the lonely
  * value. O(n) time, O(1) extra space.
@@ -34,5 +36,30 @@ public final class SingleNumber {
             acc ^= x;
         }
         return acc;
+    }
+
+    /**
+     * Demo of the single-number XOR trick: XOR-ing everything cancels each pair ({@code x ^ x =
+     * 0}) and leaves the value without a partner, in O(n) time and O(1) space. Shows negatives,
+     * an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.bitmanipulation.singlenumber.SingleNumber}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Single number ==");
+        int[] nums = {4, 1, 2, 1, 2};
+        System.out.println("singleNumber(" + Arrays.toString(nums) + ") -> " + singleNumber(nums));
+        // XOR is commutative and associative, so the order of the pairs does not matter.
+        int[] mixed = {-3, 7, 7, 9, -3};
+        System.out.println("singleNumber(" + Arrays.toString(mixed) + ") -> " + singleNumber(mixed));
+        // Edge case: one element is its own answer.
+        System.out.println("singleNumber([42]) -> " + singleNumber(new int[] {42}));
+        try {
+            singleNumber(new int[0]);
+        } catch (IllegalArgumentException e) {
+            System.out.println("singleNumber([]) -> error: " + e.getMessage());
+        }
     }
 }

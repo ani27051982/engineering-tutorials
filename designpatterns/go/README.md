@@ -10,9 +10,9 @@ the Go version next to the Python or Rust one.
 ```
 designpatterns/go/
 ├── go.mod                      module tutorials/designpatterns (go 1.22, no dependencies)
-├── Makefile                    test-unit, test-integration, test-regression, test (+ vet, fmt, race)
+├── Makefile                    test-unit, test-integration, test-regression, test (+ vet, fmt, race, run-all)
 ├── creational/
-│   ├── singleton/              singleton.go  singleton_test.go  README.md
+│   ├── singleton/              singleton.go  singleton_test.go  README.md  demo/main.go
 │   ├── factorymethod/
 │   ├── abstractfactory/
 │   ├── builder/
@@ -35,8 +35,9 @@ designpatterns/go/
 ```
 
 Each pattern folder is one package (`<pattern>.go`), its unit tests
-(`<pattern>_test.go`) and a `README.md` with the concept, trade-offs, API,
-a usage snippet and common mistakes.
+(`<pattern>_test.go`), a `README.md` with the concept, trade-offs, API,
+a usage snippet, common mistakes and how to run it, and a runnable demo in
+`demo/main.go` (`package main`).
 
 ## Prerequisites
 
@@ -58,6 +59,25 @@ make race               # every suite under the race detector (needs cgo)
 
 Run one pattern: `go test ./behavioral/state/ -v`. Run one test:
 `go test ./behavioral/state/ -run TestMementoRestore -v`.
+
+## Running the lessons
+
+Every pattern has a small program that uses the lesson's exported API on a
+readable example and prints one line per step (the main operations, an edge
+case and an error path). Go cannot put a runnable `func main` in a library
+package, so each demo is its own `package main` in `<pattern>/demo/main.go`,
+next to the lesson it imports. Demos are deterministic (injected clocks and
+sleepers, no network) and finish instantly.
+
+```sh
+go run ./behavioral/state/demo                 # one lesson
+go run ./microservices/circuitbreaker/demo
+make run-all                                   # every demo; stops at the first failure
+```
+
+`make test-unit` lists the demo packages as `[no test files]`; that is expected.
+When you add a pattern, give it a `demo/main.go` too, and a "How to run"
+section in its README.
 
 ## Go-specific notes
 

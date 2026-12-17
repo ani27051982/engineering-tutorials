@@ -72,3 +72,14 @@ defaultChain().approve(250_000);
 - Returning `undefined` at the end of the chain instead of an explicit rejection.
 - Validating in every handler, or in none.
 - Building a cycle with `setNext`, so the walk never ends.
+
+## How to run
+
+`approval-chain.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node behavioral/chainofresponsibility/approval-chain.js
+```

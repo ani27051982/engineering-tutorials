@@ -44,3 +44,17 @@ let req = HttpRequest::builder()
 * Letting `build()` panic on bad input instead of returning `Err`.
 * Making the built type mutable, so it can become invalid after `build()`.
 * Forgetting to percent-encode query values (`full_url` here deliberately does not).
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example creational_builder
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

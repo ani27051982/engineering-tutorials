@@ -47,3 +47,14 @@ factory.create('sms').send('+15550100', 'Your order shipped');
 - A `switch` in the factory *and* `instanceof` checks in callers: callers
   should only ever use the shared interface.
 - Sharing one notifier instance when notifiers hold per-message state.
+
+## How to run
+
+`notification-factory.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node creational/factorymethod/notification-factory.js
+```

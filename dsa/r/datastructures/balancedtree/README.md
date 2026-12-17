@@ -119,6 +119,14 @@ rb$validate()                   # TRUE
 * Mixing up the mirror cases (left/right) in the red-black fix-ups; the
   fixtures exercise every case and its mirror image.
 
+## How to run
+[`avl_tree.R`](avl_tree.R) ends with a demo that runs every part of this lesson (all the files above) on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript datastructures/balancedtree/avl_tree.R
+```
+
 ## Related lessons
 * [Binary search tree](../binarysearchtree/README.md): the unbalanced version;
   an integration test checks that all three give the same in-order.

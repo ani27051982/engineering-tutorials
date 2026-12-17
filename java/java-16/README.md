@@ -179,7 +179,7 @@ and `MethodHandles.classData`; `VarHandle.withInvokeExactBehavior`; `jdk.jfr.con
 * **Alpine/musl (JEP 386)** and **Windows/AArch64 (JEP 388)** ports – new platforms.
 * **C++14 (JEP 347), Git (JEP 357), GitHub (JEP 369)** – OpenJDK development process only.
 
-## Run it
+## How to run
 
 Use the JDK named in `.java-version` (16). The sealed-classes preview needs exactly this version.
 
@@ -192,6 +192,42 @@ make test-regression
 make golden             # rewrite tests/regression/golden/*.txt after an intended change
 mvn -q compile && java --enable-preview -cp target/classes com.tutorials.java16.streams.StreamsExample
 ```
+
+### Run the examples
+
+Every class in the table below has its own `main`, which prints the same deterministic demo that
+the regression suite compares with `tests/regression/golden/`. From this folder, on the JDK in
+`.java-version`:
+
+```bash
+make run DEMO=com.tutorials.java16.records.RecordsExample   # one example
+make run-all      # compile once, then every class in the table; stops at the first failure
+make list-mains   # the classes run-all runs
+```
+
+Without make, with the JVM flags the test JVM gets from `pom.xml` (the Makefile's `JAVA_FLAGS`):
+
+```bash
+mvn -q compile && java --enable-preview -cp target/classes \
+     com.tutorials.java16.records.RecordsExample
+```
+
+### Main class per feature
+
+| Feature | Main class |
+|---|---|
+| Day periods: pattern letter `B`, `appendDayPeriodText` | `com.tutorials.java16.dayperiods.DayPeriodsExample` |
+| Strongly encapsulate JDK internals by default | `com.tutorials.java16.encapsulation.EncapsulationExample` |
+| `HttpRequest.newBuilder(request, filter)`, `BodyPublishers.concat` | `com.tutorials.java16.httpclient.HttpClientExample` |
+| JVM / tooling changes (jpackage, Vector API and Foreign Linker incubators) | `com.tutorials.java16.jvmchanges.JvmChangesExample` |
+| Pattern matching for `instanceof` | `com.tutorials.java16.patternmatching.PatternMatchingExample` |
+| `InvocationHandler.invokeDefault` | `com.tutorials.java16.proxies.ProxiesExample` |
+| Records | `com.tutorials.java16.records.RecordsExample` |
+| Sealed classes | `com.tutorials.java16.sealedclasses.SealedClassesExample` |
+| `Objects.checkIndex(long, long)`, `Reference.refersTo`, absolute bulk `put`, hidden-class data | `com.tutorials.java16.smallapis.SmallApisExample` |
+| `Stream.toList()`, `mapMulti` (+ primitive variants) | `com.tutorials.java16.streams.StreamsExample` |
+| Unix-domain socket channels, `SO_PEERCRED` | `com.tutorials.java16.unixsockets.UnixSocketsExample` |
+| Warnings for value-based classes | `com.tutorials.java16.valuebased.ValueBasedExample` |
 
 ## Upgrading from Java 15
 

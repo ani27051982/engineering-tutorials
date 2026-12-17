@@ -122,4 +122,40 @@ public abstract class DataExporter {
      * @return the formatted line
      */
     protected abstract String formatRow(List<String> row);
+
+    /**
+     * Runnable demo of the Template Method lesson: the same {@code export} skeleton (open, header,
+     * rows, footer, close) runs for CSV, CSV without a header and a Markdown table; each subclass
+     * only fills in its steps. Shows CSV quoting, the steps recorded, and a row of the wrong width.
+     *
+     * <p>Run from {@code designpatterns/java}:
+     * {@code make run CLASS=behavioral.templatemethod.DataExporter}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Template Method: DataExporter ==");
+        List<String> columns = List.of("name", "note");
+        List<List<String>> rows = List.of(List.of("Smith, Ann", "ok"), List.of("Bob", "said \"hi\" | left"));
+        for (String format : List.of("csv", "csv_no_header", "markdown")) {
+            ExportResult result = DataExporters.create(format, columns).export(rows);
+            System.out.println(format + " lines:");
+            for (String line : result.lines()) {
+                System.out.println("  " + line);
+            }
+            // The order of steps is fixed by the final export() method, whatever the subclass.
+            System.out.println("  steps " + result.steps());
+        }
+        System.out.println("csv of zero rows -> " + new CsvExporter(columns).export(List.of()).lines());
+        try {
+            new CsvExporter(columns).export(List.of(List.of("only one cell")));
+        } catch (ExportException e) {
+            System.out.println("row with 1 of 2 cells -> error: " + e.getMessage());
+        }
+        try {
+            DataExporters.create("xml", columns);
+        } catch (ExportException e) {
+            System.out.println("create(\"xml\") -> error: " + e.getMessage());
+        }
+    }
 }

@@ -47,4 +47,28 @@ public final class NaiveSearch {
         }
         return out;
     }
+
+    /**
+     * Demo of naive string matching: try every alignment of the pattern and compare character
+     * by character. Shows overlapping matches, a pattern longer than the text, an edge case and
+     * a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.stringmatching.naive.NaiveSearch}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Naive string search ==");
+        System.out.println("naiveSearch(\"abracadabra\", \"abra\") -> " + naiveSearch("abracadabra", "abra"));
+        // Every alignment is tried, so overlapping matches are all found.
+        System.out.println("naiveSearch(\"aaaa\", \"aa\") -> " + naiveSearch("aaaa", "aa") + " (overlapping)");
+        System.out.println("naiveSearch(\"abc\", \"abcd\") -> " + naiveSearch("abc", "abcd") + " (pattern longer than text)");
+        // Edge case: the whole text.
+        System.out.println("naiveSearch(\"hello\", \"hello\") -> " + naiveSearch("hello", "hello"));
+        try {
+            naiveSearch("abc", "");
+        } catch (IllegalArgumentException e) {
+            System.out.println("naiveSearch(\"abc\", \"\") -> error: " + e.getMessage());
+        }
+    }
 }

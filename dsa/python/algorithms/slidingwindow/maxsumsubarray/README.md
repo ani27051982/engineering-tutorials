@@ -47,6 +47,14 @@ assert max_sum_subarray([-8, -7, -9], 1) == -7
 * Off-by-one in the loop bound so the last window is never considered.
 * Accepting `k > len(nums)` and returning the sum of a shorter window.
 
+## How to run
+Run the demo in `main()` at the end of `max_sum_subarray.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.slidingwindow.maxsumsubarray.max_sum_subarray
+```
+
 ## Related lessons
 [Longest substring without repeats](../longestsubstringwithoutrepeats/README.md) and
 [minimum window substring](../minimumwindowsubstring/README.md) (variable-size windows),

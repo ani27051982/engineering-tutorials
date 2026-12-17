@@ -2,6 +2,17 @@
 
 `Stack<T>` in [`mod.rs`](mod.rs): last in, first out (LIFO).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `stack`.
+
+```bash
+cd dsa/rust
+cargo run --example stack    # or: make run EXAMPLE=stack
+```
+
 ## Concept
 
 Only the most recently pushed element is reachable. The stack wraps a `Vec<T>` whose **end** is

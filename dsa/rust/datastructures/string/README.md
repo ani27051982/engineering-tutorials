@@ -5,6 +5,17 @@
 | String builder | [`builder.rs`](builder.rs) | `StringBuilder` |
 | Classic functions | [`mod.rs`](mod.rs) | `reverse_words`, `is_anagram`, `rle_encode`, `rle_decode`, `longest_common_prefix` |
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `string`.
+
+```bash
+cd dsa/rust
+cargo run --example string    # or: make run EXAMPLE=string
+```
+
 ## What it is
 
 A string is an array of characters, so the array lessons apply. Appending one character at a time

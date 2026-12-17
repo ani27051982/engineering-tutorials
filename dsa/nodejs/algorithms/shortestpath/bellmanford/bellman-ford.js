@@ -84,3 +84,55 @@ export function bellmanFord(n, edges, directed, source) {
   if (relaxAll()) throw new NegativeCycleError('negative cycle reachable from the source');
   return dist;
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link bellmanFord}: negative edge weights handled correctly, an
+ * unreachable vertex (`null`), and the {@link NegativeCycleError} for a reachable negative cycle.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/shortestpath/bellmanford/bellman-ford.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Bellman-Ford ==');
+  const edges = [[0, 1, 4], [0, 2, 5], [1, 3, 3], [2, 1, -3], [3, 4, 2]];
+  console.log(`directed graph: 6 vertices (vertex 5 unreachable), edges ${show(edges)}`);
+  // The negative edge 2 -> 1 makes 0 -> 2 -> 1 (5 - 3 = 2) cheaper than 0 -> 1 (4).
+  run('bellmanFord(directed, source 0)', () => bellmanFord(6, edges, true, 0));
+  run('edge case: one vertex', () => bellmanFord(1, [], true, 0));
+  // A cycle with total weight < 0 can be looped forever, so there is no shortest path.
+  try {
+    bellmanFord(3, [[0, 1, 1], [1, 2, -2], [2, 1, 1]], true, 0);
+  } catch (err) {
+    const kind = err instanceof NegativeCycleError ? 'NegativeCycleError' : 'other error';
+    console.log(`negative cycle 1 -> 2 -> 1 (weight -1) -> ${kind}: ${err instanceof Error ? err.message : err}`);
+  }
+  run('error: source 3 in a 3-vertex graph', () => bellmanFord(3, [], true, 3));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

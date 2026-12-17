@@ -52,6 +52,14 @@ three_sum(1:6, 10)                    # list(c(1, 3, 6), c(1, 4, 5), c(2, 3, 5))
 * Sorting the caller's vector in place (R copies on modify, but in other
   languages this mutates the input).
 
+## How to run
+[`three_sum.R`](three_sum.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/twopointers/threesum/three_sum.R
+```
+
 ## Related lessons
 * [pairsum](../pairsum/README.md): the inner two-pointer step.
 * [removeduplicates](../removeduplicates/README.md): the same skip-equal-values idea.

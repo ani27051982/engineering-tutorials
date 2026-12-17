@@ -43,3 +43,17 @@ if errors.Is(err, facade.ErrInsufficientFunds) { /* stock already released */ }
 * Forgetting compensation on a late failure (stock stays reserved forever).
 * Hiding the subsystem error: wrap it with `%w` so `errors.Is` still works.
 * Creating the subsystems inside the facade, which makes it untestable.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./structural/facade/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

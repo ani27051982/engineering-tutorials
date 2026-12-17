@@ -9,7 +9,8 @@ every algorithm has its own folder `algorithms/<category>/<algorithm>/`.
 ```
 dsa/java/
 ├── pom.xml                         Maven build (sources = these folders, tests = tests/)
-├── Makefile                        test-unit | test-integration | test-regression | test
+├── Makefile                        test-unit | test-integration | test-regression | test |
+│                                   run CLASS=... | run-all
 ├── datastructures/
 │   ├── array/                      DynamicArray
 │   ├── linkedlist/                 CircularLinkedList, DoublyLinkedList, SinglyLinkedList
@@ -54,6 +55,7 @@ dsa/java/
 │   └── math/                       gcdlcm, sieve, fastpower, modularinverse
 └── tests/
     ├── unit/                       @Tag("unit"), one test class per lesson class
+    │   ├── LessonMainsTest.java    every lesson folder has one main; each runs and prints
     │   ├── datastructures/<topic>/<Class>Test.java
     │   └── algorithms/<category>/<algorithm>/<Class>Test.java
     │       (+ sorting/SortingContract.java: shared sorting assertions, not a test)
@@ -185,6 +187,8 @@ make clean              # remove target/
 What each suite covers:
 - **Unit**: each lesson alone, including edge cases (empty, one element, duplicates) and every
   error path. The sorting lessons share their contract checks through `SortingContract`.
+  `LessonMainsTest` scans the source tree, checks that every lesson folder has exactly one
+  `main`, and runs each one with `System.out` captured.
 - **Integration** (`tests/integration/`, one scenario per class): every sort agrees and its output
   works with every sorted search; BST in-order vs merge sort vs `removeDuplicates`, and AVL /
   red-black in-order vs the BST; BFS/DFS/Dijkstra reachability (BFS on the tutorial queue);
@@ -201,6 +205,21 @@ What each suite covers:
   `quickSortOnLargeSortedInputDoesNotOverflowStack`, `queueWrapThenGrowKeepsFifoOrder` and
   `bstRemoveRootWithTwoChildrenUsesInorderSuccessor`.
 
+## Running the lessons
+Every lesson folder has one class with a `public static void main` that demonstrates the lesson
+on a small input (main operations, an edge case and a caught error) and prints one line per step.
+It lives in the lesson's primary class, the one its README is about; for topics with variants
+(`AvlTree` and `RedBlackTree`, the three linked lists, ...) the one `main` covers them all. Each
+lesson README has a "How to run" section with its exact command.
+```bash
+cd dsa/java
+make run CLASS=datastructures.array.DynamicArray        # one lesson (compiles first)
+make run CLASS=algorithms.sorting.mergesort.MergeSort
+mvn -q compile && java -cp target/classes datastructures.array.DynamicArray   # without make
+make run-all                                            # every lesson main, stops at the first failure
+```
+The demos are deterministic, need no network and finish in well under a second each.
+
 ## Adding a lesson
 Adding a lesson only **adds** files. Nothing central has to change: Maven compiles every `.java`
 file under this folder (except `tests/` and `target/`), and Surefire runs every class whose name
@@ -209,7 +228,8 @@ ends in `Test` under `tests/`, selected by its tag.
 | What | Where (example: `algorithms/searching/jumpsearch`) |
 |---|---|
 | Code | `algorithms/<category>/<algorithm>/<Class>.java`, package `algorithms.<category>.<algorithm>` (e.g. `algorithms.searching.jumpsearch.JumpSearch`). Data structures: `datastructures/<topic>/<Class>.java`, package `datastructures.<topic>`; a variant (doubly linked list, deque) is another file in the same topic folder. Algorithms are `public final` classes with a private constructor and static methods named like the fixture keys in camelCase (`jump_search` → `jumpSearch`). |
-| Lesson README | `README.md` next to the code: what it is, how it works step by step, complexity, when to use it, usage snippet, common mistakes. |
+| Lesson README | `README.md` next to the code: what it is, how it works step by step, complexity, when to use it, usage snippet, common mistakes, and a "How to run" section (before "Related lessons") with the `make run CLASS=...` command. |
+| Demo `main` | give the lesson's primary class a `public static void main(String[] args)` with Javadoc that demonstrates the lesson (main operations, one edge case, one caught error; variants in the same folder too) and prints one line per step. Exactly one per lesson folder: `LessonMainsTest` fails otherwise, and `make run-all` picks it up without any other change. |
 | Category index | add a row (link, summary, complexity) to `algorithms/<category>/README.md`, or for a data-structure variant mention it in the topic README. |
 | Unit test | `tests/unit/algorithms/<category>/<algorithm>/<Class>Test.java`, package `unit.algorithms.<category>.<algorithm>`, `@Tag("unit")`. Data structures: `tests/unit/datastructures/<topic>/<Class>Test.java`. New sorts call `unit.algorithms.sorting.SortingContract` (`assertHandlesEdgeCases`, `assertMatchesCollectionsSortOnRandomInput`, `assertDoesNotMutateInput`, `assertStable`, `assertSortsStrings`) with a method reference. |
 | Integration test | `tests/integration/<Area><Scenario>Test.java`, package `integration`, `@Tag("integration")`, where `<Area>` is `Algorithms` or `Datastructures` (e.g. `AlgorithmsMinimumSpanningTreeUnionFindTest`). One scenario per file. |

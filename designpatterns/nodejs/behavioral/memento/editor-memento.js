@@ -161,3 +161,59 @@ export class History {
     return this.#stack.length === 0;
   }
 }
+
+/**
+ * Runnable demo: the editor saves opaque snapshots into a caretaker
+ * `History` before each edit, and undo restores them in reverse order (text
+ * and cursor). Shows that the history drops its oldest snapshot when full,
+ * that a snapshot reveals nothing, and the errors for undoing past the start
+ * and restoring another editor's snapshot.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node behavioral/memento/editor-memento.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Memento: editor snapshots ==');
+  const editor = new Editor();
+  const history = new History(2);
+  const show = (step) => console.log(`${step} -> "${editor.text()}" cursor ${editor.cursor()} (history ${history.size()})`);
+  // Save *before* each edit, so popping returns the state to go back to.
+  const edit = (step, change) => {
+    history.push(editor.save());
+    change();
+    show(step);
+  };
+  edit("type('Hello')", () => editor.type('Hello'));
+  edit("type(' world')", () => editor.type(' world'));
+  edit("moveTo(5), type(',')", () => {
+    editor.moveTo(5);
+    editor.type(',');
+  });
+  // History(2) keeps only the two newest snapshots; the empty-editor one is gone.
+  const snapshot = editor.save();
+  console.log(`a snapshot looks like -> ${snapshot} (frozen ${Object.isFrozen(snapshot)}, keys [${Object.keys(snapshot)}])`);
+  editor.restore(history.pop());
+  show('undo');
+  editor.restore(history.pop());
+  show('undo');
+  try {
+    history.pop();
+  } catch (err) {
+    console.log(`undo with empty history -> error: ${err.name}: ${err.message}`);
+  }
+  try {
+    new Editor().restore(snapshot);
+  } catch (err) {
+    console.log(`otherEditor.restore(snapshot) -> error: ${err.name}: ${err.message}`);
+  }
+  try {
+    editor.moveTo(99);
+  } catch (err) {
+    console.log(`moveTo(99) -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

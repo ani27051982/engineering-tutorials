@@ -209,3 +209,45 @@ class Directory(Node):
         for child in self.children():
             lines.extend(child._lines(depth + 1))
         return lines
+
+
+def main() -> None:
+    """Demo: build a small tree, ask files and directories the same questions, and break the rules.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m structural.composite.filesystem
+    """
+    print("== Composite (files and directories) ==")
+    home = Directory("home")
+    notes = Directory("notes")
+    home.add(notes)
+    readme = File("README", 7)
+    home.add(readme)
+    notes.add(File("todo.txt", 40))
+    notes.add(File("ideas.txt", 25))
+    notes.add(Directory("empty"))
+    print("home.listing() ->")
+    for line in home.listing():
+        print(f"  {line}")
+    # The same calls work on a leaf and on a whole subtree.
+    print(f"size(): home={home.size()} B, notes={notes.size()} B, README={readme.size()} B")
+    print(f"file_count(): home={home.file_count()}, README={readme.file_count()}")
+    print(f"find_by_extension('txt') -> {home.find_by_extension('txt')}")
+    print(f"empty directory size -> {Directory('tmp').size()} B")
+    try:
+        notes.add(home)
+    except TreeError as exc:
+        print(f"notes.add(home) -> error: {exc}")
+    try:
+        home.add(File("README", 1))
+    except TreeError as exc:
+        print(f"home.add(File('README')) -> error: {exc}")
+    try:
+        readme.add(File("x", 1))
+    except NotADirectoryError as exc:
+        print(f"README.add(...) -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

@@ -36,3 +36,48 @@ export function subsets(items) {
   go(0);
   return out;
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link subsets}: every subset of three items in backtracking pre-order, the
+ * 2^n count and the empty input.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/backtracking/subsets/subsets.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Subsets (backtracking) ==');
+  // Record the current subset, then extend it only with LATER items: no subset twice.
+  run('subsets([1, 2, 3])', () => subsets([1, 2, 3]));
+  run('subsets of 5 items: count (2^5 = 32)', () => subsets([1, 2, 3, 4, 5]).length);
+  run('subsets(["x", "x"]) (duplicates not merged)', () => subsets(['x', 'x']));
+  // There is no error path: [] has one subset, the empty set.
+  run('edge case: subsets([])', () => subsets([]));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

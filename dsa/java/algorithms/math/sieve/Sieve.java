@@ -48,4 +48,22 @@ public final class Sieve {
         }
         return primes;
     }
+
+    /**
+     * Demo of the sieve of Eratosthenes: the primes up to 50, a count up to one million, the
+     * edge cases below 2 (there is no error path: every n is accepted).
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.math.sieve.Sieve}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Sieve of Eratosthenes ==");
+        // Crossing out starts at p * p: smaller multiples were already crossed out by smaller primes.
+        System.out.println("sieve(50) -> " + sieve(50));
+        System.out.println("sieve(1_000_000).size() -> " + sieve(1_000_000).size() + " primes");
+        System.out.println("sieve(13) -> " + sieve(13) + " (n itself is included)");
+        // Edge cases: there are no primes below 2, and negative bounds simply give none.
+        System.out.println("sieve(1) -> " + sieve(1) + ", sieve(-5) -> " + sieve(-5));
+    }
 }

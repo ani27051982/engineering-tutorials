@@ -160,3 +160,56 @@ export class Sidecar {
     return [...this.#log];
   }
 }
+
+/**
+ * Runnable demo: a small orders app knows nothing about auth tokens,
+ * request ids, retries or metrics; the sidecar wrapped around it adds all
+ * four. Shows the injected token replacing the caller's, a request id being
+ * created or kept, a GET retried once after a 503 while a POST is not, an
+ * app crash turned into a 502, and a token rotation through `reconfigure`
+ * without touching the app. Ends with the per-route metrics and the log.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/sidecar/sidecar.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+async function main() {
+  console.log('== Sidecar: auth, request ids, GET retry, metrics ==');
+  let failuresLeft = 0;
+  const ordersApp = (request) => {
+    if (request.path === '/crash') throw new Error('null pointer');
+    if (failuresLeft > 0) {
+      failuresLeft -= 1;
+      return { status: 503, body: 'busy' };
+    }
+    return { status: 200, body: `${request.method} ${request.path} as ${request.headers.authorization}` };
+  };
+  const sidecar = new Sidecar(ordersApp, new SidecarConfig({ authToken: 's3cret' }));
+  const send = async (label, request) => {
+    const res = await sidecar.handle(request);
+    console.log(`${label} -> ${res.status} [${res.headers['x-request-id']}] ${res.body}`);
+  };
+  await send('GET /orders', { method: 'GET', path: '/orders', headers: { Authorization: 'Bearer forged' } });
+  await send('GET /orders with x-request-id', { method: 'GET', path: '/orders', headers: { 'x-request-id': 'abc-1' } });
+  failuresLeft = 1;
+  // GET is safe to repeat, so one 503 is retried and the caller sees 200.
+  await send('GET /orders, app fails once', { method: 'GET', path: '/orders' });
+  failuresLeft = 1;
+  // POST is not retried: the app may already have acted.
+  await send('POST /orders, app fails once', { method: 'POST', path: '/orders' });
+  await send('GET /crash', { method: 'GET', path: '/crash' });
+  sidecar.reconfigure(new SidecarConfig({ authToken: 'rotated', retryIdempotent: false }));
+  await send('after reconfigure, GET /orders', { method: 'GET', path: '/orders' });
+  console.log(`metrics() -> ${JSON.stringify(sidecar.metrics())}`);
+  console.log('log() ->');
+  for (const line of sidecar.log()) console.log(`  ${line}`);
+  try {
+    new Sidecar('not a function');
+  } catch (err) {
+    console.log(`new Sidecar('not a function') -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

@@ -55,5 +55,13 @@ assert counting_sort([[2, "b"], [0, "x"], [2, "a"]], key=lambda r: r[0]) == [[0,
   come out reversed (unstable). Walk right to left, or use start positions.
 * Using it when `k` is much larger than `n`: O(k) work and memory dominates.
 
+## How to run
+Run the demo in `main()` at the end of `counting_sort.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.sorting.countingsort.counting_sort
+```
+
 ## Related lessons
 [radixsort](../radixsort/README.md) (counting sort per digit), [bucketsort](../bucketsort/README.md).

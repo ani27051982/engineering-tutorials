@@ -2,6 +2,17 @@
 
 `strassen` (and the schoolbook `naive_multiply`) in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `divideandconquer_strassen`.
+
+```bash
+cd dsa/rust
+cargo run --example divideandconquer_strassen    # or: make run EXAMPLE=divideandconquer_strassen
+```
+
 ## What it is
 
 The schoolbook product of two n×n matrices needs n³ scalar multiplications. Splitting each matrix

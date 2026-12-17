@@ -47,3 +47,17 @@ assert_eq!(checkout.total(1999, 3), 5397);
 * Floats for money, or rounding with truncation (`333 * 0.85 = 283.05` must become 283, `0.5` must become 1).
 * A discount larger than the unit price producing a negative (here: `saturating_sub`, the item becomes free).
 * Re-implementing the `if strategy == ...` switch inside the context.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example behavioral_strategy
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

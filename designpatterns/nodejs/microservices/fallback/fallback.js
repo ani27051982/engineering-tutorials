@@ -94,3 +94,49 @@ export class FallbackChain {
     throw new NoFallbackLeftError(key, failures);
   }
 }
+
+/**
+ * Runnable demo: a recommendations lookup that falls back step by step.
+ * While the engine is up the answer comes from `primary` and is cached;
+ * when it goes down a user seen before gets the last known good value
+ * (`cache`), a new user gets the default list (`default`), and a chain with
+ * no default fails with `NoFallbackLeftError`, which lists why every step
+ * failed.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/fallback/fallback.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+async function main() {
+  console.log('== Fallback: primary -> last known good -> default ==');
+  let engineUp = true;
+  const engine = async (user) => {
+    if (!engineUp) throw new Error('recommendation engine timed out');
+    return [`picked for ${user}`];
+  };
+  const chain = new FallbackChain(engine, () => ['bestsellers']);
+  const show = async (label, key, target = chain) => {
+    try {
+      const { value, source } = await target.get(key);
+      console.log(`${label} get('${key}') -> ${JSON.stringify(value)} from ${source}`);
+    } catch (err) {
+      console.log(`${label} get('${key}') -> error: ${err.name}: ${err.message} (status ${err.statusCode})`);
+    }
+  };
+  await show('engine up', 'ada');
+  engineUp = false;
+  // Stale but personal beats generic: the cached answer is used first.
+  await show('engine down', 'ada');
+  await show('engine down', 'bob');
+  console.log(`cached('bob') -> ${chain.cached('bob')} (defaults are not cached)`);
+  const noDefault = new FallbackChain(engine);
+  await show('engine down, no default', 'cy', noDefault);
+  const brokenDefault = new FallbackChain(engine, () => {
+    throw new Error('defaults file missing');
+  });
+  await show('engine down, broken default', 'cy', brokenDefault);
+}
+
+if (process.argv[1] === import.meta.filename) main();

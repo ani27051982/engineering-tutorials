@@ -45,6 +45,15 @@ jumpSearch([1, 3, 5], 4);                         // -1
   lesson uses the integer square root so the step is exact in every language.
 - Forgetting `min(end, n)` in the scan: reads past the end of the array.
 
+## How to run
+`jump-search.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/searching/jumpsearch/jump-search.js
+```
+
 ## Related lessons
 [binarysearch](../binarysearch/README.md) · [exponentialsearch](../exponentialsearch/README.md) ·
 [linearsearch](../linearsearch/README.md) · [binarysearchonanswer](../binarysearchonanswer/README.md) (`integerSqrt`)

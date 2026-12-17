@@ -41,3 +41,11 @@ assert knapsack([1], [5], 10) == 5                         # each item once
 * Looping capacities **upward** in the one-row version: an item can be taken twice.
 * Greedy by value/weight ratio: optimal only for the fractional version.
 * Huge capacities (say 10^9): the table does not fit; use a different formulation.
+
+## How to run
+Run the demo in `main()` at the end of `knapsack.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.dynamicprogramming.knapsack.knapsack
+```

@@ -46,6 +46,15 @@ nQueensCount(-1);      // throws RangeError
 - Storing the live `columns` array instead of a copy: every stored solution ends up empty.
 - Returning a partial board for `n = 2` or `n = 3`, which have no solution.
 
+## How to run
+`n-queens.js` ends with a small `main()` demo that prints each step. It runs only when the
+file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/backtracking/nqueens/n-queens.js
+```
+
 ## Related lessons
 [sudokusolver](../sudokusolver/README.md), [permutations](../permutations/README.md)
 (a solution is a permutation of columns), [ratinamaze](../ratinamaze/README.md).

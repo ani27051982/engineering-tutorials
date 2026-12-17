@@ -40,6 +40,16 @@ There are no error cases.
 - Recording `current` itself instead of a copy, so all results alias one list.
 - Looping from 0 instead of `start`, which generates permutations of subsets.
 
+## How to run
+`Subsets` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.backtracking.subsets.Subsets
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.backtracking.subsets.Subsets
+```
+
 ## Related lessons
 - [bitmasksubsets](../../bitmanipulation/bitmasksubsets/README.md): the same set, mask order.
 - [permutations](../permutations/README.md): order matters there, so every position is retried.

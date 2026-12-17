@@ -47,6 +47,14 @@ assert lcm(0, 5) == 0
 * `a * b / gcd` overflows fixed-width integers even when the lcm fits.
 * Dividing by `gcd(0, 0) = 0` in `lcm(0, 0)`.
 
+## How to run
+Run the demo in `main()` at the end of `gcd_lcm.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.math.gcdlcm.gcd_lcm
+```
+
 ## Related lessons
 [Modular inverse](../modularinverse/README.md), [fast power](../fastpower/README.md),
 [sieve](../sieve/README.md).

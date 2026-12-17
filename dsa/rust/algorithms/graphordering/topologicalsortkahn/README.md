@@ -2,6 +2,17 @@
 
 `topological_sort_kahn` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `graphordering_topologicalsortkahn`.
+
+```bash
+cd dsa/rust
+cargo run --example graphordering_topologicalsortkahn    # or: make run EXAMPLE=graphordering_topologicalsortkahn
+```
+
 ## What it is
 
 A topological order of a directed graph lists every vertex so that each edge `u → v` has `u`

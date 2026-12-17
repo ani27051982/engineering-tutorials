@@ -47,6 +47,14 @@ manacher("babad")              # "bab" (leftmost; "aba" is as long)
 * Taking the rightmost on ties.
 * Off-by-one between the transformed and the original positions.
 
+## How to run
+[`manacher.R`](manacher.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/stringmatching/manacher/manacher.R
+```
+
 ## Related lessons
 * [zalgorithm](../zalgorithm/README.md): the same furthest-window reuse.
 * [validpalindrome](../../twopointers/validpalindrome/README.md): checking one string.

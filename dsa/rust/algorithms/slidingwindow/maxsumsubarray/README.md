@@ -2,6 +2,17 @@
 
 `max_sum_subarray` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `slidingwindow_maxsumsubarray`.
+
+```bash
+cd dsa/rust
+cargo run --example slidingwindow_maxsumsubarray    # or: make run EXAMPLE=slidingwindow_maxsumsubarray
+```
+
 ## What it is
 
 The largest sum of exactly `k` consecutive elements. Negative numbers are allowed. Summing every

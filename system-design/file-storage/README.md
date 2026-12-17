@@ -288,6 +288,19 @@ a verified token.
 Errors are JSON `{error}` with 400 (bad input), 401 (no identity), 403
 (role does not allow it), 404 (unknown, or no access), 405, 413 or 415.
 
+## How to run
+
+`make run` starts the server in [src/index.js](src/index.js) on port 8080 (`PORT` changes it; `npm start` does the same), see [API](#api) for every route; there is no demo that finishes on its own, so `make run-all` starts the same server, waits for `/health` and stops it (commands run from this folder):
+
+```bash
+make run                # PORT=8080 node src/index.js (Ctrl-C to stop); also: npm start
+make run PORT=9000      # another port
+curl -s -XPOST 'localhost:8080/files/upload?name=notes.txt' -H 'x-user-id: ana' \
+     -H 'content-type: application/octet-stream' --data-binary @README.md
+curl -s localhost:8080/files/f1/versions -H 'x-user-id: ana'
+make run-all            # starts the server, waits up to 20 s for /health, prints OK and stops it
+```
+
 ## Tests
 
 ```

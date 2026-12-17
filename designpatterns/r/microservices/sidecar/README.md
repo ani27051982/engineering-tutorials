@@ -87,3 +87,14 @@ str(sidecar$metrics()) # route "GET /orders", count 2, errors 0
 - Matching `X-Request-Id` case-sensitively, so `x-request-id` from a client is
   ignored and the request ends up with two ids.
 - Letting an error from the app escape the proxy: the sidecar must always answer.
+
+## How to run
+
+`sidecar.R` ends with a demo that exercises this lesson and prints each step; it sits in
+an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/sidecar/sidecar.R
+```

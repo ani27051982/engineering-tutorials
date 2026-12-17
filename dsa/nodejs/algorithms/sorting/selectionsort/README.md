@@ -37,6 +37,15 @@ selectionSort([3, 1, 2]);   // [1, 2, 3]
 - Updating the minimum on `<=`: picks the LAST minimum, still correct, still unstable, and does extra work.
 - Swapping inside the inner loop (that turns it into a slow exchange sort).
 
+## How to run
+`selection-sort.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/sorting/selectionsort/selection-sort.js
+```
+
 ## Related lessons
 [bubblesort](../bubblesort/README.md) · [insertionsort](../insertionsort/README.md) ·
 [heapsort](../heapsort/README.md) (selection sort with a heap to find the minimum fast)

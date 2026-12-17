@@ -39,3 +39,12 @@ fibonacciMemo(10);   // 55
 - Plain recursion: fib(50) takes minutes.
 - Going past fib(78) with `number`: the last digits are silently wrong (use `BigInt`).
 - A memo cache declared inside the recursive function: it is recreated on every call and caches nothing.
+
+## How to run
+`fibonacci.js` ends with a small `main()` demo that prints each step. It runs only when the
+file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/dynamicprogramming/fibonacci/fibonacci.js
+```

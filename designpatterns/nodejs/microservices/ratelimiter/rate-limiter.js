@@ -113,3 +113,51 @@ export class RateLimiter {
     return bucket;
   }
 }
+
+/**
+ * Runnable demo: a token bucket per API key (capacity 3, refill 1 token per
+ * second). A burst of four calls lets three through and tells the fourth
+ * when to retry; after 500 ms half a token is back, after 1000 ms a whole
+ * one. Each key has its own bucket, and a partner key gets a larger
+ * override. A fake clock replaces waiting. Ends with the input errors.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/ratelimiter/rate-limiter.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Rate Limiter: token bucket per API key ==');
+  let t = 0;
+  const limiter = new RateLimiter({ capacity: 3, refillPerSecond: 1, now: () => t });
+  const call = (key) => {
+    const { allowed, retryAfterMs, remaining } = limiter.tryAcquire(key);
+    // A real API answers a denied call with 429 and a Retry-After header.
+    return allowed ? `200 (remaining ${remaining})` : `429 retry after ${retryAfterMs} ms`;
+  };
+  for (let i = 1; i <= 4; i += 1) console.log(`t=0 free-key call ${i} -> ${call('free-key')}`);
+  console.log(`t=0 other-key call 1 -> ${call('other-key')} (separate bucket)`);
+  t = 500;
+  console.log(`t=500 free-key -> ${call('free-key')}`);
+  t = 1000;
+  console.log(`t=1000 free-key -> ${call('free-key')}`);
+  // A long idle period refills only up to capacity, never beyond.
+  t = 60_000;
+  const burst = [1, 2, 3, 4].map(() => call('free-key'));
+  console.log(`t=60000 free-key burst of 4 -> ${burst.join(', ')}`);
+  limiter.setOverride('partner-key', 100, 50);
+  console.log(`setOverride('partner-key', 100, 50); limitsFor -> ${JSON.stringify(limiter.limitsFor('partner-key'))}, call -> ${call('partner-key')}`);
+  try {
+    limiter.tryAcquire('');
+  } catch (err) {
+    console.log(`tryAcquire('') -> error: ${err.name}: ${err.message}`);
+  }
+  try {
+    new RateLimiter({ capacity: 0, refillPerSecond: 1 });
+  } catch (err) {
+    console.log(`new RateLimiter({ capacity: 0 }) -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

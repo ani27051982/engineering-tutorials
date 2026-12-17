@@ -41,6 +41,16 @@ keeps `(mod - 1)²` below 2^53 so the same contract is exact in every language o
 - Returning 1 instead of 0 when `mod = 1` (start from `1 % mod`, not 1).
 - Overflow in `result · b` when the modulus is too large for the integer type.
 
+## How to run
+`FastPower` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.math.fastpower.FastPower
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.math.fastpower.FastPower
+```
+
 ## Related lessons
 - [modularinverse](../modularinverse/README.md): `a^(p-2) mod p` is an inverse when `p` is prime.
 - [fibonacci](../../dynamicprogramming/fibonacci/README.md): fast doubling uses the same halving idea.

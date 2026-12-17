@@ -82,3 +82,56 @@ FallbackChain <- R6::R6Class(
   ),
   private = list(primary = NULL, default_supplier = NULL, cache = NULL)
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Fallback lesson: runs only when this file is executed.
+#'
+#' Reads prices through a FallbackChain: primary service, then the last known
+#' good value, then a static default, and finally an error when all are gone.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/fallback/fallback.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Fallback ==\n")
+  service_up <- TRUE
+  prices <- list(widget = 1299)
+  primary <- function(key) {
+    if (!service_up) stop("pricing service timeout")
+    if (is.null(prices[[key]])) stop(sprintf("no price for %s", key))
+    prices[[key]]
+  }
+  chain <- FallbackChain$new(primary, default_supplier = function() 999)
+  fmt <- function(r) sprintf("%s from %s", format(r$value), r$source)
+  show("get('widget') with the service up", fmt(chain$get("widget")))
+  service_up <- FALSE
+  # The last good answer is served while the primary is down.
+  show("get('widget') with the service down", fmt(chain$get("widget")))
+  show("get('gadget') with the service down (never cached)", fmt(chain$get("gadget")))
+  show("cached('gadget') (defaults are not cached)", is.null(chain$cached("gadget")))
+  no_default <- FallbackChain$new(primary)
+  show("no default configured: get('gadget')", attempt(no_default$get("gadget")))
+  show("FallbackChain$new('not a function')", attempt(FallbackChain$new("not a function")))
+})

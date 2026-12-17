@@ -52,6 +52,16 @@ topologicalSortDfs(2, [[0, 1], [1, 0]]);                                // [] (c
 - Detecting cycles with a plain visited flag: a vertex reached twice in a DAG (diamond) looks like a
   cycle, and a cycle not reachable from 0 is missed if you only start at 0.
 
+## How to run
+`topological-sort-dfs.js` ends with a small `main()` demo that prints each step. It runs
+only when the file is executed directly; importing it (as the tests and `index.js` do)
+prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/graphordering/topologicalsortdfs/topological-sort-dfs.js
+```
+
 ## Related lessons
 [topologicalsortkahn](../topologicalsortkahn/README.md) · [dfs](../../graphtraversal/dfs/README.md) ·
 [cycledetection](../../graphtraversal/cycledetection/README.md) · [kosaraju](../kosaraju/README.md) (also uses finish order)

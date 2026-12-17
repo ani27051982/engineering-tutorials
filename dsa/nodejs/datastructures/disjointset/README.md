@@ -81,6 +81,15 @@ friends.groups();         // [[0, 1], [2], [3, 4]]
 - Recursive `find` with path compression on a long chain can overflow the stack in
   JavaScript; this version is iterative (two passes).
 
+## How to run
+`disjoint-set.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node datastructures/disjointset/disjoint-set.js
+```
+
 ## Related lessons
 - [`../../algorithms/minimumspanningtree`](../../algorithms/minimumspanningtree/README.md): Kruskal uses union-find.
 - [`../graph`](../graph/README.md) and [`../../algorithms/graphtraversal`](../../algorithms/graphtraversal/README.md): components by traversal instead.

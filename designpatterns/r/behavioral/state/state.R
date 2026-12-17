@@ -177,3 +177,52 @@ Order <- R6::R6Class(
   ),
   private = list(current = NULL, log = NULL)
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the State lesson: runs only when this file is executed.
+#'
+#' Walks an Order through its lifecycle (each state object decides the next
+#' state) and shows that a rejected event leaves the state unchanged.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript behavioral/state/state.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== State ==\n")
+  order <- Order$new("ord-42")
+  show("Order$new('ord-42')$state()", order$state())
+  show("pay()", order$pay())
+  show("ship()", order$ship())
+  # SHIPPED has no cancel(): the base class rejects it and the state stays.
+  show("cancel() while SHIPPED", attempt(order$cancel()))
+  show("state() after the rejected cancel", order$state())
+  show("deliver()", order$deliver())
+  show("history()", order$history())
+  other <- Order$new("ord-43")
+  other$cancel()
+  show("Order$new('ord-43'), cancel()", other$state())
+  show("pay() a cancelled order", attempt(other$pay()))
+  show("handle('refund')", attempt(other$handle("refund")))
+})

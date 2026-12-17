@@ -2,6 +2,17 @@
 
 `z_array` and `z_search` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `stringmatching_zalgorithm`.
+
+```bash
+cd dsa/rust
+cargo run --example stringmatching_zalgorithm    # or: make run EXAMPLE=stringmatching_zalgorithm
+```
+
 ## What it is
 
 The **Z-array** of a string: `z[i]` = length of the longest common prefix of `s` and `s[i..]`. By

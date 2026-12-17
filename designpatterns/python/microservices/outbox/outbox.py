@@ -214,3 +214,52 @@ class IdempotentConsumer:
         self._handler(event)
         self._seen.add(event.event_id)
         return True
+
+
+def main() -> None:
+    """Demo: order and event saved in one transaction, a relay that survives a broker outage, an idempotent consumer.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.outbox.outbox
+    """
+    print("== Transactional Outbox ==")
+    store = InMemoryStore()
+    orders = OrderService(store)
+    first = orders.place_order("o-1", "ana", 2_500)
+    orders.place_order("o-2", "ben", 990)
+    pending = [e.event_id for e in store.pending_events()]
+    print(f"place o-1, o-2 -> orders {store.order_count()}, pending events {pending}")
+    print(f"  first event -> {first.topic} {first.payload}")
+    # A duplicate order rolls back BOTH writes: no order and no phantom event.
+    try:
+        orders.place_order("o-1", "ana", 100)
+    except DuplicateKeyError as exc:
+        print(f"place o-1 again -> error: {exc}; orders {store.order_count()}, events {len(store.all_events())}")
+
+    received: list[str] = []
+    consumer = IdempotentConsumer(lambda e: received.append(e.payload["order_id"]))
+    broker_up = [False]
+
+    def publish(event: OutboxEvent) -> None:
+        if not broker_up[0]:
+            raise ConnectionError("broker unavailable")
+        consumer.handle(event)
+
+    relay = OutboxRelay(store, publish)
+    print(f"relay.run_once() with the broker down -> published {relay.run_once()}, "
+          f"still pending {len(store.pending_events())}")
+    broker_up[0] = True
+    print(f"relay.run_once() with the broker up -> published {relay.run_once()}, consumer got {received}")
+    print(f"relay.run_once() again -> published {relay.run_once()} (nothing pending)")
+    # The relay may crash after publishing but before mark_sent, so a redelivery is possible.
+    print(f"redeliver {first.event_id} to the consumer -> processed {consumer.handle(first)}, "
+          f"duplicates {consumer.duplicates}")
+    try:
+        orders.place_order("o-3", "cy", 0)
+    except ValueError as exc:
+        print(f"place_order with amount 0 -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

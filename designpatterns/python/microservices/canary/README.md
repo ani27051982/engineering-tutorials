@@ -88,3 +88,14 @@ assert release.state().value == "ROLLED_BACK" and release.percent() == 0
 - Comparing the rate with `>=`, which rolls back a canary that is exactly
   within its budget, or with floating point, which rounds.
 - Keeping metrics across stages, so old failures roll back a fixed canary.
+
+## How to run
+
+The `main()` at the end of [canary_release.py](canary_release.py) is a runnable
+demo (a canary promoted through its stages by stable user buckets, then an
+automatic rollback); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.canary.canary_release
+```

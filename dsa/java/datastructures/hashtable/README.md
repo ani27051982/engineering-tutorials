@@ -84,6 +84,16 @@ t.keys();                // [1, 9]
 - Forgetting to re-bucket entries after a resize: each bucket depends on the capacity.
 - Mutable keys: changing a key's fields after insertion changes its hash and loses it.
 
+## How to run
+`ChainingHashTable` has a `main` that demonstrates this lesson (it covers `LinearProbingHashTable`
+too) and prints each step. From the repository root:
+```bash
+cd dsa/java
+make run CLASS=datastructures.hashtable.ChainingHashTable
+# or, without make:
+mvn -q compile && java -cp target/classes datastructures.hashtable.ChainingHashTable
+```
+
 ## Related lessons
 [array](../array/README.md) (growth by doubling), [linkedlist](../linkedlist/README.md) (the
 chains), [balancedtree](../balancedtree/README.md) (ordered maps), [trie](../trie/README.md)

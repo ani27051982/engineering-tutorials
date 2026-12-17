@@ -84,6 +84,16 @@ for (const Graph of [AdjacencyListGraph, AdjacencyMatrixGraph]) {
 - Listing undirected edges twice (`[0, 3]` and `[3, 0]`).
 - Choosing a matrix for a big sparse graph: O(n²) memory and O(n) per `neighbors`.
 
+## How to run
+`adjacency-list-graph.js` ends with a small `main()` demo that prints each step. It runs
+only when the file is executed directly; importing it (as the tests and `index.js` do)
+prints nothing. The same demo also exercises `AdjacencyMatrixGraph`.
+
+```bash
+cd dsa/nodejs
+node datastructures/graph/adjacency-list-graph.js
+```
+
 ## Related lessons
 - [`../../algorithms/graphtraversal`](../../algorithms/graphtraversal/README.md): BFS, DFS.
 - [`../../algorithms/graphutil`](../../algorithms/graphutil/README.md): adjacency lists for the algorithms.

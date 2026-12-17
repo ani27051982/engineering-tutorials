@@ -72,3 +72,17 @@ _ = v.ListCategory("kitchen") // [{p1 Mug 1200 false}]
 * Projecting from the start every time without a checkpoint.
 * Validating in the projector: an event that exists has already happened.
 * Treating the stale read right after a command as a bug.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./microservices/cqrs/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

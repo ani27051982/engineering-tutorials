@@ -48,3 +48,17 @@ v, err = svc.Fetch("user/1")  // instant
 * Calling `time.Now()` directly, which makes TTL tests sleep.
 * Checking expiry with `<=` versus `<` inconsistently; here an entry is fresh
   while `now < expires`.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./structural/proxy/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

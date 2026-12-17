@@ -199,6 +199,16 @@ Package `crawler` ([crawler.go](crawler.go) and friends):
 Command [cmd/crawl](cmd/crawl/main.go): `-seed`, `-depth`, `-pages`,
 `-workers`, `-delay`, `-ua`, or `-demo`. It prints the `Result` as JSON.
 
+## How to run
+
+`make run` crawls the built-in test site on 127.0.0.1 with a simulated clock and prints the result as JSON ([cmd/crawl](cmd/crawl/main.go)); it finishes on its own, and `make run-all` runs it as a check (commands run from this folder):
+
+```bash
+make run        # go run ./cmd/crawl -demo
+go run ./cmd/crawl -seed https://example.com/ -depth 1 -pages 10   # a real site, real delays
+make run-all    # go run ./cmd/crawl -demo
+```
+
 ## Tests
 
 ```

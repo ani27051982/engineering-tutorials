@@ -2,6 +2,17 @@
 
 `astar_grid` in [`mod.rs`](mod.rs); errors in [`../error.rs`](../error.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `shortestpath_astar`.
+
+```bash
+cd dsa/rust
+cargo run --example shortestpath_astar    # or: make run EXAMPLE=shortestpath_astar
+```
+
 ## What it is
 
 Dijkstra expands vertices in order of distance from the start, in every direction. A* orders the

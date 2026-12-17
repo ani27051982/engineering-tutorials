@@ -65,3 +65,49 @@ export function fibonacciBottomUp(n) {
 
 /** Default Fibonacci implementation (bottom-up). */
 export const fibonacci = fibonacciBottomUp;
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link fibonacciMemo}, {@link fibonacciBottomUp} and {@link fibonacci}: the
+ * first numbers, both methods agreeing, the exactness limit and the error just past it.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/dynamicprogramming/fibonacci/fibonacci.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Fibonacci (memoised and bottom-up) ==');
+  run('fibonacci(0..10)', () => Array.from({ length: 11 }, (_, n) => fibonacci(n)));
+  // Same answer two ways: top-down caches each n; bottom-up keeps only the last two values.
+  run('fibonacciMemo(50), fibonacciBottomUp(50)', () => [fibonacciMemo(50), fibonacciBottomUp(50)]);
+  run(`edge case: fibonacci(${MAX_SAFE_FIBONACCI_N}) (largest exact in a JS number)`, () => fibonacci(MAX_SAFE_FIBONACCI_N));
+  // fib(79) > 2^53 would silently lose precision, so the lesson refuses it (use BigInt instead).
+  run(`error: fibonacci(${MAX_SAFE_FIBONACCI_N + 1})`, () => fibonacci(MAX_SAFE_FIBONACCI_N + 1));
+  run('error: fibonacciMemo(-1)', () => fibonacciMemo(-1));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

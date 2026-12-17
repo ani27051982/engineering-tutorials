@@ -187,6 +187,17 @@ Run the HTTP service by hand with `python3 -m caching.http_service` and open
 | Hot key on one shard | one cache node overloaded | replicate hot keys or add a small in-process L1 cache |
 | Failed load cached | errors served until expiry | failures are never cached (regression test) |
 
+## How to run
+
+`make run` starts the product-catalog HTTP service from [caching/http_service.py](caching/http_service.py) on port 8080; there is no demo that finishes on its own, so `make run-all` starts the same service, waits for it to answer and stops it (commands run from this folder):
+
+```bash
+make run        # python3 -m caching.http_service -> http://127.0.0.1:8080 (Ctrl-C to stop)
+curl http://127.0.0.1:8080/products/p1
+curl http://127.0.0.1:8080/stats
+make run-all    # starts the service, waits up to 20 s for /stats, prints OK and stops it
+```
+
 ## Tests
 
 ```

@@ -89,6 +89,16 @@ jobs.drain();        // [[1, 'plan'], [2, 'write'], [2, 'test']]  (equal priorit
 - Expecting a heap to be stable: equal priorities need a sequence number.
 - Off-by-one parent formula: it is `(i - 1) >> 1` for a 0-based array.
 
+## How to run
+`binary-heap.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+The same demo also exercises `PriorityQueue`.
+
+```bash
+cd dsa/nodejs
+node datastructures/heap/binary-heap.js
+```
+
 ## Related lessons
 - [`../../algorithms/sorting/heapsort`](../../algorithms/sorting/heapsort/README.md): the same sift-down, in place.
 - [`../../algorithms/shortestpath/dijkstra`](../../algorithms/shortestpath/dijkstra/README.md): a priority queue in action.

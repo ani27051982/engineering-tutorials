@@ -98,3 +98,62 @@ sudoku_solve <- function(grid) {
   if (!fill(1L)) raise_value_error("the sudoku has no solution")
   g
 }
+
+# ---- Demo -------------------------------------------------------------------
+
+#' Demo: solving a classic puzzle by backtracking, and rejecting clashing givens.
+#'
+#' Run it from dsa/r (any other working directory works too: load_all.R is
+#' found from this file's own path):
+#'
+#'     Rscript algorithms/backtracking/sudokusolver/sudoku_solve.R
+#'
+#' The block runs only when Rscript executes this file as a script, where
+#' `sys.nframe()` is 0. load_all.R, run_tests.R and
+#' dsa_r_check_unique_names() source the file from inside a function
+#' (`sys.nframe() > 0`), so for them it does nothing; the demo's helpers live
+#' inside local() so it adds no top-level names either.
+if (sys.nframe() == 0L) {
+  # Load every lesson the way the tests do. source() runs at top level so
+  # that load_all.R can find its own folder from the path it was given.
+  source(local({
+    script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)[[1L]]
+    dir <- dirname(normalizePath(sub("^--file=", "", script)))
+    while (!file.exists(file.path(dir, "load_all.R"))) {
+      if (identical(dirname(dir), dir)) stop("cannot find load_all.R above ", script)
+      dir <- dirname(dir)
+    }
+    file.path(dir, "load_all.R")
+  }))
+  local({
+    # fmt(): one value as text; vectors and lists in [..], strings quoted.
+    fmt <- function(x) {
+      if (is.null(x)) return("NULL")
+      if (is.environment(x)) return(paste0("<", class(x)[[1L]], ">"))
+      if (is.list(x)) return(paste0("[", paste(vapply(x, fmt, ""), collapse = ", "), "]"))
+      text <- if (is.character(x)) sprintf("\"%s\"", x) else
+        vapply(x, function(v) format(v, scientific = FALSE, digits = 10), "")
+      if (length(x) == 1L) text else paste0("[", paste(text, collapse = ", "), "]")
+    }
+    # show(): print "label -> value"; a tutorial error is caught and printed,
+    # so the demo can show an error path and keep going.
+    show <- function(label, expr) {
+      value <- tryCatch(fmt(expr), tutorial_error = function(e) paste("error:", conditionMessage(e)))
+      cat(label, " -> ", value, "\n", sep = "")
+    }
+    say <- function(...) cat(sprintf(...), "\n", sep = "")
+
+    cat("== Sudoku solver ==\n")
+    puzzle <- rbind(
+      c(5, 3, 0, 0, 7, 0, 0, 0, 0), c(6, 0, 0, 1, 9, 5, 0, 0, 0), c(0, 9, 8, 0, 0, 0, 0, 6, 0),
+      c(8, 0, 0, 0, 6, 0, 0, 0, 3), c(4, 0, 0, 8, 0, 3, 0, 0, 1), c(7, 0, 0, 0, 2, 0, 0, 0, 6),
+      c(0, 6, 0, 0, 0, 0, 2, 8, 0), c(0, 0, 0, 4, 1, 9, 0, 0, 5), c(0, 0, 0, 0, 8, 0, 0, 7, 9))
+    solved <- sudoku_solve(puzzle)
+    say("solved (0 = blank in the input, %d blanks):", sum(puzzle == 0))
+    for (r in 1:9) say("  %s", paste(solved[r, ], collapse = " "))
+    say("input unchanged -> %s", identical(puzzle[1, ], c(5, 3, 0, 0, 7, 0, 0, 0, 0)))
+    show("empty grid, first row", sudoku_solve(matrix(0, 9, 9))[1, ])  # edge case: first solution in order
+    clash <- puzzle; clash[1, 3] <- 5  # two 5s in row 1
+    show("sudoku_solve(clashing givens)", sudoku_solve(clash))          # error path
+  })
+}

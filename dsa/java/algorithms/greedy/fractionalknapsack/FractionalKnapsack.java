@@ -62,4 +62,30 @@ public final class FractionalKnapsack {
         }
         return total;
     }
+
+    /**
+     * Demo of the fractional knapsack: greedy by value/weight ratio, cutting only the last item
+     * taken. Compares with the 0/1 version, then an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.greedy.fractionalknapsack.FractionalKnapsack}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Fractional knapsack ==");
+        int[] weights = {10, 20, 30};
+        int[] values = {60, 100, 120};
+        System.out.println("weights " + Arrays.toString(weights) + ", values " + Arrays.toString(values) + " (ratios 6, 5, 4)");
+        // Take items 0 and 1 whole (30 kg, 160), then 20/30 of item 2 (80): 240. The 0/1 knapsack
+        // cannot split item 2 and gets only 220.
+        System.out.println("fractionalKnapsack(capacity 50) -> " + fractionalKnapsack(weights, values, 50));
+        System.out.println("fractionalKnapsack(capacity 100) -> " + fractionalKnapsack(weights, values, 100) + " (everything fits)");
+        // Edge case: capacity 0.
+        System.out.println("fractionalKnapsack(capacity 0) -> " + fractionalKnapsack(weights, values, 0));
+        try {
+            fractionalKnapsack(weights, values, -1);
+        } catch (IllegalArgumentException e) {
+            System.out.println("fractionalKnapsack(capacity -1) -> error: " + e.getMessage());
+        }
+    }
 }

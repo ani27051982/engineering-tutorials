@@ -53,3 +53,17 @@ assert_eq!(order.status(), OrderStatus::Paid);
 * Assigning the new state before validating the event (an error then leaves a broken state).
 * Putting the transition table back into the context as a `match`, defeating the pattern.
 * Treating terminal states as accepting events silently instead of rejecting them.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example behavioral_state
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

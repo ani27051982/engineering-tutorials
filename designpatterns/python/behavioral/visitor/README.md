@@ -78,3 +78,14 @@ assert tax.per_item_cents() == [0, 63] and tax.total_cents() == 63
   how the element classes grow a method per report.
 - Forgetting that adding an element kind breaks every visitor; prefer this
   pattern only when the element kinds rarely change.
+
+## How to run
+
+The `main()` at the end of [cart.py](cart.py) is a runnable demo (three
+visitors (tax, shipping, weight) walk one cart without changing the item
+classes); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m behavioral.visitor.cart
+```

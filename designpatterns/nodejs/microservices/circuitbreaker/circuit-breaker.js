@@ -147,3 +147,58 @@ export class CircuitBreaker {
     this.#openedAt = this.#now();
   }
 }
+
+/**
+ * Runnable demo: a breaker with `failureThreshold: 3` and
+ * `resetTimeoutMs: 1000` protects a flaky dependency. Three failures open it,
+ * calls are then rejected fast with `CircuitOpenError` (status 503) without
+ * touching the dependency, and after the timeout one trial call (half-open)
+ * either closes it again or re-opens it. A fake clock replaces waiting.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node microservices/circuitbreaker/circuit-breaker.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+async function main() {
+  console.log('== Circuit Breaker: CLOSED / OPEN / HALF_OPEN ==');
+  let now = 0;
+  let healthy = false;
+  let backendCalls = 0;
+  const backend = async () => {
+    backendCalls += 1;
+    if (!healthy) throw new Error('connection refused');
+    return 'pong';
+  };
+  const breaker = new CircuitBreaker({ failureThreshold: 3, resetTimeoutMs: 1000, now: () => now });
+  const attempt = async (label) => {
+    try {
+      const value = await breaker.call(backend);
+      console.log(`${label} -> ${value}; state ${breaker.state}, backend calls ${backendCalls}`);
+    } catch (err) {
+      const extra = err instanceof CircuitOpenError ? ` (status ${err.statusCode}, retryAfterMs ${err.retryAfterMs})` : '';
+      console.log(`${label} -> error: ${err.name}: ${err.message}${extra}; state ${breaker.state}, failures ${breaker.failureCount}, backend calls ${backendCalls}`);
+    }
+  };
+  for (let i = 1; i <= 3; i += 1) await attempt(`t=0 call ${i}`);
+  // Open: rejected immediately, the backend is not called at all.
+  now = 400;
+  await attempt('t=400 call');
+  now = 1000;
+  // The timeout has passed: one trial runs, fails, and the breaker re-opens.
+  await attempt('t=1000 trial (still down)');
+  healthy = true;
+  now = 1500;
+  await attempt('t=1500 call (backend recovered, breaker still open)');
+  now = 2000;
+  await attempt('t=2000 trial (backend up)');
+  await attempt('t=2000 call');
+  try {
+    new CircuitBreaker({ failureThreshold: 0, resetTimeoutMs: 10 });
+  } catch (err) {
+    console.log(`new CircuitBreaker({ failureThreshold: 0 }) -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

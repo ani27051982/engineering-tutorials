@@ -50,6 +50,14 @@ solved[1, ]   # 5 3 1 2 7 4 6 8 9 (one valid completion)
 * Not restoring the cell to 0 on backtrack: stale digits block later tries.
 * Accepting a grid whose givens already clash (it may even "solve").
 
+## How to run
+[`sudoku_solve.R`](sudoku_solve.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/backtracking/sudokusolver/sudoku_solve.R
+```
+
 ## Related lessons
 * [nqueens](../nqueens/README.md): the same backtracking skeleton.
 * [ratinamaze](../ratinamaze/README.md): mark / recurse / unmark on a grid.

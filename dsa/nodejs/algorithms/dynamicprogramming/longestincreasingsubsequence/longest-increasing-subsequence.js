@@ -86,3 +86,52 @@ export function lisSequence(nums) {
   }
   return out;
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link lisLength} and {@link lisSequence}: the classic example, strictness
+ * with equal values, a decreasing array and the empty array.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/dynamicprogramming/longestincreasingsubsequence/longest-increasing-subsequence.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Longest increasing subsequence ==');
+  const nums = [10, 9, 2, 5, 3, 7, 101, 18];
+  // Patience sorting keeps tails[k] = smallest possible end of an increasing run of length k + 1.
+  run(`lisLength(${show(nums)})`, () => lisLength(nums));
+  // Among all longest ones, the one with the lexicographically smallest index list.
+  run(`lisSequence(${show(nums)})`, () => lisSequence(nums));
+  // Strictly increasing: equal values cannot both be taken.
+  run('lisLength([7, 7, 7, 7])', () => lisLength([7, 7, 7, 7]));
+  run('lisSequence([5, 4, 3, 2, 1]) (decreasing)', () => lisSequence([5, 4, 3, 2, 1]));
+  // There is no error path: an empty array has an empty LIS.
+  run('edge case: lisLength([]), lisSequence([])', () => [lisLength([]), lisSequence([])]);
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

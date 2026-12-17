@@ -123,6 +123,14 @@ assert d.capacity() == 4
 * Growing by copying the raw array while the ring is wrapped.
 * Reading the back at `head + size` (the first free slot) instead of `head + size - 1`.
 
+## How to run
+Run the demo in `main()` at the end of `circular_queue.py`; it prints each step of the lesson, the deque included. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m datastructures.queue.circular_queue
+```
+
 ## Related lessons
 [stack](../stack/README.md), [linkedlist](../linkedlist/README.md) (doubly linked list, another deque),
 [bfs](../../algorithms/graphtraversal/bfs/README.md) (uses `Queue`).

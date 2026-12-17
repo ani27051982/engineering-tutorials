@@ -2,6 +2,18 @@
 
 Package `creational.singleton` · tests: `tests/unit/creational/singleton/`, plus the integration and regression suites.
 
+## How to run
+
+`AppConfig.java` has a `main` that runs this lesson on a small example and prints one line per step: two look-ups return the same `AppConfig`, a setting written through one reference is visible through the other, the constructor ran exactly once, and a blank key is rejected.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=creational.singleton.AppConfig
+# or without make:
+mvn -q compile && java -cp target/classes creational.singleton.AppConfig
+```
+
 ## Concept
 Guarantees that a class has exactly one instance and gives the whole process one access point to it. Here `AppConfig` holds application settings.
 

@@ -2,6 +2,17 @@
 
 `fractional_knapsack` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `greedy_fractionalknapsack`.
+
+```bash
+cd dsa/rust
+cargo run --example greedy_fractionalknapsack    # or: make run EXAMPLE=greedy_fractionalknapsack
+```
+
 ## What it is
 
 Items have a weight and a value; the knapsack holds `capacity` units of weight. Unlike the 0/1

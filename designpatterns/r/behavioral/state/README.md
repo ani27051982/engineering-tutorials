@@ -50,3 +50,14 @@ o$state()   # "SHIPPED"
 * One big `switch` on a state string in every method (what this pattern replaces).
 * Changing the state before validating the event, leaving it half-changed on error.
 * Letting `restore()` become a back door around business rules.
+
+## How to run
+
+`state.R` ends with a demo that exercises this lesson and prints each step; it sits in
+an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript behavioral/state/state.R
+```

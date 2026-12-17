@@ -11,7 +11,7 @@ and a stricter `StrictMode` that remounts effects in development.
 The app is the same five screens as every other React folder; compare a
 file with its neighbour in `../v17` or `../v19` to see what changed.
 
-## Run it
+## How to run
 
 Node.js **20** (see `.nvmrc`), then:
 

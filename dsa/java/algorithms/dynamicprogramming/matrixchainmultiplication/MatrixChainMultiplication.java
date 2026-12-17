@@ -1,5 +1,7 @@
 package algorithms.dynamicprogramming.matrixchainmultiplication;
 
+import java.util.Arrays;
+
 /**
  * Matrix chain multiplication: the cheapest order in which to multiply a chain of matrices.
  * Matrix multiplication is associative, so every parenthesisation gives the same product,
@@ -82,5 +84,33 @@ public final class MatrixChainMultiplication {
         writeParens(split, i, split[i][j], out);
         writeParens(split, split[i][j] + 1, j, out);
         out.append(')');
+    }
+
+    /**
+     * Demo of matrix-chain multiplication: the cheapest order to multiply a chain of matrices
+     * and the parenthesisation that achieves it, showing how much the order matters. Ends with
+     * an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.dynamicprogramming.matrixchainmultiplication.MatrixChainMultiplication}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Matrix-chain multiplication ==");
+        // A1 is 10x30, A2 is 30x5, A3 is 5x60.
+        int[] dims = {10, 30, 5, 60};
+        Result r = matrixChain(dims);
+        // (A1A2)A3 costs 10*30*5 + 10*5*60 = 4500; A1(A2A3) would cost 9000 + 18000 = 27000.
+        System.out.println("matrixChain(" + Arrays.toString(dims) + ") -> cost " + r.cost() + ", " + r.parenthesization());
+        Result longer = matrixChain(new int[] {40, 20, 30, 10, 30});
+        System.out.println("matrixChain([40, 20, 30, 10, 30]) -> cost " + longer.cost() + ", " + longer.parenthesization());
+        // Edge case: a single matrix needs no multiplication.
+        Result one = matrixChain(new int[] {5, 7});
+        System.out.println("matrixChain([5, 7]) -> cost " + one.cost() + ", " + one.parenthesization());
+        try {
+            matrixChain(new int[] {5});
+        } catch (IllegalArgumentException e) {
+            System.out.println("matrixChain([5]) -> error: " + e.getMessage());
+        }
     }
 }

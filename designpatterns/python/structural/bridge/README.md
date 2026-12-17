@@ -73,3 +73,14 @@ assert remote.device.status() == "Radio: on, volume 0, channel 5"
 - Clamping in the remote instead of the device: a second remote forgets it.
 - Wrapping channels with `(channel - 2) % count + 1` and porting it to a
   language whose `%` keeps the sign: channel 0 or -1 appears.
+
+## How to run
+
+The `main()` at the end of [remote.py](remote.py) is a runnable demo (both
+remotes drive both devices; clamping, wrapping and an invalid channel); run it
+from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m structural.bridge.remote
+```

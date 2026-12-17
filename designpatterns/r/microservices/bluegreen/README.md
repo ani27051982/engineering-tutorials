@@ -84,3 +84,14 @@ deployment$rollback()                       # "blue": instant, v1 never stopped
   atomic.
 - Database migrations that the old version cannot run against, which turns
   the instant rollback into an outage.
+
+## How to run
+
+`bluegreen.R` ends with a demo that exercises this lesson and prints each step; it sits
+in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript microservices/bluegreen/bluegreen.R
+```

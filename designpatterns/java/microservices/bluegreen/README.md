@@ -7,6 +7,18 @@ health check must pass, and then the router flips in one step. The previous
 version keeps running on the other side, so rolling back is just flipping
 back, instantly and without a health check.
 
+## How to run
+
+`BlueGreenDeployment.java` has a `main` that runs this lesson on a small example and prints one line per step: v1 serves from blue, v2 is deployed to the idle green side without touching users, a health check gates the switch, one atomic flip moves all traffic, and rollback flips back instantly because blue was never stopped. A broken release fails its health check and the switch is refused.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.bluegreen.BlueGreenDeployment
+# or without make:
+mvn -q compile && java -cp target/classes microservices.bluegreen.BlueGreenDeployment
+```
+
 ## How it works
 
 - Blue starts live with the initial version; green starts empty.

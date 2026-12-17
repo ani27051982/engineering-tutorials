@@ -93,3 +93,14 @@ assert logs.count_by_level()[LogLevel.INFO] == 1
 - Inclusive `to_ts`: two adjacent windows then count the boundary line twice.
 - Writing values unquoted in `key=value` lines when they contain spaces or
   `=`, so the parser reads them as extra keys.
+
+## How to run
+
+The `main()` at the end of [log_aggregation.py](log_aggregation.py) is a
+runnable demo (two services log in different formats; the aggregator parses
+both and answers queries); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.logaggregation.log_aggregation
+```

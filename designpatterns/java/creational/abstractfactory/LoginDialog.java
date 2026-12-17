@@ -50,4 +50,40 @@ public final class LoginDialog {
     public List<String> render() {
         return List.of(remember.render(), logIn.render(), cancel.render());
     }
+
+    /**
+     * Runnable demo of the Abstract Factory lesson: the same {@code LoginDialog} code is built
+     * with the light and the dark factory and always gets a matching family of widgets; toggling
+     * the checkbox re-renders it; an unknown theme and a blank label are rejected.
+     *
+     * <p>Run from {@code designpatterns/java}:
+     * {@code make run CLASS=creational.abstractfactory.LoginDialog}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Abstract Factory: LoginDialog ==");
+        System.out.println("themes() -> " + WidgetFactories.themes());
+        // The dialog only sees WidgetFactory, so it can never mix a light button with a dark checkbox.
+        for (String theme : WidgetFactories.themes()) {
+            LoginDialog dialog = new LoginDialog(WidgetFactories.factoryFor(theme));
+            System.out.println("new LoginDialog(" + theme + ").render() -> " + dialog.render());
+        }
+        LoginDialog dark = new LoginDialog(WidgetFactories.factoryFor("dark"));
+        dark.toggleRemember();
+        System.out.println("dark toggleRemember() -> " + dark.render());
+        WidgetFactory light = new LightThemeFactory();
+        System.out.println("light createButton(\" Go \") -> " + light.createButton(" Go ").render()
+                + " (label kept verbatim)");
+        try {
+            WidgetFactories.factoryFor("neon");
+        } catch (UnknownThemeException e) {
+            System.out.println("factoryFor(\"neon\") -> error: " + e.getMessage());
+        }
+        try {
+            light.createCheckbox(" ", false);
+        } catch (IllegalArgumentException e) {
+            System.out.println("createCheckbox(\" \") -> error: " + e.getMessage());
+        }
+    }
 }

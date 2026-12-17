@@ -85,3 +85,27 @@ def kosaraju(n: int, edges: Iterable[Edge]) -> list[list[int]]:
 def _normalise(groups: list[list[int]]) -> list[list[int]]:
     """Sort each group ascending, then order the groups by their smallest vertex."""
     return sorted((sorted(group) for group in groups), key=lambda group: group[0])
+
+
+def main() -> None:
+    """Find strongly connected components with two DFS passes, then an out-of-range edge.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.graphordering.kosaraju.kosaraju
+    """
+    print("== Kosaraju ==")
+    # Two cycles (0 -> 1 -> 2 -> 0 and 3 <-> 4) joined by a one-way edge 2 -> 3, plus vertex 5.
+    edges = [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 3], [4, 5]]
+    print(f"kosaraju(6, {edges}) -> {kosaraju(6, edges)}")
+    # A DAG has no cycles, so every vertex is its own component.
+    print(f"kosaraju(3, [[0, 1], [1, 2]]) -> {kosaraju(3, [[0, 1], [1, 2]])}")
+    print(f"kosaraju(0, []) -> {kosaraju(0, [])}")
+    try:
+        kosaraju(2, [[0, 2]])
+    except IndexError as error:
+        print(f"kosaraju(2, [[0, 2]]) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

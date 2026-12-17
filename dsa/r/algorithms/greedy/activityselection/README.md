@@ -50,6 +50,14 @@ activity_selection(rbind(c(1, 2), c(2, 3)))                             # 0 1
 * Returning indices into the sorted list instead of the original ones.
 * Ignoring the `(start, index)` tie-break, so ties depend on the sort used.
 
+## How to run
+[`activity_selection.R`](activity_selection.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/greedy/activityselection/activity_selection.R
+```
+
 ## Related lessons
 * [jobsequencing](../jobsequencing/README.md): another scheduling greedy.
 * [mergesort](../../sorting/mergesort/README.md): stable sorting, which the tie-break relies on.

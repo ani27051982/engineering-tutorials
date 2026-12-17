@@ -58,3 +58,30 @@ def merge_sort_count_inversions(items: Sequence[int]) -> InversionCount:
     """
     ordered, inversions = _sort_and_count(list(items))
     return {"sorted": ordered, "inversions": inversions}
+
+
+def main() -> None:
+    """Count out-of-order pairs while merge sorting, then a type error.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.divideandconquer.mergesort.merge_sort_count_inversions
+    """
+    print("== Merge sort counting inversions ==")
+    # When the merge takes from the right half, it jumps over every element left in the
+    # left half: each of those is one inversion, counted in O(1) instead of pair by pair.
+    print(f"merge_sort_count_inversions([2, 4, 1, 3, 5]) -> {merge_sort_count_inversions([2, 4, 1, 3, 5])}")
+    print(
+        f"merge_sort_count_inversions([5, 4, 3, 2, 1]) -> {merge_sort_count_inversions([5, 4, 3, 2, 1])} "
+        "(n(n-1)/2, the maximum)"
+    )
+    # Equal values are not inversions.
+    print(f"merge_sort_count_inversions([1, 1, 1]) -> {merge_sort_count_inversions([1, 1, 1])}")
+    try:
+        merge_sort_count_inversions([2, "1"])  # type: ignore[list-item]
+    except TypeError as error:
+        print(f"merge_sort_count_inversions([2, '1']) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

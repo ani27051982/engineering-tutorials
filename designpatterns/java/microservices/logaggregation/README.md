@@ -8,6 +8,18 @@ questions such as "every WARN or worse from payments between 10:00 and 10:05".
 Behaviour matches `fixtures/regression/logaggregation.json`; the exact grammar
 is in `designpatterns/contracts/microservices_observability.md`.
 
+## How to run
+
+`Aggregator.java` has a `main` that runs this lesson on a small example and prints one line per step: two services log in different formats (JSON and key=value), the aggregator parses both into one record shape, counts lines it cannot parse instead of failing, and answers queries by service, level, time range and field. An unknown level name is rejected.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.logaggregation.Aggregator
+# or without make:
+mvn -q compile && java -cp target/classes microservices.logaggregation.Aggregator
+```
+
 ## How it works
 
 ```text

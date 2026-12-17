@@ -45,5 +45,13 @@ assert jump_search([1, 4, 9], 5) == -1
 * `int(math.sqrt(n))` is fine for small n but is floating point; prefer `math.isqrt`.
 * Forgetting `min(end, n)` in the final scan: index error on the last, short block.
 
+## How to run
+Run the demo in `main()` at the end of `jump_search.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.searching.jumpsearch.jump_search
+```
+
 ## Related lessons
 [binarysearch](../binarysearch/README.md), [exponentialsearch](../exponentialsearch/README.md), [linearsearch](../linearsearch/README.md).

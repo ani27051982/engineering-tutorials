@@ -42,4 +42,28 @@ public final class ValidPalindrome {
     private static boolean isAsciiAlphanumeric(char c) {
         return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
     }
+
+    /**
+     * Demo of the two-pointer palindrome check: skip anything that is not an ASCII letter or
+     * digit, compare case-insensitively from both ends. Shows a sentence, a near miss, an edge
+     * case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=algorithms.twopointers.validpalindrome.ValidPalindrome}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Valid palindrome ==");
+        System.out.println("isPalindrome(\"A man, a plan, a canal: Panama\") -> " + isPalindrome("A man, a plan, a canal: Panama"));
+        System.out.println("isPalindrome(\"race a car\") -> " + isPalindrome("race a car"));
+        // Digits count: "0P" compares '0' with 'p', which differ.
+        System.out.println("isPalindrome(\"0P\") -> " + isPalindrome("0P"));
+        // Edge cases: empty, or nothing but punctuation, reads the same both ways.
+        System.out.println("isPalindrome(\"\") -> " + isPalindrome("") + ", isPalindrome(\".,!\") -> " + isPalindrome(".,!"));
+        try {
+            isPalindrome(null);
+        } catch (NullPointerException e) {
+            System.out.println("isPalindrome(null) -> error: NullPointerException (a string is required)");
+        }
+    }
 }

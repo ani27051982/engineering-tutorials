@@ -12,7 +12,7 @@ for: the same products, orders and demo account, the same shared logic, and
 exactly the API in [`../../contracts/api.md`](../../contracts/api.md) (plus
 an optional `from` date on `GET /api/orders`).
 
-## Run it
+## How to run
 
 Node.js **22** (`.nvmrc`; `nvm use`).
 

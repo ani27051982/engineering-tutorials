@@ -36,3 +36,13 @@ DepthFirstSearch.dfs(6, edges, false, 0); // [0, 1, 3, 4, 2, 5]
 - An iterative version that pushes neighbours in adjacency order: it visits them in *reverse*
   order. Push them in reverse to get the same order as the recursive version.
 - Deep recursion on huge path-like graphs (`StackOverflowError`); switch to an explicit stack.
+
+## How to run
+`DepthFirstSearch` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.graphtraversal.dfs.DepthFirstSearch
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.graphtraversal.dfs.DepthFirstSearch
+```

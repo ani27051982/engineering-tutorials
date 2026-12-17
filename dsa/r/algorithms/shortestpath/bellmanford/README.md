@@ -53,5 +53,13 @@ bellman_ford(3, list(c(1, 2, -2), c(2, 1, 1)), directed = TRUE, source = 0)  # 0
 * Forgetting that an undirected negative edge is a negative cycle.
 * Using -1 for "unreachable".
 
+## How to run
+[`bellman_ford.R`](bellman_ford.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/shortestpath/bellmanford/bellman_ford.R
+```
+
 ## Related lessons
 [dijkstra](../dijkstra/README.md), [floydwarshall](../floydwarshall/README.md).

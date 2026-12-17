@@ -110,3 +110,53 @@ class Queue(Generic[T]):
             bigger[i] = self._buffer[(self._head + i) % old_cap]
         self._buffer = bigger
         self._head = 0
+
+
+def main() -> None:
+    """Show FIFO order on the circular-buffer queue, wrap-around and growth, then the deque.
+
+    Run from ``dsa/python``::
+
+        python3 -m datastructures.queue.circular_queue
+    """
+    # Imported here so that importing this module never pulls in the variant.
+    from datastructures.queue.deque import Deque
+
+    print("== Queue (circular buffer) ==")
+    queue: Queue[int] = Queue()
+    for value in (1, 2, 3):
+        queue.enqueue(value)
+    print(f"enqueue 1, 2, 3 -> {queue.to_list()} (size {queue.size()}, capacity {queue.capacity()})")
+    print(f"peek() -> {queue.peek()}, dequeue() -> {queue.dequeue()} (first in, first out)")
+    # The head has moved forward, so these writes wrap around to the start of the buffer
+    # and the last one forces a grow that has to unroll the wrapped elements in order.
+    for value in (4, 5, 6):
+        queue.enqueue(value)
+    print(f"enqueue 4, 5, 6 -> {queue.to_list()} (capacity {queue.capacity()})")
+    while not queue.is_empty():
+        queue.dequeue()
+    print(f"dequeue until empty -> {queue.to_list()}, is_empty() -> {queue.is_empty()}")
+    try:
+        queue.dequeue()
+    except IndexError as error:
+        print(f"dequeue() on empty queue -> error: {error}")
+
+    print("== Deque ==")
+    deque: Deque[int] = Deque()
+    deque.push_back(2)
+    deque.push_back(3)
+    deque.push_front(1)
+    print(f"push_back 2, push_back 3, push_front 1 -> {deque.to_list()}")
+    print(
+        f"peek_front() -> {deque.peek_front()}, peek_back() -> {deque.peek_back()}, "
+        f"get(1) -> {deque.get(1)}"
+    )
+    print(f"pop_front() -> {deque.pop_front()}, pop_back() -> {deque.pop_back()}, now {deque.to_list()}")
+    try:
+        deque.get(5)
+    except IndexError as error:
+        print(f"get(5) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

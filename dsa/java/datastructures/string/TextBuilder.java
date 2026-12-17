@@ -1,6 +1,7 @@
 package datastructures.string;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -136,6 +137,54 @@ public final class TextBuilder {
         }
         if (capacity != buffer.length) {
             buffer = Arrays.copyOf(buffer, capacity);
+        }
+    }
+
+    /**
+     * Demo of the strings lesson: the growable {@link TextBuilder} (append, insert, delete,
+     * reverse, capacity growth) and the {@link StringFunctions} exercises (reverse words,
+     * anagrams, run-length encoding, longest common prefix). Ends with an edge case and a caught
+     * error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=datastructures.string.TextBuilder}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Text builder ==");
+        TextBuilder b = new TextBuilder();
+        b.append("world");
+        b.insert(0, "hello ");
+        System.out.println("append \"world\", insert(0, \"hello \") -> \"" + b + "\" (length " + b.length() + ", capacity " + b.capacity() + ")");
+        // Appending past the capacity doubles the buffer, like DynamicArray.
+        b.append(", and goodbye");
+        System.out.println("append \", and goodbye\" -> \"" + b + "\" (length " + b.length() + ", capacity " + b.capacity() + ")");
+        b.delete(5, 11);
+        System.out.println("delete(5, 11) -> \"" + b + "\" (end is exclusive)");
+        System.out.println("charAt(0) -> '" + b.charAt(0) + "'");
+        b.reverse();
+        System.out.println("reverse -> \"" + b + "\"");
+        b.clear();
+        System.out.println("clear -> \"" + b + "\" (length " + b.length() + ", capacity kept " + b.capacity() + ")");
+        try {
+            b.charAt(0);
+        } catch (IndexOutOfBoundsException e) {
+            System.out.println("charAt(0) on an empty builder -> error: " + e.getMessage());
+        }
+
+        System.out.println("== String functions ==");
+        System.out.println("reverseWords(\"  the sky  is blue \") -> \"" + StringFunctions.reverseWords("  the sky  is blue ") + "\"");
+        System.out.println("isAnagram(\"listen\", \"silent\") -> " + StringFunctions.isAnagram("listen", "silent"));
+        System.out.println("isAnagram(\"rat\", \"car\") -> " + StringFunctions.isAnagram("rat", "car"));
+        System.out.println("rleEncode(\"aaabcc\") -> \"" + StringFunctions.rleEncode("aaabcc") + "\"");
+        System.out.println("rleDecode(\"12a2b\") -> \"" + StringFunctions.rleDecode("12a2b") + "\" (counts can have several digits)");
+        System.out.println("longestCommonPrefix([flower, flow, flight]) -> \"" + StringFunctions.longestCommonPrefix(List.of("flower", "flow", "flight")) + "\"");
+        // Edge case: no common prefix at all.
+        System.out.println("longestCommonPrefix([dog, car]) -> \"" + StringFunctions.longestCommonPrefix(List.of("dog", "car")) + "\"");
+        try {
+            StringFunctions.rleDecode("a3");
+        } catch (IllegalArgumentException e) {
+            System.out.println("rleDecode(\"a3\") -> error: " + e.getMessage());
         }
     }
 }

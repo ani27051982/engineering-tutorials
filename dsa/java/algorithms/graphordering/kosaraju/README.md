@@ -42,6 +42,16 @@ Kosaraju.kosaraju(8, edges); // [[0, 1, 2], [3, 4, 5], [6, 7]]
 - Processing pass 2 in increasing finish order.
 - Deep recursion on huge graphs; use explicit stacks there.
 
+## How to run
+`Kosaraju` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.graphordering.kosaraju.Kosaraju
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.graphordering.kosaraju.Kosaraju
+```
+
 ## Related lessons
 [tarjan](../tarjan/README.md), [topologicalsortdfs](../topologicalsortdfs/README.md),
 [connectedcomponents](../../graphtraversal/connectedcomponents/README.md) (the undirected version).

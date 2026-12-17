@@ -222,3 +222,58 @@ export class Order {
     this.history.push(state.name);
   }
 }
+
+/**
+ * Runnable demo: walks one order through its happy path (pay, ship,
+ * deliver), cancels a second order before shipping, and shows that an
+ * illegal event (shipping an unpaid order, cancelling a shipped one, or an
+ * unknown event name) throws without changing the state. Ends with
+ * `snapshot()` / `restore()`, the hook the command integration test uses.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node behavioral/state/order-state.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== State: order lifecycle ==');
+  const order = new Order('A-1');
+  console.log(`new Order('A-1') -> ${order.state}`);
+  try {
+    order.ship();
+  } catch (err) {
+    // The NEW state object refuses `ship`, and the order keeps its state.
+    console.log(`ship() while NEW -> error: ${err.name}: ${err.message} (still ${order.state})`);
+  }
+  for (const event of ['pay', 'ship', 'deliver']) {
+    console.log(`${event}() -> ${order.apply(event)}`);
+  }
+  console.log(`history -> [${order.history.join(' > ')}], terminal ${STATES[order.state].isTerminal}`);
+  try {
+    order.cancel();
+  } catch (err) {
+    console.log(`cancel() while DELIVERED -> error: ${err.name}: ${err.message}`);
+  }
+  const second = new Order('A-2');
+  second.pay();
+  console.log(`A-2 pay(), cancel() -> ${second.cancel()}, history [${second.history.join(' > ')}]`);
+  try {
+    second.apply('refund');
+  } catch (err) {
+    console.log(`apply('refund') -> error: ${err.name}: ${err.message}`);
+  }
+  const third = new Order('A-3');
+  third.pay();
+  const token = third.snapshot();
+  third.ship();
+  third.restore(token);
+  console.log(`A-3 pay, snapshot, ship, restore -> ${third.state}`);
+  try {
+    third.restore('LOST');
+  } catch (err) {
+    console.log(`restore('LOST') -> error: ${err.name}: ${err.message}`);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) main();

@@ -93,6 +93,14 @@ assert fen.get(0) == 0
 * Allocating `2n` segment-tree slots: enough only when n is a power of two.
 * Forgetting that any range on an empty tree is invalid.
 
+## How to run
+Run the demo in `main()` at the end of `segment_tree.py`; it prints each step of the lesson, the Fenwick tree included. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m datastructures.rangequery.segment_tree
+```
+
 ## Related lessons
 [array](../array/README.md), [heap](../heap/README.md) (another tree in an array),
 [binarysearchtree](../binarysearchtree/README.md).

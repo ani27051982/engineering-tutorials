@@ -87,3 +87,14 @@ bg.rollback();                                          // 'blue': instant, v1 n
   atomic.
 - Database migrations that the old version cannot run against, which turns
   the instant rollback into an outage.
+
+## How to run
+
+`blue-green.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node microservices/bluegreen/blue-green.js
+```

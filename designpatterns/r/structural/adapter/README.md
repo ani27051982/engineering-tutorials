@@ -41,3 +41,14 @@ average_celsius(list(CelsiusSensor$new("lab", 20), roof))  # 15
 * Copying the reading at construction time (the adapter goes stale).
 * Editing the legacy class instead of adapting it (breaks its other users).
 * Letting the adapter grow business logic: it should only translate.
+
+## How to run
+
+`adapter.R` ends with a demo that exercises this lesson and prints each step; it sits in
+an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript structural/adapter/adapter.R
+```

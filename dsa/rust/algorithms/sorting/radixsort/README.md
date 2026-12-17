@@ -2,6 +2,17 @@
 
 `radix_sort` and `radix_sort_by_key` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `sorting_radixsort`.
+
+```bash
+cd dsa/rust
+cargo run --example sorting_radixsort    # or: make run EXAMPLE=sorting_radixsort
+```
+
 ## What it is
 
 A non-comparison sort for integers: sort by the last decimal digit, then by the tens digit, then

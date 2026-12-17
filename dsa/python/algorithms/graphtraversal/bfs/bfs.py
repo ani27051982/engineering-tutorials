@@ -44,3 +44,34 @@ def bfs(n: int, edges: Iterable[Edge], directed: bool, source: int) -> list[int]
                 seen[v] = True
                 frontier.enqueue(v)
     return order
+
+
+def main() -> None:
+    """Walk a small graph breadth-first, directed and undirected, then a bad source vertex.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.graphtraversal.bfs.bfs
+    """
+    print("== Breadth-first search ==")
+    #   0 - 1 - 3
+    #   |   |
+    #   2 - 4      5 (isolated)
+    edges = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 4]]
+    # Neighbours are visited in edge order, level by level: distance 1 first, then distance 2.
+    print(f"bfs(6, {edges}, undirected, 0) -> {bfs(6, edges, False, 0)}")
+    print(
+        f"bfs(6, edges, directed, 1) -> {bfs(6, edges, True, 1)} (only 1 -> 3 and 1 -> 4 can be followed)"
+    )
+    print(
+        f"bfs(6, edges, undirected, 5) -> {bfs(6, edges, False, 5)} "
+        "(an isolated vertex reaches only itself)"
+    )
+    try:
+        bfs(6, edges, False, 9)
+    except IndexError as error:
+        print(f"bfs(6, edges, undirected, 9) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

@@ -66,3 +66,14 @@ forest$memory_estimate()$saved   # 4987
   validating after caching, which leaves bad types behind.
 * A cache environment as an R6 field *default*: it is created once and shared by every
   factory. Create it in `initialize()`.
+
+## How to run
+
+`flyweight.R` ends with a demo that exercises this lesson and prints each step; it sits
+in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript structural/flyweight/flyweight.R
+```

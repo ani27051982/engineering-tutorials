@@ -1,9 +1,10 @@
 # Data structures and algorithms in Go
 
-Small Go packages with doc comments, a runnable example, unit tests and a
-README each. The same lessons exist in Java, Python, Node.js, Rust and R
-under `dsa/<language>/` with identical folder names, and all of them are
-checked against the shared fixtures in `dsa/fixtures/regression/`.
+Small Go packages with doc comments, a runnable example, a runnable demo
+(`demo/main.go`), unit tests and a README each. The same lessons exist in
+Java, Python, Node.js, Rust and R under `dsa/<language>/` with identical
+folder names, and all of them are checked against the shared fixtures in
+`dsa/fixtures/regression/`.
 
 Data structures live in `datastructures/<topic>/`. Every algorithm lives in
 its own folder, `algorithms/<category>/<algorithm>/`, and every folder is
@@ -15,7 +16,7 @@ the topic's package) and 74 algorithms in 15 categories.
 ```
 dsa/go/
 ├── go.mod                          module tutorials/dsa (go 1.22, no dependencies)
-├── Makefile                        test-unit, test-integration, test-regression, test (+ vet, fmt)
+├── Makefile                        test-unit, test-integration, test-regression, test (+ vet, fmt, run-all)
 ├── README.md
 ├── datastructures/
 │   ├── array/                      DynamicArray
@@ -77,6 +78,7 @@ Each lesson folder holds:
 | `<name>.go` | the implementation, with a doc comment on every exported name |
 | `<name>_test.go` | unit tests (package-internal, so they can check invariants) |
 | `example_test.go` | a runnable `Example` that `go test` checks and `go doc` shows |
+| `demo/main.go` | a runnable demo (`package main`) that prints each step of the lesson: `go run ./<path>/demo` |
 | `README.md` | what it is, how it works step by step, complexity, when to use it, usage, common mistakes |
 
 ## Prerequisites
@@ -85,6 +87,22 @@ Each lesson folder holds:
   dependencies, so no network access is needed.
 * `make` (optional; every target is a single `go` command you can run by
   hand).
+
+## Running the lessons
+
+Every lesson folder has a demo you can run directly. Go cannot put a runnable
+`main` in a library package, so the demo is `demo/main.go`, a small
+`package main` next to the lesson that imports it and prints each step, the
+edge cases and, where the API can fail, the error it returns. From `dsa/go/`:
+
+```sh
+go run ./datastructures/array/demo            # one lesson
+go run ./algorithms/shortestpath/dijkstra/demo
+make run-all                                  # every demo, stops at the first failure
+```
+
+The demos are deterministic, need no network and finish in well under a
+second each. `go list ./... | grep '/demo$'` lists them all.
 
 ## Running the tests
 
@@ -251,17 +269,23 @@ discovers packages by folder, so there is no central list to update.
    Then add a row with a link, summary and complexity to the category
    `README.md` (or mention a variant in the topic README), and add the
    lesson to the tree and the topic table of this README.
-3. **Unit tests** next to the code: `<name>_test.go` (package-internal) and
+3. **Demo**: give it a runnable `demo/main.go` (`package main`, a Go doc
+   comment saying what it shows and how to run it) that imports the lesson
+   package and prints its main operations, an edge case and, if the API can
+   fail, an error. Add a `## How to run` section with the `go run ./<path>/demo`
+   command to the lesson README, right after its first paragraph.
+   `make run-all` picks the demo up by itself.
+4. **Unit tests** next to the code: `<name>_test.go` (package-internal) and
    `example_test.go` (package `<name>_test`, with an `// Output:` block).
    A new sort calls `sortcheck.Contract(t, YourSort[int])` and, if generic,
    `sortcheck.Strings(t, YourSort[string])`.
-4. **Integration tests**: one new file per scenario in `tests/integration/`,
+5. **Integration tests**: one new file per scenario in `tests/integration/`,
    named `algorithms_<what>_test.go` or `datastructures_<what>_test.go`,
    starting with `//go:build integration` and `package integration`.
    `randomInts(seed, n, span)` from `helpers_test.go` gives reproducible
    input. All files share one package, so make every top-level name unique
    (prefix helpers with your lesson's name).
-5. **Regression tests**: in `tests/regression/`, starting with
+6. **Regression tests**: in `tests/regression/`, starting with
    `//go:build regression` and `package regression`:
    * one file per fixture file:
      `algorithms_<category>_fixture_test.go` or
@@ -292,4 +316,4 @@ discovers packages by folder, so there is no central list to update.
 
    Test names share one package: use `TestFixture<Area><Topic>` and
    `Test<WhatTheBugWas>`.
-6. Run `make test`, `make vet` and `make fmt`.
+7. Run `make test`, `make vet`, `make fmt` and `make run-all`.

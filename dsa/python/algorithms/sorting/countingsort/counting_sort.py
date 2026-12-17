@@ -63,3 +63,29 @@ def counting_sort(items: Sequence[Any], *, key: Callable[[Any], int] | None = No
 def _identity(value: int) -> int:
     """Return ``value`` unchanged (the default sort key)."""
     return value
+
+
+def main() -> None:
+    """Sort integers by counting, including negatives and records by key, then a non-integer key.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.sorting.countingsort.counting_sort
+    """
+    print("== Counting sort ==")
+    numbers = [4, 2, 2, 8, 3, 3, 1]
+    print(f"counting_sort({numbers}) -> {counting_sort(numbers)}")
+    # Keys are offset by the minimum, so negative numbers need no special case.
+    print(f"counting_sort([3, -1, 0, -5, 2]) -> {counting_sort([3, -1, 0, -5, 2])}")
+    # The right-to-left placement keeps equal keys in input order: stable.
+    grades = [("ann", 2), ("bob", 1), ("cy", 2), ("di", 1)]
+    print(f"counting_sort(grades, key=grade) -> {counting_sort(grades, key=lambda g: g[1])}")
+    print(f"counting_sort([]) -> {counting_sort([])}")
+    try:
+        counting_sort([1.5, 2])  # type: ignore[list-item]
+    except TypeError as error:
+        print(f"counting_sort([1.5, 2]) -> error: {error} (keys must be integers)")
+
+
+if __name__ == "__main__":
+    main()

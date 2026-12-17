@@ -4,6 +4,7 @@
 #   make test-integration   several topics working together
 #   make test-regression    shared JSON fixtures + named bug regressions
 #   make test               all three
+#   make run-all            run every lesson's main() demo (python3 -m <module>)
 #
 # Suites are selected by pytest marker, not by folder, so a test that forgets
 # its marker is not silently run by the wrong target.
@@ -11,7 +12,7 @@
 PYTHON ?= python3
 PYTEST := $(PYTHON) -m pytest
 
-.PHONY: test test-unit test-integration test-regression clean
+.PHONY: test test-unit test-integration test-regression run-all clean
 
 test-unit:
 	$(PYTEST) -m unit
@@ -24,6 +25,19 @@ test-regression:
 
 test:
 	$(PYTEST)
+
+# Every lesson's primary module ends with `if __name__ == "__main__": main()`. Find
+# them by that guard (no hand-kept list), run each one exactly as a reader would,
+# `python3 -m <dotted.module>`, and stop at the first failure.
+# The -W filter hides runpy's harmless RuntimeWarning that the lesson package's
+# __init__.py had already imported the module before running it as __main__.
+RUN_MODULES = $(shell grep -rl --include='*.py' '^if __name__ == "__main__":' datastructures algorithms | sort | sed -e 's/\.py$$//' -e 's|/|.|g')
+
+run-all:
+	@set -e; for module in $(RUN_MODULES); do \
+		echo "==> $$module"; \
+		$(PYTHON) -W ignore::RuntimeWarning:runpy -m $$module; \
+	done
 
 clean:
 	find . -type d -name __pycache__ -prune -exec rm -rf {} +

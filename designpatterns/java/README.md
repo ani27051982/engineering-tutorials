@@ -10,7 +10,7 @@ combine several patterns; regression tests replay the shared golden files in
 ```
 designpatterns/java/
 ├── pom.xml                      Maven build (Java 21, JUnit 5, Jackson for fixtures only)
-├── Makefile                     test-unit, test-integration, test-regression, test
+├── Makefile                     test-unit, test-integration, test-regression, test, run, run-all
 ├── creational/
 │   ├── singleton/               AppConfig (lazy, thread-safe, resettable for tests)
 │   ├── factorymethod/           NotificationFactory -> Email/Sms/PushNotifier
@@ -67,6 +67,7 @@ designpatterns/java/
 │   └── correlationid/           CorrelationMiddleware, RequestContext (correlationid.json)
 └── tests/
     ├── unit/<area>/<pattern>/   one test class per pattern, @Tag("unit")
+    ├── unit/LessonMainsTest     every lesson has one main, and every main runs, @Tag("unit")
     ├── integration/             patterns working together, @Tag("integration")
     └── regression/              shared JSON fixtures + named bug tests, @Tag("regression")
 ```
@@ -76,6 +77,29 @@ designpatterns/java/
 - JDK 21
 - Maven 3.9 (dependencies come from Maven Central on first run)
 - `make` (or run the `mvn` commands below directly)
+
+## Running the lessons
+
+Every pattern folder has one runnable `main`, in the class its README is about (for example
+`creational/builder/HttpRequest.java`). It builds a small example with the lesson's own API, walks
+through the main operations, one edge case and one error path, and prints one line per step. The
+demos are deterministic (fake clocks and sleepers, no network; the API gateway demo calls the
+gateway in-process) and each finishes in well under a second. The class to run for each pattern is
+in the last column of the [Topics](#topics) table and in each lesson's "How to run" section.
+
+```bash
+cd designpatterns/java
+make run CLASS=creational.builder.HttpRequest      # one lesson (compiles first)
+make run-all                                       # every lesson's main, stops at the first failure
+# or without make:
+mvn -q compile && java -cp target/classes creational.builder.HttpRequest
+```
+
+`make run-all` finds the mains by scanning the lesson folders (not `tests/`), so a new lesson is
+picked up automatically. `unit.LessonMainsTest` (part of `make test-unit`) runs every main with
+`System.out` captured and fails when a lesson folder (a pattern folder with a `README.md`) has no
+`main`, so when you add a lesson, give its primary class a `main` with a Javadoc comment and add a
+"How to run" section to its README.
 
 ## Running the tests
 
@@ -114,58 +138,58 @@ see per-class counts, or read `target/surefire-reports/`. Run a single class wit
 
 ## Topics
 
-| Area | Pattern | Code | One-line summary |
-|---|---|---|---|
-| Creational | Singleton | [creational/singleton](creational/singleton/README.md) | one lazily created, thread-safe instance; why it hurts tests |
-| Creational | Factory Method | [creational/factorymethod](creational/factorymethod/README.md) | create notifiers by channel name |
-| Creational | Abstract Factory | [creational/abstractfactory](creational/abstractfactory/README.md) | themed widget families that never mix |
-| Creational | Builder | [creational/builder](creational/builder/README.md) | fluent, validated, immutable HTTP request |
-| Creational | Prototype | [creational/prototype](creational/prototype/README.md) | deep copies of templates, registry |
-| Structural | Adapter | [structural/adapter](structural/adapter/README.md) | Fahrenheit legacy sensor behind a Celsius interface |
-| Structural | Decorator | [structural/decorator](structural/decorator/README.md) | coffee add-ons stacked at run time |
-| Structural | Facade | [structural/facade](structural/facade/README.md) | one call to reserve, charge and ship |
-| Structural | Proxy | [structural/proxy](structural/proxy/README.md) | caching and access-control stand-ins |
-| Structural | Bridge | [structural/bridge](structural/bridge/README.md) | any remote drives any device |
-| Structural | Composite | [structural/composite](structural/composite/README.md) | files and directories behind one Node interface |
-| Structural | Flyweight | [structural/flyweight](structural/flyweight/README.md) | shared tree types, memory saved by sharing |
-| Behavioral | Strategy | [behavioral/strategy](behavioral/strategy/README.md) | interchangeable pricing rules |
-| Behavioral | Observer | [behavioral/observer](behavioral/observer/README.md) | topic-based event bus |
-| Behavioral | Command | [behavioral/command](behavioral/command/README.md) | undo/redo text editor |
-| Behavioral | State | [behavioral/state](behavioral/state/README.md) | order lifecycle with one class per state |
-| Behavioral | Chain of Responsibility | [behavioral/chainofresponsibility](behavioral/chainofresponsibility/README.md) | expense approval chain with the path walked |
-| Behavioral | Iterator | [behavioral/iterator](behavioral/iterator/README.md) | playlist iterators and a lazily paged API |
-| Behavioral | Mediator | [behavioral/mediator](behavioral/mediator/README.md) | chat room that routes every message |
-| Behavioral | Memento | [behavioral/memento](behavioral/memento/README.md) | editor snapshots with a bounded undo history |
-| Behavioral | Template Method | [behavioral/templatemethod](behavioral/templatemethod/README.md) | fixed export steps, CSV and Markdown fill them in |
-| Behavioral | Visitor | [behavioral/visitor](behavioral/visitor/README.md) | tax, shipping and weight over a cart by double dispatch |
-| Behavioral | Interpreter | [behavioral/interpreter](behavioral/interpreter/README.md) | arithmetic rules parsed once, evaluated per context |
-| Microservices | API Gateway | [microservices/apigateway](microservices/apigateway/README.md) | longest-prefix routing, request ids, real HTTP |
-| Microservices | Service Discovery | [microservices/servicediscovery](microservices/servicediscovery/README.md) | registry, heartbeats + TTL, client-side round robin |
-| Microservices | API Composition | [microservices/apicomposition](microservices/apicomposition/README.md) | required/optional parts, partial responses |
-| Microservices | Backend for Frontend | [microservices/backendforfrontend](microservices/backendforfrontend/README.md) | mobile vs web shaping of one catalog |
-| Microservices | Publish-Subscribe | [microservices/pubsub](microservices/pubsub/README.md) | topics, wildcards, per-subscription queues, ack, redelivery |
-| Microservices | Circuit Breaker | [microservices/circuitbreaker](microservices/circuitbreaker/README.md) | CLOSED / OPEN / HALF_OPEN with an injected clock |
-| Microservices | Retry | [microservices/retry](microservices/retry/README.md) | capped exponential backoff, jitter hook |
-| Microservices | Bulkhead | [microservices/bulkhead](microservices/bulkhead/README.md) | one pool of slots + FIFO queue per dependency |
-| Microservices | Rate Limiter | [microservices/ratelimiter](microservices/ratelimiter/README.md) | token bucket per API key, integer milli-tokens, overrides |
-| Microservices | Timeout | [microservices/timeout](microservices/timeout/README.md) | per-call time limiter, deadline propagation |
-| Microservices | Fallback | [microservices/fallback](microservices/fallback/README.md) | primary -> last known good -> static default |
-| Microservices | Health Check | [microservices/healthcheck](microservices/healthcheck/README.md) | liveness vs readiness, UP / DEGRADED / DOWN, TTL cache |
-| Microservices | Saga | [microservices/saga](microservices/saga/README.md) | orchestrated steps with compensations |
-| Microservices | Outbox | [microservices/outbox](microservices/outbox/README.md) | atomic order + event, relay, idempotent consumer |
-| Microservices | Database per Service | [microservices/databaseperservice](microservices/databaseperservice/README.md) | private stores, credit checked through the owner's API |
-| Microservices | CQRS | [microservices/cqrs](microservices/cqrs/README.md) | write model + events + projected list view |
-| Microservices | Event Sourcing | [microservices/eventsourcing](microservices/eventsourcing/README.md) | replayed bank account, optimistic concurrency |
-| Microservices | Idempotent Consumer | [microservices/idempotentconsumer](microservices/idempotentconsumer/README.md) | id recorded with the effect, retention window |
-| Microservices | Dead Letter Queue | [microservices/deadletterqueue](microservices/deadletterqueue/README.md) | bounded retries at the tail, DLQ, redrive |
-| Microservices | Sidecar | [microservices/sidecar](microservices/sidecar/README.md) | auth, request ids, one GET retry and metrics in a proxy next to the app |
-| Microservices | Strangler Fig | [microservices/stranglerfig](microservices/stranglerfig/README.md) | route-by-route migration with shadow mode and rollback |
-| Microservices | Blue/Green | [microservices/bluegreen](microservices/bluegreen/README.md) | idle-side deploy, health check, atomic switch, instant rollback |
-| Microservices | Canary | [microservices/canary](microservices/canary/README.md) | stable FNV-1a buckets, staged rollout, automatic rollback |
-| Microservices | Feature Flags | [microservices/featureflags](microservices/featureflags/README.md) | fixed rule order, kill switch, percentage rollout, reasons |
-| Microservices | Distributed Tracing | [microservices/distributedtracing](microservices/distributedtracing/README.md) | spans, W3C traceparent, trace tree and critical path |
-| Microservices | Log Aggregation | [microservices/logaggregation](microservices/logaggregation/README.md) | JSON + key=value lines into one record, dropped-line count, queries |
-| Microservices | Correlation ID | [microservices/correlationid](microservices/correlationid/README.md) | one validated id in every log line, downstream call and response |
+| Area | Pattern | Code | One-line summary | Main class (`make run CLASS=...`) |
+|---|---|---|---|---|
+| Creational | Singleton | [creational/singleton](creational/singleton/README.md) | one lazily created, thread-safe instance; why it hurts tests | `creational.singleton.AppConfig` |
+| Creational | Factory Method | [creational/factorymethod](creational/factorymethod/README.md) | create notifiers by channel name | `creational.factorymethod.NotificationFactory` |
+| Creational | Abstract Factory | [creational/abstractfactory](creational/abstractfactory/README.md) | themed widget families that never mix | `creational.abstractfactory.LoginDialog` |
+| Creational | Builder | [creational/builder](creational/builder/README.md) | fluent, validated, immutable HTTP request | `creational.builder.HttpRequest` |
+| Creational | Prototype | [creational/prototype](creational/prototype/README.md) | deep copies of templates, registry | `creational.prototype.Document` |
+| Structural | Adapter | [structural/adapter](structural/adapter/README.md) | Fahrenheit legacy sensor behind a Celsius interface | `structural.adapter.FahrenheitSensorAdapter` |
+| Structural | Decorator | [structural/decorator](structural/decorator/README.md) | coffee add-ons stacked at run time | `structural.decorator.CoffeeShop` |
+| Structural | Facade | [structural/facade](structural/facade/README.md) | one call to reserve, charge and ship | `structural.facade.OrderFacade` |
+| Structural | Proxy | [structural/proxy](structural/proxy/README.md) | caching and access-control stand-ins | `structural.proxy.CachingProxy` |
+| Structural | Bridge | [structural/bridge](structural/bridge/README.md) | any remote drives any device | `structural.bridge.BasicRemote` |
+| Structural | Composite | [structural/composite](structural/composite/README.md) | files and directories behind one Node interface | `structural.composite.Directory` |
+| Structural | Flyweight | [structural/flyweight](structural/flyweight/README.md) | shared tree types, memory saved by sharing | `structural.flyweight.Forest` |
+| Behavioral | Strategy | [behavioral/strategy](behavioral/strategy/README.md) | interchangeable pricing rules | `behavioral.strategy.Checkout` |
+| Behavioral | Observer | [behavioral/observer](behavioral/observer/README.md) | topic-based event bus | `behavioral.observer.EventBus` |
+| Behavioral | Command | [behavioral/command](behavioral/command/README.md) | undo/redo text editor | `behavioral.command.CommandHistory` |
+| Behavioral | State | [behavioral/state](behavioral/state/README.md) | order lifecycle with one class per state | `behavioral.state.Order` |
+| Behavioral | Chain of Responsibility | [behavioral/chainofresponsibility](behavioral/chainofresponsibility/README.md) | expense approval chain with the path walked | `behavioral.chainofresponsibility.Approver` |
+| Behavioral | Iterator | [behavioral/iterator](behavioral/iterator/README.md) | playlist iterators and a lazily paged API | `behavioral.iterator.Playlist` |
+| Behavioral | Mediator | [behavioral/mediator](behavioral/mediator/README.md) | chat room that routes every message | `behavioral.mediator.ChatRoom` |
+| Behavioral | Memento | [behavioral/memento](behavioral/memento/README.md) | editor snapshots with a bounded undo history | `behavioral.memento.Editor` |
+| Behavioral | Template Method | [behavioral/templatemethod](behavioral/templatemethod/README.md) | fixed export steps, CSV and Markdown fill them in | `behavioral.templatemethod.DataExporter` |
+| Behavioral | Visitor | [behavioral/visitor](behavioral/visitor/README.md) | tax, shipping and weight over a cart by double dispatch | `behavioral.visitor.ShoppingCart` |
+| Behavioral | Interpreter | [behavioral/interpreter](behavioral/interpreter/README.md) | arithmetic rules parsed once, evaluated per context | `behavioral.interpreter.Interpreter` |
+| Microservices | API Gateway | [microservices/apigateway](microservices/apigateway/README.md) | longest-prefix routing, request ids, real HTTP | `microservices.apigateway.ApiGateway` |
+| Microservices | Service Discovery | [microservices/servicediscovery](microservices/servicediscovery/README.md) | registry, heartbeats + TTL, client-side round robin | `microservices.servicediscovery.ServiceRegistry` |
+| Microservices | API Composition | [microservices/apicomposition](microservices/apicomposition/README.md) | required/optional parts, partial responses | `microservices.apicomposition.OrderDetailsComposer` |
+| Microservices | Backend for Frontend | [microservices/backendforfrontend](microservices/backendforfrontend/README.md) | mobile vs web shaping of one catalog | `microservices.backendforfrontend.MobileBff` |
+| Microservices | Publish-Subscribe | [microservices/pubsub](microservices/pubsub/README.md) | topics, wildcards, per-subscription queues, ack, redelivery | `microservices.pubsub.PubSubBroker` |
+| Microservices | Circuit Breaker | [microservices/circuitbreaker](microservices/circuitbreaker/README.md) | CLOSED / OPEN / HALF_OPEN with an injected clock | `microservices.circuitbreaker.CircuitBreaker` |
+| Microservices | Retry | [microservices/retry](microservices/retry/README.md) | capped exponential backoff, jitter hook | `microservices.retry.RetryPolicy` |
+| Microservices | Bulkhead | [microservices/bulkhead](microservices/bulkhead/README.md) | one pool of slots + FIFO queue per dependency | `microservices.bulkhead.Bulkhead` |
+| Microservices | Rate Limiter | [microservices/ratelimiter](microservices/ratelimiter/README.md) | token bucket per API key, integer milli-tokens, overrides | `microservices.ratelimiter.RateLimiter` |
+| Microservices | Timeout | [microservices/timeout](microservices/timeout/README.md) | per-call time limiter, deadline propagation | `microservices.timeout.TimeLimiter` |
+| Microservices | Fallback | [microservices/fallback](microservices/fallback/README.md) | primary -> last known good -> static default | `microservices.fallback.FallbackChain` |
+| Microservices | Health Check | [microservices/healthcheck](microservices/healthcheck/README.md) | liveness vs readiness, UP / DEGRADED / DOWN, TTL cache | `microservices.healthcheck.HealthChecker` |
+| Microservices | Saga | [microservices/saga](microservices/saga/README.md) | orchestrated steps with compensations | `microservices.saga.SagaOrchestrator` |
+| Microservices | Outbox | [microservices/outbox](microservices/outbox/README.md) | atomic order + event, relay, idempotent consumer | `microservices.outbox.OutboxRelay` |
+| Microservices | Database per Service | [microservices/databaseperservice](microservices/databaseperservice/README.md) | private stores, credit checked through the owner's API | `microservices.databaseperservice.OrderService` |
+| Microservices | CQRS | [microservices/cqrs](microservices/cqrs/README.md) | write model + events + projected list view | `microservices.cqrs.CatalogProjector` |
+| Microservices | Event Sourcing | [microservices/eventsourcing](microservices/eventsourcing/README.md) | replayed bank account, optimistic concurrency | `microservices.eventsourcing.AccountService` |
+| Microservices | Idempotent Consumer | [microservices/idempotentconsumer](microservices/idempotentconsumer/README.md) | id recorded with the effect, retention window | `microservices.idempotentconsumer.IdempotentMessageConsumer` |
+| Microservices | Dead Letter Queue | [microservices/deadletterqueue](microservices/deadletterqueue/README.md) | bounded retries at the tail, DLQ, redrive | `microservices.deadletterqueue.RetryingConsumer` |
+| Microservices | Sidecar | [microservices/sidecar](microservices/sidecar/README.md) | auth, request ids, one GET retry and metrics in a proxy next to the app | `microservices.sidecar.Sidecar` |
+| Microservices | Strangler Fig | [microservices/stranglerfig](microservices/stranglerfig/README.md) | route-by-route migration with shadow mode and rollback | `microservices.stranglerfig.StranglerRouter` |
+| Microservices | Blue/Green | [microservices/bluegreen](microservices/bluegreen/README.md) | idle-side deploy, health check, atomic switch, instant rollback | `microservices.bluegreen.BlueGreenDeployment` |
+| Microservices | Canary | [microservices/canary](microservices/canary/README.md) | stable FNV-1a buckets, staged rollout, automatic rollback | `microservices.canary.CanaryRelease` |
+| Microservices | Feature Flags | [microservices/featureflags](microservices/featureflags/README.md) | fixed rule order, kill switch, percentage rollout, reasons | `microservices.featureflags.FeatureFlags` |
+| Microservices | Distributed Tracing | [microservices/distributedtracing](microservices/distributedtracing/README.md) | spans, W3C traceparent, trace tree and critical path | `microservices.distributedtracing.Tracer` |
+| Microservices | Log Aggregation | [microservices/logaggregation](microservices/logaggregation/README.md) | JSON + key=value lines into one record, dropped-line count, queries | `microservices.logaggregation.Aggregator` |
+| Microservices | Correlation ID | [microservices/correlationid](microservices/correlationid/README.md) | one validated id in every log line, downstream call and response | `microservices.correlationid.CorrelationMiddleware` |
 
 ## Integration tests
 

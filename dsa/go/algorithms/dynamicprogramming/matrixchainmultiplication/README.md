@@ -2,6 +2,18 @@
 
 Package `tutorials/dsa/algorithms/dynamicprogramming/matrixchainmultiplication`, file `matrix_chain.go`.
 
+## How to run
+
+The demo runs the lesson's code on small inputs and prints each step, the
+edge cases and, where the API can fail, the error it returns. Go cannot put a
+runnable `main` in a library package, so the demo is `demo/main.go`, a small
+`package main` next to the lesson. Run it from the language folder:
+
+```bash
+cd dsa/go
+go run ./algorithms/dynamicprogramming/matrixchainmultiplication/demo
+```
+
 ## What it is
 
 Matrix multiplication is associative, so `A1 A2 A3` can be computed as

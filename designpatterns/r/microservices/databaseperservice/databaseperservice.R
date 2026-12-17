@@ -213,3 +213,57 @@ SharedDatabaseOrderService <- R6::R6Class(
   ),
   private = list(db = NULL)
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Database per Service lesson: runs only when this file is executed.
+#'
+#' Lets OrderService reserve credit only through CustomerService's API (each
+#' owns its private store), then contrasts a shared database that over-commits.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/databaseperservice/databaseperservice.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Database per Service ==\n")
+  customers <- CustomerService$new()
+  customers$register_customer("c-1", credit_limit_cents = 10000)
+  orders <- OrderService$new(customers)
+  o <- orders$place_order("o-1", "c-1", 6000)
+  show("place_order('o-1', 'c-1', 6000)", sprintf("%s %s", o$order_id, o$status))
+  show("available_credit('c-1')", customers$available_credit("c-1"))
+  # The rule lives with the data owner, so it cannot be bypassed.
+  show("place_order('o-2', 'c-1', 5000)", attempt(orders$place_order("o-2", "c-1", 5000)))
+  orders$cancel_order("o-1")
+  show("cancel_order('o-1'): status / available credit", c(orders$order_status("o-1"), customers$available_credit("c-1")))
+  show("cancel_order('o-1') again", attempt(orders$cancel_order("o-1")))
+  show("place_order('o-3', 'c-9', 100)", attempt(orders$place_order("o-3", "c-9", 100)))
+  # Anti-pattern: a second service with direct table access and a copied,
+  # outdated rule (per-order instead of total) over-commits the customer.
+  db <- SharedDatabase$new()
+  db$customers[["c-1"]] <- list(credit_limit_cents = 10000, reserved_cents = 0)
+  shared <- SharedDatabaseOrderService$new(db)
+  shared$place_order("s-1", "c-1", 6000); shared$place_order("s-2", "c-1", 6000)
+  show("shared DB: two 6000 orders on a 10000 limit, over_committed?", db$over_committed("c-1"))
+})

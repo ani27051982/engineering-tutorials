@@ -62,3 +62,17 @@ d.Entries() // [{m1 poison cannot process poison 3}]
 * No attempt limit, so a poison message loops forever.
 * Dropping the error when dead-lettering.
 * Redriving without resetting attempts, or before the fix is deployed.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./microservices/deadletterqueue/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

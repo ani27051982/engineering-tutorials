@@ -92,3 +92,29 @@ def _three_way_partition(a: list[C], lo: int, hi: int, pivot: C) -> tuple[int, i
         else:
             i += 1
     return lt, gt
+
+
+def main() -> None:
+    """Sort with quick sort, including the inputs that break naive versions, then a type error.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.sorting.quicksort.quick_sort
+    """
+    print("== Quick sort ==")
+    numbers = [10, 7, 8, 9, 1, 5]
+    print(f"quick_sort({numbers}) -> {quick_sort(numbers)}")
+    # Three-way partitioning groups all copies of the pivot at once, so duplicates are cheap.
+    print(f"quick_sort([3, 1, 3, 3, 2, 3]) -> {quick_sort([3, 1, 3, 3, 2, 3])}")
+    # Median-of-three pivots and recursing into the smaller side keep sorted input safe.
+    already = list(range(10_000))
+    print(f"quick_sort(10000 sorted numbers) == input -> {quick_sort(already) == already}")
+    print(f"quick_sort([]) -> {quick_sort([])}")
+    try:
+        quick_sort([3, "a", 1])  # type: ignore[type-var]
+    except TypeError as error:
+        print(f"quick_sort([3, 'a', 1]) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

@@ -43,6 +43,14 @@ is_power_of_two(-8)     # FALSE
 * Operator precedence in C, Java, JS, Go: `n & (n - 1) == 0` parses as
   `n & ((n - 1) == 0)`; write `(n & (n - 1)) == 0`.
 
+## How to run
+[`is_power_of_two.R`](is_power_of_two.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/bitmanipulation/poweroftwo/is_power_of_two.R
+```
+
 ## Related lessons
 * [countsetbits](../countsetbits/README.md): a power of two has popcount 1.
 * [fastpower](../../math/fastpower/README.md): reads the exponent bit by bit.

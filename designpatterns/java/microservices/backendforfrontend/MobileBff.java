@@ -84,4 +84,50 @@ public final class MobileBff {
         Product p = catalog.getProduct(id);
         return new MobileProductDetail(p.id(), p.name(), p.priceCents(), thumbnailUrl(p.imageUrl()), p.stock() > 0);
     }
+
+    /**
+     * Runnable demo of the Backend for Frontend lesson: one general catalog service, two BFFs that
+     * shape it for their client. The mobile BFF returns small pages of slim cards with thumbnails
+     * and a {@code nextPage} cursor; the web BFF returns bigger pages with totals and full details
+     * plus related products. An invalid page and an unknown product are rejected.
+     *
+     * <p>Run from {@code designpatterns/java}:
+     * {@code make run CLASS=microservices.backendforfrontend.MobileBff}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Backend for Frontend: MobileBff and WebBff ==");
+        CatalogService catalog = new CatalogService(List.of(
+                new Product("p1", "Trail Shoe", "Light trail shoe", 8999, "https://img.example/p1.jpg", "shoes", 12, 640),
+                new Product("p2", "Road Shoe", "Cushioned road shoe", 7999, "https://img.example/p2.jpg", "shoes", 0, 580),
+                new Product("p3", "Running Sock", "Merino blend", 1299, "https://img.example/p3.jpg", "socks", 40, 60)));
+        MobileBff mobile = new MobileBff(catalog);
+        // Mobile: few fields, small payloads, cursor-style paging.
+        MobileProductPage page1 = mobile.productList(1);
+        System.out.println("mobile productList(1) -> " + page1.items().size() + " cards, nextPage=" + page1.nextPage());
+        System.out.println("  first card -> " + page1.items().get(0));
+        MobileProductPage page2 = mobile.productList(2);
+        System.out.println("mobile productList(2) -> " + page2.items().size() + " card, nextPage=" + page2.nextPage());
+        System.out.println("mobile productDetail(p2) -> " + mobile.productDetail("p2"));
+
+        WebBff web = new WebBff(catalog);
+        // Web: one big page with totals, and full detail with related products.
+        WebProductPage webPage = web.productList(1);
+        System.out.println("web productList(1) -> " + webPage.items().size() + " views, totalItems="
+                + webPage.totalItems() + ", totalPages=" + webPage.totalPages());
+        WebProductDetail detail = web.productDetail("p1");
+        System.out.println("web productDetail(p1) -> " + detail.name() + ", " + detail.description() + ", related "
+                + detail.related());
+        try {
+            mobile.productList(0);
+        } catch (InvalidPageException e) {
+            System.out.println("mobile productList(0) -> error: " + e.getMessage());
+        }
+        try {
+            web.productDetail("p9");
+        } catch (UnknownProductException e) {
+            System.out.println("web productDetail(p9) -> error: " + e.getMessage());
+        }
+    }
 }

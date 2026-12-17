@@ -50,3 +50,14 @@ history.undo(); // editor.text === 'Hello'
   actually removed.
 - Keeping the redo stack after a new command (history "forks").
 - Recording a command whose `execute` threw.
+
+## How to run
+
+`text-editor.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node behavioral/command/text-editor.js
+```

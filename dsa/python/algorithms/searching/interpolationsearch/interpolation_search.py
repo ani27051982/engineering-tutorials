@@ -44,3 +44,30 @@ def interpolation_search(items: Sequence[int], target: int) -> int:
         else:
             hi = pos - 1
     return -1
+
+
+def main() -> None:
+    """Guess the position from the value: evenly spread data, duplicates, misses and a type error.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.searching.interpolationsearch.interpolation_search
+    """
+    print("== Interpolation search ==")
+    items = [10, 20, 30, 40, 50, 60, 70, 80, 90]
+    # Evenly spread values: the first estimate lands exactly on the target.
+    print(f"interpolation_search({items}, 70) -> {interpolation_search(items, 70)}")
+    print(f"interpolation_search({items}, 35) -> {interpolation_search(items, 35)} (not found)")
+    print(
+        f"interpolation_search([5, 5, 5, 5], 5) -> {interpolation_search([5, 5, 5, 5], 5)} "
+        "(all equal, leftmost)"
+    )
+    print(f"interpolation_search([], 1) -> {interpolation_search([], 1)}")
+    try:
+        interpolation_search([1, 2, 3], "2")  # type: ignore[arg-type]
+    except TypeError as error:
+        print(f"interpolation_search([1, 2, 3], '2') -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

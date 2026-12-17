@@ -47,5 +47,13 @@ naive_search("aaaaa", "aa")          # 0 1 2 3
   (pattern equal to the whole text).
 * Returning 1-based R positions; the shared contract is 0-based.
 
+## How to run
+[`naive_search.R`](naive_search.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/stringmatching/naive/naive_search.R
+```
+
 ## Related lessons
 * [kmp](../kmp/README.md), [rabinkarp](../rabinkarp/README.md), [zalgorithm](../zalgorithm/README.md): faster matchers with the same contract.

@@ -77,3 +77,14 @@ const titles = [...new PaginatedIterator(api)].map((s) => s.title);
 - Off-by-one in the reverse iterator, which skips the first element.
 - Mutating the array while iterating it.
 - Loading every page up front, or fetching one more empty page after the last.
+
+## How to run
+
+`playlist.js` ends with a `main()` that demonstrates the pattern step by step;
+run the file directly from the language folder (importing it does not run the
+demo):
+
+```bash
+cd designpatterns/nodejs
+node behavioral/iterator/playlist.js
+```

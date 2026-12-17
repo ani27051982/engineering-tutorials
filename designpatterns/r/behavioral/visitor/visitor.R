@@ -232,3 +232,57 @@ WeightVisitor <- R6::R6Class("WeightVisitor", inherit = CartVisitor,
   ),
   private = list(grams = 0)
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Visitor lesson: runs only when this file is executed.
+#'
+#' Runs tax, shipping and weight visitors over one shopping cart; each item's
+#' accept() picks the visitor method for its kind (double dispatch).
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript behavioral/visitor/visitor.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Visitor ==\n")
+  cart <- ShoppingCart$new()
+  cart$add(create_item("book", "R Programming", 3999, 450))
+  cart$add(create_item("electronics", "Headphones", 12999, 1200))
+  cart$add(create_item("food", "Coffee beans", 1599, 1000))
+  show("items", vapply(cart$items(), function(i) i$name, character(1)))
+  tax <- cart$accept(TaxVisitor$new())
+  show("TaxVisitor per item (0% / 18% / 5%, cents)", tax$per_item_cents())
+  show("TaxVisitor total", tax$total_cents())
+  shipping <- cart$accept(ShippingVisitor$new())
+  show("ShippingVisitor per item (cents)", shipping$per_item_cents())
+  show("ShippingVisitor total", shipping$total_cents())
+  # WeightVisitor is the operation added later: no item class changed for it.
+  show("WeightVisitor total grams", cart$accept(WeightVisitor$new())$total_grams())
+  # Edge case: an empty cart.
+  show("TaxVisitor on an empty cart", ShoppingCart$new()$accept(TaxVisitor$new())$total_cents())
+  book <- cart$items()[[1]]
+  show("book$price_cents <- 1 (read-only field)", attempt(book$price_cents <- 1))
+  show("create_item('toy', ...)", attempt(create_item("toy", "Kite", 999, 300)))
+  show("create_item('book', 'Bad', -1, 10)", attempt(create_item("book", "Bad", -1, 10)))
+})

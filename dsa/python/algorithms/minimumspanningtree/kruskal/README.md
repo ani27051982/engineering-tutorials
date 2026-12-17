@@ -56,6 +56,14 @@ assert kruskal(4, [[0, 1, 1], [2, 3, 1]]) == [[0, 1, 1], [2, 3, 1]]   # a forest
 * Union-find without rank or compression: still correct, but O(n) per find on chains.
 * Stopping after `n − 1` edges on a disconnected graph (there are fewer).
 
+## How to run
+Run the demo in `main()` at the end of `kruskal.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.minimumspanningtree.kruskal.kruskal
+```
+
 ## Related lessons
 [prim](../prim/README.md), [disjointset](../../../datastructures/disjointset/) (data structure),
 [cycledetection](../../graphtraversal/cycledetection/README.md).

@@ -248,3 +248,47 @@ function assertPositiveInteger(value, name) {
     throw new RangeError(`${name} must be a positive integer, got ${value}`);
   }
 }
+
+/**
+ * Runnable demo: one `placeOrder` call drives inventory, payment and
+ * shipping. Then three failing orders show how the facade cleans up: out of
+ * stock (nothing to undo), a declined card (stock released) and a missing
+ * address (payment refunded and stock released). Stock levels are printed
+ * after each order so the rollbacks are visible.
+ *
+ * Run from `designpatterns/nodejs`:
+ *
+ *     node structural/facade/order-facade.js
+ *
+ * Importing this module (tests, other lessons) does not run it.
+ */
+function main() {
+  console.log('== Facade: OrderFacade over inventory, payment and shipping ==');
+  const inventory = new Inventory({ A1: 5 });
+  const payment = new PaymentService({ declinedCustomers: ['bad-card'] });
+  const shipping = new ShippingService();
+  const facade = new OrderFacade(inventory, payment, shipping);
+  const order = { customerId: 'c1', sku: 'A1', quantity: 2, unitPriceCents: 1250, address: '1 Main St' };
+  const receipt = facade.placeOrder(order);
+  console.log(`placeOrder(2 x A1 @ 1250) -> ${JSON.stringify(receipt)}; stock A1 -> ${inventory.available('A1')}`);
+  const failures = [
+    ['10 x A1 (out of stock)', { ...order, quantity: 10 }],
+    ['customer bad-card', { ...order, customerId: 'bad-card' }],
+    ['empty address', { ...order, address: ' ' }],
+  ];
+  for (const [label, attempt] of failures) {
+    try {
+      facade.placeOrder(attempt);
+    } catch (err) {
+      // The facade hides which subsystem failed but keeps it in `cause`.
+      console.log(
+        `placeOrder(${label}) -> error: ${err.name}: ${err.message} (cause ${err.cause.name}); stock A1 -> ${inventory.available('A1')}`,
+      );
+    }
+  }
+  // The shipping failure charged pay-2 and then refunded it (the declined card never got an id).
+  console.log(`payment.lookup('pay-2') -> ${JSON.stringify(payment.lookup('pay-2'))}`);
+  console.log(`shipments -> ${shipping.shipments.length}`);
+}
+
+if (process.argv[1] === import.meta.filename) main();

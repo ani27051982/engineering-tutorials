@@ -2,6 +2,18 @@
 
 Package `behavioral.command` · tests: `tests/unit/behavioral/command/`, plus the integration and regression suites.
 
+## How to run
+
+`CommandHistory.java` has a `main` that runs this lesson on a small example and prints one line per step: edits are command objects, so the history can undo and redo them in order; a new command clears the redo stack; undo on an empty history returns false; an invalid command is rejected before it is recorded.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=behavioral.command.CommandHistory
+# or without make:
+mvn -q compile && java -cp target/classes behavioral.command.CommandHistory
+```
+
 ## Concept
 Turns each action into an object with `execute()` and `undo()`, so actions can be queued, logged, undone and redone. `TextEditor` is the receiver, `AppendCommand` and `DeleteCommand` the commands, and `CommandHistory` the invoker with undo and redo stacks. Behaviour matches `command.json`.
 

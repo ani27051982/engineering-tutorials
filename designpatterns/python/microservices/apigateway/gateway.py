@@ -161,3 +161,48 @@ class ApiGateway:
         except Exception as error:  # noqa: BLE001 - a gateway must answer every request
             return Response(_status_for(error), str(error), id_header)
         return replace(response, headers={**response.headers, **id_header})
+
+
+def main() -> None:
+    """Demo: route requests by longest prefix, keep the request id, and turn failures into status codes.
+
+    Everything runs in-process: the "services" are plain functions (see
+    ``http_server.py`` for the same gateway behind a real HTTP server).
+
+    Run from ``designpatterns/python``::
+
+        python3 -m microservices.apigateway.gateway
+    """
+    print("== API Gateway ==")
+    router = Router([("/users", "users"), ("/users/admin", "admin"), ("/orders", "orders"), ("/legacy", "legacy")])
+    gateway = ApiGateway(router)
+    gateway.register_service("users", lambda req: Response(200, f"users saw {req.path}"))
+    gateway.register_service("admin", lambda req: Response(200, "admin panel"))
+
+    def orders(req: Request) -> Response:
+        raise RuntimeError("orders database unreachable")
+
+    gateway.register_service("orders", orders)
+
+    def show(request: Request) -> None:
+        response = gateway.handle(request)
+        print(f"{request.method} {request.path} -> {response.status} {response.body!r} "
+              f"[{REQUEST_ID_HEADER}: {response.headers[REQUEST_ID_HEADER]}]")
+
+    show(Request("GET", "/users/42"))
+    # Longest prefix wins: /users/admin beats /users.
+    show(Request("GET", "/users/admin/stats"))
+    # A client-supplied request id is kept, so an upstream trace stays one trace.
+    show(Request("GET", "/users", headers={"x-request-id": "client-7"}))
+    # Prefixes match whole path segments: /usersx is not under /users.
+    show(Request("GET", "/usersx"))
+    show(Request("POST", "/orders", body="{}"))
+    show(Request("GET", "/legacy/report"))
+    try:
+        router.add_route("users", "users")
+    except ValueError as exc:
+        print(f"add_route('users', ...) -> error: {exc}")
+
+
+if __name__ == "__main__":
+    main()

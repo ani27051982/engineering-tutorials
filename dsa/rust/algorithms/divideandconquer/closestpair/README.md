@@ -2,6 +2,17 @@
 
 `closest_pair` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `divideandconquer_closestpair`.
+
+```bash
+cd dsa/rust
+cargo run --example divideandconquer_closestpair    # or: make run EXAMPLE=divideandconquer_closestpair
+```
+
 ## What it is
 
 Given at least two points `(x, y)` with integer coordinates, the **squared** distance between the

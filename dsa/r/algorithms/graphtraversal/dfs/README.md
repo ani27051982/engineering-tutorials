@@ -43,3 +43,11 @@ dfs(6, edges, directed = FALSE, source = 0)   # 0 1 3 4 2 5
 * Iterative DFS that pushes all neighbours at once: it visits them in a
   different (reversed) order from the recursive version.
 * Forgetting the `seen` check, which loops forever on a cycle.
+
+## How to run
+[`dfs.R`](dfs.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/graphtraversal/dfs/dfs.R
+```

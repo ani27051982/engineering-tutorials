@@ -53,3 +53,17 @@ receipt, err := n.Send("ada@example.com", "Your order shipped")
   the decoupling is gone.
 * Silently falling back to a default channel on a typo. Return an error.
 * Counting SMS length with `len(s)` (bytes) instead of runes.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./creational/factorymethod/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

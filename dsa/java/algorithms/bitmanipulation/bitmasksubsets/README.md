@@ -34,6 +34,16 @@ More than 20 items throws `IllegalArgumentException`.
 - `mask < 2^n - 1`, which drops the full set.
 - `1 << n` overflowing for `n >= 31` (prevented here by the size limit).
 
+## How to run
+`BitmaskSubsets` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.bitmanipulation.bitmasksubsets.BitmaskSubsets
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.bitmanipulation.bitmasksubsets.BitmaskSubsets
+```
+
 ## Related lessons
 - [backtracking/subsets](../../backtracking/subsets/README.md): the same subsets in recursion pre-order.
 - [countsetbits](../countsetbits/README.md): the size of the subset for a mask.

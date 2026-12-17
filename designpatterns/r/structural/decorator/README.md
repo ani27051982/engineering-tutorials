@@ -41,3 +41,14 @@ drink$description()  # "House Blend, Milk, Sugar, Whip"
 * A decorator that does not delegate to the inner object (the chain breaks).
 * Using floating-point money. Keep cents as whole numbers.
 * Subclassing for each combination (`EspressoWithMilk`), which is what Decorator avoids.
+
+## How to run
+
+`decorator.R` ends with a demo that exercises this lesson and prints each step; it sits
+in an `if (sys.nframe() == 0L)` block, so it runs only when the file is executed as a
+script, never when `load_all.R` or the tests source it:
+
+```bash
+cd designpatterns/r
+Rscript structural/decorator/decorator.R
+```

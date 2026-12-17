@@ -3,6 +3,17 @@
 `insertion_sort`, `insertion_sort_by` (custom comparison) and `insertion_sort_by_key` (order
 records by one key, stable) in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `sorting_insertionsort`.
+
+```bash
+cd dsa/rust
+cargo run --example sorting_insertionsort    # or: make run EXAMPLE=sorting_insertionsort
+```
+
 ## What it is
 
 The way most people sort a hand of cards: take the next card and slide it left until it sits

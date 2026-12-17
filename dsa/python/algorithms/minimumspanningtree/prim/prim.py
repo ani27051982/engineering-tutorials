@@ -63,3 +63,31 @@ def prim(n: int, edges: Iterable[Edge]) -> list[list[int]]:
                     heapq.heappush(heap, (wx, counter, v, x))
                     counter += 1
     return chosen
+
+
+def main() -> None:
+    """Grow a minimum spanning tree and forest with Prim, then an out-of-range edge.
+
+    Run from ``dsa/python``::
+
+        python3 -m algorithms.minimumspanningtree.prim.prim
+    """
+    print("== Prim ==")
+    edges = [[0, 1, 4], [0, 2, 3], [1, 2, 1], [1, 3, 2], [2, 3, 4], [3, 4, 2]]
+    # Grows one tree from vertex 0, always adding the cheapest edge that leaves it.
+    tree = prim(5, edges)
+    print(f"prim(5, {edges}) -> {tree} (total weight {sum(w for _, _, w in tree)})")
+    # Kruskal finds the same total weight; the edge order differs because Prim grows from one vertex.
+    print(
+        f"prim(4, [[0, 1, 5], [2, 3, 1]]) -> {prim(4, [[0, 1, 5], [2, 3, 1]])} "
+        "(a forest: one tree per component)"
+    )
+    print(f"prim(1, []) -> {prim(1, [])}")
+    try:
+        prim(2, [[0, 2, 1]])
+    except IndexError as error:
+        print(f"prim(2, [[0, 2, 1]]) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

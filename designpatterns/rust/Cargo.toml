@@ -27,3 +27,208 @@ path = "tests/regression/main.rs"
 [dev-dependencies]
 # Used only by the regression suite to read the shared JSON fixtures.
 serde_json = "1"
+
+# One runnable demo per lesson: `cargo run --example <category>_<pattern>`.
+# A library module cannot hold `fn main`, so each demo is a demo.rs next to its
+# lesson, compiled as a separate example crate that uses `designpatterns::...`.
+# `make run-all` runs every example listed here.
+
+[[example]]
+name = "creational_abstractfactory"
+path = "creational/abstractfactory/demo.rs"
+
+[[example]]
+name = "creational_builder"
+path = "creational/builder/demo.rs"
+
+[[example]]
+name = "creational_factorymethod"
+path = "creational/factorymethod/demo.rs"
+
+[[example]]
+name = "creational_prototype"
+path = "creational/prototype/demo.rs"
+
+[[example]]
+name = "creational_singleton"
+path = "creational/singleton/demo.rs"
+
+[[example]]
+name = "structural_adapter"
+path = "structural/adapter/demo.rs"
+
+[[example]]
+name = "structural_bridge"
+path = "structural/bridge/demo.rs"
+
+[[example]]
+name = "structural_composite"
+path = "structural/composite/demo.rs"
+
+[[example]]
+name = "structural_decorator"
+path = "structural/decorator/demo.rs"
+
+[[example]]
+name = "structural_facade"
+path = "structural/facade/demo.rs"
+
+[[example]]
+name = "structural_flyweight"
+path = "structural/flyweight/demo.rs"
+
+[[example]]
+name = "structural_proxy"
+path = "structural/proxy/demo.rs"
+
+[[example]]
+name = "behavioral_chainofresponsibility"
+path = "behavioral/chainofresponsibility/demo.rs"
+
+[[example]]
+name = "behavioral_command"
+path = "behavioral/command/demo.rs"
+
+[[example]]
+name = "behavioral_interpreter"
+path = "behavioral/interpreter/demo.rs"
+
+[[example]]
+name = "behavioral_iterator"
+path = "behavioral/iterator/demo.rs"
+
+[[example]]
+name = "behavioral_mediator"
+path = "behavioral/mediator/demo.rs"
+
+[[example]]
+name = "behavioral_memento"
+path = "behavioral/memento/demo.rs"
+
+[[example]]
+name = "behavioral_observer"
+path = "behavioral/observer/demo.rs"
+
+[[example]]
+name = "behavioral_state"
+path = "behavioral/state/demo.rs"
+
+[[example]]
+name = "behavioral_strategy"
+path = "behavioral/strategy/demo.rs"
+
+[[example]]
+name = "behavioral_templatemethod"
+path = "behavioral/templatemethod/demo.rs"
+
+[[example]]
+name = "behavioral_visitor"
+path = "behavioral/visitor/demo.rs"
+
+[[example]]
+name = "microservices_apicomposition"
+path = "microservices/apicomposition/demo.rs"
+
+[[example]]
+name = "microservices_apigateway"
+path = "microservices/apigateway/demo.rs"
+
+[[example]]
+name = "microservices_backendforfrontend"
+path = "microservices/backendforfrontend/demo.rs"
+
+[[example]]
+name = "microservices_bluegreen"
+path = "microservices/bluegreen/demo.rs"
+
+[[example]]
+name = "microservices_bulkhead"
+path = "microservices/bulkhead/demo.rs"
+
+[[example]]
+name = "microservices_canary"
+path = "microservices/canary/demo.rs"
+
+[[example]]
+name = "microservices_circuitbreaker"
+path = "microservices/circuitbreaker/demo.rs"
+
+[[example]]
+name = "microservices_correlationid"
+path = "microservices/correlationid/demo.rs"
+
+[[example]]
+name = "microservices_cqrs"
+path = "microservices/cqrs/demo.rs"
+
+[[example]]
+name = "microservices_databaseperservice"
+path = "microservices/databaseperservice/demo.rs"
+
+[[example]]
+name = "microservices_deadletterqueue"
+path = "microservices/deadletterqueue/demo.rs"
+
+[[example]]
+name = "microservices_distributedtracing"
+path = "microservices/distributedtracing/demo.rs"
+
+[[example]]
+name = "microservices_eventsourcing"
+path = "microservices/eventsourcing/demo.rs"
+
+[[example]]
+name = "microservices_fallback"
+path = "microservices/fallback/demo.rs"
+
+[[example]]
+name = "microservices_featureflags"
+path = "microservices/featureflags/demo.rs"
+
+[[example]]
+name = "microservices_healthcheck"
+path = "microservices/healthcheck/demo.rs"
+
+[[example]]
+name = "microservices_idempotentconsumer"
+path = "microservices/idempotentconsumer/demo.rs"
+
+[[example]]
+name = "microservices_logaggregation"
+path = "microservices/logaggregation/demo.rs"
+
+[[example]]
+name = "microservices_outbox"
+path = "microservices/outbox/demo.rs"
+
+[[example]]
+name = "microservices_pubsub"
+path = "microservices/pubsub/demo.rs"
+
+[[example]]
+name = "microservices_ratelimiter"
+path = "microservices/ratelimiter/demo.rs"
+
+[[example]]
+name = "microservices_retry"
+path = "microservices/retry/demo.rs"
+
+[[example]]
+name = "microservices_saga"
+path = "microservices/saga/demo.rs"
+
+[[example]]
+name = "microservices_servicediscovery"
+path = "microservices/servicediscovery/demo.rs"
+
+[[example]]
+name = "microservices_sidecar"
+path = "microservices/sidecar/demo.rs"
+
+[[example]]
+name = "microservices_stranglerfig"
+path = "microservices/stranglerfig/demo.rs"
+
+[[example]]
+name = "microservices_timeout"
+path = "microservices/timeout/demo.rs"

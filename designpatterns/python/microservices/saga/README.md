@@ -71,3 +71,14 @@ assert stock == {"book": 5}
 - Compensating in forward order.
 - Stopping at the first failed compensation, leaving the rest undone.
 - Non-idempotent compensations (a double refund).
+
+## How to run
+
+The `main()` at the end of [saga.py](saga.py) is a runnable demo (a three-step
+order saga that completes, compensates, and fails to compensate); run it from
+the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m microservices.saga.saga
+```

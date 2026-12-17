@@ -170,4 +170,40 @@ public final class DynamicArray<T> {
     private T elementAt(int index) {
         return (T) items[index];
     }
+
+    /**
+     * Demo of the dynamic array: pushes past the initial capacity to show the doubling, then
+     * get, set, insert, remove and indexOf, an edge case and a caught error.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=datastructures.array.DynamicArray}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Dynamic array ==");
+        DynamicArray<Integer> a = new DynamicArray<>();
+        System.out.println("new array -> " + a + " (size " + a.size() + ", capacity " + a.capacity() + ")");
+        // The fifth push finds the 4 slots full, so the backing array doubles to 8.
+        for (int v = 10; v <= 50; v += 10) {
+            a.push(v);
+        }
+        System.out.println("push 10, 20, 30, 40, 50 -> " + a + " (size " + a.size() + ", capacity " + a.capacity() + ")");
+        System.out.println("get(2) -> " + a.get(2));
+        a.set(0, 5);
+        System.out.println("set(0, 5) -> " + a);
+        // insert shifts every later element one slot right: O(n).
+        a.insert(1, 15);
+        System.out.println("insert(1, 15) -> " + a);
+        System.out.println("remove(3) -> " + a.remove(3) + ", now " + a);
+        System.out.println("indexOf(40) -> " + a.indexOf(40));
+        System.out.println("indexOf(99) -> " + a.indexOf(99) + " (not found)");
+        // Edge case: index == size is a valid insert position (it appends), but not a valid get.
+        a.insert(a.size(), 60);
+        System.out.println("insert(size, 60) appends -> " + a + " (size " + a.size() + ", capacity " + a.capacity() + ")");
+        try {
+            a.get(99);
+        } catch (IndexOutOfBoundsException e) {
+            System.out.println("get(99) -> error: " + e.getMessage());
+        }
+    }
 }

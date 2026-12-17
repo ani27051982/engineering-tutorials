@@ -337,3 +337,33 @@ def evaluate(source: str, context: Mapping[str, int] | None = None) -> int:
         ExpressionError: any syntax or evaluation error.
     """
     return parse(source).evaluate(context or {})
+
+
+def main() -> None:
+    """Demo: parse expressions into trees once, evaluate them against contexts, and the error kinds.
+
+    Run from ``designpatterns/python``::
+
+        python3 -m behavioral.interpreter.expression
+    """
+    print("== Interpreter (integer expressions) ==")
+    print(f"tokenize('(price + 1) * qty') -> {[t.text for t in tokenize('(price + 1) * qty')]}")
+    tree = parse("(price + 1) * qty")
+    print(f"parse -> {tree!r}")
+    print(f"to_string -> {tree}")
+    # Parse once, evaluate many times with different contexts.
+    for context in ({"price": 9, "qty": 2}, {"price": 99, "qty": 3}):
+        print(f"evaluate({context}) -> {tree.evaluate(context)}")
+    print(f"'10 - 3 - 2' (left associative) -> {evaluate('10 - 3 - 2')}")
+    print(f"'2 + 3 * 4' (precedence) -> {evaluate('2 + 3 * 4')}")
+    print(f"'-7 / 2' (truncates toward zero, Python's // gives {-7 // 2}) -> {evaluate('-7 / 2')}")
+    print(f"'--5' (nested unary minus) -> {evaluate('--5')}")
+    for source, context in (("1 / (x - x)", {"x": 4}), ("price * tax", {"price": 5}), ("2 +", {}), ("3 $ 4", {})):
+        try:
+            evaluate(source, context)
+        except ExpressionError as exc:
+            print(f"evaluate({source!r}) -> error: {type(exc).__name__}: {exc}")
+
+
+if __name__ == "__main__":
+    main()

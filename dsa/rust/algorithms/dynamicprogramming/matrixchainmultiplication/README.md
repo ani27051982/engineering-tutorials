@@ -2,6 +2,17 @@
 
 `matrix_chain` in [`mod.rs`](mod.rs), returning a `MatrixChain { cost, parenthesization }`.
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `dynamicprogramming_matrixchainmultiplication`.
+
+```bash
+cd dsa/rust
+cargo run --example dynamicprogramming_matrixchainmultiplication    # or: make run EXAMPLE=dynamicprogramming_matrixchainmultiplication
+```
+
 ## What it is
 
 Matrix products are associative, so `A1·A2·A3` can be computed as `(A1A2)A3` or `A1(A2A3)`, but the

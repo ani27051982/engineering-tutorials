@@ -169,3 +169,71 @@ export class StringBuilder {
     return text.split('');
   }
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link StringBuilder} and the string functions in this folder
+ * (`reverseWords`, `isAnagram`, `rleEncode`/`rleDecode`, `longestCommonPrefix`), with their
+ * edge cases and errors.
+ *
+ * Run from `dsa/nodejs`: `node datastructures/string/string-builder.js`
+ *
+ * @returns {Promise<void>}
+ */
+async function main() {
+  // Loaded lazily so importing string-builder.js never loads the other lesson file.
+  const { reverseWords, isAnagram, rleEncode, rleDecode, longestCommonPrefix } = await import('./string-functions.js');
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== StringBuilder ==');
+  const sb = new StringBuilder();
+  // Appends write into a growable character buffer: no new string per append.
+  for (const part of ['Hello', ', ', 'world']) sb.append(part);
+  console.log(`append "Hello", ", ", "world" -> ${show(sb.toString())} (length ${sb.length()}, capacity ${sb.capacity()})`);
+  sb.insert(5, ' there');
+  console.log(`insert(5, " there") -> ${show(sb.toString())}`);
+  sb.delete(0, 6);
+  console.log(`delete(0, 6) (half-open) -> ${show(sb.toString())}`);
+  run('charAt(0)', () => sb.charAt(0));
+  sb.reverse();
+  console.log(`reverse() -> ${show(sb.toString())}`);
+  sb.clear();
+  run('edge case: clear(), then toString()', () => sb.toString());
+  run('charAt(0) on an empty builder', () => sb.charAt(0));
+
+  console.log('== String functions ==');
+  run('reverseWords("  the sky  is blue ")', () => reverseWords('  the sky  is blue '));
+  run('isAnagram("listen", "silent"), isAnagram("rat", "car")', () => [isAnagram('listen', 'silent'), isAnagram('rat', 'car')]);
+  run('rleEncode("aaabccdddd")', () => rleEncode('aaabccdddd'));
+  // Count first, then the character: decoding the encoding gives the original back.
+  run('rleDecode("3a1b2c4d")', () => rleDecode('3a1b2c4d'));
+  run('longestCommonPrefix(["flower", "flow", "flight"])', () => longestCommonPrefix(['flower', 'flow', 'flight']));
+  run('edge case: longestCommonPrefix([])', () => longestCommonPrefix([]));
+  // A digit in the input would make the encoding ambiguous to decode, so it is rejected.
+  run('rleEncode("a1")', () => rleEncode('a1'));
+  run('rleDecode("a") (missing count)', () => rleDecode('a'));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

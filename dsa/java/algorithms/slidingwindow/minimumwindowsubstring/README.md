@@ -39,6 +39,16 @@ There are no error cases.
 - Recording on `<=`, which returns a later window on ties.
 - Counting `missing--` for surplus copies (only while `need[ch] > 0`).
 
+## How to run
+`MinimumWindowSubstring` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.slidingwindow.minimumwindowsubstring.MinimumWindowSubstring
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.slidingwindow.minimumwindowsubstring.MinimumWindowSubstring
+```
+
 ## Related lessons
 - [longestsubstringwithoutrepeats](../longestsubstringwithoutrepeats/README.md): the same window,
   maximising instead of minimising.

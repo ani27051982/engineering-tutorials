@@ -63,3 +63,49 @@ export function zSearch(text, pattern) {
   }
   return out;
 }
+
+// --- Runnable demo ------------------------------------------------------------
+
+/**
+ * Runnable demo of {@link zArray} and {@link zSearch}: the Z array of a small string, a search
+ * through `pattern + separator + text`, overlapping matches and the error for an empty pattern.
+ *
+ * Run from `dsa/nodejs`: `node algorithms/stringmatching/zalgorithm/z-algorithm.js`
+ *
+ * @returns {void}
+ */
+function main() {
+  /** @param {unknown} v @returns {string} one-line, readable form of a demo value */
+  const show = (v) =>
+    Array.isArray(v)
+      ? `[${v.map(show).join(', ')}]`
+      : v !== null && typeof v === 'object'
+        ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ')} }`
+        : typeof v === 'number' ? String(v) : (JSON.stringify(v) ?? String(v));
+  /**
+   * Prints `label -> result`, or `label -> error: <name>: <message>` when the call throws,
+   * so the demo can show error paths without stopping.
+   * @param {string} label
+   * @param {() => unknown} fn
+   */
+  const run = (label, fn) => {
+    try {
+      console.log(`${label} -> ${show(fn())}`);
+    } catch (err) {
+      console.log(`${label} -> error: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
+    }
+  };
+
+  console.log('== Z algorithm ==');
+  // z[i] = length of the longest substring starting at i that is also a prefix of s.
+  run('zArray("aabxaab")', () => zArray('aabxaab'));
+  run('zArray("aaaaa")', () => zArray('aaaaa'));
+  run('zSearch("baabaa", "aab")', () => zSearch('baabaa', 'aab'));
+  run('zSearch("aaaa", "aa") (overlapping)', () => zSearch('aaaa', 'aa'));
+  run('edge case: zArray("")', () => zArray(''));
+  run('error: zSearch("abc", "")', () => zSearch('abc', ''));
+}
+
+// Run the demo only when this file is the entry point (`node <this file>`); importing the
+// module (tests, index.js barrels) must not print anything.
+if (process.argv[1] === import.meta.filename) main();

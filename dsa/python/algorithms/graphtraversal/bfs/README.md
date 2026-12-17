@@ -41,3 +41,11 @@ assert bfs(6, edges, directed=False, source=0) == [0, 1, 2, 3, 4, 5]
 * Marking a vertex seen when it is **dequeued** instead of enqueued: it gets enqueued many times.
 * Using `list.pop(0)` as a queue in Python: O(n) per pop, O(V²) overall.
 * Iterating neighbours from a `set`: the order (and the output) stops being reproducible.
+
+## How to run
+Run the demo in `main()` at the end of `bfs.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.graphtraversal.bfs.bfs
+```

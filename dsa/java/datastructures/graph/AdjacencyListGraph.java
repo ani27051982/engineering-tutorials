@@ -156,4 +156,45 @@ public final class AdjacencyListGraph implements Graph {
     private void checkVertex(int v) {
         Objects.checkIndex(v, adjacency.size());
     }
+
+    /**
+     * Demo of both graph representations behind the {@link Graph} interface: the same edges go
+     * into an adjacency list and an adjacency matrix, undirected and directed, and both answer the
+     * same queries. Ends with an edge case and two caught errors.
+     *
+     * <p>Run from {@code dsa/java}: {@code make run CLASS=datastructures.graph.AdjacencyListGraph}.
+     *
+     * @param args ignored
+     */
+    public static void main(String[] args) {
+        System.out.println("== Graph: adjacency list vs adjacency matrix ==");
+        // Programming to the interface: the demo code below does not care which one it holds.
+        for (Graph g : List.<Graph>of(new AdjacencyListGraph(4, false), new AdjacencyMatrixGraph(4, false))) {
+            String name = g.getClass().getSimpleName();
+            g.addEdge(0, 2);
+            g.addEdge(0, 1);
+            g.addEdge(2, 3);
+            System.out.println(name + ": addEdge 0-2, 0-1, 2-3 -> edges " + g.edges() + ", edgeCount " + g.edgeCount());
+            System.out.println(name + ": addEdge(1, 0) -> " + g.addEdge(1, 0) + " (same undirected edge)");
+            System.out.println(name + ": neighbors(0) -> " + g.neighbors(0) + ", degree(0) -> " + g.degree(0));
+            System.out.println(name + ": hasEdge(3, 2) -> " + g.hasEdge(3, 2) + ", removeEdge(0, 2) -> " + g.removeEdge(0, 2) + ", edges " + g.edges());
+        }
+        Graph d = new AdjacencyListGraph(3, true);
+        d.addEdge(0, 1);
+        d.addEdge(2, 1);
+        System.out.println("directed: 0->1, 2->1 -> hasEdge(1, 0) " + d.hasEdge(1, 0) + ", inDegree(1) " + d.inDegree(1) + ", out-degree(1) " + d.degree(1));
+        // Edge case: a graph with no vertices is allowed.
+        Graph empty = new AdjacencyMatrixGraph(0, false);
+        System.out.println("0 vertices -> vertexCount " + empty.vertexCount() + ", edges " + empty.edges());
+        try {
+            d.addEdge(1, 1);
+        } catch (IllegalArgumentException e) {
+            System.out.println("addEdge(1, 1) -> error: " + e.getMessage());
+        }
+        try {
+            d.addEdge(0, 7);
+        } catch (IndexOutOfBoundsException e) {
+            System.out.println("addEdge(0, 7) -> error: " + e.getMessage());
+        }
+    }
 }

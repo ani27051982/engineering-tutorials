@@ -9,6 +9,18 @@ limits through a per-key override.
 
 Code: RateLimiter.java, RateLimitDecision.java.
 
+## How to run
+
+`RateLimiter.java` has a `main` that runs this lesson on a small example and prints one line per step: every API key has its own token bucket, a burst up to the capacity is allowed, the next request is refused with a `retryAfterMillis` hint, tokens refill over time, a partner key gets an override with a bigger bucket, and a blank key is rejected.
+Run it from the language folder:
+
+```bash
+cd designpatterns/java
+make run CLASS=microservices.ratelimiter.RateLimiter
+# or without make:
+mvn -q compile && java -cp target/classes microservices.ratelimiter.RateLimiter
+```
+
 ## How it works
 
 All maths is in integers. A bucket holds **milli-tokens** (1 token = 1000);

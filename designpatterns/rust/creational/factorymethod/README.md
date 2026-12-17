@@ -43,3 +43,17 @@ println!("{}", notifier.send("device-1", "Your order shipped"));
 * Returning a default notifier for an unknown channel instead of an error: typos then silently send the wrong way.
 * A giant `match` duplicated in several places instead of one factory.
 * Leaking the concrete type back out (`downcast`) and defeating the point.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example creational_factorymethod
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

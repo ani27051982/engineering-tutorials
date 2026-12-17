@@ -107,6 +107,34 @@ python3 -m pytest tests/unit/test_retry.py -v
 python3 -m pytest -k "half_open" -v
 ```
 
+## Running the lessons
+
+Every lesson's main module ends with a `main()` demo and an
+`if __name__ == "__main__":` guard, so you can run one lesson on its own. It
+prints a heading and one line per step: the main operations, an edge case and
+an error path. Run it from this folder with its dotted module name (each lesson
+README has the exact command under "How to run"):
+
+```sh
+python3 -m creational.builder.http_request
+python3 -m microservices.circuitbreaker.circuit_breaker
+```
+
+Run every demo in turn (stops at the first failure):
+
+```sh
+make run-all
+```
+
+Python prints a `RuntimeWarning: '...' found in sys.modules after import of
+package ...` before a demo run with `-m`: the lesson package's `__init__.py`
+re-exports the module, so it is imported once before it runs again as
+`__main__`. It is harmless here because each demo only uses its own module;
+`make run-all` hides it with `-W "ignore::RuntimeWarning:runpy"`, and so can
+you. Importing a lesson (as the tests do) never runs its demo, and
+`tests/unit/test_main_programs.py` runs every demo and fails if a lesson folder
+has none.
+
 ## Python-specific notes
 
 - **Markers, not folders, select a suite.** Every test file sets

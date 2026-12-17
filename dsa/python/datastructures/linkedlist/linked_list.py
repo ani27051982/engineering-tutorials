@@ -171,3 +171,69 @@ class LinkedList(Generic[T]):
     def __repr__(self) -> str:
         """Debug view such as ``LinkedList(1 -> 2 -> 3)``."""
         return "LinkedList(" + " -> ".join(repr(v) for v in self) + ")"
+
+
+def main() -> None:
+    """Show the singly linked list, then the doubly linked and circular variants.
+
+    Run from ``dsa/python``::
+
+        python3 -m datastructures.linkedlist.linked_list
+    """
+    # Imported here so that importing this module never pulls in the variants.
+    from datastructures.linkedlist.circular_linked_list import CircularLinkedList
+    from datastructures.linkedlist.doubly_linked_list import DoublyLinkedList
+
+    print("== Singly linked list ==")
+    single: LinkedList[int] = LinkedList()
+    for value in (2, 3, 4):
+        single.push_back(value)
+    single.push_front(1)
+    print(f"push_back 2, 3, 4 then push_front 1 -> {single.to_list()} (size {single.size()})")
+    print(f"find(3) -> {single.find(3)}, find(9) -> {single.find(9)}")
+    print(f"remove(3) -> {single.remove(3)}, now {single.to_list()}")
+    single.reverse()
+    print(f"reverse() -> {single.to_list()}")
+    # pop_back is O(n) here: without a back pointer we must walk to the second-to-last node.
+    print(f"pop_front() -> {single.pop_front()}, pop_back() -> {single.pop_back()}, now {single.to_list()}")
+    single.pop_front()
+    try:
+        single.pop_front()
+    except IndexError as error:
+        print(f"pop_front() on empty list -> error: {error}")
+
+    print("== Doubly linked list ==")
+    double: DoublyLinkedList[str] = DoublyLinkedList()
+    for letter in ("a", "b", "d"):
+        double.push_back(letter)
+    double.insert(2, "c")
+    print(f"push_back a, b, d then insert(2, 'c') -> {double.to_list()}")
+    # prev pointers make the backward walk and pop_back O(1).
+    print(f"to_list_reverse() -> {double.to_list_reverse()}")
+    print(
+        f"pop_back() -> {double.pop_back()!r}, remove_at(0) -> {double.remove_at(0)!r}, "
+        f"now {double.to_list()}"
+    )
+    try:
+        double.get(10)
+    except IndexError as error:
+        print(f"get(10) -> error: {error}")
+
+    print("== Circular linked list ==")
+    ring: CircularLinkedList[int] = CircularLinkedList()
+    for value in range(1, 6):
+        ring.push_back(value)
+    print(f"push_back 1..5 -> {ring.to_list()}")
+    print(f"cycle(8) -> {ring.cycle(8)} (walking past the tail wraps to the head)")
+    ring.rotate(2)
+    print(f"rotate(2) -> {ring.to_list()}")
+    # josephus consumes the ring: every node is eliminated in turn.
+    print(f"josephus(2) -> {ring.josephus(2)} (elimination order), size now {ring.size()}")
+    try:
+        ring.rotate(-1)
+    except ValueError as error:
+        print(f"rotate(-1) -> error: {error}")
+
+
+if __name__ == "__main__":
+    main()

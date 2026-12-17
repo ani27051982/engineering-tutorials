@@ -2,6 +2,17 @@
 
 `floyd_warshall` in [`mod.rs`](mod.rs); errors in [`../error.rs`](../error.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `shortestpath_floydwarshall`.
+
+```bash
+cd dsa/rust
+cargo run --example shortestpath_floydwarshall    # or: make run EXAMPLE=shortestpath_floydwarshall
+```
+
 ## What it is
 
 All-pairs shortest paths in three nested loops. It is dynamic programming over the set of

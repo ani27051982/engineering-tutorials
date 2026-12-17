@@ -84,3 +84,17 @@ root.FindByExtension("txt") // [root/c.txt root/docs/a.txt]
   `Add`'s checks.
 * Ranging over a map of children: Go randomises map order, so listings change
   from run to run.
+
+## How to run
+
+Run the demo from the Go folder; it walks through this pattern step by step,
+including an edge case and an error path, and prints the result of each step.
+
+```bash
+cd designpatterns/go
+go run ./structural/composite/demo
+```
+
+Go cannot put a runnable `main` in a library package, so the demo lives in
+`demo/main.go` next to the lesson, as its own `package main` that imports the
+lesson package.

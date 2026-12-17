@@ -54,6 +54,14 @@ assert z_search("a$b$a$b", "$b") == [1, 5]
 * A separator character that can appear in the text.
 * Forgetting the `min(right - i, ...)` cap: reuses information beyond what the Z-box proved.
 
+## How to run
+Run the demo in `main()` at the end of `z_algorithm.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m algorithms.stringmatching.zalgorithm.z_algorithm
+```
+
 ## Related lessons
 [KMP](../kmp/README.md), [naive search](../naive/README.md), [Manacher](../manacher/README.md)
 (the same "reuse a mirrored box" idea for palindromes).

@@ -81,3 +81,17 @@ assert_eq!(tax.per_item_cents(), [0, 63]);
 * Rounding the sum of exact taxes instead of each item's tax.
 * Choosing Visitor when the item kinds change often; every new kind touches
   every visitor.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example behavioral_visitor
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.

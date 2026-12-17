@@ -39,6 +39,16 @@ CountSetBits.countSetBits(2147483647L);   // 31
   copied in, so the loop never ends (use `>>>` or reject negatives).
 - Looping over all 32 positions when only the set bits matter.
 
+## How to run
+`CountSetBits` has a `main` that demonstrates this lesson and prints each step. From the
+repository root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.bitmanipulation.countsetbits.CountSetBits
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.bitmanipulation.countsetbits.CountSetBits
+```
+
 ## Related lessons
 - [poweroftwo](../poweroftwo/README.md): the same `n & (n - 1)` trick, used once.
 - [bitmasksubsets](../bitmasksubsets/README.md): the popcount of a mask is its subset size.

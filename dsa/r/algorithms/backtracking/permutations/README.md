@@ -47,6 +47,14 @@ length(permutations(1:5))  # 120
 * Storing a reference to the live `current` vector (in R each recorded
   vector is a fresh copy, in other languages copy explicitly).
 
+## How to run
+[`permutations.R`](permutations.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/backtracking/permutations/permutations.R
+```
+
 ## Related lessons
 * [subsets](../subsets/README.md): the same backtracking loop, emitting at every node.
 * [nqueens](../nqueens/README.md): a pruned permutation search.

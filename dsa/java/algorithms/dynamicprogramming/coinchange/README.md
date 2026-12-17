@@ -35,3 +35,13 @@ A negative amount or a non-positive coin throws `IllegalArgumentException`.
 - Using `Integer.MAX_VALUE` as infinity and then adding 1 (overflow to a negative number).
 - Confusing it with "number of ways to make change", a different DP (sum instead of min, and the
   loop order matters there).
+
+## How to run
+`CoinChange` has a `main` that demonstrates this lesson and prints each step. From the repository
+root:
+```bash
+cd dsa/java
+make run CLASS=algorithms.dynamicprogramming.coinchange.CoinChange
+# or, without make:
+mvn -q compile && java -cp target/classes algorithms.dynamicprogramming.coinchange.CoinChange
+```

@@ -94,6 +94,14 @@ pq$pop()                # list(2, "write"): equal priorities are FIFO
 * Building with n pushes (O(n log n)) when `heapify` does it in O(n).
 * Off-by-one parent/child formulas when mixing 0-based math with R's 1-based lists.
 
+## How to run
+[`binary_heap.R`](binary_heap.R) ends with a demo that runs every part of this lesson (all the files above) on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript datastructures/heap/binary_heap.R
+```
+
 ## Related lessons
 * [Heap sort](../../algorithms/sorting/heapsort/README.md): the same sift-down,
   in place on a vector; an integration test checks `MinHeap$drain()` against it.

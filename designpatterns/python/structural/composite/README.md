@@ -79,3 +79,14 @@ assert root.find_by_extension("txt") == ["root/c.txt", "root/docs/a.txt"]
   its checks.
 - Sorting with the locale (or case-insensitively): output then differs between
   machines and languages.
+
+## How to run
+
+The `main()` at the end of [filesystem.py](filesystem.py) is a runnable demo
+(build a small tree, ask files and directories the same questions, and break
+the rules); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m structural.composite.filesystem
+```

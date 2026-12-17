@@ -79,6 +79,8 @@ make test-integration   # examples together, including real HTTP on localhost
 make test-regression    # golden JSON files + named bug regressions
 make test               # all three
 make golden             # regenerate the golden files (only for an intended change; review the diff)
+make run                # run the main entry point (a server or a demo; each README's "How to run" has the details)
+make run-all            # run every demo that finishes on its own, or start the server, check it answers and stop it
 ```
 
 Prerequisites per language. The Go, Node.js and Python folders need nothing

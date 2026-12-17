@@ -79,3 +79,14 @@ assert rule.to_string() == "((price * qty) - ((qty / 10) * price))"
 - Using `//` for the division and getting floor instead of truncation.
 - Giving unary minus a lower precedence than `*` without meaning to.
 - Accepting leftover tokens: `1 2` must be an error, not `1`.
+
+## How to run
+
+The `main()` at the end of [expression.py](expression.py) is a runnable demo
+(parse expressions into trees once, evaluate them against contexts, and the
+error kinds); run it from the language folder:
+
+```bash
+cd designpatterns/python
+python3 -m behavioral.interpreter.expression
+```

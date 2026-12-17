@@ -42,6 +42,15 @@ bucketSort([-1e9, 1e9, 0]);       // [-1000000000, 0, 1000000000]
 - 32-bit overflow of `(key - min) * n` in typed languages (it reaches n · 2·10^9 here): use 64 bits.
 - An unstable inner sort (or `>=` in the insertion step) makes the whole sort unstable.
 
+## How to run
+`bucket-sort.js` ends with a small `main()` demo that prints each step. It runs only when
+the file is executed directly; importing it (as the tests and `index.js` do) prints nothing.
+
+```bash
+cd dsa/nodejs
+node algorithms/sorting/bucketsort/bucket-sort.js
+```
+
 ## Related lessons
 [insertionsort](../insertionsort/README.md) (sorts each bucket) · [radixsort](../radixsort/README.md) ·
 [countingsort](../countingsort/README.md) (one bucket per value)

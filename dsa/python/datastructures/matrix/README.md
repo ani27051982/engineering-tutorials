@@ -75,6 +75,14 @@ assert Matrix([[1, 4], [2, 5]]).search_sorted(5) == [1, 1]
 * Starting the staircase search in the top-left corner (both moves increase the value).
 * Accepting `[[]]` or ragged rows.
 
+## How to run
+Run the demo in `main()` at the end of `matrix.py`; it prints each step of the lesson. From the repo root:
+
+```bash
+cd dsa/python
+python3 -m datastructures.matrix.matrix
+```
+
 ## Related lessons
 [graph](../graph/README.md) (adjacency matrix), [array](../array/README.md),
 [dynamic programming](../../algorithms/dynamicprogramming/README.md) (2-D tables).

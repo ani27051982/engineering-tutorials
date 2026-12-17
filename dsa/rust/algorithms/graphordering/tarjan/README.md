@@ -2,6 +2,17 @@
 
 `tarjan` in [`mod.rs`](mod.rs).
 
+## How to run
+
+Run the lesson's demo from the language folder; it prints each operation and its result. Rust can't
+put `main` in a library file such as `mod.rs`, so the demo is [`demo.rs`](demo.rs) next to the
+lesson, registered in `Cargo.toml` as the example `graphordering_tarjan`.
+
+```bash
+cd dsa/rust
+cargo run --example graphordering_tarjan    # or: make run EXAMPLE=graphordering_tarjan
+```
+
 ## What it is
 
 Tarjan finds every strongly connected component (SCC) of a directed graph in **one** DFS,

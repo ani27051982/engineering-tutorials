@@ -38,3 +38,11 @@ knapsack(c(2), c(3), 10)                    # 3, not 15: one copy only
   (that is the unbounded knapsack).
 * Greedy by value/weight ratio: correct only for the fractional knapsack.
 * Allocating a 2-D table when one row is enough.
+
+## How to run
+[`knapsack.R`](knapsack.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:
+
+```bash
+cd dsa/r
+Rscript algorithms/dynamicprogramming/knapsack/knapsack.R
+```

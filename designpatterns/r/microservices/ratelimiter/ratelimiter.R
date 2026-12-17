@@ -130,3 +130,59 @@ RateLimiter <- R6::R6Class(
     }
   )
 )
+
+# ---- Demo: run this file as a script ---------------------------------------
+
+#' Demo of the Rate Limiter lesson: runs only when this file is executed.
+#'
+#' Spends and refills per-API-key token buckets on a fake clock, gives one key
+#' a higher limit with an override, and shows retry-after when a key runs dry.
+#'
+#' Run it from designpatterns/r (any working directory works):
+#'   Rscript microservices/ratelimiter/ratelimiter.R
+#'
+#' load_all.R, run_tests.R, source() and sys.source() all evaluate this file
+#' inside a function call, so sys.nframe() is above 0 there and the block is
+#' skipped; only `Rscript <file>` runs it at the top level (frame 0). The demo
+#' lives in local(), so it adds no top-level names.
+if (sys.nframe() == 0L) local({
+  # Walk up from this script's own path to the folder holding load_all.R,
+  # then load every lesson into this local scope (some lessons reuse helpers
+  # from others, e.g. http_response() from apigateway.R).
+  script <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  dir <- if (length(script)) dirname(normalizePath(sub("^--file=", "", script[[1]]))) else getwd()
+  while (!file.exists(file.path(dir, "load_all.R"))) {
+    if (dirname(dir) == dir) stop("load_all.R not found above this script")
+    dir <- dirname(dir)
+  }
+  source(file.path(dir, "load_all.R"), local = environment())
+  # Print one "step -> result" line; catch an error and print it instead.
+  show <- function(step, value) {
+    text <- vapply(as.list(value), function(v) paste(format(v, scientific = FALSE, trim = TRUE), collapse = " "), "")
+    cat(step, " -> ", if (length(text)) paste(text, collapse = ", ") else "(none)", "\n", sep = "")
+  }
+  attempt <- function(expr) tryCatch(expr, error = function(e) paste("error:", conditionMessage(e)))
+
+  cat("== Rate Limiter ==\n")
+  now <- 0
+  limiter <- RateLimiter$new(capacity = 3, refill_per_second = 1, clock = function() now)
+  ask <- function(key) {
+    r <- limiter$try_acquire(key)
+    if (r$allowed) sprintf("allowed (remaining %d)", r$remaining) else sprintf("denied (retry after %d ms)", r$retry_after_ms)
+  }
+  show("t=0 alice x4", vapply(1:4, function(i) ask("alice"), ""))
+  # Each key has its own bucket: bob is unaffected by alice's burst.
+  show("t=0 bob", ask("bob"))
+  now <- 400
+  show("t=400 ms alice", ask("alice"))
+  now <- 1000
+  show("t=1000 ms alice (one token refilled)", ask("alice"))
+  limiter$set_override("partner", capacity = 10, refill_per_second = 5)
+  show("set_override('partner', 10, 5); limits('partner') capacity / refill", unlist(limiter$limits("partner")))
+  show("t=1000 partner x10, allowed count", sum(vapply(1:10, function(i) limiter$try_acquire("partner")$allowed, TRUE)))
+  # Edge case: idle time never fills a bucket beyond its capacity.
+  now <- 60000
+  show("t=60 s alice x4 (capacity 3)", vapply(1:4, function(i) ask("alice"), ""))
+  show("try_acquire('')", attempt(limiter$try_acquire("")))
+  show("RateLimiter$new(capacity = 0, ...)", attempt(RateLimiter$new(0, 1)))
+})

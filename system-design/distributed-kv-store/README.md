@@ -227,6 +227,17 @@ WriteReport, ReadReport, SyncReport}`, `ring::Ring`, `vclock::{VClock,
 Causality}`, `node::{Node, Versioned, add_version, reconcile}`,
 `merkle::MerkleTree`, `server::KvService` and `http::Server`.
 
+## How to run
+
+`make run` starts the store from [cmd/kvserver](cmd/kvserver/main.rs) on port 8080 with nodes a-e, N 3, R 2, W 2 (see [API](#api)); it serves until stopped, so `make run-all` builds it, starts it, waits for `/nodes` and stops it (commands run from this folder):
+
+```bash
+make run        # cargo run --bin kvserver -- --addr 127.0.0.1:8080 (Ctrl-C to stop)
+curl -X PUT --data 'Ada' http://127.0.0.1:8080/kv/user:1
+curl -i http://127.0.0.1:8080/kv/user:1
+make run-all    # cargo build --bin kvserver, starts it, waits up to 20 s for /nodes, prints OK and stops it
+```
+
 ## Tests
 
 ```

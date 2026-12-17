@@ -98,3 +98,17 @@ assert_eq!(flags.evaluate("missing", &qa, true).reason, Reason::UnknownFlag);
 - A kill switch that is checked after the allowlist, so testers can never be
   switched off in an emergency.
 - Forgetting to delete flags after the rollout reaches 100 %.
+
+## How to run
+
+Run this lesson's demo, which builds the pattern on a small example and
+prints each step, from the Rust folder:
+
+```bash
+cd designpatterns/rust
+cargo run --example microservices_featureflags
+```
+
+Rust can't put `main` in a library file, so the demo is
+[`demo.rs`](demo.rs) next to the lesson, registered as an `[[example]]`
+in `Cargo.toml`.
