@@ -1,0 +1,309 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1550" viewBox="0 0 1800 1550" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Ride sharing: geohash, nearest-k search, matching and surge">
+<title>Ride sharing: geohash, nearest-k search, matching and surge</title>
+<rect x="0" y="0" width="1800" height="1550" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Ride sharing: geohash, nearest-k search, matching and surge</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Geohash bits computed with the rules of Geohash.java; every other number is read from ride-sharing/tests/regression/golden/*.json.</text>
+<rect x="20" y="135" width="1760" height="335" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="163" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Geohash: halve the world, alternate longitude and latitude bits, 5 bits per character</text>
+<text x="50" y="198" font-size="19" fill="#1f2937" font-weight="bold" xml:space="preserve">pickup 52.52, 13.405 -&gt; u33dc0</text>
+<rect x="102" y="222" width="49.2" height="44" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="126.6" y="251.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u</text>
+<rect x="50" y="284" width="26" height="34" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="63" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1</text>
+<rect x="80" y="284" width="26" height="34" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="93" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1</text>
+<rect x="110" y="284" width="26" height="34" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="123" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<rect x="140" y="284" width="26" height="34" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="153" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1</text>
+<rect x="170" y="284" width="26" height="34" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="183" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="122" y="339.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">= 26</text>
+<rect x="270" y="222" width="49.2" height="44" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="294.6" y="251.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">3</text>
+<rect x="218" y="284" width="26" height="34" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="231" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<rect x="248" y="284" width="26" height="34" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="261" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<rect x="278" y="284" width="26" height="34" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="291" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<rect x="308" y="284" width="26" height="34" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="321" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1</text>
+<rect x="338" y="284" width="26" height="34" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="351" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1</text>
+<text x="290" y="339.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">= 3</text>
+<rect x="438" y="222" width="49.2" height="44" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="462.6" y="251.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">3</text>
+<rect x="386" y="284" width="26" height="34" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="399" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<rect x="416" y="284" width="26" height="34" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="429" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<rect x="446" y="284" width="26" height="34" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="459" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<rect x="476" y="284" width="26" height="34" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="489" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1</text>
+<rect x="506" y="284" width="26" height="34" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="519" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1</text>
+<text x="458" y="339.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">= 3</text>
+<rect x="606" y="222" width="49.2" height="44" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="630.6" y="251.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">d</text>
+<rect x="554" y="284" width="26" height="34" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="567" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<rect x="584" y="284" width="26" height="34" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="597" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1</text>
+<rect x="614" y="284" width="26" height="34" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="627" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1</text>
+<rect x="644" y="284" width="26" height="34" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="657" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<rect x="674" y="284" width="26" height="34" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="687" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="626" y="339.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">= 12</text>
+<rect x="774" y="222" width="49.2" height="44" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="798.6" y="251.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">c</text>
+<rect x="722" y="284" width="26" height="34" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="735" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<rect x="752" y="284" width="26" height="34" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="765" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1</text>
+<rect x="782" y="284" width="26" height="34" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="795" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<rect x="812" y="284" width="26" height="34" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="825" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1</text>
+<rect x="842" y="284" width="26" height="34" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="855" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1</text>
+<text x="794" y="339.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">= 11</text>
+<rect x="942" y="222" width="49.2" height="44" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="966.6" y="251.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<rect x="890" y="284" width="26" height="34" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="903" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<rect x="920" y="284" width="26" height="34" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="933" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<rect x="950" y="284" width="26" height="34" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="963" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<rect x="980" y="284" width="26" height="34" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="993" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<rect x="1010" y="284" width="26" height="34" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1023" y="306.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="962" y="339.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">= 0</text>
+<text x="50" y="396" font-size="17" fill="#4b5563" xml:space="preserve">Teal bits narrow longitude, purple bits latitude; each bit keeps the half that holds the point.</text>
+<text x="50" y="422" font-size="17" fill="#4b5563" xml:space="preserve">Shared prefix = shared cell, so a cell's drivers are one key lookup; the 8 neighbours cover points near an edge.</text>
+<text x="1110" y="197" font-size="18" fill="#2563eb" font-weight="bold" xml:space="preserve">Cell size at the pickup (geohash.json)</text>
+<text x="1110" y="229" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">precision</text>
+<text x="1270" y="229" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">cell</text>
+<text x="1430" y="229" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">height</text>
+<text x="1590" y="229" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">width</text>
+<text x="1140" y="260" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">4</text>
+<text x="1270" y="260" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33d</text>
+<text x="1430" y="260" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">19,545 m</text>
+<text x="1590" y="260" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">23,813 m</text>
+<text x="1140" y="300" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">5</text>
+<text x="1270" y="300" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33dc</text>
+<text x="1430" y="300" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">4,886 m</text>
+<text x="1590" y="300" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2,972 m</text>
+<text x="1140" y="340" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">6</text>
+<text x="1270" y="340" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33dc0</text>
+<text x="1430" y="340" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">610 m</text>
+<text x="1590" y="340" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">743 m</text>
+<text x="1140" y="380" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">7</text>
+<text x="1270" y="380" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33dc0c</text>
+<text x="1430" y="380" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">152 m</text>
+<text x="1590" y="380" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">92 m</text>
+<text x="1140" y="420" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">8</text>
+<text x="1270" y="420" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33dc0cp</text>
+<text x="1430" y="420" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">19 m</text>
+<text x="1590" y="420" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">23 m</text>
+<rect x="20" y="500" width="1760" height="590" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="528" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">2. Nearest-k next to a cell edge: keep adding rings until nothing unseen can be closer</text>
+<rect x="60" y="570" width="195" height="160" rx="0" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="247" y="719" font-size="14" fill="#4b5563" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33dbc</text>
+<rect x="255" y="570" width="195" height="160" rx="0" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="442" y="719" font-size="14" fill="#4b5563" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33dc1</text>
+<rect x="450" y="570" width="195" height="160" rx="0" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="637" y="719" font-size="14" fill="#4b5563" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33dc3</text>
+<rect x="60" y="730" width="195" height="160" rx="0" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="247" y="879" font-size="14" fill="#4b5563" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33dbb</text>
+<rect x="255" y="730" width="195" height="160" rx="0" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="442" y="879" font-size="14" fill="#4b5563" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33dc0</text>
+<rect x="450" y="730" width="195" height="160" rx="0" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="637" y="879" font-size="14" fill="#4b5563" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33dc2</text>
+<rect x="60" y="890" width="195" height="160" rx="0" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="247" y="1039" font-size="14" fill="#4b5563" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33d8z</text>
+<rect x="255" y="890" width="195" height="160" rx="0" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="442" y="1039" font-size="14" fill="#4b5563" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33d9p</text>
+<rect x="450" y="890" width="195" height="160" rx="0" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="637" y="1039" font-size="14" fill="#4b5563" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">u33d9r</text>
+<circle cx="284.8" cy="734.1" r="9" fill="#dc2626"/>
+<rect x="292.8" y="740.1" width="71.9" height="23" rx="6" fill="#ffffff"/>
+<text x="298.8" y="757.1" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">pickup</text>
+<circle cx="302.6" cy="850.6" r="8" fill="#0d9488"/>
+<rect x="306.6" y="816.6" width="90.5" height="22" rx="6" fill="#ffffff"/>
+<text x="312.6" y="832.6" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">d1 449 m</text>
+<circle cx="293.7" cy="722.5" r="8" fill="#0d9488"/>
+<rect x="297.7" y="688.5" width="80.1" height="22" rx="6" fill="#ffffff"/>
+<text x="303.7" y="704.5" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">d2 55 m</text>
+<circle cx="409.1" cy="777.8" r="8" fill="#0d9488"/>
+<rect x="314.5" y="787.8" width="90.5" height="22" rx="6" fill="#ffffff"/>
+<text x="399.1" y="803.8" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">d3 501 m</text>
+<circle cx="178.3" cy="588.5" r="8" fill="#0d9488"/>
+<rect x="83.8" y="598.5" width="90.5" height="22" rx="6" fill="#ffffff"/>
+<text x="168.3" y="614.5" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">d4 687 m</text>
+<text x="60" y="1068" font-size="15" fill="#4b5563" xml:space="preserve">Outside the 3 x 3 cells: d5 1,504 m, d6 3,335 m</text>
+<text x="715" y="577" font-size="18" fill="#dc2626" font-weight="bold" xml:space="preserve">Stop after the own cell (bug)</text>
+<text x="715" y="608" font-size="17" fill="#1f2937" xml:space="preserve">k = 1 -&gt; d1 at 449 m: wrong, a closer driver is over the edge</text>
+<text x="715" y="657" font-size="18" fill="#059669" font-weight="bold" xml:space="preserve">Ring by ring (DriverIndex.nearest)</text>
+<text x="715" y="688" font-size="17" fill="#4b5563" xml:space="preserve">after ring r, nothing unseen is nearer than r x smallest cell side; stop when the k-th</text>
+<text x="715" y="714" font-size="17" fill="#4b5563" xml:space="preserve">candidate is within that radius</text>
+<text x="715" y="755" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">k</text>
+<text x="775" y="755" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">drivers (distance m)</text>
+<text x="1435" y="755" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">rings</text>
+<text x="1535" y="755" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">cells</text>
+<text x="715" y="788" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1</text>
+<rect x="775" y="766" width="58.9" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="804.5" y="786" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">d2 55</text>
+<text x="1450" y="788" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2</text>
+<text x="1545" y="788" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">9</text>
+<text x="715" y="832" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">3</text>
+<rect x="775" y="810" width="58.9" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="804.5" y="830" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">d2 55</text>
+<rect x="839.9" y="810" width="68.5" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="874.2" y="830" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">d1 449</text>
+<rect x="914.4" y="810" width="68.5" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="948.6" y="830" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">d3 501</text>
+<text x="1450" y="832" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2</text>
+<text x="1545" y="832" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">9</text>
+<text x="715" y="876" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">5</text>
+<rect x="775" y="854" width="58.9" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="804.5" y="874" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">d2 55</text>
+<rect x="839.9" y="854" width="68.5" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="874.2" y="874" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">d1 449</text>
+<rect x="914.4" y="854" width="68.5" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="948.6" y="874" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">d3 501</text>
+<rect x="988.9" y="854" width="68.5" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1023.1" y="874" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">d4 687</text>
+<rect x="1063.3" y="854" width="78" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1102.3" y="874" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">d5 1504</text>
+<text x="1450" y="876" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">4</text>
+<text x="1545" y="876" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">49</text>
+<text x="715" y="946" font-size="17" fill="#4b5563" xml:space="preserve">Cells looked up after rings 0, 1, 2, 3: 1, 9, 25, 49 ((2r + 1) squared); the grid is drawn to scale.</text>
+<text x="715" y="1016" font-size="17" fill="#4b5563" xml:space="preserve">k = 1 finds d2 at 55 m after 9 cells; the edge cost one extra ring, not a wrong answer.</text>
+<rect x="20" y="1120" width="1760" height="350" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="1148" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Matching with reservations (matching.json) and surge in one zone (surge_pricing.json)</text>
+<text x="50" y="1175" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">event</text>
+<text x="260" y="1175" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">trip</text>
+<text x="360" y="1175" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">status</text>
+<text x="510" y="1175" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">driver</text>
+<text x="590" y="1175" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">dist</text>
+<text x="680" y="1175" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">ETA</text>
+<text x="50" y="1207" font-size="16" fill="#1f2937" xml:space="preserve">request r1</text>
+<text x="260" y="1207" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">trip-1</text>
+<rect x="360" y="1186" width="84.2" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="402.1" y="1204.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">MATCHED</text>
+<text x="510" y="1207" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">d2</text>
+<text x="590" y="1207" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">55 m</text>
+<text x="680" y="1207" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">10 s</text>
+<text x="50" y="1247" font-size="16" fill="#1f2937" xml:space="preserve">request r2</text>
+<text x="260" y="1247" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">trip-2</text>
+<rect x="360" y="1226" width="84.2" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="402.1" y="1244.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">MATCHED</text>
+<text x="510" y="1247" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">d1</text>
+<text x="590" y="1247" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">389 m</text>
+<text x="680" y="1247" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">66 s</text>
+<text x="50" y="1287" font-size="16" fill="#1f2937" xml:space="preserve">request r3</text>
+<text x="260" y="1287" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">trip-3</text>
+<rect x="360" y="1266" width="84.2" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="402.1" y="1284.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">MATCHED</text>
+<text x="510" y="1287" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">d3</text>
+<text x="590" y="1287" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">145 m</text>
+<text x="680" y="1287" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">25 s</text>
+<text x="50" y="1327" font-size="16" fill="#1f2937" xml:space="preserve">decline trip-2</text>
+<text x="260" y="1327" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">trip-2</text>
+<rect x="360" y="1306" width="84.2" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="402.1" y="1324.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">MATCHED</text>
+<text x="510" y="1327" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">d4</text>
+<text x="590" y="1327" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">772 m</text>
+<text x="680" y="1327" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">130 s</text>
+<text x="50" y="1367" font-size="16" fill="#1f2937" xml:space="preserve">cancel trip-1</text>
+<text x="260" y="1367" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">trip-1</text>
+<rect x="360" y="1346" width="99.7" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="409.8" y="1364.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">CANCELLED</text>
+<text x="510" y="1367" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">d2</text>
+<text x="590" y="1367" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">55 m</text>
+<text x="680" y="1367" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">10 s</text>
+<text x="50" y="1407" font-size="16" fill="#1f2937" xml:space="preserve">request r4</text>
+<text x="260" y="1407" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">trip-4</text>
+<rect x="360" y="1386" width="84.2" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="402.1" y="1404.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">MATCHED</text>
+<text x="510" y="1407" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">d2</text>
+<text x="590" y="1407" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">55 m</text>
+<text x="680" y="1407" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">10 s</text>
+<text x="50" y="1455" font-size="16" fill="#4b5563" xml:space="preserve">Declined drivers are skipped; a cancel frees the driver for the next rider.</text>
+<text x="830" y="1175" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">t</text>
+<text x="900" y="1175" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">event</text>
+<text x="1270" y="1175" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">demand</text>
+<text x="1360" y="1175" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">supply</text>
+<text x="1450" y="1175" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">surge</text>
+<text x="1650" y="1175" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">quote</text>
+<text x="830" y="1207" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0s</text>
+<text x="900" y="1207" font-size="16" fill="#1f2937" xml:space="preserve">6 drivers, no requests</text>
+<text x="1290" y="1207" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="1380" y="1207" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">6</text>
+<rect x="1450" y="1190" width="24" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1590" y="1207" font-size="16" fill="#1f2937" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1.0x</text>
+<text x="1650" y="1207" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">16.50</text>
+<text x="830" y="1243" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">30s</text>
+<text x="900" y="1243" font-size="16" fill="#1f2937" xml:space="preserve">after request 2</text>
+<text x="1290" y="1243" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2</text>
+<text x="1380" y="1243" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">4</text>
+<rect x="1450" y="1226" width="24" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1590" y="1243" font-size="16" fill="#1f2937" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1.0x</text>
+<text x="1650" y="1243" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">16.50</text>
+<text x="830" y="1279" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">60s</text>
+<text x="900" y="1279" font-size="16" fill="#1f2937" xml:space="preserve">after request 4</text>
+<text x="1290" y="1279" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">4</text>
+<text x="1380" y="1279" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2</text>
+<rect x="1450" y="1262" width="49" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1590" y="1279" font-size="16" fill="#1f2937" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1.5x</text>
+<text x="1650" y="1279" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">24.75</text>
+<text x="830" y="1315" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">90s</text>
+<text x="900" y="1315" font-size="16" fill="#1f2937" xml:space="preserve">after request 6</text>
+<text x="1290" y="1315" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">6</text>
+<text x="1380" y="1315" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<rect x="1450" y="1298" width="124" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1590" y="1315" font-size="16" fill="#1f2937" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">3.0x</text>
+<text x="1650" y="1315" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">49.50</text>
+<text x="830" y="1351" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">120s</text>
+<text x="900" y="1351" font-size="16" fill="#1f2937" xml:space="preserve">after request 8</text>
+<text x="1290" y="1351" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">8</text>
+<text x="1380" y="1351" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<rect x="1450" y="1334" width="124" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1590" y="1351" font-size="16" fill="#1f2937" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">3.0x</text>
+<text x="1650" y="1351" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">49.50</text>
+<text x="830" y="1387" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">120s</text>
+<text x="900" y="1387" font-size="16" fill="#1f2937" xml:space="preserve">2 more drivers online</text>
+<text x="1290" y="1387" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">8</text>
+<text x="1380" y="1387" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2</text>
+<rect x="1450" y="1370" width="99" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1590" y="1387" font-size="16" fill="#1f2937" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2.5x</text>
+<text x="1650" y="1387" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">41.25</text>
+<text x="830" y="1423" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">420s</text>
+<text x="900" y="1423" font-size="16" fill="#1f2937" xml:space="preserve">5 min later: window empty</text>
+<text x="1290" y="1423" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="1380" y="1423" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2</text>
+<rect x="1450" y="1406" width="24" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1590" y="1423" font-size="16" fill="#1f2937" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1.0x</text>
+<text x="1650" y="1423" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">16.50</text>
+<text x="830" y="1455" font-size="16" fill="#4b5563" xml:space="preserve">Requests take drivers, so supply falls as demand rises; the 5-minute window lets it calm down.</text>
+<rect x="20" y="1486" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1516" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1499" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1516" font-size="18" fill="#4b5563" xml:space="preserve">geohash / requested</text>
+<rect x="397.6" y="1499" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="439.6" y="1516" font-size="18" fill="#4b5563" xml:space="preserve">lon bits / drivers</text>
+<rect x="615.5" y="1499" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="657.5" y="1516" font-size="18" fill="#4b5563" xml:space="preserve">lat bits</text>
+<rect x="749.2" y="1499" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="791.2" y="1516" font-size="18" fill="#4b5563" xml:space="preserve">cells / no surge</text>
+<rect x="957.5" y="1499" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="999.5" y="1516" font-size="18" fill="#4b5563" xml:space="preserve">pickup cell / matched</text>
+<rect x="1222.1" y="1499" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1264.1" y="1516" font-size="18" fill="#4b5563" xml:space="preserve">pickup / cap</text>
+</svg>

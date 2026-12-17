@@ -1,0 +1,46 @@
+{
+  "balancesAfter" : {
+    "balanced" : true,
+    "balances" : {
+      "cash:USD" : 1540,
+      "fee_revenue:USD" : 332,
+      "merchant_payable:USD" : 6568,
+      "psp_fees:USD" : 60,
+      "psp_receivable:USD" : 5300
+    },
+    "totalCredits" : 10100,
+    "totalDebits" : 10100
+  },
+  "cutoff" : "2026-05-01T09:00:30.600Z",
+  "ourLedger [id, ref, kind, amount, postedAt]" : [ [ "ch_1", "pay_1", "CAPTURE", 2000, "2026-05-01T09:00:00Z" ], [ "ch_2", "pay_2", "CAPTURE", 1500, "2026-05-01T09:00:00Z" ], [ "ch_3", "pay_3", "CAPTURE", 3000, "2026-05-01T09:00:00Z" ], [ "re_1", "pay_1", "REFUND", 400, "2026-05-01T09:00:00Z" ], [ "ch_5", "pay_5", "CAPTURE", 800, "2026-05-01T10:00:30.600Z" ] ],
+  "providerReport [id, ref, type, gross, fee]" : [ [ "ch_1", "pay_1", "CHARGE", 2000, 60 ], [ "ch_3", "pay_3", "CHARGE", 2950, 80 ], [ "ch_4", "pay_4", "CHARGE", 1200, 44 ], [ "re_1", "pay_1", "REFUND", 400, 0 ] ],
+  "result" : {
+    "clean" : false,
+    "discrepancies" : [ {
+      "externalId" : "ch_2",
+      "kind" : "MISSING_FROM_PROVIDER",
+      "ledgerMinor" : 1500,
+      "note" : "CAPTURE",
+      "providerMinor" : 0,
+      "reference" : "pay_2"
+    }, {
+      "externalId" : "ch_3",
+      "kind" : "MISMATCHED",
+      "ledgerMinor" : 3000,
+      "note" : "amount",
+      "providerMinor" : 2950,
+      "reference" : "pay_3"
+    }, {
+      "externalId" : "ch_4",
+      "kind" : "UNEXPECTED_IN_REPORT",
+      "ledgerMinor" : 0,
+      "note" : "CHARGE",
+      "providerMinor" : 1200,
+      "reference" : "pay_4"
+    } ],
+    "matched" : [ "ch_1", "re_1" ],
+    "pending" : [ "ch_5" ]
+  },
+  "settlementsBookedAfterSecondRun" : 2,
+  "settlementsBookedFirstRun" : 2
+}

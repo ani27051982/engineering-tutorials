@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Ride-sharing tutorial (system-design/ride-sharing).
+
+  Production code uses only the JDK (records, enums, java.util.concurrent,
+  com.sun.net.httpserver). Tests use JUnit 5; Jackson is test-scope only and is
+  used to read and write the golden JSON files.
+
+  Test layout follows CONTRIBUTING.md: everything under tests/, tagged
+  "unit", "integration" or "regression". The Makefile selects a tag with
+  -Dgroups=<tag>. The "golden" tag (the golden-file generator) is excluded
+  unless `make golden` asks for it.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.tutorials</groupId>
+  <artifactId>ride-sharing</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+  <name>System design: ride sharing (geohash index, matching, trips, surge)</name>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <junit.version>5.11.4</junit.version>
+    <jackson.version>2.18.2</jackson.version>
+    <!-- Overridden by `make golden` so the generator only runs on request. -->
+    <golden.excluded>golden</golden.excluded>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>${jackson.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <testSourceDirectory>tests</testSourceDirectory>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+        <configuration>
+          <compilerArgs>
+            <arg>-Xlint:all</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.2</version>
+        <configuration>
+          <excludedGroups>${golden.excluded}</excludedGroups>
+          <includes>
+            <include>**/*Test.java</include>
+            <!-- Not a test: the golden-file writer, selected by its "golden" tag. -->
+            <include>**/GoldenFileGenerator.java</include>
+          </includes>
+          <!-- Tests read and write tests/regression/golden relative to here. -->
+          <workingDirectory>${project.basedir}</workingDirectory>
+          <trimStackTrace>false</trimStackTrace>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

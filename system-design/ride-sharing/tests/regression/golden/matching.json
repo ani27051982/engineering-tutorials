@@ -1,0 +1,72 @@
+{
+  "driver_status_after" : {
+    "d1" : "AVAILABLE",
+    "d2" : "RESERVED",
+    "d3" : "RESERVED",
+    "d4" : "RESERVED",
+    "d5" : "AVAILABLE",
+    "d6" : "AVAILABLE"
+  },
+  "rider_out_of_range_matched" : false,
+  "steps" : [ {
+    "declined_by" : [ ],
+    "driver" : "d2",
+    "driver_distance_m" : 55,
+    "eta_s" : 10,
+    "event" : "request r1",
+    "fare_cents" : 1650,
+    "status" : "MATCHED",
+    "surge_percent" : 100,
+    "trip" : "trip-1"
+  }, {
+    "declined_by" : [ ],
+    "driver" : "d1",
+    "driver_distance_m" : 389,
+    "eta_s" : 66,
+    "event" : "request r2",
+    "fare_cents" : 1665,
+    "status" : "MATCHED",
+    "surge_percent" : 100,
+    "trip" : "trip-2"
+  }, {
+    "declined_by" : [ ],
+    "driver" : "d3",
+    "driver_distance_m" : 145,
+    "eta_s" : 25,
+    "event" : "request r3",
+    "fare_cents" : 1681,
+    "status" : "MATCHED",
+    "surge_percent" : 100,
+    "trip" : "trip-3"
+  }, {
+    "declined_by" : [ "d1" ],
+    "driver" : "d4",
+    "driver_distance_m" : 772,
+    "eta_s" : 130,
+    "event" : "decline trip-2",
+    "fare_cents" : 1665,
+    "status" : "MATCHED",
+    "surge_percent" : 100,
+    "trip" : "trip-2"
+  }, {
+    "declined_by" : [ ],
+    "driver" : "d2",
+    "driver_distance_m" : 55,
+    "eta_s" : 10,
+    "event" : "cancel trip-1",
+    "fare_cents" : 1650,
+    "status" : "CANCELLED",
+    "surge_percent" : 100,
+    "trip" : "trip-1"
+  }, {
+    "declined_by" : [ ],
+    "driver" : "d2",
+    "driver_distance_m" : 55,
+    "eta_s" : 10,
+    "event" : "request r4",
+    "fare_cents" : 1650,
+    "status" : "MATCHED",
+    "surge_percent" : 100,
+    "trip" : "trip-4"
+  } ]
+}

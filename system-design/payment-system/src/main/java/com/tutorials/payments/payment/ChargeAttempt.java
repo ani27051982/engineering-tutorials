@@ -1,0 +1,14 @@
+package com.tutorials.payments.payment;
+
+import java.time.Instant;
+
+/**
+ * One call to the provider.
+ *
+ * @param number        attempt number, from 1
+ * @param at            when it was made
+ * @param outcome       {@code succeeded}, {@code declined}, {@code timeout} or {@code unavailable}
+ * @param backoffMillis wait before the next attempt (0 if none followed)
+ */
+public record ChargeAttempt(int number, Instant at, String outcome, long backoffMillis) {
+}

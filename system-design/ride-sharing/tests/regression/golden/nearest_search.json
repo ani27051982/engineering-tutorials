@@ -1,0 +1,52 @@
+{
+  "distances_m" : {
+    "d1" : 449,
+    "d2" : 55,
+    "d3" : 501,
+    "d4" : 687,
+    "d5" : 1504,
+    "d6" : 3335
+  },
+  "driver_cells" : {
+    "d1" : "u33dc0",
+    "d2" : "u33dc1",
+    "d3" : "u33dc0",
+    "d4" : "u33dbc",
+    "d5" : "u33dc6",
+    "d6" : "u33dcn"
+  },
+  "driver_locations" : {
+    "d1" : [ 52.516, 13.406 ],
+    "d2" : [ 52.5204, 13.4055 ],
+    "d3" : [ 52.5185, 13.412 ],
+    "d4" : [ 52.525, 13.399 ],
+    "d5" : [ 52.53, 13.42 ],
+    "d6" : [ 52.55, 13.405 ]
+  },
+  "naive_k1_own_cell_only" : {
+    "distance_m" : 449,
+    "driver" : "d1"
+  },
+  "pickup" : [ 52.52, 13.405 ],
+  "pickup_cell" : "u33dc0",
+  "queries" : {
+    "k1" : {
+      "cells_scanned" : 9,
+      "distances_m" : [ 55 ],
+      "drivers" : [ "d2" ],
+      "rings" : 2
+    },
+    "k3" : {
+      "cells_scanned" : 9,
+      "distances_m" : [ 55, 449, 501 ],
+      "drivers" : [ "d2", "d1", "d3" ],
+      "rings" : 2
+    },
+    "k5" : {
+      "cells_scanned" : 49,
+      "distances_m" : [ 55, 449, 501, 687, 1504 ],
+      "drivers" : [ "d2", "d1", "d3", "d4", "d5" ],
+      "rings" : 4
+    }
+  }
+}

@@ -1,0 +1,112 @@
+package com.tutorials.payments.http;
+
+import com.tutorials.payments.ledger.Entry;
+import com.tutorials.payments.ledger.Ledger;
+import com.tutorials.payments.ledger.LedgerTransaction;
+import com.tutorials.payments.payment.ChargeAttempt;
+import com.tutorials.payments.payment.PaymentView;
+import com.tutorials.payments.reconciliation.Discrepancy;
+import com.tutorials.payments.reconciliation.ReconciliationReport;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Turns domain objects into JSON-ready maps with a fixed key order, shared by the HTTP API
+ * and the golden files so both show the same shape.
+ */
+public final class Views {
+
+    private Views() {
+    }
+
+    /**
+     * @param p a payment snapshot
+     * @return its JSON shape
+     */
+    public static Map<String, Object> payment(PaymentView p) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("id", p.id());
+        out.put("merchantId", p.merchantId());
+        out.put("amountMinor", p.amountMinor());
+        out.put("currency", p.currency());
+        out.put("status", p.status().name());
+        out.put("providerChargeId", p.providerChargeId());
+        out.put("failureReason", p.failureReason());
+        out.put("refundedMinor", p.refundedMinor());
+        List<Object> attempts = new ArrayList<>();
+        for (ChargeAttempt a : p.attempts()) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("attempt", a.number());
+            m.put("at", a.at().toString());
+            m.put("outcome", a.outcome());
+            m.put("backoffMillis", a.backoffMillis());
+            attempts.add(m);
+        }
+        out.put("attempts", attempts);
+        return out;
+    }
+
+    /**
+     * @param tx a ledger transaction
+     * @return its JSON shape
+     */
+    public static Map<String, Object> transaction(LedgerTransaction tx) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("id", tx.id());
+        out.put("kind", tx.kind());
+        out.put("reference", tx.reference());
+        out.put("externalId", tx.externalId());
+        out.put("currency", tx.currency());
+        out.put("postedAt", tx.postedAt().toString());
+        List<Object> entries = new ArrayList<>();
+        for (Entry e : tx.entries()) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("account", e.account());
+            m.put("direction", e.direction().name());
+            m.put("amountMinor", e.amountMinor());
+            entries.add(m);
+        }
+        out.put("entries", entries);
+        return out;
+    }
+
+    /**
+     * @param ledger the ledger
+     * @return balances by account plus the trial balance
+     */
+    public static Map<String, Object> balances(Ledger ledger) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("balances", new LinkedHashMap<>(ledger.balances()));
+        long[] trial = ledger.trialBalance();
+        out.put("totalDebits", trial[0]);
+        out.put("totalCredits", trial[1]);
+        out.put("balanced", trial[0] == trial[1]);
+        return out;
+    }
+
+    /**
+     * @param r a reconciliation report
+     * @return its JSON shape
+     */
+    public static Map<String, Object> reconciliation(ReconciliationReport r) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("clean", r.clean());
+        out.put("matched", r.matched());
+        out.put("pending", r.pending());
+        List<Object> problems = new ArrayList<>();
+        for (Discrepancy d : r.discrepancies()) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("kind", d.kind().name());
+            m.put("externalId", d.externalId());
+            m.put("reference", d.reference());
+            m.put("ledgerMinor", d.ledgerMinor());
+            m.put("providerMinor", d.providerMinor());
+            m.put("note", d.note());
+            problems.add(m);
+        }
+        out.put("discrepancies", problems);
+        return out;
+    }
+}

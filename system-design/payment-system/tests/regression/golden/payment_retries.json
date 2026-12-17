@@ -1,0 +1,82 @@
+{
+  "cases" : [ {
+    "attempts [n, atMillis, outcome, backoffMillis]" : [ [ 1, 0, "succeeded", 0 ] ],
+    "case" : "ok first time",
+    "chargesCreated" : 1,
+    "elapsedMillis" : 0,
+    "failureReason" : null,
+    "ledgerTransactions" : 1,
+    "script" : [ "OK" ],
+    "status" : "SUCCEEDED",
+    "successfulCharges" : 1
+  }, {
+    "attempts [n, atMillis, outcome, backoffMillis]" : [ [ 1, 0, "unavailable", 200 ], [ 2, 200, "succeeded", 0 ] ],
+    "case" : "503 then ok",
+    "chargesCreated" : 1,
+    "elapsedMillis" : 200,
+    "failureReason" : null,
+    "ledgerTransactions" : 1,
+    "script" : [ "UNAVAILABLE", "OK" ],
+    "status" : "SUCCEEDED",
+    "successfulCharges" : 1
+  }, {
+    "attempts [n, atMillis, outcome, backoffMillis]" : [ [ 1, 0, "timeout", 200 ], [ 2, 10200, "succeeded", 0 ] ],
+    "case" : "charged but answer lost, retry gets the same charge",
+    "chargesCreated" : 1,
+    "elapsedMillis" : 10200,
+    "failureReason" : null,
+    "ledgerTransactions" : 1,
+    "script" : [ "TIMEOUT_AFTER_PROCESSING", "OK" ],
+    "status" : "SUCCEEDED",
+    "successfulCharges" : 1
+  }, {
+    "attempts [n, atMillis, outcome, backoffMillis]" : [ [ 1, 0, "declined", 0 ] ],
+    "case" : "declined: not retried",
+    "chargesCreated" : 1,
+    "elapsedMillis" : 0,
+    "failureReason" : "card_declined",
+    "ledgerTransactions" : 0,
+    "script" : [ "DECLINE" ],
+    "status" : "FAILED",
+    "successfulCharges" : 0
+  }, {
+    "attempts [n, atMillis, outcome, backoffMillis]" : [ [ 1, 0, "unavailable", 200 ], [ 2, 200, "unavailable", 400 ], [ 3, 600, "unavailable", 0 ] ],
+    "case" : "503 three times: nothing charged, FAILED",
+    "chargesCreated" : 0,
+    "elapsedMillis" : 600,
+    "failureReason" : "provider unavailable",
+    "ledgerTransactions" : 0,
+    "script" : [ "UNAVAILABLE", "UNAVAILABLE", "UNAVAILABLE" ],
+    "status" : "FAILED",
+    "successfulCharges" : 0
+  }, {
+    "afterResolve" : "FAILED",
+    "attempts [n, atMillis, outcome, backoffMillis]" : [ [ 1, 0, "timeout", 200 ], [ 2, 10200, "timeout", 400 ], [ 3, 20600, "timeout", 0 ] ],
+    "case" : "never reached the provider three times: UNKNOWN, lookup finds nothing",
+    "chargesCreated" : 0,
+    "elapsedMillis" : 30600,
+    "failureReason" : "no answer after 3 attempts",
+    "ledgerTransactions" : 0,
+    "script" : [ "TIMEOUT_BEFORE_PROCESSING", "TIMEOUT_BEFORE_PROCESSING", "TIMEOUT_BEFORE_PROCESSING" ],
+    "status" : "UNKNOWN",
+    "successfulCharges" : 0
+  }, {
+    "afterResolve" : "SUCCEEDED",
+    "attempts [n, atMillis, outcome, backoffMillis]" : [ [ 1, 0, "timeout", 200 ], [ 2, 10200, "timeout", 400 ], [ 3, 20600, "timeout", 0 ] ],
+    "case" : "charged but every answer lost: UNKNOWN, lookup finds the charge",
+    "chargesCreated" : 1,
+    "elapsedMillis" : 30600,
+    "failureReason" : "no answer after 3 attempts",
+    "ledgerTransactions" : 1,
+    "script" : [ "TIMEOUT_AFTER_PROCESSING", "TIMEOUT_AFTER_PROCESSING", "TIMEOUT_AFTER_PROCESSING" ],
+    "status" : "UNKNOWN",
+    "successfulCharges" : 1
+  } ],
+  "clientTimeoutMillis" : 10000,
+  "retryPolicy" : {
+    "initialBackoffMillis" : 200,
+    "maxAttempts" : 3,
+    "maxBackoffMillis" : 2000,
+    "multiplier" : 2
+  }
+}

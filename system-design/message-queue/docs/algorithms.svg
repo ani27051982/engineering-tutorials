@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1300" viewBox="0 0 1800 1300" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Message queue: assignment, at-least-once redelivery and retention">
+<title>Message queue: assignment, at-least-once redelivery and retention</title>
+<rect x="0" y="0" width="1800" height="1300" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Message queue: assignment, at-least-once redelivery and retention</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number below is read from message-queue/tests/regression/golden/*.json.</text>
+<rect x="20" y="135" width="1760" height="410" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="163" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">1. Range vs round robin (2 members, topics a:3 and b:3), then a rebalance timeline</text>
+<text x="50" y="198" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">range</text>
+<text x="50" y="244" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">c1</text>
+<rect x="100" y="220" width="51.4" height="34" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="125.7" y="242.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">a-0</text>
+<rect x="159.4" y="220" width="51.4" height="34" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="185.1" y="242.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">a-1</text>
+<rect x="218.8" y="220" width="51.8" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="244.6" y="242.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">b-0</text>
+<rect x="278.5" y="220" width="51.8" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="304.4" y="242.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">b-1</text>
+<text x="344.2" y="243" font-size="17" fill="#4b5563" xml:space="preserve">(4)</text>
+<text x="50" y="300" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">c2</text>
+<rect x="100" y="276" width="51.4" height="34" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="125.7" y="298.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">a-2</text>
+<rect x="159.4" y="276" width="51.8" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="185.2" y="298.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">b-2</text>
+<text x="225.1" y="299" font-size="17" fill="#4b5563" xml:space="preserve">(2)</text>
+<text x="470" y="198" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">roundrobin</text>
+<text x="470" y="244" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">c1</text>
+<rect x="520" y="220" width="51.4" height="34" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="545.7" y="242.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">a-0</text>
+<rect x="579.4" y="220" width="51.4" height="34" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="605.1" y="242.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">a-2</text>
+<rect x="638.8" y="220" width="51.8" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="664.6" y="242.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">b-1</text>
+<text x="704.5" y="243" font-size="17" fill="#4b5563" xml:space="preserve">(3)</text>
+<text x="470" y="300" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">c2</text>
+<rect x="520" y="276" width="51.4" height="34" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="545.7" y="298.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">a-1</text>
+<rect x="579.4" y="276" width="51.8" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="605.2" y="298.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">b-0</text>
+<rect x="639.1" y="276" width="51.8" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="665" y="298.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">b-2</text>
+<text x="704.9" y="299" font-size="17" fill="#4b5563" xml:space="preserve">(3)</text>
+<text x="50" y="356" font-size="17" fill="#4b5563" xml:space="preserve">Range gives each member the same block of every topic, so the</text>
+<text x="50" y="382" font-size="17" fill="#4b5563" xml:space="preserve">extra partitions pile up on c1; round robin deals them evenly.</text>
+<text x="900" y="197" font-size="18" fill="#0d9488" font-weight="bold" xml:space="preserve">Live group, topic orders:6, range (assignment.json)</text>
+<text x="900" y="229" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">event</text>
+<text x="1040" y="229" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">gen</text>
+<text x="1100" y="229" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">assignment</text>
+<text x="1690" y="229" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">moved</text>
+<text x="900" y="262" font-size="17" fill="#1f2937" xml:space="preserve">join c1</text>
+<text x="1050" y="262" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1</text>
+<rect x="1100" y="240" width="124.7" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1162.4" y="260" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c1: 0,1,2,3,4,5</text>
+<text x="1705" y="262" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="900" y="314" font-size="17" fill="#1f2937" xml:space="preserve">join c2</text>
+<text x="1050" y="314" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2</text>
+<rect x="1100" y="292" width="81.8" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1140.9" y="312" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c1: 0,1,2</text>
+<rect x="1189.8" y="292" width="81.8" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1230.7" y="312" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c2: 3,4,5</text>
+<text x="1705" y="314" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">3</text>
+<text x="900" y="366" font-size="17" fill="#1f2937" xml:space="preserve">join c3</text>
+<text x="1050" y="366" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">3</text>
+<rect x="1100" y="344" width="67.5" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1133.7" y="364" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c1: 0,1</text>
+<rect x="1175.5" y="344" width="67.5" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1209.2" y="364" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c2: 2,3</text>
+<rect x="1250.9" y="344" width="67.5" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1284.7" y="364" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c3: 4,5</text>
+<text x="1705" y="366" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">3</text>
+<text x="900" y="418" font-size="17" fill="#1f2937" xml:space="preserve">leave c2</text>
+<text x="1050" y="418" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">4</text>
+<rect x="1100" y="396" width="81.8" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1140.9" y="416" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c1: 0,1,2</text>
+<rect x="1189.8" y="396" width="81.8" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1230.7" y="416" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c3: 3,4,5</text>
+<text x="1705" y="418" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2</text>
+<text x="900" y="470" font-size="17" fill="#1f2937" xml:space="preserve">crash c1</text>
+<text x="1050" y="470" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">5</text>
+<rect x="1100" y="448" width="124.7" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1162.4" y="468" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c3: 0,1,2,3,4,5</text>
+<text x="1705" y="470" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">3</text>
+<text x="50" y="436" font-size="17" fill="#4b5563" xml:space="preserve">Every join, leave or session timeout bumps the generation; polls and commits that</text>
+<text x="50" y="462" font-size="17" fill="#4b5563" xml:space="preserve">quote an older one are refused, so a paused zombie cannot commit for partitions</text>
+<text x="50" y="488" font-size="17" fill="#4b5563" xml:space="preserve">that moved. A moved partition restarts at its committed offset.</text>
+<rect x="20" y="575" width="1760" height="330" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="603" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. At-least-once: c1 commits 4, reads 4..6, crashes; c2 resumes at the committed offset</text>
+<rect x="60" y="650" width="124" height="66" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="122" y="674.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">offset 0</text>
+<text x="122" y="699" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">event-0</text>
+<text x="122" y="745.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">delivered x1</text>
+<rect x="200" y="650" width="124" height="66" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="262" y="674.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">offset 1</text>
+<text x="262" y="699" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">event-1</text>
+<text x="262" y="745.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">delivered x1</text>
+<rect x="340" y="650" width="124" height="66" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="402" y="674.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">offset 2</text>
+<text x="402" y="699" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">event-2</text>
+<text x="402" y="745.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">delivered x1</text>
+<rect x="480" y="650" width="124" height="66" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="542" y="674.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">offset 3</text>
+<text x="542" y="699" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">event-3</text>
+<text x="542" y="745.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">delivered x1</text>
+<rect x="620" y="650" width="124" height="66" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="682" y="674.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">offset 4</text>
+<text x="682" y="699" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">event-4</text>
+<text x="682" y="745.5" font-size="16" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">delivered x2</text>
+<rect x="760" y="650" width="124" height="66" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="822" y="674.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">offset 5</text>
+<text x="822" y="699" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">event-5</text>
+<text x="822" y="745.5" font-size="16" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">delivered x2</text>
+<rect x="900" y="650" width="124" height="66" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="962" y="674.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">offset 6</text>
+<text x="962" y="699" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">event-6</text>
+<text x="962" y="745.5" font-size="16" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">delivered x2</text>
+<rect x="1040" y="650" width="124" height="66" rx="8" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1102" y="674.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">offset 7</text>
+<text x="1102" y="699" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">event-7</text>
+<text x="1102" y="745.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">delivered x1</text>
+<rect x="1180" y="650" width="124" height="66" rx="8" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1242" y="674.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">offset 8</text>
+<text x="1242" y="699" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">event-8</text>
+<text x="1242" y="745.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">delivered x1</text>
+<rect x="1320" y="650" width="124" height="66" rx="8" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1382" y="674.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">offset 9</text>
+<text x="1382" y="699" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">event-9</text>
+<text x="1382" y="745.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">delivered x1</text>
+<polyline points="612,632 612,770" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="549.2" y="766.5" width="125.7" height="23" rx="6" fill="#ffffff"/>
+<text x="612" y="783.5" font-size="16" fill="#059669" font-weight="bold" text-anchor="middle" xml:space="preserve">committed 4</text>
+<text x="60" y="836" font-size="17" fill="#1f2937" xml:space="preserve">Steps: c1 poll [0, 1, 2, 3] -&gt; commit 4 -&gt; poll [4, 5, 6] -&gt; crash (expired c1, generation 3) -&gt; c2 poll [4, 5, 6, 7, 8, 9] -&gt; commit 10</text>
+<text x="60" y="868" font-size="17" fill="#4b5563" xml:space="preserve">3 records were processed twice: consumers must be idempotent (dedupe by key/offset, or use upserts).</text>
+<rect x="20" y="935" width="1760" height="285" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="963" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">3. Retention deletes whole segments (20-byte segments of three 6-byte records, 10 s apart)</text>
+<text x="50" y="997" font-size="18" fill="#059669" font-weight="bold" xml:space="preserve">by size: keep at least 40 bytes</text>
+<text x="50" y="1048" font-size="17" fill="#4b5563" xml:space="preserve">before</text>
+<rect x="130" y="1020" width="130" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="195" y="1049.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0..2</text>
+<rect x="270" y="1020" width="130" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="335" y="1049.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3..5</text>
+<rect x="410" y="1020" width="130" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="475" y="1049.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">6..8</text>
+<rect x="550" y="1020" width="130" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="615" y="1049.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">9..11</text>
+<rect x="690" y="1020" width="130" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="755" y="1049.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">12..13</text>
+<text x="50" y="1118" font-size="17" fill="#4b5563" xml:space="preserve">after</text>
+<rect x="130" y="1090" width="130" height="48" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<text x="195" y="1119.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">0..2</text>
+<rect x="270" y="1090" width="130" height="48" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<text x="335" y="1119.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">3..5</text>
+<rect x="410" y="1090" width="130" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="475" y="1119.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">6..8</text>
+<rect x="550" y="1090" width="130" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="615" y="1119.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">9..11</text>
+<rect x="690" y="1090" width="130" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="755" y="1119.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">12..13</text>
+<text x="50" y="1185" font-size="16" fill="#4b5563" xml:space="preserve">at t=140 s: 2 segments deleted, start offset 0 -&gt; 6, 84 -&gt; 48 bytes</text>
+<text x="920" y="997" font-size="18" fill="#059669" font-weight="bold" xml:space="preserve">by age: newest record older than 45 s</text>
+<text x="920" y="1048" font-size="17" fill="#4b5563" xml:space="preserve">before</text>
+<rect x="1000" y="1020" width="130" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1065" y="1049.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3..5</text>
+<rect x="1140" y="1020" width="130" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1205" y="1049.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">6..8</text>
+<rect x="1280" y="1020" width="130" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1345" y="1049.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">9..11</text>
+<rect x="1420" y="1020" width="130" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1485" y="1049.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">12..13</text>
+<text x="920" y="1118" font-size="17" fill="#4b5563" xml:space="preserve">after</text>
+<rect x="1000" y="1090" width="130" height="48" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<text x="1065" y="1119.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">3..5</text>
+<rect x="1140" y="1090" width="130" height="48" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<text x="1205" y="1119.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">6..8</text>
+<rect x="1280" y="1090" width="130" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1345" y="1119.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">9..11</text>
+<rect x="1420" y="1090" width="130" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1485" y="1119.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">12..13</text>
+<text x="920" y="1185" font-size="16" fill="#4b5563" xml:space="preserve">at t=140 s: 2 segments deleted, start offset 3 -&gt; 9, 66 -&gt; 30 bytes</text>
+<rect x="20" y="1236" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1266" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1249" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="182.5" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">topic a / consumers</text>
+<rect x="389.6" y="1249" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="431.6" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">topic b / read once</text>
+<rect x="630.3" y="1249" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="672.3" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">committed or kept</text>
+<rect x="869.1" y="1249" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="911.1" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">read, not committed</text>
+<rect x="1125.9" y="1249" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1167.9" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">deleted segment</text>
+</svg>

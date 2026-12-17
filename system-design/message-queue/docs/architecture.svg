@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1010" viewBox="0 0 1800 1010" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Message queue: a partitioned log and a visibility-timeout queue">
+<title>Message queue: a partitioned log and a visibility-timeout queue</title>
+<rect x="0" y="0" width="1800" height="1010" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Message queue: a partitioned log and a visibility-timeout queue</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">message-queue/ (Java 21). Producers append to partitions chosen by key; a consumer group splits the partitions; workers lease queue messages.</text>
+<rect x="30" y="230" width="190" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="125" y="284" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Producers</text>
+<text x="125" y="312" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">key + value</text>
+<rect x="270" y="180" width="250" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="395" y="230.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP server</text>
+<text x="395" y="256.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">POST /topics/t/records</text>
+<rect x="270" y="330" width="250" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="395" y="379.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Partitioner</text>
+<text x="395" y="406.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">murmur2(key) % 3</text>
+<polyline points="220,260 260,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="270,260 255.4,266.5 255.4,253.5" fill="#646e7d"/>
+<polyline points="395,290 395,320" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="395,330 388.5,315.4 401.5,315.4" fill="#646e7d"/>
+<rect x="570" y="140" width="720" height="420" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="588" y="168" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Topic orders: 3 partitions, append-only</text>
+<text x="600" y="228" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">orders-0</text>
+<rect x="710" y="190" width="96" height="62" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="758" y="214.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<text x="758" y="239" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">user-8</text>
+<polyline points="600,271 1260,271" fill="none" stroke="#cbd0d8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="600" y="328" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">orders-1</text>
+<rect x="710" y="290" width="96" height="62" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="758" y="314.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<text x="758" y="339" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">user-4</text>
+<rect x="814" y="290" width="96" height="62" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="862" y="314.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<text x="862" y="339" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">user-5</text>
+<polyline points="600,371 1260,371" fill="none" stroke="#cbd0d8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="600" y="428" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">orders-2</text>
+<rect x="710" y="390" width="96" height="62" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="758" y="414.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<text x="758" y="439" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">user-1</text>
+<rect x="814" y="390" width="96" height="62" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="862" y="414.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<text x="862" y="439" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">user-2</text>
+<rect x="918" y="390" width="96" height="62" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="966" y="414.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2</text>
+<text x="966" y="439" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">user-3</text>
+<rect x="1022" y="390" width="96" height="62" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1070" y="414.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+<text x="1070" y="439" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">user-6</text>
+<rect x="1126" y="390" width="96" height="62" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1174" y="414.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<text x="1174" y="439" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">user-7</text>
+<polyline points="520,385 560,385" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="570,385 555.4,391.5 555.4,378.5" fill="#646e7d"/>
+<text x="600" y="515" font-size="16" fill="#4b5563" xml:space="preserve">Keys user-1..user-8 placed as partitioning.json (partitions_3) maps them. Same key,</text>
+<text x="600" y="539" font-size="16" fill="#4b5563" xml:space="preserve">same partition, so per-key order holds; there is no order across partitions.</text>
+<rect x="1340" y="140" width="440" height="420" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1358" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Consumer group billing (range)</text>
+<rect x="1370" y="190" width="380" height="100" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1560" y="235.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ConsumerGroup</text>
+<text x="1560" y="261.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">generation, assignment, commits</text>
+<rect x="1370" y="330" width="380" height="90" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1560" y="370.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">c1</text>
+<text x="1560" y="396.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">owns orders-0, orders-1</text>
+<rect x="1370" y="440" width="380" height="90" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1560" y="480.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">c2</text>
+<text x="1560" y="506.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">owns orders-2</text>
+<polyline points="1560,290 1560,320" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1560,330 1553.5,315.4 1566.5,315.4" fill="#646e7d"/>
+<rect x="1625.2" y="297" width="69.6" height="26" rx="6" fill="#ffffff"/>
+<text x="1660" y="316" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">assign</text>
+<polyline points="1270,385 1330,385" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1340,385 1325.4,391.5 1325.4,378.5" fill="#646e7d"/>
+<rect x="1292.8" y="349" width="44.4" height="26" rx="6" fill="#ffffff"/>
+<text x="1315" y="368" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">poll</text>
+<rect x="30" y="600" width="1750" height="330" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="48" y="628" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">SQS-style queue thumbnails: visibility timeout 30 s, max 3 receives, then DLQ</text>
+<rect x="270" y="660" width="290" height="120" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="415" y="703.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">VisibilityQueue</text>
+<text x="415" y="729.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">receive = lease + receipt</text>
+<text x="415" y="753.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">delete with latest receipt</text>
+<rect x="270" y="810" width="290" height="95" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="415" y="853" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">thumbnails-dlq</text>
+<text x="415" y="879" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">poison messages</text>
+<rect x="30" y="660" width="190" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="125" y="703.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Workers</text>
+<text x="125" y="729.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">receive, work,</text>
+<text x="125" y="753.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">delete</text>
+<polyline points="230,720 260,720" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="270,720 255.4,726.5 255.4,713.5" fill="#646e7d"/>
+<polygon points="220,720 234.6,713.5 234.6,726.5" fill="#646e7d"/>
+<polyline points="415,780 415,800" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="415,810 408.5,795.4 421.5,795.4" fill="#646e7d"/>
+<text x="620" y="667" font-size="18" fill="#7c3aed" font-weight="bold" xml:space="preserve">Golden timeline (visibility_queue.json)</text>
+<text x="620" y="699" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">t=  0s</text>
+<text x="720" y="699" font-size="16" fill="#1f2937" xml:space="preserve">receive: img-ok #1, img-corrupt #1, img-slow #1</text>
+<text x="1420" y="699" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">in flight 3, DLQ 0</text>
+<text x="620" y="728" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">t= 10s</text>
+<text x="720" y="728" font-size="16" fill="#1f2937" xml:space="preserve">delete img-ok with thumbnails-1#1 -&gt; deleted</text>
+<text x="1420" y="728" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">in flight 2, DLQ 0</text>
+<text x="620" y="757" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">t= 31s</text>
+<text x="720" y="757" font-size="16" fill="#1f2937" xml:space="preserve">receive: img-corrupt #2, img-slow #2</text>
+<text x="1420" y="757" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">in flight 2, DLQ 0</text>
+<text x="620" y="786" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">t= 35s</text>
+<text x="720" y="786" font-size="16" fill="#1f2937" xml:space="preserve">delete-stale img-slow with thumbnails-3#1 -&gt; refused (stale)</text>
+<text x="1420" y="786" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">in flight 2, DLQ 0</text>
+<text x="620" y="815" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">t= 36s</text>
+<text x="720" y="815" font-size="16" fill="#1f2937" xml:space="preserve">delete img-slow with thumbnails-3#2 -&gt; deleted</text>
+<text x="1420" y="815" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">in flight 1, DLQ 0</text>
+<text x="620" y="844" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">t= 62s</text>
+<text x="720" y="844" font-size="16" fill="#1f2937" xml:space="preserve">receive: img-corrupt #3</text>
+<text x="1420" y="844" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">in flight 1, DLQ 0</text>
+<text x="620" y="873" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">t= 93s</text>
+<text x="720" y="873" font-size="16" fill="#1f2937" xml:space="preserve">receive: nothing visible</text>
+<text x="1420" y="873" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">in flight 0, DLQ 1</text>
+<text x="620" y="902" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">t= 93s</text>
+<text x="720" y="902" font-size="16" fill="#1f2937" xml:space="preserve">dlq receive: img-corrupt #1</text>
+<text x="1420" y="902" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">in flight 0, DLQ 1</text>
+<rect x="20" y="946" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="976" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="959" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="976" font-size="18" fill="#4b5563" xml:space="preserve">clients</text>
+<rect x="271.3" y="959" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="313.3" y="976" font-size="18" fill="#4b5563" xml:space="preserve">broker front</text>
+<rect x="449.6" y="959" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="491.6" y="976" font-size="18" fill="#4b5563" xml:space="preserve">log (offsets)</text>
+<rect x="629.1" y="959" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="671.1" y="976" font-size="18" fill="#4b5563" xml:space="preserve">coordinator</text>
+<rect x="804.4" y="959" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="846.4" y="976" font-size="18" fill="#4b5563" xml:space="preserve">consumers</text>
+<rect x="974.9" y="959" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1016.9" y="976" font-size="18" fill="#4b5563" xml:space="preserve">queue</text>
+<rect x="1103.3" y="959" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1145.3" y="976" font-size="18" fill="#4b5563" xml:space="preserve">dead letters</text>
+<polyline points="1284,970 1320,970" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1330,970 1315.4,976.5 1315.4,963.5" fill="#646e7d"/>
+<text x="1342" y="976" font-size="18" fill="#4b5563" xml:space="preserve">call / data</text>
+</svg>

@@ -1,0 +1,42 @@
+{
+  "deliveriesPerRecord" : {
+    "event-0" : 1,
+    "event-1" : 1,
+    "event-2" : 1,
+    "event-3" : 1,
+    "event-4" : 2,
+    "event-5" : 2,
+    "event-6" : 2,
+    "event-7" : 1,
+    "event-8" : 1,
+    "event-9" : 1
+  },
+  "duplicates" : 3,
+  "finalCommitted" : 10,
+  "steps" : [ {
+    "action" : "poll",
+    "member" : "c1",
+    "offsets" : [ 0, 1, 2, 3 ]
+  }, {
+    "action" : "commit",
+    "committed" : [ 4 ],
+    "member" : "c1"
+  }, {
+    "action" : "poll",
+    "member" : "c1",
+    "offsets" : [ 4, 5, 6 ]
+  }, {
+    "action" : "crash",
+    "expired" : [ "c1" ],
+    "generation" : 3,
+    "member" : "c1"
+  }, {
+    "action" : "poll",
+    "member" : "c2",
+    "offsets" : [ 4, 5, 6, 7, 8, 9 ]
+  }, {
+    "action" : "commit",
+    "committed" : [ 10 ],
+    "member" : "c2"
+  } ]
+}

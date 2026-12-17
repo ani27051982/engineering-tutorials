@@ -1,0 +1,53 @@
+{
+  "capturesInLedger" : 1,
+  "deliveries" : [ {
+    "delivery" : "valid event for UNKNOWN pay_1",
+    "http" : 200,
+    "outcome" : "APPLIED"
+  }, {
+    "delivery" : "same event delivered again",
+    "http" : 200,
+    "outcome" : "DUPLICATE_EVENT"
+  }, {
+    "delivery" : "new event id, same outcome",
+    "http" : 200,
+    "outcome" : "ALREADY_KNOWN"
+  }, {
+    "delivery" : "amount edited in transit",
+    "http" : 400,
+    "outcome" : "NO_VALID_SIGNATURE"
+  }, {
+    "delivery" : "signed with the wrong secret",
+    "http" : 400,
+    "outcome" : "NO_VALID_SIGNATURE"
+  }, {
+    "delivery" : "timestamp 301 s old (replay)",
+    "http" : 400,
+    "outcome" : "TIMESTAMP_OUTSIDE_TOLERANCE"
+  }, {
+    "delivery" : "timestamp 300 s old (edge, accepted)",
+    "http" : 200,
+    "outcome" : "DUPLICATE_EVENT"
+  }, {
+    "delivery" : "timestamp 301 s in the future",
+    "http" : 400,
+    "outcome" : "TIMESTAMP_OUTSIDE_TOLERANCE"
+  }, {
+    "delivery" : "no v1 signature",
+    "http" : 400,
+    "outcome" : "MALFORMED_HEADER"
+  }, {
+    "delivery" : "no header",
+    "http" : 400,
+    "outcome" : "MISSING_HEADER"
+  }, {
+    "delivery" : "success for pay_2, which we recorded as FAILED",
+    "http" : 200,
+    "outcome" : "CONFLICT"
+  } ],
+  "headerOfEvt1" : "t=1777626061,v1=108b3dcc759556d45e531a372386bfc85b526291a1c28d51376d6ef92bd26a47",
+  "pay_1" : "SUCCEEDED",
+  "pay_2" : "FAILED",
+  "signedPayloadOfEvt1" : "1777626061.{\"id\":\"evt_1\",\"type\":\"charge.succeeded\",\"chargeId\":\"ch_1\",\"paymentId\":\"pay_1\",\"amountMinor\":2000,\"currency\":\"USD\"}",
+  "toleranceSeconds" : 300
+}

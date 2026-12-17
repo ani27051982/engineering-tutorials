@@ -1,0 +1,79 @@
+{
+  "allowed" : {
+    "ARRIVED" : [ "CANCELLED", "IN_PROGRESS" ],
+    "CANCELLED" : [ ],
+    "COMPLETED" : [ ],
+    "IN_PROGRESS" : [ "COMPLETED" ],
+    "MATCHED" : [ "ARRIVED", "CANCELLED", "REQUESTED" ],
+    "REQUESTED" : [ "CANCELLED", "MATCHED" ]
+  },
+  "attempts" : [ {
+    "action" : "start before arriving",
+    "error" : "IllegalTransitionException",
+    "outcome" : "rejected"
+  }, {
+    "action" : "wrong driver arrives",
+    "error" : "NotYourTripException",
+    "outcome" : "rejected"
+  }, {
+    "action" : "arrive",
+    "outcome" : "ok",
+    "status" : "ARRIVED"
+  }, {
+    "action" : "start",
+    "outcome" : "ok",
+    "status" : "IN_PROGRESS"
+  }, {
+    "action" : "cancel during the ride",
+    "error" : "IllegalTransitionException",
+    "outcome" : "rejected"
+  }, {
+    "action" : "complete",
+    "outcome" : "ok",
+    "status" : "COMPLETED"
+  }, {
+    "action" : "complete again (retry)",
+    "error" : "IllegalTransitionException",
+    "outcome" : "rejected"
+  } ],
+  "cancel_after_match" : {
+    "driver" : "d1",
+    "driver_after_cancel" : "AVAILABLE",
+    "history" : [ {
+      "note" : "r2",
+      "status" : "REQUESTED",
+      "t_s" : 1070
+    }, {
+      "note" : "d1",
+      "status" : "MATCHED",
+      "t_s" : 1070
+    }, {
+      "note" : "rider changed plans",
+      "status" : "CANCELLED",
+      "t_s" : 1100
+    } ]
+  },
+  "driver_after_complete" : "AVAILABLE",
+  "fare_cents" : 1650,
+  "history" : [ {
+    "note" : "r1",
+    "status" : "REQUESTED",
+    "t_s" : 0
+  }, {
+    "note" : "d1",
+    "status" : "MATCHED",
+    "t_s" : 0
+  }, {
+    "note" : "d1",
+    "status" : "ARRIVED",
+    "t_s" : 76
+  }, {
+    "note" : "d1",
+    "status" : "IN_PROGRESS",
+    "t_s" : 136
+  }, {
+    "note" : "d1",
+    "status" : "COMPLETED",
+    "t_s" : 1070
+  } ]
+}

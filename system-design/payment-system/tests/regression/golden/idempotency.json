@@ -1,0 +1,64 @@
+{
+  "chargesCreated" : 2,
+  "providerCalls" : 2,
+  "refundsInLedger" : 1,
+  "steps" : [ {
+    "paymentId" : "pay_1",
+    "providerCallsSoFar" : 1,
+    "refundedMinor" : 0,
+    "replayed" : false,
+    "result" : "ok",
+    "status" : "SUCCEEDED",
+    "step" : "first POST, key order-1001"
+  }, {
+    "paymentId" : "pay_1",
+    "providerCallsSoFar" : 1,
+    "refundedMinor" : 0,
+    "replayed" : true,
+    "result" : "ok",
+    "status" : "SUCCEEDED",
+    "step" : "client retries after losing the response"
+  }, {
+    "paymentId" : "pay_1",
+    "providerCallsSoFar" : 1,
+    "refundedMinor" : 0,
+    "replayed" : true,
+    "result" : "ok",
+    "status" : "SUCCEEDED",
+    "step" : "double-clicked again"
+  }, {
+    "message" : "idempotency key m_coffee/payments/order-1001 was already used with a different request",
+    "providerCallsSoFar" : 1,
+    "result" : "IdempotencyKeyReusedException",
+    "step" : "same key, amount changed to 2500"
+  }, {
+    "paymentId" : "pay_2",
+    "providerCallsSoFar" : 2,
+    "refundedMinor" : 0,
+    "replayed" : false,
+    "result" : "ok",
+    "status" : "SUCCEEDED",
+    "step" : "same key, another merchant"
+  }, {
+    "paymentId" : "pay_1",
+    "providerCallsSoFar" : 2,
+    "refundedMinor" : 500,
+    "replayed" : false,
+    "result" : "ok",
+    "status" : "PARTIALLY_REFUNDED",
+    "step" : "refund 500, key refund-1"
+  }, {
+    "paymentId" : "pay_1",
+    "providerCallsSoFar" : 2,
+    "refundedMinor" : 500,
+    "replayed" : true,
+    "result" : "ok",
+    "status" : "PARTIALLY_REFUNDED",
+    "step" : "refund retried, key refund-1"
+  }, {
+    "message" : "refund must be between 1 and 1500",
+    "providerCallsSoFar" : 2,
+    "result" : "IllegalArgumentException",
+    "step" : "refund 1600 exceeds the 1500 left"
+  } ]
+}

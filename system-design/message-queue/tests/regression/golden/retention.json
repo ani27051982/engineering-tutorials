@@ -1,0 +1,76 @@
+{
+  "by_age" : [ {
+    "after" : {
+      "bytes" : 24,
+      "logEndOffset" : 7,
+      "logStartOffset" : 3,
+      "partition" : 0,
+      "segments" : [ 3, 6 ]
+    },
+    "afterRecords" : 7,
+    "before" : {
+      "bytes" : 42,
+      "logEndOffset" : 7,
+      "logStartOffset" : 0,
+      "partition" : 0,
+      "segments" : [ 0, 3, 6 ]
+    },
+    "clockSeconds" : 70,
+    "segmentsDeleted" : 1
+  }, {
+    "after" : {
+      "bytes" : 30,
+      "logEndOffset" : 14,
+      "logStartOffset" : 9,
+      "partition" : 0,
+      "segments" : [ 9, 12 ]
+    },
+    "afterRecords" : 14,
+    "before" : {
+      "bytes" : 66,
+      "logEndOffset" : 14,
+      "logStartOffset" : 3,
+      "partition" : 0,
+      "segments" : [ 3, 6, 9, 12 ]
+    },
+    "clockSeconds" : 140,
+    "segmentsDeleted" : 2
+  } ],
+  "by_size" : [ {
+    "after" : {
+      "bytes" : 42,
+      "logEndOffset" : 7,
+      "logStartOffset" : 0,
+      "partition" : 0,
+      "segments" : [ 0, 3, 6 ]
+    },
+    "afterRecords" : 7,
+    "before" : {
+      "bytes" : 42,
+      "logEndOffset" : 7,
+      "logStartOffset" : 0,
+      "partition" : 0,
+      "segments" : [ 0, 3, 6 ]
+    },
+    "clockSeconds" : 70,
+    "segmentsDeleted" : 0
+  }, {
+    "after" : {
+      "bytes" : 48,
+      "logEndOffset" : 14,
+      "logStartOffset" : 6,
+      "partition" : 0,
+      "segments" : [ 6, 9, 12 ]
+    },
+    "afterRecords" : 14,
+    "before" : {
+      "bytes" : 84,
+      "logEndOffset" : 14,
+      "logStartOffset" : 0,
+      "partition" : 0,
+      "segments" : [ 0, 3, 6, 9, 12 ]
+    },
+    "clockSeconds" : 140,
+    "segmentsDeleted" : 2
+  } ]
+}

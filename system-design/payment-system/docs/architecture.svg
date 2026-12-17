@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1010" viewBox="0 0 1800 1010" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Payment system: idempotency, ledger, retries, webhooks and reconciliation">
+<title>Payment system: idempotency, ledger, retries, webhooks and reconciliation</title>
+<rect x="0" y="0" width="1800" height="1010" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Payment system: idempotency, ledger, retries, webhooks and reconciliation</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">payment-system/ (Java 21). A retried request replays its first answer; every money movement is a balanced ledger transaction.</text>
+<rect x="30" y="175" width="210" height="130" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="135" y="223.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Merchant</text>
+<text x="135" y="249.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /payments</text>
+<text x="135" y="273.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">Idempotency-Key</text>
+<rect x="280" y="175" width="220" height="130" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="390" y="223.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP server</text>
+<text x="390" y="249.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">PaymentService</text>
+<text x="390" y="273.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(composition root)</text>
+<polyline points="240,240 270,240" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="280,240 265.4,246.5 265.4,233.5" fill="#646e7d"/>
+<rect x="540" y="135" width="850" height="525" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="558" y="163" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">PaymentService</text>
+<rect x="570" y="180" width="370" height="120" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="755" y="223.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">IdempotencyStore</text>
+<text x="755" y="249.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">claim key, then run; replay result;</text>
+<text x="755" y="273.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">422 other body, 409 in progress</text>
+<rect x="990" y="180" width="370" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1175" y="211.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Charge with retries</text>
+<text x="1175" y="237.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">provider key = payment id</text>
+<text x="1175" y="261.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">back-off 200 ms x 2^(n-1), 3 tries</text>
+<text x="1175" y="285.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">timed out every time: UNKNOWN</text>
+<rect x="570" y="350" width="370" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="755" y="393.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Payment</text>
+<text x="755" y="419.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">state machine + history</text>
+<text x="755" y="443.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">of every move with its reason</text>
+<rect x="990" y="350" width="370" height="120" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1175" y="393.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Ledger (double-entry)</text>
+<text x="1175" y="419.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">debits = credits, in minor units</text>
+<text x="1175" y="443.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">CAPTURE, REFUND, SETTLEMENT</text>
+<rect x="570" y="510" width="370" height="110" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="755" y="548.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">WebhookVerifier</text>
+<text x="755" y="574.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">HMAC-SHA256(t.body), |now - t| &lt;= 300 s</text>
+<text x="755" y="598.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">then dedupe the event id</text>
+<rect x="990" y="510" width="370" height="110" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1175" y="548.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Reconciler</text>
+<text x="1175" y="574.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">join on provider id: matched, pending,</text>
+<text x="1175" y="598.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">missing, mismatched, unexpected</text>
+<polyline points="500,240 560,240" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="570,240 555.4,246.5 555.4,233.5" fill="#646e7d"/>
+<polyline points="940,240 980,240" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="990,240 975.4,246.5 975.4,233.5" fill="#646e7d"/>
+<text x="965" y="209.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">first</text>
+<text x="965" y="280.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">time</text>
+<polyline points="1030,300 1030,325 755,325 755,340" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="755,350 748.5,335.4 761.5,335.4" fill="#646e7d"/>
+<rect x="823.1" y="314" width="133.8" height="22" rx="6" fill="#ffffff"/>
+<text x="890" y="330" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">moves the state</text>
+<polyline points="1250,300 1250,340" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1250,350 1243.5,335.4 1256.5,335.4" fill="#646e7d"/>
+<text x="1262" y="328" font-size="15" fill="#4b5563" xml:space="preserve">capture</text>
+<polyline points="1175,470 1175,500" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1175,510 1168.5,495.4 1181.5,495.4" fill="#646e7d"/>
+<text x="1187" y="494" font-size="15" fill="#4b5563" xml:space="preserve">journal</text>
+<polyline points="755,510 755,480" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="755,470 761.5,484.6 748.5,484.6" fill="#646e7d"/>
+<text x="767" y="494" font-size="15" fill="#4b5563" xml:space="preserve">apply outcome</text>
+<rect x="1450" y="180" width="320" height="440" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1610" y="311.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Payment provider</text>
+<text x="1610" y="337.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">(fake PSP, scripted)</text>
+<text x="1610" y="361.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve"></text>
+<text x="1610" y="385.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">dedupes charges</text>
+<text x="1610" y="409.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">on the key</text>
+<text x="1610" y="433.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve"></text>
+<text x="1610" y="457.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">ok, decline, 503,</text>
+<text x="1610" y="481.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">request lost,</text>
+<text x="1610" y="505.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">answer lost</text>
+<polyline points="1360,240 1440,240" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1450,240 1435.4,246.5 1435.4,233.5" fill="#646e7d"/>
+<text x="1405" y="219.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">charge</text>
+<polyline points="1450,580 1370,580" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1360,580 1374.6,573.5 1374.6,586.5" fill="#646e7d"/>
+<text x="1405" y="559.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">report</text>
+<polyline points="1610,620 1610,645 755,645 755,630" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="755,620 761.5,634.6 748.5,634.6" fill="#646e7d"/>
+<rect x="1026.4" y="634" width="307.1" height="22" rx="6" fill="#ffffff"/>
+<text x="1180" y="650" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">signed webhook (POST /webhooks/psp)</text>
+<rect x="30" y="690" width="1750" height="240" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="48" y="718" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Payment state machine (one table; FAILED and REFUNDED are final)</text>
+<rect x="60" y="740" width="123.4" height="44" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="121.7" y="768" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">CREATED</text>
+<rect x="253.4" y="740" width="161.5" height="44" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="334.2" y="768" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">PROCESSING</text>
+<rect x="744.9" y="740" width="152.8" height="44" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="821.3" y="768" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">SUCCEEDED</text>
+<rect x="987.7" y="740" width="255.9" height="44" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1115.6" y="768" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">PARTIALLY_REFUNDED</text>
+<rect x="1333.6" y="740" width="142.3" height="44" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1404.7" y="768" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">REFUNDED</text>
+<rect x="474.9" y="850" width="140.9" height="44" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="545.4" y="878" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">UNKNOWN</text>
+<rect x="213.4" y="850" width="101.6" height="44" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="264.2" y="878" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">FAILED</text>
+<polyline points="183.4,762 243.4,762" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="253.4,762 238.8,768.5 238.8,755.5" fill="#646e7d"/>
+<polyline points="414.9,762 734.9,762" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="744.9,762 730.3,768.5 730.3,755.5" fill="#646e7d"/>
+<rect x="505.5" y="729" width="148.9" height="22" rx="6" fill="#ffffff"/>
+<text x="579.9" y="745" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">charge succeeded</text>
+<polyline points="897.7,762 977.7,762" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="987.7,762 973.1,768.5 973.1,755.5" fill="#646e7d"/>
+<polyline points="1243.6,762 1323.6,762" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1333.6,762 1319,768.5 1319,755.5" fill="#646e7d"/>
+<polyline points="867.7,784 867.7,820 1404.7,820 1404.7,794" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1404.7,784 1411.3,798.6 1398.2,798.6" fill="#646e7d"/>
+<rect x="1106.8" y="809" width="88.8" height="22" rx="6" fill="#ffffff"/>
+<text x="1151.2" y="825" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">full refund</text>
+<polyline points="364.2,784 536,846.6" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="545.4,850 529.4,851.1 533.9,838.9" fill="#646e7d"/>
+<rect x="410.7" y="801" width="107" height="22" rx="6" fill="#ffffff"/>
+<text x="464.2" y="817" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">all timed out</text>
+<polyline points="615.8,860 821.3,860 821.3,794" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="821.3,784 827.8,798.6 814.8,798.6" fill="#646e7d"/>
+<rect x="630.2" y="849" width="216.7" height="22" rx="6" fill="#ffffff"/>
+<text x="738.6" y="865" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">lookup or webhook found it</text>
+<polyline points="474.9,885 325,885" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="315,885 329.6,878.5 329.6,891.5" fill="#646e7d"/>
+<text x="395" y="912.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">none found</text>
+<polyline points="294.2,784 294.2,840" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="294.2,850 287.7,835.4 300.7,835.4" fill="#646e7d"/>
+<text x="282.2" y="819" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">decline, 503 x 3</text>
+<text x="1210" y="865" font-size="16" fill="#4b5563" xml:space="preserve">A webhook that contradicts FAILED is reported as</text>
+<text x="1210" y="891" font-size="16" fill="#4b5563" xml:space="preserve">CONFLICT and never applied.</text>
+<rect x="20" y="946" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="976" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="959" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="976" font-size="18" fill="#4b5563" xml:space="preserve">outside</text>
+<rect x="278.8" y="959" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="320.8" y="976" font-size="18" fill="#4b5563" xml:space="preserve">API / payment</text>
+<rect x="477" y="959" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="519" y="976" font-size="18" fill="#4b5563" xml:space="preserve">keys / refunds</text>
+<rect x="675.4" y="959" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="717.4" y="976" font-size="18" fill="#4b5563" xml:space="preserve">retries</text>
+<rect x="805.5" y="959" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="847.5" y="976" font-size="18" fill="#4b5563" xml:space="preserve">ledger</text>
+<rect x="934.9" y="959" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="976.9" y="976" font-size="18" fill="#4b5563" xml:space="preserve">webhooks / failed</text>
+<rect x="1164.7" y="959" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1206.7" y="976" font-size="18" fill="#4b5563" xml:space="preserve">reconcile</text>
+<polyline points="1318.1,970 1354.1,970" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1364.1,970 1349.5,976.5 1349.5,963.5" fill="#646e7d"/>
+<text x="1376.1" y="976" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1437,970 1473,970" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1483,970 1468.4,976.5 1468.4,963.5" fill="#646e7d"/>
+<text x="1495" y="976" font-size="18" fill="#4b5563" xml:space="preserve">PSP calls us</text>
+</svg>

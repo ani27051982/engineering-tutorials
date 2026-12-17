@@ -1,0 +1,107 @@
+{
+  "cell_sizes_at_pickup" : [ {
+    "cell" : "u",
+    "height_m" : 5003775,
+    "precision" : 1,
+    "width_m" : 1914820
+  }, {
+    "cell" : "u3",
+    "height_m" : 625471,
+    "precision" : 2,
+    "width_m" : 745172
+  }, {
+    "cell" : "u33",
+    "height_m" : 156367,
+    "precision" : 3,
+    "width_m" : 94680
+  }, {
+    "cell" : "u33d",
+    "height_m" : 19545,
+    "precision" : 4,
+    "width_m" : 23813
+  }, {
+    "cell" : "u33dc",
+    "height_m" : 4886,
+    "precision" : 5,
+    "width_m" : 2972
+  }, {
+    "cell" : "u33dc0",
+    "height_m" : 610,
+    "precision" : 6,
+    "width_m" : 743
+  }, {
+    "cell" : "u33dc0c",
+    "height_m" : 152,
+    "precision" : 7,
+    "width_m" : 92
+  }, {
+    "cell" : "u33dc0cp",
+    "height_m" : 19,
+    "precision" : 8,
+    "width_m" : 23
+  }, {
+    "cell" : "u33dc0cpp",
+    "height_m" : 4,
+    "precision" : 9,
+    "width_m" : 2
+  } ],
+  "encoded" : {
+    "berlin_pickup" : {
+      "lat" : 52.52,
+      "lon" : 13.405,
+      "p11" : "u33dc0cppjs",
+      "p5" : "u33dc",
+      "p6" : "u33dc0",
+      "p7" : "u33dc0c"
+    },
+    "new_york" : {
+      "lat" : 40.758,
+      "lon" : -73.9855,
+      "p11" : "dr5ru7v2scu",
+      "p5" : "dr5ru",
+      "p6" : "dr5ru7",
+      "p7" : "dr5ru7v"
+    },
+    "reference_jutland" : {
+      "lat" : 57.64911,
+      "lon" : 10.40744,
+      "p11" : "u4pruydqqvj",
+      "p5" : "u4pru",
+      "p6" : "u4pruy",
+      "p7" : "u4pruyd"
+    },
+    "reference_spain" : {
+      "lat" : 42.6,
+      "lon" : -5.6,
+      "p11" : "ezs42e44yx9",
+      "p5" : "ezs42",
+      "p6" : "ezs42e",
+      "p7" : "ezs42e4"
+    },
+    "sydney" : {
+      "lat" : -33.8688,
+      "lon" : 151.2093,
+      "p11" : "r3gx2f77bn4",
+      "p5" : "r3gx2",
+      "p6" : "r3gx2f",
+      "p7" : "r3gx2f7"
+    }
+  },
+  "pickup_cell" : {
+    "cell" : "u33dc0",
+    "max_lat" : 52.5201416015625,
+    "max_lon" : 13.414306640625,
+    "min_lat" : 52.5146484375,
+    "min_lon" : 13.4033203125,
+    "neighbours" : {
+      "e" : "u33dc2",
+      "n" : "u33dc1",
+      "ne" : "u33dc3",
+      "nw" : "u33dbc",
+      "s" : "u33d9p",
+      "se" : "u33d9r",
+      "sw" : "u33d8z",
+      "w" : "u33dbb"
+    }
+  }
+}

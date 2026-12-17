@@ -1,0 +1,60 @@
+[ {
+  "action" : "receive",
+  "inFlight" : 3,
+  "movedToDeadLetter" : 0,
+  "received" : [ "img-ok (receive 1, thumbnails-1#1)", "img-corrupt (receive 1, thumbnails-2#1)", "img-slow (receive 1, thumbnails-3#1)" ],
+  "t" : 0,
+  "visible" : 0
+}, {
+  "action" : "delete img-ok",
+  "deleted" : true,
+  "inFlight" : 2,
+  "movedToDeadLetter" : 0,
+  "receiptHandle" : "thumbnails-1#1",
+  "t" : 10,
+  "visible" : 0
+}, {
+  "action" : "receive",
+  "inFlight" : 2,
+  "movedToDeadLetter" : 0,
+  "received" : [ "img-corrupt (receive 2, thumbnails-2#2)", "img-slow (receive 2, thumbnails-3#2)" ],
+  "t" : 31,
+  "visible" : 0
+}, {
+  "action" : "delete-stale img-slow",
+  "deleted" : false,
+  "inFlight" : 2,
+  "movedToDeadLetter" : 0,
+  "receiptHandle" : "thumbnails-3#1",
+  "t" : 35,
+  "visible" : 0
+}, {
+  "action" : "delete img-slow",
+  "deleted" : true,
+  "inFlight" : 1,
+  "movedToDeadLetter" : 0,
+  "receiptHandle" : "thumbnails-3#2",
+  "t" : 36,
+  "visible" : 0
+}, {
+  "action" : "receive",
+  "inFlight" : 1,
+  "movedToDeadLetter" : 0,
+  "received" : [ "img-corrupt (receive 3, thumbnails-2#3)" ],
+  "t" : 62,
+  "visible" : 0
+}, {
+  "action" : "receive",
+  "inFlight" : 0,
+  "movedToDeadLetter" : 1,
+  "received" : [ ],
+  "t" : 93,
+  "visible" : 0
+}, {
+  "action" : "dlq receive",
+  "inFlight" : 0,
+  "movedToDeadLetter" : 1,
+  "received" : [ "img-corrupt (receive 1, thumbnails-2#1)" ],
+  "t" : 93,
+  "visible" : 0
+} ]

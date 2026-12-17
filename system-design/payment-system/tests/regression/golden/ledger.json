@@ -1,0 +1,89 @@
+{
+  "balanced" : true,
+  "balances" : {
+    "cash:USD" : 1440,
+    "fee_revenue:USD" : 88,
+    "merchant_payable:USD" : 1412,
+    "psp_fees:USD" : 60,
+    "psp_receivable:USD" : 0
+  },
+  "journal" : [ {
+    "currency" : "USD",
+    "entries" : [ {
+      "account" : "psp_receivable:USD",
+      "amountMinor" : 2000,
+      "direction" : "DEBIT"
+    }, {
+      "account" : "merchant_payable:USD",
+      "amountMinor" : 1912,
+      "direction" : "CREDIT"
+    }, {
+      "account" : "fee_revenue:USD",
+      "amountMinor" : 88,
+      "direction" : "CREDIT"
+    } ],
+    "externalId" : "ch_1",
+    "id" : "tx-1",
+    "kind" : "CAPTURE",
+    "postedAt" : "2026-05-01T09:00:00Z",
+    "reference" : "pay_1"
+  }, {
+    "currency" : "USD",
+    "entries" : [ {
+      "account" : "merchant_payable:USD",
+      "amountMinor" : 500,
+      "direction" : "DEBIT"
+    }, {
+      "account" : "psp_receivable:USD",
+      "amountMinor" : 500,
+      "direction" : "CREDIT"
+    } ],
+    "externalId" : "re_1",
+    "id" : "tx-2",
+    "kind" : "REFUND",
+    "postedAt" : "2026-05-01T09:00:00Z",
+    "reference" : "pay_1"
+  }, {
+    "currency" : "USD",
+    "entries" : [ {
+      "account" : "cash:USD",
+      "amountMinor" : 1940,
+      "direction" : "DEBIT"
+    }, {
+      "account" : "psp_fees:USD",
+      "amountMinor" : 60,
+      "direction" : "DEBIT"
+    }, {
+      "account" : "psp_receivable:USD",
+      "amountMinor" : 2000,
+      "direction" : "CREDIT"
+    } ],
+    "externalId" : "ch_1",
+    "id" : "tx-3",
+    "kind" : "SETTLEMENT",
+    "postedAt" : "2026-05-01T09:00:00Z",
+    "reference" : "pay_1"
+  }, {
+    "currency" : "USD",
+    "entries" : [ {
+      "account" : "psp_receivable:USD",
+      "amountMinor" : 500,
+      "direction" : "DEBIT"
+    }, {
+      "account" : "cash:USD",
+      "amountMinor" : 500,
+      "direction" : "CREDIT"
+    } ],
+    "externalId" : "re_1",
+    "id" : "tx-4",
+    "kind" : "SETTLEMENT",
+    "postedAt" : "2026-05-01T09:00:00Z",
+    "reference" : "pay_1"
+  } ],
+  "journalSizeAfterRejection" : 4,
+  "ourFeeOn2000" : 88,
+  "providerFeeOn2000" : 60,
+  "totalCredits" : 5000,
+  "totalDebits" : 5000,
+  "unbalancedPostRejected" : "debits 2000 != credits 1999"
+}

@@ -1,0 +1,77 @@
+{
+  "cases" : [ {
+    "case" : "2 members, topics a:3 b:3",
+    "range" : {
+      "c1" : [ "a-0", "a-1", "b-0", "b-1" ],
+      "c2" : [ "a-2", "b-2" ]
+    },
+    "roundrobin" : {
+      "c1" : [ "a-0", "a-2", "b-1" ],
+      "c2" : [ "a-1", "b-0", "b-2" ]
+    }
+  }, {
+    "case" : "3 members, topic t:7",
+    "range" : {
+      "c1" : [ "t-0", "t-1", "t-2" ],
+      "c2" : [ "t-3", "t-4" ],
+      "c3" : [ "t-5", "t-6" ]
+    },
+    "roundrobin" : {
+      "c1" : [ "t-0", "t-3", "t-6" ],
+      "c2" : [ "t-1", "t-4" ],
+      "c3" : [ "t-2", "t-5" ]
+    }
+  }, {
+    "case" : "3 members, topic t:2",
+    "range" : {
+      "c1" : [ "t-0" ],
+      "c2" : [ "t-1" ],
+      "c3" : [ ]
+    },
+    "roundrobin" : {
+      "c1" : [ "t-0" ],
+      "c2" : [ "t-1" ],
+      "c3" : [ ]
+    }
+  } ],
+  "rebalanceTimeline" : [ {
+    "assignment" : {
+      "c1" : [ "orders-0", "orders-1", "orders-2", "orders-3", "orders-4", "orders-5" ]
+    },
+    "event" : "join c1",
+    "generation" : 1,
+    "partitionsMoved" : 0
+  }, {
+    "assignment" : {
+      "c1" : [ "orders-0", "orders-1", "orders-2" ],
+      "c2" : [ "orders-3", "orders-4", "orders-5" ]
+    },
+    "event" : "join c2",
+    "generation" : 2,
+    "partitionsMoved" : 3
+  }, {
+    "assignment" : {
+      "c1" : [ "orders-0", "orders-1" ],
+      "c2" : [ "orders-2", "orders-3" ],
+      "c3" : [ "orders-4", "orders-5" ]
+    },
+    "event" : "join c3",
+    "generation" : 3,
+    "partitionsMoved" : 3
+  }, {
+    "assignment" : {
+      "c1" : [ "orders-0", "orders-1", "orders-2" ],
+      "c3" : [ "orders-3", "orders-4", "orders-5" ]
+    },
+    "event" : "leave c2",
+    "generation" : 4,
+    "partitionsMoved" : 2
+  }, {
+    "assignment" : {
+      "c3" : [ "orders-0", "orders-1", "orders-2", "orders-3", "orders-4", "orders-5" ]
+    },
+    "event" : "crash c1",
+    "generation" : 5,
+    "partitionsMoved" : 3
+  } ]
+}
