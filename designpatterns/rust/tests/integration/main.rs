@@ -17,9 +17,12 @@
 //! There is no localhost-HTTP test in Rust: the standard library has no HTTP
 //! server and the crate keeps zero runtime dependencies.
 
+mod chain_iterator;
+mod chat_memento;
 mod command_state;
 mod forest_map;
 mod gateway_resilience;
+mod memento_command;
 mod order_flow;
 mod outbox_observer;
 mod remote_events;

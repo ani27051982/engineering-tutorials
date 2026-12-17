@@ -1,0 +1,294 @@
+{
+  "cases": [
+    {
+      "name": "broadcast reaches everyone except the sender",
+      "ops": [
+        [
+          "join",
+          "alice"
+        ],
+        [
+          "join",
+          "bob"
+        ],
+        [
+          "join",
+          "carol"
+        ],
+        [
+          "send",
+          "alice",
+          "hi all"
+        ],
+        [
+          "send",
+          "bob",
+          "hello"
+        ]
+      ],
+      "expected": {
+        "results": [
+          null,
+          null,
+          null,
+          2,
+          2
+        ],
+        "logs": {
+          "alice": [
+            "bob: hello"
+          ],
+          "bob": [
+            "alice: hi all"
+          ],
+          "carol": [
+            "alice: hi all",
+            "bob: hello"
+          ]
+        }
+      }
+    },
+    {
+      "name": "direct message reaches only the recipient",
+      "ops": [
+        [
+          "join",
+          "alice"
+        ],
+        [
+          "join",
+          "bob"
+        ],
+        [
+          "join",
+          "carol"
+        ],
+        [
+          "send_to",
+          "alice",
+          "bob",
+          "psst"
+        ],
+        [
+          "send_to",
+          "bob",
+          "alice",
+          "what?"
+        ]
+      ],
+      "expected": {
+        "results": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "logs": {
+          "alice": [
+            "bob (direct): what?"
+          ],
+          "bob": [
+            "alice (direct): psst"
+          ],
+          "carol": []
+        }
+      }
+    },
+    {
+      "name": "a user who left stops receiving and cannot send",
+      "ops": [
+        [
+          "join",
+          "alice"
+        ],
+        [
+          "join",
+          "bob"
+        ],
+        [
+          "send",
+          "alice",
+          "before"
+        ],
+        [
+          "leave",
+          "bob"
+        ],
+        [
+          "send",
+          "alice",
+          "after"
+        ],
+        [
+          "send",
+          "bob",
+          "anyone?"
+        ],
+        [
+          "send_to",
+          "alice",
+          "bob",
+          "still there?"
+        ],
+        [
+          "leave",
+          "bob"
+        ]
+      ],
+      "expected": {
+        "results": [
+          null,
+          null,
+          1,
+          null,
+          0,
+          "error",
+          "error",
+          "error"
+        ],
+        "logs": {
+          "alice": [],
+          "bob": [
+            "alice: before"
+          ]
+        }
+      }
+    },
+    {
+      "name": "messages from outsiders and to absent users are rejected",
+      "ops": [
+        [
+          "join",
+          "alice"
+        ],
+        [
+          "send",
+          "mallory",
+          "spam"
+        ],
+        [
+          "send_to",
+          "mallory",
+          "alice",
+          "spam"
+        ],
+        [
+          "send_to",
+          "alice",
+          "dave",
+          "are you here?"
+        ],
+        [
+          "send_to",
+          "alice",
+          "alice",
+          "note to self"
+        ],
+        [
+          "join",
+          "dave"
+        ],
+        [
+          "send_to",
+          "alice",
+          "dave",
+          "welcome"
+        ]
+      ],
+      "expected": {
+        "results": [
+          null,
+          "error",
+          "error",
+          "error",
+          "error",
+          null,
+          null
+        ],
+        "logs": {
+          "alice": [],
+          "mallory": [],
+          "dave": [
+            "alice (direct): welcome"
+          ]
+        }
+      }
+    },
+    {
+      "name": "joining twice is rejected and a rejoined user receives again",
+      "ops": [
+        [
+          "join",
+          "alice"
+        ],
+        [
+          "join",
+          "alice"
+        ],
+        [
+          "join",
+          "bob"
+        ],
+        [
+          "leave",
+          "alice"
+        ],
+        [
+          "send",
+          "bob",
+          "gone"
+        ],
+        [
+          "join",
+          "alice"
+        ],
+        [
+          "send",
+          "bob",
+          "back"
+        ]
+      ],
+      "expected": {
+        "results": [
+          null,
+          "error",
+          null,
+          null,
+          0,
+          null,
+          1
+        ],
+        "logs": {
+          "alice": [
+            "bob: back"
+          ],
+          "bob": []
+        }
+      }
+    },
+    {
+      "name": "a lone sender reaches nobody",
+      "ops": [
+        [
+          "join",
+          "alice"
+        ],
+        [
+          "send",
+          "alice",
+          "echo?"
+        ]
+      ],
+      "expected": {
+        "results": [
+          null,
+          0
+        ],
+        "logs": {
+          "alice": []
+        }
+      }
+    }
+  ]
+}

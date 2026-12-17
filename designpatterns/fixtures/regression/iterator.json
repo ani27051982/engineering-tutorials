@@ -1,0 +1,345 @@
+{
+  "cases": [
+    {
+      "name": "forward visits songs in insertion order",
+      "songs": [
+        {
+          "title": "Blue Train",
+          "genre": "jazz"
+        },
+        {
+          "title": "Paranoid",
+          "genre": "rock"
+        },
+        {
+          "title": "So What",
+          "genre": "jazz"
+        },
+        {
+          "title": "Clair de Lune",
+          "genre": "classical"
+        },
+        {
+          "title": "Back in Black",
+          "genre": "rock"
+        }
+      ],
+      "iterator": {
+        "kind": "forward"
+      },
+      "ops": [
+        [
+          "has_next"
+        ],
+        [
+          "next"
+        ],
+        [
+          "next"
+        ],
+        [
+          "drain"
+        ],
+        [
+          "has_next"
+        ],
+        [
+          "next"
+        ]
+      ],
+      "expected": [
+        true,
+        "Blue Train",
+        "Paranoid",
+        [
+          "So What",
+          "Clair de Lune",
+          "Back in Black"
+        ],
+        false,
+        "error"
+      ]
+    },
+    {
+      "name": "reverse visits songs from last to first",
+      "songs": [
+        {
+          "title": "Blue Train",
+          "genre": "jazz"
+        },
+        {
+          "title": "Paranoid",
+          "genre": "rock"
+        },
+        {
+          "title": "So What",
+          "genre": "jazz"
+        },
+        {
+          "title": "Clair de Lune",
+          "genre": "classical"
+        },
+        {
+          "title": "Back in Black",
+          "genre": "rock"
+        }
+      ],
+      "iterator": {
+        "kind": "reverse"
+      },
+      "ops": [
+        [
+          "next"
+        ],
+        [
+          "drain"
+        ],
+        [
+          "has_next"
+        ],
+        [
+          "next"
+        ]
+      ],
+      "expected": [
+        "Back in Black",
+        [
+          "Clair de Lune",
+          "So What",
+          "Paranoid",
+          "Blue Train"
+        ],
+        false,
+        "error"
+      ]
+    },
+    {
+      "name": "genre filter skips other genres and has_next never advances",
+      "songs": [
+        {
+          "title": "Blue Train",
+          "genre": "jazz"
+        },
+        {
+          "title": "Paranoid",
+          "genre": "rock"
+        },
+        {
+          "title": "So What",
+          "genre": "jazz"
+        },
+        {
+          "title": "Clair de Lune",
+          "genre": "classical"
+        },
+        {
+          "title": "Back in Black",
+          "genre": "rock"
+        }
+      ],
+      "iterator": {
+        "kind": "genre",
+        "genre": "rock"
+      },
+      "ops": [
+        [
+          "has_next"
+        ],
+        [
+          "has_next"
+        ],
+        [
+          "next"
+        ],
+        [
+          "has_next"
+        ],
+        [
+          "next"
+        ],
+        [
+          "has_next"
+        ],
+        [
+          "next"
+        ]
+      ],
+      "expected": [
+        true,
+        true,
+        "Paranoid",
+        true,
+        "Back in Black",
+        false,
+        "error"
+      ]
+    },
+    {
+      "name": "paged iterator fetches pages lazily",
+      "songs": [
+        {
+          "title": "Track 1",
+          "genre": "pop"
+        },
+        {
+          "title": "Track 2",
+          "genre": "pop"
+        },
+        {
+          "title": "Track 3",
+          "genre": "pop"
+        },
+        {
+          "title": "Track 4",
+          "genre": "pop"
+        },
+        {
+          "title": "Track 5",
+          "genre": "pop"
+        }
+      ],
+      "iterator": {
+        "kind": "paged",
+        "page_size": 2
+      },
+      "ops": [
+        [
+          "fetches"
+        ],
+        [
+          "has_next"
+        ],
+        [
+          "fetches"
+        ],
+        [
+          "next"
+        ],
+        [
+          "next"
+        ],
+        [
+          "fetches"
+        ],
+        [
+          "has_next"
+        ],
+        [
+          "fetches"
+        ],
+        [
+          "drain"
+        ],
+        [
+          "fetches"
+        ],
+        [
+          "next"
+        ],
+        [
+          "fetches"
+        ]
+      ],
+      "expected": [
+        0,
+        true,
+        1,
+        "Track 1",
+        "Track 2",
+        1,
+        true,
+        2,
+        [
+          "Track 3",
+          "Track 4",
+          "Track 5"
+        ],
+        3,
+        "error",
+        3
+      ]
+    },
+    {
+      "name": "paged iterator does not fetch past the last full page",
+      "songs": [
+        {
+          "title": "Track 1",
+          "genre": "pop"
+        },
+        {
+          "title": "Track 2",
+          "genre": "pop"
+        },
+        {
+          "title": "Track 3",
+          "genre": "pop"
+        },
+        {
+          "title": "Track 4",
+          "genre": "pop"
+        }
+      ],
+      "iterator": {
+        "kind": "paged",
+        "page_size": 2
+      },
+      "ops": [
+        [
+          "drain"
+        ],
+        [
+          "fetches"
+        ],
+        [
+          "has_next"
+        ],
+        [
+          "fetches"
+        ]
+      ],
+      "expected": [
+        [
+          "Track 1",
+          "Track 2",
+          "Track 3",
+          "Track 4"
+        ],
+        2,
+        false,
+        2
+      ]
+    },
+    {
+      "name": "paged iterator over an empty playlist fetches one page",
+      "songs": [],
+      "iterator": {
+        "kind": "paged",
+        "page_size": 3
+      },
+      "ops": [
+        [
+          "fetches"
+        ],
+        [
+          "has_next"
+        ],
+        [
+          "fetches"
+        ],
+        [
+          "next"
+        ],
+        [
+          "fetches"
+        ]
+      ],
+      "expected": [
+        0,
+        false,
+        1,
+        "error",
+        1
+      ]
+    }
+  ]
+}

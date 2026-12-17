@@ -1,0 +1,334 @@
+{
+  "cases": [
+    {
+      "name": "undo restores text and cursor",
+      "max_history": 10,
+      "ops": [
+        [
+          "type",
+          "Hello"
+        ],
+        [
+          "save"
+        ],
+        [
+          "type",
+          " World"
+        ],
+        [
+          "text"
+        ],
+        [
+          "undo"
+        ],
+        [
+          "text"
+        ],
+        [
+          "cursor"
+        ],
+        [
+          "history_size"
+        ]
+      ],
+      "expected": [
+        null,
+        1,
+        null,
+        "Hello World",
+        null,
+        "Hello",
+        5,
+        0
+      ]
+    },
+    {
+      "name": "undo with nothing saved is an error and changes nothing",
+      "max_history": 10,
+      "ops": [
+        [
+          "type",
+          "abc"
+        ],
+        [
+          "undo"
+        ],
+        [
+          "text"
+        ],
+        [
+          "cursor"
+        ]
+      ],
+      "expected": [
+        null,
+        "error",
+        "abc",
+        3
+      ]
+    },
+    {
+      "name": "history drops the oldest snapshot when full",
+      "max_history": 2,
+      "ops": [
+        [
+          "type",
+          "a"
+        ],
+        [
+          "save"
+        ],
+        [
+          "type",
+          "b"
+        ],
+        [
+          "save"
+        ],
+        [
+          "type",
+          "c"
+        ],
+        [
+          "save"
+        ],
+        [
+          "type",
+          "d"
+        ],
+        [
+          "undo"
+        ],
+        [
+          "text"
+        ],
+        [
+          "undo"
+        ],
+        [
+          "text"
+        ],
+        [
+          "undo"
+        ],
+        [
+          "text"
+        ]
+      ],
+      "expected": [
+        null,
+        1,
+        null,
+        2,
+        null,
+        2,
+        null,
+        null,
+        "abc",
+        null,
+        "ab",
+        "error",
+        "ab"
+      ]
+    },
+    {
+      "name": "typing and backspace work at the cursor",
+      "max_history": 10,
+      "ops": [
+        [
+          "type",
+          "held"
+        ],
+        [
+          "move",
+          2
+        ],
+        [
+          "type",
+          "LLO WOR"
+        ],
+        [
+          "text"
+        ],
+        [
+          "cursor"
+        ],
+        [
+          "backspace",
+          3
+        ],
+        [
+          "text"
+        ],
+        [
+          "cursor"
+        ],
+        [
+          "backspace",
+          50
+        ],
+        [
+          "text"
+        ],
+        [
+          "cursor"
+        ],
+        [
+          "move",
+          99
+        ],
+        [
+          "move",
+          -1
+        ],
+        [
+          "backspace",
+          -1
+        ],
+        [
+          "cursor"
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        "heLLO WORld",
+        9,
+        null,
+        "heLLO ld",
+        6,
+        null,
+        "ld",
+        0,
+        "error",
+        "error",
+        "error",
+        0
+      ]
+    },
+    {
+      "name": "a snapshot is not changed by later edits",
+      "max_history": 10,
+      "ops": [
+        [
+          "type",
+          "draft"
+        ],
+        [
+          "save"
+        ],
+        [
+          "move",
+          0
+        ],
+        [
+          "type",
+          ">> "
+        ],
+        [
+          "save"
+        ],
+        [
+          "backspace",
+          3
+        ],
+        [
+          "type",
+          "x"
+        ],
+        [
+          "undo"
+        ],
+        [
+          "text"
+        ],
+        [
+          "cursor"
+        ],
+        [
+          "undo"
+        ],
+        [
+          "text"
+        ],
+        [
+          "cursor"
+        ],
+        [
+          "undo"
+        ]
+      ],
+      "expected": [
+        null,
+        1,
+        null,
+        null,
+        2,
+        null,
+        null,
+        null,
+        ">> draft",
+        3,
+        null,
+        "draft",
+        5,
+        "error"
+      ]
+    },
+    {
+      "name": "restoring pops the snapshot so each undo goes further back",
+      "max_history": 3,
+      "ops": [
+        [
+          "save"
+        ],
+        [
+          "type",
+          "one"
+        ],
+        [
+          "save"
+        ],
+        [
+          "type",
+          " two"
+        ],
+        [
+          "history_size"
+        ],
+        [
+          "undo"
+        ],
+        [
+          "history_size"
+        ],
+        [
+          "undo"
+        ],
+        [
+          "text"
+        ],
+        [
+          "cursor"
+        ],
+        [
+          "history_size"
+        ]
+      ],
+      "expected": [
+        1,
+        null,
+        2,
+        null,
+        2,
+        null,
+        1,
+        null,
+        "",
+        0,
+        0
+      ]
+    }
+  ]
+}

@@ -12,4 +12,6 @@ mod fixture_cases;
 mod fixtures;
 mod gof1_bugs;
 mod gof1_fixtures;
+mod gof2_fixtures;
+mod gof2_named_bugs;
 mod named_bugs;

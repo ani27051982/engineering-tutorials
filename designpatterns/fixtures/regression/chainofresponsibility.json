@@ -1,0 +1,86 @@
+{
+  "limits": {
+    "TeamLead": 100000,
+    "Manager": 500000,
+    "Director": 2000000
+  },
+  "order": [
+    "TeamLead",
+    "Manager",
+    "Director"
+  ],
+  "cases": [
+    {
+      "name": "zero amount is approved by the team lead",
+      "inputs": {
+        "amount_cents": 0
+      },
+      "expected": {
+        "approved_by": "TeamLead",
+        "path": [
+          "TeamLead"
+        ]
+      }
+    },
+    {
+      "name": "exactly the team lead limit stays with the team lead",
+      "inputs": {
+        "amount_cents": 100000
+      },
+      "expected": {
+        "approved_by": "TeamLead",
+        "path": [
+          "TeamLead"
+        ]
+      }
+    },
+    {
+      "name": "one cent over the team lead limit goes to the manager",
+      "inputs": {
+        "amount_cents": 100001
+      },
+      "expected": {
+        "approved_by": "Manager",
+        "path": [
+          "TeamLead",
+          "Manager"
+        ]
+      }
+    },
+    {
+      "name": "one cent over the manager limit goes to the director",
+      "inputs": {
+        "amount_cents": 500001
+      },
+      "expected": {
+        "approved_by": "Director",
+        "path": [
+          "TeamLead",
+          "Manager",
+          "Director"
+        ]
+      }
+    },
+    {
+      "name": "over every limit is rejected after the whole chain",
+      "inputs": {
+        "amount_cents": 2000001
+      },
+      "expected": {
+        "approved_by": "rejected",
+        "path": [
+          "TeamLead",
+          "Manager",
+          "Director"
+        ]
+      }
+    },
+    {
+      "name": "negative amount is an error",
+      "inputs": {
+        "amount_cents": -1
+      },
+      "expected": "error"
+    }
+  ]
+}
