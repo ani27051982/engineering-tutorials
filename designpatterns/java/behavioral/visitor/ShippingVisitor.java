@@ -10,6 +10,8 @@ import java.util.List;
  *   <li>electronics: 499 plus 100 per started kilogram;</li>
  *   <li>food: 25 per started 100 g, at least 150.</li>
  * </ul>
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class ShippingVisitor implements CartVisitor {
 

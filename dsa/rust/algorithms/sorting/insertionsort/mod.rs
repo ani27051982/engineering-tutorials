@@ -3,6 +3,8 @@
 //! Grow a sorted prefix one element at a time, sliding each new element
 //! left past every larger one. O(n²) in general, O(n) on sorted input,
 //! O(1) extra space, stable.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cmp::Ordering;
 

@@ -1,4 +1,6 @@
 # Unit tests: Memento (editor snapshots with a bounded history).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("typing inserts at the cursor", {
   e <- Editor$new()

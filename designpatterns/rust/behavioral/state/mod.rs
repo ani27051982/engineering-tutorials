@@ -21,6 +21,8 @@
 //!
 //! An invalid event returns [`TransitionError`] and leaves the order exactly
 //! as it was (`designpatterns/fixtures/regression/state.json`).
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

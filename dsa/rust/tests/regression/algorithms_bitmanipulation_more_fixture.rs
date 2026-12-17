@@ -1,5 +1,7 @@
 //! `algorithms/bitmanipulation.json`: count set bits, power of two, single
 //! number and bitmask subsets. `"error"` means the call must return `Err`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::{boolean, field, int, ints, list, load, result};
 use dsa::algorithms::bitmanipulation::bitmasksubsets::bitmask_subsets;

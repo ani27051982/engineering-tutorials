@@ -1,4 +1,7 @@
-"""Trie (prefix tree) lesson. See README.md in this folder."""
+"""Trie (prefix tree) lesson. See README.md in this folder.
+
+Author: Animesh Kumar Dubey
+"""
 
 from datastructures.trie.trie import Trie
 

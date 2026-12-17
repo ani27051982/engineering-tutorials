@@ -1,3 +1,9 @@
+/**
+ * Application config that provides the router with component input binding and
+ * HttpClient with the activity interceptor.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';

@@ -6,6 +6,8 @@
 //! curl -i http://127.0.0.1:8080/kv/user:1          # note the X-Context header
 //! curl -X POST http://127.0.0.1:8080/admin/fail/b   # then write again and watch the hints
 //! ```
+//!
+//! Author: Animesh Kumar Dubey
 
 use kvstore::cluster::{Cluster, Config};
 use kvstore::http::Server;

@@ -1,3 +1,7 @@
+// Unit tests for consistenthash.go in the load-balancing package.
+//
+// Author: Animesh Kumar Dubey
+
 package lb
 
 import (

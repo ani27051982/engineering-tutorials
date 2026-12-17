@@ -25,6 +25,8 @@
 //! editor.restore(&history.pop().unwrap()).unwrap();
 //! assert_eq!(editor.text(), "Hello");
 //! ```
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::VecDeque;
 use std::fmt;

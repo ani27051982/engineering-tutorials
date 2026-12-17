@@ -1,3 +1,9 @@
+/**
+ * React 15 landing page class component listing each lesson with a router link
+ * and a one-line summary.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { Component } from 'react';
 import { Link } from 'react-router-dom';
 

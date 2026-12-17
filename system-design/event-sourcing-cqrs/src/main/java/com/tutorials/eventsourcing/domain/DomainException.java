@@ -5,6 +5,8 @@ package com.tutorials.eventsourcing.domain;
  *
  * <p>The {@link Reason} lets the HTTP layer pick a status code without parsing
  * messages.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class DomainException extends RuntimeException {
 

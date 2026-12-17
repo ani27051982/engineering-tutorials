@@ -11,6 +11,8 @@ import java.util.Map;
  * only way for another service to learn about credit is the public API: {@link #availableCredit},
  * {@link #reserveCredit} and {@link #releaseCredit}. That is what lets the customer team change
  * how credit is stored (or add rules) without breaking anybody.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class CustomerService {
 

@@ -11,6 +11,8 @@ canary's error rate in the stage exceeds ``threshold_per_mille`` (and at least
 ``min_requests`` were seen), the release rolls back to 0 % by itself. The
 rate is compared in integers, ``errors * 1000 > threshold * requests``, so
 there is no division and no rounding.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

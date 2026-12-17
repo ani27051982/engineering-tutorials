@@ -1,6 +1,8 @@
 //! `algorithms/backtracking.json`: N-Queens (count, and every solution for
 //! n <= 6), sudoku, permutations, subsets and rat in a maze, all in the
 //! exact order the contract fixes. `"error"` means the call must fail.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::{error, field, int, ints, list, load, result, text};
 use dsa::algorithms::backtracking::nqueens::{n_queens_count, n_queens_solutions};

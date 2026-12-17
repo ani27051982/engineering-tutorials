@@ -4,6 +4,8 @@ A file tree (Composite) is shown as widgets made by one theme factory
 (Abstract Factory): one checkbox per text file and an "Open" button. When a
 "theme.changed" event arrives on the EventBus (Observer), the browser swaps
 its factory and redraws; no widget of the old theme survives.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

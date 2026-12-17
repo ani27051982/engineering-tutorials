@@ -1,4 +1,7 @@
-"""Unit tests for the stable hash every router relies on."""
+"""Unit tests for the stable hash every router relies on.
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

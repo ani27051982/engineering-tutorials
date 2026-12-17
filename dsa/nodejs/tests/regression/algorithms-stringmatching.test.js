@@ -1,5 +1,7 @@
 // Regression: fixtures/regression/algorithms/stringmatching.json.
 // Every one of the four search functions must pass every `search` case.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFixture } from '../helpers/fixtures.js';

@@ -1,5 +1,7 @@
 # Regression: dsa/fixtures/regression/algorithms/bitmanipulation.json
 # (count_set_bits, is_power_of_two, single_number, bitmask_subsets).
+#
+# Author: Animesh Kumar Dubey
 
 more_bits_fixture <- read_fixture("algorithms/bitmanipulation.json")
 

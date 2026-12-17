@@ -1,3 +1,8 @@
+/**
+ * Integration tests for override-module.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { INestApplication, Module } from '@nestjs/common';
 import { CLOCK, ClockModule } from '../../src/whats-new/clock.module';
 import { WhatsNewService } from '../../src/whats-new/whats-new.service';

@@ -20,6 +20,8 @@
  * down. So the context carries something that never changes (the store)
  * and each consumer subscribes to it, the same trick react-redux and React
  * Router 4 use.
+ *
+ * @author Animesh Kumar Dubey
  */
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';

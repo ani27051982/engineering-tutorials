@@ -33,6 +33,8 @@ import java.util.concurrent.atomic.AtomicLong;
  *
  * <p>A real system splits these into services (location, dispatch, pricing, trips) and
  * shards them by city; in one process every idea of the five examples is visible.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class RideService {
 

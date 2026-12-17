@@ -1,3 +1,9 @@
+/**
+ * Demo that reads a change event's target value in a timeout, which works now
+ * that React 17 dropped event pooling.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 
 /**

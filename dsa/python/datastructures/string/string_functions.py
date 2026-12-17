@@ -1,6 +1,8 @@
 """Classic string exercises: reverse words, anagram check, run-length encoding, longest common prefix.
 
 Each function is short, but each one has a well-known trap, documented next to it.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

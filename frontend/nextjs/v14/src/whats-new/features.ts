@@ -1,4 +1,9 @@
-/** The headline Next.js 14.x features this page explains, with the release that shipped them. */
+/**
+ * The headline Next.js 14.x features this page explains, with the release that
+ * shipped them.
+ *
+ * @author Animesh Kumar Dubey
+ */
 export const FEATURES = {
   serverActions: {
     title: 'Server Actions are stable',

@@ -6,6 +6,8 @@
 # Inputs are plain values (n, edges, directed, source); the adjacency lists
 # come from algorithms/graphutil/adjacency.R and the priority queue is
 # GraphMinHeap from algorithms/graphutil/graph_min_heap.R.
+#
+# Author: Animesh Kumar Dubey
 
 #' Shortest path lengths from `source` (Dijkstra, binary heap).
 #'

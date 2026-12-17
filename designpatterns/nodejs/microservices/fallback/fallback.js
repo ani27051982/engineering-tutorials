@@ -12,6 +12,8 @@
  * step. Behaviour matches `fixtures/regression/fallback.json`.
  *
  * @module microservices/fallback/fallback
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Where a value came from (the fixture spelling). */

@@ -1,3 +1,9 @@
+/**
+ * NestJS module providing an injectable clock token, so tests can swap the
+ * whole module for a frozen clock.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Module } from '@nestjs/common';
 
 /** Injection token for "what time is it", so tests can freeze time. */

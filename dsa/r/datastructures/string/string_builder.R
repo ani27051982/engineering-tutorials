@@ -16,6 +16,8 @@
 #
 # Invariants: 0 <= len <= capacity; capacity starts at 16 and only doubles
 # (repeatedly, until the new text fits); clear() keeps the capacity.
+#
+# Author: Animesh Kumar Dubey
 
 #' Mutable string buffer with doubling capacity.
 #'

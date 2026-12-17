@@ -1,4 +1,6 @@
 # Unit tests: datastructures/disjointset (DisjointSet)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("n singletons to start with", {
   ds <- DisjointSet$new(4)

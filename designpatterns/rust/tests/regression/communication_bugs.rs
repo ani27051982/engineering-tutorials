@@ -1,6 +1,8 @@
 //! Named regression tests for the microservices communication lessons: one
 //! per bug that is easy to reintroduce. The test name is the bug; the comment
 //! says how it would creep back in.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::RefCell;
 use std::rc::Rc;

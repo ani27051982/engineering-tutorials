@@ -1,3 +1,9 @@
+/**
+ * Authentication service that checks demo credentials, keeps the signed-in user
+ * in a BehaviorSubject and persists it in sessionStorage.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, defer, Observable, of } from 'rxjs';
 

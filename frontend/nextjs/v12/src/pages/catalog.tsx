@@ -1,3 +1,9 @@
+/**
+ * Catalog page whose getServerSideProps loads products on the server and
+ * renders the catalogue view or an error alert.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { GetServerSideProps } from 'next';
 import Head from 'next/head';
 import { CatalogView } from '@/catalog/CatalogView';

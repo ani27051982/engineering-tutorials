@@ -1,4 +1,7 @@
-"""Event Sourcing: a bank account rebuilt from an append-only, versioned event store."""
+"""Event Sourcing: a bank account rebuilt from an append-only, versioned event store.
+
+Author: Animesh Kumar Dubey
+"""
 
 from microservices.eventsourcing.bank_account import (
     AccountClosed,

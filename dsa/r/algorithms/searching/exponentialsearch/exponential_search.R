@@ -5,6 +5,8 @@
 #
 # Positions in results are 0-based and -1 means "not found", exactly like
 # the other five languages (see dsa/r/README.md).
+#
+# Author: Animesh Kumar Dubey
 
 #' Exponential search returning the LEFTMOST match.
 #'

@@ -13,6 +13,8 @@
 //
 // Go's standard library offers container/heap, an interface-based version of
 // the same algorithm; this package spells the sifts out.
+//
+// Author: Animesh Kumar Dubey
 package heap
 
 import "errors"

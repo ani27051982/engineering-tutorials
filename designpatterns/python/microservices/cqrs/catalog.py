@@ -16,6 +16,8 @@ The read side is *eventually consistent*: after a command, the view shows the
 old data until :meth:`CatalogProjector.project` runs. Here that step is
 explicit so tests can observe the stale read; in production a background
 worker runs it continuously and the lag is usually milliseconds.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -4,6 +4,8 @@ package com.tutorials.messagequeue.group;
  * A member quoted an old generation: the group rebalanced since it last asked, so the
  * partitions it thinks it owns may belong to someone else now. The member must fetch
  * its new assignment and resume from the committed offsets.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class IllegalGenerationException extends RuntimeException {
 

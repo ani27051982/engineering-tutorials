@@ -21,6 +21,8 @@
  * and the message's overall status is the *weakest* recipient's (the
  * double tick turns blue only when everyone has read it).
  * @module receipts
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Receipt states, weakest first. */

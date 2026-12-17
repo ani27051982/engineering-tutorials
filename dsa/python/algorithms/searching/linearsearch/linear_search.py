@@ -1,4 +1,7 @@
-"""Linear search: look at every element in turn."""
+"""Linear search: look at every element in turn.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

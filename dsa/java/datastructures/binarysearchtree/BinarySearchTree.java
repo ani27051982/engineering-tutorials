@@ -21,6 +21,8 @@ import java.util.Objects;
  * size O(1). The recursive methods use O(h) call-stack space.
  *
  * @param <T> value type; must be mutually comparable and non-null
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class BinarySearchTree<T extends Comparable<? super T>> {
 

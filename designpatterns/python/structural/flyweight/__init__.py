@@ -1,4 +1,7 @@
-"""Flyweight pattern: a forest whose trees share their ``TreeType``."""
+"""Flyweight pattern: a forest whose trees share their ``TreeType``.
+
+Author: Animesh Kumar Dubey
+"""
 
 from structural.flyweight.forest import (
     COORDINATE_BYTES,

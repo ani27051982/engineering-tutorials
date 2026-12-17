@@ -1,3 +1,7 @@
+// Unit tests for permutations.go in the permutations package.
+//
+// Author: Animesh Kumar Dubey
+
 package permutations
 
 import (

@@ -17,6 +17,8 @@ inverse Ackermann function α is below 5 for any n that fits in memory):
 
 Typical uses: Kruskal's minimum spanning tree, connected components of a
 growing graph, cycle detection in undirected graphs, grouping equivalent items.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -2,6 +2,8 @@
 #
 # Binary search on the answer, worked example 2: the smallest ship capacity
 # that delivers all packages, in order, within a number of days.
+#
+# Author: Animesh Kumar Dubey
 
 #' Days needed to ship `weights` in order with a given capacity (greedy).
 #'

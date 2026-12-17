@@ -16,6 +16,8 @@
  * the stale read; in production a background worker runs it continuously.
  *
  * @module microservices/cqrs/cqrs
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** The write model refused a command; no event was recorded. */

@@ -2,6 +2,8 @@
  * Edit (Levenshtein) distance with two rolling rows.
  *
  * @module algorithms/dynamicprogramming/editdistance/edit-distance
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

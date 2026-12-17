@@ -1,5 +1,7 @@
 //! Fixture cases for Template Method, Visitor and Interpreter
 //! (`templatemethod.json`, `visitor.json`, `interpreter.json`).
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::HashMap;
 

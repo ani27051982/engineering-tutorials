@@ -12,6 +12,8 @@
 #   * nobody approving gives approved_by = REJECTED ("rejected");
 #   * a negative amount raises `invalid_amount_error` before any handler
 #     looks at it (zero is a valid claim).
+#
+# Author: Animesh Kumar Dubey
 
 #' Value of `approved_by` when nobody in the chain could approve.
 REJECTED <- "rejected"

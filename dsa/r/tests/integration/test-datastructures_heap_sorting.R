@@ -2,6 +2,8 @@
 # MinHeap$drain() is heap sort; it must agree with heap_sort (the in-place
 # array version in algorithms/sorting/heapsort) and merge_sort. The stable
 # PriorityQueue must agree with a stable sort of (priority, insertion order).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("MinHeap drain equals heap_sort and merge_sort on seeded random input", {
   set.seed(101)

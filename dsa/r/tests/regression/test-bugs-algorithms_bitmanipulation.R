@@ -1,4 +1,6 @@
 # Regression: named bugs in the bit-manipulation lessons.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("count_set_bits rejects negative input instead of looping forever", {
   expect_error(count_set_bits(-1), class = "tutorial_value_error")

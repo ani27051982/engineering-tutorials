@@ -1,4 +1,6 @@
 // Unit tests for algorithms/sorting/selectionsort.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { selectionSort } from '../../../../../algorithms/sorting/selectionsort/selection-sort.js';

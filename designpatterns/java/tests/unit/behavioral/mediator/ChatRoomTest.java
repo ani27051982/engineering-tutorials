@@ -14,6 +14,11 @@ import java.util.Map;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Unit tests for ChatRoom.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class ChatRoomTest {
 

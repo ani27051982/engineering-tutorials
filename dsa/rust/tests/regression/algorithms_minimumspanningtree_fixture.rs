@@ -3,6 +3,8 @@
 //! `total_weight` and `edge_count`, and `normalised_edges` when
 //! `mst_unique` is true (with several MSTs it may pick another one); its
 //! edges must also form a forest. An invalid graph fails for both.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::core_regression_helpers::{name, signed_edges, vertex_count};
 use crate::support::{boolean, field, int, list, load, uint};

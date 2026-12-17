@@ -1,3 +1,9 @@
+/**
+ * Class-based CanActivate guard that redirects signed-out users to the login
+ * page before the dashboard loads.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Injectable } from '@angular/core';
 import { CanActivate, Router, UrlTree } from '@angular/router';
 

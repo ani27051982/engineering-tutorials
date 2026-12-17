@@ -13,6 +13,8 @@ puts one trace back together as a tree, with durations and the critical path
 Time comes from an injected clock (integer milliseconds) and ids from an
 injected :class:`IdGenerator`, so every test is deterministic. Behaviour
 matches ``fixtures/regression/distributedtracing.json``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

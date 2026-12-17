@@ -1,5 +1,7 @@
 # Regression: fixtures/regression/ratelimiter.json.
 # Every op carries the clock time first: set the clock, then call.
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("ratelimiter")
 

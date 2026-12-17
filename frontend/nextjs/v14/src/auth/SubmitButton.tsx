@@ -1,3 +1,9 @@
+/**
+ * Client submit button that uses useFormStatus to disable itself and set aria-
+ * busy while its form's action runs.
+ *
+ * @author Animesh Kumar Dubey
+ */
 'use client';
 
 import type { ReactNode } from 'react';

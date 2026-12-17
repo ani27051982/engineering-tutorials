@@ -3,7 +3,12 @@ package microservices.correlationid;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Case-insensitive header helpers shared by {@link Request} and {@link Response}. */
+/**
+ * Case-insensitive header helpers shared by {@link Request} and {@link
+ * Response}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 final class Headers {
 
     private Headers() {

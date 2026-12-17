@@ -3,6 +3,8 @@
 //! Grow a set of vertices whose shortest distance is final, always settling
 //! next the unsettled vertex with the smallest tentative distance (taken
 //! from a min-heap). O((V + E) log V) time with a binary heap.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::algorithms::graphutil::{check_vertex, weighted_adjacency, Edge};
 use crate::DsaError;

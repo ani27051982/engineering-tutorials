@@ -1,3 +1,7 @@
+// Unit tests for factorymethod.go in the factorymethod package.
+//
+// Author: Animesh Kumar Dubey
+
 package factorymethod_test
 
 import (

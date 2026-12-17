@@ -1,5 +1,7 @@
 //! Named regression tests for the gof1 patterns (Abstract Factory, Bridge,
 //! Composite, Flyweight). The test name is the bug it guards against.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::rc::Rc;
 

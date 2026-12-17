@@ -1,5 +1,7 @@
 # Regression: fixtures/regression/fallback.json.
 # Each request scripts what the primary does: return `value` or fail.
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("fallback")
 

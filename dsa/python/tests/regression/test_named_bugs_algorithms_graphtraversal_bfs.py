@@ -1,4 +1,7 @@
-"""Named regressions: BFS marks on enqueue; DFS keeps the recursive neighbour order."""
+"""Named regressions: BFS marks on enqueue; DFS keeps the recursive neighbour order.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

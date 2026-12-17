@@ -1,3 +1,9 @@
+/**
+ * Demo showing takeUntilDestroyed and DestroyRef.onDestroy closing a listener's
+ * subscription when the listener component is destroyed.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NgFor, NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';

@@ -9,6 +9,8 @@ package com.tutorials.payments.payment;
  *   settle (charge):  Dr cash 97.80, Dr psp_fees 2.20 / Cr psp_receivable 100.00
  *   settle (refund):  Dr psp_receivable 30.00 / Cr cash 30.00
  * </pre>
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Accounts {
 

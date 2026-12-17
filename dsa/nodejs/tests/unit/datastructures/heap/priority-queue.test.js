@@ -1,4 +1,6 @@
 // Unit tests for datastructures/heap/priority-queue: stable min-priority queue.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { PriorityQueue } from '../../../../datastructures/heap/priority-queue.js';

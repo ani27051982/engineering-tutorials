@@ -1,6 +1,10 @@
 package structural.proxy;
 
-/** The subject interface: both the real service and its proxies implement it. */
+/**
+ * The subject interface: both the real service and its proxies implement it.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public interface DataService {
 
     /**

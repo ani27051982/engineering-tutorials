@@ -9,6 +9,8 @@ import java.util.stream.IntStream;
 /**
  * Activity selection: the largest set of mutually compatible activities, chosen greedily by
  * earliest finish time. O(n log n) time, O(n) space.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class ActivitySelection {
 

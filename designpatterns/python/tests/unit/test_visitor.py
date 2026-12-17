@@ -1,4 +1,7 @@
-"""Unit tests for the Visitor pattern (behavioral/visitor)."""
+"""Unit tests for the Visitor pattern (behavioral/visitor).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -7,6 +7,8 @@ import java.util.List;
  *
  * @param items the songs on this page
  * @param hasMore whether a later page exists
+ *
+ * @author Animesh Kumar Dubey
  */
 public record SongPage(List<Song> items, boolean hasMore) {
 

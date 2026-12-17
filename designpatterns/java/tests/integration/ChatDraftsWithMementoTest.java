@@ -16,6 +16,8 @@ import org.junit.jupiter.api.Test;
  * Messages composed in the memento {@link Editor} and sent through the mediator {@link ChatRoom}.
  * A typo is undone through {@link History}; a draft the room rejects is restored from the snapshot
  * taken just before sending, instead of being lost.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class ChatDraftsWithMementoTest {

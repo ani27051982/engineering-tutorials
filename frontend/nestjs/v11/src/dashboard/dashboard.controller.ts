@@ -1,3 +1,9 @@
+/**
+ * NestJS controller for the signed-in dashboard, serving cached stats and
+ * orders filtered by status and a ParseDatePipe start date.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { CacheInterceptor, CacheTTL } from '@nestjs/cache-manager';
 import { Controller, Get, ParseDatePipe, Query, UseInterceptors } from '@nestjs/common';
 import { DashboardStats, Order } from '../logic/dashboard';

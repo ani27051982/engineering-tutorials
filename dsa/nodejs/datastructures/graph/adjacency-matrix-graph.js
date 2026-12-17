@@ -12,6 +12,8 @@
  * both `matrix[u][v]` and `matrix[v][u]`, so the matrix is symmetric.
  *
  * @module datastructures/graph/adjacency-matrix-graph
+ *
+ * @author Animesh Kumar Dubey
  */
 import { checkGraphVertex, checkNewEdge, checkVertexCount } from './graph-checks.js';
 

@@ -1,4 +1,6 @@
 // Unit tests for datastructures/hashtable/hash-bucket: bucket function and load-factor rule.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {

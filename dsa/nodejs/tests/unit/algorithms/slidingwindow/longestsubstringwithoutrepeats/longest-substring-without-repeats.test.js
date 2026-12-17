@@ -1,4 +1,6 @@
 // Unit tests for algorithms/slidingwindow/longestsubstringwithoutrepeats.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { longestSubstringWithoutRepeats } from '../../../../../algorithms/slidingwindow/longestsubstringwithoutrepeats/longest-substring-without-repeats.js';

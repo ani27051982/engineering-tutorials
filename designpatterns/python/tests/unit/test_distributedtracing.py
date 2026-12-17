@@ -1,4 +1,7 @@
-"""Unit tests for distributed tracing (microservices/distributedtracing)."""
+"""Unit tests for distributed tracing (microservices/distributedtracing).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

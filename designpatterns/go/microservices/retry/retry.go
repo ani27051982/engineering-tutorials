@@ -9,6 +9,8 @@
 // nobody. Sleeping is injected so tests record delays instead of waiting,
 // and an optional jitter hook (default: none) can spread retries of many
 // clients apart. Behaviour matches fixtures/regression/retry.json.
+//
+// Author: Animesh Kumar Dubey
 package retry
 
 import (

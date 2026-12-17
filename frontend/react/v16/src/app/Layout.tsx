@@ -1,3 +1,9 @@
+/**
+ * Page frame with NavLink navigation for the six pages and a signed-in status
+ * line read from the session hook.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useSession } from '../auth/session';

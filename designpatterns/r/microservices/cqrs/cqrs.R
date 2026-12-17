@@ -10,6 +10,8 @@
 # only when project() runs, so it can be stale (eventually consistent).
 #
 # A refused command signals a `command_rejected_error` and records nothing.
+#
+# Author: Animesh Kumar Dubey
 
 cqrs_reject <- function(msg) stop(errorCondition(msg, class = "command_rejected_error"))
 

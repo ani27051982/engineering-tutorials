@@ -11,6 +11,8 @@
 #   * head is NULL  <=>  tail is NULL  <=>  count == 0
 #   * tail$next_node is always NULL
 #   * following next_node from head visits exactly `count` nodes, ending at tail
+#
+# Author: Animesh Kumar Dubey
 
 #' Create one list node.
 #'

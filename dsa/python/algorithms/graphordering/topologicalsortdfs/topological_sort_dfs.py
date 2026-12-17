@@ -1,4 +1,7 @@
-"""Topological sort as the reverse post-order of an (iterative) depth-first search."""
+"""Topological sort as the reverse post-order of an (iterative) depth-first search.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

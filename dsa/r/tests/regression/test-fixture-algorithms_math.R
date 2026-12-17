@@ -1,5 +1,7 @@
 # Regression: dsa/fixtures/regression/algorithms/math.json
 # (gcd_lcm, sieve, fast_power, mod_inverse).
+#
+# Author: Animesh Kumar Dubey
 
 more_math_fixture <- read_fixture("algorithms/math.json")
 

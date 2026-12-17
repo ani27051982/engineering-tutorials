@@ -1,6 +1,10 @@
 package creational.abstractfactory;
 
-/** Abstract product B of the widget kit: a labelled checkbox of one theme. */
+/**
+ * Abstract product B of the widget kit: a labelled checkbox of one theme.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public interface Checkbox {
 
     /**

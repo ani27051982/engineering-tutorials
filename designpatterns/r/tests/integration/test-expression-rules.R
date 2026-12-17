@@ -6,6 +6,8 @@
 #    so a rule written as text in a config file drops into price_line_item().
 # 2. ExpressionShippingVisitor is a new cart operation (no item class
 #    changes) whose per-kind rules are expressions over `price` and `weight`.
+#
+# Author: Animesh Kumar Dubey
 
 #' A pricing strategy whose formula is an interpreted expression. The rule
 #' is parsed once, when the strategy is built, so a bad rule fails at load

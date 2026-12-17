@@ -10,6 +10,8 @@
 // wrapping an apigateway.Handler.
 //
 // Behaviour matches fixtures/regression/sidecar.json.
+//
+// Author: Animesh Kumar Dubey
 package sidecar
 
 import (

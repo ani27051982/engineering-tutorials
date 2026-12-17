@@ -1,3 +1,9 @@
+/**
+ * Demo component that creates and clears greeting cards at run time with
+ * ViewContainerRef.createComponent and no factory resolver.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, ViewChild, ViewContainerRef } from '@angular/core';
 
 import { GreetingCardComponent } from './greeting-card.component';

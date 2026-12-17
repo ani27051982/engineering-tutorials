@@ -2,6 +2,8 @@
 //! total weight and edge count (`n − components`, using the
 //! connected-components lesson) on seeded random graphs, including
 //! negative weights, self-loops and parallel edges.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::algorithms::graphtraversal::connectedcomponents::connected_components;

@@ -1,6 +1,8 @@
 # Integration (DS): both hash tables agree with R's built-in hash map (an
 # environment created with new.env(hash = TRUE)) on seeded random
 # put/get/remove/contains operations, and with each other on capacity.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("chaining and probing tables agree with an environment used as a map", {
   set.seed(501)

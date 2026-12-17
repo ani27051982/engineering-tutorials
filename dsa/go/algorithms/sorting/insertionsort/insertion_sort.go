@@ -3,6 +3,8 @@
 // Like every sort in this repo it returns a NEW sorted slice and never
 // modifies its input. That costs O(n) extra memory but means callers can pass
 // a slice they still need.
+//
+// Author: Animesh Kumar Dubey
 package insertionsort
 
 import "cmp"

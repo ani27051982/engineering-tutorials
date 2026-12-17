@@ -6,6 +6,8 @@ import java.util.Map;
 /**
  * Anti-pattern, kept for comparison: one database that every service reads and writes. This is
  * what Database per Service avoids; see {@link SharedDatabaseOrderService}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class SharedDatabase {
 

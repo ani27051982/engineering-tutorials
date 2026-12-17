@@ -6,6 +6,8 @@ import java.util.List;
 /**
  * The order-details endpoint: {@code user} (required) + {@code order} (required) +
  * {@code recommendations} (optional), composed with an {@link ApiComposer}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class OrderDetailsComposer {
 

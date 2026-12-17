@@ -1,4 +1,7 @@
-"""Unit tests for the Bulkhead pattern (microservices/bulkhead)."""
+"""Unit tests for the Bulkhead pattern (microservices/bulkhead).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

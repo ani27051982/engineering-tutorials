@@ -1,3 +1,8 @@
+/**
+ * Table showing revenue per category, highest first, with formatted amounts.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { CategoryRevenue } from '@/logic/dashboard';
 import { formatCents } from '@/logic/money';
 

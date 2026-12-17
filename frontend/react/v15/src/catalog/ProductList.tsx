@@ -1,3 +1,9 @@
+/**
+ * PureComponent list of filtered products with prices, stock notes and add-to-
+ * cart buttons, plus a PropTypes product shape.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import PropTypes from 'prop-types';
 import React, { PureComponent } from 'react';
 import { canAdd, type CartState } from '../logic/cart';

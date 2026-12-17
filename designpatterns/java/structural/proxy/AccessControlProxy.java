@@ -6,6 +6,8 @@ import java.util.Set;
  * A protection proxy: checks the caller's role before forwarding. Proxies compose, so an
  * {@code AccessControlProxy} in front of a {@link CachingProxy} checks permissions on every call
  * yet still benefits from the cache.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class AccessControlProxy implements DataService {
 

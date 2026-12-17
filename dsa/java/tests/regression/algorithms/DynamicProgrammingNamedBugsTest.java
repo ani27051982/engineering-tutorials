@@ -10,7 +10,11 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Named regressions for the dynamic-programming lessons added by the expansion. */
+/**
+ * Named regressions for the dynamic-programming lessons added by the expansion.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class DynamicProgrammingNamedBugsTest {
 

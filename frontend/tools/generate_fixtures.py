@@ -17,6 +17,8 @@ the repo root) and commit the result. CI fails if the files are stale.
 
 Encoding: ``null`` means "returns nothing", ``"error"`` means "must fail", and
 all money is in integer cents.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

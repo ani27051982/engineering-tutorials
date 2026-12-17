@@ -1,3 +1,7 @@
+// Unit tests for templatemethod.go in the templatemethod package.
+//
+// Author: Animesh Kumar Dubey
+
 package templatemethod_test
 
 import (

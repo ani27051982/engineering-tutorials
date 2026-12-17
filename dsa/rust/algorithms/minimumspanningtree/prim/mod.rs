@@ -4,6 +4,8 @@
 //! that leaves the tree. A min-heap of candidate edges finds that edge
 //! quickly; "lazy" Prim leaves outdated candidates in the heap and skips
 //! them when popped. O(E log E) time, O(V + E) space.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::algorithms::graphutil::check_vertex;
 use crate::DsaError;

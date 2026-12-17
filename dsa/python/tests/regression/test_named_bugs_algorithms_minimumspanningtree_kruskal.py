@@ -1,4 +1,7 @@
-"""Named regressions: Kruskal's tie order and self-loops."""
+"""Named regressions: Kruskal's tie order and self-loops.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

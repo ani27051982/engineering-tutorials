@@ -1,4 +1,6 @@
 // Unit tests for algorithms/graphutil/adjacency (ported from the old Graph construction tests).
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {

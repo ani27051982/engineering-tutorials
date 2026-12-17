@@ -1,3 +1,9 @@
+/**
+ * Defines the orders JSON URL and a fetchOrders function that loads the order
+ * list from the static demo API.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { getJson } from '../app/http';
 import type { Order } from '../logic/dashboard';
 

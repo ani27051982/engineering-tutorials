@@ -6,6 +6,8 @@
 // the freed slots at the start of the backing array, so a long-lived queue
 // keeps reallocating. A circular buffer wraps the write position around to
 // the start and reuses every slot.
+//
+// Author: Animesh Kumar Dubey
 package queue
 
 import "errors"

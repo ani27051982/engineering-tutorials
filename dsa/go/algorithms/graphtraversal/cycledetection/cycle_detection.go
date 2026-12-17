@@ -1,5 +1,7 @@
 // Package cycledetection decides whether a graph contains a cycle, for
 // directed and undirected multigraphs (self-loops and parallel edges allowed).
+//
+// Author: Animesh Kumar Dubey
 package cycledetection
 
 import "tutorials/dsa/algorithms/graphutil"

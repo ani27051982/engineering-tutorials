@@ -1,4 +1,6 @@
 // Unit tests: microservices/apicomposition
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ApiComposer, CompositionError, OrderDetailsComposer } from '../../microservices/apicomposition/api-composition.js';

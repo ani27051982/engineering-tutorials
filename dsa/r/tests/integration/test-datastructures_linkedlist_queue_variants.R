@@ -1,6 +1,8 @@
 # Integration (DS): the three double-ended containers (Deque on a circular
 # buffer, DoublyLinkedList, and CircularLinkedList for the operations it
 # has) behave identically on seeded random operation sequences.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("Deque and DoublyLinkedList agree on random pushes and pops at both ends", {
   set.seed(701)

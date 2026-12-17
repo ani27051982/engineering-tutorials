@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.dynamicprogramming.fibonacci`."""
+"""Unit tests for :mod:`algorithms.dynamicprogramming.fibonacci`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

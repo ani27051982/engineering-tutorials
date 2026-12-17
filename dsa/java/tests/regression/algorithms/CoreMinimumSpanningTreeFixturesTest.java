@@ -26,6 +26,8 @@ import static regression.support.Fixtures.intMatrix;
  * Replays {@code algorithms/minimumspanningtree.json}. Kruskal must match {@code kruskal_edges}
  * exactly (order and orientation). Prim must match the total weight and edge count, be acyclic,
  * and, when the MST is unique, match {@code normalised_edges}.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class CoreMinimumSpanningTreeFixturesTest {

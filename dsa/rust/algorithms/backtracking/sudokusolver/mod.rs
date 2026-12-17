@@ -4,6 +4,8 @@
 //! Backtracking: put the smallest legal digit in the next empty cell, move
 //! on, and undo when a later cell has no legal digit. Exponential in the
 //! worst case, fast on real puzzles because each cell prunes most digits.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

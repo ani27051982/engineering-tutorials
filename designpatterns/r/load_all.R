@@ -8,6 +8,8 @@
 # from earlier files (http_response() and prefix_matches() from apigateway.R,
 # stable_bucket() from canary.R), so keep this order. A stable order also
 # keeps any accidental name clash deterministic: later files win.
+#
+# Author: Animesh Kumar Dubey
 
 library(R6)
 

@@ -3,6 +3,8 @@ package algorithms.stringmatching.manacher;
 /**
  * Manacher's algorithm: the longest palindromic substring in linear time, by reusing the
  * mirror image of palindromes already found. O(n) time.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Manacher {
 

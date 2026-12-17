@@ -1,4 +1,7 @@
-"""Unit tests for the Publish-Subscribe pattern (microservices/pubsub)."""
+"""Unit tests for the Publish-Subscribe pattern (microservices/pubsub).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

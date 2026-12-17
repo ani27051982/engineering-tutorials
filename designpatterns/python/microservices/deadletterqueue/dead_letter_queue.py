@@ -15,6 +15,8 @@ attempt budget.
 
 Everything is in memory and synchronous; a real broker (SQS, RabbitMQ, Kafka
 with a DLQ topic) also adds delays between attempts.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -1,3 +1,9 @@
+/**
+ * React 15 class dashboard that loads orders in componentDidMount, shows
+ * derived revenue statistics and a category table, and signs out.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import type { RouteComponentProps } from 'react-router-dom';

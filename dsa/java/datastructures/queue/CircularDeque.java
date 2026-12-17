@@ -29,6 +29,8 @@ import java.util.Objects;
  * {@link #toList} (O(n)). Space O(n).
  *
  * @param <T> element type
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class CircularDeque<T> {
 

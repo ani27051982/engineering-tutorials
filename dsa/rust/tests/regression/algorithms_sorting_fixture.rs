@@ -6,6 +6,8 @@
 //! `algorithms_sorting_bubblesort_fixture.rs`, that calls
 //! `crate::support::check_sorting_fixture` with its own table, instead of
 //! editing this one.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::{check_sorting_fixture, Sorter};
 use dsa::algorithms::sorting::countingsort::counting_sort;

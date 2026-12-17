@@ -1,4 +1,6 @@
 # Unit tests: algorithms/searching/binarysearchonanswer (integer_sqrt, ship_within_days, min_eating_speed)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("integer_sqrt is floor(sqrt(n))", {
   for (n in c(0:50, 99, 100, 101, 2^40)) expect_equal(integer_sqrt(n), floor(sqrt(n)))

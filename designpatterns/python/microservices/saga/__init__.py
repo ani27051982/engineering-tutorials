@@ -1,4 +1,7 @@
-"""Saga pattern: orchestrated steps with compensations run in reverse on failure."""
+"""Saga pattern: orchestrated steps with compensations run in reverse on failure.
+
+Author: Animesh Kumar Dubey
+"""
 
 from microservices.saga.saga import Saga, SagaResult, SagaStatus, SagaStep
 

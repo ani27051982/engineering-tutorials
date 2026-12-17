@@ -1,4 +1,7 @@
-"""Unit tests for :class:`datastructures.balancedtree.RedBlackTree` (CLRS)."""
+"""Unit tests for :class:`datastructures.balancedtree.RedBlackTree` (CLRS).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

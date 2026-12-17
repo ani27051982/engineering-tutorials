@@ -1,6 +1,8 @@
 // Regression: fixtures/regression/apigateway.json
 // Checked twice: on the route table directly, and through the gateway
 // (where each service handler answers with its own name).
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFixture } from '../helpers/fixtures.js';

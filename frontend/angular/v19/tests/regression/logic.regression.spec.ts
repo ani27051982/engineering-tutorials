@@ -5,6 +5,8 @@
  * of them fails here.
  *
  * Generated from frontend/shared/tests: edit it there and run `make sync`.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { formatCents } from '../../src/app/core/logic/money';
 import {

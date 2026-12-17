@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.divideandconquer.strassen`."""
+"""Unit tests for :mod:`algorithms.divideandconquer.strassen`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

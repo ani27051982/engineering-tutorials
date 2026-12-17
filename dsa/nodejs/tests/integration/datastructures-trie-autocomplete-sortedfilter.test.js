@@ -1,5 +1,7 @@
 // DS integration: trie autocomplete equals filtering a sorted word list by prefix,
 // and countPrefix equals the length of that filtered list, through inserts and deletes.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { Trie } from '../../datastructures/trie/trie.js';

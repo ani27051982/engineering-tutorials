@@ -1,4 +1,6 @@
 # Unit tests: algorithms/greedy/activityselection (activity_selection)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("activity_selection picks by earliest finish and returns original indices", {
   acts <- list(c(1, 4), c(3, 5), c(0, 6), c(5, 7), c(3, 9), c(5, 9), c(6, 10), c(8, 11))

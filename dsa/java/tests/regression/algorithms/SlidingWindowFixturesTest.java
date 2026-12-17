@@ -16,7 +16,11 @@ import static regression.algorithms.MoreFixtureSupport.expect;
 import static regression.algorithms.MoreFixtureSupport.name;
 import static regression.support.Fixtures.intArray;
 
-/** Replays {@code algorithms/slidingwindow.json}. */
+/**
+ * Replays {@code algorithms/slidingwindow.json}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class SlidingWindowFixturesTest {
 

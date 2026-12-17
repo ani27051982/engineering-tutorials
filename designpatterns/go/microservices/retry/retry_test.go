@@ -1,3 +1,7 @@
+// Unit tests for retry.go in the retry package.
+//
+// Author: Animesh Kumar Dubey
+
 package retry_test
 
 import (

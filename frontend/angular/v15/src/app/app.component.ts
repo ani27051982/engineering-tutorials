@@ -1,3 +1,9 @@
+/**
+ * Standalone root shell component with the lesson navigation links, marked with
+ * ariaCurrentWhenActive, and the router outlet.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, VERSION } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 

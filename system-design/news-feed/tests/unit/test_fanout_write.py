@@ -1,4 +1,7 @@
-"""Unit tests for example 1, fan-out on write (push)."""
+"""Unit tests for example 1, fan-out on write (push).
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

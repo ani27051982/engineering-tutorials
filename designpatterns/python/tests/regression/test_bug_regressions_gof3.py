@@ -1,6 +1,8 @@
 """Named regressions for Template Method, Visitor and Interpreter.
 
 Each test name states the bug it guards against.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

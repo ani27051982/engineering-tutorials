@@ -16,6 +16,8 @@
 # pointers per neighbour. Forgetting one of them is invisible to to_list()
 # (which only follows next_node) but shows up in to_list_reverse(); that is
 # why the fixtures and the regression tests check both directions.
+#
+# Author: Animesh Kumar Dubey
 
 #' Create one doubly linked node.
 #'

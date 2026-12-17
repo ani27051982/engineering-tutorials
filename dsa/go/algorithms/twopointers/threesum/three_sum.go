@@ -1,5 +1,7 @@
 // Package threesum finds every distinct triplet of values that adds up to a
 // target, with a sort followed by two pointers.
+//
+// Author: Animesh Kumar Dubey
 package threesum
 
 import "slices"

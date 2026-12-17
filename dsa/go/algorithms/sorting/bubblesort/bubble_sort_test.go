@@ -1,3 +1,7 @@
+// Unit tests for bubble_sort.go in the bubblesort package.
+//
+// Author: Animesh Kumar Dubey
+
 package bubblesort
 
 import (

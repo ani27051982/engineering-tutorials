@@ -1,3 +1,9 @@
+/**
+ * Demo logging that a removed child's useEffect cleanup runs after the parent's
+ * layout effect under React 17's asynchronous cleanup.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useEffect, useLayoutEffect, useState } from 'react';
 
 function Child({ onLog }: { onLog: (line: string) => void }) {

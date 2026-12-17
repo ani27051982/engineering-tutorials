@@ -12,6 +12,8 @@
 //
 // The clock is injected so tests are deterministic. Behaviour matches
 // fixtures/regression/servicediscovery.json.
+//
+// Author: Animesh Kumar Dubey
 package servicediscovery
 
 import (

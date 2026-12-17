@@ -19,6 +19,11 @@ import microservices.eventsourcing.RecordedEvent;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Unit tests for EventSourcing.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class EventSourcingTest {
 

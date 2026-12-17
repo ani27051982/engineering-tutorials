@@ -12,6 +12,8 @@
 //! | [`fractionalknapsack`] | `fractional_knapsack` | O(n log n) |
 //! | [`huffmancoding`] | `huffman_codes`, `huffman_total_bits` | O(n log n) |
 //! | [`jobsequencing`] | `job_sequencing` | O(n log n) sort + O(n² log n) worst-case slot search |
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod activityselection;
 pub mod fractionalknapsack;

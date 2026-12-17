@@ -5,6 +5,8 @@
 //! stable, the order produced by the lower digits survives as the tie-break
 //! of the higher ones. O(d · (n + 10)) time for `d` digits, O(n) extra
 //! space, stable.
+//!
+//! Author: Animesh Kumar Dubey
 
 /// The number base: one pass per decimal digit.
 const BASE: u64 = 10;

@@ -6,6 +6,8 @@
  * container (`#root`) instead of `document`, so several React apps (even
  * different React versions) can live on one page. And thanks to the new
  * JSX transform, this file needs no `import React`.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { StrictMode } from 'react';
 import ReactDOM from 'react-dom';

@@ -4,6 +4,8 @@
  * If zone.js crept back in (a polyfill, an import, a test setup), state
  * changed outside signals would start rendering again "by accident" and the
  * tests would stop proving that the app works without zone.js.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { NgZone } from '@angular/core';
 import { TestBed } from '@angular/core/testing';

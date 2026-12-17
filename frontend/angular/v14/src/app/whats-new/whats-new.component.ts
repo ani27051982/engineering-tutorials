@@ -1,3 +1,9 @@
+/**
+ * Standalone What's new page for Angular 14 that hosts the typed forms,
+ * standalone and page title demos and lists other changes.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, VERSION } from '@angular/core';
 
 import { PageTitleDemoComponent } from './demos/page-title-demo.component';

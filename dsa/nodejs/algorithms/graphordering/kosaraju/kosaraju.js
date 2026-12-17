@@ -2,6 +2,8 @@
  * Kosaraju's strongly connected components (two DFS passes).
  *
  * @module algorithms/graphordering/kosaraju/kosaraju
+ *
+ * @author Animesh Kumar Dubey
  */
 import { buildAdjacencyList } from '../../graphutil/adjacency.js';
 import { normaliseGroups } from '../../graphutil/groups.js';

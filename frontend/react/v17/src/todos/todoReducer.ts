@@ -1,6 +1,8 @@
 /**
  * The todo list's reducer: a thin adapter from `useReducer` actions to the
  * shared pure functions in logic/todos.ts.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { addTodo, clearCompleted, initialTodoState, removeTodo, toggleTodo, type TodoState } from '../logic/todos';
 

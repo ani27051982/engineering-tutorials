@@ -1,4 +1,8 @@
-/* Deliberately small: the lessons are about React, not CSS. */
+/*
+ * Deliberately small: the lessons are about React, not CSS.
+ *
+ * @author Animesh Kumar Dubey
+ */
 :root {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;

@@ -13,6 +13,8 @@ import java.util.List;
  * @param recommendations skus, an empty list when there is nothing to recommend, or null when
  *     that optional part failed
  * @param errors names of the optional parts that failed
+ *
+ * @author Animesh Kumar Dubey
  */
 public record OrderDetails(String orderId, String userName, List<OrderLine> items, long totalCents,
                            int itemCount, List<String> recommendations, List<String> errors) {

@@ -10,6 +10,8 @@ import java.util.PriorityQueue;
 /**
  * Dijkstra's single-source shortest paths for non-negative edge weights, with a binary heap.
  * O((V + E) log V) time, O(V + E) space.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Dijkstra {
 

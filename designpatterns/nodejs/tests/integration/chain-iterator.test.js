@@ -2,6 +2,8 @@
 // The chain only exposes nextHandler(); the handlers are collected into an
 // array and walked with ForwardIterator / FilterIterator. The first handler
 // the filter yields must be the one the chain itself picks.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { defaultChain, REJECTED } from '../../behavioral/chainofresponsibility/approval-chain.js';

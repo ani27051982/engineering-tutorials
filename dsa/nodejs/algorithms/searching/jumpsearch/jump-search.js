@@ -2,6 +2,8 @@
  * Jump search on a sorted array.
  *
  * @module algorithms/searching/jumpsearch/jump-search
+ *
+ * @author Animesh Kumar Dubey
  */
 import { integerSqrt } from '../binarysearchonanswer/integer-sqrt.js';
 

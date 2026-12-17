@@ -17,7 +17,12 @@ import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Example 5, query side: the read-model projection on its own (no subscription). */
+/**
+ * Example 5, query side: the read-model projection on its own (no
+ * subscription).
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class AccountSummaryProjectionTest {
 

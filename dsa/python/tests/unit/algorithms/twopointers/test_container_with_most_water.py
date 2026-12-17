@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.twopointers.containerwithmostwater`."""
+"""Unit tests for :mod:`algorithms.twopointers.containerwithmostwater`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,6 @@
 //! `datastructures/array.json`: operation scripts for `DynamicArray`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::{done, error, index_arg, index_or_minus_one, int_arg, result, run_scripts};
 use dsa::datastructures::array::DynamicArray;

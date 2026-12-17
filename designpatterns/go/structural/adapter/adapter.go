@@ -4,6 +4,8 @@
 // Fahrenheit as an int, with a magic number for "disconnected"). The
 // FahrenheitAdapter wraps the legacy type and translates both the unit and
 // the error convention, so neither side has to change.
+//
+// Author: Animesh Kumar Dubey
 package adapter
 
 import (

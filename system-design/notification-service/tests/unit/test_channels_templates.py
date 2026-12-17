@@ -1,4 +1,7 @@
-"""Unit tests for example 1: channels, fake providers and templates."""
+"""Unit tests for example 1: channels, fake providers and templates.
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

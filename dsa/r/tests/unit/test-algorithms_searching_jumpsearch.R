@@ -1,4 +1,6 @@
 # Unit tests: algorithms/searching/jumpsearch (jump_search)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("jump_search finds the leftmost index or -1", {
   xs <- c(0, 1, 1, 2, 3, 5, 8, 13, 21)

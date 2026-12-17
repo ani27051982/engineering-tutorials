@@ -2,6 +2,8 @@
  * Greatest common divisor (Euclid) and least common multiple.
  *
  * @module algorithms/math/gcdlcm/gcd-lcm
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

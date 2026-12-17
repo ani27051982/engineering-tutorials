@@ -2,7 +2,12 @@ package microservices.timeout;
 
 import java.util.function.LongSupplier;
 
-/** A millisecond clock moved by hand, so simulated calls can "take" time without sleeping. */
+/**
+ * A millisecond clock moved by hand, so simulated calls can "take" time without
+ * sleeping.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class ManualClock implements LongSupplier {
 
     private long now;

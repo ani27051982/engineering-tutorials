@@ -8,6 +8,8 @@ import java.util.Map;
  * @param status overall status
  * @param httpStatus 200 or 503
  * @param components per-component results by name, sorted (empty for liveness)
+ *
+ * @author Animesh Kumar Dubey
  */
 public record HealthReport(HealthStatus status, int httpStatus, Map<String, ComponentHealth> components) {
 

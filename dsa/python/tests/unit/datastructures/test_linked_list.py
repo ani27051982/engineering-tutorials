@@ -1,4 +1,7 @@
-"""Unit tests for :class:`datastructures.linkedlist.LinkedList`."""
+"""Unit tests for :class:`datastructures.linkedlist.LinkedList`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

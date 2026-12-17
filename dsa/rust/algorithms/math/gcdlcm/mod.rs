@@ -3,6 +3,8 @@
 //! The greatest common divisor by Euclid's algorithm, the oldest algorithm
 //! still in daily use, and the least common multiple derived from it.
 //! O(log min(|a|, |b|)).
+//!
+//! Author: Animesh Kumar Dubey
 
 /// The greatest common divisor of `a` and `b`, always `>= 0`.
 /// `gcd(a, 0) = |a|` and `gcd(0, 0) = 0` (every number divides 0).

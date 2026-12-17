@@ -1,3 +1,9 @@
+/**
+ * Todo page using useReducer for the list and useState for the form, with
+ * validation, filters and clear completed.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useReducer, useState, type FormEvent } from 'react';
 import { remainingLabel, validateTitle, visibleTodos, type TodoFilter } from '../logic/todos';
 import { initialTodoState, todoReducer } from './todoReducer';

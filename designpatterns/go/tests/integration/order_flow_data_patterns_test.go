@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: order flow data patterns.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

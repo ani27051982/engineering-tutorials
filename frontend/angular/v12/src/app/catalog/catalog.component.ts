@@ -1,3 +1,9 @@
+/**
+ * Catalog page component that combines the product request, an untyped filter
+ * form and the cart into one view model.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { combineLatest, Observable } from 'rxjs';

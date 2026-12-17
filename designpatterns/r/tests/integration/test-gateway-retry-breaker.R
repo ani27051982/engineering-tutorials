@@ -2,6 +2,8 @@
 #
 # One fake clock drives everything: the retry sleeper advances it, and the
 # breaker reads it, so backoff delays really "pass time" for the breaker.
+#
+# Author: Animesh Kumar Dubey
 
 #' Wire gateway, retry, breaker and a controllable backend on a fake clock.
 #' @return list(gw, breaker, clock, backend)

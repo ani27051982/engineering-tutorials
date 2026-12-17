@@ -3,6 +3,8 @@
 # Two-pointer technique: two indices walk through the data (often from both
 # ends towards each other) so that each step discards candidates that can
 # never be the answer, turning an O(n^2) "try every pair" search into O(n).
+#
+# Author: Animesh Kumar Dubey
 
 #' Container with most water.
 #'

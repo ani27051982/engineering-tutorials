@@ -1,6 +1,8 @@
 //! `algorithms/twopointers.json`, the key added in phase 2: `three_sum`
 //! (sorted list of sorted, distinct value triplets). The older keys are
 //! replayed by `algorithms_twopointers_fixture.rs`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::{field, int, ints, list, load, text};
 use dsa::algorithms::twopointers::threesum::three_sum;

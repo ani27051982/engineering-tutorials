@@ -1,3 +1,9 @@
+/**
+ * Todo store service that keeps the list and filter in BehaviorSubjects and
+ * exposes a combined view model built from shared logic.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';

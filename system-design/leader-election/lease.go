@@ -1,3 +1,9 @@
+// Lease-based leader election: injectable clocks, a lock service issuing
+// fencing tokens, fenced and unfenced storage, and a lease-renewing candidate
+// node.
+//
+// Author: Animesh Kumar Dubey
+
 package election
 
 import (

@@ -1,3 +1,9 @@
+/**
+ * Global NestJS guard that verifies the bearer JWT on REST and GraphQL requests
+ * unless the route is marked public.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { GqlContextType, GqlExecutionContext } from '@nestjs/graphql';

@@ -13,6 +13,8 @@
  * `[Light Button: OK]`, `[Dark Checkbox: x Remember me]` (`x` ticked, `_` not).
  *
  * @module creational/abstractfactory/widget-factory
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Thrown by {@link factoryFor} for an unknown or blank theme name. */

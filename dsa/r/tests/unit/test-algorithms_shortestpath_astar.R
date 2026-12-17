@@ -1,4 +1,6 @@
 # Unit tests: algorithms/shortestpath/astar (astar_grid)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("astar_grid finds shortest path lengths", {
   expect_equal(astar_grid(c("...", "...", "..."), c(0, 0), c(2, 2)), 4)

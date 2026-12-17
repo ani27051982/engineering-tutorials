@@ -1,6 +1,8 @@
 // Package scenarios holds the deterministic timelines behind the regression
 // golden files. cmd/golden writes their output to tests/regression/golden
 // and the regression tests replay them, so both always use the same script.
+//
+// Author: Animesh Kumar Dubey
 package scenarios
 
 import (

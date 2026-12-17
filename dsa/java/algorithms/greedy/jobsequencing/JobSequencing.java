@@ -10,6 +10,8 @@ import java.util.stream.IntStream;
  * Job sequencing with deadlines: unit-time jobs, each with a deadline and a profit; schedule a
  * subset to maximise profit. Greedy by profit, each job in the latest free slot before its
  * deadline. O(n log n + n * D) time with a simple slot scan.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class JobSequencing {
 

@@ -1,6 +1,8 @@
 //! Trie + sorting: `autocomplete(prefix)` must equal "sort the distinct
 //! words, keep those that start with the prefix", and `count_prefix` /
 //! `starts_with` must agree with the same filter, also after deletions.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::algorithms::sorting::mergesort::merge_sort;

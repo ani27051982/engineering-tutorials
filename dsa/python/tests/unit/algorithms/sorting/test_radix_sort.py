@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.sorting.radixsort`."""
+"""Unit tests for :mod:`algorithms.sorting.radixsort`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

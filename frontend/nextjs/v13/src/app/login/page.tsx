@@ -1,3 +1,9 @@
+/**
+ * Login route page that sets the title metadata, shows the demo account
+ * credentials and renders the sign-in form.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { Metadata } from 'next';
 import { LoginForm } from '@/auth/LoginForm';
 

@@ -19,6 +19,8 @@
  * `fixtures/regression/bluegreen.json`.
  *
  * @module microservices/bluegreen/blue-green
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Name of the environment that is live at the start. */

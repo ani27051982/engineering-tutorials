@@ -1,3 +1,8 @@
+// Parser for robots.txt with user-agent groups, Allow and Disallow wildcard
+// patterns and the Crawl-delay extension, yielding per-agent policies.
+//
+// Author: Animesh Kumar Dubey
+
 package crawler
 
 import (

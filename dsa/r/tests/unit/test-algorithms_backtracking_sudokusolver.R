@@ -1,4 +1,6 @@
 # Unit tests: algorithms/backtracking/sudokusolver (sudoku_solve)
+#
+# Author: Animesh Kumar Dubey
 
 more_sudoku_solved <- matrix(c(
   5, 3, 4, 6, 7, 8, 9, 1, 2,

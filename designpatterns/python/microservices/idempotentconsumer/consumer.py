@@ -17,6 +17,8 @@ skips a message whose id it already knows. Two details make or break it:
    are forgotten ``retention_ms`` after they were processed (injected clock).
    The window must be longer than the broker's longest redelivery delay,
    because a duplicate that arrives after it is processed again.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

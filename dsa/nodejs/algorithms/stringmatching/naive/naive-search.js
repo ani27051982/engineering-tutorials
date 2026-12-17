@@ -2,6 +2,8 @@
  * Naive (brute-force) string matching: try every alignment.
  *
  * @module algorithms/stringmatching/naive/naive-search
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

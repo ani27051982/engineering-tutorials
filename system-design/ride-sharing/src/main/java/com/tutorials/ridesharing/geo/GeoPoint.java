@@ -5,6 +5,8 @@ package com.tutorials.ridesharing.geo;
  *
  * @param lat latitude, -90 to 90 (north positive)
  * @param lon longitude, -180 to 180 (east positive)
+ *
+ * @author Animesh Kumar Dubey
  */
 public record GeoPoint(double lat, double lon) {
 

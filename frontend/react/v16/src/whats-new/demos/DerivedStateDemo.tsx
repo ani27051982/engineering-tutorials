@@ -1,3 +1,9 @@
+/**
+ * Demo of getDerivedStateFromProps resetting an email draft editor when a
+ * different user is selected.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { Component, useState } from 'react';
 
 interface EditorProps {

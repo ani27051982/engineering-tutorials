@@ -12,6 +12,8 @@ Pick it when reads vastly outnumber writes and follower counts are modest,
 which is most users of most social networks. It breaks down for celebrities:
 one post by an account with 50 million followers means 50 million writes,
 most of them to caches of people who will not open the app today.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

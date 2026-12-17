@@ -16,6 +16,8 @@ import java.util.List;
  * <p>One traversal per component: scan the vertices in ascending order, and every time an
  * unvisited vertex is found, everything reachable from it is one new component. Every vertex and
  * edge is handled once in total, so all components together cost O(V + E).
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class ConnectedComponents {
 

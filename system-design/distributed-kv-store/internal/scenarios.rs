@@ -4,6 +4,8 @@
 //! `tests/regression/golden/`, and the regression suite runs them again and
 //! compares. Both include this one file (`#[path = ...] mod scenarios;`), so
 //! the generator and the tests can never drift apart.
+//!
+//! Author: Animesh Kumar Dubey
 
 use kvstore::cluster::{Cluster, Config, ReadReport, SyncReport, WriteReport};
 use kvstore::hash::hash_str;

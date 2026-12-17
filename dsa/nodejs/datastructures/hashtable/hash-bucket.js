@@ -8,6 +8,8 @@
  * not all collide.
  *
  * @module datastructures/hashtable/hash-bucket
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Capacity (number of buckets or slots) of a brand-new hash table. */

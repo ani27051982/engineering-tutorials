@@ -1,3 +1,9 @@
+/**
+ * Demo component that sends a request labelled through HttpContext and lists
+ * what the API interceptor recorded.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 

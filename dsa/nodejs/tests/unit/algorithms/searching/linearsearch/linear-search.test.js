@@ -1,4 +1,6 @@
 // Unit tests for algorithms/searching/linearsearch.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { linearSearch } from '../../../../../algorithms/searching/linearsearch/linear-search.js';

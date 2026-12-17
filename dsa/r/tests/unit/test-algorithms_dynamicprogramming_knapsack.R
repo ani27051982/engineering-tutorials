@@ -1,4 +1,6 @@
 # Unit tests: algorithms/dynamicprogramming/knapsack (knapsack)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("knapsack takes each item at most once", {
   expect_equal(knapsack(c(1, 3, 4, 5), c(1, 4, 5, 7), 7), 9)

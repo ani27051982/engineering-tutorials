@@ -1,3 +1,8 @@
+// String exercises: reversing word order, anagram checking with a count table,
+// run-length encoding and decoding, and longest common prefix.
+//
+// Author: Animesh Kumar Dubey
+
 package string
 
 import (

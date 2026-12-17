@@ -1,4 +1,6 @@
 # Unit tests: algorithms/backtracking/nqueens (n_queens_solutions, n_queens_count)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("n_queens_solutions lists 4-queens solutions in lexicographic order", {
   expect_identical(n_queens_solutions(4), list(c(1, 3, 0, 2), c(2, 0, 3, 1)))

@@ -3,6 +3,8 @@
 # ("topological": fields kahn and dfs), kosaraju and tarjan
 # ("strongly_connected_components", compared after normalisation, which both
 # functions already produce). "error" in a fixture means the call must fail.
+#
+# Author: Animesh Kumar Dubey
 
 fixture <- read_fixture("algorithms/graphordering.json")
 

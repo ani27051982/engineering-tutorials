@@ -1,4 +1,6 @@
 //! Loading the shared JSON fixtures and small helpers for reading them.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fs;
 use std::path::PathBuf;

@@ -6,6 +6,8 @@ import java.util.Comparator;
 /**
  * Closest pair of points in the plane by divide and conquer. Returns the SQUARED distance, an
  * exact integer for integer coordinates. O(n log n) time, O(n) space.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class ClosestPair {
 

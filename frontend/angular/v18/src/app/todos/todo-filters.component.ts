@@ -1,3 +1,9 @@
+/**
+ * Filter button bar for All, Active and Completed todos that shares the
+ * selected filter two-way through model().
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, model } from '@angular/core';
 
 import { TodoFilter } from '../core/logic/todos';

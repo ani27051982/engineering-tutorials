@@ -2,6 +2,8 @@
  * Binary search on the answer, worked example: integer square root.
  *
  * @module algorithms/searching/binarysearchonanswer/integer-sqrt
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

@@ -1,6 +1,10 @@
 package microservices.pubsub;
 
-/** No subscription has this name. */
+/**
+ * No subscription has this name.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class UnknownSubscriptionException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;

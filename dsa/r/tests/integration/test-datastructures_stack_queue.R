@@ -1,4 +1,6 @@
 # Integration 4a: the tutorial Stack and Queue working together.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("a queue can be reversed with the tutorial stack", {
   q <- Queue$new()

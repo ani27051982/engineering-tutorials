@@ -1,3 +1,8 @@
+// Generic stable merge sort ordered by a comparison function, with a merge
+// helper that takes from the left half on ties.
+//
+// Author: Animesh Kumar Dubey
+
 package mergesort
 
 // MergeSortFunc is MergeSort ordered by compare, which returns a negative

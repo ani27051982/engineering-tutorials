@@ -1,6 +1,10 @@
 package creational.abstractfactory;
 
-/** Concrete factory: makes only dark widgets, so everything it builds matches. */
+/**
+ * Concrete factory: makes only dark widgets, so everything it builds matches.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class DarkThemeFactory implements WidgetFactory {
 
     /** Creates the factory (it is stateless). */

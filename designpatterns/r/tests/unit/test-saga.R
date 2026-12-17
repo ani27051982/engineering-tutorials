@@ -1,4 +1,6 @@
 # Unit tests: Saga orchestrator.
+#
+# Author: Animesh Kumar Dubey
 
 #' Step that sets ctx[[name]] to TRUE (or fails); compensation sets FALSE.
 step <- function(name, fail = FALSE) {

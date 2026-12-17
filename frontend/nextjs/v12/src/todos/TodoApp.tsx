@@ -1,3 +1,9 @@
+/**
+ * Todo list app holding todos, filter and draft in browser state, with add,
+ * toggle, delete and clear-completed actions.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { FormEvent, useState } from 'react';
 import {
   TodoFilter,

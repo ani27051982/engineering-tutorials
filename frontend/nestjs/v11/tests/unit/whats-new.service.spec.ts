@@ -1,3 +1,8 @@
+/**
+ * Unit tests for whats-new.service.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ConsoleLogger } from '@nestjs/common';
 import { WhatsNewService } from '../../src/whats-new/whats-new.service';
 

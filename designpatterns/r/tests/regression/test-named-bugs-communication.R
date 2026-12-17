@@ -1,5 +1,7 @@
 # Named regression tests for the microservices communication lessons. Each
 # test name says which bug it guards against.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("bug: round robin index must stay in range after an instance expires", {
   now <- 0

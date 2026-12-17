@@ -1,4 +1,6 @@
 // Named regression tests for the graph data structure (contract section 9).
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { AdjacencyListGraph } from '../../datastructures/graph/adjacency-list-graph.js';

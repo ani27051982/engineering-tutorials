@@ -1,3 +1,9 @@
+/**
+ * TypeORM entity for the product table, implementing the shared Product
+ * interface with integer price and rating columns.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Column, Entity, PrimaryColumn } from 'typeorm';
 import { Product } from '../logic/catalog';
 

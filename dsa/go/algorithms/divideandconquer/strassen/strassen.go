@@ -1,5 +1,7 @@
 // Package strassen multiplies integer matrices with Strassen's algorithm:
 // seven recursive half-size products instead of eight.
+//
+// Author: Animesh Kumar Dubey
 package strassen
 
 import (

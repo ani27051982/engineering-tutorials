@@ -18,6 +18,8 @@ spelled out in a comment and in the contract.
 
 ``extend(files)`` is called by ``tools/generate_fixtures.py::build_designpatterns`` and only
 adds new keys. Failures are ``ValueError`` (or ``KeyError``) and become ``"error"``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

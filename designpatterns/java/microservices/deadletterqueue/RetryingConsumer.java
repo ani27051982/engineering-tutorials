@@ -11,6 +11,8 @@ import java.util.function.Consumer;
  *
  * <p>A failed message goes back to the <em>tail</em> of the queue, so the messages behind a poison
  * message are processed while it waits for its next attempt.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class RetryingConsumer {
 

@@ -1,3 +1,7 @@
+// Unit tests for knapsack.go in the knapsack package.
+//
+// Author: Animesh Kumar Dubey
+
 package knapsack
 
 import (

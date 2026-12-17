@@ -15,6 +15,11 @@ import microservices.idempotentconsumer.RecordFirstConsumer;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Unit tests for IdempotentConsumer.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class IdempotentConsumerTest {
 

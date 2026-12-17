@@ -12,6 +12,8 @@ read misses data and no write is lost:
 * write: go to the new owner, and remove any copy left on the old owner, so a
   migration step can never later overwrite it with a stale value;
 * delete: remove from both.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

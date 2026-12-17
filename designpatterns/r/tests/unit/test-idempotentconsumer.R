@@ -1,4 +1,6 @@
 # Unit tests: Idempotent Consumer.
+#
+# Author: Animesh Kumar Dubey
 
 # Body "<account>:<amount>" adds the amount to the account.
 credit <- function(message, tx) {

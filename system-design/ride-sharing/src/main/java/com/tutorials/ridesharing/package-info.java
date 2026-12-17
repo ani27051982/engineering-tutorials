@@ -18,5 +18,7 @@
  * </ol>
  * {@link com.tutorials.ridesharing.RideService} wires them together and
  * {@link com.tutorials.ridesharing.http} serves them over HTTP.
+ *
+ * @author Animesh Kumar Dubey
  */
 package com.tutorials.ridesharing;

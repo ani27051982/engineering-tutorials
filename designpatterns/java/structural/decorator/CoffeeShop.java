@@ -8,6 +8,8 @@ import java.util.function.Supplier;
 /**
  * Builds decorated beverages from menu keys such as {@code "espresso"} and {@code "milk"}, the
  * same keys the shared {@code decorator.json} fixture uses.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class CoffeeShop {
 

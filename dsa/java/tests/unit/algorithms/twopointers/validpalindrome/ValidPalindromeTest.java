@@ -7,7 +7,11 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Unit tests for {@link ValidPalindrome}. */
+/**
+ * Unit tests for {@link ValidPalindrome}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class ValidPalindromeTest {
 

@@ -16,6 +16,8 @@
  * unchanged (matches `fixtures/regression/state.json`).
  *
  * @module behavioral/state/order-state
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Events an order understands. */

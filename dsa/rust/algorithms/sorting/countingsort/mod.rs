@@ -5,6 +5,8 @@
 //! comparisons at all: O(n + k) time and O(n + k) space, where
 //! `k = max - min + 1`. Stable, which is what lets radix sort use it digit
 //! by digit.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::DsaError;
 

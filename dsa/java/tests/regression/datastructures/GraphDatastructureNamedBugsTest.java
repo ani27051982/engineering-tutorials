@@ -13,7 +13,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Named regression tests for both graph representations. */
+/**
+ * Named regression tests for both graph representations.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class GraphDatastructureNamedBugsTest {
 

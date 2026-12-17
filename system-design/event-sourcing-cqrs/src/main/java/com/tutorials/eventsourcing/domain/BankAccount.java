@@ -25,6 +25,8 @@ import java.util.Objects;
  * <p>{@link #version()} is the number of events applied. It is the "expected
  * version" the repository passes to the event store for optimistic concurrency.
  * Not thread-safe: an instance belongs to one command at a time.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class BankAccount {
 

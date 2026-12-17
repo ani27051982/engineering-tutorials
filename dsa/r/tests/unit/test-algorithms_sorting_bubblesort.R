@@ -1,5 +1,7 @@
 # Unit tests: algorithms/sorting/bubblesort (bubble_sort, bubble_sort_by_key)
 # The shared sorting contract lives in test_sort_contract() in tests/helpers.R.
+#
+# Author: Animesh Kumar Dubey
 
 test_sort_contract(bubble_sort, "bubble_sort")
 

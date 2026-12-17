@@ -1,4 +1,7 @@
-"""Named regressions for the deque (circular buffer, both ends)."""
+"""Named regressions for the deque (circular buffer, both ends).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

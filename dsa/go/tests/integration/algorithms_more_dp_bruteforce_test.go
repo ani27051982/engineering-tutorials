@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: algorithms more dp bruteforce.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

@@ -1,4 +1,6 @@
 // Named regression tests for SHORTEST PATH bugs that are easy to reintroduce.
+//
+// Author: Animesh Kumar Dubey
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { dijkstra } from '../../algorithms/shortestpath/dijkstra/dijkstra.js';

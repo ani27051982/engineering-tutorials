@@ -1,6 +1,8 @@
 """Integration: Kruskal and Prim build forests of the same total weight and size.
 
 The forest also connects exactly the connected components of the graph.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

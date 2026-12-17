@@ -9,6 +9,8 @@
 //! | [`sieve`] | `sieve` | O(n log log n) |
 //! | [`fastpower`] | `fast_power` | O(log exp) |
 //! | [`modularinverse`] | `mod_inverse` | O(log m) |
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod fastpower;
 pub mod gcdlcm;

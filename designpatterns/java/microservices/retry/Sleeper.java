@@ -2,6 +2,8 @@ package microservices.retry;
 
 /**
  * Waits between attempts. Injected so tests record delays instead of really sleeping.
+ *
+ * @author Animesh Kumar Dubey
  */
 @FunctionalInterface
 public interface Sleeper {

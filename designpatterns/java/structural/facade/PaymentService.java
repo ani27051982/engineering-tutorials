@@ -8,6 +8,8 @@ import java.util.Set;
 /**
  * Subsystem 2 of the facade lesson: charges and refunds. In-memory and deterministic: transaction
  * ids are {@code tx-1}, {@code tx-2}, ...; customers can be marked as "declined" for tests.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class PaymentService {
 

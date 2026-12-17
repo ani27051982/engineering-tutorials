@@ -1,4 +1,6 @@
 // Unit tests for algorithms/math/modularinverse.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { modInverse } from '../../../../../algorithms/math/modularinverse/modular-inverse.js';

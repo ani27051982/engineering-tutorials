@@ -9,6 +9,8 @@ import java.util.Map;
  * @param status HTTP status code
  * @param headers response headers (copied, unmodifiable)
  * @param body response body
+ *
+ * @author Animesh Kumar Dubey
  */
 public record GatewayResponse(int status, Map<String, String> headers, String body) {
 

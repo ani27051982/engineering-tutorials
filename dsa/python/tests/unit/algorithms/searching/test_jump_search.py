@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.searching.jumpsearch`."""
+"""Unit tests for :mod:`algorithms.searching.jumpsearch`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

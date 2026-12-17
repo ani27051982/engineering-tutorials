@@ -1,4 +1,7 @@
-"""Regression: algorithms/dynamicprogramming.json key ``lis`` (longest increasing subsequence)."""
+"""Regression: algorithms/dynamicprogramming.json key ``lis`` (longest increasing subsequence).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

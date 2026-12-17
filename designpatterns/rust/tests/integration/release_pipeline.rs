@@ -16,6 +16,8 @@
 //! called and inspected lives in an `Rc<RefCell<_>>`. No borrow is held
 //! while a request is in flight, which keeps the nested borrows
 //! (router → sidecar → canary → blue/green) from ever overlapping.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::RefCell;
 use std::collections::BTreeSet;

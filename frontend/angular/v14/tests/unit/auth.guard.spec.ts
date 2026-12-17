@@ -1,3 +1,8 @@
+/**
+ * Unit tests for auth.guard.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { TestBed } from '@angular/core/testing';
 import { Router, UrlTree } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';

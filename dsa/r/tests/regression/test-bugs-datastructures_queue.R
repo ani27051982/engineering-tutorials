@@ -1,4 +1,6 @@
 # Regression: named bugs in the deque (contract section 3).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("deque_push_front_wraps_below_zero", {
   # Bug: a truncating % gives head = -1 when pushing at the front of slot 0.

@@ -5,6 +5,8 @@
 #
 # Inputs are plain values (n, edges, directed); the edge list is validated by
 # algorithms/graphutil/adjacency.R.
+#
+# Author: Animesh Kumar Dubey
 
 #' All-pairs shortest path lengths (Floyd-Warshall).
 #'

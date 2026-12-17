@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: datastructures linkedlist array mergesort.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

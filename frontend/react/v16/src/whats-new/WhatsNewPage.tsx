@@ -1,3 +1,9 @@
+/**
+ * React 16 what's-new page with a section per feature from fragments to hooks,
+ * each showing a live demo.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { type ReactNode } from 'react';
 import { ContextDemo } from './demos/ContextDemo';
 import { DerivedStateDemo } from './demos/DerivedStateDemo';

@@ -1,3 +1,7 @@
+// Unit tests for power_of_two.go in the poweroftwo package.
+//
+// Author: Animesh Kumar Dubey
+
 package poweroftwo
 
 import "testing"

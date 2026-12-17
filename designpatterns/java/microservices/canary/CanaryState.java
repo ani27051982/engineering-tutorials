@@ -1,6 +1,10 @@
 package microservices.canary;
 
-/** Lifecycle of one canary release. */
+/**
+ * Lifecycle of one canary release.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public enum CanaryState {
     /** Created, 0 percent. */
     PENDING,

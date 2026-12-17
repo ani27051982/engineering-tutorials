@@ -1,5 +1,7 @@
 // Package astar implements A* search for the shortest path on a grid with
 // walls, using the Manhattan distance as heuristic.
+//
+// Author: Animesh Kumar Dubey
 package astar
 
 import (

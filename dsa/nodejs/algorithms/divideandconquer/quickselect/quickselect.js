@@ -2,6 +2,8 @@
  * Quickselect: the k-th smallest value by partitioning, recursing into one side only.
  *
  * @module algorithms/divideandconquer/quickselect/quickselect
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

@@ -1,3 +1,9 @@
+/**
+ * GET route handler returning the current time, which Next.js 13 treats as
+ * static and caches at build time.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NextResponse } from 'next/server';
 
 /**

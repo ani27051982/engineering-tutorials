@@ -28,6 +28,8 @@ import java.util.function.Supplier;
  * <p>Keys expire after a time to live (24 hours here, a common choice); after that the
  * same key is treated as new. Production stores keep this table in the same database
  * transaction as the payment row, or in Redis with {@code SET NX}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class IdempotencyStore {
 

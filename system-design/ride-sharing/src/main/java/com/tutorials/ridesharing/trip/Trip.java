@@ -13,6 +13,8 @@ import java.util.TreeSet;
  * One trip and its history (example 4). Mutated only through {@link #moveTo}, which
  * applies the {@link TripStateMachine}; all methods are synchronized on the trip, so two
  * requests for the same trip (a double-tapped "start") are serialised.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Trip {
 

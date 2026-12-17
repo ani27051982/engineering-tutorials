@@ -1,4 +1,7 @@
-"""Named regressions for the trie."""
+"""Named regressions for the trie.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

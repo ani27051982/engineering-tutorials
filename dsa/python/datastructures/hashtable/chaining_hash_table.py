@@ -13,6 +13,8 @@ capacity 8), so the lesson and its tests can create them on purpose.
 Load factor: the table keeps ``size / capacity <= 3/4``. When adding a new key
 would break that, the capacity doubles and every entry is re-bucketed, which
 keeps chains short on average.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

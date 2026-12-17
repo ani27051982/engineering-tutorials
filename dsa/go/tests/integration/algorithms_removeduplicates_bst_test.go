@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: algorithms removeduplicates bst.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

@@ -1,4 +1,7 @@
-"""Depth-first search (recursive pre-order) on plain graph inputs, without recursion."""
+"""Depth-first search (recursive pre-order) on plain graph inputs, without recursion.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

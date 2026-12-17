@@ -6,6 +6,8 @@ The mobile BFF answers ``GET /mobile/orders/<order_id>`` for the user named in
 ``OrderDetailsComposer`` and publishes an ``order.viewed`` event that an
 analytics subscription (``order.*``) pulls and acknowledges. The last test
 sends one composed request over real HTTP on 127.0.0.1.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

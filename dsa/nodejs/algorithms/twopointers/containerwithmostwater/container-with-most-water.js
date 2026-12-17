@@ -2,6 +2,8 @@
  * Container with most water: pointers from both ends, always move the shorter wall.
  *
  * @module algorithms/twopointers/containerwithmostwater/container-with-most-water
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

@@ -20,6 +20,8 @@ fixture disagree, the fixture wins.
 ``extend(files)`` adds three NEW keys (``templatemethod``, ``visitor``,
 ``interpreter``) and never touches an existing one; ``build_designpatterns()``
 checks that.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

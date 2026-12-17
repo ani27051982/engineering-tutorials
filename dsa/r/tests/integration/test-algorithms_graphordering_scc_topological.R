@@ -2,6 +2,8 @@
 # components; both topological sorts give valid orders exactly when the graph
 # is acyclic, which matches has_cycle (graphtraversal) and "every SCC is a
 # single vertex without a self-loop".
+#
+# Author: Animesh Kumar Dubey
 
 core_random_directed_edges <- function(n, m) {
   if (n == 0) return(list())

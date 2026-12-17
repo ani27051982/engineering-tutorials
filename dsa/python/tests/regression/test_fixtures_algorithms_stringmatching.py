@@ -1,4 +1,7 @@
-"""Regression: algorithms/stringmatching.json (four searches, prefix function, hash, Z-array, Manacher)."""
+"""Regression: algorithms/stringmatching.json (four searches, prefix function, hash, Z-array, Manacher).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

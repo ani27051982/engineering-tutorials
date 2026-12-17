@@ -1,3 +1,9 @@
+/**
+ * Lazy feature NgModule for the todos lesson that declares the todo page on its
+ * empty child route.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 

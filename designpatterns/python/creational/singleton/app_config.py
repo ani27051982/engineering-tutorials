@@ -14,6 +14,8 @@ Why singletons hurt testability:
 
 Prefer passing a config object in as a parameter; reach for a singleton only
 for things that truly must be unique per process.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

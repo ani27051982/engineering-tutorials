@@ -1,4 +1,6 @@
 // Unit tests: behavioral/command
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TextEditor, AppendCommand, DeleteCommand, CommandHistory } from '../../behavioral/command/text-editor.js';

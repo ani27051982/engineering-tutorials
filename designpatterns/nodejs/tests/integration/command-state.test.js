@@ -1,4 +1,6 @@
 // Integration 4: command objects drive the order state machine, with undo/redo.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CommandHistory } from '../../behavioral/command/text-editor.js';

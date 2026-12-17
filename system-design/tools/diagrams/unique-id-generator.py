@@ -8,6 +8,8 @@ clock step from snowflake.json, the UUID v7 / ULID layouts from uuid.json and
 ulid.json, and the ticket-server segment trade-off from tickets.json. Every
 number is read from the golden files or computed with the same bit layout as
 snowflake.rs.
+
+Author: Animesh Kumar Dubey
 """
 
 from render_diagrams import INK, PAL, QUIET, WHITE, Canvas, box, chip, golden, legend, wrap, zone

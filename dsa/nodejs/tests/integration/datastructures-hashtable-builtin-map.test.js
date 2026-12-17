@@ -1,5 +1,7 @@
 // DS integration: both hash tables agree with JavaScript's built-in Map on seeded
 // random operations (put / get / contains / remove), including the capacity rule.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { ChainingHashTable } from '../../datastructures/hashtable/chaining-hash-table.js';

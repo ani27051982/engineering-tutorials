@@ -15,6 +15,11 @@ import microservices.fallback.NoFallbackLeftException;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Unit tests for FallbackChain.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class FallbackChainTest {
 

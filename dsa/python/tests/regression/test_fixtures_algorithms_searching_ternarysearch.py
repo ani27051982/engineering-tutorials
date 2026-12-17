@@ -1,4 +1,7 @@
-"""Regression: algorithms/searching.json ``ternary_search`` (index of the peak, or "error")."""
+"""Regression: algorithms/searching.json ``ternary_search`` (index of the peak, or "error").
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

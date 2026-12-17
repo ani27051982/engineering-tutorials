@@ -1,3 +1,9 @@
+/**
+ * Async Server Component that awaits the signed-in user, redirects to login
+ * otherwise and renders order statistics with a sign-out form.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { redirect } from 'next/navigation';
 import { currentUser } from '@/auth/current-user';
 import { LOGIN_PATH } from '@/auth/constants';

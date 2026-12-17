@@ -1,4 +1,6 @@
 # Unit tests: algorithms/slidingwindow/maxsumsubarray (max_sum_subarray)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("max_sum_subarray finds the best window of size k", {
   expect_identical(max_sum_subarray(c(2, 1, 5, 1, 3, 2), 3), 9)

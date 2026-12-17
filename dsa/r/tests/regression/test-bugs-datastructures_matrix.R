@@ -1,4 +1,6 @@
 # Regression: named bugs in the matrix lesson (contract section 13).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("spiral_single_row_or_column_not_repeated", {
   # 3x4 ends on a single middle row, 4x3 on a single middle column: each

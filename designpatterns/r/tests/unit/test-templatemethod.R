@@ -1,4 +1,6 @@
 # Unit tests: Template Method (data exporter).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("CSV writes the header, then the rows, in template order", {
   out <- CsvExporter$new(c("a", "b"))$export(list(c("1", "2"), c("3", "4")))

@@ -1,5 +1,7 @@
 // Package permutations generates every ordering of a slice by backtracking
 // over unused positions.
+//
+// Author: Animesh Kumar Dubey
 package permutations
 
 // Permutations returns all len(items)! arrangements of items.

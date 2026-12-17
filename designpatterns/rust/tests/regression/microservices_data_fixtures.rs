@@ -5,6 +5,8 @@
 //! with `expected[i]`, where `null` means "returns nothing" and `"error"`
 //! means "must fail". The rules are in
 //! `designpatterns/contracts/microservices_data.md`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::Cell;
 use std::rc::Rc;

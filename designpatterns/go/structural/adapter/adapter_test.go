@@ -1,3 +1,7 @@
+// Unit tests for adapter.go in the adapter package.
+//
+// Author: Animesh Kumar Dubey
+
 package adapter_test
 
 import (

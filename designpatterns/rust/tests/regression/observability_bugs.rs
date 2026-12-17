@@ -1,6 +1,8 @@
 //! Named regression tests for the observability lessons (distributed tracing,
 //! log aggregation, correlation id). Each test name says which bug it guards
 //! against.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;

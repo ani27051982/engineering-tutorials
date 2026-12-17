@@ -12,6 +12,11 @@ import structural.composite.Directory;
 import structural.composite.File;
 import structural.composite.Node;
 
+/**
+ * Unit tests for FileSystem.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class FileSystemTest {
 

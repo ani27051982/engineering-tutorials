@@ -2,6 +2,8 @@
 #
 # Both tables promise the same behaviour, so the shared tests run against
 # both classes; the tests after them are specific to one representation.
+#
+# Author: Animesh Kumar Dubey
 
 for (cls in list(ChainingHashTable, LinearProbingHashTable)) {
   local({

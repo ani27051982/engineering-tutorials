@@ -2,6 +2,8 @@
 //! sieve, the extended-Euclid inverse equals Fermat's `a^(p-2) mod p` from
 //! fast power; gcd · lcm = |a · b|; and the sieve agrees with "no smaller
 //! prime divides it".
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::algorithms::math::fastpower::fast_power;

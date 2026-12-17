@@ -1,3 +1,9 @@
+/**
+ * Functional CanActivateFn guard that uses inject() to redirect signed-out
+ * users to the login page.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 

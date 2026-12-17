@@ -37,6 +37,8 @@ import org.junit.jupiter.api.Test;
 /**
  * Named bugs that real payment systems have shipped, each pinned by a test that fails if
  * the bug comes back.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class BugRegressionTest {

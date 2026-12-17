@@ -1,5 +1,7 @@
 # Regression: fixtures/regression/bridge.json. One fresh device and remote
 # per case; each op's result is the device status afterwards, or "error".
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("bridge")
 new_device <- function(kind) switch(kind, tv = Tv$new(), radio = Radio$new())

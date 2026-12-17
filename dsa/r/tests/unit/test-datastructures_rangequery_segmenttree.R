@@ -1,4 +1,6 @@
 # Unit tests: datastructures/rangequery (SegmentTree)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("range sum and range min over inclusive ranges", {
   st <- SegmentTree$new(c(5, 2, 8, 1, 9))

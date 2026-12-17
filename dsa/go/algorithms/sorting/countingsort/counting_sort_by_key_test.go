@@ -1,3 +1,7 @@
+// Unit tests for counting_sort_by_key.go in the countingsort package.
+//
+// Author: Animesh Kumar Dubey
+
 package countingsort
 
 import (

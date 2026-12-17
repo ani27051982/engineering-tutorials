@@ -1,3 +1,9 @@
+/**
+ * Demo button that reads and displays document.title as built from the Metadata
+ * API exports.
+ *
+ * @author Animesh Kumar Dubey
+ */
 'use client';
 
 import { useState } from 'react';

@@ -1,6 +1,8 @@
 //! Segment tree + Fenwick tree + a plain array: on seeded random point
 //! updates (assignments and increments) both trees must agree with brute
 //! force on random range sums, and the segment tree on range minimums.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::datastructures::rangequery::fenwicktree::FenwickTree;

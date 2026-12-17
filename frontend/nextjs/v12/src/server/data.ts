@@ -5,6 +5,8 @@
  * uses `fs`, so importing it from a component that runs in the browser would
  * fail the build; Next.js strips it from the client bundle because the only
  * callers are inside getServerSideProps, which SWC removes from client code.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { promises as fs } from 'fs';
 import path from 'path';

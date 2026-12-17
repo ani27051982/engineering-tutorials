@@ -1,3 +1,8 @@
+/**
+ * Unit tests for catalog.component.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 

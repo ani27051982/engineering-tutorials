@@ -7,6 +7,8 @@
  * the best defence against the infamous off-by-one bugs.
  *
  * @module algorithms/searching/binarysearch/binary-search
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

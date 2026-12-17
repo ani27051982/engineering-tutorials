@@ -15,6 +15,8 @@
 # Why it is fast: any range [l, r] splits into at most 2 nodes per level,
 # so a query touches O(log n) nodes; an update changes the leaf and the
 # O(log n) nodes above it. The recursion depth is only log2(n).
+#
+# Author: Animesh Kumar Dubey
 
 #' Segment tree with range sum, range min and point assignment.
 #'

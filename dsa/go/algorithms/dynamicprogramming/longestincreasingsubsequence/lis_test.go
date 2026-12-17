@@ -1,3 +1,7 @@
+// Unit tests for lis.go in the longestincreasingsubsequence package.
+//
+// Author: Animesh Kumar Dubey
+
 package longestincreasingsubsequence
 
 import (

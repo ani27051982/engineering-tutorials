@@ -15,6 +15,8 @@ import java.util.stream.Stream;
 /**
  * Replays {@code datastructures/graph.json} against BOTH graph representations. (Named apart from
  * {@code regression.algorithms.GraphFixturesTest}, which covers the graph algorithms.)
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class GraphDatastructureFixturesTest {

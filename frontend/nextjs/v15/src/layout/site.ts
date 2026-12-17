@@ -1,4 +1,8 @@
-/** What the pages call this app; must match e2e.json. */
+/**
+ * What the pages call this app; must match e2e.json.
+ *
+ * @author Animesh Kumar Dubey
+ */
 export const FRAMEWORK_TITLE = 'Next.js 15';
 
 /** One entry per nav link, in the order app.md lists them. */

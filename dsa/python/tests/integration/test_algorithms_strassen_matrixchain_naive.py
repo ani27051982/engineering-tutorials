@@ -4,6 +4,8 @@
 * multiplying a chain in the bracketing chosen by ``matrix_chain`` (with Strassen) gives
   the same matrix as left-to-right multiplication (associativity), and the chosen cost
   never exceeds the left-to-right cost.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

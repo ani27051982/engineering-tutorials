@@ -1,4 +1,6 @@
 // Unit tests for algorithms/backtracking/nqueens.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { nQueensSolutions, nQueensCount } from '../../../../../algorithms/backtracking/nqueens/n-queens.js';

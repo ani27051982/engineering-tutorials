@@ -1,4 +1,7 @@
-"""Unit tests for the Observer pattern (behavioral/observer)."""
+"""Unit tests for the Observer pattern (behavioral/observer).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

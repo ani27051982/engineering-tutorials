@@ -5,6 +5,8 @@
  * Not re-exported from the topic barrel: an implementation detail.
  *
  * @module datastructures/graph/graph-checks
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

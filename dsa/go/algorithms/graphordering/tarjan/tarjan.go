@@ -1,5 +1,7 @@
 // Package tarjan finds the strongly connected components of a directed graph
 // with Tarjan's single-pass low-link algorithm.
+//
+// Author: Animesh Kumar Dubey
 package tarjan
 
 import (

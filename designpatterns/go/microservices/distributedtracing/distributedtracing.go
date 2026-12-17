@@ -14,6 +14,8 @@
 // injected IDGenerator, so every test is deterministic. Behaviour matches
 // fixtures/regression/distributedtracing.json; the exact rules are in
 // designpatterns/contracts/microservices_observability.md.
+//
+// Author: Animesh Kumar Dubey
 package distributedtracing
 
 import (

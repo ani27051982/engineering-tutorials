@@ -1,3 +1,7 @@
+// Unit tests for sidecar.go in the sidecar package.
+//
+// Author: Animesh Kumar Dubey
+
 package sidecar_test
 
 import (

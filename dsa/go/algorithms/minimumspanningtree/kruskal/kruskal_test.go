@@ -1,3 +1,7 @@
+// Unit tests for kruskal.go in the kruskal package.
+//
+// Author: Animesh Kumar Dubey
+
 package kruskal
 
 import (

@@ -3,6 +3,8 @@
 A customer orders coffees (Decorator), a promotion prices them (Strategy),
 a receipt is sent through the channel they chose (Factory Method), and the
 receipt is also posted to an accounting API (Builder).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -32,6 +32,8 @@ import java.util.function.Predicate;
  *
  * <p>Methods are synchronized; a production index (Redis GEO, an in-memory grid sharded
  * by city) would shard by region to spread the update load.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class DriverIndex {
 

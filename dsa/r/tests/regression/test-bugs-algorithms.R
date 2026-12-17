@@ -1,6 +1,8 @@
 # Regression: named tests for algorithms bugs that are easy to reintroduce.
 # Each test name says which bug it guards against. A new lesson adds its own
 # test-bugs-algorithms_<topic>.R file instead of editing this one.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("quick_sort on 10,000 sorted elements neither recurses deeply nor goes quadratic", {
   # Bug: first-element pivot on sorted input -> n-deep recursion

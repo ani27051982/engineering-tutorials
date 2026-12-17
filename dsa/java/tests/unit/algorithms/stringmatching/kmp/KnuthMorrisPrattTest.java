@@ -10,7 +10,11 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Unit tests for {@link KnuthMorrisPratt}. */
+/**
+ * Unit tests for {@link KnuthMorrisPratt}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class KnuthMorrisPrattTest {
 

@@ -1,4 +1,6 @@
 // Unit tests for algorithms/greedy/activityselection.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { activitySelection } from '../../../../../algorithms/greedy/activityselection/activity-selection.js';

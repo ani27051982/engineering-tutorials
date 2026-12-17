@@ -3,6 +3,8 @@
 // A café order is priced from decorated drinks, discounted by a strategy,
 // sent to a payment API as a request built by the builder, and confirmed to
 // the customer through a notifier from the factory.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeBeverage } from '../../structural/decorator/coffee.js';

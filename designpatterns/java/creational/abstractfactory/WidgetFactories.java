@@ -8,6 +8,8 @@ import java.util.function.Supplier;
 /**
  * Looks up the concrete factory for a theme name. This is the only place that maps a name (from
  * configuration, a user setting, an event) to a concrete factory class.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class WidgetFactories {
 

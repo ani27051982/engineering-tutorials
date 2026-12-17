@@ -5,6 +5,8 @@
 //! `ship_within_days` and `min_eating_speed`. "Not found" (`None`) is
 //! `-1`; `Err` and inputs a Rust type cannot hold (a negative `n`, size
 //! or day count) are `"error"`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::core_regression_helpers::{name, or_error};
 use crate::support::{field, index_or_minus_one, int, ints, list, load, text};

@@ -5,6 +5,8 @@ import java.util.Arrays;
 /**
  * Coin change (minimum coins): the fewest coins that sum to an amount, with unlimited coins of
  * each denomination. O(amount * coins) time, O(amount) space.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class CoinChange {
 

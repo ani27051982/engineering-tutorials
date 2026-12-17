@@ -1,4 +1,7 @@
-"""Named regressions: binary search on the answer (overflow, search range, integer ceil)."""
+"""Named regressions: binary search on the answer (overflow, search range, integer ceil).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

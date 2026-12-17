@@ -9,6 +9,8 @@ import java.time.Instant;
  * @param at            when it was made
  * @param outcome       {@code succeeded}, {@code declined}, {@code timeout} or {@code unavailable}
  * @param backoffMillis wait before the next attempt (0 if none followed)
+ *
+ * @author Animesh Kumar Dubey
  */
 public record ChargeAttempt(int number, Instant at, String outcome, long backoffMillis) {
 }

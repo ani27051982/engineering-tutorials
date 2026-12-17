@@ -1,4 +1,7 @@
-"""Unit tests for the Strangler Fig pattern (microservices/stranglerfig)."""
+"""Unit tests for the Strangler Fig pattern (microservices/stranglerfig).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,7 @@
-"""Integration: draining the heap lessons equals the heap sort lesson (and the stable PQ equals a stable sort)."""
+"""Integration: draining the heap lessons equals the heap sort lesson (and the stable PQ equals a stable sort).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

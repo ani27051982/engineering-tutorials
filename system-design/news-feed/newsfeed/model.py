@@ -11,6 +11,8 @@ Both use insertion-ordered dicts instead of sets: Python salts string hashes
 per process, so iterating a ``set`` of user names would give a different
 order on every run, and anything derived from that order (which follower is
 written first, which timeline is read first) would not be reproducible.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -2,6 +2,8 @@
 # Key "builder": op scripts on StringBuilder. The other keys are function
 # cases for reverse_words, is_anagram, rle_encode, rle_decode and
 # longest_common_prefix ("error" = must signal a tutorial_error).
+#
+# Author: Animesh Kumar Dubey
 
 source(file.path(DSA_R_ROOT, "tests", "ds_fixture_support.R"), local = TRUE)
 

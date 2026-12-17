@@ -1,4 +1,7 @@
-"""Unit tests for example 2: profiles, opt-outs per channel and category."""
+"""Unit tests for example 2: profiles, opt-outs per channel and category.
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

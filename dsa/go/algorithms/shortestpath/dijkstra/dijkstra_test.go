@@ -1,3 +1,7 @@
+// Unit tests for dijkstra.go in the dijkstra package.
+//
+// Author: Animesh Kumar Dubey
+
 package dijkstra
 
 import (

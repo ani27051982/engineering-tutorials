@@ -4,6 +4,8 @@
 //! and sends it through the `ChatRoom`. Sending clears the box, as chat apps
 //! do; when the room rejects the message, the draft is restored from the
 //! snapshot taken just before the send instead of being lost.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::rc::Rc;
 

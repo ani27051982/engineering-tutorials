@@ -1,4 +1,6 @@
 # Unit tests: datastructures/linkedlist (CircularLinkedList)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("a new ring is empty", {
   ring <- CircularLinkedList$new()

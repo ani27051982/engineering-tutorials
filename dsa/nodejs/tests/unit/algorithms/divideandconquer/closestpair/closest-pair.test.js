@@ -1,4 +1,6 @@
 // Unit tests for algorithms/divideandconquer/closestpair.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { closestPair } from '../../../../../algorithms/divideandconquer/closestpair/closest-pair.js';

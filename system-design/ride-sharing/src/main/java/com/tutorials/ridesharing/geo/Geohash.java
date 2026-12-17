@@ -19,6 +19,8 @@ import java.util.Optional;
  *
  * <p>Approximate cell sizes: precision 5 is about 4.9 km x 4.9 km, 6 about 1.2 km x 0.6 km,
  * 7 about 153 m x 153 m (widths shrink with cos(latitude)).
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Geohash {
 

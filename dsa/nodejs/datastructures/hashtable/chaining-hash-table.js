@@ -14,6 +14,8 @@
  * - `4 * size <= 3 * capacity` after every operation
  *
  * @module datastructures/hashtable/chaining-hash-table
+ *
+ * @author Animesh Kumar Dubey
  */
 import { INITIAL_HASH_TABLE_CAPACITY, checkIntegerKey, exceedsMaxLoad, hashBucketIndex } from './hash-bucket.js';
 

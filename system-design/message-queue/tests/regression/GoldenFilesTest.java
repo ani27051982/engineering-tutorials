@@ -15,7 +15,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-/** Every scenario must still produce exactly its golden JSON file. */
+/**
+ * Every scenario must still produce exactly its golden JSON file.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class GoldenFilesTest {
 

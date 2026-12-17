@@ -3,6 +3,8 @@ package algorithms.slidingwindow.maxsumsubarray;
 /**
  * Maximum sum of a fixed-size window: slide a window of exactly k elements across the array,
  * updating its sum in O(1) per step. O(n) time, O(1) extra space.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class MaxSumSubarray {
 

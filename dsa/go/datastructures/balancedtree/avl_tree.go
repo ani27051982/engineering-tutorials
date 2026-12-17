@@ -1,3 +1,8 @@
+// AVL tree of distinct ints with rotation-based rebalancing, insert, remove,
+// lookup, min and max, traversals and an invariant validator.
+//
+// Author: Animesh Kumar Dubey
+
 package balancedtree
 
 // avlNode is a node of an AVLTree. height is the number of nodes on the

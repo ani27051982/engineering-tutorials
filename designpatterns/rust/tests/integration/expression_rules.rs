@@ -5,6 +5,8 @@
 //!   config file drops into the existing `Checkout`.
 //! * `ExpressionShipping` is a new cart operation (no item type changes)
 //!   whose per-kind rules are expressions over `price` and `weight`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::RefCell;
 use std::collections::HashMap;

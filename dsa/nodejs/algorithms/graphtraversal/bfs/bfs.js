@@ -2,6 +2,8 @@
  * Breadth-first search on plain graph inputs.
  *
  * @module algorithms/graphtraversal/bfs/bfs
+ *
+ * @author Animesh Kumar Dubey
  */
 import { Queue } from '../../../datastructures/queue/queue.js';
 import { buildAdjacencyList, checkVertex } from '../../graphutil/adjacency.js';

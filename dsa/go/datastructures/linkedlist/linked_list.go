@@ -5,6 +5,8 @@
 // linked list the node before the tail is only reachable by walking from the
 // head, so PopBack stays O(n). A doubly linked list fixes that at the cost of
 // one extra pointer per node.
+//
+// Author: Animesh Kumar Dubey
 package linkedlist
 
 import "errors"

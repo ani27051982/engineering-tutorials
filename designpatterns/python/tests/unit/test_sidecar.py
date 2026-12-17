@@ -1,4 +1,7 @@
-"""Unit tests for the Sidecar pattern (microservices/sidecar)."""
+"""Unit tests for the Sidecar pattern (microservices/sidecar).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

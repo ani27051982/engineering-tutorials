@@ -1,4 +1,6 @@
 // Unit tests for algorithms/searching/binarysearchonanswer: integerSqrt.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { integerSqrt } from '../../../../../algorithms/searching/binarysearchonanswer/integer-sqrt.js';

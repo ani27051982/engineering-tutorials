@@ -10,6 +10,8 @@ the hot operation.
 A boolean cell cannot hold two parallel edges, and a self-loop would sit on the
 diagonal, so the graph is simple by construction; both are refused, exactly as
 in ``AdjacencyListGraph``, which has the same interface.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

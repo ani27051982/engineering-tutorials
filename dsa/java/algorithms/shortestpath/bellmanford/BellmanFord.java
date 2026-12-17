@@ -10,6 +10,8 @@ import java.util.List;
 /**
  * Bellman-Ford single-source shortest paths. Unlike Dijkstra it allows negative edge weights,
  * and it detects negative cycles. O(V * E) time, O(V) extra space.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class BellmanFord {
 

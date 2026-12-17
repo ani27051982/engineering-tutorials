@@ -1,4 +1,7 @@
-"""Integration: every sorting algorithm's output works with binary_search and lower_bound."""
+"""Integration: every sorting algorithm's output works with binary_search and lower_bound.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

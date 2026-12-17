@@ -1,4 +1,6 @@
 // Unit tests for algorithms/math/gcdlcm.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { gcd, lcm } from '../../../../../algorithms/math/gcdlcm/gcd-lcm.js';

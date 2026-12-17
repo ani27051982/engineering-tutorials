@@ -1,4 +1,6 @@
 //! The ID schemes used together, without HTTP.
+//!
+//! Author: Animesh Kumar Dubey
 
 use idgen::clock::{Clock, FakeClock};
 use idgen::rng::SplitMix64;

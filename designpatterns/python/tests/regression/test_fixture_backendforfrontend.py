@@ -1,4 +1,7 @@
-"""Regression: every request in fixtures/regression/backendforfrontend.json."""
+"""Regression: every request in fixtures/regression/backendforfrontend.json.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

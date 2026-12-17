@@ -17,7 +17,12 @@ import java.util.concurrent.Future;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** All five examples working together through {@link com.tutorials.payments.PaymentService}. */
+/**
+ * All five examples working together through {@link
+ * com.tutorials.payments.PaymentService}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("integration")
 class PaymentFlowTest {
 

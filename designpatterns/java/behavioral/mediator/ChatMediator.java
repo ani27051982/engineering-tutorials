@@ -1,6 +1,11 @@
 package behavioral.mediator;
 
-/** What a {@link User} may ask of its room: the mediator interface of the Mediator pattern. */
+/**
+ * What a {@link User} may ask of its room: the mediator interface of the
+ * Mediator pattern.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public interface ChatMediator {
 
     /**

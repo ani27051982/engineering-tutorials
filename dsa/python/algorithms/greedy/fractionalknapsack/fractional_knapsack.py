@@ -1,4 +1,7 @@
-"""Fractional knapsack: items may be split, so greedy by value per unit of weight is optimal."""
+"""Fractional knapsack: items may be split, so greedy by value per unit of weight is optimal.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

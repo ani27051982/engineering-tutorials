@@ -7,6 +7,8 @@
 //!
 //! The menu matches `designpatterns/fixtures/regression/decorator.json`:
 //! espresso 200, house blend 150, milk 50, sugar 20, whip 70 (cents).
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

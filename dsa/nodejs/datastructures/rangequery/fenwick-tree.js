@@ -21,6 +21,8 @@
  * MIN use the segment tree: a minimum cannot be "subtracted" out of a prefix.
  *
  * @module datastructures/rangequery/fenwick-tree
+ *
+ * @author Animesh Kumar Dubey
  */
 import { checkInclusiveRange, checkRangeIndex, copyIntegers } from './range-checks.js';
 

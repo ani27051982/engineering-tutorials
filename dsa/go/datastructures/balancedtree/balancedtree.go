@@ -13,6 +13,8 @@
 // on sorted input. Both follow fixed rules (documented on each method), so
 // the shape after a given sequence of operations is deterministic; the
 // shared fixtures compare it exactly.
+//
+// Author: Animesh Kumar Dubey
 package balancedtree
 
 import "errors"

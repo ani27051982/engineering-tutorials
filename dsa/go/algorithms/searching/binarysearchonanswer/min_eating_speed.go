@@ -1,3 +1,8 @@
+// Koko eating bananas: binary search on the answer for the smallest eating
+// speed that finishes every pile within h hours.
+//
+// Author: Animesh Kumar Dubey
+
 package binarysearchonanswer
 
 import "fmt"

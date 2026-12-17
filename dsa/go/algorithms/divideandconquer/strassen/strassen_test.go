@@ -1,3 +1,7 @@
+// Unit tests for strassen.go in the strassen package.
+//
+// Author: Animesh Kumar Dubey
+
 package strassen
 
 import (

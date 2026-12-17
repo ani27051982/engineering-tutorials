@@ -1,3 +1,8 @@
+/**
+ * Integration tests for auth.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { screen } from '@testing-library/dom';
 import { cleanup } from '../helpers/render';
 import { SESSION_KEY } from '../../src/auth/session';

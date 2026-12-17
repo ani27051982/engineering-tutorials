@@ -6,6 +6,8 @@ known good recommendations without touching the engine, and readiness
 reports the open breaker as a DEGRADED (non-critical) component. After the
 reset timeout one successful trial closes the breaker and fresh results flow
 again.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

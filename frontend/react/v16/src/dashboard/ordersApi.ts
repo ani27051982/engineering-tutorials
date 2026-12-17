@@ -1,3 +1,9 @@
+/**
+ * Defines the orders JSON URL and a fetchOrders function that loads all orders,
+ * accepting an optional abort signal.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { getJson } from '../app/http';
 import type { Order } from '../logic/dashboard';
 

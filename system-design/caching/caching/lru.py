@@ -7,6 +7,8 @@ longest time. It bets that recently used data will be used again soon
 Implementation: :class:`collections.OrderedDict` is a hash map plus a doubly
 linked list, which is exactly the textbook LRU structure. ``move_to_end`` and
 ``popitem(last=False)`` are both O(1), so ``get`` and ``put`` are O(1).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -1,3 +1,7 @@
+// Unit tests for canary.go in the canary package.
+//
+// Author: Animesh Kumar Dubey
+
 package canary_test
 
 import (

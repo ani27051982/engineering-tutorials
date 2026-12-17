@@ -23,6 +23,8 @@ import java.util.function.Supplier;
  * <p>Thread safety: state changes are {@code synchronized}; the action itself runs outside the
  * lock so a slow call does not block other callers. In HALF_OPEN this simple version may let
  * several concurrent trials through; production libraries (Resilience4j) limit trial calls.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class CircuitBreaker {
 

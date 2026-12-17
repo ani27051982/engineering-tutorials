@@ -1,4 +1,6 @@
 # Unit tests: RateLimiter (token bucket per API key, injected clock).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("a full bucket allows a burst, then reports retry_after", {
   now <- 0

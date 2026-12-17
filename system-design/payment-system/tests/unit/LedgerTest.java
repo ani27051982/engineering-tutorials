@@ -16,7 +16,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Example 2: the double-entry ledger. */
+/**
+ * Example 2: the double-entry ledger.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class LedgerTest {
 

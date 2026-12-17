@@ -1,4 +1,7 @@
-"""Named regressions for the AVL and red-black trees."""
+"""Named regressions for the AVL and red-black trees.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

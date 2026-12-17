@@ -11,7 +11,11 @@ import java.util.stream.IntStream;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Unit tests for {@link MergeSortInversions}. */
+/**
+ * Unit tests for {@link MergeSortInversions}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class MergeSortInversionsTest {
 

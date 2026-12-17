@@ -5,6 +5,8 @@
  * one script. Everything is seeded: a manual clock, counter ids and a
  * fixed PRNG.
  * @module scenarios
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { simulateSession } from '../src/abr.js';

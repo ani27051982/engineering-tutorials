@@ -6,6 +6,8 @@
 # Inputs are plain values (n, edges, directed, source); the adjacency lists
 # come from algorithms/graphutil/adjacency.R and keep edge insertion order,
 # which is what makes the visit order identical in all six languages.
+#
+# Author: Animesh Kumar Dubey
 
 #' Breadth-first visit order from `source`.
 #'

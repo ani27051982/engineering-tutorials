@@ -1,6 +1,8 @@
 # Regression: fixtures/regression/observer.json.
 # Each subscriber's handler records "subscriber:message", so the log is the
 # real delivery order produced by EventBus$publish().
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("observer")
 

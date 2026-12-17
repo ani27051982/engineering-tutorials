@@ -25,6 +25,8 @@
 //! assert_eq!(result.approved_by, "Manager");
 //! assert_eq!(result.path, vec!["TeamLead", "Manager"]);
 //! ```
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

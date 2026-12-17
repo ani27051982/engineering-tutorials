@@ -1,3 +1,8 @@
+/**
+ * Unit tests for receipts.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { ReceiptTracker, STATUSES } from '../../src/receipts.js';

@@ -1,4 +1,7 @@
-"""Unit tests for the Bridge pattern (structural/bridge)."""
+"""Unit tests for the Bridge pattern (structural/bridge).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

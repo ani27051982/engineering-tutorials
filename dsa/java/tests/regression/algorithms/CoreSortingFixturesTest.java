@@ -37,6 +37,8 @@ import static regression.support.Fixtures.ints;
  * {@code stability_cases} for every sort the fixture lists under {@code algorithms},
  * {@code wide_range_algorithms} and {@code stable_algorithms}. A listed name with no Java
  * implementation fails the test instead of being skipped.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class CoreSortingFixturesTest {

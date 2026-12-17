@@ -1,5 +1,7 @@
 //! Named regressions for the bit manipulation lessons. Each test name
 //! states the bug it guards against.
+//!
+//! Author: Animesh Kumar Dubey
 
 use dsa::algorithms::bitmanipulation::bitmasksubsets::bitmask_subsets;
 use dsa::algorithms::bitmanipulation::countsetbits::count_set_bits;

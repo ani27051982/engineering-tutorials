@@ -1,4 +1,7 @@
-"""Interpolation search: guess the position from the values, like opening a phone book at "S"."""
+"""Interpolation search: guess the position from the values, like opening a phone book at "S".
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

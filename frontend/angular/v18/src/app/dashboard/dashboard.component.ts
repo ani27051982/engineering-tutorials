@@ -1,3 +1,9 @@
+/**
+ * Dashboard page showing order statistics named with @let and a category
+ * revenue table deferred until the browser is idle.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';

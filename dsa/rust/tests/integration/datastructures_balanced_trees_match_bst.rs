@@ -2,6 +2,8 @@
 //! unbalanced BST, so after the same random inserts and removes all three
 //! in-order walks must be equal, while the balanced ones stay within their
 //! height bounds (the BST is allowed to degenerate).
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::datastructures::balancedtree::avl::AvlTree;

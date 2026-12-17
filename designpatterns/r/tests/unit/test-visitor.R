@@ -1,4 +1,6 @@
 # Unit tests: Visitor (shopping cart).
+#
+# Author: Animesh Kumar Dubey
 
 # Records which method each item called: proves the double dispatch.
 Recorder <- R6::R6Class("Recorder", inherit = CartVisitor, public = list(

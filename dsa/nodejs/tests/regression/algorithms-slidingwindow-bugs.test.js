@@ -1,5 +1,7 @@
 // Named regression tests for the sliding-window lessons. The test name says which bug; the
 // comment says what the broken version did.
+//
+// Author: Animesh Kumar Dubey
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { maxSumSubarray } from '../../algorithms/slidingwindow/maxsumsubarray/max-sum-subarray.js';

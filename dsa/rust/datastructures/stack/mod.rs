@@ -11,6 +11,8 @@
 //! |---|---|
 //! | `push` | O(1) amortised |
 //! | `pop`, `peek`, `len`, `is_empty` | O(1) |
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::DsaError;
 

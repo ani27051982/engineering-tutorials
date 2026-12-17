@@ -1,3 +1,9 @@
+/**
+ * Service that loads the demo orders from /api/orders.json with HttpClient for
+ * the dashboard.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';

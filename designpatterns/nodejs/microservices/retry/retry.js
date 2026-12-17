@@ -13,6 +13,8 @@
  * deterministic.
  *
  * @module microservices/retry/retry
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Thrown when every attempt failed. `cause` is the last error. */

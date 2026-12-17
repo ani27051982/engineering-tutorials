@@ -7,6 +7,8 @@ package microservices.outbox;
  * @param aggregateId id of the entity the event is about (the order id)
  * @param type event type such as {@code order.created}
  * @param payload event body
+ *
+ * @author Animesh Kumar Dubey
  */
 public record OutboxEvent(String eventId, String aggregateId, String type, String payload) {
 }

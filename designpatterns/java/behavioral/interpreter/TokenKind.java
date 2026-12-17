@@ -1,6 +1,10 @@
 package behavioral.interpreter;
 
-/** The three kinds of token. */
+/**
+ * The three kinds of token.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public enum TokenKind {
     /** One or more ASCII digits. */
     NUMBER,

@@ -1,4 +1,6 @@
 # Unit tests: algorithms/divideandconquer/closestpair (closest_pair)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("closest_pair returns the squared distance", {
   expect_identical(closest_pair(list(c(0, 0), c(3, 4))), 25)

@@ -1,4 +1,7 @@
-"""Chain of Responsibility: expense approval by TeamLead, Manager and Director."""
+"""Chain of Responsibility: expense approval by TeamLead, Manager and Director.
+
+Author: Animesh Kumar Dubey
+"""
 
 from behavioral.chainofresponsibility.approval import (
     REJECTED,

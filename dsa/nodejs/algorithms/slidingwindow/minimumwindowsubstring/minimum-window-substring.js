@@ -2,6 +2,8 @@
  * Minimum window substring: the shortest window of `s` containing every character of `t`.
  *
  * @module algorithms/slidingwindow/minimumwindowsubstring/minimum-window-substring
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

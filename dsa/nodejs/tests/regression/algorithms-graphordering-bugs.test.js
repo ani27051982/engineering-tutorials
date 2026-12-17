@@ -1,4 +1,6 @@
 // Named regression tests for GRAPH ORDERING bugs that are easy to reintroduce.
+//
+// Author: Animesh Kumar Dubey
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { topologicalSortKahn } from '../../algorithms/graphordering/topologicalsortkahn/topological-sort-kahn.js';

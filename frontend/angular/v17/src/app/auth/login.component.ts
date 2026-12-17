@@ -1,3 +1,9 @@
+/**
+ * Sign-in form component with a typed reactive form, signal-held errors shown
+ * through @if blocks, and a redirect to the dashboard.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';

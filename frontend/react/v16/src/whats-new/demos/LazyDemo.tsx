@@ -1,3 +1,9 @@
+/**
+ * Demo that loads the LazyGreeting component on demand with React.lazy and
+ * shows a Suspense fallback meanwhile.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { lazy, Suspense, useState } from 'react';
 
 // The import() starts only when <LazyGreeting> first renders.

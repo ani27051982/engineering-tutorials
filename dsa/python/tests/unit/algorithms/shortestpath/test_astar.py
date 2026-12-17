@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.shortestpath.astar`."""
+"""Unit tests for :mod:`algorithms.shortestpath.astar`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

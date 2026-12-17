@@ -1,5 +1,7 @@
 //! `algorithms/dynamicprogramming.json`: Fibonacci (both styles), coin
 //! change (`-1` = impossible), LCS length and 0/1 knapsack.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::{field, int, list, load, text, u64s, usizes};
 use dsa::algorithms::dynamicprogramming::coinchange::coin_change;

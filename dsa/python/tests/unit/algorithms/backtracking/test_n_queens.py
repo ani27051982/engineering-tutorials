@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.backtracking.nqueens`."""
+"""Unit tests for :mod:`algorithms.backtracking.nqueens`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

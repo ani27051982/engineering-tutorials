@@ -1,4 +1,7 @@
-"""Integration: BFS (on the tutorial queue), DFS and Dijkstra agree on reachability."""
+"""Integration: BFS (on the tutorial queue), DFS and Dijkstra agree on reachability.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

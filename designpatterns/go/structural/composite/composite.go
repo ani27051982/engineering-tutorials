@@ -4,6 +4,8 @@
 // know whether it holds one file or a whole tree.
 //
 // Behaviour matches fixtures/regression/composite.json.
+//
+// Author: Animesh Kumar Dubey
 package composite
 
 import (

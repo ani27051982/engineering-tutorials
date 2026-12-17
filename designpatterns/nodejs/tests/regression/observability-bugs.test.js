@@ -1,6 +1,8 @@
 // Regression: named tests for bugs in the observability lessons (distributed
 // tracing, log aggregation, correlation id). Each test name says which bug it
 // guards against.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {

@@ -13,6 +13,8 @@
  *   returning to `tail.next`; a single node points to itself
  *
  * @module datastructures/linkedlist/circular-linked-list
+ *
+ * @author Animesh Kumar Dubey
  */
 import { EmptyCollectionError } from '../errors.js';
 

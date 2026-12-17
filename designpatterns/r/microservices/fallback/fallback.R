@@ -13,6 +13,8 @@
 # source ("primary", "cache" or "default") so callers and dashboards can see
 # when the service is degraded. Behaviour matches
 # fixtures/regression/fallback.json.
+#
+# Author: Animesh Kumar Dubey
 
 #' Signal that no step of the chain could answer.
 #' @param key The key that was asked for.

@@ -1,3 +1,8 @@
+/**
+ * Integration tests for todos-dashboard.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { INestApplication } from '@nestjs/common';
 import { DashboardService } from '../../src/dashboard/dashboard.service';
 import { computeStats } from '../../src/logic/dashboard';

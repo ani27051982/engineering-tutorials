@@ -35,6 +35,8 @@ import java.util.function.Supplier;
  * <p>The partitioning file doubles as a compatibility check: if the hash changed, keys
  * would silently move to other partitions and per-key ordering would break during
  * the switch.
+ *
+ * @author Animesh Kumar Dubey
  */
 final class GoldenScenarios {
 

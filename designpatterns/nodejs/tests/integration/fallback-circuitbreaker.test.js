@@ -3,6 +3,8 @@
 // the fallback serves each user's last good list (or the default) without
 // touching the engine, and readiness reports the open breaker as DEGRADED.
 // After the reset timeout one successful trial closes the breaker again.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CircuitBreaker, CircuitOpenError, CircuitState } from '../../microservices/circuitbreaker/circuit-breaker.js';

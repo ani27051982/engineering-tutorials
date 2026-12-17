@@ -1,4 +1,6 @@
 # Regression: fixtures/regression/distributedtracing.json.
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("distributedtracing")
 

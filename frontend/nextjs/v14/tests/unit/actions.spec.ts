@@ -4,6 +4,8 @@
  * The sign-in Server Actions, called as the plain async functions they are.
  * cookies() is backed by a test cookie jar; redirect() throws its usual
  * NEXT_REDIRECT error, which is how Next.js learns where to go.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { getURLFromRedirectError, isRedirectError } from 'next/dist/client/components/redirect';
 import { signIn, signOut } from '@/auth/actions';

@@ -1,4 +1,7 @@
-"""Unit tests for the Blue/Green deployment pattern (microservices/bluegreen)."""
+"""Unit tests for the Blue/Green deployment pattern (microservices/bluegreen).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

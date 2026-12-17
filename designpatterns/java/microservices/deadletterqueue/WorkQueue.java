@@ -4,7 +4,11 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Optional;
 
-/** A FIFO of messages waiting to be processed. */
+/**
+ * A FIFO of messages waiting to be processed.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class WorkQueue {
 
     private final Deque<QueueMessage> messages = new ArrayDeque<>();

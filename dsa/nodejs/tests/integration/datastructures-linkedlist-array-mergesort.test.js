@@ -1,4 +1,6 @@
 // Integration 4b: linked list -> dynamic array -> merge sort -> linked list round trip.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { LinkedList } from '../../datastructures/linkedlist/linked-list.js';

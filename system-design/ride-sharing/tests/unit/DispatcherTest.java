@@ -20,7 +20,12 @@ import java.time.Instant;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Example 3: matching a trip to the nearest available driver, with ETA and reservation. */
+/**
+ * Example 3: matching a trip to the nearest available driver, with ETA and
+ * reservation.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class DispatcherTest {
 

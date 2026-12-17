@@ -16,6 +16,8 @@ import java.util.stream.Stream;
 /**
  * Replays {@code datastructures/hashtable.json}: key {@code chaining} against
  * {@link ChainingHashTable}, key {@code linearprobing} against {@link LinearProbingHashTable}.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class HashTableFixturesTest {

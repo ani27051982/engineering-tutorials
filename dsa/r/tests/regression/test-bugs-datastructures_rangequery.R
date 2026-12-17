@@ -1,4 +1,6 @@
 # Regression: named bugs in the segment tree and Fenwick tree (contract section 11).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("segment_tree_update_is_assignment_not_increment", {
   st <- SegmentTree$new(c(1, 2, 3))

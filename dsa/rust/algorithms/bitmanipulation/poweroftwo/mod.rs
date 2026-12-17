@@ -2,6 +2,8 @@
 //!
 //! A positive integer is a power of two exactly when it has a single 1 bit,
 //! and `n & (n - 1)` clears the lowest 1 bit, so the test is one AND: O(1).
+//!
+//! Author: Animesh Kumar Dubey
 
 /// `true` if `n` is a power of two (1, 2, 4, 8, …).
 ///

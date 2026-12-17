@@ -1,6 +1,8 @@
 //! Helpers for the CORE algorithm fixture files (sorting, searching and the
 //! graph categories). Kept in their own module so `support.rs` stays
 //! untouched; use them as `crate::core_regression_helpers::...`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::{boolean, error, field, int, list, text};
 use serde_json::Value;

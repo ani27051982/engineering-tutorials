@@ -1,3 +1,9 @@
+/**
+ * Root App Router layout that defines title metadata and the separate viewport
+ * theme colour export and wraps every page in the site shell.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { FRAMEWORK_TITLE } from '@/layout/site';

@@ -19,6 +19,8 @@
  * nothing beyond node:http. The trade-off (one direction only; the client
  * sends with ordinary POSTs) is discussed in the README.
  * @module sse
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

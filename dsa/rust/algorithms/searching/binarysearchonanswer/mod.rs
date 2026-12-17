@@ -14,6 +14,8 @@
 //! All three follow one template: a range `[lo, hi]` known to hold the
 //! answer, a monotonic `feasible(x)` check, and a loop that keeps the
 //! answer inside the range while halving it.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cmp::Ordering;
 use std::fmt;

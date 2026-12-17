@@ -2,6 +2,8 @@
 //!
 //! Check every element from left to right. Works on any slice, sorted or
 //! not. O(n) time, O(1) space.
+//!
+//! Author: Animesh Kumar Dubey
 
 /// Index of the first element equal to `target`, scanning left to right,
 /// or `None` (the fixtures write that as `-1`). O(n).

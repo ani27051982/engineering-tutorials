@@ -1,4 +1,6 @@
 // Unit tests for algorithms/bitmanipulation/poweroftwo.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { isPowerOfTwo } from '../../../../../algorithms/bitmanipulation/poweroftwo/power-of-two.js';

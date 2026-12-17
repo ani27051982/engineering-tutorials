@@ -14,6 +14,8 @@
 //! | [`maxsumsubarray`] | `max_sum_subarray` | O(n) | O(1) |
 //! | [`longestsubstringwithoutrepeats`] | `longest_substring_without_repeats` | O(n) | O(1) (256-entry table) |
 //! | [`minimumwindowsubstring`] | `minimum_window_substring` | O(\|s\| + \|t\|) | O(1) (256-entry table) |
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod longestsubstringwithoutrepeats;
 pub mod maxsumsubarray;

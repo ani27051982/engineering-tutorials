@@ -20,6 +20,8 @@
 //! The graph *data structure* lesson (adjacency list vs adjacency matrix)
 //! lives in `datastructures/graph`; this module is only plumbing for the
 //! algorithm lessons.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::DsaError;
 

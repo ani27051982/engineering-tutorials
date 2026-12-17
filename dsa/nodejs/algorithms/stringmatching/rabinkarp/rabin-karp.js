@@ -2,6 +2,8 @@
  * Rabin-Karp string matching with a rolling polynomial hash.
  *
  * @module algorithms/stringmatching/rabinkarp/rabin-karp
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Hash base: one digit per possible byte value. */

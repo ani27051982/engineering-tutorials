@@ -1,4 +1,7 @@
-"""Integration: both hash tables agree with Python's built-in ``dict`` (and with each other) on random operations."""
+"""Integration: both hash tables agree with Python's built-in ``dict`` (and with each other) on random operations.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -13,6 +13,8 @@ import java.time.Instant;
  * @param version          stream version this row reflects (lets clients detect
  *                         a read model that lags behind their own write)
  * @param lastActivity     when the latest event was recorded
+ *
+ * @author Animesh Kumar Dubey
  */
 public record AccountSummary(String accountId, String owner, long balanceCents, int transactionCount,
                              long version, Instant lastActivity) {

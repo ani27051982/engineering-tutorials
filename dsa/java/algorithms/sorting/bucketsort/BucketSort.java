@@ -11,6 +11,8 @@ import java.util.function.ToIntFunction;
  * <p>O(n) expected time when keys are spread evenly (each bucket then holds O(1) elements),
  * O(n^2) worst case (everything in one bucket); O(n) extra space; stable as implemented here.
  * The methods return a <strong>new</strong> list and never modify their input.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class BucketSort {
 

@@ -1,3 +1,7 @@
+// Unit tests for bellman_ford.go in the bellmanford package.
+//
+// Author: Animesh Kumar Dubey
+
 package bellmanford
 
 import (

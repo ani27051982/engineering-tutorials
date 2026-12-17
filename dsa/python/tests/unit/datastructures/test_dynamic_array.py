@@ -1,4 +1,7 @@
-"""Unit tests for :class:`datastructures.array.DynamicArray`."""
+"""Unit tests for :class:`datastructures.array.DynamicArray`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

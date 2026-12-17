@@ -1,5 +1,7 @@
 # Unit tests: algorithms/sorting/heapsort (heap_sort)
 # The shared sorting contract lives in test_sort_contract() in tests/helpers.R.
+#
+# Author: Animesh Kumar Dubey
 
 test_sort_contract(heap_sort, "heap_sort")
 

@@ -1,4 +1,6 @@
 # Unit tests: Observer (EventBus).
+#
+# Author: Animesh Kumar Dubey
 
 #' Collects "name:message" lines. handler(name) force()s its argument so
 #' each handler keeps its own name even when built in a loop.

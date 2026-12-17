@@ -3,6 +3,8 @@
  * when a server instance starts, before it handles any request: the place to
  * set up tracing (OpenTelemetry), metrics or, here, to note the start time.
  * With the src/ layout the file lives in src/.
+ *
+ * @author Animesh Kumar Dubey
  */
 import type { Instrumentation } from 'next';
 import { markServerStarted } from '@/server/started';

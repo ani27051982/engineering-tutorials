@@ -11,6 +11,8 @@ adding a node (ring.json), the shopping-cart vector-clock trace
 three failure stories (hinted_handoff.json, read_repair.json, quorum.json).
 Every number is read from the golden files; ring positions are the u64 points
 in ring.json divided by 2^64, the same space ring.rs uses.
+
+Author: Animesh Kumar Dubey
 """
 
 from render_diagrams import INK, PAL, QUIET, WHITE, Canvas, arc, box, chip, golden, legend, ring_label, \

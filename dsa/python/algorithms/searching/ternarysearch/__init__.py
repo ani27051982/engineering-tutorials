@@ -1,4 +1,7 @@
-"""Ternary search lesson. See README.md in this folder."""
+"""Ternary search lesson. See README.md in this folder.
+
+Author: Animesh Kumar Dubey
+"""
 
 from algorithms.searching.ternarysearch.ternary_search import ternary_search
 

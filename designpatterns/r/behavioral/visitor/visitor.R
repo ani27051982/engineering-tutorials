@@ -16,6 +16,8 @@
 # Money is whole cents and weight whole grams, kept in doubles (exact up to
 # 2^53) to avoid 32-bit integer overflow. Results match
 # fixtures/regression/visitor.json.
+#
+# Author: Animesh Kumar Dubey
 
 #' Tax rate in percent per item kind.
 TAX_PERCENT <- c(book = 0, electronics = 18, food = 5)

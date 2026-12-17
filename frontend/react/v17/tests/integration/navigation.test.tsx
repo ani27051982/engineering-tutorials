@@ -1,3 +1,8 @@
+/**
+ * Integration tests for navigation.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { screen, within } from '@testing-library/react';
 import { renderApp } from '../helpers/renderApp';
 import { mockFetch } from '../helpers/mockFetch';

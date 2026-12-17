@@ -1,4 +1,7 @@
-"""Regression: algorithms/searching.json ``linear_search`` (first index in an unsorted list, or -1)."""
+"""Regression: algorithms/searching.json ``linear_search`` (first index in an unsorted list, or -1).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

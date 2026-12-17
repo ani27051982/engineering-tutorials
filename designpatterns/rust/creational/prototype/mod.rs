@@ -12,6 +12,8 @@
 //! editing the same `T`. [`Document`] holds its [`Style`] in an
 //! `Rc<RefCell<..>>` on purpose (several sections of a real editor might
 //! share one style), and [`Prototype::deep_clone`] shows how to cut that link.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;

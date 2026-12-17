@@ -3,6 +3,8 @@
 //! The subsets of an n-element list correspond one to one with the n-bit
 //! numbers `0 .. 2^n - 1`: bit `i` set means "item `i` is in". Counting
 //! from 0 to `2^n - 1` therefore lists every subset, with no recursion.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

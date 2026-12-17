@@ -1,4 +1,6 @@
 # Unit tests: datastructures/balancedtree (RedBlackTree, CLRS)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("an empty red-black tree", {
   t <- RedBlackTree$new()

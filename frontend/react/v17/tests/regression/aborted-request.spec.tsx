@@ -7,6 +7,8 @@
  * unmounted component", and an AbortError would flash "Could not load
  * products" if the component were reused. The hook's cleanup must abort the
  * request and ignore the rejection.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { render } from '@testing-library/react';
 import { CatalogPage } from '../../src/catalog/CatalogPage';

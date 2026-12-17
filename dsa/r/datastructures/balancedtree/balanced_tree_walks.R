@@ -7,6 +7,8 @@
 #
 # A balanced tree is only O(log n) deep, so recursion would be safe here;
 # the walks are iterative anyway so they look the same as in the BST lesson.
+#
+# Author: Animesh Kumar Dubey
 
 #' In-order values (left, node, right) of a binary tree. O(n).
 #'

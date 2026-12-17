@@ -4,6 +4,8 @@
  * be replayed. `Math.random()` cannot be seeded.
  *
  * @module tests/helpers/random
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

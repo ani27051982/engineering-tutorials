@@ -1,6 +1,10 @@
 package microservices.healthcheck;
 
-/** Health of one component or of the whole service. */
+/**
+ * Health of one component or of the whole service.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public enum HealthStatus {
     /** Everything works. */
     UP,

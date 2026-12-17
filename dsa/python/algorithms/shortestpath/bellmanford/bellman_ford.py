@@ -1,4 +1,7 @@
-"""Bellman-Ford single-source shortest paths: negative weights allowed, negative cycles detected."""
+"""Bellman-Ford single-source shortest paths: negative weights allowed, negative cycles detected.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

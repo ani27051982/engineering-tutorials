@@ -1,3 +1,7 @@
+// Unit tests for timeout.go in the timeout package.
+//
+// Author: Animesh Kumar Dubey
+
 package timeout_test
 
 import (

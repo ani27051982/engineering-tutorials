@@ -11,6 +11,8 @@
  * test runner never executes it directly.
  *
  * @module tests/helpers/fixtures
+ *
+ * @author Animesh Kumar Dubey
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

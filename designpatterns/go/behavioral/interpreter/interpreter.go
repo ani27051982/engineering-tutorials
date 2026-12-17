@@ -19,6 +19,8 @@
 // Arithmetic outside the int64 range wraps around (Go's rule); the shared
 // fixtures stay within ±(2^53 - 1). Results match
 // fixtures/regression/interpreter.json.
+//
+// Author: Animesh Kumar Dubey
 package interpreter
 
 import (

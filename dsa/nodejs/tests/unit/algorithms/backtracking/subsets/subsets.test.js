@@ -1,4 +1,6 @@
 // Unit tests for algorithms/backtracking/subsets.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { subsets } from '../../../../../algorithms/backtracking/subsets/subsets.js';

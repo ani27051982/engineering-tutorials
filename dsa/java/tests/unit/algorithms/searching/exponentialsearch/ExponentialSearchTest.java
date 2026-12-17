@@ -11,7 +11,11 @@ import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Unit tests for {@link ExponentialSearch}. */
+/**
+ * Unit tests for {@link ExponentialSearch}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class ExponentialSearchTest {
 

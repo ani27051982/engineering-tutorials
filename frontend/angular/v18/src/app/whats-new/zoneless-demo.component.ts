@@ -1,3 +1,9 @@
+/**
+ * Demo contrasting a signal with a plain field updated in a timer to show how
+ * zoneless change detection re-renders.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 
 /**

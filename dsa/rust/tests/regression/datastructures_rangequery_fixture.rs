@@ -1,6 +1,8 @@
 //! `datastructures/rangequery.json`: keys `segmenttree` and `fenwicktree`,
 //! each built with `args = [values]`. Negative indices cannot be `usize`,
 //! so the conversion reports `"error"`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::datastructures_ds_replay::run_keyed_scripts;
 use crate::support::{done, error, index_arg, int_arg, ints, result};

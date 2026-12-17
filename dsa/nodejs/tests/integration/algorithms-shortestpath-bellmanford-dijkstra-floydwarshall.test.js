@@ -1,6 +1,8 @@
 // Integration: on non-negative graphs Bellman-Ford agrees with Dijkstra (null ↔ -1) and
 // row s of Floyd-Warshall agrees with both; with negative weights Floyd-Warshall row s agrees
 // with Bellman-Ford whenever there is no negative cycle; A* agrees with BFS/Dijkstra on grids.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { dijkstra } from '../../algorithms/shortestpath/dijkstra/dijkstra.js';

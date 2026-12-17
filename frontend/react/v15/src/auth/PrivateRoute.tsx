@@ -1,3 +1,9 @@
+/**
+ * Session-connected React Router 4 route guard that renders the page when
+ * signed in or redirects to /login.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { Redirect, Route } from 'react-router-dom';

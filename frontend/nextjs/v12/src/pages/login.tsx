@@ -1,3 +1,9 @@
+/**
+ * Login page showing the demo account credentials and rendering the sign-in
+ * form.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import Head from 'next/head';
 import { LoginForm } from '@/auth/LoginForm';
 

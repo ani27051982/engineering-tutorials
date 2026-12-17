@@ -18,6 +18,8 @@ import java.util.Objects;
  * <p>Choosing N: small N means more snapshot writes, large N means longer
  * replays. Snapshotting is only worth it for long-lived, busy streams; many
  * systems never need it.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class AccountRepository {
 

@@ -1,4 +1,7 @@
-"""Regression: algorithms/searching.json ``integer_sqrt``, ``ship_within_days`` and ``min_eating_speed``."""
+"""Regression: algorithms/searching.json ``integer_sqrt``, ``ship_within_days`` and ``min_eating_speed``.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,7 @@
-"""Integration: the feed service behind a real HTTP server on localhost."""
+"""Integration: the feed service behind a real HTTP server on localhost.
+
+Author: Animesh Kumar Dubey
+"""
 
 import json
 import urllib.error

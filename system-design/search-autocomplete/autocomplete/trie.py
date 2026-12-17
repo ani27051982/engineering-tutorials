@@ -25,6 +25,8 @@ decayed counts), so ties are real ties on every machine.
 
 The trie stores already-normalised strings (see :mod:`autocomplete.text`); it
 does not normalise again, so it can also be used on its own.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

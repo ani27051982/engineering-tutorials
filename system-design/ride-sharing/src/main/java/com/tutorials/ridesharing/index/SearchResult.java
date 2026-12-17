@@ -9,6 +9,8 @@ import java.util.List;
  * @param rings         how many rings of cells around the query cell were searched
  *                      (ring 0 is the query cell alone, ring 1 adds its 8 neighbours)
  * @param cellsScanned  how many cells were looked up
+ *
+ * @author Animesh Kumar Dubey
  */
 public record SearchResult(List<NearbyDriver> drivers, int rings, int cellsScanned) {
 }

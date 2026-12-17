@@ -15,7 +15,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Unit tests for {@link HuffmanCoding}. */
+/**
+ * Unit tests for {@link HuffmanCoding}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class HuffmanCodingTest {
 

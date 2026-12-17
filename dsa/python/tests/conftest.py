@@ -5,6 +5,8 @@ Each test must carry exactly one suite marker (``unit``, ``integration`` or
 (``tests/<suite>/...``, at any depth). This keeps ``make test-unit`` and
 friends honest: a forgotten ``pytestmark`` fails loudly instead of silently
 dropping the file from its suite.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

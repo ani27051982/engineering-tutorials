@@ -1,4 +1,6 @@
 // Unit tests for algorithms/graphordering/kosaraju.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { kosaraju } from '../../../../../algorithms/graphordering/kosaraju/kosaraju.js';

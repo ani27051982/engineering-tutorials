@@ -12,6 +12,11 @@ import java.util.Map;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Unit tests for PricingStrategy.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class PricingStrategyTest {
 

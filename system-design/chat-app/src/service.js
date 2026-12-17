@@ -22,6 +22,8 @@
  *   GET    /presence/:user
  *   GET    /events                                text/event-stream; honours Last-Event-ID
  * @module service
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import http from 'node:http';

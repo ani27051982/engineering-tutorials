@@ -12,6 +12,8 @@
 //
 // Ranges are INCLUSIVE [l, r] and 0-based; a range with l > r, l < 0 or
 // r >= n is an error (so every range query on an empty tree fails).
+//
+// Author: Animesh Kumar Dubey
 package rangequery
 
 import (

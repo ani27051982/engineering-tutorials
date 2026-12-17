@@ -1,3 +1,7 @@
+// Unit tests for mediator.go in the mediator package.
+//
+// Author: Animesh Kumar Dubey
+
 package mediator_test
 
 import (

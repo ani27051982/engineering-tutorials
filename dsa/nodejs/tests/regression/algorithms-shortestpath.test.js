@@ -1,6 +1,8 @@
 // Regression: fixtures/regression/algorithms/shortestpath.json
 // (Dijkstra, Bellman-Ford, Floyd-Warshall, A* on a grid).
 // Replaces the shortest_path part of the old algorithms-graph.test.js.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFixture } from '../helpers/fixtures.js';

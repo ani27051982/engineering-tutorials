@@ -18,6 +18,8 @@ victim or run up an SMS bill.
 07:00 in the user's local time are not dropped but *deferred* to the end of
 the quiet period. Urgent messages ignore quiet hours. Windows may wrap past
 midnight (22:00 to 07:00), which is the case most often gotten wrong.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

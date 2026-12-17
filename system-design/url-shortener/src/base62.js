@@ -11,6 +11,8 @@
  * numbers lose precision above 2^53 (9,007,199,254,740,991), and Snowflake
  * IDs pass that within the first second after their epoch.
  * @module base62
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** The alphabet, in value order: '0' is 0, 'a' is 10, 'A' is 36. */

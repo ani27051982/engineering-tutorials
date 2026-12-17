@@ -8,6 +8,8 @@
 // go out every 50 ms. Every few seconds the demo crashes the current
 // leader (and restarts the node it crashed before), so you can watch a new
 // election through the status endpoints. Press Ctrl-C to stop.
+//
+// Author: Animesh Kumar Dubey
 package main
 
 import (

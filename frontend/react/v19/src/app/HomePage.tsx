@@ -1,3 +1,9 @@
+/**
+ * React 19 landing page that sets the document title and lists each lesson with
+ * a router link and summary.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Link } from 'react-router';
 
 /** One line per lesson, linking to it. */

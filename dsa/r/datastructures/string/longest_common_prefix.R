@@ -1,4 +1,6 @@
 # datastructures/string/longest_common_prefix.R
+#
+# Author: Animesh Kumar Dubey
 
 #' Longest prefix shared by every string in a list (case-sensitive).
 #'

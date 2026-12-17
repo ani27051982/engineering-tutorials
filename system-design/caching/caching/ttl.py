@@ -15,6 +15,8 @@ Optional jitter spreads deadlines out. If 10,000 keys are written at the same
 moment with the same TTL, they all expire at the same moment too and the
 database takes 10,000 misses at once. Adding up to +/-10% random jitter turns
 that spike into a ramp.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

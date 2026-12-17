@@ -29,6 +29,8 @@ import org.junit.jupiter.api.Test;
 /**
  * All five examples together, in-process: command handler -> repository with
  * snapshots -> event store with optimistic concurrency -> projection.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class CqrsFlowTest {

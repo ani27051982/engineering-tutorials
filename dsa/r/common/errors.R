@@ -9,6 +9,8 @@
 # matching on message text, which is fragile and may be translated.
 # Every class also inherits from "tutorial_error", "error" and "condition",
 # so a plain tryCatch(error = ...) still catches it.
+#
+# Author: Animesh Kumar Dubey
 
 #' Signal a classed tutorial error.
 #'

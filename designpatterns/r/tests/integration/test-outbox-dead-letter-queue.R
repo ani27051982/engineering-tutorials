@@ -5,6 +5,8 @@
 # consumer charges it once. An order from a blocked customer cannot be billed:
 # it is retried, then parked in the dead letter queue while the other orders
 # keep flowing.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("outbox duplicates are charged once and poison goes to the DLQ", {
   store <- OutboxStore$new()

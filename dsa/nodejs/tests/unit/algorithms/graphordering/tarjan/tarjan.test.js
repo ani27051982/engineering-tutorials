@@ -1,4 +1,6 @@
 // Unit tests for algorithms/graphordering/tarjan.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { tarjan } from '../../../../../algorithms/graphordering/tarjan/tarjan.js';

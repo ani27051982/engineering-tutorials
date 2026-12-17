@@ -1,3 +1,8 @@
+// Distributed cache client that shards keys over a hash ring, replicates
+// writes, fails reads over to replicas and optionally uses a near cache.
+//
+// Author: Animesh Kumar Dubey
+
 package dcache
 
 import (

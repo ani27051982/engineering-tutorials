@@ -1,3 +1,9 @@
+/**
+ * TypeORM entity for the orders table, implementing the shared Order interface
+ * with status and ISO date columns.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Column, Entity, PrimaryColumn } from 'typeorm';
 import { Order, OrderStatus } from '../logic/dashboard';
 

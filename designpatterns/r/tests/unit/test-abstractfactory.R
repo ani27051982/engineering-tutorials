@@ -1,4 +1,6 @@
 # Unit tests: Abstract Factory (themed widget kit).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("each factory makes one family", {
   for (theme in themes()) {

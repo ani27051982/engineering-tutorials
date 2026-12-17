@@ -10,6 +10,8 @@
 // compensation itself fails, the saga keeps compensating the remaining steps,
 // logs "undo-failed:<step>" and ends as COMPENSATION_FAILED: a human (or a
 // retry job) must then repair that step.
+//
+// Author: Animesh Kumar Dubey
 package saga
 
 import (

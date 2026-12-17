@@ -13,6 +13,8 @@ rule going wrong.
 
 Both services run in one process here; in production each would be its own
 deployable with its own database and the calls would cross the network.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

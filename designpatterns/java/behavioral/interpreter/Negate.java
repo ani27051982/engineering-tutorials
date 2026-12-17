@@ -6,6 +6,8 @@ import java.util.Map;
  * Unary minus.
  *
  * @param operand the negated expression
+ *
+ * @author Animesh Kumar Dubey
  */
 public record Negate(Expression operand) implements Expression {
 

@@ -1,3 +1,9 @@
+/**
+ * Demo that renders title and meta description tags in the tree, hoisted to the
+ * head, changing with a click count.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useState } from 'react';
 
 /**

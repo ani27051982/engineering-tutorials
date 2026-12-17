@@ -1,3 +1,9 @@
+/**
+ * Defines the products JSON URL and a fetchProducts function that loads all
+ * products, accepting an optional abort signal.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { getJson } from '../app/http';
 import type { Product } from '../logic/catalog';
 

@@ -7,6 +7,8 @@
 #                     `<name>_by_key(records)` variant (key = first field)
 # The fixture's own name lists drive the loops, so a sort added to the
 # fixture without an R implementation fails here instead of being skipped.
+#
+# Author: Animesh Kumar Dubey
 
 fixture <- read_fixture("algorithms/sorting.json")
 

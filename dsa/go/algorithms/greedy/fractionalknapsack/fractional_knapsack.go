@@ -1,5 +1,7 @@
 // Package fractionalknapsack solves the knapsack problem when items may be
 // split, with the greedy "best value per unit of weight first" rule.
+//
+// Author: Animesh Kumar Dubey
 package fractionalknapsack
 
 import (

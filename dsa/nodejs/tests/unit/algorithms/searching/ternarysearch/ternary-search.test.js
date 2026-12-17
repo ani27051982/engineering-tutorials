@@ -1,4 +1,6 @@
 // Unit tests for algorithms/searching/ternarysearch.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { ternarySearch } from '../../../../../algorithms/searching/ternarysearch/ternary-search.js';

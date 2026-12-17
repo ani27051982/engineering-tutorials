@@ -1,6 +1,8 @@
 // Integration: the four string-matching algorithms (naive, KMP, Rabin-Karp, Z) agree with each
 // other and with a String.prototype.indexOf scan on seeded random strings. A small alphabet makes
 // repeats and overlapping matches common, which is where the clever algorithms usually break.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { naiveSearch } from '../../algorithms/stringmatching/naive/naive-search.js';

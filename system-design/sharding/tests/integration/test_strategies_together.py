@@ -1,4 +1,7 @@
-"""Integration: routers, the store and the rebalancer used together."""
+"""Integration: routers, the store and the rebalancer used together.
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

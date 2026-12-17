@@ -1,6 +1,8 @@
 //! `algorithms/divideandconquer.json`: inversion counting with merge sort,
 //! quickselect (k is 1-based), closest pair (squared distance) and
 //! Strassen. `"error"` means the call must return `Err`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::{field, int, ints, list, load, result, text};
 use dsa::algorithms::divideandconquer::closestpair::closest_pair;

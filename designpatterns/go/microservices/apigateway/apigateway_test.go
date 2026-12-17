@@ -1,3 +1,7 @@
+// Unit tests for apigateway.go in the apigateway package.
+//
+// Author: Animesh Kumar Dubey
+
 package apigateway_test
 
 import (

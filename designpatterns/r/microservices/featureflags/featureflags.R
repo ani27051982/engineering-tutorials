@@ -16,6 +16,8 @@
 # An anonymous user (user_id "") never matches a list and is never in a
 # rollout. stable_bucket() comes from microservices/canary/canary.R (loaded
 # before this file), so flags and canaries always agree on a user's bucket.
+#
+# Author: Animesh Kumar Dubey
 
 #' Why an evaluation returned its value (values match the fixtures).
 Reason <- list(KILL_SWITCH = "kill_switch", ALLOWLIST = "allowlist", DENYLIST = "denylist",

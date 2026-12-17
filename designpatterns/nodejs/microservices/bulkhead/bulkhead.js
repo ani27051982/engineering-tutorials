@@ -15,6 +15,8 @@
  * slots. Behaviour matches `fixtures/regression/bulkhead.json`.
  *
  * @module microservices/bulkhead/bulkhead
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Outcomes of {@link Bulkhead#acquire} (the fixture spelling). */

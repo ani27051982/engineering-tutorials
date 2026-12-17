@@ -1,4 +1,7 @@
-"""Rabin-Karp string search with a polynomial rolling hash."""
+"""Rabin-Karp string search with a polynomial rolling hash.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

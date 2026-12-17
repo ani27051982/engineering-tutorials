@@ -3,6 +3,8 @@
 //! The largest sum of `k` consecutive elements. Recomputing every window is
 //! O(n·k); sliding the window adds the element that enters and subtracts
 //! the one that leaves, so each step is O(1) and the whole scan O(n).
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

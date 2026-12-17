@@ -1,4 +1,7 @@
-"""Subsets (power set) by backtracking lesson. See README.md in this folder."""
+"""Subsets (power set) by backtracking lesson. See README.md in this folder.
+
+Author: Animesh Kumar Dubey
+"""
 
 from algorithms.backtracking.subsets.subsets import subsets
 

@@ -11,7 +11,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Named regression tests for the two hash tables. */
+/**
+ * Named regression tests for the two hash tables.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class HashTableNamedBugsTest {
 

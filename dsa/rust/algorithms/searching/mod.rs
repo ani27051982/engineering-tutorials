@@ -19,6 +19,8 @@
 //! off-by-one traps: the loop runs while the interval is non-empty, and
 //! every branch strictly shrinks it. (Interpolation and ternary search
 //! follow their textbook closed-interval forms and say so.)
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod binarysearch;
 pub mod binarysearchonanswer;

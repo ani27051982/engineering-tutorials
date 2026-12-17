@@ -1,3 +1,9 @@
+/**
+ * React Router 6 route guard component that renders its children when signed in
+ * or navigates to /login.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { ReactElement } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useSession } from './session';

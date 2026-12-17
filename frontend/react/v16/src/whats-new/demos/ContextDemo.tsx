@@ -1,3 +1,9 @@
+/**
+ * Demo of the createContext API with a theme toggle read by a render-prop
+ * Consumer and a class using contextType.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { Component, createContext, useState } from 'react';
 
 type Theme = 'light' | 'dark';

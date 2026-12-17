@@ -1,4 +1,6 @@
 // Unit tests for algorithms/searching/binarysearch: binarySearch, lowerBound, searchRotated.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { binarySearch, lowerBound, searchRotated } from '../../../../../algorithms/searching/binarysearch/binary-search.js';

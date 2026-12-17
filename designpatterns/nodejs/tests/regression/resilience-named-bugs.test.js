@@ -1,5 +1,7 @@
 // Regression: named tests for the resilience lessons (bulkhead, ratelimiter,
 // timeout, fallback, healthcheck). Each test name says which bug it guards against.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Admission, Bulkhead, BulkheadFullError } from '../../microservices/bulkhead/bulkhead.js';

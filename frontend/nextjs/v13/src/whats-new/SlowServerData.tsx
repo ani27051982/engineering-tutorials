@@ -1,4 +1,8 @@
-/** Pretends to be a slow query. */
+/**
+ * Pretends to be a slow query.
+ *
+ * @author Animesh Kumar Dubey
+ */
 export function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }

@@ -7,6 +7,8 @@
 # algorithms/graphutil/adjacency.R. The union-find it needs lives here
 # (`core_union_find()`), so this lesson does not depend on the disjoint-set
 # data-structure lesson; see datastructures/disjointset for the full story.
+#
+# Author: Animesh Kumar Dubey
 
 #' A small union-find (disjoint-set forest) over 0..n-1, as closures.
 #'

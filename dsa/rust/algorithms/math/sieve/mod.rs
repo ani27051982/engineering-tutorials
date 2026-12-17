@@ -2,6 +2,8 @@
 //!
 //! All primes up to `n`: cross out the multiples of every prime, and what
 //! is never crossed out is prime. O(n log log n) time, O(n) space.
+//!
+//! Author: Animesh Kumar Dubey
 
 /// Every prime `<= n`, ascending. `n < 2` (including negative `n`) gives an
 /// empty list without allocating anything.

@@ -1,3 +1,9 @@
+/**
+ * Demo of Next.js 13 next/image rendering a statically imported kite image with
+ * a button that toggles its size.
+ *
+ * @author Animesh Kumar Dubey
+ */
 'use client';
 
 import Image from 'next/image';

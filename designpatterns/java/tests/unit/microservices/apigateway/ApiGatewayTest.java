@@ -15,6 +15,11 @@ import microservices.apigateway.Router;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Unit tests for ApiGateway.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class ApiGatewayTest {
 

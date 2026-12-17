@@ -10,6 +10,8 @@
 #
 # Invariant: a rejected event raises `invalid_transition_error` and leaves the
 # order's state exactly as it was.
+#
+# Author: Animesh Kumar Dubey
 
 #' Base state: every event is invalid unless a subclass overrides it.
 OrderState <- R6::R6Class(

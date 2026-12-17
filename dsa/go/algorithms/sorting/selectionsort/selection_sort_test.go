@@ -1,3 +1,7 @@
+// Unit tests for selection_sort.go in the selectionsort package.
+//
+// Author: Animesh Kumar Dubey
+
 package selectionsort
 
 import (

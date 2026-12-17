@@ -1,3 +1,9 @@
+/**
+ * Root NestJS 11 module wiring global config, a Keyv-backed cache store, the
+ * database and every lesson module.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { CacheModule } from '@nestjs/cache-manager';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';

@@ -3,6 +3,8 @@
  * it maps to, so the domain code can say "this is a 403" without knowing
  * anything about node:http, and the HTTP layer can translate it blindly.
  * @module errors
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** An error that maps to an HTTP status. */

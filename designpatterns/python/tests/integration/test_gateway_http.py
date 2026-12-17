@@ -1,4 +1,7 @@
-"""Integration: the API gateway over real HTTP on localhost (``http.server``)."""
+"""Integration: the API gateway over real HTTP on localhost (``http.server``).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -3,6 +3,8 @@
  * it is deliberately NOT re-exported by `algorithms/index.js`, so its names
  * (e.g. `MinHeap`, `UnionFind`) can never clash with the data-structure lessons.
  * @module algorithms/graphutil
+ *
+ * @author Animesh Kumar Dubey
  */
 export {
   UNREACHABLE, checkVertexCount, checkVertex, buildAdjacencyList, inDegrees,

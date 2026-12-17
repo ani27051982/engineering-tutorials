@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: algorithms fibonacci variants.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

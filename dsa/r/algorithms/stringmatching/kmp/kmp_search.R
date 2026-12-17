@@ -2,6 +2,8 @@
 #
 # Knuth-Morris-Pratt: after a mismatch, the prefix function tells how much of
 # the pattern is still matched, so the text pointer never moves backwards.
+#
+# Author: Animesh Kumar Dubey
 
 #' KMP prefix (failure) function of a string.
 #'

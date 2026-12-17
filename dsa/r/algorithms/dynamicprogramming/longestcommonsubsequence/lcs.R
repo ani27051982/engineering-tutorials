@@ -2,6 +2,8 @@
 #
 # Longest common subsequence length, bottom-up dynamic programming on a
 # 2-D table.
+#
+# Author: Animesh Kumar Dubey
 
 #' Length of the longest common subsequence of two strings.
 #'

@@ -1,3 +1,7 @@
+// Unit tests for kmp.go in the kmp package.
+//
+// Author: Animesh Kumar Dubey
+
 package kmp
 
 import (

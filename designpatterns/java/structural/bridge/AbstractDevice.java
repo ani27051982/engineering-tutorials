@@ -3,6 +3,8 @@ package structural.bridge;
 /**
  * State and rules shared by the concrete devices. A subclass only picks a name, a starting volume
  * and a channel count; clamping and channel validation are written once, here.
+ *
+ * @author Animesh Kumar Dubey
  */
 public abstract class AbstractDevice implements Device {
 

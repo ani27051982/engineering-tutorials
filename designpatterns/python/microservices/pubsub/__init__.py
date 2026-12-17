@@ -1,4 +1,7 @@
-"""Publish-Subscribe pattern: a broker with per-subscription queues, wildcards and redelivery."""
+"""Publish-Subscribe pattern: a broker with per-subscription queues, wildcards and redelivery.
+
+Author: Animesh Kumar Dubey
+"""
 
 from microservices.pubsub.pubsub import (
     DuplicateSubscriptionError,

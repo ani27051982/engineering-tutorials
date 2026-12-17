@@ -1,3 +1,9 @@
+/**
+ * Demo of useEffectEvent letting an interval add the latest step value to a
+ * total without restarting the timer.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useEffect, useEffectEvent, useState } from 'react';
 
 /**

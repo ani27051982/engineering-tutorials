@@ -2,6 +2,8 @@
 # commands on the Memento lesson's Editor. Each command saves a memento before
 # it runs and its undo() restores it, so no edit needs a hand-written inverse;
 # redo simply runs the command again.
+#
+# Author: Animesh Kumar Dubey
 
 SnapshotCommand <- R6::R6Class("SnapshotCommand", inherit = Command, public = list(
   initialize = function(editor, apply) {

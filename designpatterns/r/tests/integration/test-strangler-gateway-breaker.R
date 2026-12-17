@@ -7,6 +7,8 @@
 # operator rolls the route back to the legacy system (200 again); once the new
 # service is healthy the route is migrated again and a half-open trial closes
 # the breaker.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("the breaker trips and the route is rolled back to legacy", {
   clock <- new.env()

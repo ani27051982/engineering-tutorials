@@ -4,6 +4,8 @@
 //! counting repeats. A variable-size window: grow the right end until the
 //! window is valid, then shrink the left end while it stays valid.
 //! Each index enters and leaves once: O(|s| + |t|).
+//!
+//! Author: Animesh Kumar Dubey
 
 /// The shortest substring of `s` containing every character of `t` **with
 /// multiplicity** (`t = "aa"` needs two `a`s), the **leftmost** among the

@@ -1,5 +1,10 @@
 //go:build regression
 
+// Regression tests: algorithms dynamicprogramming longestincreasingsubsequence
+// fixture.
+//
+// Author: Animesh Kumar Dubey
+
 package regression
 
 import (

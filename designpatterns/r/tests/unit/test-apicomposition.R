@@ -1,4 +1,6 @@
 # Unit tests: API Composition (required and optional parts, partial responses).
+#
+# Author: Animesh Kumar Dubey
 
 ada <- list(get_user = function(user_id) list(id = user_id, name = "Ada"))
 order_o1 <- list(get_order = function(order_id) list(

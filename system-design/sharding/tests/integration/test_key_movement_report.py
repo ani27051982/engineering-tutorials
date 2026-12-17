@@ -1,6 +1,8 @@
 """Integration: the key-movement report across mod-N and consistent hashing.
 
 Run with ``make report`` to see the table printed (pytest ``-s``).
+
+Author: Animesh Kumar Dubey
 """
 
 import pytest

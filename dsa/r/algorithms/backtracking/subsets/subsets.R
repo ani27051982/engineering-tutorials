@@ -2,6 +2,8 @@
 #
 # The power set by backtracking (pre-order). Compare with
 # ../../bitmanipulation/bitmasksubsets, which lists the same subsets in mask order.
+#
+# Author: Animesh Kumar Dubey
 
 #' All 2^n subsets of `items`, in backtracking pre-order.
 #'

@@ -9,7 +9,11 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Unit tests for {@link MatrixChainMultiplication}. */
+/**
+ * Unit tests for {@link MatrixChainMultiplication}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class MatrixChainMultiplicationTest {
 

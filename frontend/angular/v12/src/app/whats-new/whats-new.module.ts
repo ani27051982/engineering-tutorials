@@ -1,3 +1,9 @@
+/**
+ * Lazy NgModule for the What's new lesson that declares the Angular 12 demo
+ * components and imports FormsModule for them.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NgModule } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';

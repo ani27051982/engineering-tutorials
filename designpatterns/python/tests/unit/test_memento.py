@@ -1,4 +1,7 @@
-"""Unit tests for the Memento pattern (behavioral/memento)."""
+"""Unit tests for the Memento pattern (behavioral/memento).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

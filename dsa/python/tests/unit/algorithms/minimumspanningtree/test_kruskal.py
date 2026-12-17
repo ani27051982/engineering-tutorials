@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.minimumspanningtree.kruskal`."""
+"""Unit tests for :mod:`algorithms.minimumspanningtree.kruskal`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -16,7 +16,11 @@ import org.junit.jupiter.api.TestFactory;
 import structural.flyweight.Forest;
 import structural.flyweight.MemoryEstimate;
 
-/** flyweight.json, plus named bugs of the Flyweight lesson. */
+/**
+ * flyweight.json, plus named bugs of the Flyweight lesson.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class FlyweightRegressionTest {
 

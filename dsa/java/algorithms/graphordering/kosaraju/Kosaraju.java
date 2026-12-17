@@ -13,6 +13,8 @@ import java.util.List;
  *
  * <p>A strongly connected component (SCC) is a maximal group of vertices that can all reach each
  * other. Collapsing each SCC to one vertex always gives a DAG (the "condensation").
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Kosaraju {
 

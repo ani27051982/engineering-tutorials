@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.dynamicprogramming.coinchange`."""
+"""Unit tests for :mod:`algorithms.dynamicprogramming.coinchange`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

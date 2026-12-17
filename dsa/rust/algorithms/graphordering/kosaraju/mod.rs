@@ -5,6 +5,8 @@
 //! the first records finishing order on the graph, the second runs on the
 //! **transposed** graph (every edge reversed) in decreasing finishing
 //! time, and each tree of the second pass is one SCC. O(V + E).
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::algorithms::graphutil::{adjacency, Adjacency, Edge};
 use crate::DsaError;

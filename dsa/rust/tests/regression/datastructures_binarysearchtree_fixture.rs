@@ -1,5 +1,7 @@
 //! `datastructures/binarysearchtree.json`: operation scripts for
 //! `BinarySearchTree`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::{int_arg, result, run_scripts};
 use dsa::datastructures::binarysearchtree::BinarySearchTree;

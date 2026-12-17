@@ -5,6 +5,8 @@
 #
 # R note: matrices are built in, so the block additions and subtractions are
 # plain `+` and `-` on matrices; only the multiplication is done by hand.
+#
+# Author: Animesh Kumar Dubey
 
 #' Turn a matrix argument into a numeric matrix (private helper).
 #'

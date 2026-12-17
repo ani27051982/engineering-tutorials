@@ -1,6 +1,8 @@
 """Bubble sort: swap adjacent out-of-order neighbours until a pass makes no swap.
 
 Returns a NEW list; the input is never mutated.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

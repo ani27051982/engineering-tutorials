@@ -1,3 +1,8 @@
+// Plain least-recently-used map, a hash map plus recency-ordered linked list,
+// shared by the node store and the near cache.
+//
+// Author: Animesh Kumar Dubey
+
 package dcache
 
 import "container/list"

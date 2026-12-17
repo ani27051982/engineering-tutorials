@@ -1,3 +1,9 @@
+/**
+ * Async Server Component that loads products and awaits searchParams to pass
+ * products and the URL-derived query to the catalogue view.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { loadProducts } from '@/server/data';
 import { CatalogView } from './CatalogView';
 import { SearchParams, parseCatalogQuery } from './query';

@@ -1,3 +1,9 @@
+/**
+ * All, Active and Completed filter toggle buttons for the todo list, marking
+ * the selected one with aria-pressed.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { TodoFilter } from '@/logic/todos';
 
 const FILTERS: { value: TodoFilter; label: string }[] = [

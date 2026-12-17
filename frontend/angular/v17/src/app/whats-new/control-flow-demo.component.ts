@@ -1,3 +1,9 @@
+/**
+ * Demo of the built-in @if, @for with track and @empty, and @switch blocks over
+ * a growing list of fruit.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 
 /** How the demo list is shown. */

@@ -1,4 +1,6 @@
 # Unit tests: Sidecar (auth, request ids, one GET retry, metrics, log).
+#
+# Author: Animesh Kumar Dubey
 
 #' An app that records the last request it saw and answers `status`.
 recording_app <- function(status = 200L) {

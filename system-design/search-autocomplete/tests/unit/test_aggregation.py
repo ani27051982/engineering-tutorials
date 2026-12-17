@@ -1,4 +1,7 @@
-"""Unit: query normalisation and the decaying frequency aggregator (example 2)."""
+"""Unit: query normalisation and the decaying frequency aggregator (example 2).
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

@@ -1,5 +1,7 @@
 # Integration: the sliding-window lessons and three_sum against brute force
 # on seeded random inputs.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("max_sum_subarray equals the best of all k-windows", {
   set.seed(301)

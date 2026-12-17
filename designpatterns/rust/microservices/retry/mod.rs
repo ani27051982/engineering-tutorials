@@ -17,6 +17,8 @@
 //! An optional jitter hook can randomise delays; it defaults to none so the
 //! schedule stays deterministic. In production, jitter stops many clients
 //! from retrying in lock-step and hammering a recovering server together.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

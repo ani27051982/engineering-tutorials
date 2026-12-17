@@ -1,4 +1,6 @@
 # Regression: fixtures/regression/decorator.json (menu is read from the file).
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("decorator")
 

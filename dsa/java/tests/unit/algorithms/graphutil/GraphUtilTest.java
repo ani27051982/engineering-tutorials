@@ -12,7 +12,11 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Unit tests for {@link GraphUtil}, the edge-list to adjacency-list helper. */
+/**
+ * Unit tests for {@link GraphUtil}, the edge-list to adjacency-list helper.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class GraphUtilTest {
 

@@ -1,3 +1,7 @@
+// Unit tests for radix_sort.go in the radixsort package.
+//
+// Author: Animesh Kumar Dubey
+
 package radixsort
 
 import (

@@ -1,4 +1,6 @@
 # Unit tests: Event Sourcing.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("the store versions streams and numbers positions globally", {
   store <- EventStore$new()

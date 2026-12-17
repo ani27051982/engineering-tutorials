@@ -1,3 +1,8 @@
+// Runnable examples for the balancedtree package, shown in its Go documentation
+// and checked by go test.
+//
+// Author: Animesh Kumar Dubey
+
 package balancedtree_test
 
 import (

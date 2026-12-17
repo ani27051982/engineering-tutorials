@@ -1,4 +1,7 @@
-"""Exponential (galloping) search: double a bound until it passes the target, then binary search."""
+"""Exponential (galloping) search: double a bound until it passes the target, then binary search.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

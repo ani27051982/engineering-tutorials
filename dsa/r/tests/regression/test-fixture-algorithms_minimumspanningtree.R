@@ -5,6 +5,8 @@
 #     unique (heap tie-breaks may legitimately pick another forest otherwise);
 #     the chosen edges never form a cycle
 # For an invalid graph every result field is "error" and both must fail.
+#
+# Author: Animesh Kumar Dubey
 
 fixture <- read_fixture("algorithms/minimumspanningtree.json")
 

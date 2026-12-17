@@ -1,3 +1,9 @@
+/**
+ * Hooks-based sign-in page that validates the form, calls an injectable auth
+ * service, stores the user in the session and redirects.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { useState, type FormEvent } from 'react';
 import { useHistory } from 'react-router-dom';
 import { hasErrors, validateLogin, type LoginErrors } from '../logic/auth';

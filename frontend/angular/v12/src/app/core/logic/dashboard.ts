@@ -2,6 +2,8 @@
  * Dashboard statistics over a list of orders.
  *
  * Generated from frontend/shared/logic: edit it there and run `make sync`.
+ *
+ * @author Animesh Kumar Dubey
  */
 
 export type OrderStatus = 'paid' | 'refunded' | 'pending';

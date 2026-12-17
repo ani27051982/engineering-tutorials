@@ -10,7 +10,11 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Named regression tests for the AVL and red-black trees. */
+/**
+ * Named regression tests for the AVL and red-black trees.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class BalancedTreeNamedBugsTest {
 

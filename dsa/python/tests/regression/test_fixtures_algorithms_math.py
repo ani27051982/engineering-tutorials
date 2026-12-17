@@ -1,4 +1,7 @@
-"""Regression: algorithms/math.json (gcd/lcm, sieve, fast power, modular inverse)."""
+"""Regression: algorithms/math.json (gcd/lcm, sieve, fast power, modular inverse).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

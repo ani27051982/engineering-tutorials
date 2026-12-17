@@ -6,6 +6,8 @@
 # R6 objects are references, so a node added to a directory is the same
 # object the caller still holds, and identity is checked with identical().
 # Behaviour matches fixtures/regression/composite.json.
+#
+# Author: Animesh Kumar Dubey
 
 # A name must be non-blank and must not contain "/" (it would make paths
 # ambiguous).

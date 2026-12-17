@@ -1,5 +1,7 @@
 # Regression: named tests for searching bugs that are easy to reintroduce.
 # Each test name says which bug it guards against.
+#
+# Author: Animesh Kumar Dubey
 
 searching_fixture <- read_fixture("algorithms/searching.json")
 core_search_bug_case <- function(key, name) Filter(function(case) identical(case$name, name), searching_fixture[[key]])[[1]]

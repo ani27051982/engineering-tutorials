@@ -2,6 +2,8 @@
  * Connected components of an undirected graph.
  *
  * @module algorithms/graphtraversal/connectedcomponents/connected-components
+ *
+ * @author Animesh Kumar Dubey
  */
 import { Queue } from '../../../datastructures/queue/queue.js';
 import { buildAdjacencyList } from '../../graphutil/adjacency.js';

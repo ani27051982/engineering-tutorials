@@ -1,3 +1,8 @@
+// Sliding-window-counter rate limiter that estimates the rolling count from
+// weighted current and previous fixed-window counters in integer arithmetic.
+//
+// Author: Animesh Kumar Dubey
+
 package ratelimit
 
 import "time"

@@ -29,6 +29,8 @@ import java.util.NoSuchElementException;
  * size and height O(1). Space O(n), recursion O(log n).
  *
  * @param <T> element type
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class AvlTree<T extends Comparable<? super T>> {
 

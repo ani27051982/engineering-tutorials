@@ -8,7 +8,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** A trace rebuilt from its spans, with durations and the critical path. */
+/**
+ * A trace rebuilt from its spans, with durations and the critical path.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class TraceTree {
 
     // Start time first; the span id makes the order total, so every language agrees.

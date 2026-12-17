@@ -1,3 +1,9 @@
+/**
+ * Catalogue search, category and sort controls inside a next/form Form that
+ * filters live and can submit the query as a shareable URL.
+ *
+ * @author Animesh Kumar Dubey
+ */
 'use client';
 
 import Form from 'next/form';

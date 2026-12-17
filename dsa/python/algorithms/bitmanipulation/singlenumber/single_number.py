@@ -1,4 +1,7 @@
-"""Single number: the one value without a partner, by XOR."""
+"""Single number: the one value without a partner, by XOR.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

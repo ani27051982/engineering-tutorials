@@ -11,6 +11,8 @@ package microservices.backendforfrontend;
  * @param category category used for related items
  * @param stock units in the warehouse
  * @param weightGrams shipping weight
+ *
+ * @author Animesh Kumar Dubey
  */
 public record Product(String id, String name, String description, long priceCents, String imageUrl,
                       String category, int stock, int weightGrams) {

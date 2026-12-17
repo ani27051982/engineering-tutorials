@@ -1,4 +1,6 @@
 # Regression: named bugs in the divide-and-conquer lessons.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("merge_sort_count_inversions does not count equal pairs", {
   # Bug: `<` instead of `<=` in the merge takes from the right on ties.

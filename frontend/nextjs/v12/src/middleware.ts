@@ -7,6 +7,8 @@
  *    happens (a cheap presence check; the page verifies the signature).
  * 2. The What's new demo: tag responses of /api/middleware-demo with a header,
  *    so the page can show that middleware ran.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';

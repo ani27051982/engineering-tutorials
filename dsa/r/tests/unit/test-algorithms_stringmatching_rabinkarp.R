@@ -1,4 +1,6 @@
 # Unit tests: algorithms/stringmatching/rabinkarp (rabin_karp_hash, rabin_karp_search)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("rabin_karp_hash is the base-256 polynomial mod 1e9+7", {
   expect_identical(rabin_karp_hash(""), 0)

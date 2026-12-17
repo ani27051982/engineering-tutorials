@@ -15,6 +15,8 @@ name; CDNs call it request collapsing.
 Other mitigations, compared in the README: TTL jitter (see
 :mod:`caching.ttl`), serving stale data while one caller refreshes, and
 probabilistic early refresh (XFetch).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

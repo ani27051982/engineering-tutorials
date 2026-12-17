@@ -2,7 +2,12 @@ package behavioral.templatemethod;
 
 import java.util.List;
 
-/** Creates exporters by format name, for configuration and for the shared fixture. */
+/**
+ * Creates exporters by format name, for configuration and for the shared
+ * fixture.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class DataExporters {
 
     private DataExporters() {

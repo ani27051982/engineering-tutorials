@@ -1,3 +1,9 @@
+/**
+ * Default-exported greeting component that the lazy-loading demo fetches as its
+ * own code-split chunk.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React from 'react';
 
 /** Loaded on demand by LazyDemo: it ends up in its own chunk in the build. */

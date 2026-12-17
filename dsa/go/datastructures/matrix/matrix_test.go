@@ -1,3 +1,7 @@
+// Unit tests for matrix.go in the matrix package.
+//
+// Author: Animesh Kumar Dubey
+
 package matrix
 
 import (

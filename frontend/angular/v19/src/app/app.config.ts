@@ -1,3 +1,9 @@
+/**
+ * Application config that enables zoneless change detection and provides the
+ * router with input binding and HttpClient with the activity interceptor.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, provideExperimentalZonelessChangeDetection } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';

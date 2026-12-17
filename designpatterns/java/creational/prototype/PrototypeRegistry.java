@@ -10,6 +10,8 @@ import java.util.TreeMap;
  *
  * <p>The registry stores its own copy at registration time, so a caller that keeps editing the
  * object it registered cannot change the template behind the registry's back.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class PrototypeRegistry {
 

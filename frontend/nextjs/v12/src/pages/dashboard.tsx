@@ -1,3 +1,9 @@
+/**
+ * Dashboard page whose getServerSideProps verifies the session token, redirects
+ * to login if invalid and computes order statistics.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { GetServerSideProps } from 'next';
 import Head from 'next/head';
 import { clearedSessionCookie } from '@/auth/cookie';

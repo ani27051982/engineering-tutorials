@@ -1,3 +1,9 @@
+/**
+ * Main site navigation using Next.js 12 Link with child anchors and marking the
+ * current page with aria-current.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { NAV_LINKS } from './site';

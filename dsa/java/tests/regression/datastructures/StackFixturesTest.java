@@ -9,7 +9,12 @@ import regression.support.Fixtures;
 import java.util.Map;
 import java.util.stream.Stream;
 
-/** Replays the operation scripts in {@code datastructures/stack.json} against {@link ArrayStack}. */
+/**
+ * Replays the operation scripts in {@code datastructures/stack.json} against
+ * {@link ArrayStack}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class StackFixturesTest {
 

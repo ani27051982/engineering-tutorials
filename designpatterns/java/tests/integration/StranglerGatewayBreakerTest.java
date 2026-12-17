@@ -23,6 +23,8 @@ import org.junit.jupiter.api.Test;
  * <p>When the new service fails, the breaker opens and the migrated route fails fast with 503;
  * the operator rolls the route back to legacy (200 again). Once the new service is healthy the
  * route is migrated again and a half-open trial closes the breaker.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class StranglerGatewayBreakerTest {

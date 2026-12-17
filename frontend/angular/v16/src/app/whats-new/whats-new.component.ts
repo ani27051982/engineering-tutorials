@@ -1,3 +1,9 @@
+/**
+ * What's new page for Angular 16 with live demos of signals, RxJS interop,
+ * input options, DestroyRef and router input binding.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, VERSION } from '@angular/core';
 import { RouterLink } from '@angular/router';
 

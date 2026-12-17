@@ -1,4 +1,6 @@
 // Unit tests for algorithms/graphordering/topologicalsortdfs.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { topologicalSortDfs } from '../../../../../algorithms/graphordering/topologicalsortdfs/topological-sort-dfs.js';

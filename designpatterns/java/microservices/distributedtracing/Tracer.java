@@ -3,7 +3,12 @@ package microservices.distributedtracing;
 import java.util.Map;
 import java.util.function.LongSupplier;
 
-/** Starts spans for one service. Time and ids are injected so traces are deterministic in tests. */
+/**
+ * Starts spans for one service. Time and ids are injected so traces are
+ * deterministic in tests.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class Tracer {
 
     private final String service;

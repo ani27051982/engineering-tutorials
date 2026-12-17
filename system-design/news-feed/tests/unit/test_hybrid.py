@@ -1,4 +1,7 @@
-"""Unit tests for example 3, the hybrid push/pull strategy."""
+"""Unit tests for example 3, the hybrid push/pull strategy.
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

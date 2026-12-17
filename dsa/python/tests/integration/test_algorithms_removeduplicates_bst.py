@@ -1,4 +1,7 @@
-"""Integration: remove_duplicates(merge_sort(xs)) equals the in-order traversal of a BST of xs."""
+"""Integration: remove_duplicates(merge_sort(xs)) equals the in-order traversal of a BST of xs.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

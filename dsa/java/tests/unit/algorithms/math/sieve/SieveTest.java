@@ -8,7 +8,11 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Unit tests for {@link Sieve}. */
+/**
+ * Unit tests for {@link Sieve}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class SieveTest {
 

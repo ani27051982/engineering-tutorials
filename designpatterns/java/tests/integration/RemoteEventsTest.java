@@ -15,6 +15,8 @@ import structural.bridge.Tv;
 /**
  * Bridge + Observer: two remotes publish the device status after every press on one EventBus; a
  * display subscriber never knows which remote or device produced it.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class RemoteEventsTest {

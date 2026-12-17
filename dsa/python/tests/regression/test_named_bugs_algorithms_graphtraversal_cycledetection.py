@@ -1,4 +1,7 @@
-"""Named regressions: cycle detection in directed and undirected multigraphs."""
+"""Named regressions: cycle detection in directed and undirected multigraphs.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

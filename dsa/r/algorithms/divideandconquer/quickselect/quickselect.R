@@ -2,6 +2,8 @@
 #
 # Quickselect: quicksort's partition step, but keep only the side that holds
 # the answer.
+#
+# Author: Animesh Kumar Dubey
 
 #' The k-th smallest value (k is 1-based), by quickselect.
 #'

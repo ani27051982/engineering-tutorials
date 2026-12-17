@@ -12,6 +12,8 @@ package com.tutorials.messagequeue.log;
  *                       ({@link #UNLIMITED} to disable)
  * @param retentionMs    delete a segment once its newest record is older than this
  *                       ({@link #UNLIMITED} to disable)
+ *
+ * @author Animesh Kumar Dubey
  */
 public record RetentionPolicy(int segmentBytes, long retentionBytes, long retentionMs) {
 

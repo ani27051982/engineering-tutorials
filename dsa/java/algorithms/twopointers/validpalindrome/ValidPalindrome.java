@@ -3,6 +3,8 @@ package algorithms.twopointers.validpalindrome;
 /**
  * Valid palindrome: pointers move inward from both ends, skipping characters that do not count.
  * O(n) time, O(1) space.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class ValidPalindrome {
 

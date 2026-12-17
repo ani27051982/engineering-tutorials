@@ -8,6 +8,8 @@ Theory, adding one node to N:
 * ``hash % N`` keeps a key only if ``h % N == h % (N+1)``: about N/(N+1) move.
 * A consistent-hash ring hands the new node about 1/(N+1) of the ring, so
   about 1/(N+1) of the keys move, and they all move *to* the new node.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

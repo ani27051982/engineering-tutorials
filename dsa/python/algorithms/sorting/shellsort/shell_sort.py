@@ -1,6 +1,8 @@
 """Shell sort: insertion sort over shrinking gaps (Shell's gaps n/2, n/4, ..., 1).
 
 Returns a NEW list; the input is never mutated.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

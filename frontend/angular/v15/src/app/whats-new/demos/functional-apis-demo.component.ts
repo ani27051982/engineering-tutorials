@@ -1,3 +1,9 @@
+/**
+ * Demo component that runs the functional auth guard on demand and lists
+ * requests tagged by the functional interceptor.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { AsyncPipe, NgFor } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, EnvironmentInjector, inject } from '@angular/core';

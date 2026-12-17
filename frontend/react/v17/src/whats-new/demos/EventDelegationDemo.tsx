@@ -1,3 +1,9 @@
+/**
+ * Demo nesting a second React root to show stopPropagation now stops native and
+ * outer listeners with root-container event delegation.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 

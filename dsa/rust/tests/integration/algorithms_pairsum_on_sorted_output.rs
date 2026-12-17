@@ -1,5 +1,7 @@
 //! Two pointers + sorting: `pair_sum` on merge sort's output finds a valid
 //! pair whenever a brute-force search says one exists.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::algorithms::sorting::mergesort::merge_sort;

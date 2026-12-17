@@ -1,4 +1,7 @@
-"""Named regression: counting sort must place elements walking the input right to left."""
+"""Named regression: counting sort must place elements walking the input right to left.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

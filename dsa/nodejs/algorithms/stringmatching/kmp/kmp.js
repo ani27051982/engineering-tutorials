@@ -2,6 +2,8 @@
  * Knuth-Morris-Pratt string matching with the prefix (failure) function.
  *
  * @module algorithms/stringmatching/kmp/kmp
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

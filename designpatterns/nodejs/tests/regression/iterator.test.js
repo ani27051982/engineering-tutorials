@@ -1,4 +1,6 @@
 // Regression: fixtures/regression/iterator.json (expected[i] = result of ops[i])
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFixture, ERROR } from '../helpers/fixtures.js';

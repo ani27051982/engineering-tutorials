@@ -6,6 +6,8 @@ import java.util.List;
 /**
  * Naive (brute-force) string matching: try every alignment of the pattern against the text.
  * O(n * m) time.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class NaiveSearch {
 

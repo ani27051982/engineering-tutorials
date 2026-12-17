@@ -2,6 +2,8 @@
 //!
 //! A "write" pointer trails a "read" pointer and keeps a value only when it
 //! differs from the last value kept. O(n) time.
+//!
+//! Author: Animesh Kumar Dubey
 
 /// A new `Vec` with consecutive duplicates collapsed: for sorted input that
 /// means each distinct value once, in order. The input is not modified.

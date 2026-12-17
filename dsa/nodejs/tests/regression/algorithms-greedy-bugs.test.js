@@ -1,5 +1,7 @@
 // Named regression tests for the greedy lessons. The test name says which bug; the comment says
 // what the broken version did.
+//
+// Author: Animesh Kumar Dubey
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { activitySelection } from '../../algorithms/greedy/activityselection/activity-selection.js';

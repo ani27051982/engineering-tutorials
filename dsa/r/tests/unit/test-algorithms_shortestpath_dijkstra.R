@@ -1,4 +1,6 @@
 # Unit tests: algorithms/shortestpath/dijkstra (dijkstra)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("dijkstra finds shortest weighted paths and -1 for unreachable", {
   edges <- list(c(0, 1, 4), c(0, 2, 1), c(2, 1, 2), c(1, 3, 1))

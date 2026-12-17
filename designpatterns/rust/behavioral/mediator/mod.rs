@@ -28,6 +28,8 @@
 //! assert_eq!(alice.send("hi").unwrap(), 1);
 //! assert_eq!(bob.received(), ["alice: hi"]);
 //! ```
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::RefCell;
 use std::fmt;

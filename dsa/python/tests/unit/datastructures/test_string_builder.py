@@ -1,4 +1,7 @@
-"""Unit tests for :class:`datastructures.string.StringBuilder`."""
+"""Unit tests for :class:`datastructures.string.StringBuilder`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

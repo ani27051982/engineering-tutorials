@@ -22,6 +22,8 @@
  * Recursion depth is about log2(n), so there is no stack risk.
  *
  * @module datastructures/rangequery/segment-tree
+ *
+ * @author Animesh Kumar Dubey
  */
 import { checkInclusiveRange, checkRangeIndex, copyIntegers } from './range-checks.js';
 

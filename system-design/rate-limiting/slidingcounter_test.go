@@ -1,3 +1,7 @@
+// Unit tests for slidingcounter.go in the rate-limiting package.
+//
+// Author: Animesh Kumar Dubey
+
 package ratelimit
 
 import (

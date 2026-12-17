@@ -1,4 +1,7 @@
-"""0/1 knapsack (each item at most once), solved bottom-up with a single row."""
+"""0/1 knapsack (each item at most once), solved bottom-up with a single row.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

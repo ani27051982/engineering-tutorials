@@ -1,5 +1,7 @@
 // Package jobsequencing schedules unit-time jobs with deadlines to maximise
 // profit, greedily placing each job as late as possible.
+//
+// Author: Animesh Kumar Dubey
 package jobsequencing
 
 import (

@@ -1,3 +1,9 @@
+/**
+ * Public NestJS REST controller for the catalogue, exposing product search,
+ * single product lookup and category listing.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Controller, Get, NotFoundException, Param, ParseIntPipe, Query } from '@nestjs/common';
 import { Public } from '../auth/public.decorator';
 import { Product } from '../logic/catalog';

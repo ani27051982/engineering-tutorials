@@ -14,6 +14,8 @@
  * Shares its interface with {@link AdjacencyMatrixGraph}.
  *
  * @module datastructures/graph/adjacency-list-graph
+ *
+ * @author Animesh Kumar Dubey
  */
 import { checkGraphVertex, checkNewEdge, checkVertexCount } from './graph-checks.js';
 

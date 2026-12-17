@@ -1,2 +1,6 @@
-/** @module algorithms/shortestpath/astar */
+/**
+ * @module algorithms/shortestpath/astar
+ *
+ * @author Animesh Kumar Dubey
+ */
 export { astarGrid } from './astar.js';

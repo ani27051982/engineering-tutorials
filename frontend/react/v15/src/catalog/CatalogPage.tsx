@@ -1,3 +1,9 @@
+/**
+ * React 15 class catalogue page that loads products in componentDidMount and
+ * handles search, category, sort and cart state.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { addToCart, canAdd, clearCart, initialCart, type CartState } from '../logic/cart';

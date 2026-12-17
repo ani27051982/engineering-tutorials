@@ -23,6 +23,8 @@ import microservices.apigateway.ServiceHandler;
  *
  * <p>The sidecar is itself a {@link ServiceHandler}, so it can be registered with the API gateway or
  * placed behind any other router.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Sidecar implements ServiceHandler {
 

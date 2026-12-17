@@ -9,6 +9,8 @@ import java.util.List;
  *
  * <p>A subsequence keeps the original order but may skip elements; "strictly" means equal
  * neighbours do not count, so {@code [7, 7, 7]} has an LIS of length 1.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class LongestIncreasingSubsequence {
 

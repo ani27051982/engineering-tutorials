@@ -1,3 +1,9 @@
+/**
+ * ConsoleLogger subclass in NestJS 11 JSON mode that keeps the last printed
+ * line for the logging demo endpoint.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ConsoleLogger, LogLevel } from '@nestjs/common';
 
 /** One line as `ConsoleLogger({ json: true })` writes it. */

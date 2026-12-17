@@ -1,4 +1,7 @@
-"""Unit tests for the Interpreter pattern (behavioral/interpreter)."""
+"""Unit tests for the Interpreter pattern (behavioral/interpreter).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -16,6 +16,8 @@
 //!
 //! [`error`] holds [`error::ShortestPathError`], used by the lessons that
 //! can meet a negative cycle or an invalid grid.
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod astar;
 pub mod bellmanford;

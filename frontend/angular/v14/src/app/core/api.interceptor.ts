@@ -1,3 +1,9 @@
+/**
+ * Class-based HTTP interceptor that adds a tutorial header to API requests and
+ * logs each request's HttpContext label.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import {
   HttpContextToken,
   HttpEvent,

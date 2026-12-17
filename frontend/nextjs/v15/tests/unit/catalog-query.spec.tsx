@@ -1,6 +1,8 @@
 /**
  * The catalogue's URL query (await searchParams) and the next/form <Form>
  * that writes it.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

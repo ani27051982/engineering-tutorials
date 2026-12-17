@@ -1,3 +1,9 @@
+/**
+ * Query DTO for the product listing endpoint with optional search, category and
+ * sort string fields.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { IsOptional, IsString } from 'class-validator';
 
 /**

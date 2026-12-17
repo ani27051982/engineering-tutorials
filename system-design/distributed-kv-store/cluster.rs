@@ -34,6 +34,8 @@
 //!   intended replicas once those are up again.
 //! * [`Cluster::anti_entropy`]: two replicas compare Merkle trees over the
 //!   keys they share and exchange only the differing ranges.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::merkle::MerkleTree;
 use crate::node::{digest, reconcile, Hint, Node, StoreOutcome, Versioned};

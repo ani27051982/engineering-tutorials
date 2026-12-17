@@ -19,6 +19,8 @@ anything else asks both children. At most four nodes per level are visited.
 ``update(i, value)`` is an ASSIGNMENT ``a[i] = value``: it rewrites the leaf
 and recomputes its ancestors. (Adding ``value`` instead is a classic bug that
 only shows when the same index is updated twice.)
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

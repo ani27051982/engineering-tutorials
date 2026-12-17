@@ -11,6 +11,8 @@
 # Messages are list(message_id, body, attempts); deliveries are
 # list(message_id, outcome, attempt) with outcome "acked", "retried" or
 # "dead_lettered"; dead letters are list(message_id, body, reason, attempts).
+#
+# Author: Animesh Kumar Dubey
 
 #' FIFO of messages waiting to be processed.
 WorkQueue <- R6::R6Class(

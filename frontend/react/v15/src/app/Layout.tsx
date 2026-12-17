@@ -1,3 +1,9 @@
+/**
+ * Session-connected page frame with NavLink navigation for the six pages and a
+ * signed-in status line.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { NavLink } from 'react-router-dom';

@@ -13,6 +13,8 @@
 // Both services run in one process here and are not safe for concurrent use;
 // in production each would be its own deployable with its own database and
 // the calls would cross the network.
+//
+// Author: Animesh Kumar Dubey
 package databaseperservice
 
 import (

@@ -1,6 +1,8 @@
 """Quick sort with a median-of-three pivot, a three-way partition and O(log n) stack.
 
 Returns a NEW list; the input is never mutated.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

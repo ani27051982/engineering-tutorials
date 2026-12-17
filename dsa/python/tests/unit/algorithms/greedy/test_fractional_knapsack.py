@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.greedy.fractionalknapsack`."""
+"""Unit tests for :mod:`algorithms.greedy.fractionalknapsack`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

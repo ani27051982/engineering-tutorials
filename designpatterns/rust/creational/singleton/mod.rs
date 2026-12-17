@@ -22,6 +22,8 @@
 //! The usual cure is to create the value once in `main` and pass `&AppConfig`
 //! (or an `Arc`) down explicitly. Use a singleton only for things that are
 //! truly process-wide, such as a logger.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicUsize, Ordering};

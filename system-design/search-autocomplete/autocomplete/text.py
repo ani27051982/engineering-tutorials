@@ -9,6 +9,8 @@ The rules are deliberately small: lower-case (``str.lower``, so non-English
 letters survive), keep letters, digits and apostrophes, turn anything else
 (punctuation, tabs) into a space, collapse runs of spaces, and cap the length. Real systems add Unicode normalisation (NFKC),
 accent folding and per-language rules.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

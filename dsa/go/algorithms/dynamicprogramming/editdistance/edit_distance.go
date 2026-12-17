@@ -1,5 +1,7 @@
 // Package editdistance computes the Levenshtein distance between two
 // strings with dynamic programming.
+//
+// Author: Animesh Kumar Dubey
 package editdistance
 
 // EditDistance returns the minimum number of single-character insertions,

@@ -1,2 +1,6 @@
-/** @module algorithms/minimumspanningtree/kruskal */
+/**
+ * @module algorithms/minimumspanningtree/kruskal
+ *
+ * @author Animesh Kumar Dubey
+ */
 export { kruskal } from './kruskal.js';

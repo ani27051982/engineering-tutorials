@@ -1,3 +1,8 @@
+/**
+ * Unit tests for common.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { BadRequestException } from '@nestjs/common';
 import { asBadRequest } from '../../src/common/logic-errors';
 import { HealthController } from '../../src/health/health.controller';

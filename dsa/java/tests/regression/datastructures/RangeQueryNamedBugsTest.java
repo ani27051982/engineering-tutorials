@@ -7,7 +7,11 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Named regression tests for the segment tree and the Fenwick tree. */
+/**
+ * Named regression tests for the segment tree and the Fenwick tree.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class RangeQueryNamedBugsTest {
 

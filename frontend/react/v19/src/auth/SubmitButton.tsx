@@ -1,3 +1,9 @@
+/**
+ * Submit button that uses useFormStatus to disable itself and show pending text
+ * while its form's action runs.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
 

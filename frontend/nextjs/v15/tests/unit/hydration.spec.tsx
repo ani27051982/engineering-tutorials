@@ -4,6 +4,8 @@
  * What the server sends before JavaScript runs: interactive controls are
  * disabled in the HTML, and become enabled once React hydrates (see
  * layout/useHydrated.ts and the jsdom tests, where effects have run).
+ *
+ * @author Animesh Kumar Dubey
  */
 import { renderToString } from 'react-dom/server';
 import { CatalogView } from '@/catalog/CatalogView';

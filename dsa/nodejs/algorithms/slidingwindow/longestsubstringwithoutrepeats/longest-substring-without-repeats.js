@@ -2,6 +2,8 @@
  * Longest substring without repeating characters (variable-size sliding window).
  *
  * @module algorithms/slidingwindow/longestsubstringwithoutrepeats/longest-substring-without-repeats
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

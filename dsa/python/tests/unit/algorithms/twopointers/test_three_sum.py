@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.twopointers.threesum`."""
+"""Unit tests for :mod:`algorithms.twopointers.threesum`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

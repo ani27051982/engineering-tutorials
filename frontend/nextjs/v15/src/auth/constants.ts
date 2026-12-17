@@ -2,6 +2,8 @@
  * Names shared by the browser-free parts of auth. This file must stay free of
  * Node.js imports: the middleware imports it and runs in the Edge runtime,
  * where `crypto`, `fs` and friends do not exist.
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Name of the httpOnly cookie that carries the signed session token. */

@@ -1,6 +1,11 @@
 package creational.abstractfactory;
 
-/** Concrete product: a button of the light theme. Made by {@link LightThemeFactory}. */
+/**
+ * Concrete product: a button of the light theme. Made by {@link
+ * LightThemeFactory}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class LightButton extends ThemedWidget implements Button {
 
     /**

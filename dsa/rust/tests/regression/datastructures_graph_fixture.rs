@@ -2,6 +2,8 @@
 //! list and the adjacency matrix, through the shared `Graph` trait. A
 //! negative vertex cannot be a `usize`, so the conversion reports
 //! `"error"`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::datastructures_ds_replay::run_keyed_scripts;
 use crate::support::{boolean, error, index_arg, result, uint};

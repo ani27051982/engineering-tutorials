@@ -8,7 +8,11 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Unit tests for {@link Kruskal}. */
+/**
+ * Unit tests for {@link Kruskal}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class KruskalTest {
 

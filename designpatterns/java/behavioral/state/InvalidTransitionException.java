@@ -1,6 +1,11 @@
 package behavioral.state;
 
-/** Thrown when an event is not allowed in the order's current state. The order is unchanged. */
+/**
+ * Thrown when an event is not allowed in the order's current state. The order
+ * is unchanged.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class InvalidTransitionException extends IllegalStateException {
 
     private static final long serialVersionUID = 1L;

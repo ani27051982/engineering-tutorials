@@ -1,3 +1,8 @@
+// Generic stable counting sort that orders records by a small-range integer key
+// using prefix sums and a right-to-left placement pass.
+//
+// Author: Animesh Kumar Dubey
+
 package countingsort
 
 // CountingSortByKey sorts elements by a small-range integer key and is

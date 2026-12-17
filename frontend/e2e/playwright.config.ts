@@ -5,6 +5,8 @@
  * app's folder with `make test-e2e`. The app must already be built: each app's
  * `serve:e2e` npm script serves its production build on $PORT, and its
  * `e2e.json` says what the pages call it (`{"title": "Angular 17"}`).
+ *
+ * @author Animesh Kumar Dubey
  */
 import { defineConfig, devices } from '@playwright/test';
 import { readFileSync } from 'node:fs';

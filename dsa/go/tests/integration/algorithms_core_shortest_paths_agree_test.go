@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: algorithms core shortest paths agree.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

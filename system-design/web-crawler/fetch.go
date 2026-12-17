@@ -1,3 +1,8 @@
+// Fetcher interface with a real HTTP fetcher and an in-process handler fetcher,
+// both following redirects and capping body size.
+//
+// Author: Animesh Kumar Dubey
+
 package crawler
 
 import (

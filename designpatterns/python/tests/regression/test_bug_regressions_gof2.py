@@ -2,6 +2,8 @@
 
 Each test name states the bug it guards against. Kept apart from
 ``test_bug_regressions.py`` so each lesson group owns its own file.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

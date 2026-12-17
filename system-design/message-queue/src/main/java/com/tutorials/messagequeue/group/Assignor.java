@@ -12,6 +12,8 @@ import java.util.Map;
  *
  * <p>Implementations must be deterministic: every member computes (or receives) the
  * same answer from the same sorted inputs.
+ *
+ * @author Animesh Kumar Dubey
  */
 public interface Assignor {
 

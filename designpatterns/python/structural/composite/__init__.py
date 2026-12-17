@@ -1,4 +1,7 @@
-"""Composite pattern: files and directories behind one ``Node`` interface."""
+"""Composite pattern: files and directories behind one ``Node`` interface.
+
+Author: Animesh Kumar Dubey
+"""
 
 from structural.composite.filesystem import Directory, File, Node, TreeError
 

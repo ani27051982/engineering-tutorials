@@ -1,6 +1,8 @@
 // Named regressions for the deployment patterns (sidecar, strangler fig,
 // blue/green, canary, feature flags). Each test name states the bug it
 // guards against; read it before "fixing" a failing test.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Sidecar, SidecarConfig } from '../../microservices/sidecar/sidecar.js';

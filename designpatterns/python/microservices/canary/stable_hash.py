@@ -9,6 +9,8 @@ fast and specified to the bit:
     for each UTF-8 byte b:  h = ((h XOR b) * 16777619) mod 2**32
 
 and ``stable_bucket(key) = fnv1a32(key) % 100`` gives a bucket in 0..99.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

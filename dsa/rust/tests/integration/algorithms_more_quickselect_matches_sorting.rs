@@ -2,6 +2,8 @@
 //! `merge_sort(items)[k - 1]` for every k, and the inversion-counting merge
 //! sort of divide and conquer sorts exactly like the sorting lessons while
 //! its count matches the O(n²) definition.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::algorithms::divideandconquer::mergesort::merge_sort_count_inversions;

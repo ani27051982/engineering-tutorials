@@ -14,6 +14,8 @@
  * not complete, so each step's action must leave nothing behind when it throws.
  *
  * @module microservices/saga/saga
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Final saga statuses. */

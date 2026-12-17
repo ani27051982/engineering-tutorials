@@ -1,3 +1,9 @@
+/**
+ * Dashboard page component that greets the signed-in user, shows order
+ * statistics with loading and error states, and offers sign-out.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';

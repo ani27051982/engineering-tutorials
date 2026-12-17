@@ -14,6 +14,8 @@ import java.util.Deque;
  *   <li>a command whose {@code execute} throws is not recorded, so undo never reverts something
  *       that did not happen.</li>
  * </ul>
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class CommandHistory {
 

@@ -1,3 +1,9 @@
+/**
+ * Custom class-validator decorator that applies the shared login validation
+ * rules and messages to the login DTO fields.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ValidationArguments, ValidationOptions, registerDecorator } from 'class-validator';
 import { LoginErrors, validateLogin } from '../../logic/auth';
 

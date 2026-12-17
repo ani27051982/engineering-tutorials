@@ -9,7 +9,11 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Unit tests for {@link LinearSearch}. */
+/**
+ * Unit tests for {@link LinearSearch}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class LinearSearchTest {
 

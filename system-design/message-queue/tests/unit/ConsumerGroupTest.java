@@ -22,7 +22,11 @@ import java.util.NoSuchElementException;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Examples 2 and 3: membership, rebalancing, positions and committed offsets. */
+/**
+ * Examples 2 and 3: membership, rebalancing, positions and committed offsets.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class ConsumerGroupTest {
 

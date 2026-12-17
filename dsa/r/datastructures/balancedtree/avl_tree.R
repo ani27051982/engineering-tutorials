@@ -26,6 +26,8 @@
 #                 first (RL case), then rotate left at the node (RR case)
 # A child with balance 0 (possible only after a removal) gets a SINGLE
 # rotation: a double rotation would leave the tree unbalanced.
+#
+# Author: Animesh Kumar Dubey
 
 #' Create one AVL node (a leaf of height 1).
 #'

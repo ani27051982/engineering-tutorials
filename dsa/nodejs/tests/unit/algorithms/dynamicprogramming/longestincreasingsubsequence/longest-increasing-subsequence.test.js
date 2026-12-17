@@ -1,4 +1,6 @@
 // Unit tests for algorithms/dynamicprogramming/longestincreasingsubsequence.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { lisLength, lisSequence } from '../../../../../algorithms/dynamicprogramming/longestincreasingsubsequence/longest-increasing-subsequence.js';

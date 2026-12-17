@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.bitmanipulation.singlenumber`."""
+"""Unit tests for :mod:`algorithms.bitmanipulation.singlenumber`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

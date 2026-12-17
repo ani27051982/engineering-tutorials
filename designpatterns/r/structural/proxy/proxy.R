@@ -4,6 +4,8 @@
 #                          TTL measured by an injected clock).
 #   * AccessControlProxy - checks the caller's role before delegating.
 # Both are drop-in replacements because they implement DataService$fetch().
+#
+# Author: Animesh Kumar Dubey
 
 #' Subject interface: something that can fetch a value by key.
 DataService <- R6::R6Class(

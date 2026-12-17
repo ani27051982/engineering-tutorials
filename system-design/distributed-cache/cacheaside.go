@@ -1,3 +1,8 @@
+// Fake slow versioned database and a cache-aside wrapper that loads on misses,
+// deletes on writes and rejects stale fills by version.
+//
+// Author: Animesh Kumar Dubey
+
 package dcache
 
 import (

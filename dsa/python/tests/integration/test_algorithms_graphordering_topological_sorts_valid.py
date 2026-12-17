@@ -1,6 +1,8 @@
 """Integration: both topological sorts return valid orders on random DAGs and ``[]`` on cyclic graphs.
 
 Cycle detection (graphtraversal) and the topological sorts (graphordering) must agree.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

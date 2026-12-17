@@ -33,6 +33,8 @@
 # be unique across the whole folder; a later file silently replaces an earlier
 # definition with the same name. `dsa_r_check_unique_names()` (used by a unit
 # test) catches that.
+#
+# Author: Animesh Kumar Dubey
 
 #' The .R files of this folder in load order.
 #'

@@ -1,5 +1,7 @@
 # Regression: dsa/fixtures/regression/algorithms/backtracking.json
 # (n_queens, sudoku, permutations, subsets, rat_in_maze).
+#
+# Author: Animesh Kumar Dubey
 
 more_backtracking_fixture <- read_fixture("algorithms/backtracking.json")
 

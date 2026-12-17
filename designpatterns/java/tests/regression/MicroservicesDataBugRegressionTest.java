@@ -35,7 +35,12 @@ import microservices.idempotentconsumer.RecordFirstConsumer;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Named regressions for the microservices data patterns: each test name says which bug it guards against. */
+/**
+ * Named regressions for the microservices data patterns: each test name says
+ * which bug it guards against.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class MicroservicesDataBugRegressionTest {
 

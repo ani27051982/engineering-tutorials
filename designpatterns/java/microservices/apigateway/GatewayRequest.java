@@ -10,6 +10,8 @@ import java.util.Map;
  * @param path path without query string
  * @param headers request headers (copied, unmodifiable)
  * @param body request body, empty string for none
+ *
+ * @author Animesh Kumar Dubey
  */
 public record GatewayRequest(String method, String path, Map<String, String> headers, String body) {
 

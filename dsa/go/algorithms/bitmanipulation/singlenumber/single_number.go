@@ -1,5 +1,7 @@
 // Package singlenumber finds the one value that appears once when every
 // other value appears exactly twice, using XOR.
+//
+// Author: Animesh Kumar Dubey
 package singlenumber
 
 import "errors"

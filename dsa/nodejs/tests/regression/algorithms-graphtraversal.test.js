@@ -1,6 +1,8 @@
 // Regression: fixtures/regression/algorithms/graphtraversal.json
 // (traversal orders, cycle detection, connected components, bipartite check).
 // Replaces the old algorithms-graph.test.js: its traversal cases were copied into this fixture.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFixture } from '../helpers/fixtures.js';

@@ -1,4 +1,7 @@
-"""Integration: linked list -> dynamic array -> merge sort -> linked list round trip."""
+"""Integration: linked list -> dynamic array -> merge sort -> linked list round trip.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

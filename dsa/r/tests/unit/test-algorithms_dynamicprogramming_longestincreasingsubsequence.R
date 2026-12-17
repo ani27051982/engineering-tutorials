@@ -1,4 +1,6 @@
 # Unit tests: algorithms/dynamicprogramming/longestincreasingsubsequence (lis_length, lis_sequence)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("lis_length handles empty, single and strictly increasing input", {
   expect_identical(lis_length(numeric(0)), 0)

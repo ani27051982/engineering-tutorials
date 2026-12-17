@@ -8,6 +8,8 @@
   ``ApprovalResult`` saying who approved and which handlers were asked.
 
 Behaviour matches ``fixtures/regression/chainofresponsibility.json``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

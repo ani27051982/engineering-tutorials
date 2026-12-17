@@ -17,6 +17,8 @@ import java.util.Map;
  * {@code Object.clone()}/{@code Cloneable} mechanism is shallow by default, bypasses constructors
  * and forces awkward checked exceptions (Effective Java, item 13); an explicit copy method is
  * clearer.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Document {
 

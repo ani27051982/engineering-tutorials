@@ -4,6 +4,8 @@
 #   2. price the order with a strategy chosen from config (Strategy, Singleton),
 #   3. notify the customer on their channel (Factory Method),
 #   4. build the webhook request for the receipt service (Builder).
+#
+# Author: Animesh Kumar Dubey
 
 #' Run one checkout: decorate drinks, price, notify, build receipt request.
 #' @return list(total, note, receipt)

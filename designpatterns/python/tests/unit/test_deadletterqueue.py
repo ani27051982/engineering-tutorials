@@ -1,4 +1,7 @@
-"""Unit tests for the Dead Letter Queue (microservices/deadletterqueue)."""
+"""Unit tests for the Dead Letter Queue (microservices/deadletterqueue).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

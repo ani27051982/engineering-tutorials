@@ -4,6 +4,8 @@
 # values at the two third-points and discarding a third of the range.
 #
 # Positions in results are 0-based (see dsa/r/README.md).
+#
+# Author: Animesh Kumar Dubey
 
 #' Index of the maximum of a strictly unimodal vector (ternary search).
 #'

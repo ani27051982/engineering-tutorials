@@ -17,6 +17,8 @@ import java.util.List;
  * <p>Note: this data structure returns neighbours in ascending order. The graph ALGORITHM
  * lessons use {@code algorithms.graphutil.GraphUtil} adjacency lists instead, which keep edge
  * insertion order; do not mix the two up.
+ *
+ * @author Animesh Kumar Dubey
  */
 public interface Graph {
 

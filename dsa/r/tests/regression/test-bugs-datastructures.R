@@ -1,6 +1,8 @@
 # Regression: named tests for datastructures bugs that are easy to reintroduce.
 # Each test name says which bug it guards against. A new lesson adds its own
 # test-bugs-datastructures_<topic>.R file instead of editing this one.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("queue wrap-then-grow keeps FIFO order", {
   # Bug: growing by copying the raw buffer leaves the wrapped tail in front.

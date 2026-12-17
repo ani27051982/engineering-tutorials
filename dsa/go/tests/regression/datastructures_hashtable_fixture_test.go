@@ -1,5 +1,9 @@
 //go:build regression
 
+// Regression tests: datastructures hashtable fixture.
+//
+// Author: Animesh Kumar Dubey
+
 package regression
 
 import (

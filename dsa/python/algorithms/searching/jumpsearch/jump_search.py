@@ -1,4 +1,7 @@
-"""Jump search: jump ahead in blocks of floor(sqrt(n)), then scan one block."""
+"""Jump search: jump ahead in blocks of floor(sqrt(n)), then scan one block.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

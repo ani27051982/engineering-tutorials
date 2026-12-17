@@ -3,6 +3,8 @@
 //! Try every alignment of the pattern against the text and compare
 //! character by character. The baseline every faster algorithm is measured
 //! against: O(n·m) in the worst case, simple and often fine in practice.
+//!
+//! Author: Animesh Kumar Dubey
 
 use super::EmptyPattern;
 

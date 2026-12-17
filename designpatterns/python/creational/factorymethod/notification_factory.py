@@ -4,6 +4,8 @@ Callers ask the factory for ``"email"``, ``"sms"`` or ``"push"`` and get back
 an object that satisfies the ``Notifier`` interface. They never import or
 name the concrete classes, so adding a new channel touches only the factory's
 registry (open for extension, closed for modification).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

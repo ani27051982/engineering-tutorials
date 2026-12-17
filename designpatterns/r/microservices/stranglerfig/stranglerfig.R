@@ -13,6 +13,8 @@
 # microservices/apigateway/apigateway.R, loaded before this file).
 # rollback() removes an entry: traffic is back on legacy at once, which is
 # what makes migrating route by route safe.
+#
+# Author: Animesh Kumar Dubey
 
 #' Who answers a path.
 LEGACY <- "legacy"

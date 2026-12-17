@@ -8,6 +8,8 @@ import java.util.List;
  * @param matched       external ids found identical on both sides
  * @param pending       in our ledger after the cutoff and not yet in the report (expected tomorrow)
  * @param discrepancies everything that needs a person or an automatic fix
+ *
+ * @author Animesh Kumar Dubey
  */
 public record ReconciliationReport(List<String> matched, List<String> pending, List<Discrepancy> discrepancies) {
 

@@ -1,3 +1,9 @@
+/**
+ * Client sign-in form using React 19's useActionState with a Server Action,
+ * uncontrolled inputs and browser-side validation first.
+ *
+ * @author Animesh Kumar Dubey
+ */
 'use client';
 
 import { FormEvent, useActionState, useState } from 'react';

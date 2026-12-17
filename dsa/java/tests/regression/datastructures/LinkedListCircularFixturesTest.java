@@ -8,7 +8,12 @@ import org.junit.jupiter.api.TestFactory;
 import java.util.Map;
 import java.util.stream.Stream;
 
-/** Replays {@code datastructures/linkedlist.json} key {@code circular} against {@link CircularLinkedList}. */
+/**
+ * Replays {@code datastructures/linkedlist.json} key {@code circular} against
+ * {@link CircularLinkedList}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class LinkedListCircularFixturesTest {
 

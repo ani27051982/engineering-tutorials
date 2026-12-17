@@ -8,6 +8,8 @@
 # R note: every intermediate value stays below 2^53 (at most
 # p * 256 + 255, and 127 * p in the rolling step), so doubles are exact and
 # no 64-bit integers are needed.
+#
+# Author: Animesh Kumar Dubey
 
 #' Rabin-Karp polynomial hash of a string.
 #'

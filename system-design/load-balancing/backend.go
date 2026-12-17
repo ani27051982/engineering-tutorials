@@ -10,6 +10,8 @@
 // (the Proxy's health tracker): a strategy only ever sees an alive predicate.
 // That separation is what lets the same health logic work with every
 // algorithm, and what lets each algorithm be unit tested without HTTP.
+//
+// Author: Animesh Kumar Dubey
 package lb
 
 import (

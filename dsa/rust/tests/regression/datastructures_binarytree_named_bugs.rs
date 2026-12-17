@@ -1,4 +1,6 @@
 //! Named regressions for the plain binary tree.
+//!
+//! Author: Animesh Kumar Dubey
 
 use dsa::datastructures::binarytree::BinaryTree;
 

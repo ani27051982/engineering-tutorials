@@ -1,3 +1,8 @@
+/**
+ * Unit tests for login.component.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 

@@ -1,3 +1,9 @@
+/**
+ * Small muted notice component whose ng-content shows default text when the
+ * parent projects nothing.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 /**

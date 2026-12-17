@@ -17,6 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Unit tests for the graph support helpers added with the CORE graph lessons:
  * {@link GraphInput}, {@link GraphGroups} and {@link UnionFind}.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("unit")
 class GraphUtilCoreHelpersTest {

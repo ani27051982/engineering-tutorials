@@ -3,6 +3,8 @@
  *
  * Server Actions set cookies with `(await cookies()).set(name, value, options)`;
  * Next.js serialises the Set-Cookie header for you.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { SESSION_MAX_AGE_SECONDS } from './constants';
 

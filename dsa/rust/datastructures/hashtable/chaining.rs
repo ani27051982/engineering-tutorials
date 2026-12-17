@@ -14,6 +14,8 @@
 //!
 //! `put` on an existing key updates the value **in place** and never
 //! resizes: the number of entries did not change, so neither did the load.
+//!
+//! Author: Animesh Kumar Dubey
 
 use super::{bucket, exceeds_load_factor, INITIAL_CAPACITY};
 

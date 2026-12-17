@@ -1,4 +1,7 @@
-"""All permutations by backtracking with a ``used`` array."""
+"""All permutations by backtracking with a ``used`` array.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

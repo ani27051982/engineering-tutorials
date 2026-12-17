@@ -14,6 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * Cross-checks the DP answers against exhaustive search on small, seeded random inputs. Brute
  * force is exponential but obviously correct, which makes it a good oracle.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class AlgorithmsDynamicProgrammingBruteForceTest {

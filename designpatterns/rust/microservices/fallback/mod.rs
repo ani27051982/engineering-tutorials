@@ -15,6 +15,8 @@
 //! carries its [`FallbackSource`], so callers and dashboards can see when the
 //! service is degraded. Behaviour matches
 //! `designpatterns/fixtures/regression/fallback.json`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::HashMap;
 use std::fmt;

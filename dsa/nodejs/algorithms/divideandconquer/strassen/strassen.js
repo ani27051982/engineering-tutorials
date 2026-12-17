@@ -2,6 +2,8 @@
  * Strassen's matrix multiplication: seven recursive products instead of eight.
  *
  * @module algorithms/divideandconquer/strassen/strassen
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

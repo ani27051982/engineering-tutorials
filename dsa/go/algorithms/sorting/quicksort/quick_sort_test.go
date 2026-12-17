@@ -1,3 +1,7 @@
+// Unit tests for quick_sort.go in the quicksort package.
+//
+// Author: Animesh Kumar Dubey
+
 package quicksort
 
 import (

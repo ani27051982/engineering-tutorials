@@ -1,3 +1,9 @@
+/**
+ * Demo of required inputs and the booleanAttribute input transform, using a
+ * greeting component with an optional shout flag.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, Input, booleanAttribute } from '@angular/core';
 
 /**

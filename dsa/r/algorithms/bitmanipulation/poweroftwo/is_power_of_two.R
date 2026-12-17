@@ -1,6 +1,8 @@
 # algorithms/bitmanipulation/poweroftwo/is_power_of_two.R
 #
 # Power-of-two test in O(1) with one bit operation.
+#
+# Author: Animesh Kumar Dubey
 
 #' Is `n` a power of two?
 #'

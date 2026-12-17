@@ -16,6 +16,8 @@
 // guarded: while a switch is in progress, deploying, starting a second switch
 // or rolling back is an error. Behaviour matches
 // fixtures/regression/bluegreen.json.
+//
+// Author: Animesh Kumar Dubey
 package bluegreen
 
 import (

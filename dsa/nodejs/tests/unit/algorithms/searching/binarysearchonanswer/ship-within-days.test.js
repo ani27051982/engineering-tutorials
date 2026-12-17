@@ -1,4 +1,6 @@
 // Unit tests for algorithms/searching/binarysearchonanswer/ship-within-days.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { shipWithinDays } from '../../../../../algorithms/searching/binarysearchonanswer/ship-within-days.js';

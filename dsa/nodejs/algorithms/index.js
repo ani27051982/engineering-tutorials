@@ -6,6 +6,8 @@
  * `graphutil/` is support code and is intentionally not re-exported.
  *
  * @module algorithms
+ *
+ * @author Animesh Kumar Dubey
  */
 export * from './sorting/index.js';
 export * from './searching/index.js';

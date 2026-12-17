@@ -1,4 +1,6 @@
 // Unit tests: creational/singleton
+//
+// Author: Animesh Kumar Dubey
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { AppConfig } from '../../creational/singleton/app-config.js';

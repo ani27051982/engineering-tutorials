@@ -12,6 +12,8 @@
 //
 // An invalid event returns an error and leaves the state unchanged, as in
 // fixtures/regression/state.json.
+//
+// Author: Animesh Kumar Dubey
 package state
 
 import (

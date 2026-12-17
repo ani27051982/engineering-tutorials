@@ -15,6 +15,8 @@
 //!
 //! Both are O(V + E) time and O(V + E) space, and both start a DFS from
 //! every unvisited vertex, so a cycle that vertex 0 cannot reach is found.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::algorithms::graphutil::{adjacency, check_vertex, Edge};
 use crate::DsaError;

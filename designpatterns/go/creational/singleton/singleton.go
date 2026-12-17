@@ -14,6 +14,8 @@
 // parameter. Prefer passing *AppConfig to the code that needs it and keep the
 // singleton at the edge of the program (main). ResetForTesting exists only so
 // this package's own tests can start from a clean slate.
+//
+// Author: Animesh Kumar Dubey
 package singleton
 
 import (

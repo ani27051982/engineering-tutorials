@@ -14,6 +14,8 @@ import java.util.Optional;
  *
  * <p>Complexity: O(routes) per lookup, fine for tens of routes. Real gateways use a trie keyed by
  * path segment for thousands.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Router {
 

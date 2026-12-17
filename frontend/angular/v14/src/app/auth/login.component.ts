@@ -1,3 +1,9 @@
+/**
+ * Sign-in form component built on a typed NonNullableFormBuilder form and
+ * inject(), validating with shared rules before opening the dashboard.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@angular/core';
 import { NonNullableFormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';

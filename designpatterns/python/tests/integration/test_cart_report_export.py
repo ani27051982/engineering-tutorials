@@ -4,6 +4,8 @@ The cart is priced by two visitors (tax and shipping, one amount per item);
 the per-item amounts become table rows, and the same rows go out once as CSV
 and once as a Markdown table. Neither pattern knows about the other: the
 visitors produce integers, the exporters consume strings.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -13,7 +13,12 @@ import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Unit tests for {@link SelectionSort}, using the shared {@link SortingContract} assertions. */
+/**
+ * Unit tests for {@link SelectionSort}, using the shared {@link
+ * SortingContract} assertions.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class SelectionSortTest {
 

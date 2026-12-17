@@ -26,6 +26,8 @@ import org.junit.jupiter.api.Test;
  *
  * <p>Retry is the outer layer: each attempt goes through the breaker. Once the breaker is open the
  * retry stops at once (an open circuit is not worth retrying) and the gateway answers 503.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class ResilientGatewayTest {

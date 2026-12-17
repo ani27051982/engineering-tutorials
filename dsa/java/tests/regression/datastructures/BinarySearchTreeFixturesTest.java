@@ -9,7 +9,12 @@ import regression.support.Fixtures;
 import java.util.Map;
 import java.util.stream.Stream;
 
-/** Replays the operation scripts in {@code datastructures/binarysearchtree.json} against {@link BinarySearchTree}. */
+/**
+ * Replays the operation scripts in {@code datastructures/binarysearchtree.json}
+ * against {@link BinarySearchTree}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class BinarySearchTreeFixturesTest {
 

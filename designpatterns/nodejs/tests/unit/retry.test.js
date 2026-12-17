@@ -1,4 +1,6 @@
 // Unit tests: microservices/retry
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { RetryPolicy, retry, RetryExhaustedError, realSleep } from '../../microservices/retry/retry.js';

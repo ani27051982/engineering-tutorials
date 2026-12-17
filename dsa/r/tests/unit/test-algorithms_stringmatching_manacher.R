@@ -1,4 +1,6 @@
 # Unit tests: algorithms/stringmatching/manacher (manacher)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("manacher finds odd and even palindromes", {
   expect_identical(manacher("cbbd"), "bb")

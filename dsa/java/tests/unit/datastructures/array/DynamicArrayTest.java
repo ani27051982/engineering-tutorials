@@ -11,7 +11,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Unit tests for {@link DynamicArray}. */
+/**
+ * Unit tests for {@link DynamicArray}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class DynamicArrayTest {
 

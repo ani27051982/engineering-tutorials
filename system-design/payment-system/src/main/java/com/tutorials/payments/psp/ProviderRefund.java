@@ -10,6 +10,8 @@ import java.time.Instant;
  * @param amountMinor amount
  * @param currency    currency
  * @param createdAt   provider time
+ *
+ * @author Animesh Kumar Dubey
  */
 public record ProviderRefund(String refundId, String chargeId, long amountMinor, String currency,
                              Instant createdAt) {

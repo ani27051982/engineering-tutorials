@@ -27,6 +27,8 @@
  * @property {(id: string, input: {baseVersion: number, blocks: string[], size: number}) => Promise<object>} commit
  * @property {(id: string) => Promise<object>} describe
  * @module sync
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { sha256 } from './blockstore.js';

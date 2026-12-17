@@ -1,4 +1,6 @@
 # Regression: named bugs in the two-pointer lessons added with threesum.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("three_sum reports each value triplet once despite many duplicates", {
   # Bug: not skipping equal first values / equal lo values after a hit.

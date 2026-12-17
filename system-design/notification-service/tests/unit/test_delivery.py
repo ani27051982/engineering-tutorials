@@ -1,4 +1,7 @@
-"""Unit tests for example 5: priority queue, retry back-off and dead letter queue."""
+"""Unit tests for example 5: priority queue, retry back-off and dead letter queue.
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

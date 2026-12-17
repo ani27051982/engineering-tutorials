@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.stringmatching.naive`."""
+"""Unit tests for :mod:`algorithms.stringmatching.naive`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

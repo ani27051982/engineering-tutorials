@@ -1,3 +1,7 @@
+// Unit tests for builder.go in the string package.
+//
+// Author: Animesh Kumar Dubey
+
 package string
 
 import (

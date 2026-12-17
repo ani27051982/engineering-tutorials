@@ -1,3 +1,8 @@
+// Small HTTP JSON service in front of a ring that routes keys to nodes and lets
+// operators list, add and remove nodes.
+//
+// Author: Animesh Kumar Dubey
+
 package chash
 
 import (

@@ -20,6 +20,8 @@
  * reset it between tests with {@link AppConfig.resetForTesting}.
  *
  * @module creational/singleton/app-config
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

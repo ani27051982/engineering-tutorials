@@ -1,3 +1,7 @@
+// Unit tests for dynamic_array.go in the array package.
+//
+// Author: Animesh Kumar Dubey
+
 package array
 
 import (

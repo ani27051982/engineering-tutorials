@@ -1,3 +1,8 @@
+/**
+ * Unit tests for requireAuth.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { makeRequireAuth } from '../../src/auth/requireAuth';
 import { createSessionStore } from '../../src/auth/sessionStore';
 

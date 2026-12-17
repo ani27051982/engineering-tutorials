@@ -24,6 +24,8 @@ import java.util.NoSuchElementException;
  * <p>Complexity: enqueue amortised O(1); dequeue, peek, size, isEmpty O(1). Space O(n).
  *
  * @param <T> element type
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class CircularQueue<T> {
 

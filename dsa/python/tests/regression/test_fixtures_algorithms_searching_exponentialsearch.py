@@ -1,4 +1,7 @@
-"""Regression: algorithms/searching.json ``cases`` and ``sorted_search`` for ``exponential_search`` (leftmost index or -1)."""
+"""Regression: algorithms/searching.json ``cases`` and ``sorted_search`` for ``exponential_search`` (leftmost index or -1).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -6,6 +6,8 @@
 # good list without touching the engine, and readiness reports the open
 # breaker as a non-critical DOWN component (DEGRADED). After the reset timeout
 # one successful trial closes the breaker and fresh results flow again.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("an open breaker is served by the fallback and reported as degraded", {
   now <- 0

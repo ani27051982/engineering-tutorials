@@ -3,6 +3,8 @@
  * top-down (memoization) and bottom-up (tabulation).
  *
  * @module algorithms/dynamicprogramming/fibonacci/fibonacci
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

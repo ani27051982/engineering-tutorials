@@ -1,4 +1,6 @@
 # Unit tests: datastructures/string (StringBuilder)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("a new builder is empty with capacity 16", {
   sb <- StringBuilder$new()

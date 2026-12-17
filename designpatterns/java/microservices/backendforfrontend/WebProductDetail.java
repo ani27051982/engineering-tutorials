@@ -13,6 +13,8 @@ import java.util.List;
  * @param category category
  * @param inStock whether at least one unit is in stock
  * @param related up to {@code relatedLimit} products of the same category
+ *
+ * @author Animesh Kumar Dubey
  */
 public record WebProductDetail(String id, String name, String description, long priceCents, String imageUrl,
                                String category, boolean inStock, List<RelatedItem> related) {

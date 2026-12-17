@@ -18,7 +18,12 @@ import static regression.algorithms.MoreFixtureSupport.name;
 import static regression.support.Fixtures.intArray;
 import static regression.support.Fixtures.intMatrix;
 
-/** Replays {@code algorithms/divideandconquer.json}: inversions, quickselect, closest pair, Strassen. */
+/**
+ * Replays {@code algorithms/divideandconquer.json}: inversions, quickselect,
+ * closest pair, Strassen.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class DivideAndConquerFixturesTest {
 

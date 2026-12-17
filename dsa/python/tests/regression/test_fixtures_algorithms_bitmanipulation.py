@@ -1,4 +1,7 @@
-"""Regression: algorithms/bitmanipulation.json (popcount, power of two, single number, bitmask subsets)."""
+"""Regression: algorithms/bitmanipulation.json (popcount, power of two, single number, bitmask subsets).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

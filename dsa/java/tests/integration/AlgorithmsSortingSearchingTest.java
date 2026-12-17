@@ -21,6 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Sorting + searching: the output of every sort is a valid input for binary search and lower
  * bound, which only work on ascending data.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class AlgorithmsSortingSearchingTest {

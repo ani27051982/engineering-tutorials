@@ -1,3 +1,7 @@
+// Unit tests for connected_components.go in the connectedcomponents package.
+//
+// Author: Animesh Kumar Dubey
+
 package connectedcomponents
 
 import (

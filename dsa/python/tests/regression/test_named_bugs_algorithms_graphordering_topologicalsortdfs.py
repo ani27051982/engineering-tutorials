@@ -1,4 +1,7 @@
-"""Named regressions: DFS topological sort (reversal, cycle detection, recursion depth)."""
+"""Named regressions: DFS topological sort (reversal, cycle detection, recursion depth).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

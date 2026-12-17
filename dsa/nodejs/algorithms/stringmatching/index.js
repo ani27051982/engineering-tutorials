@@ -1,6 +1,8 @@
 /**
  * String matching category barrel. A new lesson adds ONE line here.
  * @module algorithms/stringmatching
+ *
+ * @author Animesh Kumar Dubey
  */
 export * from './naive/index.js';
 export * from './kmp/index.js';

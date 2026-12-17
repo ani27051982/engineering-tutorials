@@ -10,6 +10,8 @@ Invariants (checked by the unit tests after every operation):
 * ``head is None`` if and only if ``tail is None`` if and only if ``size == 0``;
 * ``head.prev is None`` and ``tail.next is None``;
 * for every node ``n`` with a successor: ``n.next.prev is n``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

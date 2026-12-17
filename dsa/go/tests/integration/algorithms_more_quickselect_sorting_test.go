@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: algorithms more quickselect sorting.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

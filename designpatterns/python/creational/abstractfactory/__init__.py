@@ -1,4 +1,7 @@
-"""Abstract Factory pattern: a themed widget kit that never mixes light and dark widgets."""
+"""Abstract Factory pattern: a themed widget kit that never mixes light and dark widgets.
+
+Author: Animesh Kumar Dubey
+"""
 
 from creational.abstractfactory.widgets import (
     Button,

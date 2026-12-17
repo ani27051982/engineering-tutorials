@@ -9,6 +9,8 @@
 # all six languages, every node gets a CREATION NUMBER (leaves 0..n-1 in input
 # order, internal nodes n, n+1, ... as they are created) and the heap is
 # ordered by (frequency, creation number), a total order.
+#
+# Author: Animesh Kumar Dubey
 
 #' Read Huffman input into symbols and frequencies (private helper).
 #'

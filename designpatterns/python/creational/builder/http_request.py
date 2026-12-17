@@ -4,6 +4,8 @@ A request has many optional parts (headers, query parameters, body, timeout).
 A constructor with eight parameters is hard to read and easy to get wrong; the
 builder lets callers set only what they need, in any order, and runs all
 validation once in :meth:`HttpRequestBuilder.build`.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

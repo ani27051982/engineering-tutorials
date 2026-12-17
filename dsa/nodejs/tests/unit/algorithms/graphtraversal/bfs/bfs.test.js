@@ -1,4 +1,6 @@
 // Unit tests for algorithms/graphtraversal/bfs (ported from the old Graph#bfs tests).
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { bfs } from '../../../../../algorithms/graphtraversal/bfs/bfs.js';

@@ -5,6 +5,8 @@
 //! the range into thirds and discarding the third that cannot hold the
 //! peak. O(log n) comparisons, O(1) extra space. The same idea finds the
 //! extremum of a unimodal *function* over real numbers.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::DsaError;
 

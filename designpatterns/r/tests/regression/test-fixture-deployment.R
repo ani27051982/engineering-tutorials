@@ -2,6 +2,8 @@
 # canary, featureflags). Each case replays its ops and compares the whole
 # result list with `expected` at once. A JSON null is an R NULL inside a
 # list, which lapply() keeps (assigning NULL with [[<- would delete it).
+#
+# Author: Animesh Kumar Dubey
 
 #' Run `expr`; a condition of class `cls` becomes the fixture marker "error".
 or_error <- function(expr, cls) {

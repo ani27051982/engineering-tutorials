@@ -11,6 +11,8 @@
 //! a test injects them, and "random" choices come from a seeded generator.
 //!
 //! Run with `make test-integration` or `cargo test --test integration`.
+//!
+//! Author: Animesh Kumar Dubey
 
 mod cluster_scenarios;
 mod http_front_end;

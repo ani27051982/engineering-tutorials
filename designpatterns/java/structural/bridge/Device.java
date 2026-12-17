@@ -5,6 +5,8 @@ package structural.bridge;
  * Remotes are written against this interface only, so any remote drives any device.
  *
  * <p>Invariants: {@code 0 <= volume() <= 100} and {@code 1 <= channel() <= channelCount()}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public interface Device {
 

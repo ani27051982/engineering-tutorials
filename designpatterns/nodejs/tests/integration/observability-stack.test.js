@@ -4,6 +4,8 @@
 // incoming traceparent and logs through its request context into one
 // aggregator. The logs are then queried by correlation id and by trace id, and
 // the rebuilt trace tree must match the call graph.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CORRELATION_HEADER, CorrelationMiddleware } from '../../microservices/correlationid/correlation-id.js';

@@ -28,6 +28,8 @@ import java.util.Objects;
  *
  * <p>Complexity: find, union, connected, sizeOf O(α(n)) amortised; count O(1); groups
  * O(n α(n)) (elements are visited in order, so nothing is sorted). Space O(n).
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class DisjointSet {
 

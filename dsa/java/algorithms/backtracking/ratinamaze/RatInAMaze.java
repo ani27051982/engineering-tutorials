@@ -7,6 +7,8 @@ import java.util.List;
 /**
  * Rat in a maze: every simple path from the top-left to the bottom-right cell of a 0/1 grid,
  * moving up, down, left and right through open (1) cells. O(4^(rows*cols)) worst case.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class RatInAMaze {
 

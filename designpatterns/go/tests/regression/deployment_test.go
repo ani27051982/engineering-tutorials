@@ -1,5 +1,9 @@
 //go:build regression
 
+// Regression tests: deployment.
+//
+// Author: Animesh Kumar Dubey
+
 package regression
 
 // Fixture tests for the deployment patterns: sidecar, stranglerfig,

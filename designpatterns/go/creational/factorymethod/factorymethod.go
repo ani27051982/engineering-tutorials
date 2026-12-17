@@ -2,6 +2,8 @@
 // Factory for a Notifier by channel name ("email", "sms", "push") and get back
 // an interface value, never a concrete type. Adding a channel means
 // registering one more constructor; no caller changes (open/closed principle).
+//
+// Author: Animesh Kumar Dubey
 package factorymethod
 
 import (

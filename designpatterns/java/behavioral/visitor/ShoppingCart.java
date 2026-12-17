@@ -3,7 +3,12 @@ package behavioral.visitor;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The object structure: holds the items and walks a visitor over them in insertion order. */
+/**
+ * The object structure: holds the items and walks a visitor over them in
+ * insertion order.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class ShoppingCart {
 
     private final List<CartItem> items = new ArrayList<>();

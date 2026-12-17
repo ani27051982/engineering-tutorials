@@ -1,5 +1,7 @@
 # Regression: fixtures/regression/abstractfactory.json. Every op is
 # independent; "error" means factory_for() or a widget creation failed.
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("abstractfactory")
 

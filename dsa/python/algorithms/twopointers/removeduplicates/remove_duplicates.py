@@ -1,4 +1,7 @@
-"""Remove duplicates from a sorted array with slow/fast pointers."""
+"""Remove duplicates from a sorted array with slow/fast pointers.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

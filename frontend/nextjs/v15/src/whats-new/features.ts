@@ -1,4 +1,9 @@
-/** The headline Next.js 15.x features this page explains, with the release that shipped them. */
+/**
+ * The headline Next.js 15.x features this page explains, with the release that
+ * shipped them.
+ *
+ * @author Animesh Kumar Dubey
+ */
 export const FEATURES = {
   react19: {
     title: 'React 19 and useActionState',

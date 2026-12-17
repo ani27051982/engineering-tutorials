@@ -1,3 +1,7 @@
+// Unit tests for red_black_tree.go in the balancedtree package.
+//
+// Author: Animesh Kumar Dubey
+
 package balancedtree
 
 import (

@@ -4,6 +4,8 @@ Python's built-in ``list`` already *is* a dynamic array. To make the idea
 visible we pretend we only have fixed-size blocks of memory: the backing store
 is a plain list that we allocate at a given length and never append to. When it
 is full we allocate a bigger block and copy everything across.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

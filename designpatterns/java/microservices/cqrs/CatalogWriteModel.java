@@ -12,6 +12,8 @@ import java.util.Map;
  * <p>Its state holds only what validation needs (price and stock per sku). Nobody queries it for
  * screens; that is the job of {@link ProductListView}. A refused command throws
  * {@link CommandRejectedException} before anything is recorded.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class CatalogWriteModel {
 

@@ -1,4 +1,7 @@
-"""Regression: algorithms/backtracking.json (n-queens, sudoku, permutations, subsets, rat in a maze)."""
+"""Regression: algorithms/backtracking.json (n-queens, sudoku, permutations, subsets, rat in a maze).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -1,5 +1,7 @@
 // Package matrixchainmultiplication finds the cheapest order in which to
 // multiply a chain of matrices, with interval dynamic programming.
+//
+// Author: Animesh Kumar Dubey
 package matrixchainmultiplication
 
 import (

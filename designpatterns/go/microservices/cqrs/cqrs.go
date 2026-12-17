@@ -15,6 +15,8 @@
 // old data until Project runs. The step is explicit so tests can observe the
 // stale read; in production a background worker runs it continuously.
 // Nothing here is safe for concurrent use.
+//
+// Author: Animesh Kumar Dubey
 package cqrs
 
 import (

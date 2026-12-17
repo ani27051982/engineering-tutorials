@@ -25,7 +25,12 @@ import microservices.retry.RetryConfig;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Bugs that are easy to reintroduce. Each test name says which bug it guards against. */
+/**
+ * Bugs that are easy to reintroduce. Each test name says which bug it guards
+ * against.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class NamedBugRegressionTest {
 

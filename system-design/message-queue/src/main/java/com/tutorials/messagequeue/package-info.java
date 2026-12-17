@@ -17,5 +17,7 @@
  * </ol>
  * {@link com.tutorials.messagequeue.Broker} wires them together and
  * {@link com.tutorials.messagequeue.http} serves them over HTTP.
+ *
+ * @author Animesh Kumar Dubey
  */
 package com.tutorials.messagequeue;

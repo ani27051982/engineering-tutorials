@@ -1,5 +1,7 @@
 // Integration: the newer DP lessons (LIS, edit distance, matrix chain) and the greedy lessons
 // cross-checked against brute force on small seeded inputs.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { lisLength, lisSequence } from '../../algorithms/dynamicprogramming/longestincreasingsubsequence/longest-increasing-subsequence.js';

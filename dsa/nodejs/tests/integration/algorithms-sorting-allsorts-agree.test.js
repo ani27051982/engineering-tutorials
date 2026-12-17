@@ -1,5 +1,7 @@
 // Integration: all 11 sorting lessons agree with each other on seeded random inputs,
 // the stable ones agree on records too, and every output feeds binarySearch/lowerBound.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import * as sorting from '../../algorithms/sorting/index.js';

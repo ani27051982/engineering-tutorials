@@ -13,6 +13,8 @@
 //
 // Strings here are treated as ASCII byte sequences (one byte, one
 // character), which is what the shared fixtures use.
+//
+// Author: Animesh Kumar Dubey
 package string
 
 import "errors"

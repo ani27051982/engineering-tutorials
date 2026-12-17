@@ -1,4 +1,6 @@
 // Unit tests: microservices/bluegreen
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BLUE, BlueGreenDeployment, DeploymentError, GREEN } from '../../microservices/bluegreen/blue-green.js';

@@ -1,3 +1,9 @@
+/**
+ * Todos page component with an untyped reactive form that adds, toggles,
+ * deletes, filters and clears todos through TodoStore.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 

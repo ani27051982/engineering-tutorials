@@ -2,6 +2,8 @@
  * Bellman-Ford single-source shortest paths (negative weights allowed).
  *
  * @module algorithms/shortestpath/bellmanford/bellman-ford
+ *
+ * @author Animesh Kumar Dubey
  */
 import { buildAdjacencyList, checkVertex } from '../../graphutil/adjacency.js';
 

@@ -15,6 +15,8 @@
 //
 // Behaviour matches fixtures/regression/logaggregation.json; the exact grammar
 // is in designpatterns/contracts/microservices_observability.md.
+//
+// Author: Animesh Kumar Dubey
 package logaggregation
 
 import (

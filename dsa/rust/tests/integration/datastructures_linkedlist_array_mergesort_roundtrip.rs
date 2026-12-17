@@ -1,5 +1,7 @@
 //! Linked list + dynamic array + merge sort: a round trip
 //! linked list -> dynamic array -> merge sort -> linked list.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::algorithms::sorting::mergesort::merge_sort;

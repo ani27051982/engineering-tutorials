@@ -1,3 +1,9 @@
+/**
+ * Hooks demo with a click counter, a custom useToggle hook and an effect that
+ * syncs the document title.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { useEffect, useState } from 'react';
 
 /** A custom hook: reusable stateful logic, the thing classes could not share. */

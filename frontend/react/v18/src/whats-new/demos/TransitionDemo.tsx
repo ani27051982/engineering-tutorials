@@ -1,3 +1,9 @@
+/**
+ * Demo of tabs switched inside startTransition, with an artificially slow Posts
+ * tab and an isPending loading note.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useState, useTransition } from 'react';
 
 /** Props for {@link TransitionDemo}. */

@@ -1,4 +1,6 @@
 // Unit tests for datastructures/binarysearchtree: BinarySearchTree in isolation.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { BinarySearchTree } from '../../../../datastructures/binarysearchtree/binary-search-tree.js';

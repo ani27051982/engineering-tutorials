@@ -1,3 +1,8 @@
+// Naive hash mod N locator and helpers that measure how many keys move between
+// nodes after a membership change.
+//
+// Author: Animesh Kumar Dubey
+
 package chash
 
 // ModN is the naive scheme every other file in this package improves on:

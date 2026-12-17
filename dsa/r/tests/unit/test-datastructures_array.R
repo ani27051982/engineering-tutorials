@@ -1,4 +1,6 @@
 # Unit tests: datastructures/array (DynamicArray)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("a new array is empty with capacity 4", {
   arr <- DynamicArray$new()

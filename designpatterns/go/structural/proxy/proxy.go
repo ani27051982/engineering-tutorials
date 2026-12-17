@@ -8,6 +8,8 @@
 //
 // Because both proxies implement DataService, they can be stacked and the
 // caller cannot tell a proxy from the real thing.
+//
+// Author: Animesh Kumar Dubey
 package proxy
 
 import (

@@ -1,5 +1,7 @@
 // Package manacher finds the longest palindromic substring in linear time
 // with Manacher's algorithm.
+//
+// Author: Animesh Kumar Dubey
 package manacher
 
 // Manacher returns the longest palindromic substring of s (byte-wise,

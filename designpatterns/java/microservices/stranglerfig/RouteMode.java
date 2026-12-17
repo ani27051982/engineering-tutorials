@@ -1,6 +1,10 @@
 package microservices.stranglerfig;
 
-/** How a routed prefix is served. */
+/**
+ * How a routed prefix is served.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public enum RouteMode {
     /** Legacy answers; GETs are also sent to the modern service and compared. */
     SHADOW,

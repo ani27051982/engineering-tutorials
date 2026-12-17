@@ -18,6 +18,8 @@
 #   snapshot raises `foreign_snapshot_error`; History(max_size < 1) raises
 #   `invalid_max_size_error`; push drops the OLDEST snapshot when full; pop on
 #   an empty history raises `empty_history_error`.
+#
+# Author: Animesh Kumar Dubey
 
 #' Check a whole-number scalar, raising a condition of `class` otherwise.
 #' @param x Value to check.

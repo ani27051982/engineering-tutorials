@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.sorting.bubblesort`."""
+"""Unit tests for :mod:`algorithms.sorting.bubblesort`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

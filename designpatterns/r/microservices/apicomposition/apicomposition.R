@@ -19,6 +19,8 @@
 #     listed in `errors`.
 #
 # Behaviour matches fixtures/regression/apicomposition.json.
+#
+# Author: Animesh Kumar Dubey
 
 #' Generic composer: register parts, then compose them.
 #'

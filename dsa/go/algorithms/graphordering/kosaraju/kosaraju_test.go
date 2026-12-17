@@ -1,3 +1,7 @@
+// Unit tests for kosaraju.go in the kosaraju package.
+//
+// Author: Animesh Kumar Dubey
+
 package kosaraju
 
 import (

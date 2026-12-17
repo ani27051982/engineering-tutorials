@@ -3,6 +3,8 @@
 The singly linked list's ``cases`` key is replayed by
 ``test_fixtures_datastructures_linkedlist.py``; this file covers only the new
 doubly linked variant.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

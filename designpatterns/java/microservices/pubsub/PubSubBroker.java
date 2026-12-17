@@ -24,6 +24,8 @@ import java.util.function.LongSupplier;
  * </ul>
  * Patterns are dot-separated and {@code *} matches exactly one segment. Behaviour matches
  * {@code pubsub.json}. Thread safety: every method is {@code synchronized}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class PubSubBroker {
 

@@ -1,6 +1,8 @@
 # Integration: Flyweight + Composite. Two regions are forests sharing one
 # TreeFactory, so a type used in both exists once; the map is exported as a
 # file tree with one file per tree, sized by the length of its drawn line.
+#
+# Author: Animesh Kumar Dubey
 
 export_region <- function(name, forest) {
   region <- Directory$new(name)

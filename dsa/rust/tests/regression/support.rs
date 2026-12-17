@@ -8,6 +8,8 @@
 //! * `"error"` = the operation must fail; here that means an `Err`.
 //! * `-1` = "not found"; this crate returns `None` instead, so the helpers
 //!   below map `None` to `-1` before comparing.
+//!
+//! Author: Animesh Kumar Dubey
 
 use serde_json::Value;
 use std::path::{Path, PathBuf};

@@ -4,7 +4,12 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 
-/** Every step of a {@link FallbackChain} failed; {@link #failures()} says why, step by step. */
+/**
+ * Every step of a {@link FallbackChain} failed; {@link #failures()} says why,
+ * step by step.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class NoFallbackLeftException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;

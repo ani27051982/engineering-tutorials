@@ -20,6 +20,8 @@ a double rotation there would leave the tree unbalanced the other way.
 A rotation re-hangs three subtrees and changes two heights. The LOWER node
 (the old root, now a child) must be updated first, because the new root's
 height is computed from it.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

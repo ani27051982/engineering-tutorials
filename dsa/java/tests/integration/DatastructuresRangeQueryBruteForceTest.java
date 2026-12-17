@@ -10,7 +10,12 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** The segment tree and the Fenwick tree agree with each other and with brute force. */
+/**
+ * The segment tree and the Fenwick tree agree with each other and with brute
+ * force.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("integration")
 class DatastructuresRangeQueryBruteForceTest {
 

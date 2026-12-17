@@ -1,3 +1,8 @@
+/**
+ * Unit tests for CatalogPage.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React from 'react';
 import { screen, waitFor } from '@testing-library/dom';
 import { render } from '../helpers/render';

@@ -18,7 +18,11 @@ import structural.bridge.Device;
 import structural.bridge.Radio;
 import structural.bridge.Tv;
 
-/** bridge.json, plus named bugs of the Bridge lesson. */
+/**
+ * bridge.json, plus named bugs of the Bridge lesson.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class BridgeRegressionTest {
 

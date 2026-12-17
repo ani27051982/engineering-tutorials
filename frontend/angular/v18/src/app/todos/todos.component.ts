@@ -1,3 +1,9 @@
+/**
+ * Todos page component driven by signals and control flow, showing the notice
+ * component's default content when the list is empty.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 

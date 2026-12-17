@@ -7,6 +7,8 @@
 // subscription on "order.*" polls and acknowledges. The last test sends one
 // composed request over real HTTP on 127.0.0.1 (http.request, so proxy
 // settings can never intercept the loopback call).
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';

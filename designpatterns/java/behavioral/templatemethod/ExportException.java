@@ -1,6 +1,11 @@
 package behavioral.templatemethod;
 
-/** Thrown for empty columns, a row of the wrong width or an unknown export format. */
+/**
+ * Thrown for empty columns, a row of the wrong width or an unknown export
+ * format.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class ExportException extends IllegalArgumentException {
 
     private static final long serialVersionUID = 1L;

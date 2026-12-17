@@ -1,3 +1,9 @@
+/**
+ * Class component holding the React Router 4 route table in a Switch inside the
+ * layout, with a private dashboard route.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { Component } from 'react';
 import { Route, Switch } from 'react-router-dom';
 import { LoginPage } from '../auth/LoginPage';

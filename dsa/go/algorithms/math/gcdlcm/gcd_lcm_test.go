@@ -1,3 +1,7 @@
+// Unit tests for gcd_lcm.go in the gcdlcm package.
+//
+// Author: Animesh Kumar Dubey
+
 package gcdlcm
 
 import "testing"

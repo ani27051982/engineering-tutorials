@@ -1,3 +1,9 @@
+/**
+ * Demo showing compiled output of the new JSX transform and calling jsx from
+ * react/jsx-runtime by hand.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useState } from 'react';
 // The function the compiler now calls for every JSX tag. You never import it
 // yourself in real code; it is imported here only to show it working.

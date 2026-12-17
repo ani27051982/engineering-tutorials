@@ -2,6 +2,8 @@
  * Matrix chain multiplication: the cheapest parenthesization, by interval DP.
  *
  * @module algorithms/dynamicprogramming/matrixchainmultiplication/matrix-chain-multiplication
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

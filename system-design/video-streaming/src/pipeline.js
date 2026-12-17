@@ -24,6 +24,8 @@
  * Production runs the same queue on many worker machines (each job may
  * itself be split into time ranges encoded in parallel).
  * @module pipeline
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { systemClock } from './clock.js';

@@ -6,6 +6,8 @@
  * every operation O(n), which is the most common mistake when hand-rolling a stack.
  *
  * @module datastructures/stack/stack
+ *
+ * @author Animesh Kumar Dubey
  */
 import { EmptyCollectionError } from '../errors.js';
 

@@ -3,6 +3,8 @@
 Every test must carry exactly one suite marker, and that marker must match the
 folder the test lives in (``tests/unit`` -> ``unit``). Without this check a test
 that forgot its ``pytestmark`` would silently never run under ``make test-*``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

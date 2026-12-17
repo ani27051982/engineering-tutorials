@@ -1,3 +1,9 @@
+/**
+ * Sign-in form component using an untyped reactive form and the shared
+ * validation rules, opening the dashboard after a successful login.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';

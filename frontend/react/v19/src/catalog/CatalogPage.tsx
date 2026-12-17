@@ -1,3 +1,9 @@
+/**
+ * Catalogue page that reads a products promise with use under Suspense and an
+ * error boundary, with deferred search and transitions.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Suspense, use, useCallback, useDeferredValue, useMemo, useState, useTransition } from 'react';
 import { ErrorBoundary } from '../app/ErrorBoundary';
 import { addToCart, canAdd, clearCart, initialCart, type CartState } from '../logic/cart';

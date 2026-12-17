@@ -2,6 +2,8 @@
  * Huffman coding with a canonical tie-break, so every language builds the same tree.
  *
  * @module algorithms/greedy/huffmancoding/huffman-coding
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

@@ -1,4 +1,6 @@
 # Unit tests: Transactional Outbox.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("saving an order appends a pending event atomically", {
   store <- OutboxStore$new()

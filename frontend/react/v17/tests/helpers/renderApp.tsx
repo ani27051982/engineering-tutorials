@@ -2,6 +2,8 @@
  * Render helpers: mount the app (or any element) inside a MemoryRouter
  * (jsdom has no real URL bar to drive) and the session provider, exactly as
  * main.tsx does with BrowserRouter.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

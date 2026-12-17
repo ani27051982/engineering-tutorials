@@ -6,6 +6,8 @@ import java.util.List;
 /**
  * The general-purpose product domain service shared by every client. It knows nothing about
  * screens: it returns whole {@link Product}s and leaves shaping to the backends for frontends.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class CatalogService {
 

@@ -1,3 +1,8 @@
+/**
+ * End-to-end tests for auth.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { expect, test } from '@playwright/test';
 
 async function signIn(page: import('@playwright/test').Page, email: string, password: string) {

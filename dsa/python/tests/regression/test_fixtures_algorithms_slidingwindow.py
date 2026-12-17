@@ -1,4 +1,7 @@
-"""Regression: algorithms/slidingwindow.json (fixed window sum, longest distinct substring, minimum window)."""
+"""Regression: algorithms/slidingwindow.json (fixed window sum, longest distinct substring, minimum window).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

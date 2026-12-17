@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.slidingwindow.longestsubstringwithoutrepeats`."""
+"""Unit tests for :mod:`algorithms.slidingwindow.longestsubstringwithoutrepeats`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

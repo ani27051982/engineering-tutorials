@@ -6,6 +6,8 @@ import java.util.Map;
  * An integer literal. (The name shadows {@code java.lang.Number} inside this package only.)
  *
  * @param value the literal value
+ *
+ * @author Animesh Kumar Dubey
  */
 public record Number(long value) implements Expression {
 

@@ -1,4 +1,6 @@
 # Unit tests: algorithms/twopointers/pairsum (pair_sum)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("pair_sum returns 0-based indices or an empty vector", {
   expect_equal(pair_sum(c(1, 2, 4, 7, 11, 15), 15), c(2, 4))

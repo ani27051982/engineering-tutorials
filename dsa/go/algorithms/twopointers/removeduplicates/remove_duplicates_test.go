@@ -1,3 +1,7 @@
+// Unit tests for remove_duplicates.go in the removeduplicates package.
+//
+// Author: Animesh Kumar Dubey
+
 package removeduplicates
 
 import (

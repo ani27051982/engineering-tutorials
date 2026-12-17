@@ -7,6 +7,8 @@
 //!
 //! Every instance in a fleet needs its own (datacenter, worker) pair; giving
 //! two instances the same pair makes them issue the same Snowflake IDs.
+//!
+//! Author: Animesh Kumar Dubey
 
 use idgen::clock::SystemClock;
 use idgen::http::Server;

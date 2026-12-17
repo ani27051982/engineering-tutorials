@@ -1,4 +1,7 @@
-"""Unit tests for the Canary release pattern and its stable hash (microservices/canary)."""
+"""Unit tests for the Canary release pattern and its stable hash (microservices/canary).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

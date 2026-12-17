@@ -17,6 +17,8 @@ import java.util.List;
  * as the first argument): {@code java -cp target/classes com.tutorials.payments.PaymentApplication}.
  *
  * <p>The webhook secret here is a demo value; a real one comes from a secret store.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class PaymentApplication {
 

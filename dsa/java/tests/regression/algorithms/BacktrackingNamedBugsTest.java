@@ -13,7 +13,11 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Named regressions for the backtracking lessons. */
+/**
+ * Named regressions for the backtracking lessons.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class BacktrackingNamedBugsTest {
 

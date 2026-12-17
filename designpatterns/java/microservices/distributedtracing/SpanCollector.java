@@ -4,7 +4,12 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 
-/** In-memory stand-in for a tracing back end (Jaeger, Zipkin, Tempo...). Thread-safe. */
+/**
+ * In-memory stand-in for a tracing back end (Jaeger, Zipkin, Tempo...). Thread-
+ * safe.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class SpanCollector {
 
     private final List<SpanData> spans = new ArrayList<>();

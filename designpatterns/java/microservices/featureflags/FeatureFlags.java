@@ -20,6 +20,8 @@ import microservices.canary.StableHash;
  * user (empty id) never matches a list and is never in a rollout.
  *
  * <p>Thread safety: every method is {@code synchronized}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class FeatureFlags {
 

@@ -1,5 +1,7 @@
 # Regression: fixtures/regression/servicediscovery.json.
 # One registry and one client per case on a fake clock that starts at 0.
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("servicediscovery")
 

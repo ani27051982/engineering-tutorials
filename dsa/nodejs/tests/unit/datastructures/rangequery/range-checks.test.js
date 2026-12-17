@@ -1,4 +1,6 @@
 // Unit tests for datastructures/rangequery/range-checks: shared index/range validation.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkInclusiveRange, checkRangeIndex, copyIntegers } from '../../../../datastructures/rangequery/range-checks.js';

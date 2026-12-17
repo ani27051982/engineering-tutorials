@@ -12,6 +12,8 @@
 #
 # Built by composition: a BinaryHeap (binary_heap.R) of entries
 # list(priority, seq, value) with that lexicographic comparison.
+#
+# Author: Animesh Kumar Dubey
 
 #' Stable min-priority queue (smallest priority first, FIFO among equals).
 #'

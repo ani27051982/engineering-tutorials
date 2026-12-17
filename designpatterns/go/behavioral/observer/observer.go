@@ -2,6 +2,8 @@
 // in-process EventBus. Publishers know only a topic name, never who listens;
 // subscribers register interest per topic and are notified synchronously, in
 // the order they subscribed. Behaviour matches fixtures/regression/observer.json.
+//
+// Author: Animesh Kumar Dubey
 package observer
 
 import "sync"

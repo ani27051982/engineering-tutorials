@@ -10,6 +10,8 @@
 //! CQRS read model shows the stock change only after projection. An order for
 //! an unknown product is a poison message: it ends in the DLQ and is redriven
 //! once the product exists.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::RefCell;
 use std::rc::Rc;

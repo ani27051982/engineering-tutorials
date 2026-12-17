@@ -4,6 +4,8 @@ Anything that expires needs "now". Reading ``time.monotonic()`` directly makes
 tests slow (they must sleep) and flaky (they race the scheduler). Passing a
 clock object in instead lets production use the real time and tests move time
 forward by exactly the amount they want.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

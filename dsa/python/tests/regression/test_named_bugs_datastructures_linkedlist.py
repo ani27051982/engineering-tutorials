@@ -1,4 +1,7 @@
-"""Named regressions for the doubly and circular linked lists (one test per bug; the name states it)."""
+"""Named regressions for the doubly and circular linked lists (one test per bug; the name states it).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

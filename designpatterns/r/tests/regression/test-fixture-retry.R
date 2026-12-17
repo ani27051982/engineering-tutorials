@@ -1,4 +1,6 @@
 # Regression: fixtures/regression/retry.json (delays recorded by the sleeper).
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("retry")
 

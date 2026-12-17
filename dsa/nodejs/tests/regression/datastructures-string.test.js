@@ -1,5 +1,7 @@
 // Regression: replays fixtures/regression/datastructures/string.json.
 // "builder" is an operation script; every other key is a function case.
+//
+// Author: Animesh Kumar Dubey
 import { describeFunctionCases, describeKeyedOpScripts } from './support/datastructures-ds-fixtures.js';
 import { StringBuilder } from '../../datastructures/string/string-builder.js';
 import {

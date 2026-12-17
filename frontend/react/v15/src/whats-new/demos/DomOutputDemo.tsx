@@ -1,3 +1,9 @@
+/**
+ * Demo that renders a sample list into its own React root and prints the clean
+ * React 15 DOM markup.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { Component } from 'react';
 import ReactDOM from 'react-dom';
 

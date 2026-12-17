@@ -3,6 +3,8 @@
 # list. A ForwardIterator over it replays the path the chain walked, and a
 # FilterIterator that keeps "handlers that can approve" must yield first the
 # very handler the chain picks.
+#
+# Author: Animesh Kumar Dubey
 
 #' Every handler of a chain, head first.
 chain_handlers <- function(head) {

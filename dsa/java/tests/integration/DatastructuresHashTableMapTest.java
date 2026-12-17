@@ -22,6 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * Both hash tables agree with {@link HashMap} and with each other on random operations, including
  * negative keys and long collision chains, and their capacities stay identical (the contract's
  * load-factor policy makes capacity depend only on the number of live keys).
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class DatastructuresHashTableMapTest {

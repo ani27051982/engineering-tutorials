@@ -1,3 +1,7 @@
+// Unit tests for pair_sum.go in the pairsum package.
+//
+// Author: Animesh Kumar Dubey
+
 package pairsum
 
 import (

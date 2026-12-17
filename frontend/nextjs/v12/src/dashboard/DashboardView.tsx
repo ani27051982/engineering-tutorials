@@ -1,3 +1,9 @@
+/**
+ * Dashboard body that welcomes the user and shows server-computed stat cards,
+ * the category revenue table and a sign-out button.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { User } from '@/logic/auth';
 import type { DashboardStats } from '@/logic/dashboard';
 import { SignOutButton } from '@/auth/SignOutButton';

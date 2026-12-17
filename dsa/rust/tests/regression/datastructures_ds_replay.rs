@@ -3,6 +3,8 @@
 //! live in their own file so the shared `support.rs` stays untouched; the
 //! JSON encoding is the one described there (`null` = returns nothing,
 //! `"error"` = must fail).
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::{field, list, load};
 use serde_json::Value;

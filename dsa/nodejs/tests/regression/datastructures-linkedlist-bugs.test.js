@@ -1,5 +1,7 @@
 // Named regression tests for the doubly and circular linked lists (contract section 1-2).
 // Each test name is the bug's name; the comment says what the broken version did.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { DoublyLinkedList } from '../../datastructures/linkedlist/doubly-linked-list.js';

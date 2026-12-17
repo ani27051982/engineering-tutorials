@@ -1,6 +1,8 @@
 /**
  * Backtracking category barrel. A new lesson adds ONE line here.
  * @module algorithms/backtracking
+ *
+ * @author Animesh Kumar Dubey
  */
 export * from './nqueens/index.js';
 export * from './sudokusolver/index.js';

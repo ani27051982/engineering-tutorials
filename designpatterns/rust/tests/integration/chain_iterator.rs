@@ -4,6 +4,8 @@
 //! list. A `ForwardIterator` over that list replays the path the chain
 //! walked, and a `FilterIterator` that keeps "handlers that can approve"
 //! must yield first the very handler the chain picks.
+//!
+//! Author: Animesh Kumar Dubey
 
 use designpatterns::behavioral::chainofresponsibility::{default_chain, Approver, REJECTED};
 use designpatterns::behavioral::iterator::{

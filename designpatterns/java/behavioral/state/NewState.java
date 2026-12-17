@@ -1,6 +1,10 @@
 package behavioral.state;
 
-/** NEW: may be paid or cancelled. */
+/**
+ * NEW: may be paid or cancelled.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class NewState implements OrderState {
 
     /** The shared instance. */

@@ -1,4 +1,7 @@
-"""Distributed tracing: spans, W3C traceparent propagation, a collector and trace trees."""
+"""Distributed tracing: spans, W3C traceparent propagation, a collector and trace trees.
+
+Author: Animesh Kumar Dubey
+"""
 
 from microservices.distributedtracing.tracing import (
     TRACEPARENT_HEADER,

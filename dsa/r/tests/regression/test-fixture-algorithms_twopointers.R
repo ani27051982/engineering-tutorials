@@ -1,4 +1,6 @@
 # Regression: dsa/fixtures/regression/algorithms/twopointers.json.
+#
+# Author: Animesh Kumar Dubey
 
 fixture <- read_fixture("algorithms/twopointers.json")
 

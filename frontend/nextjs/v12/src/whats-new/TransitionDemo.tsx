@@ -1,3 +1,9 @@
+/**
+ * React 18 demo using useTransition to filter five thousand numbers while
+ * keeping the input responsive, with useId for the label.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useId, useMemo, useState, useTransition } from 'react';
 
 const NUMBERS = Array.from({ length: 5000 }, (_, i) => i + 1);

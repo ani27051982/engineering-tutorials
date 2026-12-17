@@ -9,6 +9,8 @@ package algorithms.graphutil;
  * tree under the deeper one, and path compression points every vertex on a {@code find} path
  * straight at the root. Together they make each operation O(α(n)) amortised, where α is the
  * inverse Ackermann function (at most 4 for any input that fits in memory).
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class UnionFind {
 

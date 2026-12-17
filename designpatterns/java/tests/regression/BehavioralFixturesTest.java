@@ -23,7 +23,11 @@ import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.TestFactory;
 
-/** strategy.json, observer.json, command.json and state.json. */
+/**
+ * strategy.json, observer.json, command.json and state.json.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class BehavioralFixturesTest {
 

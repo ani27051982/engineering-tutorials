@@ -10,6 +10,8 @@ project's regression suite must reproduce those files exactly.
 
 The behaviour is described in words in ``frontend/contracts/logic.md``. When the
 contract and the generated fixture disagree, the fixture wins.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

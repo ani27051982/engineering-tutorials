@@ -1,3 +1,9 @@
+/**
+ * Root cart store that holds cart state in a signal and exposes item count,
+ * stock checks and totals from the shared logic.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Injectable, computed, signal } from '@angular/core';
 
 import { CartState, addToCart, canAdd, cartCount, cartTotalCents, clearCart, initialCart, removeFromCart } from '../core/logic/cart';

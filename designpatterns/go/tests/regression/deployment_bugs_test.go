@@ -1,5 +1,9 @@
 //go:build regression
 
+// Regression tests: deployment bugs.
+//
+// Author: Animesh Kumar Dubey
+
 package regression
 
 // Named regressions for the deployment patterns. Each test name says which

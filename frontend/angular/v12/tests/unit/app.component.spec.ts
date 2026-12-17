@@ -1,3 +1,8 @@
+/**
+ * Unit tests for app.component.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ActivatedRouteSnapshot } from '@angular/router';
 
 import { deepestTitle } from '../../src/app/app.component';

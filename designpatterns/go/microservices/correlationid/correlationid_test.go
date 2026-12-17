@@ -1,3 +1,7 @@
+// Unit tests for correlationid.go in the correlationid package.
+//
+// Author: Animesh Kumar Dubey
+
 package correlationid_test
 
 import (

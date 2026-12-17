@@ -1,5 +1,7 @@
 //! `datastructures/string.json`: key `builder` (operation scripts for
 //! `StringBuilder`) and one function-style key per string function.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::datastructures_ds_replay::{function_cases, run_keyed_scripts, str_arg};
 use crate::support::{done, error, field, index_arg, list, result, text};

@@ -1,4 +1,7 @@
-"""Naive (brute-force) string search: try every alignment."""
+"""Naive (brute-force) string search: try every alignment.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

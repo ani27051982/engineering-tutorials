@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.dynamicprogramming.matrixchainmultiplication`."""
+"""Unit tests for :mod:`algorithms.dynamicprogramming.matrixchainmultiplication`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

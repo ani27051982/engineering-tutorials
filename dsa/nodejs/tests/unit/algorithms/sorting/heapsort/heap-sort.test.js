@@ -1,4 +1,6 @@
 // Unit tests for algorithms/sorting/heapsort.
+//
+// Author: Animesh Kumar Dubey
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { heapSort } from '../../../../../algorithms/sorting/heapsort/heap-sort.js';

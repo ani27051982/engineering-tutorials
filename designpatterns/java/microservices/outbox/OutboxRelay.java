@@ -10,6 +10,8 @@ package microservices.outbox;
  * <p>Delivery is <em>at least once</em>: if the process dies after {@code publish} but before
  * {@code markSent}, the next run publishes the same event again. Consumers therefore have to be
  * idempotent; see {@link IdempotentConsumer}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class OutboxRelay {
 

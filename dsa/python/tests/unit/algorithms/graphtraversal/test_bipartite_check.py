@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.graphtraversal.bipartitecheck`."""
+"""Unit tests for :mod:`algorithms.graphtraversal.bipartitecheck`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

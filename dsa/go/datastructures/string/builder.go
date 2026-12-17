@@ -1,3 +1,8 @@
+// Mutable character buffer with doubling capacity, like a StringBuilder,
+// supporting append, insert, delete, character access, reverse and clear.
+//
+// Author: Animesh Kumar Dubey
+
 package string
 
 import "fmt"

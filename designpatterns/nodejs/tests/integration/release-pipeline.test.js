@@ -11,6 +11,8 @@
 //    the fixed v2.1 is promoted 1 -> 5 -> 25 -> 50 -> 100 %.
 // 6. Blue/green cut-over: v2.1 goes to green, the canary is retired, the flag
 //    is opened, killed, and finally blue/green rolls back to v1.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { StranglerRouter, MODERN, LEGACY } from '../../microservices/stranglerfig/strangler-router.js';

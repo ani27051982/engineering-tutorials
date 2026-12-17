@@ -15,6 +15,8 @@ import org.junit.jupiter.api.Test;
  * The command lesson's {@link CommandHistory} drives the memento {@link Editor}. Each command saves
  * a snapshot before it runs and restores it on undo, so no command needs a hand-written inverse:
  * the alternative the command README mentions.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class MementoDrivenByCommandTest {

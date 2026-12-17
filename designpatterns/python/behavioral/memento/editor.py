@@ -12,6 +12,8 @@ explicit: its only slot is name-mangled, it has no public attributes, and
 module's ``_state_of`` reads it, and only ``Editor`` calls that.
 
 Behaviour matches ``fixtures/regression/memento.json``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

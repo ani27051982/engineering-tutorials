@@ -2,6 +2,8 @@
 //! seeded random matrices of every shape up to 9×9 (so padding to 2, 4, 8
 //! and 16 is exercised), and matrix products stay associative, which is
 //! what makes matrix chain multiplication's reordering legal.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::algorithms::divideandconquer::strassen::{naive_multiply, strassen, Matrix};

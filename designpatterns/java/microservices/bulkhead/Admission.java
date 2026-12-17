@@ -1,6 +1,10 @@
 package microservices.bulkhead;
 
-/** What {@link Bulkhead#acquire(String)} did with a call. */
+/**
+ * What {@link Bulkhead#acquire(String)} did with a call.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public enum Admission {
     /** The call holds a slot and may run now. */
     ACTIVE,

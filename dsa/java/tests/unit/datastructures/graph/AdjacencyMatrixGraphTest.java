@@ -17,7 +17,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Unit tests for {@link AdjacencyMatrixGraph}. */
+/**
+ * Unit tests for {@link AdjacencyMatrixGraph}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class AdjacencyMatrixGraphTest {
 

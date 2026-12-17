@@ -1,6 +1,8 @@
 """Integration: all 11 sorting lessons agree with each other (and with ``sorted``) on seeded random inputs.
 
 The stable ones must also agree on records with many equal keys.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

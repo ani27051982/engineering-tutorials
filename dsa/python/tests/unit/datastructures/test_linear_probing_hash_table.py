@@ -1,4 +1,7 @@
-"""Unit tests for :class:`datastructures.hashtable.LinearProbingHashTable`."""
+"""Unit tests for :class:`datastructures.hashtable.LinearProbingHashTable`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

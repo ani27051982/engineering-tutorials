@@ -1,3 +1,7 @@
+// Unit tests for segment_tree.go in the rangequery package.
+//
+// Author: Animesh Kumar Dubey
+
 package rangequery
 
 import (

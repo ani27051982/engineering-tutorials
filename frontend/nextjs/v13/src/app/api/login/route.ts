@@ -1,3 +1,9 @@
+/**
+ * App Router route handler that validates a POSTed email and password,
+ * authenticates against demo accounts and sets the session cookie.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NextResponse } from 'next/server';
 import { DEMO_ACCOUNTS, authenticate, hasErrors, validateLogin } from '@/logic/auth';
 import { sessionCookieOptions } from '@/auth/cookie';

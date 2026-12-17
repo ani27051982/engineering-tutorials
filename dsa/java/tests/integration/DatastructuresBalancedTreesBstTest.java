@@ -15,6 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * AVL and red-black trees store the same set as the plain BST lesson: same answers to every
  * insert/remove/contains, same in-order, same min and max; only the shapes (heights) differ.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class DatastructuresBalancedTreesBstTest {

@@ -4,6 +4,8 @@ All searches here except ``search_rotated`` use the *half-open* interval
 ``[lo, hi)``: ``lo`` is the first candidate, ``hi`` is one past the last. The
 loop runs while the interval is non-empty (``lo < hi``). Sticking to one
 convention is the easiest way to avoid off-by-one errors and infinite loops.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

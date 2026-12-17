@@ -1,4 +1,6 @@
 //! Named regressions for the deque on a circular buffer.
+//!
+//! Author: Animesh Kumar Dubey
 
 use dsa::datastructures::queue::deque::Deque;
 

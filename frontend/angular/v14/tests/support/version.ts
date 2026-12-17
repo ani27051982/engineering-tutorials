@@ -1,4 +1,9 @@
-/** What the pages call this app ("Angular 14"), read from e2e.json like the Playwright suite does. */
+/**
+ * What the pages call this app ("Angular 14"), read from e2e.json like the
+ * Playwright suite does.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 

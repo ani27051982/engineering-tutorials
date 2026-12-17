@@ -23,6 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * every subsequence (enumerated with the bitmask lesson), edit distance against a plain
  * recursion, matrix chain against every parenthesisation, activity selection against every
  * subset of activities, and fractional knapsack as an upper bound of the 0/1 knapsack.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class AlgorithmsMoreDynamicProgrammingBruteForceTest {

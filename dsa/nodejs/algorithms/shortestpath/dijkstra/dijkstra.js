@@ -2,6 +2,8 @@
  * Dijkstra's single-source shortest paths on plain graph inputs.
  *
  * @module algorithms/shortestpath/dijkstra/dijkstra
+ *
+ * @author Animesh Kumar Dubey
  */
 import { buildAdjacencyList, checkVertex, UNREACHABLE } from '../../graphutil/adjacency.js';
 import { MinHeap } from '../../graphutil/min-heap.js';

@@ -3,6 +3,8 @@
 This is the algorithm behind Python's ``sorted()`` and Java's object sort, minus
 "galloping" (a speed-up that never changes the output). Returns a NEW list; the
 input is never mutated.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

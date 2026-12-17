@@ -31,6 +31,8 @@ import org.junit.jupiter.api.Test;
  * An order saga that is traced, correlated and logged: every step and every compensation gets a
  * child span of the request span and a log line with the correlation id, so a failed saga can be
  * investigated from the aggregated logs or from the trace tree.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class SagaObservabilityTest {

@@ -1,3 +1,9 @@
+/**
+ * Page frame with NavLink navigation for the six pages, a signed-in status line
+ * and an Outlet for nested routes.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NavLink, Outlet } from 'react-router-dom';
 import { useSession } from '../auth/session';
 

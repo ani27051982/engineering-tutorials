@@ -1,3 +1,8 @@
+/**
+ * Unit tests for ErrorBoundary.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React, { useState } from 'react';

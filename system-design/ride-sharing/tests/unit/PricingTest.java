@@ -15,7 +15,12 @@ import java.time.Instant;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Example 5: surge multiplier, demand window and the upfront fare; plus the ETA model. */
+/**
+ * Example 5: surge multiplier, demand window and the upfront fare; plus the ETA
+ * model.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class PricingTest {
 

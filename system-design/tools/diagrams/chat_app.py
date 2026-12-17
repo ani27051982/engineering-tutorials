@@ -2,6 +2,8 @@
 
 The worked examples are read from chat-app/tests/regression/golden/*.json, so
 every number in the image is what the lesson code produced.
+
+Author: Animesh Kumar Dubey
 """
 
 from render_diagrams import EDGE, INK, PAL, QUIET, WHITE, Canvas, box, chip, cross, golden, legend, line_height, wrap, zone

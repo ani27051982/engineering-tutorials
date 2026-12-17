@@ -12,6 +12,8 @@ loser reloads, decides again and retries.
 
 This is the compact pattern lesson. ``system-design/event-sourcing-cqrs`` in
 this repository goes further (snapshots, projections, upcasting).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

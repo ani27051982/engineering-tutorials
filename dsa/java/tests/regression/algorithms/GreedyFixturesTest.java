@@ -26,7 +26,12 @@ import static regression.algorithms.MoreFixtureSupport.name;
 import static regression.support.Fixtures.intArray;
 import static regression.support.Fixtures.intMatrix;
 
-/** Replays {@code algorithms/greedy.json}: activity selection, fractional knapsack, Huffman, job sequencing. */
+/**
+ * Replays {@code algorithms/greedy.json}: activity selection, fractional
+ * knapsack, Huffman, job sequencing.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class GreedyFixturesTest {
 

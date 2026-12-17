@@ -1,5 +1,7 @@
 # Named regressions: each test guards a bug that is easy to reintroduce.
 # The test name says which bug.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("bug: strategy built in a loop must capture its own parameter (lazy promise)", {
   # If percentage_pricing() did not evaluate `percent` before returning the

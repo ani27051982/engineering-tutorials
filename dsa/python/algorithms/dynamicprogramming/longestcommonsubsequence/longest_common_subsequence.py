@@ -1,4 +1,7 @@
-"""Length of the longest common subsequence of two strings, solved bottom-up."""
+"""Length of the longest common subsequence of two strings, solved bottom-up.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

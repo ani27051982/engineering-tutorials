@@ -1,4 +1,7 @@
-"""Command pattern: undoable editor commands and a ``CommandHistory`` invoker."""
+"""Command pattern: undoable editor commands and a ``CommandHistory`` invoker.
+
+Author: Animesh Kumar Dubey
+"""
 
 from behavioral.command.editor import (
     AppendCommand,

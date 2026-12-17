@@ -1,6 +1,8 @@
 // Integration: both topological sorts (Kahn, DFS) return valid orders on random DAGs, both
 // return [] exactly when cycle detection finds a directed cycle, and a graph is cyclic exactly
 // when it has a self-loop or an SCC (Tarjan) with more than one vertex.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { topologicalSortKahn } from '../../algorithms/graphordering/topologicalsortkahn/topological-sort-kahn.js';

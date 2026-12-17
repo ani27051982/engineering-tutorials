@@ -6,6 +6,8 @@
 // conditional GETs, and cache-aside in front of the slow database. Run with
 //
 //	go test -tags integration ./tests/integration/
+//
+// Author: Animesh Kumar Dubey
 package integration
 
 import (

@@ -1,4 +1,7 @@
-"""Visitor pattern: tax, shipping and weight as visitors over a shopping cart."""
+"""Visitor pattern: tax, shipping and weight as visitors over a shopping cart.
+
+Author: Animesh Kumar Dubey
+"""
 
 from behavioral.visitor.cart import (
     TAX_PERCENT,

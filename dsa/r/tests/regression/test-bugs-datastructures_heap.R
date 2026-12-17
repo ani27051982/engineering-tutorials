@@ -1,4 +1,6 @@
 # Regression: named bugs in the heaps (contract section 5).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("heap_pop_last_element", {
   # Bug: popping the only element moves the "last leaf" to the root and

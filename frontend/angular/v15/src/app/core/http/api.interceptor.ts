@@ -1,3 +1,9 @@
+/**
+ * Functional HTTP interceptor that adds a tutorial version header to API
+ * requests and records each one in the activity log.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 

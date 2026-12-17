@@ -17,6 +17,8 @@
 //! point them at in-memory subsystems without `Rc`. Compensations are
 //! infallible here; a real orchestrator persists its progress and retries
 //! compensations until they succeed.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

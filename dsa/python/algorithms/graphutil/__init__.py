@@ -1,4 +1,7 @@
-"""Support code (not a lesson) shared by the graph algorithm lessons. See README.md in this folder."""
+"""Support code (not a lesson) shared by the graph algorithm lessons. See README.md in this folder.
+
+Author: Animesh Kumar Dubey
+"""
 
 from algorithms.graphutil.adjacency import (
     Adjacency,

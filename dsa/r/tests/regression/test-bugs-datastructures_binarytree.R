@@ -1,4 +1,6 @@
 # Regression: named bugs in the binary tree (contract section 6).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("binary_tree_null_nodes_do_not_take_children", {
   # Bug: giving NULL entries children too (array-heap indexing 2i+1, 2i+2)

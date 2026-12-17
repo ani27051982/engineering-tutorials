@@ -16,7 +16,11 @@ import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Example 1 (aggregate and events) and example 3 (replay) in isolation. */
+/**
+ * Example 1 (aggregate and events) and example 3 (replay) in isolation.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class BankAccountTest {
 

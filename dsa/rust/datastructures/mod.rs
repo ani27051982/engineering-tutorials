@@ -9,6 +9,8 @@
 //! [`binarysearchtree`], [`hashtable`], [`heap`], [`binarytree`],
 //! [`balancedtree`], [`trie`], [`graph`], [`disjointset`], [`rangequery`],
 //! [`string`], [`matrix`].
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod array;
 pub mod balancedtree;

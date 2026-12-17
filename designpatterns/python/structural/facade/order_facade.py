@@ -5,6 +5,8 @@ Placing an order touches an ``Inventory`` (reserve stock), a ``PaymentGateway``
 its own API and failure modes. ``OrderFacade`` hides the sequence and the
 clean-up on failure behind one method. The subsystems stay public, so advanced
 callers (like the saga tutorial) can still use them directly.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -1,3 +1,8 @@
+// Runnable examples for the quickselect package, shown in its Go documentation
+// and checked by go test.
+//
+// Author: Animesh Kumar Dubey
+
 package quickselect_test
 
 import (

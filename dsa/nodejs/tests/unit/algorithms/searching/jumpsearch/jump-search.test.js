@@ -1,4 +1,6 @@
 // Unit tests for algorithms/searching/jumpsearch.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { jumpSearch } from '../../../../../algorithms/searching/jumpsearch/jump-search.js';

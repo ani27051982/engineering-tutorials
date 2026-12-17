@@ -1,3 +1,9 @@
+/**
+ * Standalone demo component that reads the document title set from Route.title
+ * through a reusable inject() helper function.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 

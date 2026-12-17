@@ -19,6 +19,8 @@
 //!     ["[Dark Checkbox: _ Remember me]", "[Dark Button: Log in]", "[Dark Button: Cancel]"]
 //! );
 //! ```
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

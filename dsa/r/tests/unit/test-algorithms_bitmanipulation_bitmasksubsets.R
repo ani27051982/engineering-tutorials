@@ -1,4 +1,6 @@
 # Unit tests: algorithms/bitmanipulation/bitmasksubsets (bitmask_subsets)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("bitmask_subsets lists subsets in mask order", {
   expect_identical(bitmask_subsets(c(1, 2, 3)),

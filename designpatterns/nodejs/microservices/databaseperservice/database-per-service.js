@@ -15,6 +15,8 @@
  * deployable with its own database and the calls would cross the network.
  *
  * @module microservices/databaseperservice/database-per-service
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** The customer service has no customer with that id. */

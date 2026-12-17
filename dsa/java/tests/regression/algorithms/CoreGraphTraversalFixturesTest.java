@@ -21,6 +21,8 @@ import static regression.support.Fixtures.intMatrix;
  * Replays {@code algorithms/graphtraversal.json}: BFS/DFS orders, cycle detection, connected
  * components and bipartite checks, all on plain inputs (n, edges, directed, source). Replaces the
  * {@code traversal} part of the old {@code graph.json} test.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class CoreGraphTraversalFixturesTest {

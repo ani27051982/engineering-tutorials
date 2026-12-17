@@ -1,4 +1,6 @@
 // Unit tests for algorithms/minimumspanningtree/prim.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { prim } from '../../../../../algorithms/minimumspanningtree/prim/prim.js';

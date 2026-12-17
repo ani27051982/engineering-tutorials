@@ -30,6 +30,8 @@
 //! Open addressing keeps everything in one flat array, which is friendlier
 //! to the CPU cache than chains; Rust's own `HashMap` (hashbrown) is an
 //! open-addressing table, with smarter probing.
+//!
+//! Author: Animesh Kumar Dubey
 
 use super::{bucket, exceeds_load_factor, INITIAL_CAPACITY};
 

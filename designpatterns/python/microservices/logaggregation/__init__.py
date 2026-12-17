@@ -1,4 +1,7 @@
-"""Log aggregation: JSON and key=value lines from many services, parsed into one record shape and queried."""
+"""Log aggregation: JSON and key=value lines from many services, parsed into one record shape and queried.
+
+Author: Animesh Kumar Dubey
+"""
 
 from microservices.logaggregation.log_aggregation import (
     Aggregator,

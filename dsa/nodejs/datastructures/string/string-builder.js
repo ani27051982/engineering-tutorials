@@ -16,6 +16,8 @@
  * Invariant: `0 <= length <= capacity`; characters live in `buffer[0 .. length-1]`.
  *
  * @module datastructures/string/string-builder
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Capacity of a brand-new builder. */

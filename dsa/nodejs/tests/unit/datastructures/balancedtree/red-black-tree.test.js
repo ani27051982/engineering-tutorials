@@ -1,4 +1,6 @@
 // Unit tests for datastructures/balancedtree: RedBlackTree (CLRS) in isolation.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { RedBlackTree } from '../../../../datastructures/balancedtree/red-black-tree.js';

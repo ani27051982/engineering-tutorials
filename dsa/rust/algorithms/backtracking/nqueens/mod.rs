@@ -4,6 +4,8 @@
 //! (same row, column or diagonal). Backtracking places one queen per row
 //! and undoes a placement as soon as the next row has no safe column.
 //! O(n!) worst case; three boolean arrays make each safety check O(1).
+//!
+//! Author: Animesh Kumar Dubey
 
 /// Every solution for an `n × n` board, each as the queen's **column for
 /// every row** (row 0 first, columns 0-based), sorted lexicographically.

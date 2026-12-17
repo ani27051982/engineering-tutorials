@@ -6,6 +6,8 @@ import java.util.Map;
 /**
  * Writes staged by a handler. They become visible only when the consumer commits them, together
  * with the processed message id.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class ConsumerTransaction {
 

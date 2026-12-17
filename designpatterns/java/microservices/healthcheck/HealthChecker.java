@@ -21,6 +21,8 @@ import java.util.function.Supplier;
  * {@code ttlMillis} on the injected clock: reused while {@code now - checkedAt < ttlMillis}. A check
  * that throws is DOWN with the exception's message; it never breaks the endpoint. Behaviour matches
  * {@code healthcheck.json}. Public methods are {@code synchronized}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class HealthChecker {
 

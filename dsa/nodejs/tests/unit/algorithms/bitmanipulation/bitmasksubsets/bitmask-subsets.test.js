@@ -1,4 +1,6 @@
 // Unit tests for algorithms/bitmanipulation/bitmasksubsets.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { bitmaskSubsets } from '../../../../../algorithms/bitmanipulation/bitmasksubsets/bitmask-subsets.js';

@@ -26,6 +26,8 @@ import java.util.Objects;
  * Space O(n).
  *
  * @param <T> element type; {@code null} elements are allowed
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class CircularLinkedList<T> {
 

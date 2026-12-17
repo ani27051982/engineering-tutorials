@@ -1,3 +1,7 @@
+// Unit tests for exponential_search.go in the exponentialsearch package.
+//
+// Author: Animesh Kumar Dubey
+
 package exponentialsearch
 
 import (

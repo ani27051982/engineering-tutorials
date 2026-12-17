@@ -1,3 +1,9 @@
+/**
+ * Todos page using @for control flow, ngModel bound straight to a signal, and
+ * two-way filter binding into the store.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 

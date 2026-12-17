@@ -24,6 +24,8 @@ import java.util.Objects;
  *
  * <p>Complexity: build O(n) (each slot pushes its total to its parent once); prefixSum,
  * rangeSum, add, update O(log n); get, size O(1); toList O(n). Space O(n).
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class FenwickTree {
 

@@ -1,3 +1,7 @@
+// Unit tests for deque.go in the queue package.
+//
+// Author: Animesh Kumar Dubey
+
 package queue
 
 import (

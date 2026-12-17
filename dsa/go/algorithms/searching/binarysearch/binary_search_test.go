@@ -1,3 +1,7 @@
+// Unit tests for binary_search.go in the binarysearch package.
+//
+// Author: Animesh Kumar Dubey
+
 package binarysearch
 
 import "testing"

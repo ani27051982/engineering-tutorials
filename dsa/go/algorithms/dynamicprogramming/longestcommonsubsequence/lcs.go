@@ -1,5 +1,7 @@
 // Package longestcommonsubsequence computes the length of the longest common
 // subsequence (LCS) of two strings with dynamic programming.
+//
+// Author: Animesh Kumar Dubey
 package longestcommonsubsequence
 
 // LCS returns the length of the longest common subsequence of a and b,

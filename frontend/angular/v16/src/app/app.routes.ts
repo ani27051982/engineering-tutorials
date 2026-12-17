@@ -1,3 +1,9 @@
+/**
+ * Root route table that lazy-loads each standalone lesson component, sets page
+ * titles and guards the dashboard with authGuard.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Routes } from '@angular/router';
 
 import { authGuard } from './auth/auth.guard';

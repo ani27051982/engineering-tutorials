@@ -1,5 +1,9 @@
 //go:build regression
 
+// Regression tests: abstractfactory.
+//
+// Author: Animesh Kumar Dubey
+
 package regression
 
 import (

@@ -1,3 +1,8 @@
+// Bounded-load consistent hashing: caps each node at a capacity factor above
+// the average load and walks clockwise past full nodes.
+//
+// Author: Animesh Kumar Dubey
+
 package chash
 
 import (

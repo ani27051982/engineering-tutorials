@@ -1,3 +1,9 @@
+/**
+ * React 16 landing page listing each lesson with a router link and a one-line
+ * summary.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React from 'react';
 import { Link } from 'react-router-dom';
 

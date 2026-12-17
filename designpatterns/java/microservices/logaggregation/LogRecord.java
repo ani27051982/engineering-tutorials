@@ -12,6 +12,8 @@ import java.util.TreeMap;
  * @param level severity
  * @param message the {@code msg} value
  * @param fields every other key, values as strings (copied, sorted by key)
+ *
+ * @author Animesh Kumar Dubey
  */
 public record LogRecord(long timestampMs, String service, LogLevel level, String message,
         Map<String, String> fields) {

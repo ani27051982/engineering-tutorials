@@ -1,3 +1,8 @@
+/**
+ * Unit tests for sessionStore.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { createSessionStore, SESSION_KEY } from '../../src/auth/sessionStore';
 
 const demo = { email: 'demo@example.com', name: 'Demo User' };

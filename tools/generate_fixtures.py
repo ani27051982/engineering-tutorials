@@ -31,6 +31,8 @@ Encoding rules shared by all fixtures
 * ``null`` means "operation returns nothing" (a mutator such as push).
 * ``"error"`` means "operation must fail" (exception, Err, error value...).
 * Integers only: money is in cents, time is in milliseconds.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

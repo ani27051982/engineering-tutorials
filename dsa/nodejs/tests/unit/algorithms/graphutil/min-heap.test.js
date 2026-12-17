@@ -1,4 +1,6 @@
 // Unit tests for algorithms/graphutil/min-heap.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { MinHeap } from '../../../../algorithms/graphutil/min-heap.js';

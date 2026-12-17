@@ -1,3 +1,9 @@
+/**
+ * NestJS catalogue service that seeds products and searches, filters and sorts
+ * them with the shared logic for REST and GraphQL.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';

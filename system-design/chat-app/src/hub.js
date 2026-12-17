@@ -18,6 +18,8 @@
  * connected to it, and a session directory (user -> server) or a pub/sub
  * channel per user (Redis, Kafka) routes an event to the right server.
  * @module hub
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

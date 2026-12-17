@@ -19,6 +19,8 @@ import java.util.Objects;
  *
  * <p>Complexity: append amortised O(k) for a k-character string; insert, delete O(n) (the tail
  * shifts); charAt, length, capacity, clear O(1); reverse, toString O(n). Space O(capacity).
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class TextBuilder {
 

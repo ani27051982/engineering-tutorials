@@ -3,6 +3,8 @@
 The test name states the bug. If one of these fails, read its docstring before
 "fixing" the test. New lessons add their named bugs in their own
 ``test_named_bugs_algorithms_<category>_<algorithm>.py`` instead of editing this file.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

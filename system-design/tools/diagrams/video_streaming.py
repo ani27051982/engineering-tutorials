@@ -3,6 +3,8 @@
 Every number in the algorithms image is read from
 video-streaming/tests/regression/golden/*.json (ladder, playlists, the ABR
 session, the CDN hit ratios and the Range cases).
+
+Author: Animesh Kumar Dubey
 """
 
 from render_diagrams import EDGE, PAL, QUIET, WHITE, Canvas, box, chip, golden, legend, zone

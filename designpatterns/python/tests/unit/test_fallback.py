@@ -1,4 +1,7 @@
-"""Unit tests for the Fallback pattern (microservices/fallback)."""
+"""Unit tests for the Fallback pattern (microservices/fallback).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

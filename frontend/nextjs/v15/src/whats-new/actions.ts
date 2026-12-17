@@ -1,6 +1,10 @@
 'use server';
 
-/** What the shout form shows: the result or an error. */
+/**
+ * What the shout form shows: the result or an error.
+ *
+ * @author Animesh Kumar Dubey
+ */
 export interface ShoutState {
   message: string | null;
   error: string | null;

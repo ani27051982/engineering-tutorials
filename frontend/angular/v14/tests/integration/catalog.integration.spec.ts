@@ -1,6 +1,8 @@
 /**
  * The catalogue journey: products come through the real HttpClient and
  * interceptor, and only the network is faked (HttpTestingController).
+ *
+ * @author Animesh Kumar Dubey
  */
 import { TUTORIAL_HEADER } from '../../src/app/core/api.interceptor';
 import { AppHarness, startApp } from '../support/app-harness';

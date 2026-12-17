@@ -1,5 +1,7 @@
 //! Named regression tests for the `gof2` patterns. The test name is the bug;
 //! the comment says how it would creep back in.
+//!
+//! Author: Animesh Kumar Dubey
 
 use designpatterns::behavioral::chainofresponsibility::{default_chain, REJECTED};
 use designpatterns::behavioral::iterator::{

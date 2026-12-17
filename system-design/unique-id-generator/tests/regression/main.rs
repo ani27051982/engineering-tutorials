@@ -9,6 +9,8 @@
 //!    easy to reintroduce; the test name says which bug.
 //!
 //! Run with `make test-regression` or `cargo test --test regression`.
+//!
+//! Author: Animesh Kumar Dubey
 
 #[path = "../../internal/scenarios.rs"]
 mod scenarios;

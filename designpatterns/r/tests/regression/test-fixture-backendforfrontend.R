@@ -1,5 +1,7 @@
 # Regression: fixtures/regression/backendforfrontend.json.
 # One catalog behind a mobile and a web BFF, configured from the file.
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("backendforfrontend")
 catalog <- CatalogService$new(fx$products)

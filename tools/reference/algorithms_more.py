@@ -24,6 +24,8 @@ out in a comment and in the spec, and the reference implements exactly that tie-
 NEW files or NEW top-level keys; it never touches an existing key.
 
 Failures are modelled with ``ValueError``; the fixture writes them as ``"error"``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

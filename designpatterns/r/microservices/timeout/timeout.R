@@ -17,6 +17,8 @@
 # SimulatedDownstream stands in for a network call: it takes a known time on a
 # ManualClock, so everything is deterministic. Behaviour matches
 # fixtures/regression/timeout.json.
+#
+# Author: Animesh Kumar Dubey
 
 #' Signal that a call did not finish within its timeout.
 #' @param timeout_ms The timeout the call had.

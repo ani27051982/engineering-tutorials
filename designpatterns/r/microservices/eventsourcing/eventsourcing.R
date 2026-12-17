@@ -12,6 +12,8 @@
 # invalid_amount_error, insufficient_funds_error, non_zero_balance_error.
 #
 # The compact lesson; system-design/event-sourcing-cqrs goes further.
+#
+# Author: Animesh Kumar Dubey
 
 es_is_whole <- function(x) {
   is.numeric(x) && length(x) == 1 && !is.na(x) && is.finite(x) && x == round(x)

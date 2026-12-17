@@ -1,4 +1,6 @@
 // Unit tests for datastructures/queue: Deque (double-ended circular buffer) in isolation.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { Deque, INITIAL_DEQUE_CAPACITY } from '../../../../datastructures/queue/deque.js';

@@ -7,6 +7,8 @@
  * any component renders, and it needs the same answer the components see.
  * The user is persisted in sessionStorage under `tutorial.user`, so a reload
  * stays signed in and closing the tab signs out.
+ *
+ * @author Animesh Kumar Dubey
  */
 import type { User } from '../logic/auth';
 

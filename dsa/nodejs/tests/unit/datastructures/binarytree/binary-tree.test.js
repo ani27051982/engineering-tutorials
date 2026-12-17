@@ -1,4 +1,6 @@
 // Unit tests for datastructures/binarytree: BinaryTree in isolation.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { BinaryTree } from '../../../../datastructures/binarytree/binary-tree.js';

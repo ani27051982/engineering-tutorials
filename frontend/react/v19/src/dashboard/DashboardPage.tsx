@@ -1,3 +1,9 @@
+/**
+ * Dashboard that reads an orders promise with use under Suspense and an error
+ * boundary, shows revenue statistics and signs out.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Suspense, use, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ErrorBoundary } from '../app/ErrorBoundary';

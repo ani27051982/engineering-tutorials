@@ -1,3 +1,9 @@
+/**
+ * Default-exported standalone What's new page for Angular 15 hosting the host
+ * directives, optimized image and functional API demos.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, VERSION } from '@angular/core';
 
 import { FunctionalApisDemoComponent } from './demos/functional-apis-demo.component';

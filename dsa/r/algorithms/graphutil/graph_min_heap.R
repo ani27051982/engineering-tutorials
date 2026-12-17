@@ -14,6 +14,8 @@
 # the fields, works on the locals and re-attaches them at the end, so R can
 # update them in place (see the performance note in
 # datastructures/array/dynamic_array.R).
+#
+# Author: Animesh Kumar Dubey
 
 #' Binary min-heap of (key, value) pairs.
 #'

@@ -1,5 +1,7 @@
 // Regression: named tests for chain of responsibility, iterator, mediator and
 // memento bugs that are easy to reintroduce. Each test name says which bug.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { defaultChain, REJECTED } from '../../behavioral/chainofresponsibility/approval-chain.js';

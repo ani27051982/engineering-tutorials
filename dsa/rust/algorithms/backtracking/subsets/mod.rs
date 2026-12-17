@@ -3,6 +3,8 @@
 //! Every subset of a list: 2ⁿ of them. The backtracking tree has one node
 //! per subset, so emitting at *every* node (not only at leaves) lists each
 //! subset exactly once. O(n · 2ⁿ).
+//!
+//! Author: Animesh Kumar Dubey
 
 /// All `2ⁿ` subsets of `items` in **backtracking pre-order**:
 ///

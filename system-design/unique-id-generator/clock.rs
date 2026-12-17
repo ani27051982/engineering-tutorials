@@ -4,6 +4,8 @@
 //! `SystemTime::now()` itself. Tests drive a [`FakeClock`] by hand: they can
 //! keep it on one millisecond to overflow a sequence, or move it backwards
 //! to simulate an NTP correction, without sleeping.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};

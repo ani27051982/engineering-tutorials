@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: resilience path.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

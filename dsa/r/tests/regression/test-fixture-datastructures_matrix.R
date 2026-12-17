@@ -2,6 +2,8 @@
 # cases). Matrix results are R matrices, turned into the fixtures' list of
 # rows with matrix_to_rows() before the exact comparison; "error" means the
 # call must signal a tutorial_error (invalid matrix or mismatched shapes).
+#
+# Author: Animesh Kumar Dubey
 
 source(file.path(DSA_R_ROOT, "tests", "ds_fixture_support.R"), local = TRUE)
 

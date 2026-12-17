@@ -1,4 +1,7 @@
-"""Named regression: Kahn's algorithm must use a FIFO queue."""
+"""Named regression: Kahn's algorithm must use a FIFO queue.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

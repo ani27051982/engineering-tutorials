@@ -1,3 +1,9 @@
+/**
+ * NestJS controller for the signed-in dashboard, serving cached aggregate stats
+ * and an orders list filtered by status.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { CacheInterceptor, CacheTTL } from '@nestjs/cache-manager';
 import { Controller, Get, Query, UseInterceptors } from '@nestjs/common';
 import { DashboardStats, Order } from '../logic/dashboard';

@@ -6,6 +6,8 @@
 // download anything at test time. Unknown paths without a file extension fall
 // back to index.html, which is what client-side routing needs; unknown files
 // with an extension (a missing /api/x.json) are a real 404.
+//
+// Author: Animesh Kumar Dubey
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';

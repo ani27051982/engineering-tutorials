@@ -9,6 +9,8 @@ import java.util.List;
  *
  * <p>O(n^2) comparisons in every case, but at most n - 1 swaps, O(1) extra space, not stable.
  * The method returns a <strong>new</strong> list and never modifies its input.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class SelectionSort {
 

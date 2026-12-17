@@ -2,6 +2,8 @@
 //! puts, gets and removes (keys from a small range, negatives included, so
 //! updates, collisions, tombstones and resizes all happen) must give the
 //! same answers, and the two tables must have the same capacity throughout.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::datastructures::hashtable::chaining::ChainingHashTable;

@@ -1,3 +1,9 @@
+/**
+ * Todos route page that sets the title metadata and renders the client-side
+ * todo app under a heading.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { Metadata } from 'next';
 import { TodoApp } from '@/todos/TodoApp';
 

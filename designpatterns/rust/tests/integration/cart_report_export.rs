@@ -4,6 +4,8 @@
 //! item); the per-item amounts become table rows, and the same rows go out
 //! once as CSV and once as a Markdown table. Neither pattern knows about the
 //! other: the visitors produce integers, the exporters consume strings.
+//!
+//! Author: Animesh Kumar Dubey
 
 use designpatterns::behavioral::templatemethod::{create_exporter, CsvExporter, DataExporter};
 use designpatterns::behavioral::visitor::{create_item, ShippingVisitor, ShoppingCart, TaxVisitor};

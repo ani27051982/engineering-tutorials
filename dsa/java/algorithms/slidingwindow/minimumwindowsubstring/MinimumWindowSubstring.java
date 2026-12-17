@@ -6,6 +6,8 @@ import java.util.Map;
 /**
  * Minimum window substring: the shortest substring of {@code s} that contains every character
  * of {@code t}, counted with multiplicity. Expand right, shrink left. O(|s| + |t|) time.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class MinimumWindowSubstring {
 

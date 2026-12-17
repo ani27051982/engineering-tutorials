@@ -1,5 +1,7 @@
 // Integration: Strassen's product equals the naive triple-loop product on seeded random matrices
 // of many shapes (square, rectangular, vectors, non-powers of two).
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { strassen } from '../../algorithms/divideandconquer/strassen/strassen.js';

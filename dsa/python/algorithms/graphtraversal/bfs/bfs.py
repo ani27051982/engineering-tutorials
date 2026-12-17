@@ -1,4 +1,7 @@
-"""Breadth-first search on plain graph inputs, built on the tutorial queue."""
+"""Breadth-first search on plain graph inputs, built on the tutorial queue.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -1,3 +1,7 @@
+// Unit tests for valid_palindrome.go in the validpalindrome package.
+//
+// Author: Animesh Kumar Dubey
+
 package validpalindrome
 
 import "testing"

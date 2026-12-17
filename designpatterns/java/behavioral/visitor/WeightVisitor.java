@@ -3,6 +3,8 @@ package behavioral.visitor;
 /**
  * Total weight of the cart: the operation "added later". It needed no change to {@link Book},
  * {@link Electronics} or {@link Food}, which is the point of the Visitor pattern.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class WeightVisitor implements CartVisitor {
 

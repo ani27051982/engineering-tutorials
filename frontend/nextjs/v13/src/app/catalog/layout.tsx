@@ -1,3 +1,9 @@
+/**
+ * Nested catalog layout that keeps the Catalog heading on screen while loading
+ * and error states swap the content.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { ReactNode } from 'react';
 
 /**

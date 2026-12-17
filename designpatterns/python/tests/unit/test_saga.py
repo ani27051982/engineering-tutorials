@@ -1,4 +1,7 @@
-"""Unit tests for the Saga pattern (microservices/saga)."""
+"""Unit tests for the Saga pattern (microservices/saga).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

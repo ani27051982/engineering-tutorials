@@ -1,4 +1,6 @@
 # Integration 2: BST in-order traversal agrees with the sorting lessons.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("BST in-order equals merge_sort of the distinct inserted values", {
   set.seed(11)

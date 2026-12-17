@@ -1,6 +1,8 @@
 # Regression: dsa/fixtures/regression/algorithms/greedy.json
 # (activity_selection, fractional_knapsack, huffman, job_sequencing).
 # A fixture value of "error" means the call must fail with a tutorial error.
+#
+# Author: Animesh Kumar Dubey
 
 more_greedy_fixture <- read_fixture("algorithms/greedy.json")
 

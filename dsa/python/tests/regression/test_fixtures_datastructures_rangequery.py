@@ -1,4 +1,7 @@
-"""Regression: replay datastructures/rangequery.json (keys ``segmenttree`` and ``fenwicktree``)."""
+"""Regression: replay datastructures/rangequery.json (keys ``segmenttree`` and ``fenwicktree``).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -1,3 +1,9 @@
+/**
+ * Root route table that lazy-loads each lesson, guards the dashboard and
+ * redirects old shop URLs to the catalog with a redirect function.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { inject } from '@angular/core';
 import { Router, Routes } from '@angular/router';
 

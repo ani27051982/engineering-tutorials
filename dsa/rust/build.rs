@@ -16,6 +16,8 @@
 //!
 //! The library itself needs nothing from this script. It uses only the
 //! standard library, like the crate.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::env;
 use std::fs;

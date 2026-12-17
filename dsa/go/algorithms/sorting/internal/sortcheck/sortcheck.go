@@ -14,6 +14,8 @@
 // Usage from a sort's own test file:
 //
 //	func TestContract(t *testing.T) { sortcheck.Contract(t, MergeSort[int]) }
+//
+// Author: Animesh Kumar Dubey
 package sortcheck
 
 import (

@@ -1,4 +1,6 @@
 //! Failure stories on the simulated cluster.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::{replicas_agree, Seeded, NODES};
 use kvstore::cluster::{Cluster, Config};

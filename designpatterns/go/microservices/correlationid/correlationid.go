@@ -22,6 +22,8 @@
 // Go note: production code usually keeps the id in a context.Context so that
 // library code can read it. This lesson passes a *RequestContext explicitly,
 // which is easier to follow and to test.
+//
+// Author: Animesh Kumar Dubey
 package correlationid
 
 import (

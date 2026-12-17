@@ -1,3 +1,7 @@
+// Unit tests for the insertionsort package: example func.
+//
+// Author: Animesh Kumar Dubey
+
 package insertionsort_test
 
 import (

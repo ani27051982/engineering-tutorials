@@ -1,3 +1,7 @@
+// Unit tests for status.go in the leader-election package.
+//
+// Author: Animesh Kumar Dubey
+
 package election
 
 import (

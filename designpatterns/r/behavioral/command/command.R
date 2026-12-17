@@ -7,6 +7,8 @@
 # Rules (fixtures/regression/command.json):
 #   * executing a NEW command clears the redo stack (history has branched);
 #   * undo/redo with an empty stack is a silent no-op.
+#
+# Author: Animesh Kumar Dubey
 
 #' Receiver: a minimal text buffer the commands act on.
 TextEditor <- R6::R6Class(

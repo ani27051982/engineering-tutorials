@@ -30,6 +30,8 @@ import org.junit.jupiter.api.Test;
  * orders -> payments. Every service is wrapped by the correlation middleware, opens a span from the
  * incoming {@code traceparent} and logs through its request context into one aggregator (gateway
  * and payments write JSON, orders writes key=value).
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class ObservabilityStackTest {

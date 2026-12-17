@@ -1,3 +1,7 @@
+// Unit tests for quickselect.go in the quickselect package.
+//
+// Author: Animesh Kumar Dubey
+
 package quickselect
 
 import (

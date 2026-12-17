@@ -3,6 +3,8 @@
 // tests/regression/golden, and the regression tests run them again and
 // compare. Keeping the scripts in one place guarantees that the generator
 // and the tests can never drift apart.
+//
+// Author: Animesh Kumar Dubey
 package scenarios
 
 import (

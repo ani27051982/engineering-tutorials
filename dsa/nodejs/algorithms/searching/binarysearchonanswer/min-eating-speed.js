@@ -2,6 +2,8 @@
  * Binary search on the answer, worked example: Koko eating bananas.
  *
  * @module algorithms/searching/binarysearchonanswer/min-eating-speed
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

@@ -1,3 +1,7 @@
+// Unit tests for rabin_karp.go in the rabinkarp package.
+//
+// Author: Animesh Kumar Dubey
+
 package rabinkarp
 
 import (

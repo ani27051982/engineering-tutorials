@@ -5,6 +5,8 @@
 //! insertion sort on input that is by then almost sorted. Uses Shell's
 //! original gaps `n/2, n/4, ..., 1`. O(n²) worst case with these gaps,
 //! O(1) extra space, not stable.
+//!
+//! Author: Animesh Kumar Dubey
 
 /// Shell sort with Shell's gap sequence `n/2, n/4, ..., 1`: returns a new
 /// sorted `Vec`; the input is not modified.

@@ -1,4 +1,6 @@
 # Unit tests: datastructures/balancedtree (AvlTree)
+#
+# Author: Animesh Kumar Dubey
 
 ds_avl_height_bound <- function(n) 1.4405 * log2(n + 2) - 0.3277
 

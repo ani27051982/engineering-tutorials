@@ -1,4 +1,6 @@
 # Regression: dsa/fixtures/regression/algorithms/dynamicprogramming.json, key `edit_distance`.
+#
+# Author: Animesh Kumar Dubey
 
 more_edit_distance_cases <- read_fixture("algorithms/dynamicprogramming.json")$edit_distance
 

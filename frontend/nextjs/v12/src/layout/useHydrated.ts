@@ -1,3 +1,9 @@
+/**
+ * Hook that returns false during server rendering and hydration and true once
+ * React has hydrated, used to enable JavaScript-only controls.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useEffect, useState } from 'react';
 
 /**

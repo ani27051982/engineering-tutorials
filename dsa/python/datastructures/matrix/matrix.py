@@ -17,6 +17,8 @@ Shapes to keep in mind (m rows, n columns):
 
 (The divide-and-conquer Strassen multiplication lives in
 ``algorithms/divideandconquer/strassen``.)
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

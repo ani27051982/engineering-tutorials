@@ -1,3 +1,8 @@
+// Generic stable insertion sort ordered by a comparison function, returning a
+// sorted copy without modifying the input slice.
+//
+// Author: Animesh Kumar Dubey
+
 package insertionsort
 
 // InsertionSortFunc is InsertionSort ordered by compare, which returns a

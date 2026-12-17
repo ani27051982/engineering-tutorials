@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: algorithms sorting search.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

@@ -8,6 +8,8 @@ built from examples 1 and 2). Reading a feed asks the fan-out for the newest
 Ranking only the newest few hundred candidates is the usual two-stage shape:
 a cheap *candidate generation* step bounds the work, then the more expensive
 *ranking* step orders that small set.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

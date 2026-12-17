@@ -1,5 +1,7 @@
 //! Stack + queue: reverse a queue by draining it into the tutorial stack
 //! and back (FIFO into LIFO).
+//!
+//! Author: Animesh Kumar Dubey
 
 use dsa::datastructures::queue::Queue;
 use dsa::datastructures::stack::Stack;

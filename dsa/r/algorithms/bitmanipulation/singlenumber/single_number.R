@@ -8,6 +8,8 @@
 # turn the whole result into NA. So the 32 bits are handled as two 16-bit
 # halves, each of which bitwXor() takes without trouble, and the signed
 # value is rebuilt at the end.
+#
+# Author: Animesh Kumar Dubey
 
 #' The element that appears once when every other appears exactly twice.
 #'

@@ -1,4 +1,7 @@
-"""Greatest common divisor (Euclid) and least common multiple."""
+"""Greatest common divisor (Euclid) and least common multiple.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

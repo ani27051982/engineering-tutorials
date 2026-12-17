@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.stringmatching.zalgorithm`."""
+"""Unit tests for :mod:`algorithms.stringmatching.zalgorithm`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

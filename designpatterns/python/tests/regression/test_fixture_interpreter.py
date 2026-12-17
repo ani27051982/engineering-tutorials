@@ -2,6 +2,8 @@
 
 ``expected[i]`` is ``"error"`` when the input does not parse, otherwise
 ``{"canonical": ..., "value": int or "error"}``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

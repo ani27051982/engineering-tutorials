@@ -10,7 +10,11 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Unit tests for {@link FastPower}. */
+/**
+ * Unit tests for {@link FastPower}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class FastPowerTest {
 

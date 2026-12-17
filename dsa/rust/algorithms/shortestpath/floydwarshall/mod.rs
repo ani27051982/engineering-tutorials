@@ -5,6 +5,8 @@
 //! shortest path from `i` to `j` that only passes through vertices
 //! `0..=k`. Negative weights are fine; a negative cycle shows up as a
 //! negative `d[i][i]`. O(V³) time, O(V²) space.
+//!
+//! Author: Animesh Kumar Dubey
 
 use super::error::ShortestPathError;
 use crate::algorithms::graphutil::check_vertex;

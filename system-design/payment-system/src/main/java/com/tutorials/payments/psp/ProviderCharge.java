@@ -12,6 +12,8 @@ import java.time.Instant;
  * @param currency       currency
  * @param declineCode    why it was declined, or null
  * @param createdAt      provider time
+ *
+ * @author Animesh Kumar Dubey
  */
 public record ProviderCharge(String chargeId, String idempotencyKey, ChargeStatus status, long amountMinor,
                              String currency, String declineCode, Instant createdAt) {

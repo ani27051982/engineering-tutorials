@@ -10,6 +10,8 @@ import java.util.List;
 /**
  * Kruskal's minimum spanning tree (forest): consider edges from cheapest to most expensive and
  * keep each one that joins two different components. O(E log E) time, O(V + E) space.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Kruskal {
 

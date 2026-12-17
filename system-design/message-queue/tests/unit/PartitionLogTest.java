@@ -13,7 +13,11 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Tag;
 
-/** Examples 1 and 4: the append-only partition log, its segments and retention. */
+/**
+ * Examples 1 and 4: the append-only partition log, its segments and retention.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class PartitionLogTest {
 

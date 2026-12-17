@@ -1,4 +1,7 @@
-"""Unit tests for the Composite pattern (structural/composite)."""
+"""Unit tests for the Composite pattern (structural/composite).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

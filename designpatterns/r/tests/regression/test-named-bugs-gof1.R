@@ -1,5 +1,7 @@
 # Named regressions for Abstract Factory, Bridge, Composite and Flyweight.
 # Each test name says which bug it guards against.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("bug: factory_for fell back to a default theme, so a typo got the light theme", {
   expect_error(factory_for("drak"), class = "unknown_theme_error")

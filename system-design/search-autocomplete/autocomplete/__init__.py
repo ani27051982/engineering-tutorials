@@ -9,6 +9,8 @@
 :class:`autocomplete.service.AutocompleteService` combines them (query log in,
 periodic rebuild, suggestions out) and :mod:`autocomplete.http_api` serves it
 over HTTP. :mod:`autocomplete.workload` generates a seeded query log.
+
+Author: Animesh Kumar Dubey
 """
 
 from autocomplete.aggregation import DAY_MS, SCALE, FrequencyAggregator

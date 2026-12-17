@@ -1,3 +1,8 @@
+/**
+ * Unit tests for catalog.controller.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { CatalogController } from '../../src/catalog/catalog.controller';

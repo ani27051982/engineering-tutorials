@@ -1,3 +1,9 @@
+/**
+ * NestJS service for per-user todo CRUD that scopes every query to the owner
+ * and applies the shared todo rules.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';

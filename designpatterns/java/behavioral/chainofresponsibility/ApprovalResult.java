@@ -7,6 +7,8 @@ import java.util.List;
  *
  * @param approvedBy name of the approving handler, or {@link #REJECTED}
  * @param path every handler that looked at the claim, in order
+ *
+ * @author Animesh Kumar Dubey
  */
 public record ApprovalResult(String approvedBy, List<String> path) {
 

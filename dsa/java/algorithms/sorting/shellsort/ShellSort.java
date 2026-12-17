@@ -10,6 +10,8 @@ import java.util.List;
  * <p>Uses Shell's original gaps {@code n/2, n/4, ..., 1}: O(n^2) worst case with these gaps
  * (better sequences such as Ciura's reach roughly O(n^1.3) in practice), O(1) extra space, not
  * stable. The method returns a <strong>new</strong> list and never modifies its input.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class ShellSort {
 

@@ -17,6 +17,8 @@
 # too close to the limit". Walking with the tutorial Stack and Queue keeps
 # the bookkeeping on the heap instead. A recursive version is shown in the
 # README for comparison.
+#
+# Author: Animesh Kumar Dubey
 
 #' Create one tree node.
 #'

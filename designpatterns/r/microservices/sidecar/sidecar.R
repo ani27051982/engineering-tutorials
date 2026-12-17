@@ -14,6 +14,8 @@
 # Uses http_response() from microservices/apigateway/apigateway.R (loaded
 # before this file). Rules: designpatterns/contracts/microservices_deployment.md
 # and fixtures/regression/sidecar.json.
+#
+# Author: Animesh Kumar Dubey
 
 #' Header names, lower-case like the API gateway lesson.
 SIDECAR_REQUEST_ID_HEADER <- "x-request-id"

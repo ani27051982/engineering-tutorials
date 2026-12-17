@@ -45,6 +45,8 @@
 //! let tree = build_trace(&collector.trace(root.trace_id())).unwrap();
 //! assert_eq!(tree.render(), vec!["gateway:GET /checkout 32ms", "  orders:POST /orders 30ms"]);
 //! ```
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, BTreeSet, HashMap};

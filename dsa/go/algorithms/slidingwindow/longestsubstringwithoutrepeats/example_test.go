@@ -1,3 +1,8 @@
+// Runnable examples for the longestsubstringwithoutrepeats package, shown in
+// its Go documentation and checked by go test.
+//
+// Author: Animesh Kumar Dubey
+
 package longestsubstringwithoutrepeats_test
 
 import (

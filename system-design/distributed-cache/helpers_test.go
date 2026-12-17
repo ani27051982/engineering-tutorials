@@ -1,3 +1,7 @@
+// Unit tests for the distributed-cache package: helpers.
+//
+// Author: Animesh Kumar Dubey
+
 package dcache
 
 import (

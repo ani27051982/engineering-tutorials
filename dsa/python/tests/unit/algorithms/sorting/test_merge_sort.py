@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.sorting.mergesort`."""
+"""Unit tests for :mod:`algorithms.sorting.mergesort`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -6,6 +6,8 @@ import java.util.function.LongSupplier;
  * Runs one downstream call with a timeout and enforces it afterwards: a downstream that answers
  * after its timeout broke its promise, and its late answer is discarded because the caller's own
  * budget has already moved on. Finishing exactly at the timeout is in time.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class TimeLimiter {
 

@@ -3,6 +3,8 @@
 // an event twice; the idempotent consumer charges it once. An order from a
 // blocked customer cannot be billed: it is retried, then parked in the dead
 // letter queue while the other orders keep flowing.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { OrderStore, OutboxRelay } from '../../microservices/outbox/outbox.js';

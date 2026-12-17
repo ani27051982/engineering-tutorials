@@ -18,6 +18,8 @@ import java.util.Set;
  *
  * <p>The failure hooks ({@link #failNextOrderWrite()}, {@link #failNextOutboxWrite()}) let tests
  * break the write half-way and prove that the rollback leaves both tables untouched.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class OrderStore {
 

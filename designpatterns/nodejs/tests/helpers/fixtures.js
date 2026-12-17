@@ -6,6 +6,8 @@
  * independent of the directory `node --test` was started from.
  *
  * @module tests/helpers/fixtures
+ *
+ * @author Animesh Kumar Dubey
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

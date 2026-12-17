@@ -16,6 +16,8 @@ import java.util.function.Supplier;
  *
  * <p>Some failures should not be retried at all (a 400 Bad Request, or an open circuit breaker);
  * the {@code retryOn} predicate decides, and a non-retryable failure is re-thrown at once.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class RetryPolicy {
 

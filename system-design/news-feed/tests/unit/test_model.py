@@ -1,4 +1,7 @@
-"""Unit tests for the shared model: posts, timelines and the follow graph."""
+"""Unit tests for the shared model: posts, timelines and the follow graph.
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

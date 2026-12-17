@@ -2,6 +2,8 @@
  * A* search on a 4-connected grid.
  *
  * @module algorithms/shortestpath/astar/astar
+ *
+ * @author Animesh Kumar Dubey
  */
 import { MinHeap } from '../../graphutil/min-heap.js';
 

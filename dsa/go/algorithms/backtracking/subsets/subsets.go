@@ -1,4 +1,6 @@
 // Package subsets generates every subset of a slice by backtracking.
+//
+// Author: Animesh Kumar Dubey
 package subsets
 
 // Subsets returns all 2^n subsets of items in backtracking PRE-ORDER:

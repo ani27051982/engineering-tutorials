@@ -7,6 +7,8 @@ import java.util.Optional;
 /**
  * W3C trace-context propagation: the {@code traceparent} header
  * {@code 00-<32 hex trace id>-<16 hex span id>-<2 hex flags>}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Propagation {
 

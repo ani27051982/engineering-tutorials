@@ -22,6 +22,8 @@
 //! assert_eq!(root.size(), 45);
 //! assert_eq!(root.find_by_extension("txt"), ["root/c.txt", "root/docs/a.txt"]);
 //! ```
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::{Cell, RefCell};
 use std::fmt;

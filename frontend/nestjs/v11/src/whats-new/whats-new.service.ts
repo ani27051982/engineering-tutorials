@@ -1,3 +1,9 @@
+/**
+ * Service behind the NestJS 11 demos: feature list, wildcard path segments, a
+ * captured JSON log line, Node version check and clock reads.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Inject, Injectable } from '@nestjs/common';
 import { CLOCK, Clock } from './clock.module';
 import { FEATURES, Feature } from './features';

@@ -17,7 +17,11 @@ import java.util.Map;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Template Method, Visitor and Interpreter bugs that are easy to reintroduce. */
+/**
+ * Template Method, Visitor and Interpreter bugs that are easy to reintroduce.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class BehavioralGof3NamedBugRegressionTest {
 

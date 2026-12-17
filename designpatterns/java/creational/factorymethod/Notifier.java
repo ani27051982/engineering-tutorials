@@ -3,6 +3,8 @@ package creational.factorymethod;
 /**
  * The product interface of the Factory Method lesson: something that can deliver a message.
  * Callers depend only on this type, never on {@link EmailNotifier} and friends.
+ *
+ * @author Animesh Kumar Dubey
  */
 public interface Notifier {
 

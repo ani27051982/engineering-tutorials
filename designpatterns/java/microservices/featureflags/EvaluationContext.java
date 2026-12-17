@@ -7,6 +7,8 @@ import java.util.Map;
  *
  * @param userId the user's id; empty for an anonymous user
  * @param attributes attributes such as country or plan (copied)
+ *
+ * @author Animesh Kumar Dubey
  */
 public record EvaluationContext(String userId, Map<String, String> attributes) {
 

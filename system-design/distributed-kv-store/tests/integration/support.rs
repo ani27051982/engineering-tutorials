@@ -1,4 +1,6 @@
 //! Helpers shared by the integration tests.
+//!
+//! Author: Animesh Kumar Dubey
 
 use kvstore::cluster::{Cluster, Config};
 use kvstore::http::{send, Server};

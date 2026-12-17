@@ -23,6 +23,8 @@ Where the boundaries go decides the load. Splitting the alphabet into equal
 letter ranges is simple but uneven: far more queries start with ``s`` or
 ``c`` than with ``x`` or ``q``. :func:`balanced_boundaries` instead cuts the
 sorted queries where the cumulative search volume crosses each ``1/n``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

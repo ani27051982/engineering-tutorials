@@ -1,6 +1,10 @@
 package microservices.pubsub;
 
-/** A subscription with this name already exists. */
+/**
+ * A subscription with this name already exists.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class DuplicateSubscriptionException extends IllegalArgumentException {
 
     private static final long serialVersionUID = 1L;

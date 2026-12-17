@@ -1,4 +1,6 @@
 // Unit tests for algorithms/twopointers/validpalindrome.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { isPalindrome } from '../../../../../algorithms/twopointers/validpalindrome/valid-palindrome.js';

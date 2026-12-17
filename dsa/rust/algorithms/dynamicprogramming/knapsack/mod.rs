@@ -3,6 +3,8 @@
 //! Choose a subset of items, each with a weight and a value, to maximise the
 //! total value without exceeding a capacity; each item is used at most once.
 //! One DP row over capacities: O(items × capacity) time, O(capacity) space.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::DsaError;
 

@@ -6,6 +6,8 @@ import java.util.Objects;
 /**
  * Linear search: check every element from left to right. Works on unsorted data. O(n) time,
  * O(1) space.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class LinearSearch {
 

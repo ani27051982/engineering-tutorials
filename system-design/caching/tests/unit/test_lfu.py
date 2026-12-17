@@ -1,4 +1,7 @@
-"""Unit tests for example 2, the O(1) LFU cache."""
+"""Unit tests for example 2, the O(1) LFU cache.
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

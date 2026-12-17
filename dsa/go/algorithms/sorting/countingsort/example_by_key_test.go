@@ -1,3 +1,7 @@
+// Unit tests for the countingsort package: example by key.
+//
+// Author: Animesh Kumar Dubey
+
 package countingsort_test
 
 import (

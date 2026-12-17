@@ -3,6 +3,8 @@
 //! Every value appears twice except one: find it with XOR, in one pass and
 //! O(1) extra space. `x ^ x = 0` and `x ^ 0 = x`, and XOR is commutative
 //! and associative, so all the pairs cancel and the single value remains.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::DsaError;
 

@@ -1,4 +1,7 @@
-"""A* search on a 4-neighbour grid with the Manhattan-distance heuristic."""
+"""A* search on a 4-neighbour grid with the Manhattan-distance heuristic.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

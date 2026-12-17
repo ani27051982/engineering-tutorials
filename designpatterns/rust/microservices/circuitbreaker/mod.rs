@@ -22,6 +22,8 @@
 //! Time comes from an injected [`Clock`], so tests move time by hand with a
 //! [`ManualClock`] instead of sleeping. Behaviour matches
 //! `designpatterns/fixtures/regression/circuitbreaker.json`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::Cell;
 use std::fmt;

@@ -30,6 +30,8 @@
 //! Rust note: the classic pattern has one class per rule. In Rust the natural
 //! form is one `enum` with a variant per rule and `match` in `evaluate`; the
 //! compiler then checks that every rule is handled.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::HashMap;
 use std::fmt;

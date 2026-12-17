@@ -1,3 +1,7 @@
+// Unit tests for z_algorithm.go in the zalgorithm package.
+//
+// Author: Animesh Kumar Dubey
+
 package zalgorithm
 
 import (

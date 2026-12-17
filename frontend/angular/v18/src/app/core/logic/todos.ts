@@ -4,6 +4,8 @@
  * OnPush, React's Object.is checks) relies on.
  *
  * Generated from frontend/shared/logic: edit it there and run `make sync`.
+ *
+ * @author Animesh Kumar Dubey
  */
 
 export interface Todo {

@@ -7,6 +7,8 @@ import java.time.Clock;
 /**
  * Starts the ride service behind its HTTP API on port 8084 (or the port given as the first
  * argument): {@code java -cp target/classes com.tutorials.ridesharing.RideSharingApplication}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class RideSharingApplication {
 

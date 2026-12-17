@@ -2,6 +2,8 @@
 
 The top of the stack is the *end* of a Python list, because appending to and
 popping from the end of a list are O(1) while the front is O(n).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

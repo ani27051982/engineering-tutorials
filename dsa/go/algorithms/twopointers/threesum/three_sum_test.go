@@ -1,3 +1,7 @@
+// Unit tests for three_sum.go in the threesum package.
+//
+// Author: Animesh Kumar Dubey
+
 package threesum
 
 import (

@@ -11,6 +11,8 @@ import java.util.TreeMap;
  *
  * <p>It changes only through {@link #apply(CatalogEvent)} and never reads the write model's state.
  * The checkpoint remembers the last applied position so the projector knows where to continue.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class ProductListView {
 

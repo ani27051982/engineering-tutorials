@@ -3,6 +3,8 @@
 # Closest pair of points in the plane, the classic O(n log n) divide and
 # conquer. Distances stay SQUARED throughout: with integer coordinates the
 # squared distance is an exact whole number, while sqrt() would round.
+#
+# Author: Animesh Kumar Dubey
 
 #' Turn points into x and y vectors (private helper).
 #'

@@ -1,5 +1,7 @@
 // Package activityselection picks the largest set of non-overlapping
 // activities with the "earliest finish first" greedy rule.
+//
+// Author: Animesh Kumar Dubey
 package activityselection
 
 import (

@@ -8,6 +8,8 @@
  * fresh, and it discards whatever the client router prefetched while the
  * visitor was signed out (a prefetched /dashboard that middleware redirected
  * to /login would otherwise be reused).
+ *
+ * @author Animesh Kumar Dubey
  */
 export function hardNavigate(path: string): void {
   window.location.assign(path);

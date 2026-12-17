@@ -1,4 +1,6 @@
 # Unit tests: API Gateway (routing, forwarding, error mapping).
+#
+# Author: Animesh Kumar Dubey
 
 routes <- list(c("/users", "user-service"), c("/users/admin", "admin-service"), c("/", "web"))
 

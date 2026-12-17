@@ -7,6 +7,8 @@
 //
 // Renderings are plain text and match fixtures/regression/abstractfactory.json:
 // "[Light Button: OK]", "[Dark Checkbox: x Remember me]" ("x" ticked, "_" not).
+//
+// Author: Animesh Kumar Dubey
 package abstractfactory
 
 import (

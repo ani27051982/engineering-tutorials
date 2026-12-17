@@ -4,6 +4,8 @@
 //! grid, moving up, down, left or right through open cells (1) and never
 //! visiting a cell twice. Backtracking marks a cell on entry and unmarks it
 //! on exit. O(4^(rows·cols)) in the worst case.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

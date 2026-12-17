@@ -4,6 +4,8 @@
  * navigates to that URL instead of reporting an error. In jsdom there is no
  * router, so tests wrap actions with followRedirects() and read where the
  * app went from `navigations`.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { getURLFromRedirectError, isRedirectError } from 'next/dist/client/components/redirect';
 

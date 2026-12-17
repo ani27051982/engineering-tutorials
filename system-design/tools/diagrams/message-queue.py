@@ -7,6 +7,8 @@ algorithms:   range vs round-robin assignment and a rebalance timeline, at-least
 Key-to-partition mappings, assignments, the redelivery run, the retention runs and the
 queue timeline are read from message-queue/tests/regression/golden/*.json; the range
 assignment of the architecture picture is computed with the same rule as RangeAssignor.
+
+Author: Animesh Kumar Dubey
 """
 
 from render_diagrams import INK, PAL, QUIET, WHITE, Canvas, box, chip, golden, legend, zone

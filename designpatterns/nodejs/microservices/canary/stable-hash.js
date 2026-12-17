@@ -13,6 +13,8 @@
  * and `stableBucket(key) = fnv1a32(key) % 100` gives a bucket in 0..99.
  *
  * @module microservices/canary/stable-hash
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** FNV-1a 32-bit offset basis. */

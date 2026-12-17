@@ -1,6 +1,10 @@
 package microservices.distributedtracing;
 
-/** Thrown when a finished span is changed or ended a second time. */
+/**
+ * Thrown when a finished span is changed or ended a second time.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class SpanEndedException extends IllegalStateException {
 
     private static final long serialVersionUID = 1L;

@@ -3,6 +3,8 @@
 Replaces the pre-expansion ``graph.json`` shortest-path test: the first cases of
 ``dijkstra`` are copied from it unchanged. ``null`` in Bellman-Ford and
 Floyd-Warshall results is Python ``None``; ``"error"`` means the call must raise.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

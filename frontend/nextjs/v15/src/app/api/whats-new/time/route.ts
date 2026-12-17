@@ -4,6 +4,8 @@
  * build's timestamp forever. Since 15, GET handlers are dynamic by default:
  * this runs on every request. Opt back in with
  * `export const dynamic = 'force-static'` (or `revalidate`).
+ *
+ * @author Animesh Kumar Dubey
  */
 export function GET(): Response {
   return Response.json({ now: new Date().toISOString() });

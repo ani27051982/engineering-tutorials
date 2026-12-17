@@ -1,4 +1,6 @@
 // Unit tests: behavioral/state
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Order, InvalidTransitionError, STATES } from '../../behavioral/state/order-state.js';

@@ -1,6 +1,10 @@
 package microservices.apigateway;
 
-/** A backend service as seen by the gateway (in-process in this tutorial). */
+/**
+ * A backend service as seen by the gateway (in-process in this tutorial).
+ *
+ * @author Animesh Kumar Dubey
+ */
 @FunctionalInterface
 public interface ServiceHandler {
 

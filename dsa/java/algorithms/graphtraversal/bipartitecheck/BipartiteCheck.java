@@ -17,6 +17,8 @@ import java.util.List;
  * the vertex it was reached from. Within one component the colouring is then forced, so an edge
  * between two vertices of the same colour proves an odd cycle. A self-loop joins a vertex to
  * itself and is therefore never bipartite. Edges are treated as undirected.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class BipartiteCheck {
 

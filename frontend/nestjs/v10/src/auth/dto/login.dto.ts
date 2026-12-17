@@ -1,3 +1,9 @@
+/**
+ * Login request body DTO whose email and password fields are validated with the
+ * shared sign-in rules.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { FollowsLoginRules } from './login-rule.validator';
 
 /**

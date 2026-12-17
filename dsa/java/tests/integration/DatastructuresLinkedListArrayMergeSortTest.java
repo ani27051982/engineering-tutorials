@@ -15,7 +15,12 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Linked list, dynamic array and merge sort: values survive a round trip through all three. */
+/**
+ * Linked list, dynamic array and merge sort: values survive a round trip
+ * through all three.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("integration")
 class DatastructuresLinkedListArrayMergeSortTest {
 

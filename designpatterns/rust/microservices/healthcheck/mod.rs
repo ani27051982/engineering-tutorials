@@ -20,6 +20,8 @@
 //! expensive and probes come every few seconds, so each component's result
 //! is cached for `ttl_ms` on the injected [`Clock`]. Behaviour matches
 //! `designpatterns/fixtures/regression/healthcheck.json`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::BTreeMap;
 use std::fmt;

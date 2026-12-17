@@ -1,3 +1,9 @@
+/**
+ * Helper that wraps a one-shot request observable in a loading, error and data
+ * state for templates.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { catchError, map, Observable, of, startWith } from 'rxjs';
 
 /** What a template needs to show a request: still loading, failed, or the data. */

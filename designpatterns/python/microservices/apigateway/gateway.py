@@ -6,6 +6,8 @@
 * ``ApiGateway`` resolves the route, adds an ``X-Request-Id`` header so one
   request can be traced across services, calls the service's handler, and
   turns failures into HTTP status codes (404, 502, 503).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

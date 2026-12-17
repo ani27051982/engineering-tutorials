@@ -1,4 +1,7 @@
-"""Unit tests for example 4: per-user rate limits and quiet hours."""
+"""Unit tests for example 4: per-user rate limits and quiet hours.
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

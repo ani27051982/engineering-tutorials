@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.backtracking.sudokusolver`."""
+"""Unit tests for :mod:`algorithms.backtracking.sudokusolver`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

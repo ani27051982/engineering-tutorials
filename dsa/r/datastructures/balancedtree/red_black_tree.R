@@ -19,6 +19,8 @@
 # replacement x is "nothing", x is the sentinel and x$parent was set by the
 # transplant, so the fix-up can still find x's sibling. Comparisons of nodes
 # use identical(), which for environments means "the same node".
+#
+# Author: Animesh Kumar Dubey
 
 #' Create one red-black node whose links all point to the sentinel.
 #'

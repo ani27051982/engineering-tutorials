@@ -1,4 +1,6 @@
 # Unit tests: Database per Service.
+#
+# Author: Animesh Kumar Dubey
 
 new_services <- function(limit = 10000) {
   customers <- CustomerService$new()

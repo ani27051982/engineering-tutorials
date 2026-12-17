@@ -21,6 +21,8 @@
  * matches `fixtures/regression/correlationid.json`.
  *
  * @module microservices/correlationid/correlation-id
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** The header that carries the id between services. */

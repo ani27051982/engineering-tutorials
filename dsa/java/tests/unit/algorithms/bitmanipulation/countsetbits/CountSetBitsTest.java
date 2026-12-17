@@ -9,7 +9,11 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Unit tests for {@link CountSetBits}. */
+/**
+ * Unit tests for {@link CountSetBits}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class CountSetBitsTest {
 

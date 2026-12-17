@@ -2,6 +2,8 @@
 //
 // Like every sort in this repo it returns a NEW sorted slice and never
 // modifies its input.
+//
+// Author: Animesh Kumar Dubey
 package countingsort
 
 // CountingSort sorts integers by counting how many times each value occurs.

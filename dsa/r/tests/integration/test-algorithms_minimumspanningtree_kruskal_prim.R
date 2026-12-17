@@ -2,6 +2,8 @@
 # total weight and size; both are acyclic and connect exactly what
 # connected_components (graphtraversal) says is connected; on graphs with
 # distinct weights (a unique MST) they choose the same edge set.
+#
+# Author: Animesh Kumar Dubey
 
 core_forest_total <- function(edges) sum(vapply(edges, function(e) e[[3]], numeric(1)))
 core_forest_set <- function(edges) {

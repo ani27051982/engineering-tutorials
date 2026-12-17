@@ -1,4 +1,6 @@
 # Unit tests: Publish-Subscribe broker (fan-out, wildcards, poll/ack, redelivery).
+#
+# Author: Animesh Kumar Dubey
 
 new_broker <- function(timeout = 1000) {
   clock <- new.env()

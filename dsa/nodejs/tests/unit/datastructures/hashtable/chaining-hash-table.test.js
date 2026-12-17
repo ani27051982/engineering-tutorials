@@ -1,4 +1,6 @@
 // Unit tests for datastructures/hashtable: ChainingHashTable in isolation.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { ChainingHashTable } from '../../../../datastructures/hashtable/chaining-hash-table.js';

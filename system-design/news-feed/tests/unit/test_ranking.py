@@ -1,4 +1,7 @@
-"""Unit tests for example 4, ranking by recency and affinity."""
+"""Unit tests for example 4, ranking by recency and affinity.
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

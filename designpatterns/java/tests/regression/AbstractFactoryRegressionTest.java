@@ -19,7 +19,11 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
-/** abstractfactory.json, plus named bugs of the Abstract Factory lesson. */
+/**
+ * abstractfactory.json, plus named bugs of the Abstract Factory lesson.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class AbstractFactoryRegressionTest {
 

@@ -9,6 +9,8 @@ package com.tutorials.messagequeue.queue;
  * @param body          payload
  * @param receiveCount  how many times the message has been received, this time included
  * @param sentAt        epoch milliseconds when it was sent
+ *
+ * @author Animesh Kumar Dubey
  */
 public record ReceivedMessage(String messageId, String receiptHandle, String body, int receiveCount, long sentAt) {
 }

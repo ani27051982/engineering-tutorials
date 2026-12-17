@@ -1,4 +1,6 @@
 # Unit tests: load_all.R (discovery order and the unique-name rule)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("load_all.R sources common, data structures, graphutil, then algorithms", {
   files <- dsa_r_source_files(DSA_R_ROOT)

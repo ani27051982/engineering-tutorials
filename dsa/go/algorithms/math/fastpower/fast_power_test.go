@@ -1,3 +1,7 @@
+// Unit tests for fast_power.go in the fastpower package.
+//
+// Author: Animesh Kumar Dubey
+
 package fastpower
 
 import (

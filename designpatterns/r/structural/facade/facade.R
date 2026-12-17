@@ -4,6 +4,8 @@
 # so callers do not have to.
 #
 # Subsystems: Inventory (stock), PaymentGateway (money), ShippingService.
+#
+# Author: Animesh Kumar Dubey
 
 #' Inventory subsystem: tracks stock per SKU.
 Inventory <- R6::R6Class(

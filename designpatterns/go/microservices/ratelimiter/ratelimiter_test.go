@@ -1,3 +1,7 @@
+// Unit tests for ratelimiter.go in the ratelimiter package.
+//
+// Author: Animesh Kumar Dubey
+
 package ratelimiter_test
 
 import (

@@ -9,6 +9,8 @@
  * Behaviour matches `fixtures/regression/mediator.json`.
  *
  * @module behavioral/mediator/chat-room
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Thrown when a user is (or is not) in the room against the rules. */

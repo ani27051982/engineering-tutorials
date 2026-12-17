@@ -1,5 +1,9 @@
 //go:build regression
 
+// Regression tests: datastructures queue deque fixture.
+//
+// Author: Animesh Kumar Dubey
+
 package regression
 
 import (

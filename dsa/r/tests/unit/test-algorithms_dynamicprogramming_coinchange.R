@@ -1,4 +1,6 @@
 # Unit tests: algorithms/dynamicprogramming/coinchange (coin_change)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("coin_change finds the optimum where greedy fails", {
   expect_equal(coin_change(c(1, 3, 4), 6), 2)

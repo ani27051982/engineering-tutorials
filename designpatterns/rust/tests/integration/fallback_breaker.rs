@@ -6,6 +6,8 @@
 //! known good list without touching the engine, and readiness reports the
 //! open breaker as a non-critical DOWN component (DEGRADED). After the reset
 //! timeout one successful trial closes the breaker and fresh results flow.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;

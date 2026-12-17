@@ -17,6 +17,8 @@
 //! extra round trips for related items.
 //!
 //! Behaviour matches `designpatterns/fixtures/regression/backendforfrontend.json`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 use std::rc::Rc;

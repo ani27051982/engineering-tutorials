@@ -13,6 +13,8 @@ The Bridge splits them:
 Adding a remote or a device is one new class; every remote works with every
 device. Behaviour (status format, clamping, wrapping) is fixed by
 ``designpatterns/contracts/gof1.md`` and ``fixtures/regression/bridge.json``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

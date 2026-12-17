@@ -1,6 +1,8 @@
 // Regression: fixtures/regression/algorithms/graphordering.json
 // (Kahn and DFS topological sorts, Kosaraju and Tarjan SCCs).
 // Replaces the topological part of the old algorithms-graph.test.js.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFixture } from '../helpers/fixtures.js';

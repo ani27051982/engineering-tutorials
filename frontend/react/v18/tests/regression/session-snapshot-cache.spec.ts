@@ -6,6 +6,8 @@
  * call returned a new object each time; React compares snapshots with
  * Object.is, saw a "change" on every check and looped until it threw
  * "Maximum update depth exceeded".
+ *
+ * @author Animesh Kumar Dubey
  */
 import { createSessionStore, SESSION_KEY } from '../../src/auth/sessionStore';
 

@@ -9,6 +9,8 @@
 //! A matrix cannot hold a parallel edge (a cell is just true or false) and
 //! its diagonal would make a self-loop ambiguous, which is why the shared
 //! [`Graph`] interface forbids both.
+//!
+//! Author: Animesh Kumar Dubey
 
 use super::{check_new_edge, check_vertex, Graph, GraphError};
 

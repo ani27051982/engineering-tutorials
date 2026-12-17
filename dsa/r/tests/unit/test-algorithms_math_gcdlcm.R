@@ -1,4 +1,6 @@
 # Unit tests: algorithms/math/gcdlcm (gcd, lcm)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("gcd follows Euclid and is never negative", {
   expect_identical(gcd(12, 18), 6)

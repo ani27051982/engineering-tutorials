@@ -26,6 +26,8 @@
  * file without ever having the bytes. So the "missing blocks" check and
  * commits only count blocks the caller uploaded or can already read.
  * @module files
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { createHash } from 'node:crypto';

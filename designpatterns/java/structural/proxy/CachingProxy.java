@@ -13,6 +13,8 @@ import java.util.function.LongSupplier;
  *
  * <p>Trade-off: a cache trades freshness for speed. Until an entry expires (or
  * {@link #invalidate(String)} is called) callers may see stale data.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class CachingProxy implements DataService {
 

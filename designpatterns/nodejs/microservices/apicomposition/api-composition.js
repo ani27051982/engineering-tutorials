@@ -16,6 +16,8 @@
  * Behaviour matches `fixtures/regression/apicomposition.json`.
  *
  * @module microservices/apicomposition/api-composition
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** A required part failed, so the whole composition failed. */

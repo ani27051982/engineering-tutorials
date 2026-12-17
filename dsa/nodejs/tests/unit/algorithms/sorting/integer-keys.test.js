@@ -1,4 +1,6 @@
 // Unit tests for algorithms/sorting/integer-keys (shared by counting, radix and bucket sort).
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { identityKey, integerKeys } from '../../../../algorithms/sorting/integer-keys.js';

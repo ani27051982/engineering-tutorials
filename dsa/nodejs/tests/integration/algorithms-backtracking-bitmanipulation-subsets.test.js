@@ -1,6 +1,8 @@
 // Integration: backtracking subsets and bitmask subsets produce the same power set (in different
 // orders), permutations agree with a count and with N-Queens, and subset-based brute force agrees
 // with three sum and sliding windows.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { subsets } from '../../algorithms/backtracking/subsets/subsets.js';

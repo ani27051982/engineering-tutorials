@@ -6,6 +6,8 @@
  * topic's `index.js`.
  *
  * @module datastructures
+ *
+ * @author Animesh Kumar Dubey
  */
 export { EmptyCollectionError } from './errors.js';
 export * from './array/index.js';

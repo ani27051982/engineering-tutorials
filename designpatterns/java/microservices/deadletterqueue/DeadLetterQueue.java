@@ -3,7 +3,12 @@ package microservices.deadletterqueue;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Messages that failed {@code maxAttempts} times, in the order they were parked. */
+/**
+ * Messages that failed {@code maxAttempts} times, in the order they were
+ * parked.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class DeadLetterQueue {
 
     private final List<DeadLetter> entries = new ArrayList<>();

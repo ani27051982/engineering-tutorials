@@ -1,6 +1,8 @@
 //! Sorting + searching: every sort's output must be a valid input for
 //! binary search, lower bound and linear search, for every element it
 //! contains.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::algorithms::searching::binarysearch::{binary_search, lower_bound};

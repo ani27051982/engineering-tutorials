@@ -16,6 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Quickselect agrees with sorting: for every k, {@code quickselect(a, k) == sorted(a)[k - 1]},
  * using the sorting lesson's merge sort as the oracle. The divide-and-conquer merge sort
  * (inversion counting) must also produce the same sorted list.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class AlgorithmsMoreQuickSelectSortingTest {

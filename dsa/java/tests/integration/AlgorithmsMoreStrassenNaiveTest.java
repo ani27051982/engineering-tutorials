@@ -14,6 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Strassen agrees with the naive triple loop on seeded random matrices of many shapes
  * (including sizes that need padding), and a chain of products evaluated in the order chosen by
  * matrix-chain multiplication gives the same matrix as left-to-right evaluation.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class AlgorithmsMoreStrassenNaiveTest {

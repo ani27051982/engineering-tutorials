@@ -10,6 +10,8 @@ Routes (JSON in and out):
 In production this layer is the "query router" (``mongos`` in MongoDB, VTGate
 in Vitess): clients talk to it and never need to know the shard layout, which
 is what lets operators reshard without changing clients.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

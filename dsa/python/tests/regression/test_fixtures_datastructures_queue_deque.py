@@ -1,6 +1,8 @@
 """Regression: replay datastructures/queue.json key ``deque`` on a fresh ``Deque`` per case.
 
 The FIFO queue's ``cases`` key is replayed by ``test_fixtures_datastructures_queue.py``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

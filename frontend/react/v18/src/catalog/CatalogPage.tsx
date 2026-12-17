@@ -1,3 +1,9 @@
+/**
+ * Catalogue page that loads products and keeps filtering responsive with
+ * useDeferredValue for search and useTransition for selects.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useCallback, useDeferredValue, useMemo, useState, useTransition } from 'react';
 import { addToCart, canAdd, clearCart, initialCart, type CartState } from '../logic/cart';
 import { categories, filterProducts, SORT_OPTIONS, type Product, type SortKey } from '../logic/catalog';

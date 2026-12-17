@@ -1,4 +1,6 @@
 //! `datastructures/stack.json`: operation scripts for `Stack`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::{done, int_arg, result, run_scripts};
 use dsa::datastructures::stack::Stack;

@@ -1,3 +1,8 @@
+/**
+ * Unit tests for CartToast.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { act, render, screen } from '@testing-library/react';
 import React from 'react';
 import { CartToast } from '../../src/catalog/CartToast';

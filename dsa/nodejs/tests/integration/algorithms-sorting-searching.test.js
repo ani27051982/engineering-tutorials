@@ -1,5 +1,7 @@
 // Integration 1: every existing sorting algorithm's output works with binarySearch and lowerBound.
 // A new sort adds its own integration file (or reuses this pattern); keep this one to the existing sorts.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { insertionSort } from '../../algorithms/sorting/insertionsort/insertion-sort.js';

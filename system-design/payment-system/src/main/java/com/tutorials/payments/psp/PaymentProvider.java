@@ -7,6 +7,8 @@ import java.util.Optional;
 /**
  * The payment service provider (PSP) as our code sees it: Stripe, Adyen, Braintree and
  * the like all offer these operations in some form.
+ *
+ * @author Animesh Kumar Dubey
  */
 public interface PaymentProvider {
 

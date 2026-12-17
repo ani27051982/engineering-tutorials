@@ -1,4 +1,6 @@
 // Named regression tests for the deque (contract section 3).
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { Deque } from '../../datastructures/queue/deque.js';

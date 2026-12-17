@@ -1,3 +1,9 @@
+/**
+ * Server Actions for the what's-new demos: addLike increments likes and
+ * revalidates the page, and shout uppercases submitted text.
+ *
+ * @author Animesh Kumar Dubey
+ */
 'use server';
 
 import { revalidatePath } from 'next/cache';

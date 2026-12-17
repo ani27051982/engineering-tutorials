@@ -1,3 +1,9 @@
+/**
+ * React Router 5 route table wrapped in a path-keyed error boundary and
+ * Suspense, lazy-loading the catalog, dashboard and what's-new pages.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { lazy, Suspense } from 'react';
 import { Route, Switch, useLocation } from 'react-router-dom';
 import { LoginPage } from '../auth/LoginPage';

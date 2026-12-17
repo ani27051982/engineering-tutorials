@@ -25,7 +25,12 @@ import microservices.logaggregation.LogRecord;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Bugs in the observability lessons that are easy to reintroduce. Each test name says which. */
+/**
+ * Bugs in the observability lessons that are easy to reintroduce. Each test
+ * name says which.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class ObservabilityBugRegressionTest {
 

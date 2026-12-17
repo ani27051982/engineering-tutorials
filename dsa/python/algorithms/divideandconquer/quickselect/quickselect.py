@@ -1,4 +1,7 @@
-"""Quickselect: the k-th smallest value by partitioning and keeping only one side."""
+"""Quickselect: the k-th smallest value by partitioning and keeping only one side.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

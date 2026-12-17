@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.sorting.timsort`."""
+"""Unit tests for :mod:`algorithms.sorting.timsort`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -1,5 +1,7 @@
 # Named regressions for chainofresponsibility, iterator, mediator and memento.
 # Each test name says which bug it guards against.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("bug: chain limit must be inclusive (exact limit must not be escalated)", {
   chain <- default_chain()

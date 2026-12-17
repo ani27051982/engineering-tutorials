@@ -1,6 +1,8 @@
 # datastructures/string/string_checks.R
 #
 # Input check shared by the string lessons in this folder.
+#
+# Author: Animesh Kumar Dubey
 
 #' Check that an argument is one string (a length-1 character vector, not NA).
 #'

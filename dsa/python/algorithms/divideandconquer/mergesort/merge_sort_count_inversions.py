@@ -1,4 +1,7 @@
-"""Merge sort that also counts inversions: the divide-and-conquer pattern in its purest form."""
+"""Merge sort that also counts inversions: the divide-and-conquer pattern in its purest form.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

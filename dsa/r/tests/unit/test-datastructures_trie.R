@@ -1,4 +1,6 @@
 # Unit tests: datastructures/trie (Trie)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("an empty trie stores nothing, not even the empty prefix", {
   t <- Trie$new()

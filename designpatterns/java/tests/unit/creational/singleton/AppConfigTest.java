@@ -20,6 +20,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Unit tests for AppConfig.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class AppConfigTest {
 

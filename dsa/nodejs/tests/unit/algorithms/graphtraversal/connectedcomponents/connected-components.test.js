@@ -1,4 +1,6 @@
 // Unit tests for algorithms/graphtraversal/connectedcomponents.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { connectedComponents } from '../../../../../algorithms/graphtraversal/connectedcomponents/connected-components.js';

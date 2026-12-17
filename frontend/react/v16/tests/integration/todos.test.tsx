@@ -1,3 +1,8 @@
+/**
+ * Integration tests for todos.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { screen } from '@testing-library/react';
 import { renderApp } from '../helpers/renderApp';
 

@@ -1,5 +1,7 @@
 // DS integration: AVL and red-black trees give the same in-order traversal as the
 // unbalanced BST lesson on the same seeded operations, while staying balanced.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { AvlTree } from '../../datastructures/balancedtree/avl-tree.js';

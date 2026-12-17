@@ -17,7 +17,11 @@ import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Example 4: the trip state machine. */
+/**
+ * Example 4: the trip state machine.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class TripStateMachineTest {
 

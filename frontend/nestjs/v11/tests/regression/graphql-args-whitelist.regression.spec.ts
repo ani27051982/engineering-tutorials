@@ -1,3 +1,8 @@
+/**
+ * Regression tests for graphql-args-whitelist.regression.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { INestApplication } from '@nestjs/common';
 import { GraphQLSchemaHost } from '@nestjs/graphql';
 import { graphql } from 'graphql';

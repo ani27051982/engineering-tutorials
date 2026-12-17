@@ -1,4 +1,6 @@
 # Unit tests: algorithms/math/fastpower (fast_power)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("fast_power computes base^exp mod m", {
   expect_identical(fast_power(2, 10, 1000), 24)

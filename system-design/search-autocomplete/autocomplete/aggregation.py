@@ -25,6 +25,8 @@ Everything is integer arithmetic. ``SCALE`` keeps precision when counts are
 halved (one search 3 days old is ``1000 // 8 = 125``, not 0), and integer
 scores make ties exact and the output identical on every machine. The score
 does not depend on the order in which log lines arrive.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

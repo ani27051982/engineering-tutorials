@@ -1,3 +1,9 @@
+/**
+ * Demo of the prop-types package that runs checkPropTypes on an invalid Badge
+ * prop and displays the captured warning.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 

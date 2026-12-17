@@ -38,6 +38,8 @@ import org.junit.jupiter.api.Test;
  *       on stable, so the user never sees it); the fixed v2.1 is promoted to 100 %.</li>
  *   <li>Blue/green cut-over to v2.1, flag opened and killed, then an instant rollback to v1.</li>
  * </ol>
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class ReleasePipelineTest {

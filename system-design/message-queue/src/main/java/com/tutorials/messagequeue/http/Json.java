@@ -15,6 +15,8 @@ import java.util.Map;
  * count or an amount in minor units makes sense. {@link #write} serialises maps, lists,
  * strings, numbers, booleans and null. Real services should use Jackson or similar; the
  * tests do.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Json {
 

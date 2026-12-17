@@ -17,6 +17,8 @@
 //
 // (The outbox package has a minimal de-duplicating consumer; this one adds
 // the transaction and the retention window.)
+//
+// Author: Animesh Kumar Dubey
 package idempotentconsumer
 
 import (

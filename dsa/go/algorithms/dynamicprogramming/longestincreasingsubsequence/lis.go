@@ -4,6 +4,8 @@
 //
 // A subsequence keeps the original order but may skip elements:
 // [2, 5, 7, 101] is a subsequence of [10, 9, 2, 5, 3, 7, 101, 18].
+//
+// Author: Animesh Kumar Dubey
 package longestincreasingsubsequence
 
 import "sort"

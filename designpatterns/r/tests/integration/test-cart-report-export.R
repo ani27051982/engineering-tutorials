@@ -4,6 +4,8 @@
 # the per-item amounts become table rows, and the same rows go out once as
 # CSV and once as a Markdown table. Neither pattern knows about the other:
 # the visitors produce numbers, the exporters consume strings.
+#
+# Author: Animesh Kumar Dubey
 
 report_columns <- c("item", "price_cents", "tax_cents", "shipping_cents")
 

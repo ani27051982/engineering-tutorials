@@ -1,4 +1,6 @@
 // Regression: fixtures/regression/saga.json
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFixture } from '../helpers/fixtures.js';

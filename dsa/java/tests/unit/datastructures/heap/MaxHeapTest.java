@@ -15,7 +15,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Unit tests for {@link MaxHeap}. */
+/**
+ * Unit tests for {@link MaxHeap}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class MaxHeapTest {
 

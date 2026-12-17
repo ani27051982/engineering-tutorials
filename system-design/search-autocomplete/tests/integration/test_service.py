@@ -1,4 +1,7 @@
-"""Integration: log -> aggregation -> sharded tries -> ranked, typo-tolerant suggestions."""
+"""Integration: log -> aggregation -> sharded tries -> ranked, typo-tolerant suggestions.
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

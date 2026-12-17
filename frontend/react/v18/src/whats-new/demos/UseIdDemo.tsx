@@ -1,3 +1,9 @@
+/**
+ * Demo rendering two labelled name fields whose input ids come from useId and
+ * are displayed.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useId } from 'react';
 
 /** One labelled field; its ids come from useId, so any number can coexist. */

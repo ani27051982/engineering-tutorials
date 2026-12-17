@@ -1,6 +1,8 @@
 // Integration: Kruskal and Prim give spanning forests of the same total weight and size
 // (n - components, using the connected-components lesson), both acyclic (cycle-detection
 // lesson), both connecting exactly the original components; equal edge sets when weights differ.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { kruskal } from '../../algorithms/minimumspanningtree/kruskal/kruskal.js';

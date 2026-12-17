@@ -15,6 +15,8 @@ import structural.flyweight.TreeFactory;
 /**
  * Flyweight + Composite: two regions are forests sharing one TreeFactory, so a type used in both
  * exists once; the map is exported as a file tree with one file per tree, sized by its drawn line.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class ForestMapTest {

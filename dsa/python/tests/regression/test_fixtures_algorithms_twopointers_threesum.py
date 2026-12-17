@@ -1,4 +1,7 @@
-"""Regression: algorithms/twopointers.json key ``three_sum``."""
+"""Regression: algorithms/twopointers.json key ``three_sum``.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

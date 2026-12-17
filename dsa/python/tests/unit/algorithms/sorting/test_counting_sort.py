@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.sorting.countingsort`."""
+"""Unit tests for :mod:`algorithms.sorting.countingsort`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

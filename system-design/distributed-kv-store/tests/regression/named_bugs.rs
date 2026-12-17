@@ -1,4 +1,6 @@
 //! One test per bug that is easy to reintroduce. Each name says the bug.
+//!
+//! Author: Animesh Kumar Dubey
 
 use kvstore::cluster::{Cluster, Config, KvError};
 use kvstore::merkle::MerkleTree;

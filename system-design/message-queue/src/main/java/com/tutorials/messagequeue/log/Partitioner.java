@@ -14,6 +14,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <p>Records without a key carry no ordering promise, so they are spread round robin.
  * (Newer Kafka producers use a "sticky" partition per batch instead; round robin keeps
  * the example easy to predict.)
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Partitioner {
 

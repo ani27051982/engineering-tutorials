@@ -2,6 +2,8 @@
 # back an object with a common send(to, message) method, without knowing which
 # concrete class was built. New channels are added by registering a
 # constructor, not by editing an if/else chain in every caller.
+#
+# Author: Animesh Kumar Dubey
 
 #' Abstract notifier: the common interface of every product the factory makes.
 #'

@@ -10,6 +10,8 @@ import java.util.List;
  *
  * <p>Children are always visited in ordinal name order ({@link String#compareTo}, never a
  * locale collator), so listings and searches are deterministic: {@code Build < README < app.bin}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Directory extends Node {
 

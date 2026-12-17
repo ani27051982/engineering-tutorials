@@ -1,3 +1,8 @@
+// Sliding-window-log rate limiter that keeps every accepted timestamp per key
+// for an exact limit with no boundary burst.
+//
+// Author: Animesh Kumar Dubey
+
 package ratelimit
 
 import "time"

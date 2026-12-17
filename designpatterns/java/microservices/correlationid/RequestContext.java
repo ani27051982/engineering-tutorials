@@ -9,6 +9,8 @@ import java.util.Set;
  * Per-request state: the correlation id plus helpers that carry it into log lines and downstream
  * requests. Java services often keep it in a {@code ThreadLocal} or {@code ScopedValue} instead;
  * this lesson passes it explicitly, which is easier to follow and to test.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class RequestContext {
 

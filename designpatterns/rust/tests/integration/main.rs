@@ -30,6 +30,8 @@
 //! Run with `make test-integration` (`cargo test --test integration`).
 //! There is no localhost-HTTP test in Rust: the standard library has no HTTP
 //! server and the crate keeps zero runtime dependencies.
+//!
+//! Author: Animesh Kumar Dubey
 
 mod bff_discovery_composition;
 mod cart_report_export;

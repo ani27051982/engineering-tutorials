@@ -1,4 +1,8 @@
-/* Minimal styling: the tutorial is about the framework, not CSS. */
+/*
+ * Minimal styling: the tutorial is about the framework, not CSS.
+ *
+ * @author Animesh Kumar Dubey
+ */
 :root {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;

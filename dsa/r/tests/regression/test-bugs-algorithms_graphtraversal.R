@@ -1,5 +1,7 @@
 # Regression: named tests for graph traversal bugs that are easy to reintroduce.
 # Each test name says which bug it guards against.
+#
+# Author: Animesh Kumar Dubey
 
 traversal_fixture <- read_fixture("algorithms/graphtraversal.json")
 core_traversal_bug_case <- function(key, name) Filter(function(case) identical(case$name, name), traversal_fixture[[key]])[[1]]

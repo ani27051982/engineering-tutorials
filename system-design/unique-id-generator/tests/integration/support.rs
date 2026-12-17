@@ -1,5 +1,7 @@
 //! Helpers shared by the integration tests: start a service on 127.0.0.1:0
 //! with a fake clock, and call it.
+//!
+//! Author: Animesh Kumar Dubey
 
 use idgen::clock::FakeClock;
 use idgen::http::{send, Server};

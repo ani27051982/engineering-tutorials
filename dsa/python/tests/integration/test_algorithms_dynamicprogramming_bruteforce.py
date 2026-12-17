@@ -1,4 +1,7 @@
-"""Integration: DP answers cross-checked against brute force on seeded random small inputs."""
+"""Integration: DP answers cross-checked against brute force on seeded random small inputs.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

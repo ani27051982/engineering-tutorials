@@ -1,3 +1,8 @@
+// Runnable examples for the graph package, shown in its Go documentation and
+// checked by go test.
+//
+// Author: Animesh Kumar Dubey
+
 package graph_test
 
 import (

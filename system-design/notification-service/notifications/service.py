@@ -18,6 +18,8 @@ failing. In
 production the API and the workers are separate processes connected by a
 durable queue; here they share memory so the whole pipeline is testable with
 a fake clock.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

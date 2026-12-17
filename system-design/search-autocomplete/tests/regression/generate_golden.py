@@ -1,6 +1,8 @@
 """Regenerate the golden files: ``make golden`` (or ``python -m tests.regression.generate_golden``).
 
 Run it only when a behaviour change is intended, then review the JSON diff.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -4,6 +4,8 @@
 # remote or a new device is one new class instead of one per combination.
 #
 # Behaviour matches fixtures/regression/bridge.json.
+#
+# Author: Animesh Kumar Dubey
 
 #' How much volume_up() / volume_down() change the volume.
 VOLUME_STEP <- 10L

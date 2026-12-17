@@ -9,6 +9,8 @@ import java.nio.charset.StandardCharsets;
  * @param timestamp milliseconds since the epoch when the broker appended it (from the injected clock)
  * @param key       optional key; records with the same key always land in the same partition
  * @param value     the payload
+ *
+ * @author Animesh Kumar Dubey
  */
 public record Record(long offset, long timestamp, String key, String value) {
 

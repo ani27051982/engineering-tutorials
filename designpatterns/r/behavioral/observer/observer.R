@@ -8,6 +8,8 @@
 #   * delivery order == subscription order;
 #   * publish() iterates over a *snapshot* of the list, so a handler that
 #     (un)subscribes during delivery cannot make the loop skip someone.
+#
+# Author: Animesh Kumar Dubey
 
 #' In-process event bus.
 #'

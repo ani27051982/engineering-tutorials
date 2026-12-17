@@ -4,6 +4,8 @@
 # Rows and columns are numbered 1..9 here (R style); the 3x3 box of a cell
 # starts at row 3 * ((r - 1) %/% 3) + 1. Integer division (%/%) matters:
 # with ordinary division the box origin would be a fraction.
+#
+# Author: Animesh Kumar Dubey
 
 #' Turn a sudoku grid into a 9x9 numeric matrix (private helper).
 #'

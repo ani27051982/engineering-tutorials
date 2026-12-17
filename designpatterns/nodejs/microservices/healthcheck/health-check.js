@@ -15,6 +15,8 @@
  * Behaviour matches `fixtures/regression/healthcheck.json`.
  *
  * @module microservices/healthcheck/health-check
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Statuses (the fixture spelling). */

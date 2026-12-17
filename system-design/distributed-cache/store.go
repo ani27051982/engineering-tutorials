@@ -1,3 +1,8 @@
+// In-memory store of one cache node: an entry-count LRU with per-entry TTLs,
+// lazy expiry, versioned writes and delete tombstones.
+//
+// Author: Animesh Kumar Dubey
+
 package dcache
 
 import (

@@ -5,6 +5,8 @@ import java.util.List;
 
 /**
  * All subsets (the power set) by backtracking, in pre-order. O(n * 2^n) time.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Subsets {
 

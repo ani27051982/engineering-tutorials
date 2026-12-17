@@ -2,6 +2,8 @@
  * Single number: the one value that appears once when every other value appears twice, via XOR.
  *
  * @module algorithms/bitmanipulation/singlenumber/single-number
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

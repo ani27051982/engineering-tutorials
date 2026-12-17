@@ -9,6 +9,8 @@ Three worked examples share one template:
 * :func:`integer_sqrt`: the LAST ``x`` with ``x * x <= n``;
 * :func:`ship_within_days`: the FIRST capacity that ships everything in time;
 * :func:`min_eating_speed`: the FIRST eating speed that finishes in time.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

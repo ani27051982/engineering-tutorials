@@ -1,4 +1,6 @@
 // Package jumpsearch implements jump search on a sorted slice.
+//
+// Author: Animesh Kumar Dubey
 package jumpsearch
 
 import "cmp"

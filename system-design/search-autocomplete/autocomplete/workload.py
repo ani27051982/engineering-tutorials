@@ -12,6 +12,8 @@ query spike for a day or two). This module fakes all three, deterministically:
   something to do.
 
 Run ``python3 -m autocomplete.workload`` to print a summary.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -1,4 +1,7 @@
-"""Look up one fixture case by name, for the CORE named bug-regression tests. Not a test module."""
+"""Look up one fixture case by name, for the CORE named bug-regression tests. Not a test module.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

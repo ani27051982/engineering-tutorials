@@ -1,5 +1,7 @@
 // Named regression tests for the math lessons. The test name says which bug; the comment says
 // what the broken version did.
+//
+// Author: Animesh Kumar Dubey
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { gcd, lcm } from '../../algorithms/math/gcdlcm/gcd-lcm.js';

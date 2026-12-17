@@ -1,5 +1,7 @@
 # Unit tests: datastructures/heap (BinaryHeap, MinHeap, MaxHeap)
 # PriorityQueue has its own file: test-datastructures_heap_priorityqueue.R
+#
+# Author: Animesh Kumar Dubey
 
 test_that("a min-heap pops values in ascending order", {
   h <- MinHeap$new()

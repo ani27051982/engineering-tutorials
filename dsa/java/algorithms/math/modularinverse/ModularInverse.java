@@ -3,6 +3,8 @@ package algorithms.math.modularinverse;
 /**
  * Modular multiplicative inverse via the extended Euclidean algorithm: the {@code x} with
  * {@code a * x = 1 (mod m)}. O(log m) time.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class ModularInverse {
 

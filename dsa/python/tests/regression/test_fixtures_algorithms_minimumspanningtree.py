@@ -5,6 +5,8 @@
   true its normalised edge set must also equal ``normalised_edges`` (with ties,
   Prim may legitimately pick a different tree of the same weight).
 * Both results must be acyclic (a forest), checked here with a small union-find.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

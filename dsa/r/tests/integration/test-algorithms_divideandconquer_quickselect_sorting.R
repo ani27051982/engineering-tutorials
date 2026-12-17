@@ -1,6 +1,8 @@
 # Integration: quickselect (divide and conquer) agrees with the sorting
 # lessons: the k-th smallest value is element k of the sorted vector, and the
 # inversion-counting merge sort sorts like the plain merge sort lesson.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("quickselect(xs, k) equals merge_sort(xs)[k] for every k", {
   set.seed(4242)

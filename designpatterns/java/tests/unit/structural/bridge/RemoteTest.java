@@ -17,6 +17,11 @@ import structural.bridge.Device;
 import structural.bridge.Radio;
 import structural.bridge.Tv;
 
+/**
+ * Unit tests for Remote.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class RemoteTest {
 

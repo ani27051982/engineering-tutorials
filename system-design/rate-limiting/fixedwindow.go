@@ -1,3 +1,8 @@
+// Fixed-window rate limiter that counts requests per key in aligned time
+// windows, accepting the boundary burst it allows.
+//
+// Author: Animesh Kumar Dubey
+
 package ratelimit
 
 import "time"

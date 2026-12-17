@@ -1,3 +1,9 @@
+/**
+ * Catalog page component that loads products with rxResource, keeps the URL-
+ * driven category in a linkedSignal and filters with signals.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';

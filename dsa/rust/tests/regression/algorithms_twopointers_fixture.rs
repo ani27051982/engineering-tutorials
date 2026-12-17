@@ -1,5 +1,7 @@
 //! `algorithms/twopointers.json`: pair sum (`[i, j]` or `[]`), remove
 //! duplicates, valid palindrome and container with most water.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::{boolean, field, int, ints, list, load, text, u64s};
 use dsa::algorithms::twopointers::containerwithmostwater::max_area;

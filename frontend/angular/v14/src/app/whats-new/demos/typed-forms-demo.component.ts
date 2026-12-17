@@ -1,3 +1,9 @@
+/**
+ * Standalone demo of typed reactive forms showing how non-nullable and nullable
+ * controls differ after a reset.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';

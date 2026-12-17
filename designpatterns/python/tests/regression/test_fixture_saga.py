@@ -1,4 +1,7 @@
-"""Regression: every case in fixtures/regression/saga.json."""
+"""Regression: every case in fixtures/regression/saga.json.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

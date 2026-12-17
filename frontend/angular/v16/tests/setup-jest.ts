@@ -1,6 +1,8 @@
 /**
  * Runs before every test file: loads zone.js and boots Angular's testing
  * platform in jsdom (TestBed), then starts every test signed out.
+ *
+ * @author Animesh Kumar Dubey
  */
 import 'jest-preset-angular/setup-jest';
 

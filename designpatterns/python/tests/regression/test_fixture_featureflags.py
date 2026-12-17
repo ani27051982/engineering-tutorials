@@ -1,4 +1,7 @@
-"""Regression: every bucket and case in fixtures/regression/featureflags.json."""
+"""Regression: every bucket and case in fixtures/regression/featureflags.json.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

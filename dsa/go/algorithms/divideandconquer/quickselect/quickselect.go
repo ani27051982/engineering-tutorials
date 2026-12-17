@@ -1,6 +1,8 @@
 // Package quickselect finds the k-th smallest value of a slice in expected
 // linear time by partitioning like quicksort but recursing into one side
 // only.
+//
+// Author: Animesh Kumar Dubey
 package quickselect
 
 import (

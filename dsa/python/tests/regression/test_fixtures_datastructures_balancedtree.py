@@ -2,6 +2,8 @@
 
 Both trees' shapes are deterministic, so the fixtures compare exact preorders
 (and colours for the red-black tree).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

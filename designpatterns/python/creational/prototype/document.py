@@ -4,6 +4,8 @@ A ``Document`` holds nested mutable data (a list of tags, a list of sections
 that each hold a list of paragraphs, and a metadata dict). ``clone()`` returns
 a *deep* copy, so editing the clone never changes the prototype. A
 ``PrototypeRegistry`` keeps named templates and hands out fresh clones.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

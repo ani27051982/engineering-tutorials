@@ -24,6 +24,8 @@
 //! the price of a timestamp that is briefly ahead of the clock (contrast
 //! with Snowflake, which refuses). Overflowing the 80-bit random part inside
 //! one millisecond is an error.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::clock::Clock;
 use crate::rng::Rng;

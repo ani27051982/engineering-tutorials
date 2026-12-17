@@ -1,3 +1,7 @@
+// Unit tests for linear_probing.go in the hashtable package.
+//
+// Author: Animesh Kumar Dubey
+
 package hashtable
 
 import (

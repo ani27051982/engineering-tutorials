@@ -14,6 +14,8 @@ traffic; the other is idle. A release goes like this:
 The switch has two phases so that the in-between state is visible and
 guarded: while a switch is in progress, deploying to the target or starting a
 second switch is an error.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

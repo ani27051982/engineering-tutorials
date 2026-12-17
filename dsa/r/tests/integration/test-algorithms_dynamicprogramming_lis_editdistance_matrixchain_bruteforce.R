@@ -1,5 +1,7 @@
 # Integration: the new dynamic programming lessons (LIS, edit distance,
 # matrix chain) cross-checked against brute force on small seeded inputs.
+#
+# Author: Animesh Kumar Dubey
 
 #' Longest strictly increasing subsequence by trying every subset of positions.
 more_int_brute_lis <- function(xs) {

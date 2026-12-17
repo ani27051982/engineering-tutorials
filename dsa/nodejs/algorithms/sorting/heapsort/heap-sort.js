@@ -2,6 +2,8 @@
  * Heap sort.
  *
  * @module algorithms/sorting/heapsort/heap-sort
+ *
+ * @author Animesh Kumar Dubey
  */
 import { ascending } from '../comparators.js';
 

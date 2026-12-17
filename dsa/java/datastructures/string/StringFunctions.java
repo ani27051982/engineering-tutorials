@@ -13,6 +13,8 @@ import java.util.Map;
  *
  * <p>All functions are case-sensitive and treat every character (spaces and punctuation
  * included) as significant unless stated otherwise.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class StringFunctions {
 

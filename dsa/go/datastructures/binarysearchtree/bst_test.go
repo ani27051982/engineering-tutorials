@@ -1,3 +1,7 @@
+// Unit tests for bst.go in the binarysearchtree package.
+//
+// Author: Animesh Kumar Dubey
+
 package binarysearchtree
 
 import (

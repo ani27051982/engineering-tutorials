@@ -16,6 +16,8 @@ Two paths, as in production systems:
 Suggestions therefore lag the log by one rebuild (minutes to an hour in real
 systems). That is the usual trade: a trending query appears after the next
 build, while every keystroke is a handful of dictionary lookups.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

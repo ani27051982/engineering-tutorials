@@ -26,6 +26,8 @@ import java.util.TreeMap;
  *
  * <p>Cells are coarser than the driver index (precision 5, about 4.9 km, by default),
  * because a surge zone must contain enough drivers for the ratio to mean anything.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class SurgePricer {
 

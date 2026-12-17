@@ -1,4 +1,7 @@
-"""Named regressions: Prim must span every component and skip stale heap entries."""
+"""Named regressions: Prim must span every component and skip stale heap entries.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

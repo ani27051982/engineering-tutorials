@@ -1,3 +1,8 @@
+// Duplicate page detection: SHA-256 content hashes for exact copies and SimHash
+// fingerprints with a banded index for near duplicates.
+//
+// Author: Animesh Kumar Dubey
+
 package crawler
 
 import (

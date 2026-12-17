@@ -19,6 +19,8 @@
  * a talking head), so peak and average bandwidth differ like they do in a
  * real encode.
  * @module segmenter
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { VideoError, hash32 } from './errors.js';

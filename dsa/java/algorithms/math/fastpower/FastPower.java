@@ -3,6 +3,8 @@ package algorithms.math.fastpower;
 /**
  * Fast modular exponentiation (square-and-multiply): {@code base^exp mod m} in O(log exp)
  * multiplications instead of {@code exp}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class FastPower {
 

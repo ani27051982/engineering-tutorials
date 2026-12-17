@@ -27,6 +27,8 @@
  * Recursion depth is the tree height, about 1.44 * log2(n): no stack risk.
  *
  * @module datastructures/balancedtree/avl-tree
+ *
+ * @author Animesh Kumar Dubey
  */
 import { EmptyCollectionError } from '../errors.js';
 

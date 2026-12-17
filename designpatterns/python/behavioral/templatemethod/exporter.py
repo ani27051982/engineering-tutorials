@@ -16,6 +16,8 @@ Every step that runs is recorded in ``ExportResult.steps``, so a test (or a
 learner) can see that the order really is fixed. A hook that returns no lines
 counts as skipped and is not recorded. Results match
 ``fixtures/regression/templatemethod.json``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

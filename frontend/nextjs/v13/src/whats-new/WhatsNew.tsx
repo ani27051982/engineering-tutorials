@@ -1,3 +1,9 @@
+/**
+ * Body of the what's-new page rendering a section per Next.js 13 feature,
+ * including a streamed Suspense demo and live demos.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import Link from 'next/link';
 import { Suspense, type ReactNode } from 'react';
 import { Counter } from './Counter';

@@ -4,6 +4,8 @@ Quiet hours, rate limits, retry back-off and idempotency windows all depend on
 "now". Reading the system clock inside them would force tests to sleep for
 hours of simulated time; an injected clock lets a test jump to 06:59 and then
 to 07:00 instantly. Times are integer milliseconds since the Unix epoch (UTC).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -1,5 +1,7 @@
 // Regression: the NEW key three_sum of fixtures/regression/algorithms/twopointers.json.
 // The original keys stay in algorithms-twopointers.test.js.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFixture } from '../helpers/fixtures.js';

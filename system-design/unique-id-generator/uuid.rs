@@ -18,6 +18,8 @@
 //!   sort later (to the millisecond) and new rows land at the right-hand end
 //!   of an index, like auto-increment keys, while still needing no
 //!   coordination. The time is visible to anyone who sees the ID.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::clock::Clock;
 use crate::rng::Rng;

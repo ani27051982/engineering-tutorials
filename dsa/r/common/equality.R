@@ -6,6 +6,8 @@
 # NULL, lists or length-0 inputs, which would break `if`. Why not just
 # `identical()`? Because identical(1L, 1) is FALSE: the JSON fixtures give us
 # integers while arithmetic in R produces doubles, and both mean "the number 1".
+#
+# Author: Animesh Kumar Dubey
 
 #' Compare two stored values the way a learner expects.
 #'

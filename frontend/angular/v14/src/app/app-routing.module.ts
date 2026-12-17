@@ -1,3 +1,9 @@
+/**
+ * Root routing NgModule that lazy-loads lesson modules, loads the standalone
+ * What's new page with loadComponent, and sets route titles.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 

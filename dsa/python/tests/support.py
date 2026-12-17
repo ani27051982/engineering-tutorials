@@ -7,6 +7,8 @@
 * :func:`assert_same` - JSON-strict equality (``True`` is not ``1``).
 * :data:`SORT_EDGE_CASES` + :func:`random_int_lists` - inputs every sorting
   lesson's unit test runs.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

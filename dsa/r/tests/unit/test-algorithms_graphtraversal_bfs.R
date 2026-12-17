@@ -1,4 +1,6 @@
 # Unit tests: algorithms/graphtraversal/bfs (bfs)
+#
+# Author: Animesh Kumar Dubey
 
 tree_edges <- list(c(0, 1), c(0, 2), c(1, 3), c(1, 4), c(2, 5))
 

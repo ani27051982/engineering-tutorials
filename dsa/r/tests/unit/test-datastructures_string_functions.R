@@ -1,5 +1,7 @@
 # Unit tests: datastructures/string (reverse_words, is_anagram, rle_encode,
 # rle_decode, longest_common_prefix)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("reverse_words collapses spaces and keeps other whitespace in words", {
   expect_equal(reverse_words("the sky is blue"), "blue is sky the")

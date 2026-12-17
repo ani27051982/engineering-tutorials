@@ -1,3 +1,9 @@
+/**
+ * Demo deferring a prime number table component with @defer on interaction,
+ * including placeholder, loading and error blocks.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 /** The first `count` prime numbers, by trial division (deliberately "heavy" for a demo). */

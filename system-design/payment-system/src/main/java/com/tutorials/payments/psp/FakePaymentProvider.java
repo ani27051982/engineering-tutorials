@@ -25,6 +25,8 @@ import java.util.Optional;
  *
  * <p>Fees in the settlement report: 2.0% + 20 minor units per successful charge (an
  * illustrative rate), nothing on refunds.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class FakePaymentProvider implements PaymentProvider {
 

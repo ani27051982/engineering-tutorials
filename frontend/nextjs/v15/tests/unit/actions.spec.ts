@@ -5,6 +5,8 @@
  * cookies() (async since Next.js 15) resolves to a test cookie jar; after()
  * runs its callback at once; redirect() throws its usual
  * NEXT_REDIRECT error, which is how Next.js learns where to go.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { getURLFromRedirectError } from 'next/dist/client/components/redirect';
 import { isRedirectError } from 'next/dist/client/components/redirect-error';

@@ -1,5 +1,9 @@
 //go:build regression
 
+// Regression tests: observability bugs.
+//
+// Author: Animesh Kumar Dubey
+
 package regression
 
 // Named regression tests for the observability lessons (distributed tracing,

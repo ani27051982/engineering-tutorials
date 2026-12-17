@@ -1,5 +1,7 @@
 # Integration 3: BFS (on the tutorial Queue), DFS (on the tutorial Stack) and
 # Dijkstra (on GraphMinHeap) must agree on which vertices are reachable.
+#
+# Author: Animesh Kumar Dubey
 
 #' Random edge list: m edges between random vertices of 0..n-1, weights 1..9.
 random_edges <- function(n, m) {

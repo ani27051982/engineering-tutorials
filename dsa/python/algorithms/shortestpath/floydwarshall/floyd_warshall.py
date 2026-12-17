@@ -1,4 +1,7 @@
-"""Floyd-Warshall all-pairs shortest paths by dynamic programming over intermediate vertices."""
+"""Floyd-Warshall all-pairs shortest paths by dynamic programming over intermediate vertices.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -3,6 +3,8 @@
  * the async Server Component page, which reads data/products.json from disk.
  * The test awaits the Server Component (it is an async function), renders
  * its output and drives the Client Component inside it.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

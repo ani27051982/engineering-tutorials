@@ -1,4 +1,7 @@
-"""Bipartite check: 2-colour an undirected graph with BFS, failing on an odd cycle."""
+"""Bipartite check: 2-colour an undirected graph with BFS, failing on an odd cycle.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

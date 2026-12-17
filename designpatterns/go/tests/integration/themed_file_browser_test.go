@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: themed file browser.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

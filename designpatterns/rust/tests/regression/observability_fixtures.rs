@@ -1,5 +1,7 @@
 //! Every case of the observability fixtures: `distributedtracing.json`,
 //! `logaggregation.json` and `correlationid.json`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, HashMap};

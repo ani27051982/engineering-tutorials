@@ -10,6 +10,8 @@ keeps the idea and drops the networking.
 Because the concerns live outside the app, they can change without touching
 it: :meth:`Sidecar.reconfigure` rotates the token or turns retries off while
 the very same app object keeps serving.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

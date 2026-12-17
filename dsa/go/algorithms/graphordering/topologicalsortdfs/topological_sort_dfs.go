@@ -1,5 +1,7 @@
 // Package topologicalsortdfs implements topological sorting by depth-first
 // search (reverse post-order).
+//
+// Author: Animesh Kumar Dubey
 package topologicalsortdfs
 
 import "tutorials/dsa/algorithms/graphutil"

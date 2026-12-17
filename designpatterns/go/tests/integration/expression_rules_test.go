@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: expression rules.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

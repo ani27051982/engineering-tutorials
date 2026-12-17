@@ -24,6 +24,8 @@
 //! CatalogProjector.project(&catalog, &mut view);
 //! assert_eq!(view.list_category("kitchen")[0].price_cents, 1200);
 //! ```
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::BTreeMap;
 use std::fmt;

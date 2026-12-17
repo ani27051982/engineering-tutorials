@@ -1,4 +1,7 @@
-"""Container with most water, solved with two pointers moving inward."""
+"""Container with most water, solved with two pointers moving inward.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

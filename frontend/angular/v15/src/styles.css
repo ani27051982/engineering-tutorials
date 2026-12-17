@@ -1,4 +1,9 @@
-/* Global styles. Kept deliberately small: the lessons are about Angular, not CSS. */
+/*
+ * Global styles. Kept deliberately small: the lessons are about Angular, not
+ * CSS.
+ *
+ * @author Animesh Kumar Dubey
+ */
 :root {
   --accent: #c3002f;
   --muted: #5f6368;

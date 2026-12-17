@@ -1,6 +1,8 @@
 """Selection sort: repeatedly select the minimum of the unsorted suffix and swap it to the front.
 
 Returns a NEW list; the input is never mutated.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

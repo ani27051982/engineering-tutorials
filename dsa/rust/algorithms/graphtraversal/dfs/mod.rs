@@ -4,6 +4,8 @@
 //! then recursively each unvisited neighbour in adjacency order (recursive
 //! pre-order). O(V + E) time, O(V) space for the visited marks and the
 //! recursion.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::algorithms::graphutil::{adjacency, check_vertex, Adjacency, Edge};
 use crate::DsaError;

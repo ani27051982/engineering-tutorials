@@ -4,6 +4,8 @@
 //! compare characters when the hashes agree. A rolling hash updates the
 //! window's hash in O(1) as it slides. O(n + m) expected, O(n·m) worst
 //! case (when many windows collide).
+//!
+//! Author: Animesh Kumar Dubey
 
 use super::EmptyPattern;
 

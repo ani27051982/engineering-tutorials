@@ -1,6 +1,8 @@
 //! `datastructures/disjointset.json`: operation scripts for `DisjointSet`,
 //! built with `args = [n]`. The fixtures compare the roots `find` returns,
 //! which pins down the exact union-by-rank rule.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::datastructures_ds_replay::run_keyed_scripts;
 use crate::support::{error, index_arg, result, uint};

@@ -4,6 +4,8 @@
  *   PORT=8080 WORKER_ID=1 node src/index.js
  *   curl -s -XPOST localhost:8080/shorten -H 'content-type: application/json' -d '{"url":"https://example.com"}'
  * @module index
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { fileURLToPath } from 'node:url';

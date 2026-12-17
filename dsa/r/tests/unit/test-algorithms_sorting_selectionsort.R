@@ -1,5 +1,7 @@
 # Unit tests: algorithms/sorting/selectionsort (selection_sort)
 # The shared sorting contract lives in test_sort_contract() in tests/helpers.R.
+#
+# Author: Animesh Kumar Dubey
 
 test_sort_contract(selection_sort, "selection_sort")
 

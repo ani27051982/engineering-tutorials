@@ -1,4 +1,6 @@
 # Unit tests: algorithms/dynamicprogramming/fibonacci (fibonacci, fibonacci_memo, fibonacci_bottom_up)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("both fibonacci versions agree with the definition", {
   expected <- c(0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55)

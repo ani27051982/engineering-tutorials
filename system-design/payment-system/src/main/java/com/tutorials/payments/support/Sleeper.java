@@ -6,6 +6,8 @@ import java.time.Duration;
  * Waits between retries. Production code sleeps the thread; tests pass
  * {@code clock::advance} so a back-off moves the {@link ManualClock} instead of the wall
  * clock, and a retry schedule of seconds runs in microseconds.
+ *
+ * @author Animesh Kumar Dubey
  */
 @FunctionalInterface
 public interface Sleeper {

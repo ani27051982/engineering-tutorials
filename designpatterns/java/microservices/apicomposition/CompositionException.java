@@ -1,6 +1,10 @@
 package microservices.apicomposition;
 
-/** A required part failed, so the whole composition failed. */
+/**
+ * A required part failed, so the whole composition failed.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class CompositionException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;

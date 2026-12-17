@@ -26,6 +26,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  * access point, so a test cannot hand in a fake, and state written by one test leaks into the next.
  * Prefer creating one object at start-up and passing it to the code that needs it (dependency
  * injection); keep the singleton only for truly process-wide resources.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class AppConfig {
 

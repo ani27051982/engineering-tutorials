@@ -1,3 +1,8 @@
+// Tick-driven simulation of Raft leader election with randomized timeouts, vote
+// requests, heartbeats, term tracking and network partitions.
+//
+// Author: Animesh Kumar Dubey
+
 package election
 
 import (

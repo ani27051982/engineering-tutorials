@@ -12,6 +12,8 @@ package com.tutorials.ridesharing.pricing;
  * @param timeCents           per-minute part
  * @param surgePercent        multiplier in percent (100 = no surge, 150 = 1.5x)
  * @param totalCents          what the rider pays: subtotal x surge, at least the minimum fare
+ *
+ * @author Animesh Kumar Dubey
  */
 public record FareQuote(String surgeCell, long straightMetres, long roadMetres, long durationSeconds,
                         long baseCents, long distanceCents, long timeCents, long surgePercent, long totalCents) {

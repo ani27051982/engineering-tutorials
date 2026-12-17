@@ -3,6 +3,8 @@
 Every number in the algorithms image is read from
 file-storage/tests/regression/golden/*.json (chunking comparison, delta sync,
 de-duplication and the conflict scenario).
+
+Author: Animesh Kumar Dubey
 """
 
 from render_diagrams import EDGE, PAL, QUIET, WHITE, Canvas, box, chip, golden, legend, zone

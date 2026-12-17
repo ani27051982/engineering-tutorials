@@ -1,4 +1,6 @@
 # Unit tests: datastructures/stack (Stack)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("a new stack is empty", {
   s <- Stack$new()

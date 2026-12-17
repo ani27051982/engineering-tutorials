@@ -10,6 +10,8 @@ import java.util.List;
  * @param pageSize products per page
  * @param totalItems products in the catalog
  * @param totalPages ceil(totalItems / pageSize)
+ *
+ * @author Animesh Kumar Dubey
  */
 public record WebProductPage(List<WebProductView> items, int page, int pageSize, int totalItems, int totalPages) {
 

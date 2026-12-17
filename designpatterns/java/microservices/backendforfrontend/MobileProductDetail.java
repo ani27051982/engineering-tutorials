@@ -8,6 +8,8 @@ package microservices.backendforfrontend;
  * @param priceCents price in cents
  * @param thumbnailUrl small image
  * @param inStock whether at least one unit is in stock
+ *
+ * @author Animesh Kumar Dubey
  */
 public record MobileProductDetail(String id, String name, long priceCents, String thumbnailUrl, boolean inStock) {
 }

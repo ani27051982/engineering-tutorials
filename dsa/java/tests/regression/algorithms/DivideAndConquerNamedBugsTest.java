@@ -13,7 +13,11 @@ import java.util.Arrays;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Named regressions for the divide-and-conquer lessons. */
+/**
+ * Named regressions for the divide-and-conquer lessons.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class DivideAndConquerNamedBugsTest {
 

@@ -17,6 +17,11 @@ import microservices.databaseperservice.UnknownOrderException;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Unit tests for DatabasePerService.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class DatabasePerServiceTest {
 

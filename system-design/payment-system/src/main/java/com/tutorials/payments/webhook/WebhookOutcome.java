@@ -1,6 +1,10 @@
 package com.tutorials.payments.webhook;
 
-/** What handling a verified webhook did. */
+/**
+ * What handling a verified webhook did.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public enum WebhookOutcome {
     /** It settled a payment whose outcome we did not know (or had not yet recorded). */
     APPLIED,

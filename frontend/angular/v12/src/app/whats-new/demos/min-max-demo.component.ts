@@ -1,3 +1,9 @@
+/**
+ * Demo component showing the min and max validators Angular 12 added for
+ * template-driven number inputs.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 /**

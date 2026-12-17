@@ -14,6 +14,11 @@ import structural.decorator.Milk;
 import structural.decorator.Sugar;
 import structural.decorator.Whip;
 
+/**
+ * Unit tests for Beverage.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class BeverageTest {
 

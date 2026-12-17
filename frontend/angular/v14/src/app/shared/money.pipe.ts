@@ -1,3 +1,9 @@
+/**
+ * Pure pipe that formats an amount in cents as a dollar string using the shared
+ * formatter.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Pipe, PipeTransform } from '@angular/core';
 
 import { formatCents } from '../core/logic/money';

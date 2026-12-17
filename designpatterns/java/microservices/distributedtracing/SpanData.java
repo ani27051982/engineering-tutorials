@@ -15,6 +15,8 @@ import java.util.TreeMap;
  * @param endMs end time in milliseconds
  * @param status the outcome
  * @param attributes key/value annotations, sorted by key (copied)
+ *
+ * @author Animesh Kumar Dubey
  */
 public record SpanData(String traceId, String spanId, String parentId, String name, String service, long startMs,
         long endMs, SpanStatus status, Map<String, String> attributes) {

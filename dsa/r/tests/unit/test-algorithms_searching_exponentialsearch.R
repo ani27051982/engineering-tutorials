@@ -1,4 +1,6 @@
 # Unit tests: algorithms/searching/exponentialsearch (exponential_search)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("exponential_search finds every element, including the first and last", {
   xs <- c(2, 3, 4, 10, 40, 41, 42)

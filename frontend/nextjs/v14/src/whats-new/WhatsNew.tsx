@@ -1,3 +1,9 @@
+/**
+ * Body of the what's-new page rendering Next.js 14 feature sections with the
+ * like, shout and viewport demos.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { ReactNode } from 'react';
 import { shout } from './actions';
 import { FEATURES } from './features';

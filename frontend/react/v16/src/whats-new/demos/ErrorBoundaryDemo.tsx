@@ -1,3 +1,9 @@
+/**
+ * Demo where an error boundary catches a counter that crashes at three and
+ * offers a reset button.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { useState } from 'react';
 import { ErrorBoundary } from '../../app/ErrorBoundary';
 

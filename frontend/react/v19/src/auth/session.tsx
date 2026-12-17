@@ -2,6 +2,8 @@
  * Session plumbing for components: which store to read, and a hook to read
  * it. The store itself (sessionStore.ts) is plain JavaScript, so the router
  * loader can use it too.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { createContext, use, useSyncExternalStore } from 'react';
 import type { User } from '../logic/auth';

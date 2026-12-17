@@ -1,4 +1,6 @@
 // Unit tests: structural/flyweight
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Forest, InvalidTreeTypeError, TreeFactory } from '../../structural/flyweight/forest.js';

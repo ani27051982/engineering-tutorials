@@ -1,3 +1,7 @@
+// Unit tests for apicomposition.go in the apicomposition package.
+//
+// Author: Animesh Kumar Dubey
+
 package apicomposition_test
 
 import (

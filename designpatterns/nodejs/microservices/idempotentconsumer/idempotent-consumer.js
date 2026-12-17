@@ -19,6 +19,8 @@
  * the transaction and the retention window.)
  *
  * @module microservices/idempotentconsumer/idempotent-consumer
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** A delivered message: an id chosen by the sender and a body. */

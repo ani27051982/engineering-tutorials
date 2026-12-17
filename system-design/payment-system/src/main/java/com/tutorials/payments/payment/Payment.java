@@ -8,6 +8,8 @@ import java.util.List;
  * One payment and its history (example 3). State changes go through {@link #moveTo},
  * which applies {@link PaymentStateMachine}; callers that must check and act atomically
  * (apply a provider answer, refund) synchronize on the payment.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Payment {
 

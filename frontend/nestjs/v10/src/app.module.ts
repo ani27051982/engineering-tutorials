@@ -1,3 +1,9 @@
+/**
+ * Root NestJS 10 module wiring global config, the in-memory cache-manager
+ * store, the database and every lesson module.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { CacheModule } from '@nestjs/cache-manager';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';

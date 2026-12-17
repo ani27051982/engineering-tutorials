@@ -1,6 +1,8 @@
 //! Graph traversal + shortest paths + queue: BFS, DFS and Dijkstra must
 //! agree on which vertices are reachable, and BFS must work on the tutorial
 //! queue even when it has to grow many times.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::algorithms::graphtraversal::bfs::bfs;

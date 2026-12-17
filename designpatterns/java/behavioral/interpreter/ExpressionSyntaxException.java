@@ -1,6 +1,11 @@
 package behavioral.interpreter;
 
-/** The text is not a valid expression (bad character, missing operand or parenthesis, leftover tokens). */
+/**
+ * The text is not a valid expression (bad character, missing operand or
+ * parenthesis, leftover tokens).
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class ExpressionSyntaxException extends ExpressionException {
 
     private static final long serialVersionUID = 1L;

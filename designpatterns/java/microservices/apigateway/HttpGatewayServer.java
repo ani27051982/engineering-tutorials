@@ -16,6 +16,8 @@ import java.util.Map;
  * Exposes an {@link ApiGateway} over real HTTP using the JDK's built-in
  * {@code com.sun.net.httpserver} (no dependency). Binds to the loopback address on an ephemeral
  * port, which is what tests want: no port clashes, nothing reachable from the network.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class HttpGatewayServer implements AutoCloseable {
 

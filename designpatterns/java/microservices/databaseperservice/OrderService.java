@@ -9,6 +9,8 @@ import java.util.Optional;
  *
  * <p>It holds a reference to the customer <em>service</em>, never to the customer data. The credit
  * rule lives over there; this service only asks.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class OrderService {
 

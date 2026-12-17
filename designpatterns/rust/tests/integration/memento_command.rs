@@ -5,6 +5,8 @@
 //! memento, so no edit needs a hand-written inverse; redo simply runs the
 //! command again. `History<R>` from the command module is reused unchanged
 //! with `R = Editor`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use designpatterns::behavioral::command::{Command, CommandError, History};
 use designpatterns::behavioral::memento::{Editor, Snapshot};

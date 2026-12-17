@@ -7,6 +7,8 @@
 // non-empty rows of equal length. [[]] and ragged rows are rejected with
 // ErrNotRectangular by every function. Results are new matrices (inputs are
 // never modified), and a 0 x 0 result is an empty, non-nil slice.
+//
+// Author: Animesh Kumar Dubey
 package matrix
 
 import (

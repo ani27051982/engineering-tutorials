@@ -1,3 +1,7 @@
+// Unit tests for minimum_window.go in the minimumwindowsubstring package.
+//
+// Author: Animesh Kumar Dubey
+
 package minimumwindowsubstring
 
 import "testing"

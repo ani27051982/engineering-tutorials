@@ -1,4 +1,6 @@
 // Unit tests: microservices/canary
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {

@@ -1,3 +1,7 @@
+// Unit tests for edit_distance.go in the editdistance package.
+//
+// Author: Animesh Kumar Dubey
+
 package editdistance
 
 import "testing"

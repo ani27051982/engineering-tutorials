@@ -1,6 +1,8 @@
 // Package rabinkarp implements Rabin-Karp string matching: compare cheap
 // rolling hashes of each text window with the pattern's hash, and only
 // compare characters when the hashes agree.
+//
+// Author: Animesh Kumar Dubey
 package rabinkarp
 
 import "errors"

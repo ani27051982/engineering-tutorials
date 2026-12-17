@@ -21,6 +21,8 @@
 //!
 //! Rust handlers return a [`Response`] and cannot throw, so the "app crashed"
 //! case of the other languages does not exist here: a failing app answers 5xx.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::BTreeMap;
 use std::fmt;

@@ -1,3 +1,8 @@
+/**
+ * End-to-end tests for dashboard.e2e.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { INestApplication } from '@nestjs/common';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import request from 'supertest';

@@ -1,4 +1,7 @@
-"""Unit tests for :class:`datastructures.hashtable.ChainingHashTable`."""
+"""Unit tests for :class:`datastructures.hashtable.ChainingHashTable`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -1,3 +1,9 @@
+/**
+ * Demo that reads the ISR page's generation stamp and POSTs to /api/revalidate
+ * to regenerate it on demand.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useState } from 'react';
 import { ISR_PATH } from './features';
 

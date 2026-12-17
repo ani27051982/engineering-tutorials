@@ -3,6 +3,8 @@
 //! How many 1 bits an integer has. Brian Kernighan's trick `n &= n - 1`
 //! clears the lowest set bit, so the loop runs once per set bit rather
 //! than once per bit position.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

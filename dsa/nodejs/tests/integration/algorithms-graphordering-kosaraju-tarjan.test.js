@@ -1,5 +1,7 @@
 // Integration: Kosaraju and Tarjan give the same strongly connected components, and both
 // match a brute-force "u reaches v and v reaches u" grouping built on the BFS lesson.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { kosaraju } from '../../algorithms/graphordering/kosaraju/kosaraju.js';

@@ -24,6 +24,8 @@ import java.util.List;
  * </ul>
  * A self-loop is a cycle in both cases. DFS is started from every unvisited vertex in ascending
  * order, so a cycle in a part of the graph that vertex 0 cannot reach is still found.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class CycleDetection {
 

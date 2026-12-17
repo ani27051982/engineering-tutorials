@@ -11,6 +11,8 @@ import java.util.Deque;
  * read the fields anyway: they are private to {@link Editor}).
  *
  * @param <S> snapshot type
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class History<S> {
 

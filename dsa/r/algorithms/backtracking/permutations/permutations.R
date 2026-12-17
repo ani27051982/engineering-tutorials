@@ -1,6 +1,8 @@
 # algorithms/backtracking/permutations/permutations.R
 #
 # All permutations of a vector by backtracking with a `used` array.
+#
+# Author: Animesh Kumar Dubey
 
 #' All orderings of `items`, by backtracking over unused positions.
 #'

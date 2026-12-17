@@ -13,6 +13,8 @@ import java.time.Duration;
  * @param initial      wait after the first failure
  * @param multiplier   growth per attempt, at least 1
  * @param max          cap on one wait
+ *
+ * @author Animesh Kumar Dubey
  */
 public record RetryPolicy(int maxAttempts, Duration initial, long multiplier, Duration max) {
 

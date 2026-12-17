@@ -1,3 +1,9 @@
+/**
+ * Root service that tracks the number of in-flight HTTP requests in a signal,
+ * with a computed busy flag.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Injectable, computed, signal } from '@angular/core';
 
 /**

@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.greedy.jobsequencing`."""
+"""Unit tests for :mod:`algorithms.greedy.jobsequencing`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

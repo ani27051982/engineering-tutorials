@@ -1,3 +1,9 @@
+/**
+ * Standalone dashboard page that greets the user, derives order statistics with
+ * toSignal, shows a category revenue table and offers sign-out.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';

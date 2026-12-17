@@ -2,6 +2,8 @@
  * Bubble sort.
  *
  * @module algorithms/sorting/bubblesort/bubble-sort
+ *
+ * @author Animesh Kumar Dubey
  */
 import { ascending } from '../comparators.js';
 

@@ -3,6 +3,8 @@ package algorithms.math.gcdlcm;
 /**
  * Greatest common divisor by Euclid's algorithm, and least common multiple from it.
  * O(log min(|a|, |b|)) time.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class GcdLcm {
 

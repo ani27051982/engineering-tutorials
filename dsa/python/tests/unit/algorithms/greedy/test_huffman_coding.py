@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.greedy.huffmancoding`."""
+"""Unit tests for :mod:`algorithms.greedy.huffmancoding`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

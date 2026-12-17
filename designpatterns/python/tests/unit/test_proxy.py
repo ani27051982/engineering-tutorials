@@ -1,4 +1,7 @@
-"""Unit tests for the Proxy pattern (structural/proxy)."""
+"""Unit tests for the Proxy pattern (structural/proxy).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

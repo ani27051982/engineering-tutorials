@@ -1,6 +1,8 @@
 //! `datastructures/matrix.json`: one function-style key per operation.
 //! Invalid matrices (`[[]]`, ragged rows) fail when they are read, so every
 //! operation on them yields `"error"`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::datastructures_ds_replay::{function_cases, int_rows};
 use crate::support::{error, field, int};

@@ -15,7 +15,11 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Heap sort built from the heap lesson equals the sorting lessons' output. */
+/**
+ * Heap sort built from the heap lesson equals the sorting lessons' output.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("integration")
 class DatastructuresHeapSortTest {
 

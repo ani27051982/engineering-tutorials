@@ -3,6 +3,8 @@
 # Binary min-heap of numbers: the root is always the SMALLEST value.
 # All the work is done by BinaryHeap (binary_heap.R, which sorts before this
 # file, as R6 inheritance requires); this class only fixes the comparison.
+#
+# Author: Animesh Kumar Dubey
 
 #' Check that a heap item is a single number (not NA).
 #'

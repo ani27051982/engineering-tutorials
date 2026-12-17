@@ -1,3 +1,8 @@
+/**
+ * Unit tests for cart-store.service.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { TestBed } from '@angular/core/testing';
 
 import { CartStore } from '../../src/app/catalog/cart-store.service';

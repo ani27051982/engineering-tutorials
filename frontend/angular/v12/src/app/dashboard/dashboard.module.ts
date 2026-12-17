@@ -1,3 +1,9 @@
+/**
+ * Lazy feature NgModule for the dashboard lesson that declares the dashboard
+ * page on its empty child route.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 

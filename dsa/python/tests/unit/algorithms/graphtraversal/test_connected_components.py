@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.graphtraversal.connectedcomponents`."""
+"""Unit tests for :mod:`algorithms.graphtraversal.connectedcomponents`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

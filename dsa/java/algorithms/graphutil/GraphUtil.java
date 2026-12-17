@@ -14,6 +14,8 @@ import java.util.List;
  * <p>Adjacency lists keep edge insertion order, and an undirected edge {@code u - v} is appended
  * to both {@code u}'s and {@code v}'s list at the moment it is read. Traversal orders depend on
  * this, which is why every language in the repo produces the same output.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class GraphUtil {
 

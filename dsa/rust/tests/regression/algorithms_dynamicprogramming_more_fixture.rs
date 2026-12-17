@@ -2,6 +2,8 @@
 //! (length and canonical sequence), `edit_distance` and `matrix_chain`
 //! (cost and parenthesisation, `"error"` for invalid dimensions). The
 //! older keys are replayed by `algorithms_dynamicprogramming_fixture.rs`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::{error, field, int, ints, list, load, text};
 use dsa::algorithms::dynamicprogramming::editdistance::edit_distance;

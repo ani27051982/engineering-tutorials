@@ -17,6 +17,8 @@
 // Everything is deterministic: the hash functions are fixed (never Go's
 // randomised map hash) so the same key maps to the same node in every run,
 // on every machine, which is what lets clients and servers agree.
+//
+// Author: Animesh Kumar Dubey
 package chash
 
 import "hash/fnv"

@@ -30,6 +30,8 @@ import org.junit.jupiter.api.Test;
  * down the breaker opens; the fallback serves each user's last good list (or the default) without
  * touching the engine, and readiness reports the open breaker as DEGRADED. After the reset timeout
  * one successful trial closes the breaker again.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class FallbackOverCircuitBreakerTest {

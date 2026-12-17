@@ -8,6 +8,8 @@ documentation, is to order by ``(priority, sequence_number)``, where the
 sequence number comes from a per-queue counter incremented on every push.
 No two entries share a sequence number, so the order is total and the value
 itself is never compared (values need not be comparable at all).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

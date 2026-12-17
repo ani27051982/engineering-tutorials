@@ -32,6 +32,8 @@
  * on the number of live keys (exactly as for the chaining table).
  *
  * @module datastructures/hashtable/linear-probing-hash-table
+ *
+ * @author Animesh Kumar Dubey
  */
 import { INITIAL_HASH_TABLE_CAPACITY, checkIntegerKey, exceedsMaxLoad, hashBucketIndex } from './hash-bucket.js';
 

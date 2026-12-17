@@ -1,5 +1,7 @@
 //! `datastructures/heap.json`: keys `minheap` and `maxheap` (the same
 //! scripts) and `priorityqueue` (pairs `[priority, value]`).
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::datastructures_ds_replay::{run_keyed_scripts, str_arg};
 use crate::support::{done, int_arg, ints, result};

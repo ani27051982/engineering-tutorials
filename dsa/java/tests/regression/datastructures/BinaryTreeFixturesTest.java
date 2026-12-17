@@ -12,6 +12,8 @@ import java.util.stream.Stream;
 /**
  * Replays {@code datastructures/binarytree.json}: the operation scripts under {@code cases} and
  * the construction round trips under {@code from_level_order}.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class BinaryTreeFixturesTest {

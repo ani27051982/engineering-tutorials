@@ -1,4 +1,7 @@
-"""Named regressions for the binary tree (level-order build, iterative postorder, LCA)."""
+"""Named regressions for the binary tree (level-order build, iterative postorder, LCA).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

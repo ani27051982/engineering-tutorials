@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.shortestpath.bellmanford`."""
+"""Unit tests for :mod:`algorithms.shortestpath.bellmanford`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

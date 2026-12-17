@@ -19,6 +19,8 @@
 #     the prime is split as 2^24 + 403;
 #   * bitwXor() only takes values below 2^31, so only the low byte (the only
 #     one a byte can change) is XORed.
+#
+# Author: Animesh Kumar Dubey
 
 #' FNV-1a 32-bit hash of the UTF-8 bytes of `text`.
 #'

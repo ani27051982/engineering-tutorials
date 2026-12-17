@@ -1,5 +1,7 @@
 # Regression: fixtures/regression/pubsub.json.
 # One broker per case on a fake clock that starts at 0.
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("pubsub")
 

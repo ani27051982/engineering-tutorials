@@ -6,6 +6,8 @@
  * Each Angular version has its own copy of this file, because the way an app
  * is assembled is exactly what changes between versions; the integration
  * specs that use it are the same in every version.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';

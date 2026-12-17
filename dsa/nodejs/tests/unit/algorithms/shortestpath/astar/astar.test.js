@@ -1,4 +1,6 @@
 // Unit tests for algorithms/shortestpath/astar.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { astarGrid } from '../../../../../algorithms/shortestpath/astar/astar.js';

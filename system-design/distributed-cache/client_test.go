@@ -1,3 +1,7 @@
+// Unit tests for client.go in the distributed-cache package.
+//
+// Author: Animesh Kumar Dubey
+
 package dcache
 
 import (

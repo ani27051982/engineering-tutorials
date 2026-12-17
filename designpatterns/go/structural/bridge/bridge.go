@@ -5,6 +5,8 @@
 // new type instead of one per combination.
 //
 // Behaviour matches fixtures/regression/bridge.json.
+//
+// Author: Animesh Kumar Dubey
 package bridge
 
 import (

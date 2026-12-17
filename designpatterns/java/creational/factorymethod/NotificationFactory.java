@@ -16,6 +16,8 @@ import java.util.function.Supplier;
  * <p>The table maps names to {@link Supplier}s rather than to shared instances so every
  * {@link #create(String)} call returns a new object, which matters once notifiers hold state
  * (connections, rate limiters).
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class NotificationFactory {
 

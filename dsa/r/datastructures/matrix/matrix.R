@@ -18,6 +18,8 @@
 #
 # Positions in the comments are 0-based like everywhere in this folder;
 # the code adds 1 when it indexes the R matrix.
+#
+# Author: Animesh Kumar Dubey
 
 #' Read a matrix argument: a numeric matrix or a list of equal-length rows.
 #'

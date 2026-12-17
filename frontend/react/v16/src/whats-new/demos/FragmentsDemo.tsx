@@ -1,3 +1,9 @@
+/**
+ * Demo of Fragment and the short fragment syntax rendering term and definition
+ * pairs inside a description list.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { Fragment, useState } from 'react';
 
 const TERMS = [

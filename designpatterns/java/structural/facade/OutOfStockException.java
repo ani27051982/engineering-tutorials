@@ -1,6 +1,10 @@
 package structural.facade;
 
-/** Thrown by {@link Inventory#reserve} when there are not enough units. */
+/**
+ * Thrown by {@link Inventory#reserve} when there are not enough units.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class OutOfStockException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;

@@ -1,3 +1,8 @@
+/**
+ * Unit tests for catalog.service.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { BadRequestException } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { CatalogService } from '../../src/catalog/catalog.service';

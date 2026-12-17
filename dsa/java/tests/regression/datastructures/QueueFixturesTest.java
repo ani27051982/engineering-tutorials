@@ -9,7 +9,12 @@ import regression.support.Fixtures;
 import java.util.Map;
 import java.util.stream.Stream;
 
-/** Replays the operation scripts in {@code datastructures/queue.json} against {@link CircularQueue}. */
+/**
+ * Replays the operation scripts in {@code datastructures/queue.json} against
+ * {@link CircularQueue}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class QueueFixturesTest {
 

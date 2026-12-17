@@ -1,3 +1,9 @@
+/**
+ * Sign-in page using useId for field ids, validating locally, calling the auth
+ * service and signing in through the session store.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useId, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { hasErrors, validateLogin, type LoginErrors } from '../logic/auth';

@@ -1,3 +1,9 @@
+/**
+ * Helper that reads a generated demo JSON data file, products or orders, from
+ * the data directory.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 

@@ -2,6 +2,8 @@
 //! `bellman_ford` and `floyd_warshall` (unreachable = `null`) and `astar`
 //! (no path = `-1`). `Err`, and inputs a Rust type cannot hold (a negative
 //! Dijkstra weight, a negative grid coordinate), are `"error"`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::core_regression_helpers::{
     cell, directed, name, nullable, or_error, signed_edges, source, unsigned_edges, vertex_count,

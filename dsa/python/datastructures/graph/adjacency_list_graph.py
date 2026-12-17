@@ -12,6 +12,8 @@ offers the same interface with O(1) ``has_edge`` and O(n^2) space.
 Note: this teaching class returns neighbours SORTED. The graph algorithms in
 ``algorithms/`` build their own adjacency lists (``algorithms/graphutil``) that
 keep edge insertion order instead.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

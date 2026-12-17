@@ -1,5 +1,7 @@
 // Regression: fixtures/regression/algorithms/searching.json, every key except the
 // binarySearch/lowerBound/linearSearch replay of `cases`, which stays in algorithms-searching.test.js.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFixture } from '../helpers/fixtures.js';

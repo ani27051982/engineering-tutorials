@@ -10,6 +10,8 @@ import com.tutorials.payments.support.Hashing;
  * because the signature would no longer match. The header carries both:
  * {@code t=1777622400,v1=5f2b...}. The format follows the scheme Stripe documents; others
  * (GitHub, Shopify, Slack) differ in names but not in idea.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class WebhookSigner {
 

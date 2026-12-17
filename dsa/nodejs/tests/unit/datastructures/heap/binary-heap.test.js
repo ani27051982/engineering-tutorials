@@ -1,4 +1,6 @@
 // Unit tests for datastructures/heap/binary-heap: BinaryHeap, BinaryMinHeap, BinaryMaxHeap.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { BinaryHeap, BinaryMinHeap, BinaryMaxHeap } from '../../../../datastructures/heap/binary-heap.js';

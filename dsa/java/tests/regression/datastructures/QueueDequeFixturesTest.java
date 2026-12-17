@@ -8,7 +8,12 @@ import org.junit.jupiter.api.TestFactory;
 import java.util.Map;
 import java.util.stream.Stream;
 
-/** Replays {@code datastructures/queue.json} key {@code deque} against {@link CircularDeque}. */
+/**
+ * Replays {@code datastructures/queue.json} key {@code deque} against {@link
+ * CircularDeque}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class QueueDequeFixturesTest {
 

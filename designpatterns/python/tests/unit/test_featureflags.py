@@ -1,4 +1,7 @@
-"""Unit tests for the Feature Flags pattern (microservices/featureflags)."""
+"""Unit tests for the Feature Flags pattern (microservices/featureflags).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

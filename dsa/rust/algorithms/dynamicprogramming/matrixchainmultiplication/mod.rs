@@ -4,6 +4,8 @@
 //! `(A1·A2)·A3` or `A1·(A2·A3)`, but the number of scalar multiplications
 //! differs wildly. Interval DP finds the cheapest order: O(n³) time,
 //! O(n²) space, for n matrices.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

@@ -5,6 +5,8 @@
 //! span of the request span and a log line with the correlation id, so a
 //! failed saga can be investigated from either side: the aggregated logs or
 //! the trace tree.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::Cell;
 use std::collections::BTreeMap;

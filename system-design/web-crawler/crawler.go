@@ -1,3 +1,8 @@
+// Crawler coordinator that runs a reproducible crawl with a worker pool,
+// politeness, robots rules, URL dedup and duplicate content detection.
+//
+// Author: Animesh Kumar Dubey
+
 package crawler
 
 import (

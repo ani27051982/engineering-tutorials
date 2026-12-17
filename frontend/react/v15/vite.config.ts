@@ -1,4 +1,6 @@
 /// <reference types="vitest" />
+//
+// Author: Animesh Kumar Dubey
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 

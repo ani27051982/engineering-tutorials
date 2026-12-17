@@ -1,4 +1,7 @@
-"""Unit tests for example 5: single-flight request coalescing."""
+"""Unit tests for example 5: single-flight request coalescing.
+
+Author: Animesh Kumar Dubey
+"""
 
 import threading
 

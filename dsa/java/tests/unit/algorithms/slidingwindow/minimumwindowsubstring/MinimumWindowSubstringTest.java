@@ -7,7 +7,11 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Unit tests for {@link MinimumWindowSubstring}. */
+/**
+ * Unit tests for {@link MinimumWindowSubstring}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class MinimumWindowSubstringTest {
 

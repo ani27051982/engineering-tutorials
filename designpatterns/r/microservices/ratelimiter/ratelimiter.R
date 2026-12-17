@@ -17,6 +17,8 @@
 # exactly, so nothing is rounded for any realistic limit. Time comes from an
 # injected clock function (ms). Behaviour matches
 # fixtures/regression/ratelimiter.json.
+#
+# Author: Animesh Kumar Dubey
 
 #' Milli-tokens per token.
 RATE_LIMITER_MILLI <- 1000

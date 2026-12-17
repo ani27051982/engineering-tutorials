@@ -8,7 +8,11 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Named regressions for the sliding-window lessons. */
+/**
+ * Named regressions for the sliding-window lessons.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class SlidingWindowNamedBugsTest {
 

@@ -10,6 +10,8 @@ the generated fixture disagree, the fixture wins.
 deliberately plain (no pattern machinery at all) so they are easy to audit:
 the six language lessons show the patterns, this file only states the
 expected results.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

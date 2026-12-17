@@ -1,3 +1,9 @@
+/**
+ * Demo form whose async action saves a name through useActionState, with a
+ * useFormStatus save button and error display.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 

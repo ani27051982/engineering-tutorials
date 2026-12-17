@@ -1,3 +1,8 @@
+// Directed or undirected graph stored as per-vertex neighbour slices, with edge
+// add, remove and lookup, degrees and edge listing.
+//
+// Author: Animesh Kumar Dubey
+
 package graph
 
 import "slices"

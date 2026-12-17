@@ -1,4 +1,6 @@
 # Unit tests: algorithms/minimumspanningtree/kruskal (kruskal, core_union_find)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("kruskal returns accepted edges in acceptance order, as given", {
   edges <- list(c(0, 1, 2), c(0, 3, 6), c(1, 2, 3), c(1, 3, 8), c(1, 4, 5), c(2, 4, 7), c(3, 4, 9))

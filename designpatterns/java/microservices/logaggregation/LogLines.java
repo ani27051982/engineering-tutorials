@@ -14,6 +14,8 @@ import java.util.regex.Pattern;
  * </ul>
  * Reserved keys are {@code ts}, {@code level} and {@code msg}; every other key becomes a field.
  * The exact grammar is in {@code designpatterns/contracts/microservices_observability.md}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class LogLines {
 

@@ -1,4 +1,6 @@
 # Regression: dsa/fixtures/regression/algorithms/searching.json (binary_search, lower_bound).
+#
+# Author: Animesh Kumar Dubey
 
 fixture <- read_fixture("algorithms/searching.json")
 

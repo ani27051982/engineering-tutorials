@@ -21,6 +21,11 @@ import microservices.backendforfrontend.WebProductView;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Unit tests for BackendForFrontend.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class BackendForFrontendTest {
 

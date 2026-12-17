@@ -29,6 +29,8 @@ import java.util.Objects;
  * thousands of levels); the iterative ones cannot.
  *
  * @param <T> value type; values may repeat but must not be {@code null}
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class BinaryTree<T> {
 

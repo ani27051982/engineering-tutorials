@@ -1,3 +1,9 @@
+/**
+ * GraphQL argument type for the products query, with defaulted search, category
+ * and sort fields that pass the validation whitelist.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ArgsType, Field } from '@nestjs/graphql';
 import { IsOptional, IsString } from 'class-validator';
 

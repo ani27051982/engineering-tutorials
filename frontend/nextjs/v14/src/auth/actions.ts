@@ -8,6 +8,8 @@
  * A <form action={signIn}> works before (or without) JavaScript, as a plain
  * form post, and with JavaScript it becomes a fetch handled by the router.
  * Actions are public endpoints, so they validate their input like an API would.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';

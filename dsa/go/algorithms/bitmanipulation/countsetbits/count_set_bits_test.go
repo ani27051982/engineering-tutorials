@@ -1,3 +1,7 @@
+// Unit tests for count_set_bits.go in the countsetbits package.
+//
+// Author: Animesh Kumar Dubey
+
 package countsetbits
 
 import (

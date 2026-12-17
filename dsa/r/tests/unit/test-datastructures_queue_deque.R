@@ -1,4 +1,6 @@
 # Unit tests: datastructures/queue (Deque, circular buffer)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("a new deque is empty with capacity 4", {
   d <- Deque$new()

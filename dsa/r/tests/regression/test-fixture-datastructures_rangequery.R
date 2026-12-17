@@ -1,6 +1,8 @@
 # Regression: dsa/fixtures/regression/datastructures/rangequery.json, key
 # "segmenttree" on SegmentTree and key "fenwicktree" on FenwickTree
 # (args = [values]).
+#
+# Author: Animesh Kumar Dubey
 
 source(file.path(DSA_R_ROOT, "tests", "ds_fixture_support.R"), local = TRUE)
 

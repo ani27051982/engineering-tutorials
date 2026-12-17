@@ -10,6 +10,8 @@ The code is deliberately plain: small classes over dicts and lists, no
 cleverness, so that a reader can audit each rule against the contract.
 Requests and responses are reduced to what the fixtures need: a request is
 ``(method, path, headers)`` and a response is ``(status, body)``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

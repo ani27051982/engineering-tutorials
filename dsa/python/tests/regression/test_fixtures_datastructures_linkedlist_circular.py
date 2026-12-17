@@ -1,4 +1,7 @@
-"""Regression: replay datastructures/linkedlist.json key ``circular`` on a fresh ``CircularLinkedList`` per case."""
+"""Regression: replay datastructures/linkedlist.json key ``circular`` on a fresh ``CircularLinkedList`` per case.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

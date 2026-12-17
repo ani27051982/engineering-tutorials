@@ -1,3 +1,9 @@
+/**
+ * Root NgModule that declares the shell and home page, registers the API
+ * interceptor and installs the custom title strategy.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';

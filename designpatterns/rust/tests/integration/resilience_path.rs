@@ -17,6 +17,8 @@
 //! The parts share state through `Rc<RefCell<..>>`: the fallback's primary
 //! closure and the health check both need the bulkhead, as they would share
 //! it through a dependency-injection container in a real service.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::{Cell, RefCell, RefMut};
 use std::rc::Rc;

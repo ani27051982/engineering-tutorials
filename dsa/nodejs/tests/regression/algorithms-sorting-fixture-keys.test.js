@@ -2,6 +2,8 @@
 // (extra_cases, wide_range_cases, stability_cases) against EVERY sort the fixture lists.
 // The fixture's own lists (algorithms, wide_range_algorithms, stable_algorithms) decide
 // which sort runs which key, so a new name in the fixture fails here until it is wired.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFixture } from '../helpers/fixtures.js';

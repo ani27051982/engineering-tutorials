@@ -12,7 +12,11 @@ import java.util.Map;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** The minimal JSON helper used by the HTTP layer. */
+/**
+ * The minimal JSON helper used by the HTTP layer.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class JsonTest {
 

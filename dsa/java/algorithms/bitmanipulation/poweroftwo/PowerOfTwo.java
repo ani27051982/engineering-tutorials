@@ -3,6 +3,8 @@ package algorithms.bitmanipulation.poweroftwo;
 /**
  * Power-of-two test in O(1): a positive number is a power of two exactly when it has a single
  * set bit, i.e. when {@code n & (n - 1) == 0}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class PowerOfTwo {
 

@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: chain iterator.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

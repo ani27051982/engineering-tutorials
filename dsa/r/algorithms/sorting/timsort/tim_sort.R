@@ -14,6 +14,8 @@
 # nested helpers write to them with `<<-`, so R updates them in place (see the
 # note in ../quicksort/quick_sort.R). `pos` carries each key's original
 # position, which is how the same routine sorts numbers and records.
+#
+# Author: Animesh Kumar Dubey
 
 #' Fixed minimum run length of this simplified Timsort.
 #'

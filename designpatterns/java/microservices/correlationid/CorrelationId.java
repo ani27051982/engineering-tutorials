@@ -4,7 +4,12 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
-/** The correlation id header, its validation rule and a deterministic id generator. */
+/**
+ * The correlation id header, its validation rule and a deterministic id
+ * generator.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class CorrelationId {
 
     /** The header that carries the id between services (looked up case-insensitively). */

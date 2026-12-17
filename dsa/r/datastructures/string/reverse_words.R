@@ -1,4 +1,6 @@
 # datastructures/string/reverse_words.R
+#
+# Author: Animesh Kumar Dubey
 
 #' Reverse the order of the words in a string.
 #'

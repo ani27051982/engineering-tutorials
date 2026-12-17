@@ -2,6 +2,8 @@
  * Golden-file regression: every scenario in scripts/scenarios.js must still
  * produce exactly what is stored in tests/regression/golden. If a change is
  * intended, run `make golden` and review the diff.
+ *
+ * @author Animesh Kumar Dubey
  */
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';

@@ -1,3 +1,8 @@
+// Tolerant HTML scanner that extracts links, base URL, title, visible text and
+// robots meta tags, and resolves the page's links.
+//
+// Author: Animesh Kumar Dubey
+
 package crawler
 
 import (

@@ -18,7 +18,12 @@ import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** The five examples together: index + dispatch + trip state machine + surge pricing. */
+/**
+ * The five examples together: index + dispatch + trip state machine + surge
+ * pricing.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("integration")
 class RideFlowTest {
 

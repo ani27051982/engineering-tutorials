@@ -9,6 +9,8 @@
 //!
 //! Rust has no exceptions, so the breaker's `Result` is mapped to a status in
 //! the modern closure: an inner failure is 502, "circuit open" is 503.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;

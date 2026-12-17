@@ -1,3 +1,9 @@
+/**
+ * Pages Router API route that validates a POSTed email and password,
+ * authenticates against demo accounts and sets the session cookie.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { DEMO_ACCOUNTS, User, authenticate, hasErrors, validateLogin } from '@/logic/auth';
 import { sessionCookie } from '@/auth/cookie';

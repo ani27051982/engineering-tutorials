@@ -7,6 +7,8 @@ package com.tutorials.ridesharing.geo;
  * @param minLon west edge
  * @param maxLat north edge
  * @param maxLon east edge
+ *
+ * @author Animesh Kumar Dubey
  */
 public record BoundingBox(double minLat, double minLon, double maxLat, double maxLon) {
 

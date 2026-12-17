@@ -12,6 +12,8 @@
 # The switch has two phases so the in-between state is visible and guarded:
 # while a switch is in progress, deploying or starting a second switch is an
 # error. Rules: designpatterns/contracts/microservices_deployment.md.
+#
+# Author: Animesh Kumar Dubey
 
 #' Environment names.
 BLUE <- "blue"

@@ -1,6 +1,10 @@
 package behavioral.state;
 
-/** PAID: may be shipped or cancelled (a refund would happen elsewhere). */
+/**
+ * PAID: may be shipped or cancelled (a refund would happen elsewhere).
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class PaidState implements OrderState {
 
     /** The shared instance. */

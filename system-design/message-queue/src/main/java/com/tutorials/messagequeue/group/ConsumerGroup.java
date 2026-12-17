@@ -37,6 +37,8 @@ import java.util.function.Function;
  * <p>Rebalancing is synchronous and done by the coordinator (Kafka runs the assignor on
  * a group leader and has members rejoin); the observable result is the same. All
  * public methods are synchronized: the group is the unit of coordination.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class ConsumerGroup {
 

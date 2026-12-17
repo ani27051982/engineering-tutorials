@@ -7,6 +7,8 @@ package structural.adapter;
  * <p>The adapter <em>wraps</em> the legacy object (composition) instead of extending it, so it
  * works even though the legacy class is {@code final}, and it converts units on every read
  * rather than caching, so it always reflects the live sensor.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class FahrenheitSensorAdapter implements TemperatureSensor {
 

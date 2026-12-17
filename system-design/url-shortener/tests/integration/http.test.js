@@ -2,6 +2,8 @@
  * Integration: the real service on a localhost node:http server, with all
  * the pieces wired together (Snowflake IDs -> base62 codes -> cache-aside
  * store -> redirects -> click analytics).
+ *
+ * @author Animesh Kumar Dubey
  */
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';

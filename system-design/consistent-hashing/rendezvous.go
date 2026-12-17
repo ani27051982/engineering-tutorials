@@ -1,3 +1,8 @@
+// Rendezvous (highest random weight) hashing, where the highest-scoring node
+// owns a key and the runners-up hold its replicas.
+//
+// Author: Animesh Kumar Dubey
+
 package chash
 
 import (

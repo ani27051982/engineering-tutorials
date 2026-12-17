@@ -1,4 +1,6 @@
 // Package fastpower computes base^exp mod m by repeated squaring.
+//
+// Author: Animesh Kumar Dubey
 package fastpower
 
 import (

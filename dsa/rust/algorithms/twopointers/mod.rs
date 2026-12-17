@@ -13,6 +13,8 @@
 //! | [`validpalindrome`] | `is_palindrome` | O(n) | O(n) for the filtered bytes |
 //! | [`containerwithmostwater`] | `max_area` | O(n) | O(1) |
 //! | [`threesum`] | `three_sum` | O(n²) | O(n) for the sorted copy |
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod containerwithmostwater;
 pub mod pairsum;

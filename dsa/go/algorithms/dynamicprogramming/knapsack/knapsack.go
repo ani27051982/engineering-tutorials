@@ -1,4 +1,6 @@
 // Package knapsack solves the 0/1 knapsack problem with dynamic programming.
+//
+// Author: Animesh Kumar Dubey
 package knapsack
 
 import (

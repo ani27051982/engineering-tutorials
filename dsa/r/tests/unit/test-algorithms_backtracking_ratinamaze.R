@@ -1,4 +1,6 @@
 # Unit tests: algorithms/backtracking/ratinamaze (rat_in_maze)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("rat_in_maze finds every path, sorted", {
   maze <- list(c(1, 0, 0, 0), c(1, 1, 0, 1), c(1, 1, 0, 0), c(0, 1, 1, 1))

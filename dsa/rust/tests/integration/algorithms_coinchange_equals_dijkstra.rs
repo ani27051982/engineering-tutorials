@@ -1,5 +1,7 @@
 //! Dynamic programming + shortest paths: the fewest coins for an amount is
 //! the shortest path from 0 to that amount in the "amount graph".
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::algorithms::dynamicprogramming::coinchange::coin_change;

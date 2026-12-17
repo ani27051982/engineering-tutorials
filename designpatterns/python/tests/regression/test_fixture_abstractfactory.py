@@ -1,4 +1,7 @@
-"""Regression: every case in fixtures/regression/abstractfactory.json, plus named bugs."""
+"""Regression: every case in fixtures/regression/abstractfactory.json, plus named bugs.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

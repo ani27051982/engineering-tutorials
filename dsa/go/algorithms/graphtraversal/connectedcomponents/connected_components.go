@@ -1,5 +1,7 @@
 // Package connectedcomponents splits an undirected graph into its connected
 // components.
+//
+// Author: Animesh Kumar Dubey
 package connectedcomponents
 
 import (

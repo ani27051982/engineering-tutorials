@@ -1,3 +1,8 @@
+/**
+ * Unit tests for store.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { CachedStore, DuplicateKeyError, SlowStore } from '../../src/store.js';

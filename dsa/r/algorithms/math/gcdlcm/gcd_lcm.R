@@ -3,6 +3,8 @@
 # Greatest common divisor (Euclid) and least common multiple.
 # R note: numbers are doubles, exact for whole numbers up to 2^53, so an lcm
 # such as 8,117,355,456 (beyond R's 32-bit integers) is still exact.
+#
+# Author: Animesh Kumar Dubey
 
 #' Check a single whole number argument (private helper).
 #'

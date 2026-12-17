@@ -12,6 +12,8 @@ import java.util.Arrays;
  *   <li><b>Bottom-up (tabulation)</b>: {@link #fibonacciBottomUp}, a loop from F(0) upward that
  *       keeps only the last two values.</li>
  * </ul>
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Fibonacci {
 

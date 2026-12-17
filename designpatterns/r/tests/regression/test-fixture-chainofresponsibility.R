@@ -1,4 +1,6 @@
 # Regression: fixtures/regression/chainofresponsibility.json.
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("chainofresponsibility")
 

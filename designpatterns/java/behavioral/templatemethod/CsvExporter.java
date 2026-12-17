@@ -3,7 +3,12 @@ package behavioral.templatemethod;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/** Comma-separated values (RFC 4180 quoting) with an optional header line and no footer. */
+/**
+ * Comma-separated values (RFC 4180 quoting) with an optional header line and no
+ * footer.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class CsvExporter extends DataExporter {
 
     private final boolean includeHeader;

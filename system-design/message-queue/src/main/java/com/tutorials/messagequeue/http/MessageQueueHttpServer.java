@@ -69,6 +69,8 @@ import java.util.concurrent.Executors;
  *
  * <p>Status codes: 400 bad input, 404 unknown topic/group/member/queue, 409 already
  * exists or stale generation (body has {@code currentGeneration}), 416 offset out of range.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class MessageQueueHttpServer {
 

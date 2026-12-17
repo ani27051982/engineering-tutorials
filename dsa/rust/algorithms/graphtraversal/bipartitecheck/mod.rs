@@ -6,6 +6,8 @@
 //! each component level by level (neighbours get the opposite colour);
 //! an edge between two equal colours means an odd cycle, and then no
 //! colouring exists. O(V + E).
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::algorithms::graphutil::{adjacency, Edge};
 use crate::datastructures::queue::Queue;

@@ -1,6 +1,10 @@
 package microservices.saga;
 
-/** Outcome of a saga run. */
+/**
+ * Outcome of a saga run.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public enum SagaStatus {
     /** Every step succeeded. */
     COMPLETED,

@@ -1,6 +1,10 @@
 package microservices.idempotentconsumer;
 
-/** The side effect of a message, written through a transaction. */
+/**
+ * The side effect of a message, written through a transaction.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @FunctionalInterface
 public interface MessageHandler {
 

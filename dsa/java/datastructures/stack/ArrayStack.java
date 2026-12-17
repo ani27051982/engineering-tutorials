@@ -19,6 +19,8 @@ import java.util.NoSuchElementException;
  * production Java code use {@link java.util.ArrayDeque} as a stack.
  *
  * @param <T> element type
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class ArrayStack<T> {
 

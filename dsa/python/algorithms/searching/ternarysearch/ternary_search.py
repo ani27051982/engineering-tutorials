@@ -1,4 +1,7 @@
-"""Ternary search: find the peak of a strictly unimodal list by discarding a third at a time."""
+"""Ternary search: find the peak of a strictly unimodal list by discarding a third at a time.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

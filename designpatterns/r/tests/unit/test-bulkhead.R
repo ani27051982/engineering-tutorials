@@ -1,4 +1,6 @@
 # Unit tests: Bulkhead and BulkheadRegistry.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("slots fill first, then the queue, then calls are rejected", {
   b <- Bulkhead$new("payments", 2, 1)

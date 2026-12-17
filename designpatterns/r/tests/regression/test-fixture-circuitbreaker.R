@@ -1,6 +1,8 @@
 # Regression: fixtures/regression/circuitbreaker.json.
 # result: "ok" (call succeeded), "error" (call ran and failed),
 # "rejected" (breaker refused without calling).
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("circuitbreaker")
 

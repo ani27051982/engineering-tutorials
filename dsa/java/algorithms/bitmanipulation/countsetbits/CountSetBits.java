@@ -3,6 +3,8 @@ package algorithms.bitmanipulation.countsetbits;
 /**
  * Counting the 1 bits of a number (population count) with Kernighan's trick: {@code n & (n - 1)}
  * clears the lowest set bit. O(number of set bits) time.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class CountSetBits {
 

@@ -1,3 +1,8 @@
+// Runnable examples for the countsetbits package, shown in its Go documentation
+// and checked by go test.
+//
+// Author: Animesh Kumar Dubey
+
 package countsetbits_test
 
 import (

@@ -21,6 +21,8 @@
  * matches `fixtures/regression/featureflags.json`.
  *
  * @module microservices/featureflags/feature-flags
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { stableBucket } from '../canary/stable-hash.js';

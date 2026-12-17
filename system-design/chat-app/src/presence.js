@@ -17,6 +17,8 @@
  * only *transitions* (offline -> online, online -> offline); repeating
  * "still online" every heartbeat would multiply the traffic for nothing.
  * @module presence
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { systemClock } from './clock.js';

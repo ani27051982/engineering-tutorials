@@ -6,6 +6,8 @@ The catch is resharding: change N and almost every key changes shard. Going
 from N to N+1 shards keeps a key in place only when ``h % N == h % (N+1)``,
 which happens for about 1/(N+1) of keys, so about N/(N+1) of all data moves
 (80% for 4 -> 5). Example 3 (consistent hashing) exists to fix exactly this.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

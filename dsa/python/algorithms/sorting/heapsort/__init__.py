@@ -1,4 +1,7 @@
-"""Heap sort lesson. See README.md in this folder."""
+"""Heap sort lesson. See README.md in this folder.
+
+Author: Animesh Kumar Dubey
+"""
 
 from algorithms.sorting.heapsort.heap_sort import heap_sort
 

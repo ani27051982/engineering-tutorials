@@ -1,4 +1,7 @@
-"""Named regressions: Dijkstra with big distances and with negative weights."""
+"""Named regressions: Dijkstra with big distances and with negative weights.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -1,3 +1,8 @@
+/**
+ * Unit tests for todos.service.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { TodoEntity } from '../../src/todos/todo.entity';

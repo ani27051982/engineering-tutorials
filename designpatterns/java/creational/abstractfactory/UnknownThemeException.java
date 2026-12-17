@@ -1,6 +1,11 @@
 package creational.abstractfactory;
 
-/** Thrown by {@link WidgetFactories#factoryFor(String)} for an unknown or blank theme name. */
+/**
+ * Thrown by {@link WidgetFactories#factoryFor(String)} for an unknown or blank
+ * theme name.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class UnknownThemeException extends IllegalArgumentException {
 
     private static final long serialVersionUID = 1L;

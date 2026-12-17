@@ -1,4 +1,7 @@
-"""Regression: algorithms/dynamicprogramming.json key ``matrix_chain``."""
+"""Regression: algorithms/dynamicprogramming.json key ``matrix_chain``.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -1,5 +1,7 @@
 // Package huffmancoding builds optimal prefix-free binary codes (Huffman
 // codes) by repeatedly merging the two least frequent subtrees.
+//
+// Author: Animesh Kumar Dubey
 package huffmancoding
 
 import (

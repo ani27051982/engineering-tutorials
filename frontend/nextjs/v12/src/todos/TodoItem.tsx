@@ -1,3 +1,8 @@
+/**
+ * Single todo row with a completion checkbox, the title and a delete button.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { Todo } from '@/logic/todos';
 
 /** Props for one row of the list. */

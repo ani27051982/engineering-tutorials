@@ -11,6 +11,8 @@
 #     page only when it needs the next song.
 #
 # Rules: fixtures/regression/iterator.json, contract designpatterns/contracts/gof2.md.
+#
+# Author: Animesh Kumar Dubey
 
 #' Raise the "no element left" condition.
 #' @param what Which iterator, for the message.

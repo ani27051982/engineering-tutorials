@@ -1,4 +1,6 @@
 //! Named regressions for the segment tree and the Fenwick tree.
+//!
+//! Author: Animesh Kumar Dubey
 
 use dsa::datastructures::rangequery::fenwicktree::FenwickTree;
 use dsa::datastructures::rangequery::segmenttree::SegmentTree;

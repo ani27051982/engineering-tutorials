@@ -22,6 +22,8 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <p>A real cluster spreads partitions over many brokers with replicas; one process is
  * enough to show every idea of the five examples.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Broker {
 

@@ -5,6 +5,8 @@
   everything fits; activity selection matches the largest compatible subset;
 * Huffman's total equals the optimum found by brute force over merge orders, and its
   codes decode back to the message.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

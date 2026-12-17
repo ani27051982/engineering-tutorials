@@ -1,4 +1,6 @@
 # Unit tests: State (order lifecycle).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("a new order starts in NEW", {
   expect_equal(Order$new()$state(), "NEW")

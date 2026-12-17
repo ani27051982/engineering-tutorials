@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: algorithms core topological sorts valid.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

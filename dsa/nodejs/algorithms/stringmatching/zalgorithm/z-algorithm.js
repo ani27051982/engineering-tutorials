@@ -2,6 +2,8 @@
  * The Z-algorithm: longest-common-prefix lengths of a string with each of its suffixes.
  *
  * @module algorithms/stringmatching/zalgorithm/z-algorithm
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

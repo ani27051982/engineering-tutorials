@@ -27,7 +27,12 @@ import microservices.timeout.SimulatedDownstream;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Named regressions for bulkhead, ratelimiter, timeout, fallback and healthcheck: each name is the bug. */
+/**
+ * Named regressions for bulkhead, ratelimiter, timeout, fallback and
+ * healthcheck: each name is the bug.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class ResilienceNamedBugRegressionTest {
 

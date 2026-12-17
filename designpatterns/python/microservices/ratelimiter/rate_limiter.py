@@ -14,6 +14,8 @@ bug this representation avoids.
 
 The clock is injected (milliseconds), so tests move time by hand. Behaviour
 matches ``fixtures/regression/ratelimiter.json``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

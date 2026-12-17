@@ -3,6 +3,8 @@
 //! Given coin denominations (unlimited supply of each) and an amount, find
 //! the fewest coins that add up to the amount. Bottom-up DP over amounts
 //! `0..=amount`: O(amount × coins) time, O(amount) space.
+//!
+//! Author: Animesh Kumar Dubey
 
 /// Fewest coins (unlimited supply of each denomination) that add up to
 /// `amount`, or `None` if it cannot be made. The fixtures write `None` as -1.

@@ -1,5 +1,7 @@
 // Package closestpair finds the smallest distance between two points in the
 // plane with the classic O(n log n) divide-and-conquer algorithm.
+//
+// Author: Animesh Kumar Dubey
 package closestpair
 
 import (

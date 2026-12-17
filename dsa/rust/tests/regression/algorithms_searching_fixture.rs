@@ -1,5 +1,7 @@
 //! `algorithms/searching.json`: `binary_search` (leftmost, `-1` when
 //! absent) and `lower_bound` on every case.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::{field, index_or_minus_one, int, ints, list, load, text};
 use dsa::algorithms::searching::binarysearch::{binary_search, lower_bound};

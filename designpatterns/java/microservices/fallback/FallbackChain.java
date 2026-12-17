@@ -22,6 +22,8 @@ import java.util.function.Supplier;
  * failing default supplier is one more failed step. Behaviour matches {@code fallback.json}.
  *
  * @param <V> value type
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class FallbackChain<V> {
 

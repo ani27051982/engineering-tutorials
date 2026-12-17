@@ -1,4 +1,7 @@
-"""Unit tests for :class:`datastructures.heap.PriorityQueue` (min-priority, FIFO on ties)."""
+"""Unit tests for :class:`datastructures.heap.PriorityQueue` (min-priority, FIFO on ties).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

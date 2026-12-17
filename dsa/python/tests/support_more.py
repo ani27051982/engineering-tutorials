@@ -2,6 +2,8 @@
 
 Kept separate from :mod:`tests.support` so that file never needs editing. Read-only for
 other parts.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

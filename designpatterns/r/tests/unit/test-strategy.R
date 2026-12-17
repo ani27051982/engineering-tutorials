@@ -1,4 +1,6 @@
 # Unit tests: Strategy (pricing functions).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("regular pricing multiplies", {
   expect_equal(price_line_item(regular_pricing(), 1999, 3), 5997)

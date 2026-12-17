@@ -14,6 +14,8 @@
  * the pattern and lets us choose the semantics.
  *
  * @module behavioral/observer/event-bus
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

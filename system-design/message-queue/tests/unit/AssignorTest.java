@@ -13,7 +13,11 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Example 2: range and round-robin partition assignment. */
+/**
+ * Example 2: range and round-robin partition assignment.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class AssignorTest {
 

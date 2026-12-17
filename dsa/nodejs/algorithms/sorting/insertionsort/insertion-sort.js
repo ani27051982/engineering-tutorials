@@ -2,6 +2,8 @@
  * Insertion sort.
  *
  * @module algorithms/sorting/insertionsort/insertion-sort
+ *
+ * @author Animesh Kumar Dubey
  */
 import { ascending } from '../comparators.js';
 

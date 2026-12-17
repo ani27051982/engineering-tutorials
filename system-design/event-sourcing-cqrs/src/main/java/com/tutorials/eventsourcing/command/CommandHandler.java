@@ -25,6 +25,8 @@ import java.util.Objects;
  *
  * <p>The handler is stateless and thread-safe; concurrency control lives entirely
  * in the event store.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class CommandHandler {
 

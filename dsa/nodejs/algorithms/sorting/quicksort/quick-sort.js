@@ -2,6 +2,8 @@
  * Quick sort with a median-of-three pivot and a three-way partition.
  *
  * @module algorithms/sorting/quicksort/quick-sort
+ *
+ * @author Animesh Kumar Dubey
  */
 import { ascending } from '../comparators.js';
 

@@ -1,4 +1,6 @@
 # Unit tests: algorithms/graphtraversal/bipartitecheck (is_bipartite, bipartite_coloring)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("even cycles are bipartite, odd cycles are not", {
   square <- list(c(0, 1), c(1, 2), c(2, 3), c(3, 0))

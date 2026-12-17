@@ -1,4 +1,7 @@
-"""String lesson: a string builder and classic string functions. See README.md in this folder."""
+"""String lesson: a string builder and classic string functions. See README.md in this folder.
+
+Author: Animesh Kumar Dubey
+"""
 
 from datastructures.string.string_builder import StringBuilder
 from datastructures.string.string_functions import (

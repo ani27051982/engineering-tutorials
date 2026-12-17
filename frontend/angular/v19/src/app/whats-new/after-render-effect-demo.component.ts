@@ -1,3 +1,9 @@
+/**
+ * Demo using afterRenderEffect and a viewChild signal query to focus the
+ * nickname input once it renders in edit mode.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, signal, viewChild } from '@angular/core';
 
 /**

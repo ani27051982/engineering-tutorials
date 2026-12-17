@@ -17,6 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Naive search, KMP, Rabin-Karp and the Z-algorithm must report exactly the same positions on
  * seeded random texts. A small alphabet makes matches, overlaps and near-misses common; the
  * KMP prefix function and the Z-array are also cross-checked against their definitions.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class AlgorithmsMoreStringSearchAgreementTest {

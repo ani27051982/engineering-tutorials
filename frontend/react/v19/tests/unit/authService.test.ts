@@ -1,3 +1,8 @@
+/**
+ * Unit tests for authService.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { createAuthService } from '../../src/auth/authService';
 
 describe('authService (stand-in for a backend)', () => {

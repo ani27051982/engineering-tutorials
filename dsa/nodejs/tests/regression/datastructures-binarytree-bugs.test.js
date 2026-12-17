@@ -1,4 +1,6 @@
 // Named regression tests for the binary tree (contract section 6).
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { BinaryTree } from '../../datastructures/binarytree/binary-tree.js';

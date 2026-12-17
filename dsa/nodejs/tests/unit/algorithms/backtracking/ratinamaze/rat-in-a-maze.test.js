@@ -1,4 +1,6 @@
 // Unit tests for algorithms/backtracking/ratinamaze.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { ratInMaze } from '../../../../../algorithms/backtracking/ratinamaze/rat-in-a-maze.js';

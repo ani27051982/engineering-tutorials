@@ -9,6 +9,8 @@ import java.util.regex.Pattern;
  * @param amountMinor amount in minor units (cents; yen for JPY)
  * @param currency    ISO 4217 code, three upper-case letters
  * @param cardToken   the card, tokenised by the provider's client library
+ *
+ * @author Animesh Kumar Dubey
  */
 public record PaymentRequest(String merchantId, long amountMinor, String currency, String cardToken) {
 

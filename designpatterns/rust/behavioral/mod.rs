@@ -1,4 +1,6 @@
 //! Behavioral patterns: how objects share responsibility and talk to each other.
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod chainofresponsibility;
 pub mod command;

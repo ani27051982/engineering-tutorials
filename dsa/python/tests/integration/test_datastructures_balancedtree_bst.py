@@ -1,4 +1,7 @@
-"""Integration: AVL and red-black trees give the same in-order as the plain BST, under inserts and removes."""
+"""Integration: AVL and red-black trees give the same in-order as the plain BST, under inserts and removes.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

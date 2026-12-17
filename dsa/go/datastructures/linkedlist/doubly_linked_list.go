@@ -1,3 +1,8 @@
+// Generic doubly linked list with head and tail pointers, supporting constant-
+// time end operations, index-based access, removal and in-place reversal.
+//
+// Author: Animesh Kumar Dubey
+
 package linkedlist
 
 import (

@@ -10,6 +10,8 @@
 # Document keeps its sections in a list of Section R6 objects, so we supply a
 # private deep_clone() that walks that list. R6 reserves the name `clone`, so
 # the public entry point is Document$copy(), which always deep-copies.
+#
+# Author: Animesh Kumar Dubey
 
 #' A mutable section of a document: a heading and a vector of paragraphs.
 Section <- R6::R6Class(

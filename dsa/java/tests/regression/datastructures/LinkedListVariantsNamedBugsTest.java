@@ -12,7 +12,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Named regression tests for the doubly and circular linked lists. */
+/**
+ * Named regression tests for the doubly and circular linked lists.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class LinkedListVariantsNamedBugsTest {
 

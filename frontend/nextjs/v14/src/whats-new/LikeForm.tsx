@@ -1,3 +1,9 @@
+/**
+ * Server Component form showing the server-stored like count and posting to the
+ * addLike Server Action.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { SubmitButton } from '@/auth/SubmitButton';
 import { addLike } from './actions';
 import { getLikes } from './likes';

@@ -16,6 +16,8 @@
  * Behaviour matches `fixtures/regression/timeout.json`.
  *
  * @module microservices/timeout/timeout
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** A call did not answer within its timeout. `statusCode = 504`. */

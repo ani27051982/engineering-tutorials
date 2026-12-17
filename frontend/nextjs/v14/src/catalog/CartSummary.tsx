@@ -1,3 +1,9 @@
+/**
+ * Cart summary showing the item count and total price with a Clear cart button
+ * enabled after hydration.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useHydrated } from '@/layout/useHydrated';
 import { CartState, cartCount, cartTotalCents } from '@/logic/cart';
 import type { Product } from '@/logic/catalog';

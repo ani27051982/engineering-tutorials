@@ -1,3 +1,9 @@
+/**
+ * Demo that fetches a simulated quote and reads the promise with use inside a
+ * Suspense boundary.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Suspense, use, useState } from 'react';
 
 const QUOTES = ['Make it work, make it right, make it fast.', 'Simplicity is prerequisite for reliability.'];

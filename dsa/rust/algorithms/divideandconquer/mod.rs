@@ -12,6 +12,8 @@
 //! | [`quickselect`] | `quickselect` | O(n) average, O(n²) worst |
 //! | [`closestpair`] | `closest_pair` | O(n log n) |
 //! | [`strassen`] | `strassen`, `naive_multiply` | O(n^2.81), O(n³) |
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod closestpair;
 pub mod mergesort;

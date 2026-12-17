@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: datastructures hashtable map.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

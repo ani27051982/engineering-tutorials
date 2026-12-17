@@ -1,4 +1,7 @@
-"""Named regressions for the segment tree and the Fenwick tree."""
+"""Named regressions for the segment tree and the Fenwick tree.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

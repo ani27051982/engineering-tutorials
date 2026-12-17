@@ -1,3 +1,9 @@
+/**
+ * Demo component converting observables to promises with RxJS 7 firstValueFrom
+ * and lastValueFrom, including the empty-stream rejection.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
 import { EMPTY, firstValueFrom, lastValueFrom, of } from 'rxjs';
 

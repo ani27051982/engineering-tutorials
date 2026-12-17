@@ -4,6 +4,8 @@
 // need no change to existing types, and add-ons combine freely (even twice).
 //
 // Prices are integer cents and match fixtures/regression/decorator.json.
+//
+// Author: Animesh Kumar Dubey
 package decorator
 
 import (

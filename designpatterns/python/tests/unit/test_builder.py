@@ -1,4 +1,7 @@
-"""Unit tests for the Builder pattern (creational/builder)."""
+"""Unit tests for the Builder pattern (creational/builder).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

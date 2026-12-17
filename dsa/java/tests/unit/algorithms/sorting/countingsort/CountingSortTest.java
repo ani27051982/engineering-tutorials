@@ -16,6 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 /**
  * Unit tests for {@link CountingSort}. It sorts integer keys, so the generic {@code SortingContract}
  * checks (which also sort strings) are repeated here for integers.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("unit")
 class CountingSortTest {

@@ -1,6 +1,11 @@
 package microservices.apicomposition;
 
-/** Downstream: user profiles. A thrown {@link RuntimeException} means the call failed. */
+/**
+ * Downstream: user profiles. A thrown {@link RuntimeException} means the call
+ * failed.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @FunctionalInterface
 public interface UserService {
 

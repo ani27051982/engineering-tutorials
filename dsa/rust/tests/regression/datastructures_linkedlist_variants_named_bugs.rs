@@ -1,5 +1,7 @@
 //! Named regressions for the doubly and circular linked lists. Each test
 //! name states the bug; the comment says how the buggy version fails.
+//!
+//! Author: Animesh Kumar Dubey
 
 use dsa::datastructures::linkedlist::circular::CircularLinkedList;
 use dsa::datastructures::linkedlist::doubly::DoublyLinkedList;

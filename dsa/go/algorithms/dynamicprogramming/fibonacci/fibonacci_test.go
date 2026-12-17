@@ -1,3 +1,7 @@
+// Unit tests for fibonacci.go in the fibonacci package.
+//
+// Author: Animesh Kumar Dubey
+
 package fibonacci
 
 import (

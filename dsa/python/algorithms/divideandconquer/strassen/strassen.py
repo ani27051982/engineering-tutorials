@@ -1,4 +1,7 @@
-"""Strassen's matrix multiplication: seven half-size products instead of eight."""
+"""Strassen's matrix multiplication: seven half-size products instead of eight.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

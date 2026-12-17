@@ -1,6 +1,8 @@
 /**
  * Runs before every test file: boots Angular's testing platform in jsdom
  * (zone.js, TestBed) and resets the browser session between tests.
+ *
+ * @author Animesh Kumar Dubey
  */
 import 'jest-preset-angular/setup-jest';
 

@@ -1,3 +1,9 @@
+/**
+ * Presentational table listing revenue per category from a required signal
+ * input, loaded by the dashboard through @defer.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 import { CategoryRevenue } from '../core/logic/dashboard';

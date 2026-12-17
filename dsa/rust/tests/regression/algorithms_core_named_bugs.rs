@@ -2,6 +2,8 @@
 //! traversal, shortest paths, minimum spanning tree, graph ordering): one
 //! test per bug that is easy to reintroduce. Each name states the bug it
 //! guards against, and the comment says how the buggy version fails.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::with_small_stack;
 use dsa::algorithms::graphordering::kosaraju::kosaraju;

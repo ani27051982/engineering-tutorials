@@ -7,6 +7,8 @@ import java.util.List;
  *
  * @param lines the output lines, in order
  * @param steps the template steps that ran, in order ({@code open}, {@code header}, {@code row:1}, ...)
+ *
+ * @author Animesh Kumar Dubey
  */
 public record ExportResult(List<String> lines, List<String> steps) {
 

@@ -17,6 +17,8 @@
 //! [`run_template`], which is where the algorithm lives and which no
 //! implementor can change. Results match
 //! `designpatterns/fixtures/regression/templatemethod.json`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

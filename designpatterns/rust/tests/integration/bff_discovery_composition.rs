@@ -6,6 +6,8 @@
 //! answers, and `order.viewed` is published to a [`PubSubBroker`], where an
 //! analytics subscription on `order.*` polls and acknowledges it. In-process
 //! only: the standard library has no HTTP server (see `main.rs`).
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;

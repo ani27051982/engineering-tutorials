@@ -1,5 +1,7 @@
 # Regression: fixtures/regression/composite.json. A table name -> node per
 # case; a later dir/file op with the same name only replaces the table entry.
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("composite")
 

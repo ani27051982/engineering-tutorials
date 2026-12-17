@@ -15,6 +15,8 @@ import com.tutorials.ridesharing.geo.GeoPoint;
  * </pre>
  * Every intermediate value is an integer; each part is rounded down to a whole cent
  * and only the surge multiplication rounds half up.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class FareCalculator {
 

@@ -2,6 +2,8 @@
 #
 # Job sequencing with deadlines: unit-time jobs, each with a deadline and a
 # profit; schedule a subset for maximum total profit.
+#
+# Author: Animesh Kumar Dubey
 
 #' Read jobs into three vectors (private helper).
 #'

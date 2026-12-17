@@ -1,3 +1,9 @@
+/**
+ * NestJS service that checks credentials against the demo accounts with the
+ * shared logic and signs a JWT on success.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Account, DEMO_ACCOUNTS, User, authenticate } from '../logic/auth';

@@ -20,4 +20,6 @@
 // so the suite only runs with `go test -tags regression ./tests/regression/...`
 // (or `make test-regression`). This file has no constraint on purpose: it
 // keeps the folder a valid package when no tag is set.
+//
+// Author: Animesh Kumar Dubey
 package regression

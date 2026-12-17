@@ -1,5 +1,9 @@
 //go:build regression
 
+// Regression tests: gof2 fixtures.
+//
+// Author: Animesh Kumar Dubey
+
 package regression
 
 import (

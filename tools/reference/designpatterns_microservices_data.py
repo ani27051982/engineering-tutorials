@@ -12,6 +12,8 @@ teaching versions live in ``designpatterns/<language>/microservices/``.
 Every fixture is an operation script applied to fresh objects, and every
 result is an integer, a string, a boolean, a list, an object, ``None``
 ("returns nothing") or ``"error"`` ("must fail").
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -1,4 +1,7 @@
-"""Integration: segment tree and Fenwick tree agree with each other and with brute force on seeded random updates."""
+"""Integration: segment tree and Fenwick tree agree with each other and with brute force on seeded random updates.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

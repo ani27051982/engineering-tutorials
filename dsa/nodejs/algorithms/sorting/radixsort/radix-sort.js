@@ -2,6 +2,8 @@
  * LSD radix sort, base 10, for integer keys (negatives included).
  *
  * @module algorithms/sorting/radixsort/radix-sort
+ *
+ * @author Animesh Kumar Dubey
  */
 import { identityKey, integerKeys } from '../integer-keys.js';
 

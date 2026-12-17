@@ -2,6 +2,8 @@
 
 The same JSON is replayed by all six languages, so any drift from the Python
 reference in ``tools/generate_fixtures.py`` shows up here.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

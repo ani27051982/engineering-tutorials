@@ -1,3 +1,7 @@
+// Unit tests for the binarysearchonanswer package: example answers.
+//
+// Author: Animesh Kumar Dubey
+
 package binarysearchonanswer_test
 
 import (

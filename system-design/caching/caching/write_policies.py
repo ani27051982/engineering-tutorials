@@ -13,6 +13,8 @@ write-back     cache only; DB later (flush or eviction)    data loss if the cach
 
 :class:`FakeDatabase` counts every read and write so that the examples and the
 golden regression files can show the cost of each policy in numbers.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

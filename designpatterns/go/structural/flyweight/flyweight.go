@@ -6,6 +6,8 @@
 // reports how much memory the sharing saves.
 //
 // Behaviour matches fixtures/regression/flyweight.json.
+//
+// Author: Animesh Kumar Dubey
 package flyweight
 
 import (

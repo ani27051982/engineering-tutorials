@@ -11,6 +11,8 @@
 
 :class:`notifications.service.NotificationService` combines them and
 :mod:`notifications.http_api` serves it over HTTP.
+
+Author: Animesh Kumar Dubey
 """
 
 from notifications.channels import Channel, FakeProvider, Message, Priority, ProviderError

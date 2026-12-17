@@ -17,6 +17,8 @@ Tree rules (all checked by ``Directory.add``, which changes nothing on failure):
 Children are always visited in ordinal name order (``sorted`` on ``str``
 compares code points, never the locale), so listings are deterministic in
 every language. See ``designpatterns/contracts/gof1.md``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

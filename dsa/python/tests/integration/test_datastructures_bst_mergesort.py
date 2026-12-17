@@ -1,4 +1,7 @@
-"""Integration: BST in-order traversal equals merge sort of the distinct inserted values."""
+"""Integration: BST in-order traversal equals merge sort of the distinct inserted values.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

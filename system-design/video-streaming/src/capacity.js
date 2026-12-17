@@ -3,6 +3,8 @@
  * the numbers in the README are reproducible (and pinned by a golden file).
  * Every input is an assumption, stated in the README.
  * @module capacity
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { AUDIO_KBPS, LADDER } from './pipeline.js';

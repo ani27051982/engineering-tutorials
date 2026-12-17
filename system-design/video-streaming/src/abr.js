@@ -26,6 +26,8 @@
  * `simulateSession` plays a whole video against a throughput trace with
  * integer milliseconds, so its output can be pinned by a golden file.
  * @module abr
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Smooths per-segment throughput samples. */

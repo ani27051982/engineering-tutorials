@@ -1,4 +1,8 @@
-/** The statically generated page the on-demand ISR demo regenerates. */
+/**
+ * The statically generated page the on-demand ISR demo regenerates.
+ *
+ * @author Animesh Kumar Dubey
+ */
 export const ISR_PATH = '/whats-new/isr';
 
 /** The headline Next.js 12.x features this page explains, with the release that shipped them. */

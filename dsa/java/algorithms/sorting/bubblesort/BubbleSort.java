@@ -10,6 +10,8 @@ import java.util.List;
  * <p>Best O(n) (already sorted, thanks to the early exit), average and worst O(n^2) time, O(1)
  * extra space, stable. The method returns a <strong>new</strong> list and never modifies its
  * input.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class BubbleSort {
 

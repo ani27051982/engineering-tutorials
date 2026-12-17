@@ -3,7 +3,11 @@ package structural.facade;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Subsystem 1 of the facade lesson: stock levels per SKU. */
+/**
+ * Subsystem 1 of the facade lesson: stock levels per SKU.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class Inventory {
 
     private final Map<String, Integer> stock = new HashMap<>();

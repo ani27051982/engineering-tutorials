@@ -1,5 +1,7 @@
 # Named regressions for the deployment patterns. Each test name is the bug;
 # the comment says how it would creep back in.
+#
+# Author: Animesh Kumar Dubey
 
 ok_app <- function(request) http_response(200L, "ok")
 

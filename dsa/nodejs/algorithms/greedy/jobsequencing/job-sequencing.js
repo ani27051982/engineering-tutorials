@@ -2,6 +2,8 @@
  * Job sequencing with deadlines: unit-time jobs, most profitable first, each in the latest free slot.
  *
  * @module algorithms/greedy/jobsequencing/job-sequencing
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

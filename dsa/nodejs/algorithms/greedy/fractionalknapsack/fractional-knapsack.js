@@ -2,6 +2,8 @@
  * Fractional knapsack: items may be split, so taking the best value per unit weight first is optimal.
  *
  * @module algorithms/greedy/fractionalknapsack/fractional-knapsack
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

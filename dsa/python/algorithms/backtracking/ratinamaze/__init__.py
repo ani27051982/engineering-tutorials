@@ -1,4 +1,7 @@
-"""Rat in a maze lesson. See README.md in this folder."""
+"""Rat in a maze lesson. See README.md in this folder.
+
+Author: Animesh Kumar Dubey
+"""
 
 from algorithms.backtracking.ratinamaze.rat_in_maze import rat_in_maze
 

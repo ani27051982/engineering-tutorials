@@ -2,6 +2,8 @@
  * Depth-first search on plain graph inputs.
  *
  * @module algorithms/graphtraversal/dfs/dfs
+ *
+ * @author Animesh Kumar Dubey
  */
 import { buildAdjacencyList, checkVertex } from '../../graphutil/adjacency.js';
 

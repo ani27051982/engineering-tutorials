@@ -17,6 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Named tests for data-structure bugs that are easy to reintroduce. Each method name says which
  * bug it guards against; the Javadoc says what the broken version did. New lessons put their own
  * named-bug tests in their own file next to this one.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class DatastructuresNamedBugsTest {

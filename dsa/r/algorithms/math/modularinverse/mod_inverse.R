@@ -1,6 +1,8 @@
 # algorithms/math/modularinverse/mod_inverse.R
 #
 # Modular inverse with the extended Euclidean algorithm.
+#
+# Author: Animesh Kumar Dubey
 
 #' The inverse of `a` modulo `m`: the `x` in `[1, m)` with `a * x = 1 (mod m)`.
 #'

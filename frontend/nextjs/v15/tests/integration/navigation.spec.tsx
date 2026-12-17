@@ -3,6 +3,8 @@
  * 15.3 Link dispatches straight to the router's action queue instead of
  * calling router.push, so the test watches that dispatch: clicking a nav
  * link must start a client-side navigation, not reload the page.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { render, screen, within } from '@testing-library/react';
 import { dispatchNavigateAction } from 'next/dist/client/components/app-router-instance';

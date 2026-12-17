@@ -16,7 +16,11 @@ import java.time.Instant;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Example 3 (replay) and example 4 (snapshots every N events). */
+/**
+ * Example 3 (replay) and example 4 (snapshots every N events).
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class AccountRepositoryTest {
 

@@ -1,3 +1,8 @@
+/**
+ * Integration tests for auth-guard.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ExecutionContext, INestApplication, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';

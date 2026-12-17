@@ -1,3 +1,7 @@
+// Unit tests for linked_list.go in the linkedlist package.
+//
+// Author: Animesh Kumar Dubey
+
 package linkedlist
 
 import (

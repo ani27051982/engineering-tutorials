@@ -1,3 +1,7 @@
+// Unit tests for distributedtracing.go in the distributedtracing package.
+//
+// Author: Animesh Kumar Dubey
+
 package distributedtracing_test
 
 import (

@@ -1,5 +1,7 @@
 // Package exponentialsearch implements exponential (galloping, doubling)
 // search on a sorted slice.
+//
+// Author: Animesh Kumar Dubey
 package exponentialsearch
 
 import "cmp"

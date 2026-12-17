@@ -1,3 +1,8 @@
+// URL normalisation into one canonical form for crawl identity, plus host
+// extraction and a concurrency-safe set of seen URLs.
+//
+// Author: Animesh Kumar Dubey
+
 package crawler
 
 import (

@@ -1,6 +1,8 @@
 # Integration (DS): AVL, red-black and the unbalanced BST hold the same keys,
 # so their in-order traversals agree after any sequence of inserts and
 # removes; only the shapes (and heights) differ.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("AVL and red-black in-order equal the BST in-order on seeded random edits", {
   set.seed(301)

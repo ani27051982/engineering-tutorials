@@ -1,4 +1,7 @@
-"""Unit tests for :class:`datastructures.disjointset.DisjointSet`."""
+"""Unit tests for :class:`datastructures.disjointset.DisjointSet`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

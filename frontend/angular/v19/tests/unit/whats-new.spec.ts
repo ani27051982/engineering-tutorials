@@ -1,3 +1,8 @@
+/**
+ * Unit tests for whats-new.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { TestBed } from '@angular/core/testing';
 
 import { AfterRenderEffectDemoComponent } from '../../src/app/whats-new/after-render-effect-demo.component';

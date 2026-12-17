@@ -1,4 +1,7 @@
-"""Unit tests for the State pattern (behavioral/state)."""
+"""Unit tests for the State pattern (behavioral/state).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

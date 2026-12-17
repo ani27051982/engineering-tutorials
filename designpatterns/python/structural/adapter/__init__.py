@@ -1,4 +1,7 @@
-"""Adapter pattern: ``FahrenheitToCelsiusAdapter`` fits a legacy sensor to ``TemperatureSensor``."""
+"""Adapter pattern: ``FahrenheitToCelsiusAdapter`` fits a legacy sensor to ``TemperatureSensor``.
+
+Author: Animesh Kumar Dubey
+"""
 
 from structural.adapter.temperature import (
     CelsiusSensor,

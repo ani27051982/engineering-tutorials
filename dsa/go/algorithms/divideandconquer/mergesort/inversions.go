@@ -2,6 +2,8 @@
 // also COUNTS INVERSIONS: pairs that are out of order. The plain sorting
 // lesson lives in algorithms/sorting/mergesort; this one is about using the
 // merge step to answer a question the sort alone does not.
+//
+// Author: Animesh Kumar Dubey
 package mergesort
 
 // Result is what MergeSortCountInversions returns. The JSON tags match the

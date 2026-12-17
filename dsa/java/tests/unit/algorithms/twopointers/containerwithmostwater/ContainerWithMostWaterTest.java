@@ -8,7 +8,11 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Unit tests for {@link ContainerWithMostWater}. */
+/**
+ * Unit tests for {@link ContainerWithMostWater}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class ContainerWithMostWaterTest {
 

@@ -1,3 +1,9 @@
+/**
+ * Client button that calls router.refresh in a transition to re-render the
+ * route's Server Components while keeping client state.
+ *
+ * @author Animesh Kumar Dubey
+ */
 'use client';
 
 import { useRouter } from 'next/navigation';

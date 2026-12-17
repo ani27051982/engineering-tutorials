@@ -1,4 +1,7 @@
-"""Regression: replay datastructures/string.json: the ``builder`` op scripts and the five function keys."""
+"""Regression: replay datastructures/string.json: the ``builder`` op scripts and the five function keys.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

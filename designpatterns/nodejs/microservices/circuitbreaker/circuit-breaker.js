@@ -16,6 +16,8 @@
  * (`fixtures/regression/circuitbreaker.json`).
  *
  * @module microservices/circuitbreaker/circuit-breaker
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Breaker states. */

@@ -15,6 +15,8 @@
 #
 # Every loop over the ring is bounded by `count`, never by "until NULL": a
 # circular list has no NULL to stop at, so an unbounded loop never ends.
+#
+# Author: Animesh Kumar Dubey
 
 #' Circular singly linked list with a tail pointer only.
 #'

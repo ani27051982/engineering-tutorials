@@ -1,4 +1,6 @@
 // Integration 3: BFS (built on the tutorial Queue), DFS and Dijkstra agree on reachability.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { bfs } from '../../algorithms/graphtraversal/bfs/bfs.js';

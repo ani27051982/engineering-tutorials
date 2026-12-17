@@ -3,6 +3,8 @@
 //! A single enum keeps the lessons simple: a learner sees the same error
 //! names in the dynamic array, the stack and the graph, and code that mixes
 //! topics (see the integration tests) can propagate errors with `?`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

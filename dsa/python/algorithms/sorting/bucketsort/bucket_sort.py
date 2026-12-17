@@ -1,6 +1,8 @@
 """Bucket sort for integer keys: ``n`` equal-width buckets over ``[min, max]``, insertion sort inside.
 
 Returns a NEW list; the input is never mutated.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

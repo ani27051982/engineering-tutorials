@@ -17,6 +17,8 @@ every author who ever published as a celebrity (``pulled_authors``) and keeps
 pulling them; the merge drops the duplicates that appear when an author has
 both pushed and pulled posts. (A production system would run a backfill job
 to push those posts and forget the author again.)
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

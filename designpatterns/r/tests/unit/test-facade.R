@@ -1,4 +1,6 @@
 # Unit tests: Facade (OrderFacade over inventory, payment, shipping).
+#
+# Author: Animesh Kumar Dubey
 
 #' Fresh subsystems and a facade over them.
 make_world <- function(stock = list(BOOK = 5), declined = character(), online = TRUE) {

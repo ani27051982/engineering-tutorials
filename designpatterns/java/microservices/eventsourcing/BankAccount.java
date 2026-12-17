@@ -14,6 +14,8 @@ import java.util.List;
  * @param balanceCents balance in cents
  * @param open whether the account is open
  * @param version number of events applied (0 = the account does not exist)
+ *
+ * @author Animesh Kumar Dubey
  */
 public record BankAccount(String accountId, String owner, long balanceCents, boolean open, long version) {
 

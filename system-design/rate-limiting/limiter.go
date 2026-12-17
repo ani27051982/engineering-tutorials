@@ -5,6 +5,8 @@
 // keeps independent state per key (a client id, an API key, an IP), reads
 // time only through an injected Clock, and is safe for concurrent use.
 // Middleware turns any of them into HTTP 429 responses with Retry-After.
+//
+// Author: Animesh Kumar Dubey
 package ratelimit
 
 import (

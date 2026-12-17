@@ -1,3 +1,9 @@
+/**
+ * Public decorator and metadata key that let a route, controller or resolver
+ * skip the global JWT guard.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { SetMetadata } from '@nestjs/common';
 
 /** Metadata key the JwtAuthGuard looks for. */

@@ -2,6 +2,8 @@
 # algorithms/shortestpath: dijkstra, bellman_ford, floyd_warshall and
 # astar_grid. JSON null ("no value") is NA in R. "error" in a fixture means
 # the call must fail.
+#
+# Author: Animesh Kumar Dubey
 
 fixture <- read_fixture("algorithms/shortestpath.json")
 

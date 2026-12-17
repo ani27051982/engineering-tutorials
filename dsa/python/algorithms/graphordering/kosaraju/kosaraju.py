@@ -1,4 +1,7 @@
-"""Kosaraju's strongly connected components: DFS finish order, then DFS on the transposed graph."""
+"""Kosaraju's strongly connected components: DFS finish order, then DFS on the transposed graph.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

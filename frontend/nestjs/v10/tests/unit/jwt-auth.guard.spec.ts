@@ -1,3 +1,8 @@
+/**
+ * Unit tests for jwt-auth.guard.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Controller, ExecutionContext, Get, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';

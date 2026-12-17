@@ -11,6 +11,8 @@ the factory, callers would construct duplicates and the sharing would be lost.
 
 :meth:`Forest.memory_estimate` turns the saving into numbers with a simple,
 deterministic cost model (see ``designpatterns/contracts/gof1.md``).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

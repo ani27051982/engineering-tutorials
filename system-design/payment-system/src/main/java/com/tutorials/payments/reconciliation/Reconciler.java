@@ -27,6 +27,8 @@ import java.util.function.Function;
  * </ul>
  * Reconciliation is how a payment system finds the bugs and outages that every other
  * safeguard missed; real systems run it daily and alert on any discrepancy.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Reconciler {
 

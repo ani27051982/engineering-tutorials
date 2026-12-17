@@ -1,3 +1,7 @@
+// Unit tests for heap_sort.go in the heapsort package.
+//
+// Author: Animesh Kumar Dubey
+
 package heapsort
 
 import (

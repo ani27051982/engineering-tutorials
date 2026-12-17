@@ -7,6 +7,8 @@ behaviour change in the caches therefore shows up as a readable JSON diff.
 Operation scripts follow the repo's fixture encoding (CONTRIBUTING.md): ``ops``
 is a list of ``[operation, ...args]`` on one fresh object and ``expected[i]``
 is the result of ``ops[i]`` (``null`` for mutators).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.divideandconquer.mergesort`."""
+"""Unit tests for :mod:`algorithms.divideandconquer.mergesort`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

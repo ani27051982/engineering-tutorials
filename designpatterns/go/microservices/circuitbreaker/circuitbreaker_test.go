@@ -1,3 +1,7 @@
+// Unit tests for circuitbreaker.go in the circuitbreaker package.
+//
+// Author: Animesh Kumar Dubey
+
 package circuitbreaker_test
 
 import (

@@ -1,3 +1,8 @@
+/**
+ * Unit tests for auth.service.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { TestBed } from '@angular/core/testing';
 
 import { AuthService, readStoredUser, SESSION_KEY } from '../../src/app/auth/auth.service';

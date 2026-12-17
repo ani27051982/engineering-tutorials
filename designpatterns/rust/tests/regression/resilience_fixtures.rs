@@ -1,6 +1,8 @@
 //! Fixture replay for the resilience lessons: bulkhead, ratelimiter,
 //! timeout, fallback and healthcheck. Every result is turned into the JSON
 //! value the fixture expects (`"error"` for a failure) and compared whole.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;

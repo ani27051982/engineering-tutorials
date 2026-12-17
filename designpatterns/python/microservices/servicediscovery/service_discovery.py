@@ -13,6 +13,8 @@ crashes), so callers cannot hard-code addresses. Instead:
 
 Behaviour matches ``fixtures/regression/servicediscovery.json``. Time comes
 from an injected millisecond clock, so tests never sleep.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

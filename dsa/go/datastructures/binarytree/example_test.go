@@ -1,3 +1,8 @@
+// Runnable examples for the binarytree package, shown in its Go documentation
+// and checked by go test.
+//
+// Author: Animesh Kumar Dubey
+
 package binarytree_test
 
 import (

@@ -19,6 +19,8 @@
 //! assert_eq!(forest.draw()[0], "Oak [green, rough] at (0, 0)");
 //! assert_eq!(forest.memory_estimate().saved, 4987);
 //! ```
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::RefCell;
 use std::collections::HashMap;

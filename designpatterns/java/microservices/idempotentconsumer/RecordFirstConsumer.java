@@ -11,6 +11,8 @@ import java.util.Set;
  * <p>If the handler fails after the id was recorded, the broker redelivers the message, this
  * consumer sees a known id and skips it: the effect is lost for good. Kept so the tests can show
  * the bug next to {@link IdempotentMessageConsumer}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class RecordFirstConsumer {
 

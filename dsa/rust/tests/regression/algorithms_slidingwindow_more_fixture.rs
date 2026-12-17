@@ -1,6 +1,8 @@
 //! `algorithms/slidingwindow.json`: maximum sum of a size-k window,
 //! longest substring without repeats (substring and length) and minimum
 //! window substring. `"error"` means the call must return `Err`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::{field, int, ints, list, load, result, text};
 use dsa::algorithms::slidingwindow::longestsubstringwithoutrepeats::longest_substring_without_repeats;

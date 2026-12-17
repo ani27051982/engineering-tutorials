@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.math.modularinverse`."""
+"""Unit tests for :mod:`algorithms.math.modularinverse`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

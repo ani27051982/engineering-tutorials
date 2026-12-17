@@ -1,3 +1,9 @@
+/**
+ * API route that triggers on-demand ISR by calling res.revalidate on the
+ * what's-new ISR page.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { ISR_PATH } from '@/whats-new/features';
 

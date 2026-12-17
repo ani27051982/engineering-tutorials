@@ -8,6 +8,8 @@ package com.tutorials.payments.psp;
  * @param amountMinor    amount in minor units
  * @param currency       ISO 4217 code
  * @param cardToken      a token for the card (never the card number itself)
+ *
+ * @author Animesh Kumar Dubey
  */
 public record ChargeRequest(String idempotencyKey, long amountMinor, String currency, String cardToken) {
 }

@@ -18,6 +18,8 @@
  * must not change.
  *
  * @module behavioral/templatemethod/data-exporter
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Thrown for empty columns, a row of the wrong width or an unknown format. */

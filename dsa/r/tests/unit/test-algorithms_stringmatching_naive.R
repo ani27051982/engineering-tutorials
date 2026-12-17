@@ -1,4 +1,6 @@
 # Unit tests: algorithms/stringmatching/naive (naive_search)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("naive_search finds every occurrence, overlapping included", {
   expect_identical(naive_search("aaaaa", "aa"), c(0, 1, 2, 3))

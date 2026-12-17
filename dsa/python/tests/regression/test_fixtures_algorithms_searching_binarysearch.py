@@ -2,6 +2,8 @@
 
 ``sorted_search`` (``binary_search`` and ``lower_bound``) and ``search_rotated``.
 The pre-expansion ``cases`` key stays in ``test_fixtures_algorithms_searching.py``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

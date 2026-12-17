@@ -2,6 +2,8 @@
  * Test helpers (not a test file: the Makefile only runs *.test.js): start
  * the real server on 127.0.0.1 with an OS-chosen port, call it with fetch,
  * and read its Server-Sent Events stream with node:http and SseParser.
+ *
+ * @author Animesh Kumar Dubey
  */
 import http from 'node:http';
 import { buildApp } from '../../src/index.js';

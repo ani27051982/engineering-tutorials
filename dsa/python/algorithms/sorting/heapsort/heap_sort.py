@@ -1,6 +1,8 @@
 """Heap sort: build a binary max-heap inside the list, then move the max to the end.
 
 Returns a NEW list; the input is never mutated.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

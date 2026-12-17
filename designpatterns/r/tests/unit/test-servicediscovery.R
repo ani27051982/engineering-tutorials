@@ -1,4 +1,6 @@
 # Unit tests: Service Discovery (registry with TTL + round-robin client).
+#
+# Author: Animesh Kumar Dubey
 
 #' A registry on a fake clock; set clock$now to move time.
 new_registry <- function(ttl = 1000) {

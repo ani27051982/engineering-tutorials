@@ -21,6 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * exactly a BFS reachable set; an acyclic graph (a forest) is always bipartite; a bipartite
  * colouring gives the two ends of every edge different colours, and its colours match the parity
  * of BFS distances (unweighted Dijkstra) from each component's smallest vertex.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class AlgorithmsCoreGraphTraversalTest {

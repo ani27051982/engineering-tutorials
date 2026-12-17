@@ -1,3 +1,9 @@
+/**
+ * Presentational table component listing revenue per category, receiving its
+ * rows through a required input.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NgFor } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 

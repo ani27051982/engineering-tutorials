@@ -26,6 +26,8 @@ import java.util.Objects;
  *
  * <p>Complexity: build O(n); rangeSum, rangeMin, update O(log n); get, size O(1); toList O(n).
  * Space O(4n).
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class SegmentTree {
 

@@ -5,6 +5,8 @@ import java.util.List;
 /**
  * Load, decide, append: the application service around {@link BankAccount}. One stream per
  * account, named by the account id.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class AccountService {
 

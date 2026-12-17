@@ -2,6 +2,8 @@
  * One error type for the whole lesson, carrying the HTTP status it maps to,
  * plus a deterministic id source.
  * @module errors
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** An error that maps to an HTTP status. */

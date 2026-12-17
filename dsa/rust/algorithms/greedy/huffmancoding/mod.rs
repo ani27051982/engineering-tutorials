@@ -4,6 +4,8 @@
 //! rare ones long codes, and no code is a prefix of another, so a bit
 //! stream decodes unambiguously. Greedy: repeatedly merge the two least
 //! frequent subtrees. O(n log n) with a binary heap.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashSet};

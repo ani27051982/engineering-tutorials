@@ -13,6 +13,8 @@
 # Invariants: the diagonal is all FALSE (no self-loops); for an undirected
 # graph cells == t(cells); edge_count equals the number of TRUE cells
 # (directed) or half of it (undirected).
+#
+# Author: Animesh Kumar Dubey
 
 #' Graph on vertices 0..n-1 stored as an adjacency matrix (same interface as AdjacencyListGraph).
 #'

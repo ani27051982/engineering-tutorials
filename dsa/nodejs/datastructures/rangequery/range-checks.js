@@ -3,6 +3,8 @@
  * both reject exactly the same queries. Not re-exported from the topic barrel.
  *
  * @module datastructures/rangequery/range-checks
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

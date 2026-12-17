@@ -10,6 +10,8 @@
 //! Simplified compared with CPython: `MIN_RUN` is fixed at 32 and there is
 //! no galloping mode. The run-stack rules are the corrected ones (the
 //! original 2002 rule missed a case, found by formal verification in 2015).
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cmp::Ordering;
 

@@ -1,6 +1,8 @@
 # Integration (DS): trie autocomplete equals filtering a sorted word list.
 # The reference list is sorted with sort(method = "radix"), which is byte
 # (C-locale) order, the order autocomplete promises ("B" < "a" < "ab").
+#
+# Author: Animesh Kumar Dubey
 
 test_that("autocomplete equals the sorted words that start with the prefix", {
   set.seed(201)

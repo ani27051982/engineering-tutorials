@@ -2,6 +2,8 @@
 
 An invalid input matrix (``[[]]`` or ragged rows) is rejected when the
 ``Matrix`` is built, so the whole call, construction included, must fail.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

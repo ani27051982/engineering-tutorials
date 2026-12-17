@@ -19,6 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * Named tests for sorting bugs that are easy to (re)introduce. Each method name says which bug
  * it guards against; the Javadoc says what the broken version did.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class CoreSortingNamedBugsTest {

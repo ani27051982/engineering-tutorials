@@ -4,6 +4,8 @@ package algorithms.searching.binarysearchonanswer;
  * Binary search on the answer: when a yes/no predicate over candidate answers flips exactly
  * once (true, true, ..., true, false, ..., false), binary search finds the flip point in
  * O(log range) predicate evaluations, without any sorted array in sight.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class BinarySearchOnAnswer {
 

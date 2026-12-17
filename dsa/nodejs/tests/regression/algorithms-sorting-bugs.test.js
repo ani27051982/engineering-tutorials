@@ -1,5 +1,7 @@
 // Named regression tests for SORTING bugs that are easy to reintroduce.
 // The test name says which bug; the comment says what the broken version did.
+//
+// Author: Animesh Kumar Dubey
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { bubbleSort } from '../../algorithms/sorting/bubblesort/bubble-sort.js';

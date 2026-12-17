@@ -3,6 +3,8 @@
 Two remotes (a basic one for the TV, an advanced one for the radio) publish
 the device status after every press on one EventBus. A "display" subscriber
 shows what happened; it never knows which remote or device produced it.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

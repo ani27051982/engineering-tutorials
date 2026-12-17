@@ -1,4 +1,6 @@
 //! Named regressions for union-find.
+//!
+//! Author: Animesh Kumar Dubey
 
 use dsa::datastructures::disjointset::DisjointSet;
 

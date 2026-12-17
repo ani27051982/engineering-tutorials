@@ -1,3 +1,8 @@
+/**
+ * Unit tests for load-state.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { of, Subject, throwError, toArray } from 'rxjs';
 
 import { LoadState, toLoadState } from '../../src/app/shared/load-state';

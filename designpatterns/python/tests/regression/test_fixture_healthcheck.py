@@ -1,4 +1,7 @@
-"""Regression: every case in fixtures/regression/healthcheck.json."""
+"""Regression: every case in fixtures/regression/healthcheck.json.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

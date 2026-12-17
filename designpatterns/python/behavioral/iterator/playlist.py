@@ -12,6 +12,8 @@ works in a ``for`` loop. ``has_next()`` never advances, and ``next()`` on an
 exhausted iterator raises ``IteratorExhaustedError``.
 
 Behaviour matches ``fixtures/regression/iterator.json``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

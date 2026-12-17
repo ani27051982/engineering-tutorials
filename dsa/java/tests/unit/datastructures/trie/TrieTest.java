@@ -15,7 +15,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Unit tests for {@link Trie}. */
+/**
+ * Unit tests for {@link Trie}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class TrieTest {
 

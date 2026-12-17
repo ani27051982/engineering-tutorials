@@ -5,6 +5,8 @@ unbalanced BST built from sorted input degenerates into a linked list of
 height n, and a recursive walk would then need n stack frames; CPython stops at
 about 1000. The iterative versions behave identically on small trees and keep
 working on degenerate ones (see the named regression test).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

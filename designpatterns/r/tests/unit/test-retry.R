@@ -1,4 +1,6 @@
 # Unit tests: Retry with exponential backoff (injected sleeper).
+#
+# Author: Animesh Kumar Dubey
 
 #' Function that fails or succeeds per scripted outcome ("ok" = success).
 flaky <- function(outcomes) {

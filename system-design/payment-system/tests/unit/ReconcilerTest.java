@@ -18,7 +18,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Example 4: reconciliation of the ledger against the provider's settlement report. */
+/**
+ * Example 4: reconciliation of the ledger against the provider's settlement
+ * report.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class ReconcilerTest {
 

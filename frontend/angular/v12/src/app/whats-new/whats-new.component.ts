@@ -1,3 +1,9 @@
+/**
+ * What's new page for Angular 12 that hosts the nullish, min/max and
+ * HttpContext demos and lists tooling changes.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, VERSION } from '@angular/core';
 
 /**

@@ -1,4 +1,7 @@
-"""Unit tests for the Health Check pattern (microservices/healthcheck)."""
+"""Unit tests for the Health Check pattern (microservices/healthcheck).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

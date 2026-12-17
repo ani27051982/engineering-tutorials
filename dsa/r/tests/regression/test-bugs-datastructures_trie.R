@@ -1,4 +1,6 @@
 # Regression: named bugs in the trie (contract section 8).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("trie_delete_prunes_dead_branches", {
   t <- Trie$new()

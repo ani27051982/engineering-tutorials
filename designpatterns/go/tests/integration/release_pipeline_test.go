@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: release pipeline.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

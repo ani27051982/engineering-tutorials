@@ -19,6 +19,8 @@
 //!
 //! Variant in this folder: [`deque`], a double-ended queue on the same kind
 //! of ring buffer.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::DsaError;
 

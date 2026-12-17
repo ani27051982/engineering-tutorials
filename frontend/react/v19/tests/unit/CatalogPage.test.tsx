@@ -1,3 +1,8 @@
+/**
+ * Unit tests for CatalogPage.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { CatalogPage } from '../../src/catalog/CatalogPage';

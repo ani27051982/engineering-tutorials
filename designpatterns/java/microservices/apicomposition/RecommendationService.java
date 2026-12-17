@@ -2,7 +2,12 @@ package microservices.apicomposition;
 
 import java.util.List;
 
-/** Downstream: product recommendations (nice to have). A thrown {@link RuntimeException} means the call failed. */
+/**
+ * Downstream: product recommendations (nice to have). A thrown {@link
+ * RuntimeException} means the call failed.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @FunctionalInterface
 public interface RecommendationService {
 

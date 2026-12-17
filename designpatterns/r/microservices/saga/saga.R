@@ -10,6 +10,8 @@
 # Compensation failures are recorded as "undo_failed:<step>" and the
 # orchestrator keeps compensating the remaining steps; the saga then ends in
 # status COMPENSATION_FAILED, which in a real system pages a human.
+#
+# Author: Animesh Kumar Dubey
 
 #' Define one saga step.
 #'

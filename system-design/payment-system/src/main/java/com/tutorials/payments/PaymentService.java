@@ -57,6 +57,8 @@ import java.util.concurrent.atomic.AtomicLong;
  *       step; on decline, {@code FAILED}; if every attempt timed out, {@code UNKNOWN}, to be
  *       resolved by a lookup or a webhook, never guessed.</li>
  * </ol>
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class PaymentService {
 

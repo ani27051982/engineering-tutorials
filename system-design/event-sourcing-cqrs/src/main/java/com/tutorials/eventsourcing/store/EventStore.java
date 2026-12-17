@@ -10,6 +10,8 @@ import java.util.function.Consumer;
  * <p>The store is the system of record. It only supports appending and reading:
  * no update, no delete. Corrections are new events (a refund is a deposit, not an
  * edit of the withdrawal), which is what gives event sourcing its audit trail.
+ *
+ * @author Animesh Kumar Dubey
  */
 public interface EventStore {
 

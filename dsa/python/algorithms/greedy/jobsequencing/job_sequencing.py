@@ -1,4 +1,7 @@
-"""Job sequencing with deadlines: most profitable first, each in the latest free slot."""
+"""Job sequencing with deadlines: most profitable first, each in the latest free slot.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

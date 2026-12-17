@@ -28,6 +28,8 @@ import java.util.Optional;
  * <p>Messages are returned oldest first, which makes the examples predictable; a
  * standard SQS queue only tries to keep order. Ids are {@code <queue>-1, <queue>-2, ...}
  * so tests need no random UUIDs. All public methods are synchronized.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class VisibilityQueue {
 

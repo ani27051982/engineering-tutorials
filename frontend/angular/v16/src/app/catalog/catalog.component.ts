@@ -1,3 +1,9 @@
+/**
+ * Standalone catalog page that turns the product request and typed filter form
+ * into signals with toSignal, reading query parameters as inputs.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NgFor, NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';

@@ -1,4 +1,7 @@
-"""Levenshtein edit distance, bottom-up with two rows."""
+"""Levenshtein edit distance, bottom-up with two rows.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

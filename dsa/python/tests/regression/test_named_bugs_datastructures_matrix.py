@@ -1,4 +1,7 @@
-"""Named regressions for the matrix operations."""
+"""Named regressions for the matrix operations.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

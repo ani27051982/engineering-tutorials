@@ -1,4 +1,7 @@
-"""Activity selection: the most non-overlapping intervals, earliest finish first."""
+"""Activity selection: the most non-overlapping intervals, earliest finish first.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

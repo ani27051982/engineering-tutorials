@@ -8,6 +8,8 @@
 # Sleeping and jitter are injected functions so tests run instantly and
 # deterministically (fixtures/regression/retry.json records the delays).
 # Retrying is only safe for idempotent operations; see the README.
+#
+# Author: Animesh Kumar Dubey
 
 #' Create a retry policy (an immutable configuration value).
 #'

@@ -6,6 +6,8 @@ package behavioral.memento;
  *
  * <p>Positions are {@code char} indices (UTF-16 code units); the shared fixtures are ASCII.
  * Behaviour matches {@code memento.json}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Editor {
 

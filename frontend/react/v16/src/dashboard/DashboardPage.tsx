@@ -1,3 +1,9 @@
+/**
+ * Hooks-based dashboard that loads orders with an abortable effect, shows
+ * memoised revenue statistics and a category table, and signs out.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { useEffect, useMemo, useState } from 'react';
 import { useHistory } from 'react-router-dom';
 import { useSession } from '../auth/session';

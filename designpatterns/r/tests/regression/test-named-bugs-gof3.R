@@ -1,5 +1,7 @@
 # Named regressions for Template Method, Visitor and Interpreter: each test
 # guards a bug that is easy to reintroduce. The test name says which bug.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("bug: a CSV quote inside a value must be doubled", {
   # Wrapping the value in quotes without doubling the inner ones ends the

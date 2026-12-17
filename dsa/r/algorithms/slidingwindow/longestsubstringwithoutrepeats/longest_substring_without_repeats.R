@@ -1,6 +1,8 @@
 # algorithms/slidingwindow/longestsubstringwithoutrepeats/longest_substring_without_repeats.R
 #
 # Variable-size sliding window with a "last seen at" table.
+#
+# Author: Animesh Kumar Dubey
 
 #' Longest substring whose characters are all distinct (leftmost on ties).
 #'

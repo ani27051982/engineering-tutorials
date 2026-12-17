@@ -6,6 +6,8 @@ import java.util.List;
 /**
  * Knuth-Morris-Pratt string matching: the prefix function tells how far the pattern can shift
  * after a mismatch, so the text is never re-read. O(n + m) time.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class KnuthMorrisPratt {
 

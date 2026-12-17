@@ -17,6 +17,8 @@ import structural.decorator.CoffeeShop;
 /**
  * Decorator (drink price) + Strategy (promotion) + Factory Method (notification) + Builder
  * (webhook request) composed into one small coffee-ordering flow.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class CoffeeOrderFlowTest {

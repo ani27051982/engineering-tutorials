@@ -1,5 +1,7 @@
 //! Named regressions for the math lessons. Each test name states the bug it
 //! guards against.
+//!
+//! Author: Animesh Kumar Dubey
 
 use dsa::algorithms::math::fastpower::fast_power;
 use dsa::algorithms::math::gcdlcm::{gcd, lcm};

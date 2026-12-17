@@ -32,6 +32,8 @@
 //! assert_eq!(consumer.acked(), ["m2"]);
 //! assert_eq!(dlq.entries()[0].attempts, 3);
 //! ```
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::VecDeque;
 use std::fmt;

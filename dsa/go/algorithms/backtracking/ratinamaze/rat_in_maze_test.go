@@ -1,3 +1,7 @@
+// Unit tests for rat_in_maze.go in the ratinamaze package.
+//
+// Author: Animesh Kumar Dubey
+
 package ratinamaze
 
 import (

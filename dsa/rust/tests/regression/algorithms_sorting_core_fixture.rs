@@ -4,6 +4,8 @@
 //! `stable_algorithms`, through its `_by_key` function), plus the original
 //! `cases` for the six sorts added with them. (`cases` for the first five
 //! sorts stays in `algorithms_sorting_fixture.rs`.)
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::core_regression_helpers::name;
 use crate::support::{check_sorting_fixture, field, int, ints, list, load, text, Sorter};

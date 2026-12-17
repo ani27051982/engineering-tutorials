@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.dynamicprogramming.longestincreasingsubsequence`."""
+"""Unit tests for :mod:`algorithms.dynamicprogramming.longestincreasingsubsequence`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

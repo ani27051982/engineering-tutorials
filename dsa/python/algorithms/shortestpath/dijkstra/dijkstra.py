@@ -1,4 +1,7 @@
-"""Dijkstra's single-source shortest paths on plain graph inputs, with a binary heap."""
+"""Dijkstra's single-source shortest paths on plain graph inputs, with a binary heap.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

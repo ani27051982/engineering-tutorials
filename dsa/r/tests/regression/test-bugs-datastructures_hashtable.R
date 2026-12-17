@@ -1,4 +1,6 @@
 # Regression: named bugs in the hash tables (contract section 4).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("probing_remove_leaves_tombstone_not_empty", {
   # Bug: remove() empties the slot, cutting the probe chain 1 -> 9 -> 17.

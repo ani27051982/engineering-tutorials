@@ -1,5 +1,7 @@
 // Package nqueens places n queens on an n x n chessboard so that no two
 // attack each other, by backtracking row by row.
+//
+// Author: Animesh Kumar Dubey
 package nqueens
 
 import (

@@ -1,6 +1,8 @@
 // Package minimumwindowsubstring finds the shortest substring that contains
 // every character of a pattern (with multiplicity), with an expand/shrink
 // sliding window.
+//
+// Author: Animesh Kumar Dubey
 package minimumwindowsubstring
 
 // MinimumWindowSubstring returns the shortest substring of s that contains

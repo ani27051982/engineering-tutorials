@@ -1,4 +1,6 @@
 // Integration 6: removeDuplicates(mergeSort(xs)) equals the BST in-order of xs.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { BinarySearchTree } from '../../datastructures/binarysearchtree/binary-search-tree.js';

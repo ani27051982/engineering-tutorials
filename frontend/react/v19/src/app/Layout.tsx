@@ -1,3 +1,9 @@
+/**
+ * Page frame with NavLink navigation, a signed-in status line from the session
+ * hook and an Outlet for nested routes.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NavLink, Outlet } from 'react-router';
 import { useSession } from '../auth/session';
 

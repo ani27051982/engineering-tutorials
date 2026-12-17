@@ -1,6 +1,8 @@
 /**
  * Named regressions: each test guards against a specific bug that is easy
  * to reintroduce. The test name says which one.
+ *
+ * @author Animesh Kumar Dubey
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';

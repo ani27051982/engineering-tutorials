@@ -1,6 +1,11 @@
 package microservices.outbox;
 
-/** Where the relay sends events: a message broker in production, an event bus in the tests. */
+/**
+ * Where the relay sends events: a message broker in production, an event bus in
+ * the tests.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @FunctionalInterface
 public interface EventPublisher {
 

@@ -1,4 +1,6 @@
 # Regression: named bugs in the backtracking lessons.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("n_queens checks both diagonal directions", {
   # Bug: checking only one diagonal accepts attacking queens.

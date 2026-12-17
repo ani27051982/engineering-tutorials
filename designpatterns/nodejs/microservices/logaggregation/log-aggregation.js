@@ -16,6 +16,8 @@
  * in `designpatterns/contracts/microservices_observability.md`.
  *
  * @module microservices/logaggregation/log-aggregation
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Levels in increasing severity; the index is the rank. */

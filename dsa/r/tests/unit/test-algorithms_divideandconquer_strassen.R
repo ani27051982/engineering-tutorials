@@ -1,4 +1,6 @@
 # Unit tests: algorithms/divideandconquer/strassen (strassen)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("strassen multiplies 1x1 and 2x2 matrices", {
   expect_identical(strassen(list(3), list(-4)), matrix(-12, 1, 1))

@@ -9,6 +9,8 @@ import java.util.Optional;
  * integers (at most 18 digits) or booleans. Anything else (null, fractions, exponents, nested
  * objects, arrays, trailing text) makes the line unparseable. The JDK has no JSON parser, and log
  * lines need no more than this.
+ *
+ * @author Animesh Kumar Dubey
  */
 final class FlatJsonParser {
 

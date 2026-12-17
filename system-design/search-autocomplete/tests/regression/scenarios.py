@@ -4,6 +4,8 @@
 ``test_golden.py`` recomputes and compares. A change to the ranking, the decay
 arithmetic, the typo search or the shard boundaries shows up as a JSON diff:
 exactly the changes that would silently reshuffle what millions of users see.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

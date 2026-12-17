@@ -1,4 +1,7 @@
-"""Named regressions: each test is a bug that is easy to (re)introduce in an autocomplete system."""
+"""Named regressions: each test is a bug that is easy to (re)introduce in an autocomplete system.
+
+Author: Animesh Kumar Dubey
+"""
 
 import threading
 

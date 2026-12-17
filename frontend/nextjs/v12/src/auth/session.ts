@@ -5,6 +5,8 @@
  * payload is readable by anyone who has the cookie, so it holds nothing
  * secret; the signature means nobody can change it (or invent one) without
  * the server's secret. It is a tiny, dependency-free cousin of a JWT.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { Buffer } from 'buffer';
 import { createHmac, timingSafeEqual } from 'crypto';

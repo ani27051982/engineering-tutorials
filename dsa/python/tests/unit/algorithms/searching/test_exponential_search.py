@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.searching.exponentialsearch`."""
+"""Unit tests for :mod:`algorithms.searching.exponentialsearch`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

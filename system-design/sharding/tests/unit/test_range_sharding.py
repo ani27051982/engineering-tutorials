@@ -1,4 +1,7 @@
-"""Unit tests for example 1, range sharding."""
+"""Unit tests for example 1, range sharding.
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

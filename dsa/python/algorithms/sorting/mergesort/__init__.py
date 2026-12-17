@@ -1,4 +1,7 @@
-"""Merge sort lesson. See README.md in this folder."""
+"""Merge sort lesson. See README.md in this folder.
+
+Author: Animesh Kumar Dubey
+"""
 
 from algorithms.sorting.mergesort.merge_sort import merge_sort
 

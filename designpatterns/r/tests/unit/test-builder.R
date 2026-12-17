@@ -1,4 +1,6 @@
 # Unit tests: Builder (HttpRequestBuilder).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("defaults: GET, 30 s timeout, no body", {
   req <- HttpRequestBuilder$new()$url("https://example.com")$build()

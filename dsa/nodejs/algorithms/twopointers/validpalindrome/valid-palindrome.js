@@ -2,6 +2,8 @@
  * Valid palindrome: pointers from both ends, skipping punctuation.
  *
  * @module algorithms/twopointers/validpalindrome/valid-palindrome
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

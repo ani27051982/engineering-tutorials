@@ -2,6 +2,8 @@
  * Activity selection: the largest set of non-overlapping activities, greedily by finish time.
  *
  * @module algorithms/greedy/activityselection/activity-selection
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

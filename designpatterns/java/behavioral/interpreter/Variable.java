@@ -6,6 +6,8 @@ import java.util.Map;
  * A name looked up in the context at evaluation time.
  *
  * @param name the variable name (case sensitive)
+ *
+ * @author Animesh Kumar Dubey
  */
 public record Variable(String name) implements Expression {
 

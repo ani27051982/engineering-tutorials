@@ -1,6 +1,8 @@
 """Named regressions: each test guards against one bug that is easy to reintroduce.
 
 The test name says which bug. Read the docstring before "fixing" a failure.
+
+Author: Animesh Kumar Dubey
 """
 
 import threading

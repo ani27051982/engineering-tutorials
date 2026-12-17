@@ -7,6 +7,8 @@ import java.util.List;
  *
  * @param items product cards
  * @param nextPage the next page number, or null at the end
+ *
+ * @author Animesh Kumar Dubey
  */
 public record MobileProductPage(List<MobileProductCard> items, Integer nextPage) {
 

@@ -16,6 +16,8 @@ import org.junit.jupiter.api.Test;
  * <p>It lives in the test tree (rather than as a {@code main} method) so that it
  * runs with the same classpath as the tests, Jackson included, with no extra
  * Maven plugin.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("golden")
 class GoldenFileGenerator {

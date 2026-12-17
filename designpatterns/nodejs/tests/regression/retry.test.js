@@ -1,5 +1,7 @@
 // Regression: fixtures/regression/retry.json
 // Outcomes past the end of the list count as failures (as in the reference).
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFixture } from '../helpers/fixtures.js';

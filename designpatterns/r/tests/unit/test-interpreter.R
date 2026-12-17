@@ -1,4 +1,6 @@
 # Unit tests: Interpreter (integer arithmetic expressions).
+#
+# Author: Animesh Kumar Dubey
 
 kinds <- function(tokens) vapply(tokens, function(t) t$kind, "")
 texts <- function(tokens) vapply(tokens, function(t) t$text, "")

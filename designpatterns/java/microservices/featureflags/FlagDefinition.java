@@ -13,6 +13,8 @@ import java.util.Set;
  * @param denylist users who always get false (checked after the allowlist)
  * @param rules attribute rules, first match wins
  * @param rolloutPercent share of users (by stable bucket) who get true, 0..100
+ *
+ * @author Animesh Kumar Dubey
  */
 public record FlagDefinition(String name, boolean enabled, boolean defaultValue, Set<String> allowlist,
                              Set<String> denylist, List<AttributeRule> rules, int rolloutPercent) {

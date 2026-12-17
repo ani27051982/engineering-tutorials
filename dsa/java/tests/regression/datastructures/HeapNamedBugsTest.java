@@ -12,7 +12,11 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Named regression tests for the heaps and the stable priority queue. */
+/**
+ * Named regression tests for the heaps and the stable priority queue.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class HeapNamedBugsTest {
 

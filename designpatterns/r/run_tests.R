@@ -5,6 +5,8 @@
 # test file runs in a child of it, so tests see the tutorial functions without
 # a package build. The process exits non-zero if any expectation fails or a
 # test errors, which is what `make` needs.
+#
+# Author: Animesh Kumar Dubey
 
 suppressPackageStartupMessages({
   library(testthat)

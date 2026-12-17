@@ -1,3 +1,9 @@
+/**
+ * React 15 what's-new page with a section per feature, each showing a live demo
+ * such as DOM output, SVG and PropTypes.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { Component } from 'react';
 import { CreateClassDemo } from './demos/CreateClassDemo';
 import { DomOutputDemo } from './demos/DomOutputDemo';

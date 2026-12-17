@@ -1,3 +1,8 @@
+/**
+ * Unit tests for dto-validation.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { LoginDto } from '../../src/auth/dto/login.dto';

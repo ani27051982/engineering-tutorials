@@ -20,6 +20,8 @@ import java.util.function.Supplier;
  * </ol>
  * Cross-cutting concerns (retries, circuit breaking, auth) are added by wrapping handlers, which
  * keeps this class small; see the integration tests for a retry + circuit breaker stack.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class ApiGateway {
 

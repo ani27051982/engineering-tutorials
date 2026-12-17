@@ -3,6 +3,8 @@
 // A file tree is shown as widgets made by one theme factory: an "Open"
 // button and one checkbox per text file. A "theme.changed" event on the
 // EventBus swaps the factory; no widget of the old theme survives.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EventBus } from '../../behavioral/observer/event-bus.js';

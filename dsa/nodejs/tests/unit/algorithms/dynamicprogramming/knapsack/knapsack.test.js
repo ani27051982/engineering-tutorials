@@ -1,4 +1,6 @@
 // Unit tests for algorithms/dynamicprogramming/knapsack.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { knapsack } from '../../../../../algorithms/dynamicprogramming/knapsack/knapsack.js';

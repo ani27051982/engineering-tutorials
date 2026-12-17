@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: datastructures stack queue.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

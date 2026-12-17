@@ -2,6 +2,8 @@
 #
 # Rat in a maze: every simple path from the top-left to the bottom-right cell
 # of a 0/1 grid, moving Down, Left, Right or Up through open cells (1).
+#
+# Author: Animesh Kumar Dubey
 
 #' Turn a maze into a numeric matrix (private helper).
 #'

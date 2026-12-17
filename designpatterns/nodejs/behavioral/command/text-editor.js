@@ -13,6 +13,8 @@
  * - undo or redo with an empty stack is a no-op.
  *
  * @module behavioral/command/text-editor
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

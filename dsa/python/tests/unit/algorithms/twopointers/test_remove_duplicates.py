@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.twopointers.removeduplicates`."""
+"""Unit tests for :mod:`algorithms.twopointers.removeduplicates`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

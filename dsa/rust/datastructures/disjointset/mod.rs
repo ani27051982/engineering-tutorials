@@ -29,6 +29,8 @@
 //! Uses: Kruskal's minimum spanning tree, connected components while edges
 //! arrive, cycle detection in undirected graphs, percolation, image
 //! segmentation.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::DsaError;
 

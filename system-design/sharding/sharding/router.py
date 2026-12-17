@@ -1,4 +1,7 @@
-"""The interface every sharding strategy implements."""
+"""The interface every sharding strategy implements.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

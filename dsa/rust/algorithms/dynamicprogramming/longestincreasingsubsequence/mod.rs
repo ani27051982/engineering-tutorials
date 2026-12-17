@@ -7,6 +7,8 @@
 //! * [`lis_length`]: the length, by patience sorting in O(n log n).
 //! * [`lis_sequence`]: one canonical LIS (the one whose index list is
 //!   lexicographically smallest), by an O(n²) DP that runs right to left.
+//!
+//! Author: Animesh Kumar Dubey
 
 /// Length of the longest strictly increasing subsequence of `nums`.
 ///

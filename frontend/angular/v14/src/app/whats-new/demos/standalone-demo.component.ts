@@ -1,3 +1,9 @@
+/**
+ * Standalone demo pairing a standalone like-button component with a host
+ * component that imports it directly, without any NgModule.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 
 /**

@@ -13,7 +13,11 @@ import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Unit tests for {@link JumpSearch}. */
+/**
+ * Unit tests for {@link JumpSearch}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class JumpSearchTest {
 

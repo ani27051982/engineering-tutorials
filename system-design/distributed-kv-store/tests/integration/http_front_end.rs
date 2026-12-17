@@ -1,4 +1,6 @@
 //! The store through its HTTP front end on 127.0.0.1.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::{call, start, NODES};
 use kvstore::cluster::Config;

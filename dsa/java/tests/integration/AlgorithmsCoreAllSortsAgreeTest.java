@@ -27,6 +27,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * All eleven sorting lessons side by side: on the same seeded random inputs they must produce
  * the same list as {@code List.sort}, and the six stable ones must produce the same record order.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class AlgorithmsCoreAllSortsAgreeTest {

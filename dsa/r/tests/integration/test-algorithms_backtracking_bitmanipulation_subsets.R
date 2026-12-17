@@ -1,6 +1,8 @@
 # Integration: backtracking subsets and bit-mask subsets list the same power
 # set (in different orders), and permutations agree with the counts that
 # both enumerations imply.
+#
+# Author: Animesh Kumar Dubey
 
 #' A canonical key for a subset, so two orders can be compared as sets.
 more_int_subset_key <- function(v) paste(v, collapse = ",")

@@ -2,6 +2,8 @@
 #
 # Argument check shared by SegmentTree and FenwickTree. Ranges in this
 # folder are INCLUSIVE at both ends and 0-based, like the fixtures.
+#
+# Author: Animesh Kumar Dubey
 
 #' Check an inclusive 0-based range `[l, r]` of an array of length n.
 #'

@@ -1,5 +1,7 @@
 //! Named regressions for the divide-and-conquer lessons. Each test name
 //! states the bug it guards against.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::with_small_stack;
 use dsa::algorithms::divideandconquer::closestpair::closest_pair;

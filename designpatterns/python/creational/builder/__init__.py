@@ -1,4 +1,7 @@
-"""Builder pattern: ``HttpRequestBuilder`` assembles and validates an ``HttpRequest``."""
+"""Builder pattern: ``HttpRequestBuilder`` assembles and validates an ``HttpRequest``.
+
+Author: Animesh Kumar Dubey
+"""
 
 from creational.builder.http_request import (
     DEFAULT_TIMEOUT_MS,

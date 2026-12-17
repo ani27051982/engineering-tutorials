@@ -28,6 +28,8 @@ import java.util.List;
  *
  * <p>A valid signature proves who sent it, not that it is new: providers deliver at least
  * once, so the handler must also ignore event ids it has seen.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class WebhookVerifier {
 

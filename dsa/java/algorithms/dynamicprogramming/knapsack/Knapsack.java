@@ -3,6 +3,8 @@ package algorithms.dynamicprogramming.knapsack;
 /**
  * 0/1 knapsack: choose items, each at most once, with total weight within a capacity and the
  * largest total value. O(n * capacity) time, O(capacity) space.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Knapsack {
 

@@ -2,6 +2,8 @@
 # dsa/fixtures/regression/algorithms/searching.json that
 # test-fixture-algorithms_searching.R (binary_search and lower_bound on
 # "cases") does not cover. "error" in a fixture means the call must fail.
+#
+# Author: Animesh Kumar Dubey
 
 fixture <- read_fixture("algorithms/searching.json")
 

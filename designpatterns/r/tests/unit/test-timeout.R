@@ -1,4 +1,6 @@
 # Unit tests: ManualClock, SimulatedDownstream, TimeLimiter and Deadline.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("a simulated downstream takes its duration, or only the timeout", {
   clock <- ManualClock$new()

@@ -1,4 +1,6 @@
 // Unit tests for algorithms/shortestpath/dijkstra (ported from the old Graph#dijkstra tests).
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { dijkstra } from '../../../../../algorithms/shortestpath/dijkstra/dijkstra.js';

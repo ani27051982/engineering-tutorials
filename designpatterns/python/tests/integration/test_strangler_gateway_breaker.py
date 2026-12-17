@@ -5,6 +5,8 @@ called through a circuit breaker. When the new service fails, the breaker
 opens and the gateway answers 503 without calling it; the operator rolls the
 route back to the legacy system (200 again), and once the new service is
 healthy the route is migrated again and a half-open trial closes the breaker.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

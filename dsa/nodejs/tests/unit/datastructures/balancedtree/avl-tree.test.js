@@ -1,4 +1,6 @@
 // Unit tests for datastructures/balancedtree: AvlTree in isolation.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { AvlTree } from '../../../../datastructures/balancedtree/avl-tree.js';

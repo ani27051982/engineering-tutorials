@@ -8,6 +8,8 @@ to an idempotent billing consumer, whose handler also removes the item from the
 catalogue's write model. The catalogue's CQRS read model shows the stock change
 only after projection. An order for an unknown product is a poison message: it
 ends in the DLQ and is redriven once the product exists.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

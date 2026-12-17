@@ -1,3 +1,7 @@
+// Unit tests for fenwick_tree.go in the rangequery package.
+//
+// Author: Animesh Kumar Dubey
+
 package rangequery
 
 import (

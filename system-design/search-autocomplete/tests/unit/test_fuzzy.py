@@ -1,4 +1,7 @@
-"""Unit: typo tolerance, stored prefixes within one edit (example 4)."""
+"""Unit: typo tolerance, stored prefixes within one edit (example 4).
+
+Author: Animesh Kumar Dubey
+"""
 
 import random
 

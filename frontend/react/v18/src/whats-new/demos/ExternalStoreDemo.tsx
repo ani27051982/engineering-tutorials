@@ -1,3 +1,9 @@
+/**
+ * Demo of a plain counter store read by two components through
+ * useSyncExternalStore, with an increment button.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useSyncExternalStore } from 'react';
 
 /** A store that knows nothing about React: a value, listeners, and setters. */

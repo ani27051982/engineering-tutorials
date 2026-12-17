@@ -5,6 +5,8 @@ import java.util.Arrays;
 /**
  * Strassen's matrix multiplication: seven recursive half-size products instead of eight.
  * O(n^log2(7)) ~ O(n^2.81) time.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Strassen {
 

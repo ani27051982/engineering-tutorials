@@ -4,6 +4,8 @@
  * In the App Router you no longer write Set-Cookie headers by hand:
  * `response.cookies.set(name, value, options)` on a NextResponse (or
  * `cookies().set()` in a route handler) serialises them for you.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { SESSION_MAX_AGE_SECONDS } from './constants';
 

@@ -1,5 +1,7 @@
 /**
  * @jest-environment node
+ *
+ * @author Animesh Kumar Dubey
  */
 import { clearedSessionCookie, sessionCookie } from '@/auth/cookie';
 import { guardRedirect } from '@/auth/guard';

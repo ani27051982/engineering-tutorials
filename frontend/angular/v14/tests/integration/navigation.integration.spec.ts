@@ -1,6 +1,8 @@
 /**
  * The shell and the router together: every nav link reaches its lesson
  * (each one a lazy-loaded chunk), with the right heading and document title.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { Title } from '@angular/platform-browser';
 import { TestBed } from '@angular/core/testing';

@@ -3,6 +3,8 @@
 //! The longest sequence of characters that appears in both strings in the
 //! same order, not necessarily adjacent ("ace" is a subsequence of
 //! "abcde"). A 2-D table over prefixes: O(len(a) × len(b)) time and space.
+//!
+//! Author: Animesh Kumar Dubey
 
 /// Length of the longest common subsequence of `a` and `b`. Compares
 /// Unicode `char`s, not bytes.

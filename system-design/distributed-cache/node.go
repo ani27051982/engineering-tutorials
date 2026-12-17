@@ -1,3 +1,8 @@
+// Cache node combining a store with an HTTP API, the NodeAPI interface, a
+// failure switch, and the HTTPNode client for remote nodes.
+//
+// Author: Animesh Kumar Dubey
+
 package dcache
 
 import (

@@ -4,6 +4,8 @@
 ``test_golden.py`` recomputes and compares. A change to back-off timing, queue
 order, quiet-hours arithmetic or template wording shows up as a JSON diff:
 exactly the changes that surprise users ("why did I get this at 3 am?").
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

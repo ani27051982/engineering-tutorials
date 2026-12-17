@@ -1,4 +1,7 @@
-"""Connected components of an undirected graph, found with BFS on the tutorial queue."""
+"""Connected components of an undirected graph, found with BFS on the tutorial queue.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

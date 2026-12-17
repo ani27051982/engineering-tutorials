@@ -3,6 +3,8 @@
  * answers from the same JSON files the production build serves
  * (public/api/*.json). Everything above fetch (getJson, the API modules, the
  * class components) runs for real.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { readFileSync } from 'fs';
 import { resolve } from 'path';

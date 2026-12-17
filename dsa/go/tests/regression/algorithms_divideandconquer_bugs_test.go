@@ -1,5 +1,9 @@
 //go:build regression
 
+// Regression tests: algorithms divideandconquer bugs.
+//
+// Author: Animesh Kumar Dubey
+
 package regression
 
 import (

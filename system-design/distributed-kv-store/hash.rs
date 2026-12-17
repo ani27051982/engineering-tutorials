@@ -11,6 +11,8 @@
 //! It is not a cryptographic hash. That is fine for placement and for
 //! detecting accidental divergence between replicas; it would not be for
 //! defending against a peer that lies on purpose.
+//!
+//! Author: Animesh Kumar Dubey
 
 const FNV_OFFSET: u64 = 0xcbf2_9ce4_8422_2325;
 const FNV_PRIME: u64 = 0x0000_0100_0000_01b3;

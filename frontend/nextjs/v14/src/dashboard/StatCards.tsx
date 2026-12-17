@@ -1,3 +1,9 @@
+/**
+ * Description list showing the dashboard's revenue, paid order count, average
+ * order value and top category.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { DashboardStats } from '@/logic/dashboard';
 import { formatCents } from '@/logic/money';
 

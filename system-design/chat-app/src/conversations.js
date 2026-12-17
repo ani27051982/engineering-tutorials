@@ -19,6 +19,8 @@
  * acknowledgements all the time, so without this the same text would
  * appear twice.
  * @module conversations
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { systemClock } from './clock.js';

@@ -1,4 +1,7 @@
-"""Named regressions: Bellman-Ford relaxation rules and negative-cycle reporting."""
+"""Named regressions: Bellman-Ford relaxation rules and negative-cycle reporting.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

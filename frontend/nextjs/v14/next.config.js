@@ -3,6 +3,8 @@
  * experimental.serverActions flag of 13.4/13.5 is gone.
  *
  * @type {import('next').NextConfig}
+ *
+ * @author Animesh Kumar Dubey
  */
 module.exports = {
   reactStrictMode: true,

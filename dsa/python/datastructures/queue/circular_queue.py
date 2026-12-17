@@ -9,6 +9,8 @@ split in two segments, ``[head, capacity)`` followed by ``[0, tail)``. Copying
 the array as-is would keep that split in a bigger array where it no longer
 makes sense. We "unroll" it: copy the elements in logical order into slots
 ``0..count-1`` of the new array and reset ``head`` to 0.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

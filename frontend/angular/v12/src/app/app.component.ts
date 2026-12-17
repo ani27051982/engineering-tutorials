@@ -1,3 +1,9 @@
+/**
+ * Root shell component with the lesson navigation and router outlet, which also
+ * sets the document title from route data after each navigation.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, OnDestroy, VERSION } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';

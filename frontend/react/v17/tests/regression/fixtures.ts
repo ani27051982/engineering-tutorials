@@ -7,6 +7,8 @@
  * of the picture.
  *
  * Generated from frontend/shared/tests: edit it there and run `make sync`.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { readFileSync } from 'fs';
 import { resolve } from 'path';

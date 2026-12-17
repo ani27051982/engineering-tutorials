@@ -15,6 +15,8 @@
 # un-shifted afterwards. R doubles hold the shifted keys exactly (up to
 # 2^53), so keys in [-10^9, 10^9] (a shifted range of 2 * 10^9, more than a
 # 32-bit integer holds) are no problem.
+#
+# Author: Animesh Kumar Dubey
 
 #' Radix-sort whole-number keys, returning the stable order of positions.
 #'

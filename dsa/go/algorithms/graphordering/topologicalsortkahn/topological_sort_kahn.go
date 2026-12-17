@@ -1,6 +1,8 @@
 // Package topologicalsortkahn implements Kahn's algorithm for topological
 // sorting of a directed graph given as plain inputs (n, edges); see
 // algorithms/graphutil.
+//
+// Author: Animesh Kumar Dubey
 package topologicalsortkahn
 
 import (

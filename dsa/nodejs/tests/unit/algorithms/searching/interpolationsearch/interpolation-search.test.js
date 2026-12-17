@@ -1,4 +1,6 @@
 // Unit tests for algorithms/searching/interpolationsearch.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { interpolationSearch } from '../../../../../algorithms/searching/interpolationsearch/interpolation-search.js';

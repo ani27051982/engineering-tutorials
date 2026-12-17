@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.twopointers.validpalindrome`."""
+"""Unit tests for :mod:`algorithms.twopointers.validpalindrome`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

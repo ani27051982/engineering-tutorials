@@ -3,6 +3,8 @@
  * lightweight Edge runtime. It sends signed-out visitors of /dashboard to
  * /login before any rendering happens: a cheap presence check, because the
  * dashboard page verifies the signature itself (see auth/README.md).
+ *
+ * @author Animesh Kumar Dubey
  */
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';

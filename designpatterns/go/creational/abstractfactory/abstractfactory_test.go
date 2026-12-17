@@ -1,3 +1,7 @@
+// Unit tests for abstractfactory.go in the abstractfactory package.
+//
+// Author: Animesh Kumar Dubey
+
 package abstractfactory_test
 
 import (

@@ -7,6 +7,8 @@ package microservices.backendforfrontend;
  * @param name display name
  * @param priceCents price in cents
  * @param thumbnailUrl small image
+ *
+ * @author Animesh Kumar Dubey
  */
 public record MobileProductCard(String id, String name, long priceCents, String thumbnailUrl) {
 }

@@ -1,4 +1,6 @@
 // Unit tests for algorithms/dynamicprogramming/editdistance.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { editDistance } from '../../../../../algorithms/dynamicprogramming/editdistance/edit-distance.js';

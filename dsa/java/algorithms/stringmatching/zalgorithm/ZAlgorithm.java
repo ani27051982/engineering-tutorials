@@ -6,6 +6,8 @@ import java.util.List;
 /**
  * The Z-algorithm: for every position, the length of the longest substring starting there
  * that is also a prefix of the string. Gives O(n + m) pattern search. O(n) time.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class ZAlgorithm {
 

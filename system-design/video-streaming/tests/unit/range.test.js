@@ -1,3 +1,8 @@
+/**
+ * Unit tests for range.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { contentRange, parseRange } from '../../src/range.js';

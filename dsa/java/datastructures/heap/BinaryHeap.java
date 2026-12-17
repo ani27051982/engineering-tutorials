@@ -20,6 +20,8 @@ import java.util.NoSuchElementException;
  * O(n) (bottom-up), drain O(n log n). Space O(n).
  *
  * @param <T> element type
+ *
+ * @author Animesh Kumar Dubey
  */
 final class BinaryHeap<T> {
 

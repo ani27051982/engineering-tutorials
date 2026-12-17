@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.searching.linearsearch`."""
+"""Unit tests for :mod:`algorithms.searching.linearsearch`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

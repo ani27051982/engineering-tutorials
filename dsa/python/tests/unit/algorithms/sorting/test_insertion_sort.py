@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.sorting.insertionsort`."""
+"""Unit tests for :mod:`algorithms.sorting.insertionsort`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

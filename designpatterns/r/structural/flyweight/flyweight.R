@@ -6,6 +6,8 @@
 # plants trees through the factory and reports how much memory sharing saves.
 #
 # Behaviour matches fixtures/regression/flyweight.json.
+#
+# Author: Animesh Kumar Dubey
 
 #' Bytes of a tree's coordinates in the cost model (x and y, 8 bytes each).
 COORDINATE_BYTES <- 16

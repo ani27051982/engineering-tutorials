@@ -1,3 +1,7 @@
+// Unit tests for fractional_knapsack.go in the fractionalknapsack package.
+//
+// Author: Animesh Kumar Dubey
+
 package fractionalknapsack
 
 import (

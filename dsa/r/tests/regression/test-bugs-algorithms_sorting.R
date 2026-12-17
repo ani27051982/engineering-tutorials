@@ -1,5 +1,7 @@
 # Regression: named tests for sorting bugs that are easy to reintroduce.
 # Each test name says which bug it guards against.
+#
+# Author: Animesh Kumar Dubey
 
 sorting_fixture <- read_fixture("algorithms/sorting.json")
 core_bug_case <- function(key, name) Filter(function(case) identical(case$name, name), sorting_fixture[[key]])[[1]]

@@ -1,6 +1,8 @@
 # common/inputs.R
 #
 # Input checking shared by the algorithm topics.
+#
+# Author: Animesh Kumar Dubey
 
 #' Turn an algorithm input into a plain numeric vector, or fail clearly.
 #'

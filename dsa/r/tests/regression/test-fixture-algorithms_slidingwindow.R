@@ -1,5 +1,7 @@
 # Regression: dsa/fixtures/regression/algorithms/slidingwindow.json
 # (max_sum_subarray, longest_substring_without_repeats, minimum_window_substring).
+#
+# Author: Animesh Kumar Dubey
 
 more_sw_fixture <- read_fixture("algorithms/slidingwindow.json")
 

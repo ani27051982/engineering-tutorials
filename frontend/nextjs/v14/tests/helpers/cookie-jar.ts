@@ -2,6 +2,8 @@
  * A stand-in for the cookie store `cookies()` from next/headers returns,
  * backed by a plain object so tests can look inside. Use it from a
  * jest.mock('next/headers') factory.
+ *
+ * @author Animesh Kumar Dubey
  */
 export interface CookieJar {
   values: Record<string, string>;

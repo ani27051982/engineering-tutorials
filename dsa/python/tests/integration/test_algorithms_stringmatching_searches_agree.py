@@ -2,6 +2,8 @@
 
 Small alphabets make long, overlapping and repeated matches common, which is where the
 clever algorithms' fall-back logic is exercised.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

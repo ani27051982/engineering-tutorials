@@ -1,3 +1,8 @@
+/**
+ * Custom 404 page with a not-found heading and a link back to the home page.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import Head from 'next/head';
 import Link from 'next/link';
 

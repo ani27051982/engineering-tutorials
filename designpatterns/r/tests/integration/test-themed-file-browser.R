@@ -1,6 +1,8 @@
 # Integration: Composite + Abstract Factory + Observer. A file tree is shown
 # as widgets of one theme; a "theme.changed" event on the EventBus swaps the
 # factory, so no widget of the old theme survives a switch.
+#
+# Author: Animesh Kumar Dubey
 
 #' A browser over a composite tree: an "Open" button plus one checkbox per
 #' text file, all made by the current factory.

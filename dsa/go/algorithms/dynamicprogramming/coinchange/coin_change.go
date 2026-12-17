@@ -1,5 +1,7 @@
 // Package coinchange solves the minimum-coin change problem with dynamic
 // programming.
+//
+// Author: Animesh Kumar Dubey
 package coinchange
 
 // CoinChange returns the minimum number of coins that sum to amount, using

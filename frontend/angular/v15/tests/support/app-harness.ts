@@ -8,6 +8,8 @@
  * is assembled is exactly what changes between versions; the integration
  * specs that use it are the same in every version. Here it mirrors main.ts:
  * the same provide* functions, plus provideHttpClientTesting().
+ *
+ * @author Animesh Kumar Dubey
  */
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';

@@ -1,4 +1,6 @@
 # Unit tests: algorithms/graphtraversal/dfs (dfs)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("dfs visits in recursive pre-order, neighbours in insertion order", {
   edges <- list(c(0, 1), c(0, 2), c(1, 3), c(1, 4), c(2, 5))

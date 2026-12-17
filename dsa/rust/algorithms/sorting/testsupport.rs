@@ -1,6 +1,8 @@
 //! Unit-test helpers shared by every sorting module (compiled only for
 //! `cargo test`). A new sort can call [`check_sorts_i64`] from its own
 //! `#[cfg(test)] mod tests` to get the standard edge cases for free.
+//!
+//! Author: Animesh Kumar Dubey
 
 /// Inputs that break sorts in different ways: empty, single, already
 /// sorted, reversed, duplicates, negatives, all equal.

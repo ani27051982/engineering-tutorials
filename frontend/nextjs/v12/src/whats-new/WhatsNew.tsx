@@ -1,3 +1,9 @@
+/**
+ * Body of the what's-new page rendering a section per Next.js 12 feature with
+ * its live demo.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { ReactNode } from 'react';
 import { FEATURES } from './features';
 import { FutureImageDemo } from './FutureImageDemo';

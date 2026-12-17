@@ -1,4 +1,7 @@
-"""Z-algorithm: longest common prefix of a string with each of its suffixes, in linear time."""
+"""Z-algorithm: longest common prefix of a string with each of its suffixes, in linear time.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

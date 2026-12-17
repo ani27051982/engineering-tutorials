@@ -1,4 +1,7 @@
-"""Regression: algorithms/dynamicprogramming.json key ``edit_distance``."""
+"""Regression: algorithms/dynamicprogramming.json key ``edit_distance``.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

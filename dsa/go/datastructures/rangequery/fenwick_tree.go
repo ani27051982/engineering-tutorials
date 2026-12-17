@@ -1,3 +1,8 @@
+// Fenwick tree (binary indexed tree) giving point updates and prefix and range
+// sums in logarithmic time, built in linear time.
+//
+// Author: Animesh Kumar Dubey
+
 package rangequery
 
 import "slices"

@@ -1,3 +1,7 @@
+// Unit tests for the rate-limiting package: clock.
+//
+// Author: Animesh Kumar Dubey
+
 package ratelimit
 
 import (

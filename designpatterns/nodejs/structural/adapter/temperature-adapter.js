@@ -10,6 +10,8 @@
  * ("duck typing").
  *
  * @module structural/adapter/temperature-adapter
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

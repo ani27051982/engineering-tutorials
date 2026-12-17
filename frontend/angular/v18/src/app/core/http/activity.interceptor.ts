@@ -1,3 +1,9 @@
+/**
+ * Functional HTTP interceptor that counts in-flight requests in HttpActivity
+ * and decrements on completion, error or cancellation.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { finalize } from 'rxjs';

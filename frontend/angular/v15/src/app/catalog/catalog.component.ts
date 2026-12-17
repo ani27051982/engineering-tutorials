@@ -1,3 +1,9 @@
+/**
+ * Standalone catalog page component that combines the product request, a typed
+ * filter form and the cart into one view model.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { AsyncPipe, NgFor, NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';

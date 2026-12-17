@@ -1,4 +1,7 @@
-"""Unit tests for the Circuit Breaker pattern (microservices/circuitbreaker)."""
+"""Unit tests for the Circuit Breaker pattern (microservices/circuitbreaker).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

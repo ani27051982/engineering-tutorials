@@ -1,3 +1,9 @@
+/**
+ * Home page component that names the running Angular version and links to each
+ * lesson with a short summary.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, VERSION } from '@angular/core';
 
 /** One line on the home page: a lesson and what it teaches. */

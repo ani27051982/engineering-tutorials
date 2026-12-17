@@ -1,3 +1,9 @@
+/**
+ * Sign-in form that validates email and password in the browser, POSTs them to
+ * /api/login and navigates to the dashboard on success.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { FormEvent, useState } from 'react';
 import { LoginErrors, hasErrors, validateLogin } from '@/logic/auth';
 import { useHydrated } from '@/layout/useHydrated';

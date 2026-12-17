@@ -1,6 +1,8 @@
 //! Sorting: all 11 sorts must agree with each other (and with
 //! `slice::sort`) on seeded random inputs of many shapes, and the six
 //! stable sorts must agree on the order of equal keys.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::algorithms::sorting::bubblesort::{bubble_sort, bubble_sort_by_key};

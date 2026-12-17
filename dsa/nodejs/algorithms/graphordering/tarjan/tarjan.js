@@ -2,6 +2,8 @@
  * Tarjan's strongly connected components (one DFS with low-links).
  *
  * @module algorithms/graphordering/tarjan/tarjan
+ *
+ * @author Animesh Kumar Dubey
  */
 import { buildAdjacencyList } from '../../graphutil/adjacency.js';
 import { normaliseGroups } from '../../graphutil/groups.js';

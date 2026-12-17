@@ -1,4 +1,6 @@
 # Unit tests: BlueGreenDeployment (deploy, two-phase switch, rollback).
+#
+# Author: Animesh Kumar Dubey
 
 svc <- function(version, health = 200L) {
   force(version)

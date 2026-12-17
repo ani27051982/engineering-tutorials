@@ -12,7 +12,11 @@ import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Example 2: the driver location index and its nearest-k search. */
+/**
+ * Example 2: the driver location index and its nearest-k search.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class DriverIndexTest {
 

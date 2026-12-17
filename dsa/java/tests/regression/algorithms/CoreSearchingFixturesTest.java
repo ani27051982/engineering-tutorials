@@ -32,6 +32,8 @@ import static regression.support.Fixtures.ints;
  * {@code integer_sqrt}, {@code ship_within_days}, {@code min_eating_speed}), plus the original
  * {@code cases} for the three new sorted searches ({@code SearchingFixturesTest} covers binary
  * search and lower bound there).
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class CoreSearchingFixturesTest {

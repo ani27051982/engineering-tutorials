@@ -1,3 +1,8 @@
+// Smooth weighted round-robin load-balancing strategy, as in nginx, that
+// interleaves backends in proportion to their weights without bursts.
+//
+// Author: Animesh Kumar Dubey
+
 package lb
 
 import "sync"

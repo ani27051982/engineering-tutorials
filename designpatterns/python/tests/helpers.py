@@ -1,4 +1,7 @@
-"""Small test doubles shared by several suites."""
+"""Small test doubles shared by several suites.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

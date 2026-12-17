@@ -1,3 +1,8 @@
+/**
+ * Unit tests for base62.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { ALPHABET, decode, encode, isValid } from '../../src/base62.js';

@@ -10,6 +10,8 @@ Invariants:
 * empty if and only if ``tail is None`` (and ``size == 0``);
 * otherwise following ``next`` from ``tail`` visits all ``size`` nodes and
   comes back to ``tail``; a single node points to itself.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.math.gcdlcm`."""
+"""Unit tests for :mod:`algorithms.math.gcdlcm`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -3,6 +3,8 @@
  * adding two prices can never produce 0.30000000000000004.
  *
  * Generated from frontend/shared/logic: edit it there and run `make sync`.
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

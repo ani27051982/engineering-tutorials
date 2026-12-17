@@ -16,6 +16,8 @@ import java.util.List;
  * <p>If a compensation throws, the orchestrator logs {@code undo-failed:x}, keeps compensating the
  * remaining steps (leaving fewer half-done effects behind) and reports
  * {@link SagaStatus#COMPENSATION_FAILED}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class SagaOrchestrator {
 

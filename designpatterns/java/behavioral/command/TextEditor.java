@@ -3,6 +3,8 @@ package behavioral.command;
 /**
  * The receiver: a tiny text buffer. It knows how to change text but nothing about undo; that
  * knowledge lives in the commands.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class TextEditor {
 

@@ -13,6 +13,8 @@ adding a fourth item kind means adding a method to every visitor.
 
 All amounts are integer cents and grams. Results match
 ``fixtures/regression/visitor.json``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

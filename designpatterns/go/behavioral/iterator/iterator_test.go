@@ -1,3 +1,7 @@
+// Unit tests for iterator.go in the iterator package.
+//
+// Author: Animesh Kumar Dubey
+
 package iterator_test
 
 import (

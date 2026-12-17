@@ -1,3 +1,8 @@
+// HTTP handlers that serve a Raft or lease node's view of the election as JSON,
+// plus a health check.
+//
+// Author: Animesh Kumar Dubey
+
 package election
 
 import (

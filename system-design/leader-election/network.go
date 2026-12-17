@@ -1,3 +1,8 @@
+// Simulated discrete-time network between numbered nodes with seeded random
+// delays, message drops and partitions.
+//
+// Author: Animesh Kumar Dubey
+
 package election
 
 import (

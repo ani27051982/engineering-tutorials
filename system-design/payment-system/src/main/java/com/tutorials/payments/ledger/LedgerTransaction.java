@@ -13,6 +13,8 @@ import java.util.List;
  * @param currency    the one currency of every entry
  * @param postedAt    when it was posted
  * @param entries     at least two; debits equal credits
+ *
+ * @author Animesh Kumar Dubey
  */
 public record LedgerTransaction(String id, String kind, String reference, String externalId, String currency,
                                 Instant postedAt, List<Entry> entries) {

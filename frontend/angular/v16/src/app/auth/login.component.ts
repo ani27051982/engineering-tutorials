@@ -1,3 +1,9 @@
+/**
+ * Standalone sign-in form component keeping errors in signals and clearing the
+ * failure alert on edits through takeUntilDestroyed.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';

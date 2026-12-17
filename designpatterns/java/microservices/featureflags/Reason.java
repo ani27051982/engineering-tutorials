@@ -2,7 +2,11 @@ package microservices.featureflags;
 
 import java.util.Locale;
 
-/** Why an evaluation returned its value, in rule order. */
+/**
+ * Why an evaluation returned its value, in rule order.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public enum Reason {
     /** The flag is killed: off for everybody. */
     KILL_SWITCH,

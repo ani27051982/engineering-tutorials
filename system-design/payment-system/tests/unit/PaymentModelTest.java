@@ -18,7 +18,11 @@ import java.util.EnumSet;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Example 3: the payment state machine, retry policy and fees. */
+/**
+ * Example 3: the payment state machine, retry policy and fees.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class PaymentModelTest {
 

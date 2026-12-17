@@ -1,6 +1,8 @@
 # algorithms/greedy/activityselection/activity_selection.R
 #
 # Activity selection: the classic "earliest finish first" greedy.
+#
+# Author: Animesh Kumar Dubey
 
 #' Turn activities into two numeric vectors (private helper).
 #'

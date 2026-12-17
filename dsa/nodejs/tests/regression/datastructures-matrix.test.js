@@ -1,6 +1,8 @@
 // Regression: replays fixtures/regression/datastructures/matrix.json (function cases).
 // Every input goes through Matrix.fromRows, so an invalid matrix ([[]], ragged rows)
 // yields "error" for every operation, as the contract requires.
+//
+// Author: Animesh Kumar Dubey
 import { describeFunctionCases } from './support/datastructures-ds-fixtures.js';
 import { Matrix } from '../../datastructures/matrix/matrix.js';
 

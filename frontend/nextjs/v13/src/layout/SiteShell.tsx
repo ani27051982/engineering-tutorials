@@ -1,3 +1,9 @@
+/**
+ * Server Component rendering the body contents: the header navigation, the main
+ * content and the route announcer fix.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { ReactNode } from 'react';
 import { AnnouncerRoleFix } from './AnnouncerRoleFix';
 import { Nav } from './Nav';

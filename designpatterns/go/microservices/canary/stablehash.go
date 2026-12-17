@@ -1,3 +1,8 @@
+// Hand-written FNV-1a 32-bit hash and StableBucket, which puts each key in a
+// fixed bucket from 0 to 99 for canary routing.
+//
+// Author: Animesh Kumar Dubey
+
 package canary
 
 // FNV-1a 32-bit parameters.

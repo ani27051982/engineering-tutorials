@@ -4,6 +4,8 @@ A news feed is ordered by time, so reading the wall clock inside the code
 would make every test depend on when it runs (and on how fast the machine
 is). Instead the clock is passed in. Times are integer milliseconds, like the
 rest of this repository, so no float rounding ever changes an order.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

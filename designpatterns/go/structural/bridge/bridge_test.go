@@ -1,3 +1,7 @@
+// Unit tests for bridge.go in the bridge package.
+//
+// Author: Animesh Kumar Dubey
+
 package bridge_test
 
 import (

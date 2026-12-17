@@ -5,6 +5,8 @@
  * `server-only` import turns a mistake into a build error: if a 'use client'
  * component ever imported this file, `next build` fails instead of trying to
  * bundle `fs` for the browser.
+ *
+ * @author Animesh Kumar Dubey
  */
 import 'server-only';
 import { promises as fs } from 'fs';

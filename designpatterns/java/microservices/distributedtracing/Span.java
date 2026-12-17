@@ -4,7 +4,12 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.LongSupplier;
 
-/** A span in progress. Create it with {@link Tracer#startSpan(String, SpanContext)}. */
+/**
+ * A span in progress. Create it with {@link Tracer#startSpan(String,
+ * SpanContext)}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class Span {
 
     private final SpanContext context;

@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.math.fastpower`."""
+"""Unit tests for :mod:`algorithms.math.fastpower`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

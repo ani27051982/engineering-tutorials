@@ -1,3 +1,8 @@
+// Passive health tracking that ejects a backend for a cooldown after
+// consecutive failures, then readmits it on probation.
+//
+// Author: Animesh Kumar Dubey
+
 package lb
 
 import (

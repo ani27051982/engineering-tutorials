@@ -1,3 +1,7 @@
+// Unit tests for linear_search.go in the linearsearch package.
+//
+// Author: Animesh Kumar Dubey
+
 package linearsearch
 
 import "testing"

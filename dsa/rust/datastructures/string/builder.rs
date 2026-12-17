@@ -21,6 +21,8 @@
 //! | `insert(i, s)`, `delete(start, end)` | O(n) (shifts the tail) |
 //! | `char_at`, `len`, `capacity` | O(1) |
 //! | `reverse`, `to_string` | O(n) |
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::DsaError;
 use std::fmt;

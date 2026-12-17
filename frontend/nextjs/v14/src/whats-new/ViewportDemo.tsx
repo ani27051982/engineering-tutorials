@@ -1,3 +1,9 @@
+/**
+ * Demo button that reads the generated document title and theme-color meta tag
+ * from the metadata and viewport exports.
+ *
+ * @author Animesh Kumar Dubey
+ */
 'use client';
 
 import { useState } from 'react';

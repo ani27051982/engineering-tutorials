@@ -1,5 +1,7 @@
 // Package bellmanford implements the Bellman-Ford single-source shortest
 // paths algorithm, which allows negative edge weights.
+//
+// Author: Animesh Kumar Dubey
 package bellmanford
 
 import (

@@ -28,6 +28,8 @@
 //! Both store distinct values and give O(log n) insert, remove and lookup in
 //! the worst case. The shapes are deterministic under the exact rules in
 //! each file, so the shared fixtures compare them node by node.
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod avl;
 pub mod redblack;

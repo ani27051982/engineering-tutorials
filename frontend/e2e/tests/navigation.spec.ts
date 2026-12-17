@@ -1,3 +1,8 @@
+/**
+ * End-to-end tests for navigation.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { expect, test } from '@playwright/test';
 
 const title = process.env.APP_TITLE!;

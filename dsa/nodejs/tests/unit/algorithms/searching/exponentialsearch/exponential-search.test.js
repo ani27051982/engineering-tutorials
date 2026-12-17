@@ -1,4 +1,6 @@
 // Unit tests for algorithms/searching/exponentialsearch.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { exponentialSearch } from '../../../../../algorithms/searching/exponentialsearch/exponential-search.js';

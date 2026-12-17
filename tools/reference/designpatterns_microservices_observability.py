@@ -5,6 +5,8 @@ The behaviour is specified in ``designpatterns/contracts/microservices_observabi
 ``tools/generate_fixtures.py`` calls :func:`extend`, which adds one fixture file
 per pattern. The code here is deliberately plain so that it is easy to audit;
 the lessons in each language are the teaching versions.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

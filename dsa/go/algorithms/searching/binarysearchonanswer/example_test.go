@@ -1,3 +1,8 @@
+// Runnable examples for the binarysearchonanswer package, shown in its Go
+// documentation and checked by go test.
+//
+// Author: Animesh Kumar Dubey
+
 package binarysearchonanswer_test
 
 import (

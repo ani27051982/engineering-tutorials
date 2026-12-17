@@ -11,6 +11,8 @@
  * Behaviour matches `fixtures/regression/ratelimiter.json`.
  *
  * @module microservices/ratelimiter/rate-limiter
+ *
+ * @author Animesh Kumar Dubey
  */
 
 const MILLI_PER_TOKEN = 1000;

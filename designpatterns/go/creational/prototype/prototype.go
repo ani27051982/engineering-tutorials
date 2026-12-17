@@ -7,6 +7,8 @@
 // headers and the pointers, so both documents would share the same
 // underlying data and editing the "copy" would silently edit the template.
 // Clone therefore copies every level (a deep copy).
+//
+// Author: Animesh Kumar Dubey
 package prototype
 
 import (

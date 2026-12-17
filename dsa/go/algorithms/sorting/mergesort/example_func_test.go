@@ -1,3 +1,7 @@
+// Unit tests for the mergesort package: example func.
+//
+// Author: Animesh Kumar Dubey
+
 package mergesort_test
 
 import (

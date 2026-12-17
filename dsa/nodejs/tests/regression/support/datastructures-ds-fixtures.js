@@ -11,6 +11,8 @@
  * Not a test file (no `.test.js` suffix), so the runner never executes it directly.
  *
  * @module tests/regression/support/datastructures-ds-fixtures
+ *
+ * @author Animesh Kumar Dubey
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';

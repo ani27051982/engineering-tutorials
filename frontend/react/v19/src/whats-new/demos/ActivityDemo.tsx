@@ -1,3 +1,9 @@
+/**
+ * Demo of the Activity component hiding a counter tab without unmounting it, so
+ * its count survives tab switches.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Activity, useState } from 'react';
 
 function Counter() {

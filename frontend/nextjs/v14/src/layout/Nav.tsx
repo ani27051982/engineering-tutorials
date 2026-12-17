@@ -1,3 +1,9 @@
+/**
+ * Client site navigation that highlights the current page with usePathname and
+ * aria-current using Next.js Link.
+ *
+ * @author Animesh Kumar Dubey
+ */
 'use client';
 
 import Link from 'next/link';

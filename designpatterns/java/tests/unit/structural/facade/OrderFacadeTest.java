@@ -16,6 +16,11 @@ import structural.facade.PaymentDeclinedException;
 import structural.facade.PaymentService;
 import structural.facade.ShippingService;
 
+/**
+ * Unit tests for OrderFacade.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class OrderFacadeTest {
 

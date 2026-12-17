@@ -4,6 +4,8 @@
   and sends the corrected text through the ``ChatRoom``.
 * A compose box clears itself after sending. When the room rejects the
   message, the draft is restored from the snapshot taken just before.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

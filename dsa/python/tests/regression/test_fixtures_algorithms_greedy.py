@@ -1,4 +1,7 @@
-"""Regression: algorithms/greedy.json (activity selection, fractional knapsack, Huffman, job sequencing)."""
+"""Regression: algorithms/greedy.json (activity selection, fractional knapsack, Huffman, job sequencing).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

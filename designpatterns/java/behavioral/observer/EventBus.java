@@ -22,6 +22,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * that throws stops delivery to the ones after it, so subscribers should handle their own errors.
  *
  * @param <E> event type
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class EventBus<E> {
 

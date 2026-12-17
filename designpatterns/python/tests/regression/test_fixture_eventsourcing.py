@@ -1,4 +1,7 @@
-"""Regression: every case in fixtures/regression/eventsourcing.json."""
+"""Regression: every case in fixtures/regression/eventsourcing.json.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

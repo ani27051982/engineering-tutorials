@@ -1,3 +1,8 @@
+/**
+ * Unit tests for tutorial-title.strategy.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';

@@ -7,6 +7,8 @@
  * middleware, the session module) opts into the Node environment with a
  * `@jest-environment node` docblock at the top of the file. Async Server
  * Components are plain async functions: tests await them and render the result.
+ *
+ * @author Animesh Kumar Dubey
  */
 const nextJest = require('next/jest');
 

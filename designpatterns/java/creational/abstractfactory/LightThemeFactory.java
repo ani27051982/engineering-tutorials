@@ -1,6 +1,10 @@
 package creational.abstractfactory;
 
-/** Concrete factory: makes only light widgets, so everything it builds matches. */
+/**
+ * Concrete factory: makes only light widgets, so everything it builds matches.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class LightThemeFactory implements WidgetFactory {
 
     /** Creates the factory (it is stateless). */

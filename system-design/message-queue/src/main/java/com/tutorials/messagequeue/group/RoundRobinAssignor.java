@@ -13,6 +13,8 @@ import java.util.TreeMap;
  * <p>Counts never differ by more than one across all topics together, but the
  * partitions of one topic land on different members than with range, and a single
  * join or leave can move almost every partition.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class RoundRobinAssignor implements Assignor {
 

@@ -2,6 +2,8 @@
  * 0/1 knapsack, bottom-up dynamic programming with a one-dimensional table.
  *
  * @module algorithms/dynamicprogramming/knapsack/knapsack
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

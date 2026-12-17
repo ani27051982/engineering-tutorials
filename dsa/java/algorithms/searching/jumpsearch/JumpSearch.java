@@ -9,6 +9,8 @@ import java.util.List;
  * <p>O(sqrt(n)) comparisons, O(1) extra space. Slower than binary search in comparisons, but it
  * only ever moves <em>forward</em> (plus one short backward step), which suits storage where
  * jumping back is expensive.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class JumpSearch {
 

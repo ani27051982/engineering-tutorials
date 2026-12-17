@@ -1,4 +1,7 @@
-"""Unit tests for example 4, directory-based sharding."""
+"""Unit tests for example 4, directory-based sharding.
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

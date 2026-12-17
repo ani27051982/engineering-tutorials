@@ -13,6 +13,8 @@
 // time (start now, finish later); Execute wraps one synchronous call and
 // rejects at once when no slot is free, because a synchronous caller cannot
 // wait in the queue. Behaviour matches fixtures/regression/bulkhead.json.
+//
+// Author: Animesh Kumar Dubey
 package bulkhead
 
 import (

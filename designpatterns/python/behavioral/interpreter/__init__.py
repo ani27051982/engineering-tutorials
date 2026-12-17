@@ -1,4 +1,7 @@
-"""Interpreter pattern: integer arithmetic expressions as a tree of evaluable objects."""
+"""Interpreter pattern: integer arithmetic expressions as a tree of evaluable objects.
+
+Author: Animesh Kumar Dubey
+"""
 
 from behavioral.interpreter.expression import (
     IDENTIFIER,

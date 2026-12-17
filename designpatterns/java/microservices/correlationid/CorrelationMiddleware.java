@@ -17,6 +17,8 @@ import java.util.function.Supplier;
  * </ol>
  * Log lines use the layout of the log aggregation lesson: {@code ts}, {@code level}, {@code msg},
  * then the fields sorted by key, as {@code key=value} text or a JSON object.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class CorrelationMiddleware {
 

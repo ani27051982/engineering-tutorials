@@ -24,6 +24,8 @@ import java.util.Objects;
  * toList O(n). Space O(n).
  *
  * @param <T> element type; {@code null} elements are allowed
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class SinglyLinkedList<T> {
 

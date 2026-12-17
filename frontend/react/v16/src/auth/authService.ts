@@ -6,6 +6,8 @@
  * the check runs here, behind an async API with a small delay: the
  * components are written exactly as they would be against a real endpoint
  * (await, pending state, error state).
+ *
+ * @author Animesh Kumar Dubey
  */
 import { authenticate, DEMO_ACCOUNTS, type Account, type User } from '../logic/auth';
 

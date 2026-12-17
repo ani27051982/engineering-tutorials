@@ -1,4 +1,6 @@
 # Unit tests: Factory Method (NotificationFactory).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("factory creates the right notifier per channel", {
   f <- NotificationFactory$new()

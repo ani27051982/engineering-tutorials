@@ -1,3 +1,8 @@
+// Consistent-hash load-balancing strategy with virtual nodes that keeps each
+// request key, such as a client IP, on the same backend.
+//
+// Author: Animesh Kumar Dubey
+
 package lb
 
 import (

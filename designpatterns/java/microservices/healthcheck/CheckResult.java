@@ -5,6 +5,8 @@ package microservices.healthcheck;
  *
  * @param status the component's status
  * @param details free text for operators (why it is down, pool usage, ...)
+ *
+ * @author Animesh Kumar Dubey
  */
 public record CheckResult(HealthStatus status, String details) {
 

@@ -1,5 +1,7 @@
 // Package removeduplicates removes duplicates from a sorted slice with a
 // slow and a fast pointer.
+//
+// Author: Animesh Kumar Dubey
 package removeduplicates
 
 // RemoveDuplicates returns a NEW slice with consecutive duplicates of an

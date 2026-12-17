@@ -1,5 +1,7 @@
 # Named regressions for the resilience lessons (bulkhead, ratelimiter,
 # timeout, fallback, healthcheck). Each test name says which bug it guards.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("bug: bulkhead release must hand the slot to the oldest queued call, not the newest", {
   # Popping the queue from the wrong end (LIFO) starves the first caller.

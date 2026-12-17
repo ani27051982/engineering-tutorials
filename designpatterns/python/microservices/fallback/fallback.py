@@ -12,6 +12,8 @@ an error page. Each step that fails simply hands over to the next one; only
 when every step has failed does the caller see an error, and that error lists
 what went wrong at each step. Behaviour matches
 ``fixtures/regression/fallback.json``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

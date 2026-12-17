@@ -17,6 +17,8 @@
 //! Every microservice pattern is in-process and deterministic: time and
 //! sleeping are *injected* (see [`microservices::circuitbreaker::Clock`] and
 //! [`microservices::retry::Sleeper`]) so tests never wait on a real clock.
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod behavioral;
 pub mod creational;

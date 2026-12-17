@@ -1,6 +1,10 @@
 package microservices.circuitbreaker;
 
-/** Thrown instead of calling the protected action while the breaker is OPEN. */
+/**
+ * Thrown instead of calling the protected action while the breaker is OPEN.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class CircuitOpenException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;

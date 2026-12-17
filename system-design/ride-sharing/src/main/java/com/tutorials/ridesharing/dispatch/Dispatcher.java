@@ -25,6 +25,8 @@ import java.util.Set;
  * </ol>
  * Nearest by straight line is a simplification: production dispatch ranks by road ETA
  * and often batches several riders and drivers to minimise total wait.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Dispatcher {
 

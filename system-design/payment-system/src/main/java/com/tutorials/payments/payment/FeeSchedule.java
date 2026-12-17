@@ -5,6 +5,8 @@ package com.tutorials.payments.payment;
  *
  * @param basisPoints percentage part in hundredths of a percent (290 = 2.90%)
  * @param fixedMinor  fixed part in minor units
+ *
+ * @author Animesh Kumar Dubey
  */
 public record FeeSchedule(long basisPoints, long fixedMinor) {
 

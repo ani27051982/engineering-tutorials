@@ -1,3 +1,9 @@
+/**
+ * Custom Pages Router App that imports global CSS and wraps every page in the
+ * site layout.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { AppProps } from 'next/app';
 import { Layout } from '@/layout/Layout';
 import '@/styles/globals.css';

@@ -4,6 +4,8 @@ New code expects a ``TemperatureSensor`` with ``read_celsius()``. An old
 vendor class only offers ``get_temperature_f()`` and we cannot change it. The
 adapter wraps the old object and translates calls and units, so client code
 stays unaware that the legacy class exists.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

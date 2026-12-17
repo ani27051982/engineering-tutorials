@@ -1,4 +1,6 @@
 // Unit tests: behavioral/memento
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Editor, History, Snapshot, EmptyHistoryError } from '../../behavioral/memento/editor-memento.js';

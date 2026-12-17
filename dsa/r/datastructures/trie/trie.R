@@ -18,6 +18,8 @@
 #     node_count() == 1 + number of distinct non-empty prefixes of stored words
 #   * root$words_below == size()
 #   * the empty string is a valid word, stored as root$is_word
+#
+# Author: Animesh Kumar Dubey
 
 #' Create one trie node.
 #'

@@ -1,5 +1,7 @@
 # Regression: named tests for minimum spanning tree bugs that are easy to reintroduce.
 # Each test name says which bug it guards against.
+#
+# Author: Animesh Kumar Dubey
 
 mst_fixture <- read_fixture("algorithms/minimumspanningtree.json")
 core_mst_bug_case <- function(name) Filter(function(case) identical(case$name, name), mst_fixture$mst)[[1]]

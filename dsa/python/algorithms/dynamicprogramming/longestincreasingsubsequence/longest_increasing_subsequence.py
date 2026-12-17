@@ -1,4 +1,7 @@
-"""Longest strictly increasing subsequence: its length (patience sorting) and one canonical sequence."""
+"""Longest strictly increasing subsequence: its length (patience sorting) and one canonical sequence.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

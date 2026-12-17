@@ -25,6 +25,8 @@
 //! makes collisions easy to predict and test: 1, 9, 17 and −7 all collide at
 //! capacity 8. Initial capacity 8, load factor checked in integers as
 //! `4 * (count + 1) > 3 * capacity`, never shrinking.
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod chaining;
 pub mod linearprobing;

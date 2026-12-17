@@ -1,4 +1,6 @@
 # Unit tests: datastructures/linkedlist (DoublyLinkedList)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("a new doubly linked list is empty", {
   lst <- DoublyLinkedList$new()

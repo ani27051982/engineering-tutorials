@@ -1,6 +1,8 @@
 // Regression: fixtures/regression/algorithms/sorting.json against every EXISTING sort.
 // A new sort does not edit this table: it adds its own regression file that calls
 // describeSortingFixture('<name>', <sort>) from ../helpers/fixtures.js.
+//
+// Author: Animesh Kumar Dubey
 import { describeSortingFixture } from '../helpers/fixtures.js';
 import { insertionSort } from '../../algorithms/sorting/insertionsort/insertion-sort.js';
 import { mergeSort } from '../../algorithms/sorting/mergesort/merge-sort.js';

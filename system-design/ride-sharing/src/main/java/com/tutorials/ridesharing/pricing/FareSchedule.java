@@ -8,6 +8,8 @@ package com.tutorials.ridesharing.pricing;
  * @param perKmCents        per kilometre of estimated road distance
  * @param perMinuteCents    per minute of estimated driving time
  * @param minimumCents      floor for the total
+ *
+ * @author Animesh Kumar Dubey
  */
 public record FareSchedule(long baseCents, long perKmCents, long perMinuteCents, long minimumCents) {
 

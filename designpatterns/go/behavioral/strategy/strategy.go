@@ -6,6 +6,8 @@
 // Money is integer cents. Floating point cannot represent 0.10 exactly, so
 // float prices drift; integer arithmetic with an explicit rounding rule does
 // not. All results match fixtures/regression/strategy.json.
+//
+// Author: Animesh Kumar Dubey
 package strategy
 
 import (

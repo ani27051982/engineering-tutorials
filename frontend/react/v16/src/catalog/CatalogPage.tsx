@@ -1,3 +1,9 @@
+/**
+ * Hooks-based catalogue page that loads products, filters and sorts them with
+ * useMemo, manages the cart and shows an add toast.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { useCallback, useMemo, useState } from 'react';
 import { addToCart, canAdd, clearCart, initialCart, type CartState } from '../logic/cart';
 import { categories, DEFAULT_QUERY, filterProducts, SORT_OPTIONS, type CatalogQuery, type Product, type SortKey } from '../logic/catalog';

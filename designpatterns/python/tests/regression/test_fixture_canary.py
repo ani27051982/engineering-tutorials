@@ -1,4 +1,7 @@
-"""Regression: every hash and case in fixtures/regression/canary.json."""
+"""Regression: every hash and case in fixtures/regression/canary.json.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

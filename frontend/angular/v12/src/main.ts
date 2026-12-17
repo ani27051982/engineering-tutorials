@@ -3,6 +3,8 @@
  * nothing at run time any more (the CLI compiled everything ahead of time with
  * Ivy), it just bootstraps AppModule and the component AppModule names in
  * `bootstrap`.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { enableProdMode } from '@angular/core';
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';

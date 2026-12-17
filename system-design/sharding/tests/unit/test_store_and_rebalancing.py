@@ -1,4 +1,7 @@
-"""Unit tests for ShardedKeyValueStore and example 5, rebalancing."""
+"""Unit tests for ShardedKeyValueStore and example 5, rebalancing.
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

@@ -3,6 +3,8 @@ package algorithms.dynamicprogramming.editdistance;
 /**
  * Edit (Levenshtein) distance: the fewest single-character inserts, deletes and substitutions
  * that turn one string into another. O(|a| * |b|) time, O(|b|) space with two rows.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class EditDistance {
 

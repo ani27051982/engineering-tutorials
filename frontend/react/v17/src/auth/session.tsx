@@ -4,6 +4,8 @@
  * `SessionProvider` owns the state (a `useState` initialised from
  * sessionStorage, so a reload stays signed in) and `useSession()` reads it
  * anywhere below. Context is the hooks-era answer to "prop drilling".
+ *
+ * @author Animesh Kumar Dubey
  */
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import type { User } from '../logic/auth';

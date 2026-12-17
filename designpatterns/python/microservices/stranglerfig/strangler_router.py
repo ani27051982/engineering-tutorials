@@ -14,6 +14,8 @@ Prefixes match on path-segment boundaries and the longest prefix wins, exactly
 like the API gateway's router, so ``/orders/export`` can stay in shadow while
 ``/orders`` is migrated. ``rollback`` removes an entry: traffic is back on
 legacy at once, which is what makes migrating route by route safe.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

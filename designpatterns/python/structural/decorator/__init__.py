@@ -1,4 +1,7 @@
-"""Decorator pattern: coffee add-ons that wrap a ``Beverage`` and change its price."""
+"""Decorator pattern: coffee add-ons that wrap a ``Beverage`` and change its price.
+
+Author: Animesh Kumar Dubey
+"""
 
 from structural.decorator.coffee import (
     ADDONS,

@@ -33,6 +33,8 @@
 //!
 //! `std::collections::BinaryHeap` is the standard max-heap; wrap values in
 //! `std::cmp::Reverse` to get a min-heap.
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod priorityqueue;
 

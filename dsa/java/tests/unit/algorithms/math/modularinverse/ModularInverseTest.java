@@ -9,7 +9,11 @@ import java.math.BigInteger;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Unit tests for {@link ModularInverse}. */
+/**
+ * Unit tests for {@link ModularInverse}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class ModularInverseTest {
 

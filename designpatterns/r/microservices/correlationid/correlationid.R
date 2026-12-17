@@ -22,6 +22,8 @@
 # lesson): request = list(method, path, headers, body), response =
 # list(status, headers, body), headers a named list. This file does not use
 # the logaggregation code, so it carries its own small line formatter.
+#
+# Author: Animesh Kumar Dubey
 
 #' The header that carries the id between services.
 CORRELATION_HEADER <- "X-Correlation-ID"

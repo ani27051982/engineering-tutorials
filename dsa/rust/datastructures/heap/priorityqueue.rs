@@ -17,6 +17,8 @@
 //!
 //! Typical uses: Dijkstra's and Prim's algorithms, event simulation, task
 //! schedulers where equal-priority tasks must run in arrival order.
+//!
+//! Author: Animesh Kumar Dubey
 
 use super::Heap;
 use crate::DsaError;

@@ -1,4 +1,7 @@
-"""Bipartite check lesson. See README.md in this folder."""
+"""Bipartite check lesson. See README.md in this folder.
+
+Author: Animesh Kumar Dubey
+"""
 
 from algorithms.graphtraversal.bipartitecheck.bipartite_check import bipartite_coloring, is_bipartite
 

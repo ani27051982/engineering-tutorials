@@ -2,6 +2,8 @@
  * Shopping cart as pure functions over a list of lines.
  *
  * Generated from frontend/shared/logic: edit it there and run `make sync`.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { Product } from './catalog';
 

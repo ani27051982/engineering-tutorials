@@ -1,4 +1,7 @@
-"""Named regression: Floyd-Warshall's k loop must be the outermost."""
+"""Named regression: Floyd-Warshall's k loop must be the outermost.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

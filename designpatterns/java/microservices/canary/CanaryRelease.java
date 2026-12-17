@@ -17,6 +17,8 @@ import microservices.apigateway.ServiceHandler;
  *
  * <p>Not thread-safe; every public method is {@code synchronized} except {@link #serve}, which
  * calls the version outside the lock.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class CanaryRelease {
 

@@ -1,4 +1,7 @@
-"""Iterator pattern: playlist iterators and a lazily paged API."""
+"""Iterator pattern: playlist iterators and a lazily paged API.
+
+Author: Animesh Kumar Dubey
+"""
 
 from behavioral.iterator.playlist import (
     CollectionIterator,

@@ -3,6 +3,8 @@
 //! The facade hides its own clean-up logic inside `place_order`; a saga makes
 //! the same clean-up explicit as compensations, one per step. Both must leave
 //! the subsystems in the same state when payment fails.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::{Cell, RefCell};
 

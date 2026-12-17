@@ -1,4 +1,6 @@
 # Unit tests: algorithms/dynamicprogramming/editdistance (edit_distance)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("edit_distance of empty strings is the other string's length", {
   expect_identical(edit_distance("", ""), 0)

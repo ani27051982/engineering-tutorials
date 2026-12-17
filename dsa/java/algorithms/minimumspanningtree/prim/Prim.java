@@ -12,6 +12,8 @@ import java.util.PriorityQueue;
  * Prim's minimum spanning tree (forest), lazy version with a binary heap: grow one tree from a
  * start vertex, always adding the cheapest edge that leaves the tree. O(E log E) time, O(V + E)
  * space.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Prim {
 

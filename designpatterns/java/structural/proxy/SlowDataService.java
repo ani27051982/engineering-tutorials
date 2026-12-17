@@ -7,6 +7,8 @@ import java.util.TreeMap;
 /**
  * The real subject: pretend this is a remote database where each call is slow and costs money.
  * It counts its calls so tests can prove when a proxy answered from cache instead.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class SlowDataService implements DataService {
 

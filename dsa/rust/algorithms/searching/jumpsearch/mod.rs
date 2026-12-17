@@ -4,6 +4,8 @@
 //! element is no longer smaller than the target, then scan that one block
 //! from the left. O(√n) comparisons, O(1) extra space. Returns the
 //! **leftmost** match, like [`binary_search`](crate::algorithms::searching::binarysearch::binary_search).
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::algorithms::searching::binarysearchonanswer::integer_sqrt;
 

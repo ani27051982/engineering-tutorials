@@ -1,3 +1,9 @@
+/**
+ * What's new page for Angular 13 that hosts the dynamic component and RxJS
+ * promise demos and lists other changes.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, VERSION } from '@angular/core';
 
 /**

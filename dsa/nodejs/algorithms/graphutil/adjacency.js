@@ -10,6 +10,8 @@
  * read, so `[[0, 1], [0, 2]]` gives `adjacency[0] = [1, 2]` and `adjacency[1] = [0]`.
  *
  * @module algorithms/graphutil/adjacency
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

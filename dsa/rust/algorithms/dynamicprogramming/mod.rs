@@ -21,6 +21,8 @@
 //! | [`longestincreasingsubsequence`] | `lis_sequence` | O(n²) | O(n) |
 //! | [`editdistance`] | `edit_distance` | O(len(a) × len(b)) | O(len(b)) |
 //! | [`matrixchainmultiplication`] | `matrix_chain` | O(n³) | O(n²) |
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod coinchange;
 pub mod editdistance;

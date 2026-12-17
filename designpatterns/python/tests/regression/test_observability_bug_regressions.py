@@ -2,6 +2,8 @@
 
 Each test name states the bug it guards against. Kept in its own file so these
 lessons stay independent of the other microservice lessons' regressions.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

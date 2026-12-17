@@ -4,6 +4,8 @@
 #
 # R note on numbers: R integers are 32-bit (max about 2.1e9), so results are
 # doubles. Doubles represent every whole number up to 2^53 exactly.
+#
+# Author: Animesh Kumar Dubey
 
 #' Fewest coins that add up to `amount` (unlimited coins of each value).
 #'

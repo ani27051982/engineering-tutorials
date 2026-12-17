@@ -20,6 +20,8 @@ Where the copies go:
 
 ``__LOGIC__`` in the regression suite becomes the relative path from
 ``tests/regression`` to the project's logic folder.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

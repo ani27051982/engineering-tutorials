@@ -1,3 +1,8 @@
+/**
+ * Unit tests for dashboard.service.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { BadRequestException } from '@nestjs/common';
 import { MoreThanOrEqual, Repository } from 'typeorm';
 import { DashboardService } from '../../src/dashboard/dashboard.service';

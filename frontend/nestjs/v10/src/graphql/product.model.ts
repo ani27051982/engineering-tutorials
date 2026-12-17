@@ -1,3 +1,9 @@
+/**
+ * Code-first GraphQL object type for Product, with integer fields declared
+ * explicitly.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Field, Int, ObjectType } from '@nestjs/graphql';
 import { Product } from '../logic/catalog';
 

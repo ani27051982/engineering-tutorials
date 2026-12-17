@@ -1,6 +1,11 @@
 package structural.bridge;
 
-/** Concrete implementation: a radio with {@value #CHANNELS} preset stations, starting at volume {@value #START_VOLUME}. */
+/**
+ * Concrete implementation: a radio with {@value #CHANNELS} preset stations,
+ * starting at volume {@value #START_VOLUME}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class Radio extends AbstractDevice {
 
     /** Volume of a new radio. */

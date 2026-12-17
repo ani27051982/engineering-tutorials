@@ -1,4 +1,6 @@
 # Unit tests: algorithms/backtracking/permutations (permutations)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("permutations of sorted input are in lexicographic order", {
   expect_identical(permutations(c(1, 2, 3)),

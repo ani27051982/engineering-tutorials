@@ -1,3 +1,9 @@
+/**
+ * Helper that wraps a one-shot request observable in a loading, error and data
+ * state for templates.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Observable, of } from 'rxjs';
 import { catchError, map, startWith } from 'rxjs/operators';
 

@@ -3,6 +3,8 @@
 //! The k-th smallest element without sorting everything: partition like
 //! quicksort, then continue into the **one** side that contains position
 //! k-1. O(n) on average, O(n²) in the worst case.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

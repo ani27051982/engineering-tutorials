@@ -8,6 +8,8 @@
 // refilling r tokens per second is exactly r milli-tokens per millisecond,
 // with no division and no fraction thrown away between requests. The clock
 // is injected. Behaviour matches fixtures/regression/ratelimiter.json.
+//
+// Author: Animesh Kumar Dubey
 package ratelimiter
 
 import (

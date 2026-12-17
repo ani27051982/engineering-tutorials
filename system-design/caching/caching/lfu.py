@@ -17,6 +17,8 @@ O(1) design (Shah, Mitra and Matani, 2010):
 
 Ties between keys with the same count are broken by recency (least recently
 used goes first), which is what the OrderedDict per bucket gives us.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -2,6 +2,8 @@
  * Shell sort.
  *
  * @module algorithms/sorting/shellsort/shell-sort
+ *
+ * @author Animesh Kumar Dubey
  */
 import { ascending } from '../comparators.js';
 

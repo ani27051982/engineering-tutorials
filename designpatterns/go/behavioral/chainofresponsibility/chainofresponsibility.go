@@ -15,6 +15,8 @@
 // approves).
 //
 // Behaviour matches fixtures/regression/chainofresponsibility.json.
+//
+// Author: Animesh Kumar Dubey
 package chainofresponsibility
 
 import (

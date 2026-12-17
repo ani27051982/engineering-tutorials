@@ -12,6 +12,8 @@ import java.util.List;
  * <p>Canonical form: each group sorted ascending, then the groups sorted by their first (=
  * smallest) element. Groups are disjoint, so their smallest elements are distinct and this order
  * is total. The algorithms' internal DFS orders differ; after normalising they do not matter.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class GraphGroups {
 

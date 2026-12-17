@@ -1,4 +1,7 @@
-"""Unit tests for :class:`datastructures.matrix.Matrix`."""
+"""Unit tests for :class:`datastructures.matrix.Matrix`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

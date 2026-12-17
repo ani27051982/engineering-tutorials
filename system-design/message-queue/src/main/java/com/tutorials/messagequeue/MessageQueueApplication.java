@@ -7,6 +7,8 @@ import java.time.Clock;
 /**
  * Starts the broker behind its HTTP API on port 8083 (or the port given as the first
  * argument): {@code java -cp target/classes com.tutorials.messagequeue.MessageQueueApplication}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class MessageQueueApplication {
 

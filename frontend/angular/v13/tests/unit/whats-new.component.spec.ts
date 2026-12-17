@@ -1,3 +1,8 @@
+/**
+ * Unit tests for whats-new.component.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SharedModule } from '../../src/app/shared/shared.module';

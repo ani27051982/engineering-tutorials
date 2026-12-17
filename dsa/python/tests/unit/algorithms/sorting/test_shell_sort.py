@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.sorting.shellsort`."""
+"""Unit tests for :mod:`algorithms.sorting.shellsort`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

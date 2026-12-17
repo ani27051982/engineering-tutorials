@@ -1,3 +1,7 @@
+// Unit tests for flyweight.go in the flyweight package.
+//
+// Author: Animesh Kumar Dubey
+
 package flyweight_test
 
 import (

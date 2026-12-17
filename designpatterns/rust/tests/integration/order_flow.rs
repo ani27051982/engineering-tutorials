@@ -4,6 +4,8 @@
 //! 2. a strategy prices the whole order,
 //! 3. the builder makes the payment request for the total,
 //! 4. the factory picks the notifier for the receipt.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::BTreeMap;
 

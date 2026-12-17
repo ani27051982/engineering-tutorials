@@ -35,6 +35,8 @@
  * produces different shapes.
  *
  * @module datastructures/balancedtree/red-black-tree
+ *
+ * @author Animesh Kumar Dubey
  */
 import { EmptyCollectionError } from '../errors.js';
 

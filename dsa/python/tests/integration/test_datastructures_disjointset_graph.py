@@ -1,4 +1,7 @@
-"""Integration: union-find components equal BFS components of the graph data structure (list and matrix agree)."""
+"""Integration: union-find components equal BFS components of the graph data structure (list and matrix agree).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

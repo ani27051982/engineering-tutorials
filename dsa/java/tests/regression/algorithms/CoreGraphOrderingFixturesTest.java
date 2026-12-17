@@ -20,6 +20,8 @@ import static regression.support.Fixtures.intMatrix;
  * Replays {@code algorithms/graphordering.json}: both topological sorts (Kahn, DFS) and both
  * strongly connected component algorithms (Kosaraju, Tarjan; output in canonical form).
  * Replaces the {@code topological} part of the old {@code graph.json} test.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class CoreGraphOrderingFixturesTest {

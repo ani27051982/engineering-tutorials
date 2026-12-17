@@ -8,7 +8,11 @@ import org.junit.jupiter.api.TestFactory;
 import java.util.Map;
 import java.util.stream.Stream;
 
-/** Replays {@code datastructures/disjointset.json} against {@link DisjointSet}. */
+/**
+ * Replays {@code datastructures/disjointset.json} against {@link DisjointSet}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class DisjointSetFixturesTest {
 

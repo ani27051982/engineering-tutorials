@@ -10,6 +10,8 @@
  * Behaviour matches `fixtures/regression/chainofresponsibility.json`.
  *
  * @module behavioral/chainofresponsibility/approval-chain
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** `ApprovalResult.approvedBy` when nobody in the chain could approve. */

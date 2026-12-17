@@ -4,6 +4,8 @@
 //! and re-reads text it has already seen. KMP precomputes, for every prefix
 //! of the pattern, how much of it can be reused (the *prefix function*), so
 //! the text is read exactly once: O(n + m).
+//!
+//! Author: Animesh Kumar Dubey
 
 use super::EmptyPattern;
 

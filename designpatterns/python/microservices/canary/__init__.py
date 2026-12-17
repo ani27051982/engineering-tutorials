@@ -1,4 +1,7 @@
-"""Canary release pattern: staged rollout by stable user bucket, automatic rollback on errors."""
+"""Canary release pattern: staged rollout by stable user bucket, automatic rollback on errors.
+
+Author: Animesh Kumar Dubey
+"""
 
 from microservices.canary.canary_release import (
     CANARY,

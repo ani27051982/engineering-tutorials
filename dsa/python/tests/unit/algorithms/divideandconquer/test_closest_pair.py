@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.divideandconquer.closestpair`."""
+"""Unit tests for :mod:`algorithms.divideandconquer.closestpair`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

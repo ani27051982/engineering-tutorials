@@ -7,6 +7,8 @@
 # "order.viewed" is published to a PubSubBroker, where an analytics
 # subscription on "order.*" polls and acknowledges it. In-process only: base
 # R has no HTTP server to test against.
+#
+# Author: Animesh Kumar Dubey
 
 #' Wire the whole stack on one fake clock.
 #' @return list(gw, clock, registry, broker, calls)

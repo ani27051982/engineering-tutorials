@@ -14,6 +14,8 @@
  * `fixtures/regression/visitor.json`.
  *
  * @module behavioral/visitor/shopping-cart
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Tax rate in percent per kind. */

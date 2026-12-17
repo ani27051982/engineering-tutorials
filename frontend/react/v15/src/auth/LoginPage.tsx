@@ -1,3 +1,9 @@
+/**
+ * React 15 class sign-in page with controlled inputs, validation, callback refs
+ * for focus, an injectable auth service and session sign-in.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import type { RouteComponentProps } from 'react-router-dom';

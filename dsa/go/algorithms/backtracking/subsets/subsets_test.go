@@ -1,3 +1,7 @@
+// Unit tests for subsets.go in the subsets package.
+//
+// Author: Animesh Kumar Dubey
+
 package subsets
 
 import (

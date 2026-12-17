@@ -3,6 +3,8 @@
 # Argument checks shared by AdjacencyListGraph and AdjacencyMatrixGraph,
 # which offer the same interface. Functions only, so the order in which the
 # files of this folder are loaded does not matter.
+#
+# Author: Animesh Kumar Dubey
 
 #' Check a vertex id: a single whole number in `[0, n - 1]`.
 #'

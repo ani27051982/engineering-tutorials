@@ -2,6 +2,8 @@
 //! give the same groups as breadth-first search over the adjacency-list
 //! graph built from the same edges (with the deque as the BFS queue), and
 //! the adjacency matrix must hold exactly the same edges.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::datastructures::disjointset::DisjointSet;

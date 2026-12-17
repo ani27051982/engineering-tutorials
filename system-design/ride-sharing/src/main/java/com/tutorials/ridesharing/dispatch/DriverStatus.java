@@ -1,6 +1,10 @@
 package com.tutorials.ridesharing.dispatch;
 
-/** What a driver is doing, as far as dispatch is concerned (example 3). */
+/**
+ * What a driver is doing, as far as dispatch is concerned (example 3).
+ *
+ * @author Animesh Kumar Dubey
+ */
 public enum DriverStatus {
     /** Online and free: may be offered a trip. */
     AVAILABLE,

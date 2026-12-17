@@ -1,4 +1,6 @@
 // Unit tests: behavioral/mediator
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ChatRoom, User, MembershipError } from '../../behavioral/mediator/chat-room.js';

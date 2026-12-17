@@ -2,6 +2,8 @@
 #
 # Matrix chain multiplication: the cheapest way to parenthesise A1 A2 ... An.
 # Interval DP over sub-chains of increasing length.
+#
+# Author: Animesh Kumar Dubey
 
 #' Cheapest parenthesisation of a chain of matrix products.
 #'

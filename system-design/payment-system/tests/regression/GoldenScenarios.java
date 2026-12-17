@@ -38,6 +38,8 @@ import java.util.function.Supplier;
  * recomputes it and compares. Everything is deterministic: the clock is a
  * {@link com.tutorials.payments.support.ManualClock} that only moves when a timeout or a
  * back-off spends time, ids are sequential and nothing is random.
+ *
+ * @author Animesh Kumar Dubey
  */
 final class GoldenScenarios {
 

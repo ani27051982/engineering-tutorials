@@ -19,6 +19,8 @@ import java.util.function.LongSupplier;
  *
  * <p>Thread safety: every method is {@code synchronized}; real instances register and heartbeat
  * concurrently. Time comes from an injected clock so tests never sleep.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class ServiceRegistry {
 

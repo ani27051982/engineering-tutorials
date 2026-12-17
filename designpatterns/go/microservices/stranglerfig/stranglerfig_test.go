@@ -1,3 +1,7 @@
+// Unit tests for stranglerfig.go in the stranglerfig package.
+//
+// Author: Animesh Kumar Dubey
+
 package stranglerfig_test
 
 import (

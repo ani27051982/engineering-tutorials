@@ -1,4 +1,6 @@
 // Unit tests for algorithms/slidingwindow/minimumwindowsubstring.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { minimumWindowSubstring } from '../../../../../algorithms/slidingwindow/minimumwindowsubstring/minimum-window-substring.js';

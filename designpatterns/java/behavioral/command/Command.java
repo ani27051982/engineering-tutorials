@@ -6,6 +6,8 @@ package behavioral.command;
  * <p>Contract: {@link #undo()} is only called after a successful {@link #execute()}, and must put
  * the receiver back exactly as it was. {@link #execute()} may be called again after an undo (redo).
  * If {@code execute} throws, the receiver must be unchanged.
+ *
+ * @author Animesh Kumar Dubey
  */
 public interface Command {
 

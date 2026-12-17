@@ -1,3 +1,9 @@
+/**
+ * React 17 what's-new page with demos of the JSX transform, root event
+ * delegation, no event pooling and effect cleanup timing.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { ReactNode } from 'react';
 import { EffectTimingDemo } from './demos/EffectTimingDemo';
 import { EventDelegationDemo } from './demos/EventDelegationDemo';

@@ -1,3 +1,7 @@
+// Unit tests for merge_sort.go in the mergesort package.
+//
+// Author: Animesh Kumar Dubey
+
 package mergesort
 
 import (

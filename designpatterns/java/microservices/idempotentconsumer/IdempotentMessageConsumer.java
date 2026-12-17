@@ -17,6 +17,8 @@ import java.util.function.LongSupplier;
  * <p>Memory is bounded: an id is forgotten {@code retentionMs} after it was processed (injected
  * clock). A duplicate arriving later than that is processed again, so the window must be longer
  * than the broker's longest redelivery delay.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class IdempotentMessageConsumer {
 

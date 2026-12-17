@@ -1,2 +1,6 @@
-/** @module algorithms/backtracking/permutations */
+/**
+ * @module algorithms/backtracking/permutations
+ *
+ * @author Animesh Kumar Dubey
+ */
 export { permutations } from './permutations.js';

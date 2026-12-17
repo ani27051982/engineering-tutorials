@@ -1,4 +1,7 @@
-"""Circuit Breaker pattern: CLOSED / OPEN / HALF_OPEN with an injected clock."""
+"""Circuit Breaker pattern: CLOSED / OPEN / HALF_OPEN with an injected clock.
+
+Author: Animesh Kumar Dubey
+"""
 
 from microservices.circuitbreaker.circuit_breaker import (
     BreakerState,

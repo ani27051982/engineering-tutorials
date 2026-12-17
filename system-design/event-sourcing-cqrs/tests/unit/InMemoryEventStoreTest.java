@@ -18,7 +18,11 @@ import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Example 2: append-only event store with optimistic concurrency. */
+/**
+ * Example 2: append-only event store with optimistic concurrency.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class InMemoryEventStoreTest {
 

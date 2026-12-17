@@ -1,4 +1,6 @@
 # Unit tests: algorithms/bitmanipulation/singlenumber (single_number)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("single_number finds the unpaired value", {
   expect_identical(single_number(c(2, 2, 1)), 1)

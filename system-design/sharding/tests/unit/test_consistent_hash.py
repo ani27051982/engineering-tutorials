@@ -1,4 +1,7 @@
-"""Unit tests for example 3, consistent hashing with virtual nodes."""
+"""Unit tests for example 3, consistent hashing with virtual nodes.
+
+Author: Animesh Kumar Dubey
+"""
 
 from collections import Counter
 

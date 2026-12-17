@@ -8,6 +8,8 @@ import java.util.function.UnaryOperator;
  *
  * <p>Invariant: the current state only changes when the state object returned normally. An
  * invalid event throws before the assignment, so the order stays in its old state.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Order {
 

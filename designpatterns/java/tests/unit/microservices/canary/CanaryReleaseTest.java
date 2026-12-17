@@ -19,6 +19,11 @@ import microservices.canary.VersionMetrics;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Unit tests for CanaryRelease.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class CanaryReleaseTest {
 

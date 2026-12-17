@@ -16,6 +16,11 @@ import structural.proxy.CachingProxy;
 import structural.proxy.DataService;
 import structural.proxy.SlowDataService;
 
+/**
+ * Unit tests for Proxy.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class ProxyTest {
 

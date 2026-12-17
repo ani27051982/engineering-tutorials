@@ -3,6 +3,8 @@
 // no body). A fluent RequestBuilder collects the parts step by step and
 // Build validates them all at once, returning either a complete, immutable
 // request or an error. Callers can never hold a half-valid request.
+//
+// Author: Animesh Kumar Dubey
 package builder
 
 import (

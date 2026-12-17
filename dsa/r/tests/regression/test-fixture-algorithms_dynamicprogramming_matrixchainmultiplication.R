@@ -1,5 +1,7 @@
 # Regression: dsa/fixtures/regression/algorithms/dynamicprogramming.json, key `matrix_chain`.
 # Error cases carry "error" in both `cost` and `parenthesization`.
+#
+# Author: Animesh Kumar Dubey
 
 more_matrix_chain_cases <- read_fixture("algorithms/dynamicprogramming.json")$matrix_chain
 

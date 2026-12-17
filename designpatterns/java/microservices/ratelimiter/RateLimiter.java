@@ -15,6 +15,8 @@ import java.util.function.LongSupplier;
  * {@code r} tokens per second is exactly {@code r} milli-tokens per millisecond, with no division
  * and no fraction thrown away between requests. Behaviour matches {@code ratelimiter.json}. All
  * public methods are {@code synchronized}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class RateLimiter {
 

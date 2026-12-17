@@ -1,4 +1,6 @@
 # Unit tests: correlation id middleware.
+#
+# Author: Animesh Kumar Dubey
 
 #' A sink that records "<service>|<line>" into the returned environment.
 recording_sink <- function() {

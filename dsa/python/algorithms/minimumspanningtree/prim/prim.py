@@ -1,4 +1,7 @@
-"""Prim's minimum spanning forest: grow a tree from a vertex, always adding the cheapest crossing edge."""
+"""Prim's minimum spanning forest: grow a tree from a vertex, always adding the cheapest crossing edge.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

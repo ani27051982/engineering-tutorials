@@ -18,6 +18,8 @@
  *     rounded to the nearest integer, so the safe value is the ceiling of
  *     the longest segment.
  * @module hls
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { VideoError } from './errors.js';

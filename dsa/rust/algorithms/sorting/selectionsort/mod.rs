@@ -3,6 +3,8 @@
 //! Repeatedly find the smallest element of the unsorted suffix and swap it
 //! to the front of that suffix. Always O(n²) comparisons but at most n − 1
 //! swaps, O(1) extra space, not stable.
+//!
+//! Author: Animesh Kumar Dubey
 
 /// Selection sort: returns a new sorted `Vec`; the input is not modified.
 ///

@@ -1,3 +1,9 @@
+/**
+ * Async Server Component that verifies the signed-in user, redirects to login
+ * otherwise and renders server-computed order statistics.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { redirect } from 'next/navigation';
 import { currentUser } from '@/auth/current-user';
 import { LOGIN_PATH } from '@/auth/constants';

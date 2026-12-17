@@ -16,6 +16,8 @@
  * machines). Behaviour matches `fixtures/regression/composite.json`.
  *
  * @module structural/composite/file-system
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Thrown for a blank name, a name containing "/", or a negative size. */

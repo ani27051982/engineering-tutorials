@@ -2,6 +2,8 @@
  * Floyd-Warshall all-pairs shortest paths.
  *
  * @module algorithms/shortestpath/floydwarshall/floyd-warshall
+ *
+ * @author Animesh Kumar Dubey
  */
 import { buildAdjacencyList } from '../../graphutil/adjacency.js';
 import { NegativeCycleError } from '../bellmanford/bellman-ford.js';

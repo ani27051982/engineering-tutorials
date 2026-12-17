@@ -7,6 +7,8 @@ package microservices.cqrs;
  * @param name display name
  * @param priceCents price in cents
  * @param inStock whether at least one item is in stock
+ *
+ * @author Animesh Kumar Dubey
  */
 public record ProductRow(String sku, String name, long priceCents, boolean inStock) {
 }

@@ -1,3 +1,8 @@
+/**
+ * Regression tests for route-security.regression.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { RequestMethod, Type } from '@nestjs/common';
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 import { Reflector } from '@nestjs/core';

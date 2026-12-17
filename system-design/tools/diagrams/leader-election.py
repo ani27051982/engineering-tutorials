@@ -5,6 +5,8 @@ the first Raft election (raft_first_election.json), the effect of the
 timeout spread and of message loss (raft_timeout_spread.json,
 raft_message_loss.json), the lease timeline with and without fencing
 (lease_fencing.json) and the partition runs (raft_partition.json, bully.json).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

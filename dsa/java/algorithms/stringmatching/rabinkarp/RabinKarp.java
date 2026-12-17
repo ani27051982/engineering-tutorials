@@ -6,6 +6,8 @@ import java.util.List;
 /**
  * Rabin-Karp string matching: compare rolling hashes of every text window with the pattern's
  * hash, and verify hits character by character. O(n + m) expected, O(n * m) worst case.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class RabinKarp {
 

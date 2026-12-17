@@ -1,3 +1,7 @@
+// Unit tests for mod_inverse.go in the modularinverse package.
+//
+// Author: Animesh Kumar Dubey
+
 package modularinverse
 
 import (

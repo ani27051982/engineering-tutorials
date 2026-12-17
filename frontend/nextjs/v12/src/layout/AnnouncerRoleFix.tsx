@@ -1,3 +1,9 @@
+/**
+ * Component that keeps removing role alert from Next.js's route announcer while
+ * keeping aria-live, so tests find only real alerts.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useEffect } from 'react';
 
 /** The id Next.js gives its route announcer element. */

@@ -2,6 +2,8 @@
  * Binary search on the answer, worked example: capacity to ship packages within D days.
  *
  * @module algorithms/searching/binarysearchonanswer/ship-within-days
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

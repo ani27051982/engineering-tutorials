@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.dynamicprogramming.editdistance`."""
+"""Unit tests for :mod:`algorithms.dynamicprogramming.editdistance`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

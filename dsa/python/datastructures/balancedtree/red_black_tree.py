@@ -21,6 +21,8 @@ had no children, ``x`` is nil and we still need ``x.parent`` to find the sibling
 
 Left-leaning red-black trees produce different shapes; the shared fixtures
 compare exact shapes and colours, so this is the classic CLRS variant.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

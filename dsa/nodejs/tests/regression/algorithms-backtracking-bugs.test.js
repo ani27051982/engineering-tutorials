@@ -1,5 +1,7 @@
 // Named regression tests for the backtracking lessons. The test name says which bug; the comment
 // says what the broken version did.
+//
+// Author: Animesh Kumar Dubey
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { nQueensSolutions, nQueensCount } from '../../algorithms/backtracking/nqueens/n-queens.js';

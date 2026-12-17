@@ -1,4 +1,7 @@
-"""Fibonacci lesson (memoised and bottom-up). See README.md in this folder."""
+"""Fibonacci lesson (memoised and bottom-up). See README.md in this folder.
+
+Author: Animesh Kumar Dubey
+"""
 
 from algorithms.dynamicprogramming.fibonacci.fibonacci import (
     fibonacci,

@@ -5,6 +5,8 @@ package structural.flyweight;
  *
  * @param withFlyweight trees x (coordinates + reference) + each type's data once
  * @param withoutFlyweight trees x (coordinates + their own copy of the type's data)
+ *
+ * @author Animesh Kumar Dubey
  */
 public record MemoryEstimate(long withFlyweight, long withoutFlyweight) {
 

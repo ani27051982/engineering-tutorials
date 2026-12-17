@@ -1,4 +1,6 @@
 # Unit tests: algorithms/searching/interpolationsearch (interpolation_search)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("interpolation_search finds values in uniform data", {
   xs <- seq(10, 100, by = 10)

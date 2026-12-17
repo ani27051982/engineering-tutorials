@@ -14,6 +14,8 @@ import java.util.Objects;
  * @param version      number of events the state includes
  * @param owner        owner at that version
  * @param balanceCents balance at that version
+ *
+ * @author Animesh Kumar Dubey
  */
 public record Snapshot(String accountId, long version, String owner, long balanceCents) {
     /** Validates the fields. */

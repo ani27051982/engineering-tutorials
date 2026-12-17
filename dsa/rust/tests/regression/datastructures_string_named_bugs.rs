@@ -1,4 +1,6 @@
 //! Named regressions for the string lesson.
+//!
+//! Author: Animesh Kumar Dubey
 
 use dsa::datastructures::string::builder::StringBuilder;
 use dsa::datastructures::string::{reverse_words, rle_decode, rle_encode};

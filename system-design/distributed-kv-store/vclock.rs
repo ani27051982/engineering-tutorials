@@ -18,6 +18,8 @@
 //! knows which versions that write supersedes (Dynamo paper, section 4.4).
 //!
 //! The text form is `a:2,b:1` (entries sorted by node, empty clock = "").
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::BTreeMap;
 use std::fmt;

@@ -12,6 +12,8 @@
 # Everything is in-process: a "service" is an R function(request) -> response.
 # R's standard library has no HTTP server, so unlike Java/Python/Node/Go there
 # is no localhost HTTP test here (see the language README).
+#
+# Author: Animesh Kumar Dubey
 
 #' Does `prefix` match `path` on a segment boundary?
 #'

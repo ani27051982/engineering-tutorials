@@ -24,6 +24,8 @@ Traversals (``1`` with children ``2`` and ``3``):
 Each depth-first traversal comes twice: the recursive version, which mirrors
 the definition, and an iterative one with an explicit stack, which is what you
 need in Python for deep trees (CPython stops at about 1000 nested calls).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

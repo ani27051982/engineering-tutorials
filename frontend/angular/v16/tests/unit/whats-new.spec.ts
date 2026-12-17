@@ -1,3 +1,8 @@
+/**
+ * Unit tests for whats-new.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 

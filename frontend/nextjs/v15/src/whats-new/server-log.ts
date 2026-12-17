@@ -2,6 +2,8 @@
  * An in-memory log of server events for the after() demo. Fine for one
  * `next start` process; a real app would send these to its logging or
  * analytics service (which is exactly the kind of work after() is for).
+ *
+ * @author Animesh Kumar Dubey
  */
 import 'server-only';
 

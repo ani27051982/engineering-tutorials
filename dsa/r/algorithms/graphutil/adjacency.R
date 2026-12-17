@@ -23,6 +23,8 @@
 #     the moment it is read, so the two lists interleave exactly as the
 #     edges arrive
 #   * vertex u lives at list position u + 1 (R is 1-based, the API is 0-based)
+#
+# Author: Animesh Kumar Dubey
 
 #' Check a vertex count.
 #'

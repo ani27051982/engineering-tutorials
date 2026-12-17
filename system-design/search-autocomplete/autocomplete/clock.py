@@ -5,6 +5,8 @@ Time decay ("a search from last week counts less than one from today") needs
 depend on the day it runs; an injected clock lets a test replay a week of
 query logs and ask for the scores "as of" any moment. Times are integer
 milliseconds since the Unix epoch (UTC).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

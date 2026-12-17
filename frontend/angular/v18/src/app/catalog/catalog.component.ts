@@ -1,3 +1,9 @@
+/**
+ * Catalog page component that filters products through signal-bound ngModel
+ * controls, names the loaded list with @let and syncs the URL category.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';

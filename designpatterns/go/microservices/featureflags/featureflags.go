@@ -17,6 +17,8 @@
 // The rollout buckets "<flag>:<user>" with the canary lesson's FNV-1a
 // StableBucket, so two flags at 30 % pick different users while each user
 // stays put. Behaviour matches fixtures/regression/featureflags.json.
+//
+// Author: Animesh Kumar Dubey
 package featureflags
 
 import (

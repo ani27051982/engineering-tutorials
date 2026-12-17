@@ -1,5 +1,7 @@
 // Package dfs implements recursive depth-first search on a graph given as
 // plain inputs (n, edges, directed, source); see algorithms/graphutil.
+//
+// Author: Animesh Kumar Dubey
 package dfs
 
 import "tutorials/dsa/algorithms/graphutil"

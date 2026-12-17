@@ -1,6 +1,8 @@
 //! `datastructures/hashtable.json`: the same scripts for separate chaining
 //! (key `chaining`) and linear probing (key `linearprobing`). `get` of a
 //! missing key is `None` in Rust and `"error"` in the fixtures.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::datastructures_ds_replay::{run_keyed_scripts, some_or_error};
 use crate::support::int_arg;

@@ -1,3 +1,7 @@
+// Unit tests for clock.go in the distributed-cache package.
+//
+// Author: Animesh Kumar Dubey
+
 package dcache
 
 import (

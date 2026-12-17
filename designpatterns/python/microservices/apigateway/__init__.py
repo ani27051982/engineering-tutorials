@@ -1,4 +1,7 @@
-"""API Gateway pattern: longest-prefix routing, request ids and error mapping."""
+"""API Gateway pattern: longest-prefix routing, request ids and error mapping.
+
+Author: Animesh Kumar Dubey
+"""
 
 from microservices.apigateway.gateway import (
     REQUEST_ID_HEADER,

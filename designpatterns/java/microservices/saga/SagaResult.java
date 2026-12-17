@@ -7,6 +7,8 @@ import java.util.List;
  *
  * @param status final status
  * @param log entries {@code do:x}, {@code fail:x}, {@code undo:x} (and {@code undo-failed:x}) in order
+ *
+ * @author Animesh Kumar Dubey
  */
 public record SagaResult(SagaStatus status, List<String> log) {
 

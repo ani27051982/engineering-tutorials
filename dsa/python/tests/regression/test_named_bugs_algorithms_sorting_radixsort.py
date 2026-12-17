@@ -1,4 +1,7 @@
-"""Named regression: radix sort on negative keys."""
+"""Named regression: radix sort on negative keys.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

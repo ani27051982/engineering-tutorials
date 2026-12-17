@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.dynamicprogramming.knapsack`."""
+"""Unit tests for :mod:`algorithms.dynamicprogramming.knapsack`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

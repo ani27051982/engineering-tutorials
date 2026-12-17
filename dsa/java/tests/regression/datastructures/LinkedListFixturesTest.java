@@ -9,7 +9,12 @@ import regression.support.Fixtures;
 import java.util.Map;
 import java.util.stream.Stream;
 
-/** Replays the operation scripts in {@code datastructures/linkedlist.json} against {@link SinglyLinkedList}. */
+/**
+ * Replays the operation scripts in {@code datastructures/linkedlist.json}
+ * against {@link SinglyLinkedList}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class LinkedListFixturesTest {
 

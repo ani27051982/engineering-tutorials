@@ -12,6 +12,8 @@ package com.tutorials.eventsourcing.domain;
  *
  * <p>All money amounts are {@code long} cents: floating point cannot represent
  * 0.10 exactly, and rounding errors in a ledger are not acceptable.
+ *
+ * @author Animesh Kumar Dubey
  */
 public sealed interface AccountEvent permits AccountOpened, MoneyDeposited, MoneyWithdrawn {
 

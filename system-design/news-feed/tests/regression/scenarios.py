@@ -4,6 +4,8 @@
 ``test_golden.py`` recomputes and compares. A change to the fan-out rules,
 the score formula or the cursor shows up as a JSON diff, which matters
 because users notice when their feed reorders after a deploy.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -1,3 +1,9 @@
+/**
+ * Demo that mounts a probe inside StrictMode and logs its effect setup and
+ * cleanup running twice in development.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { StrictMode, useEffect, useState } from 'react';
 
 function Probe({ onLog }: { onLog: (line: string) => void }) {

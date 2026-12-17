@@ -16,6 +16,8 @@ Routes (JSON in and out):
 
 ``202 Accepted`` rather than ``201`` or ``200`` because accepting is all the
 request does: delivery happens later, on the worker, and may still fail.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

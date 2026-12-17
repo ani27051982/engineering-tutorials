@@ -7,6 +7,8 @@
  *   curl -s  localhost:8080/videos/v1/master.m3u8
  *   curl -si localhost:8080/videos/v1/240p/segment-0.ts -H 'Range: bytes=0-99'   # 206
  * @module index
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { fileURLToPath } from 'node:url';

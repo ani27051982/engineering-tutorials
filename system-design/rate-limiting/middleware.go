@@ -1,3 +1,8 @@
+// HTTP middleware that rejects over-limit requests with 429 and rate-limit
+// headers, plus request key functions by IP or header.
+//
+// Author: Animesh Kumar Dubey
+
 package ratelimit
 
 import (

@@ -2,6 +2,8 @@
 //! connected components on random directed graphs; both topological sorts
 //! must give valid orders on random DAGs and agree on whether a cycle
 //! exists (also with `has_cycle` from graph traversal).
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::algorithms::graphordering::kosaraju::kosaraju;

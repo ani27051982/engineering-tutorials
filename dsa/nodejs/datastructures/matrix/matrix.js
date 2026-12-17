@@ -11,6 +11,8 @@
  * Notation: the matrix is m x n (m rows, n columns); `a[i][j]` is row i, column j.
  *
  * @module datastructures/matrix/matrix
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

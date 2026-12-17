@@ -5,6 +5,8 @@
 # never be the answer, turning an O(n^2) "try every pair" search into O(n).
 #
 # Positions in results are 0-based to match the shared fixtures.
+#
+# Author: Animesh Kumar Dubey
 
 #' Indices of two values in a sorted vector that add up to `target`.
 #'

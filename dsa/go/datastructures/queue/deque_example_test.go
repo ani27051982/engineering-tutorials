@@ -1,3 +1,7 @@
+// Unit tests for the queue package: deque example.
+//
+// Author: Animesh Kumar Dubey
+
 package queue_test
 
 import (

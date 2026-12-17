@@ -11,6 +11,8 @@
 //! URLs that act as capabilities), seed from the operating system's CSPRNG
 //! instead (the `getrandom` crate, `/dev/urandom`). This crate stays on the
 //! standard library on purpose.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::hash_map::RandomState;
 use std::hash::{BuildHasher, Hasher};

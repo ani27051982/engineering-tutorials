@@ -8,6 +8,8 @@ import java.util.Map;
  *
  * @param left dividend
  * @param right divisor
+ *
+ * @author Animesh Kumar Dubey
  */
 public record Divide(Expression left, Expression right) implements Expression {
 

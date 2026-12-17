@@ -1,3 +1,9 @@
+/**
+ * Cart store service, provided on the lazy catalog route, that keeps cart state
+ * in a BehaviorSubject and applies the shared cart rules.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 

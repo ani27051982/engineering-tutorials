@@ -1,4 +1,6 @@
 # Regression: named bugs in the AVL and red-black trees (contract section 7).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("avl_remove_with_balanced_child_uses_single_rotation", {
   # After removing 1, node 2 has balance -2 and its right child 4 has

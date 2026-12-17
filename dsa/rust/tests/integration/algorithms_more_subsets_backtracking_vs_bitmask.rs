@@ -1,6 +1,8 @@
 //! Backtracking subsets and bitmask subsets list the same 2ⁿ subsets (in
 //! different orders), and every permutation from the backtracking lesson
 //! is an arrangement of the full subset.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::algorithms::backtracking::permutations::permutations;

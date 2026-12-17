@@ -18,6 +18,8 @@
 //! [`stable_bucket`], so two flags at 30 % pick different users while each
 //! user stays put. Behaviour matches
 //! `designpatterns/fixtures/regression/featureflags.json`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::BTreeMap;
 use std::fmt;

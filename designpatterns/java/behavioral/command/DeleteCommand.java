@@ -3,6 +3,8 @@ package behavioral.command;
 /**
  * Deletes up to {@code n} characters from the end. It remembers what it actually removed (which
  * may be less than {@code n}) so undo restores exactly that text.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class DeleteCommand implements Command {
 

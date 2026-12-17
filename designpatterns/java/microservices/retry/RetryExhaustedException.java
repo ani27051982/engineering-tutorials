@@ -1,6 +1,10 @@
 package microservices.retry;
 
-/** Thrown when every attempt failed; the last failure is the cause. */
+/**
+ * Thrown when every attempt failed; the last failure is the cause.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class RetryExhaustedException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;

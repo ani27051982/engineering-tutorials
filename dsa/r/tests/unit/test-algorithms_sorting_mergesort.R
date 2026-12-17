@@ -1,5 +1,7 @@
 # Unit tests: algorithms/sorting/mergesort (merge_sort)
 # The shared sorting contract lives in test_sort_contract() in tests/helpers.R.
+#
+# Author: Animesh Kumar Dubey
 
 test_sort_contract(merge_sort, "merge_sort")
 

@@ -1,4 +1,6 @@
 # Regression: fixtures/regression/flyweight.json. One fresh Forest per case.
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("flyweight")
 

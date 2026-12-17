@@ -12,6 +12,8 @@ so the back element is at ``(head + size - 1) % capacity``.
 Capacity starts at 4, doubles when a push finds the buffer full, and never
 shrinks. Growing "unrolls" the ring: the elements are copied in logical order
 into slots ``0..size-1`` and ``head`` becomes 0.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -15,6 +15,8 @@ import java.util.List;
  * @param failureReason    why it failed or is unknown, or null
  * @param refundedMinor    refunded so far
  * @param attempts         provider calls made
+ *
+ * @author Animesh Kumar Dubey
  */
 public record PaymentView(String id, String merchantId, long amountMinor, String currency, PaymentStatus status,
                           String providerChargeId, String failureReason, long refundedMinor,

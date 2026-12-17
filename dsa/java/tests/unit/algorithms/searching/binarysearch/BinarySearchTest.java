@@ -9,7 +9,12 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Unit tests for {@link BinarySearch}: leftmost search, lower bound and rotated search. */
+/**
+ * Unit tests for {@link BinarySearch}: leftmost search, lower bound and rotated
+ * search.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class BinarySearchTest {
 

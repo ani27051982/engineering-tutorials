@@ -5,6 +5,8 @@ package structural.decorator;
  * {@link Beverage}: it forwards to the wrapped object and adds its own price and name. Because
  * the result is again a {@code Beverage}, decorators stack in any order and any number of times
  * ({@code new Whip(new Whip(new Espresso()))}).
+ *
+ * @author Animesh Kumar Dubey
  */
 public abstract class AddonDecorator implements Beverage {
 

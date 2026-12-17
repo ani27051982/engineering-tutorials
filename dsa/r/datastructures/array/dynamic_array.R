@@ -18,6 +18,8 @@
 #     slots <- private$slots; private$slots <- NULL   # now `slots` is the only reference
 #     slots[i] <- list(x)                             # so R writes in place: O(1)
 #     private$slots <- slots
+#
+# Author: Animesh Kumar Dubey
 
 #' Dynamic (growable) array with amortised O(1) append.
 #'

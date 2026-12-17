@@ -20,6 +20,8 @@
  * coalescing"), or a new popular video sends a burst of identical
  * requests to the shield and origin.
  * @module cdn
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { VideoError } from './errors.js';

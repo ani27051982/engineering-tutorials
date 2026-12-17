@@ -6,6 +6,8 @@
  * the Edge runtime; more importantly, middleware is a first, cheap filter, not
  * the security boundary. The dashboard's getServerSideProps verifies the
  * signature again before it reads any data.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { LOGIN_PATH } from './constants';
 

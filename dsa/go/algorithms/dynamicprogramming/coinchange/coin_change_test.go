@@ -1,3 +1,7 @@
+// Unit tests for coin_change.go in the coinchange package.
+//
+// Author: Animesh Kumar Dubey
+
 package coinchange
 
 import "testing"

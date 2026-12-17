@@ -3,6 +3,8 @@
  *
  * Classic JSX runtime: JSX compiles to React.createElement, so this file,
  * like every file with JSX, imports React.
+ *
+ * @author Animesh Kumar Dubey
  */
 import React from 'react';
 import ReactDOM from 'react-dom';

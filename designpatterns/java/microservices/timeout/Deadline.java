@@ -6,6 +6,8 @@ import java.util.function.LongSupplier;
  * A request budget that starts when the object is created. Each downstream call gets only what is
  * left of it (optionally less), and once nothing is left no further calls are made: without this,
  * three calls with a 1000 ms timeout each could keep a 1000 ms request busy for three seconds.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Deadline {
 

@@ -33,6 +33,8 @@
 //! Recursive walks use one stack frame per level, so a degenerate tree
 //! (a long chain) needs a deep stack; the iterative traversals and `Drop`
 //! use heap-allocated stacks instead.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::VecDeque;
 use std::fmt;

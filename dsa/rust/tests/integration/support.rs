@@ -1,6 +1,8 @@
 //! Helpers shared by the integration tests. Use them from any test file
 //! (`use crate::support::SplitMix64;`); adding a test should never require
 //! editing this file.
+//!
+//! Author: Animesh Kumar Dubey
 
 /// A tiny deterministic pseudo-random generator (SplitMix64).
 ///

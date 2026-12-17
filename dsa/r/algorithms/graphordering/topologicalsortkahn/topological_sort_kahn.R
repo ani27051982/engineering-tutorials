@@ -5,6 +5,8 @@
 #
 # Inputs are plain values (n, edges); edges are always directed here. The
 # adjacency lists come from algorithms/graphutil/adjacency.R.
+#
+# Author: Animesh Kumar Dubey
 
 #' Topological order by Kahn's algorithm.
 #'

@@ -1,4 +1,6 @@
 // Unit tests: microservices/sidecar
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AUTHORIZATION_HEADER, Sidecar, SidecarConfig } from '../../microservices/sidecar/sidecar.js';

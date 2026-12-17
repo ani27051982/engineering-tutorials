@@ -1,6 +1,8 @@
 # Regression: dsa/fixtures/regression/algorithms/stringmatching.json
 # (search, prefix_function, rabin_karp_hash, z_array, manacher).
 # Every `search` case runs against all four search functions.
+#
+# Author: Animesh Kumar Dubey
 
 more_sm_fixture <- read_fixture("algorithms/stringmatching.json")
 more_sm_searches <- list(naive_search = naive_search, kmp_search = kmp_search,

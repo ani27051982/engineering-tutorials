@@ -1,5 +1,7 @@
 # Regression: fixtures/regression/memento.json (operation scripts on one
 # Editor plus one History of `max_history` snapshots).
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("memento")
 

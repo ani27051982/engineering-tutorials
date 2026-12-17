@@ -1,4 +1,6 @@
 # Unit tests: algorithms/math/sieve (sieve)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("sieve lists the primes up to and including n", {
   expect_identical(sieve(10), c(2, 3, 5, 7))

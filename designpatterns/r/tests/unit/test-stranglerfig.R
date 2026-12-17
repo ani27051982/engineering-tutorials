@@ -1,4 +1,6 @@
 # Unit tests: StranglerRouter (shadow, migrate, rollback, longest prefix).
+#
+# Author: Animesh Kumar Dubey
 
 legacy <- function(request) http_response(200L, paste0("legacy:", request$path))
 modern <- function(request) http_response(200L, paste0("modern:", request$path))

@@ -15,6 +15,11 @@ import microservices.bluegreen.DeploymentException;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Unit tests for BlueGreenDeployment.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class BlueGreenDeploymentTest {
 

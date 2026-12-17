@@ -3,6 +3,8 @@
 Keeping a ``tail`` pointer makes ``push_back`` O(1). The price is one more
 invariant to maintain: whenever the list becomes empty *both* pointers must be
 reset, otherwise ``tail`` keeps pointing at a node that is no longer in the list.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

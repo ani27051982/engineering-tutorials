@@ -7,7 +7,11 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Named regression tests for the string lessons. */
+/**
+ * Named regression tests for the string lessons.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class StringNamedBugsTest {
 

@@ -1,6 +1,10 @@
 package behavioral.iterator;
 
-/** Anything that serves songs page by page, such as a web API. */
+/**
+ * Anything that serves songs page by page, such as a web API.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @FunctionalInterface
 public interface PageSource {
 

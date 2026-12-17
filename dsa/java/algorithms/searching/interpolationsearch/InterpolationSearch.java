@@ -10,6 +10,8 @@ import java.util.List;
  * <p>O(log log n) probes expected on uniformly distributed keys, O(n) worst case (e.g.
  * exponentially growing keys); O(1) extra space. It needs arithmetic on the keys, so unlike
  * binary search it works on numbers, not on arbitrary {@code Comparable}s.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class InterpolationSearch {
 

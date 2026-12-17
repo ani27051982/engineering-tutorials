@@ -1,4 +1,6 @@
 // Unit tests for datastructures/string: StringBuilder in isolation.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { StringBuilder, INITIAL_STRING_BUILDER_CAPACITY } from '../../../../datastructures/string/string-builder.js';

@@ -9,6 +9,8 @@ import java.util.NoSuchElementException;
  *
  * <p>O(log n) comparisons (log base 3/2), O(1) extra space. The same idea finds the maximum of a
  * unimodal function over real numbers, where it is most often used.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class TernarySearch {
 

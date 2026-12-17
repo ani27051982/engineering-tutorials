@@ -12,6 +12,8 @@
 //
 // Together they make every operation O(alpha(n)) amortised, where alpha is
 // the inverse Ackermann function (at most 4 for any realistic n).
+//
+// Author: Animesh Kumar Dubey
 package disjointset
 
 import (

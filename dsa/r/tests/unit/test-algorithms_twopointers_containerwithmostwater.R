@@ -1,4 +1,6 @@
 # Unit tests: algorithms/twopointers/containerwithmostwater (max_area)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("max_area moves the shorter side", {
   expect_equal(max_area(c(1, 8, 6, 2, 5, 4, 8, 3, 7)), 49)

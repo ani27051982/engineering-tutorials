@@ -29,7 +29,11 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
-/** templatemethod.json, visitor.json and interpreter.json. */
+/**
+ * templatemethod.json, visitor.json and interpreter.json.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class BehavioralGof3FixturesTest {
 

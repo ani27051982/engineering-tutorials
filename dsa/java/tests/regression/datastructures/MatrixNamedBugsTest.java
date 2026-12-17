@@ -10,7 +10,11 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Named regression tests for {@link Matrix}. */
+/**
+ * Named regression tests for {@link Matrix}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class MatrixNamedBugsTest {
 

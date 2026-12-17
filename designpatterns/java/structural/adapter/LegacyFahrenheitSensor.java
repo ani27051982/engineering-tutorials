@@ -3,6 +3,8 @@ package structural.adapter;
 /**
  * A third-party (or old) sensor class we cannot change. It speaks Fahrenheit and uses its own
  * method names, so it does not fit {@link TemperatureSensor}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class LegacyFahrenheitSensor {
 

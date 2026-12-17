@@ -15,6 +15,8 @@
 //! `support.rs` (`use crate::support::SplitMix64;`).
 //!
 //! Run with `make test-integration` or `cargo test --test integration`.
+//!
+//! Author: Animesh Kumar Dubey
 
 mod support;
 

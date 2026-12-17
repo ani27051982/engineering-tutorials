@@ -1,3 +1,9 @@
+/**
+ * Button that POSTs to /api/logout to clear the session cookie and then
+ * navigates to the login page.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useState } from 'react';
 import { LOGIN_PATH } from './constants';
 import { hardNavigate } from './navigation';

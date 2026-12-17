@@ -1,4 +1,6 @@
 # Unit tests: log aggregation (parsing, formatting, logger, aggregator, queries).
+#
+# Author: Animesh Kumar Dubey
 
 #' "<ts> <service> <LEVEL> <message>" for each record.
 summarise_records <- function(records) {

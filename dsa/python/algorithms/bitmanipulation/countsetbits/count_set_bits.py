@@ -1,4 +1,7 @@
-"""Population count with Kernighan's trick."""
+"""Population count with Kernighan's trick.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

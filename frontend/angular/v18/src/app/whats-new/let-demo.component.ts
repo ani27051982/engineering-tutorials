@@ -1,3 +1,9 @@
+/**
+ * Demo of @let template variables computing a subtotal, member discount and
+ * total from quantity and membership signals.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 

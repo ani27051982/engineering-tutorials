@@ -1,6 +1,10 @@
 package behavioral.visitor;
 
-/** Creates items by kind name, for configuration and for the shared fixture. */
+/**
+ * Creates items by kind name, for configuration and for the shared fixture.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class CartItems {
 
     private CartItems() {

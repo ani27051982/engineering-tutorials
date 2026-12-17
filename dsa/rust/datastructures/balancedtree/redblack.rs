@@ -47,6 +47,8 @@
 //! node, which `Box` cannot express, so the nodes live in a `Vec` (an arena,
 //! as in the linked-list lessons) and a link is an index. Slot 0 is the
 //! sentinel. With that, the book's pseudocode translates line by line.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::DsaError;
 use std::cmp::Ordering;

@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.graphtraversal.cycledetection`."""
+"""Unit tests for :mod:`algorithms.graphtraversal.cycledetection`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

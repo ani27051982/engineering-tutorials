@@ -1,4 +1,7 @@
-"""Unit tests for the Service Discovery pattern (microservices/servicediscovery)."""
+"""Unit tests for the Service Discovery pattern (microservices/servicediscovery).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

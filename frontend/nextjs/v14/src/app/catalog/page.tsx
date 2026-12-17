@@ -1,3 +1,9 @@
+/**
+ * Catalog route page that sets the title metadata, forces dynamic rendering and
+ * re-exports the CatalogPage Server Component.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { Metadata } from 'next';
 import { CatalogPage } from '@/catalog/CatalogPage';
 

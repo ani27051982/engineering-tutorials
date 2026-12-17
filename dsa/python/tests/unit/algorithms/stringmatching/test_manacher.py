@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.stringmatching.manacher`."""
+"""Unit tests for :mod:`algorithms.stringmatching.manacher`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

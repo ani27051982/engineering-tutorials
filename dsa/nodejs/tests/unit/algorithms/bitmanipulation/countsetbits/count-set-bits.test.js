@@ -1,4 +1,6 @@
 // Unit tests for algorithms/bitmanipulation/countsetbits.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { countSetBits } from '../../../../../algorithms/bitmanipulation/countsetbits/count-set-bits.js';

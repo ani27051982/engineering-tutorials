@@ -1,3 +1,7 @@
+// Unit tests for ship_within_days.go in the binarysearchonanswer package.
+//
+// Author: Animesh Kumar Dubey
+
 package binarysearchonanswer
 
 import (

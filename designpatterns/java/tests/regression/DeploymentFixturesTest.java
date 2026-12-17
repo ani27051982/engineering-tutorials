@@ -42,7 +42,12 @@ import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.TestFactory;
 
-/** sidecar.json, stranglerfig.json, bluegreen.json, canary.json and featureflags.json. */
+/**
+ * sidecar.json, stranglerfig.json, bluegreen.json, canary.json and
+ * featureflags.json.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class DeploymentFixturesTest {
 

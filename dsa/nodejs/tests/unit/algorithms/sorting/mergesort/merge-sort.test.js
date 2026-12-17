@@ -1,4 +1,6 @@
 // Unit tests for algorithms/sorting/mergesort (mergeSort and its merge step).
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { mergeSort, mergeSortedArrays } from '../../../../../algorithms/sorting/mergesort/merge-sort.js';

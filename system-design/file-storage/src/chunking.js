@@ -24,6 +24,8 @@
  * Min and max sizes bound the blocks: no tiny blocks (metadata overhead per
  * block) and no unbounded ones (data with no boundary, e.g. all zeros).
  * @module chunking
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Default fixed block size. Dropbox has described using 4 MB blocks. */

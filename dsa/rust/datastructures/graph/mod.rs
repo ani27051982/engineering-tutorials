@@ -32,6 +32,8 @@
 //! lexicographic) so that they agree exactly. The graph *algorithms* in
 //! `algorithms/` use `algorithms::graphutil` adjacency lists instead, which
 //! keep edge insertion order; the two are deliberately different.
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod adjacencylist;
 pub mod adjacencymatrix;

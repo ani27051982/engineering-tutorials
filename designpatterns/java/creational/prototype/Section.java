@@ -6,6 +6,8 @@ import java.util.List;
 /**
  * A mutable part of a {@link Document}: a heading and its paragraphs. It is the nested,
  * mutable data that makes a shallow copy dangerous.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Section {
 

@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: observability stack.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 // Correlation id + trace context + log aggregation across three in-process

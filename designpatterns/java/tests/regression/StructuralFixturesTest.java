@@ -16,7 +16,11 @@ import structural.decorator.Milk;
 import structural.decorator.Sugar;
 import structural.decorator.Whip;
 
-/** decorator.json: coffee prices and descriptions. */
+/**
+ * decorator.json: coffee prices and descriptions.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class StructuralFixturesTest {
 

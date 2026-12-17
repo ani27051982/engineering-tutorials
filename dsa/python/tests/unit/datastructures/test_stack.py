@@ -1,4 +1,7 @@
-"""Unit tests for :class:`datastructures.stack.Stack`."""
+"""Unit tests for :class:`datastructures.stack.Stack`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -1,3 +1,9 @@
+/**
+ * Service behind the NestJS 10 demos: feature list, detecting the SWC or tsc
+ * builder, Node version check and a counted clock read.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Inject, Injectable } from '@nestjs/common';
 import { readFileSync } from 'fs';
 import { CLOCK, Clock } from './clock.module';

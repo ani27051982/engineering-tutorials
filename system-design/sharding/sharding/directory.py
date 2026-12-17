@@ -10,6 +10,8 @@ The price: the directory is on every request path, so it must be fast,
 cached and highly available, or it becomes the bottleneck and single point of
 failure. Moving a partition also needs care: copy, switch the entry, then
 delete (see :mod:`sharding.rebalancing`).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

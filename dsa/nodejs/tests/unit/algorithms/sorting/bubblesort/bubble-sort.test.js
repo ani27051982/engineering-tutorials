@@ -1,4 +1,6 @@
 // Unit tests for algorithms/sorting/bubblesort.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { bubbleSort } from '../../../../../algorithms/sorting/bubblesort/bubble-sort.js';

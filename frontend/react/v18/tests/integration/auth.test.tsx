@@ -1,3 +1,8 @@
+/**
+ * Integration tests for auth.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { act, cleanup, screen } from '@testing-library/react';
 import { SESSION_KEY } from '../../src/auth/sessionStore';
 import { mockFetch } from '../helpers/mockFetch';

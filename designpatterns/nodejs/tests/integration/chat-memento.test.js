@@ -1,6 +1,8 @@
 // Integration: messages composed in the memento Editor and sent through the
 // mediator. A typo is undone through History before sending; a draft that the
 // room rejects is restored from the snapshot taken just before sending.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ChatRoom, User, MembershipError } from '../../behavioral/mediator/chat-room.js';

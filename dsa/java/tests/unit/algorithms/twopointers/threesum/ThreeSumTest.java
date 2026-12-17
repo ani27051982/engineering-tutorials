@@ -10,7 +10,11 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Unit tests for {@link ThreeSum}. */
+/**
+ * Unit tests for {@link ThreeSum}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class ThreeSumTest {
 

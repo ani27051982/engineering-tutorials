@@ -1,4 +1,6 @@
 // Unit tests: microservices/bulkhead
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Admission, Bulkhead, BulkheadFullError, BulkheadRegistry } from '../../microservices/bulkhead/bulkhead.js';

@@ -1,5 +1,7 @@
 // DS integration: union-find groups equal the connected components found by BFS
 // over the same edges, held in the adjacency-list and adjacency-matrix graphs.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { DisjointSet } from '../../datastructures/disjointset/disjoint-set.js';

@@ -1,4 +1,7 @@
-"""Huffman coding with a canonical tie-break, so the codes are unique."""
+"""Huffman coding with a canonical tie-break, so the codes are unique.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

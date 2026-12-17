@@ -1,4 +1,6 @@
 # Unit tests: datastructures/queue (Queue, circular buffer)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("a new queue is empty", {
   q <- Queue$new()

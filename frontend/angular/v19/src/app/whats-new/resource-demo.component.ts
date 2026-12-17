@@ -1,3 +1,9 @@
+/**
+ * Demo of resource() loading a person by id from a fake API with aborts,
+ * showing its status, value and errors.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, ResourceStatus, computed, input, resource, signal } from '@angular/core';
 
 /** The "server" this demo talks to. */

@@ -1,4 +1,7 @@
-"""Unit tests for :class:`datastructures.rangequery.FenwickTree`."""
+"""Unit tests for :class:`datastructures.rangequery.FenwickTree`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

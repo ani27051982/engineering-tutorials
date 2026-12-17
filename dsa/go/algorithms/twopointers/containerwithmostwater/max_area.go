@@ -1,5 +1,7 @@
 // Package containerwithmostwater solves "container with most water" with two
 // pointers moving towards each other.
+//
+// Author: Animesh Kumar Dubey
 package containerwithmostwater
 
 // MaxArea returns the most water two lines can hold: heights[i] is a vertical

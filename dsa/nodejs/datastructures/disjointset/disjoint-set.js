@@ -23,6 +23,8 @@
  *   never changes WHICH node is the root.
  *
  * @module datastructures/disjointset/disjoint-set
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

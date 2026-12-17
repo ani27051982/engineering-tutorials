@@ -1,4 +1,6 @@
 # datastructures/string/is_anagram.R
+#
+# Author: Animesh Kumar Dubey
 
 #' Whether two strings are anagrams: the same multiset of characters.
 #'

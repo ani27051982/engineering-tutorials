@@ -5,6 +5,8 @@
 //! places at the end, like bubbles rising. Stop as soon as a pass swaps
 //! nothing. O(n²) in general, O(n) on sorted input, O(1) extra space,
 //! stable.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cmp::Ordering;
 

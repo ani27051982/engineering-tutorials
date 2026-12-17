@@ -6,6 +6,8 @@ import java.util.List;
 /**
  * All subsets by counting: the binary digits of {@code mask = 0 .. 2^n - 1} say which items are
  * in each subset. O(n * 2^n) time, no recursion.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class BitmaskSubsets {
 

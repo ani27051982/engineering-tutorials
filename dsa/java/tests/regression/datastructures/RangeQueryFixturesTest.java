@@ -13,6 +13,8 @@ import java.util.stream.Stream;
 /**
  * Replays {@code datastructures/rangequery.json}: {@code segmenttree} against
  * {@link SegmentTree} and {@code fenwicktree} against {@link FenwickTree}.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class RangeQueryFixturesTest {

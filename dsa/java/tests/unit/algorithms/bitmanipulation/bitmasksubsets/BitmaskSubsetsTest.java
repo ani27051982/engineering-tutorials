@@ -9,7 +9,11 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Unit tests for {@link BitmaskSubsets}. */
+/**
+ * Unit tests for {@link BitmaskSubsets}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class BitmaskSubsetsTest {
 

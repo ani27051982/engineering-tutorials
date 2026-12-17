@@ -2,6 +2,8 @@
  * Bucket sort for integer keys.
  *
  * @module algorithms/sorting/bucketsort/bucket-sort
+ *
+ * @author Animesh Kumar Dubey
  */
 import { identityKey, integerKeys } from '../integer-keys.js';
 

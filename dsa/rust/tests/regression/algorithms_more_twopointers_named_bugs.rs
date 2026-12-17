@@ -1,5 +1,7 @@
 //! Named regressions for three sum. Each test name states the bug it guards
 //! against.
+//!
+//! Author: Animesh Kumar Dubey
 
 use dsa::algorithms::twopointers::threesum::three_sum;
 

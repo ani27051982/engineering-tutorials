@@ -1,3 +1,9 @@
+/**
+ * Demo counting DOM commits to compare automatically batched timeout updates
+ * with updates forced apart by flushSync.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 

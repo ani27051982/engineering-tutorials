@@ -16,7 +16,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static regression.algorithms.MoreFixtureSupport.expect;
 import static regression.support.Fixtures.intArray;
 
-/** Replays {@code algorithms/bitmanipulation.json}. */
+/**
+ * Replays {@code algorithms/bitmanipulation.json}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class BitManipulationFixturesTest {
 

@@ -2,6 +2,8 @@
  * Interpolation search on a sorted array.
  *
  * @module algorithms/searching/interpolationsearch/interpolation-search
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

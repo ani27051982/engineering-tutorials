@@ -1,5 +1,7 @@
 /**
  * Test helpers shared by the integration, regression and e2e suites.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';

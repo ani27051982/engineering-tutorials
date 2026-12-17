@@ -1,4 +1,6 @@
 // DS integration: draining the tutorial heaps sorts exactly like the heap sort lesson.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { BinaryMinHeap, BinaryMaxHeap } from '../../datastructures/heap/binary-heap.js';

@@ -13,6 +13,8 @@ discipline.
 Rendering is plain text so the fixtures can compare it:
 ``[Light Button: OK]`` and ``[Dark Checkbox: x Remember me]`` (``x`` checked,
 ``_`` unchecked). See ``designpatterns/contracts/gof1.md``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

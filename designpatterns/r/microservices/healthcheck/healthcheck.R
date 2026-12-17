@@ -18,6 +18,8 @@
 # probes come every few seconds, so each component's result is cached for
 # `ttl_ms` on the injected clock. Behaviour matches
 # fixtures/regression/healthcheck.json.
+#
+# Author: Animesh Kumar Dubey
 
 #' One check's answer.
 #' @param status "UP" or "DOWN".

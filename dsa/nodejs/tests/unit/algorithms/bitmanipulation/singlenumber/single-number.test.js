@@ -1,4 +1,6 @@
 // Unit tests for algorithms/bitmanipulation/singlenumber.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { singleNumber } from '../../../../../algorithms/bitmanipulation/singlenumber/single-number.js';

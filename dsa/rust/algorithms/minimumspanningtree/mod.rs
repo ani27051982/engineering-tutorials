@@ -15,6 +15,8 @@
 //! two groups, a cheapest edge crossing the split is in some minimum
 //! spanning tree. They return the same total weight; when several MSTs
 //! exist they may pick different edges.
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod kruskal;
 pub mod prim;

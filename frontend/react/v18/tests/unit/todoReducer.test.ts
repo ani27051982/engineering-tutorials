@@ -1,3 +1,8 @@
+/**
+ * Unit tests for todoReducer.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { initialTodoState, todoReducer } from '../../src/todos/todoReducer';
 
 describe('todoReducer', () => {

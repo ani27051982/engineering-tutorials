@@ -1,6 +1,8 @@
 # Integration 3: outbox relay -> observer EventBus -> idempotent consumer.
 # Each event must be processed exactly once even when the relay runs twice
 # or a publish failed (or "succeeded but the ack was lost") once.
+#
+# Author: Animesh Kumar Dubey
 
 #' Store + bus + idempotent consumer subscribed to "order.created".
 #' @return list(store, bus, consumer, processed)

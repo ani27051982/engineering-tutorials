@@ -1,5 +1,9 @@
 //go:build regression
 
+// Regression tests: gof1 helpers.
+//
+// Author: Animesh Kumar Dubey
+
 package regression
 
 import (

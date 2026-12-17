@@ -1,3 +1,7 @@
+// Unit tests for sudoku.go in the sudokusolver package.
+//
+// Author: Animesh Kumar Dubey
+
 package sudokusolver
 
 import (

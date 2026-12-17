@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: datastructures trie autocomplete.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

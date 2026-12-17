@@ -1,4 +1,7 @@
-"""Unit tests for :class:`datastructures.graph.AdjacencyListGraph`."""
+"""Unit tests for :class:`datastructures.graph.AdjacencyListGraph`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

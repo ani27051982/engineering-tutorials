@@ -10,6 +10,8 @@
  * /dashboard that middleware redirected to /login, and router.push() would
  * reuse it. (Next.js 14's Server Actions avoid this: setting a cookie in an
  * action invalidates that cache.)
+ *
+ * @author Animesh Kumar Dubey
  */
 export function hardNavigate(path: string): void {
   window.location.assign(path);

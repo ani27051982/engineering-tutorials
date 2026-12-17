@@ -1,4 +1,6 @@
 // Unit tests for algorithms/math/fastpower.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { FAST_POWER_MAX_MOD, fastPower } from '../../../../../algorithms/math/fastpower/fast-power.js';

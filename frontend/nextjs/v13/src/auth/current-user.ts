@@ -1,5 +1,7 @@
 /**
  * Who is signed in, for Server Components and route handlers.
+ *
+ * @author Animesh Kumar Dubey
  */
 import 'server-only';
 import { cookies } from 'next/headers';

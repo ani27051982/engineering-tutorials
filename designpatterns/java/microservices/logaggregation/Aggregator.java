@@ -11,6 +11,8 @@ import java.util.Optional;
  * Collects log lines from many services, parses both formats into {@link LogRecord}s, drops and
  * counts lines it cannot parse, and answers queries. Results are sorted by timestamp, then arrival
  * order, so a line that arrives late still shows up in the right place. Thread-safe.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Aggregator {
 

@@ -4,6 +4,8 @@
 ``test_golden.py`` recomputes and compares. A change to the hash function, the
 ring layout or the placement rules shows up as a JSON diff, which matters
 because in a real system such a change silently re-routes stored data.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

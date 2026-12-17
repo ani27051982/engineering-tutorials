@@ -1,6 +1,10 @@
 package microservices.timeout;
 
-/** The request's budget is spent, so the downstream call was not made at all. */
+/**
+ * The request's budget is spent, so the downstream call was not made at all.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class DeadlineExceededException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;

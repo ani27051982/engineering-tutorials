@@ -9,6 +9,8 @@
  *
  * Run one suite with `npm run test:unit`, `test:integration` or
  * `test:regression`; `npm test` runs all three.
+ *
+ * @author Animesh Kumar Dubey
  */
 module.exports = {
   preset: 'jest-preset-angular',

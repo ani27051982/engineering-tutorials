@@ -1,3 +1,7 @@
+// Unit tests for tim_sort.go in the timsort package.
+//
+// Author: Animesh Kumar Dubey
+
 package timsort
 
 import (

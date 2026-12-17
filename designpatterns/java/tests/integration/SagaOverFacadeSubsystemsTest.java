@@ -17,6 +17,8 @@ import structural.facade.ShippingService;
 /**
  * The facade's subsystems treated as three separate "services" and coordinated by a saga.
  * A failing payment must compensate the stock reservation.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class SagaOverFacadeSubsystemsTest {

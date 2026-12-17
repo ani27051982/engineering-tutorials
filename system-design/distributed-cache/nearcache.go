@@ -1,3 +1,8 @@
+// Client-side near cache keeping hot keys in a small local LRU, revalidated
+// against the owning node by version after a set interval.
+//
+// Author: Animesh Kumar Dubey
+
 package dcache
 
 import (

@@ -8,6 +8,8 @@ other. Guarantees:
 * Unsubscribing something that is not subscribed is a no-op.
 * Publishing iterates over a snapshot, so a subscriber may unsubscribe itself
   (or others) while handling a message without making the bus skip anyone.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

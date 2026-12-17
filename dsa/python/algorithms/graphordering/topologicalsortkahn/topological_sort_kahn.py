@@ -1,4 +1,7 @@
-"""Topological sort with Kahn's algorithm on plain graph inputs."""
+"""Topological sort with Kahn's algorithm on plain graph inputs.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

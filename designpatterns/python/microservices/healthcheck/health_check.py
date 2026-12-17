@@ -17,6 +17,8 @@ Checks can be expensive (a query, a remote ping) and probes arrive every few
 seconds from every load balancer, so each component's result is cached for
 ``ttl_ms`` on the injected clock. Behaviour matches
 ``fixtures/regression/healthcheck.json``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

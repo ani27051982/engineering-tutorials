@@ -1,3 +1,9 @@
+/**
+ * Root shell component with the lesson navigation, a loading indicator driven
+ * by the HTTP activity signal, and the router outlet.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, VERSION, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 

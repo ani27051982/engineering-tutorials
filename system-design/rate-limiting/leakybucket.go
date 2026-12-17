@@ -1,3 +1,8 @@
+// Leaky-bucket rate limiter that admits requests into a draining queue and
+// reports each one's delay, using GCRA-style integer arithmetic.
+//
+// Author: Animesh Kumar Dubey
+
 package ratelimit
 
 import "time"

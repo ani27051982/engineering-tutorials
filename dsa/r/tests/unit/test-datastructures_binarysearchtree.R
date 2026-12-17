@@ -1,4 +1,6 @@
 # Unit tests: datastructures/binarysearchtree (BinarySearchTree)
+#
+# Author: Animesh Kumar Dubey
 
 build_tree <- function(values) {
   t <- BinarySearchTree$new()

@@ -1,3 +1,8 @@
+// Locator interface shared by every scheme and a helper that measures how
+// evenly a set of keys spreads across nodes.
+//
+// Author: Animesh Kumar Dubey
+
 package chash
 
 import "sort"

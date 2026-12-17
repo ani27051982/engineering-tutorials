@@ -1,4 +1,7 @@
-"""Named regression: bucket sort's bucket index must stay inside ``[0, n - 1]``."""
+"""Named regression: bucket sort's bucket index must stay inside ``[0, n - 1]``.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

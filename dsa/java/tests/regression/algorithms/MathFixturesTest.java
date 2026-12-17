@@ -15,7 +15,12 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static regression.algorithms.MoreFixtureSupport.expect;
 
-/** Replays {@code algorithms/math.json}: gcd/lcm, sieve, fast power, modular inverse. */
+/**
+ * Replays {@code algorithms/math.json}: gcd/lcm, sieve, fast power, modular
+ * inverse.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class MathFixturesTest {
 

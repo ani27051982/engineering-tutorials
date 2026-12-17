@@ -12,6 +12,8 @@
 //! | [`permutations`] | `permutations` | O(n · n!) |
 //! | [`subsets`] | `subsets` | O(n · 2ⁿ) |
 //! | [`ratinamaze`] | `rat_in_maze` | O(4^(rows·cols)) worst case |
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod nqueens;
 pub mod permutations;

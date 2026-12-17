@@ -3,6 +3,8 @@ package com.tutorials.messagequeue.log;
 /**
  * A read asked for an offset the partition does not hold: either deleted by retention
  * (below the log start offset) or not written yet (beyond the log end offset).
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class OffsetOutOfRangeException extends RuntimeException {
 

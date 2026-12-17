@@ -5,6 +5,8 @@ package microservices.timeout;
  * on as a socket or RPC deadline).
  *
  * @param <T> result type
+ *
+ * @author Animesh Kumar Dubey
  */
 @FunctionalInterface
 public interface Downstream<T> {

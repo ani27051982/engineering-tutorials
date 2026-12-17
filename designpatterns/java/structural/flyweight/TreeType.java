@@ -5,6 +5,8 @@ package structural.flyweight;
  * a change made through one tree would show up in every tree of that kind. Obtain instances from
  * {@link TreeFactory#getTreeType(String, String, String)}, never by constructing them yourself, or
  * nothing is shared.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class TreeType {
 

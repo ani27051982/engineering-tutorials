@@ -1,3 +1,7 @@
+// Unit tests for functions.go in the string package.
+//
+// Author: Animesh Kumar Dubey
+
 package string
 
 import (

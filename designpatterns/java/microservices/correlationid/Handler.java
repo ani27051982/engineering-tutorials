@@ -1,6 +1,10 @@
 package microservices.correlationid;
 
-/** A service as its callers see it: request in, response out. */
+/**
+ * A service as its callers see it: request in, response out.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @FunctionalInterface
 public interface Handler {
 

@@ -1,4 +1,6 @@
 # Unit tests: algorithms/graphutil (graphutil_adjacency, graphutil_neighbors, GraphMinHeap)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("GraphMinHeap pops keys in ascending order", {
   h <- GraphMinHeap$new()

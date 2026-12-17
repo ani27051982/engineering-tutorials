@@ -1,3 +1,9 @@
+/**
+ * NestJS auth module registering JwtModule with the secret from ConfigService
+ * and installing JwtAuthGuard as the global guard.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';

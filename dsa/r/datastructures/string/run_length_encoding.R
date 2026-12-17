@@ -4,6 +4,8 @@
 # length in decimal followed by the character, counts of 1 included, so the
 # format is unambiguous: ([1-9][0-9]* non-digit)*. That is also why digits
 # cannot be encoded: "3" followed by "a" would read as one count.
+#
+# Author: Animesh Kumar Dubey
 
 #' Run-length encode a string: each run as decimal count + character.
 #'

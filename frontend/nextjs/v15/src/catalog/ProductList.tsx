@@ -1,3 +1,9 @@
+/**
+ * List of filtered products with name, price, stock note and an add-to-cart
+ * button, or a no-match message.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useHydrated } from '@/layout/useHydrated';
 import type { CartState } from '@/logic/cart';
 import { canAdd } from '@/logic/cart';

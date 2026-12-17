@@ -16,6 +16,8 @@
 # execute(fn) wraps one ordinary synchronous call: a caller that cannot wait
 # is rejected (condition class `bulkhead_full_error`) instead of queued.
 # Behaviour matches fixtures/regression/bulkhead.json.
+#
+# Author: Animesh Kumar Dubey
 
 #' Signal that a bulkhead had no free slot for execute().
 #' @param name The bulkhead's name.

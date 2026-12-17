@@ -17,6 +17,11 @@ import microservices.healthcheck.HealthStatus;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Unit tests for HealthChecker.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class HealthCheckerTest {
 

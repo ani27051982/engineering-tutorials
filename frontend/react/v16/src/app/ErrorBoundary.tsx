@@ -1,3 +1,9 @@
+/**
+ * Class error boundary using getDerivedStateFromError and componentDidCatch to
+ * show a fallback or retry message on render errors.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { Component, type ErrorInfo, type ReactNode } from 'react';
 
 /** Props for {@link ErrorBoundary}. */

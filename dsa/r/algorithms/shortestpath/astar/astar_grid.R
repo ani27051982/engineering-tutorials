@@ -4,6 +4,8 @@
 # estimates the remaining distance to the goal.
 #
 # The priority queue is GraphMinHeap from algorithms/graphutil/graph_min_heap.R.
+#
+# Author: Animesh Kumar Dubey
 
 #' Length of a shortest 4-neighbour path on a grid (A* with Manhattan distance).
 #'

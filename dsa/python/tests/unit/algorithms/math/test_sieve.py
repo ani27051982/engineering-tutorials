@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.math.sieve`."""
+"""Unit tests for :mod:`algorithms.math.sieve`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

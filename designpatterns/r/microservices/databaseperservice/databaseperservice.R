@@ -15,6 +15,8 @@
 # Errors are conditions with these classes (all also "service_error"):
 #   unknown_customer_error, credit_limit_exceeded_error, unknown_order_error,
 #   invalid_argument_error, invalid_state_error
+#
+# Author: Animesh Kumar Dubey
 
 # Signal a service error of class `class`. Extra fields go on the condition.
 dps_fail <- function(class, msg, ...) {

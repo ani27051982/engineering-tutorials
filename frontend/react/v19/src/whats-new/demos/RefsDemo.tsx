@@ -1,3 +1,9 @@
+/**
+ * Demo of ref passed as a plain prop to a function component and a callback ref
+ * returning a cleanup function, with a log.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useCallback, useRef, useState, type Ref } from 'react';
 
 /** `ref` is a plain prop now: no forwardRef wrapper. */

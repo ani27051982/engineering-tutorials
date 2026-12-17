@@ -1,3 +1,8 @@
+// Int-to-int hash table using separate chaining, doubling its bucket array to
+// keep the load factor at most three quarters.
+//
+// Author: Animesh Kumar Dubey
+
 package hashtable
 
 // ChainingHashTable maps int keys to int values with separate chaining: an

@@ -11,6 +11,8 @@
  * - following `next` from `head` visits exactly `size` nodes and ends at `tail`
  *
  * @module datastructures/linkedlist/linked-list
+ *
+ * @author Animesh Kumar Dubey
  */
 import { EmptyCollectionError } from '../errors.js';
 

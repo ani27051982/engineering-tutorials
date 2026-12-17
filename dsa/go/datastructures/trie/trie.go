@@ -5,6 +5,8 @@
 // node spells a prefix, and a node marked isWord ends a stored word. Words
 // sharing a prefix share its nodes, so every prefix query costs O(L) in the
 // prefix length, independent of how many words are stored.
+//
+// Author: Animesh Kumar Dubey
 package trie
 
 import "slices"

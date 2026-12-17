@@ -1,4 +1,7 @@
-"""Regression: algorithms/twopointers.json (pair sum, remove duplicates, palindrome, container)."""
+"""Regression: algorithms/twopointers.json (pair sum, remove duplicates, palindrome, container).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

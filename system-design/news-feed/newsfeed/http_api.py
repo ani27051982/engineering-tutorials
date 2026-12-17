@@ -11,6 +11,8 @@ Routes (JSON in and out):
 
 Errors are JSON too: 400 for bad input (including a malformed cursor), 404
 for an unknown route or post.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

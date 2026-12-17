@@ -1,4 +1,7 @@
-"""Named regression: Kosaraju's second pass must run on the TRANSPOSED graph."""
+"""Named regression: Kosaraju's second pass must run on the TRANSPOSED graph.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

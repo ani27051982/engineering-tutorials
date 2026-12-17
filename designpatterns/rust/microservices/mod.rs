@@ -9,6 +9,8 @@
 //! - deployment: sidecar, strangler fig, blue/green, canary release and
 //!   feature flags;
 //! - observability: distributed tracing, log aggregation and correlation ids.
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod apicomposition;
 pub mod apigateway;

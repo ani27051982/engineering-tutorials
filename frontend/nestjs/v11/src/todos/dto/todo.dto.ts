@@ -1,3 +1,9 @@
+/**
+ * DTOs for the todo endpoints: create and update bodies, the list filter query
+ * and the clear-completed query.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { IsBoolean, IsIn, IsOptional, IsString, ValidateIf } from 'class-validator';
 
 /**

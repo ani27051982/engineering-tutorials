@@ -4,6 +4,8 @@ package behavioral.strategy;
  * The context of the Strategy pattern: it holds a strategy and delegates the varying part (how to
  * price) to it. Swapping the strategy changes behaviour without touching this class or adding an
  * {@code if/else} per promotion.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Checkout {
 

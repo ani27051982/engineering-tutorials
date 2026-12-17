@@ -48,6 +48,8 @@ import java.util.concurrent.Executors;
  *
  * <p>Status codes: 400 bad input, 404 unknown account, 409 conflict or duplicate,
  * 422 business rule (insufficient funds).
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class BankHttpServer {
 

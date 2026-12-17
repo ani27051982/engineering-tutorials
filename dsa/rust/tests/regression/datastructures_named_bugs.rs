@@ -1,6 +1,8 @@
 //! Named regressions for the data structures: one test per bug that is easy
 //! to reintroduce. Each test name states the bug it guards against, and the
 //! comment says how the buggy version would fail.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::with_small_stack;
 use dsa::datastructures::array::DynamicArray;

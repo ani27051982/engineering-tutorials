@@ -1,4 +1,7 @@
-"""Unit tests for the Iterator pattern (behavioral/iterator)."""
+"""Unit tests for the Iterator pattern (behavioral/iterator).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

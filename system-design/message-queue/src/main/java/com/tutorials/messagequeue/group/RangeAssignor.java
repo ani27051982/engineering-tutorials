@@ -14,6 +14,8 @@ import java.util.TreeMap;
  * handy for joining two co-partitioned topics. The cost: the extras always go to the
  * same first members, so with several topics the imbalance adds up (2 members and two
  * 3-partition topics give 4 + 2).
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class RangeAssignor implements Assignor {
 

@@ -1,4 +1,7 @@
-"""Unit tests for :class:`datastructures.rangequery.SegmentTree`."""
+"""Unit tests for :class:`datastructures.rangequery.SegmentTree`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

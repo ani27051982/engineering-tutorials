@@ -15,6 +15,8 @@ import static regression.support.Fixtures.intArray;
 /**
  * Replays the key added to {@code algorithms/twopointers.json} by the expansion:
  * {@code three_sum}. The original keys are covered by {@code TwoPointersFixturesTest}.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class TwoPointersMoreFixturesTest {

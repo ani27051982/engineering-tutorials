@@ -2,7 +2,11 @@ package behavioral.interpreter;
 
 import java.util.Map;
 
-/** Convenience entry point: parse and evaluate in one call. */
+/**
+ * Convenience entry point: parse and evaluate in one call.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class Interpreter {
 
     private Interpreter() {

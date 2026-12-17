@@ -2,6 +2,8 @@
  * @jest-environment node
  *
  * Route handlers are plain functions from Request to Response.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { GET } from '@/app/api/whats-new/time/route';
 import { onRequestError } from '@/instrumentation';

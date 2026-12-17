@@ -1,3 +1,9 @@
+/**
+ * Catalog page component that filters products through signals bound with
+ * ngModel, renders with control flow and syncs the URL category.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';

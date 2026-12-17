@@ -1,3 +1,8 @@
+/**
+ * Regression tests for login-message-order.regression.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ValidationPipe, BadRequestException } from '@nestjs/common';
 import { LoginDto } from '../../src/auth/dto/login.dto';
 

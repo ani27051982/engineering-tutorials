@@ -4,6 +4,8 @@
 //! the right; when the new character already occurs inside it, `start`
 //! jumps just past that earlier occurrence. Each index enters and leaves
 //! once: O(n).
+//!
+//! Author: Animesh Kumar Dubey
 
 /// The longest substring of `s` whose characters are all distinct, the
 /// **leftmost** one on ties; `""` for `""`. Its length is `result.len()`.

@@ -34,6 +34,8 @@ import java.util.function.Supplier;
  *
  * <p>The geohash file doubles as a compatibility check: if encoding changed, every
  * stored driver cell and surge zone would silently mean a different place.
+ *
+ * @author Animesh Kumar Dubey
  */
 final class GoldenScenarios {
 

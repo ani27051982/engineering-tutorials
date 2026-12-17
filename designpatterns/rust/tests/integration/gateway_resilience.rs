@@ -8,6 +8,8 @@
 //!   "don't call", so waiting and asking again in a few milliseconds is waste.
 //! * The gateway maps "circuit open" to 503 Service Unavailable and
 //!   "backend failed every attempt" to 502 Bad Gateway.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;

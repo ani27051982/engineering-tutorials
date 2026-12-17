@@ -3,6 +3,8 @@
 //! The generic `History<R>` from the command module is reused unchanged with
 //! `R = Order`. Each command remembers the status before it ran (a memento)
 //! so that undo can restore it, even though no *event* leads backwards.
+//!
+//! Author: Animesh Kumar Dubey
 
 use designpatterns::behavioral::command::{Command, CommandError, History};
 use designpatterns::behavioral::state::{Order, OrderStatus};

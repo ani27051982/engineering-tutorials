@@ -1,4 +1,7 @@
-"""Regression: algorithms/sorting.json for ``counting_sort`` (keys: extra_cases, stability_cases)."""
+"""Regression: algorithms/sorting.json for ``counting_sort`` (keys: extra_cases, stability_cases).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

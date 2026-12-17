@@ -16,6 +16,8 @@
 # A product is list(id, name, description, price_cents, image_url, category,
 # stock, weight_grams). Behaviour matches
 # fixtures/regression/backendforfrontend.json.
+#
+# Author: Animesh Kumar Dubey
 
 #' The general-purpose product domain service shared by every client.
 #'

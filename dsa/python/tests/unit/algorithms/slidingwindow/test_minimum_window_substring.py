@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.slidingwindow.minimumwindowsubstring`."""
+"""Unit tests for :mod:`algorithms.slidingwindow.minimumwindowsubstring`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

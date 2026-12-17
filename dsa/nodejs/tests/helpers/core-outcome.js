@@ -3,6 +3,8 @@
  * traversal, shortest paths, MST, graph ordering). Not a test file itself.
  *
  * @module tests/helpers/core-outcome
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

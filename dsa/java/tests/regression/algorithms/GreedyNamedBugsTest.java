@@ -14,7 +14,11 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Named regressions for the greedy lessons. */
+/**
+ * Named regressions for the greedy lessons.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class GreedyNamedBugsTest {
 

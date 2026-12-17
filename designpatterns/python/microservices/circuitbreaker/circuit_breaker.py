@@ -14,6 +14,8 @@ recovers) and the caller (fast failure instead of waiting on timeouts).
 The clock is injected, so tests control time precisely. State changes happen
 only inside :meth:`CircuitBreaker.call`, exactly as in the reference used to
 generate ``fixtures/regression/circuitbreaker.json``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

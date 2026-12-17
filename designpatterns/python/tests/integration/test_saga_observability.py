@@ -4,6 +4,8 @@ The orders service is wrapped by the correlation middleware and runs the saga
 lesson's orchestrator. Every step and every compensation gets a child span of
 the request span and a log line with the correlation id, so a failed saga can
 be investigated from either side: the aggregated logs or the trace tree.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

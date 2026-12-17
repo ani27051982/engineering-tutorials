@@ -1,5 +1,7 @@
 //! Dynamic programming cross-checked against brute force on small seeded
 //! random inputs: coin change and 0/1 knapsack.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::algorithms::dynamicprogramming::coinchange::coin_change;

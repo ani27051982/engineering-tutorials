@@ -13,6 +13,8 @@ import java.util.TreeMap;
  * @param fromTs inclusive lower bound, or null
  * @param toTs exclusive upper bound, or null
  * @param fields fields that must all be equal (copied)
+ *
+ * @author Animesh Kumar Dubey
  */
 public record LogQuery(String service, LogLevel minLevel, Long fromTs, Long toTs, Map<String, String> fields) {
 

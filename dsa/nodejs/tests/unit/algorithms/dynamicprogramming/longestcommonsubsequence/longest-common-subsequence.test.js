@@ -1,4 +1,6 @@
 // Unit tests for algorithms/dynamicprogramming/longestcommonsubsequence.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { lcs } from '../../../../../algorithms/dynamicprogramming/longestcommonsubsequence/longest-common-subsequence.js';

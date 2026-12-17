@@ -23,6 +23,8 @@ import static regression.algorithms.MoreFixtureSupport.name;
 /**
  * Replays {@code algorithms/stringmatching.json}. Every {@code search} case runs against all four
  * search lessons (naive, KMP, Rabin-Karp, Z), which share one contract.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class StringMatchingFixturesTest {

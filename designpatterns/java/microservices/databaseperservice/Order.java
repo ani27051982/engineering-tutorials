@@ -8,6 +8,8 @@ package microservices.databaseperservice;
  *     customer service)
  * @param amountCents order total in cents
  * @param status current status
+ *
+ * @author Animesh Kumar Dubey
  */
 public record Order(String orderId, String customerId, long amountCents, OrderStatus status) {
 

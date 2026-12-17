@@ -1,3 +1,8 @@
+/**
+ * Unit tests for cart-summary.component.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { TestBed } from '@angular/core/testing';
 
 import { CartSummaryComponent } from '../../src/app/catalog/cart-summary.component';

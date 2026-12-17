@@ -1,4 +1,8 @@
-/** One headline change of the release, as `GET /api/whats-new` lists it. */
+/**
+ * One headline change of the release, as `GET /api/whats-new` lists it.
+ *
+ * @author Animesh Kumar Dubey
+ */
 export interface Feature {
   id: string;
   title: string;

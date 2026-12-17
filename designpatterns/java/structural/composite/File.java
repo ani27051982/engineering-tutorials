@@ -2,7 +2,11 @@ package structural.composite;
 
 import java.util.List;
 
-/** The leaf of the Composite lesson: a named file with a size in bytes. */
+/**
+ * The leaf of the Composite lesson: a named file with a size in bytes.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class File extends Node {
 
     private final long sizeBytes;

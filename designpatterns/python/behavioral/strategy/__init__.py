@@ -1,4 +1,7 @@
-"""Strategy pattern: interchangeable pricing rules used by a ``Checkout``."""
+"""Strategy pattern: interchangeable pricing rules used by a ``Checkout``.
+
+Author: Animesh Kumar Dubey
+"""
 
 from behavioral.strategy.pricing import (
     BulkDiscount,

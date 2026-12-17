@@ -2,6 +2,8 @@
 #
 # Binary search on the answer: search a range of candidate answers instead
 # of an array, using a yes/no predicate that flips exactly once.
+#
+# Author: Animesh Kumar Dubey
 
 #' Integer square root by binary search on the answer.
 #'

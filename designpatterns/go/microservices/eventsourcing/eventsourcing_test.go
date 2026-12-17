@@ -1,3 +1,7 @@
+// Unit tests for eventsourcing.go in the eventsourcing package.
+//
+// Author: Animesh Kumar Dubey
+
 package eventsourcing_test
 
 import (

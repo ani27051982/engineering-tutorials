@@ -1,4 +1,6 @@
 # Unit tests: algorithms/backtracking/subsets (subsets)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("subsets come in backtracking pre-order", {
   expect_identical(subsets(c(1, 2, 3)),

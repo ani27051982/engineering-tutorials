@@ -1,5 +1,7 @@
 # Named regressions for the observability lessons (distributed tracing, log
 # aggregation, correlation id). Each test name says which bug it guards against.
+#
+# Author: Animesh Kumar Dubey
 
 new_test_tracer <- function() Tracer$new("s", function() 0, SequentialIdGenerator$new(), SpanCollector$new())
 

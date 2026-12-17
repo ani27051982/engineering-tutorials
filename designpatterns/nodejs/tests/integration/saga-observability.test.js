@@ -3,6 +3,8 @@
 // orchestrator. Every step and compensation gets a child span of the request
 // span and a log line with the correlation id, so a failed saga can be
 // investigated from either side: the aggregated logs or the trace tree.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CORRELATION_HEADER, CorrelationMiddleware } from '../../microservices/correlationid/correlation-id.js';

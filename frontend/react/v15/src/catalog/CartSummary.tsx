@@ -1,3 +1,9 @@
+/**
+ * Class component showing the cart's item count and total with a Clear cart
+ * button, with PropTypes checks.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { cartCount, cartTotalCents, type CartState } from '../logic/cart';

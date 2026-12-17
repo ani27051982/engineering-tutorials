@@ -16,6 +16,8 @@
  * a database, which keeps the moving parts visible.
  *
  * @module microservices/outbox/outbox
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

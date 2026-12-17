@@ -1,6 +1,8 @@
 # Integration: the greedy lessons checked against dynamic programming and
 # brute force: a fractional knapsack is never worse than the 0/1 knapsack,
 # and activity selection and job sequencing reach the brute-force optimum.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("fractional_knapsack >= knapsack and equal when everything fits", {
   set.seed(55)

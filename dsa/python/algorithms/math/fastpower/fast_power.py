@@ -1,4 +1,7 @@
-"""Modular exponentiation by repeated squaring."""
+"""Modular exponentiation by repeated squaring.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

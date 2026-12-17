@@ -5,6 +5,8 @@ import java.util.List;
 /**
  * Pair sum on a sorted list: two pointers moving toward each other from both ends. O(n) time,
  * O(1) space.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class PairSum {
 

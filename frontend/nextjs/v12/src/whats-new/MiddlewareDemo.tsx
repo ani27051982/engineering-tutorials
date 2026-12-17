@@ -1,3 +1,9 @@
+/**
+ * Demo that calls /api/middleware-demo and shows the message with the
+ * x-handled-by header added by middleware.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useState } from 'react';
 
 /**

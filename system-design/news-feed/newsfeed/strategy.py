@@ -10,6 +10,8 @@ A strategy answers two events and one question:
 The three strategies return *the same posts* for the same history (an
 integration test checks it); they differ only in when the work happens and
 how much of it there is, which :class:`WorkCounters` records.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

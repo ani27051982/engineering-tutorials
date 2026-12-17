@@ -2,6 +2,8 @@
  * Merge sort that also counts inversions: the "divide and conquer" framing of merge sort.
  *
  * @module algorithms/divideandconquer/mergesort/merge-sort-inversions
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

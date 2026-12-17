@@ -1,6 +1,10 @@
 package microservices.eventsourcing;
 
-/** An append's expected version did not match the stream's current version. */
+/**
+ * An append's expected version did not match the stream's current version.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class ConcurrencyConflictException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;

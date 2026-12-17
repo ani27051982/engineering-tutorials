@@ -15,6 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * Unit tests for {@link BucketSort}. It sorts integer keys, so the generic {@code SortingContract}
  * checks (which also sort strings) are repeated here for integers.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("unit")
 class BucketSortTest {

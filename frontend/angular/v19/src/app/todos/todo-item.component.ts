@@ -1,3 +1,9 @@
+/**
+ * Todo list row component on an li attribute selector, with a required signal
+ * input and toggle and remove output() events.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
 import { Todo } from '../core/logic/todos';

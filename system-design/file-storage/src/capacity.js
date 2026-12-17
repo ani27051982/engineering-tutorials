@@ -4,6 +4,8 @@
  * pinned by a golden file). Every input is an assumption, stated in the
  * README.
  * @module capacity
+ *
+ * @author Animesh Kumar Dubey
  */
 
 const SECONDS_PER_DAY = 86_400;

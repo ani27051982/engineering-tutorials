@@ -1,4 +1,6 @@
 # Unit tests: HealthChecker (liveness vs readiness, TTL cache).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("readiness aggregates UP, DEGRADED and DOWN", {
   db <- "UP"

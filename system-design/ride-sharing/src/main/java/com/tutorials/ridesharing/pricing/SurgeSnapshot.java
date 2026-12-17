@@ -7,6 +7,8 @@ package com.tutorials.ridesharing.pricing;
  * @param demand       ride requests in the cell during the demand window
  * @param supply       available drivers in the cell now
  * @param surgePercent the multiplier in percent (100 = none)
+ *
+ * @author Animesh Kumar Dubey
  */
 public record SurgeSnapshot(String cell, long demand, long supply, long surgePercent) {
 }

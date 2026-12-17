@@ -1,4 +1,7 @@
-"""Permutations lesson. See README.md in this folder."""
+"""Permutations lesson. See README.md in this folder.
+
+Author: Animesh Kumar Dubey
+"""
 
 from algorithms.backtracking.permutations.permutations import permutations
 

@@ -1,4 +1,6 @@
 # Integration 6: remove_duplicates(merge_sort(xs)) equals the BST in-order of xs.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("remove_duplicates(merge_sort(xs)) equals BST in-order of xs", {
   set.seed(12)

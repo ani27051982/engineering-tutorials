@@ -1,4 +1,6 @@
 // Integration 5: dynamic programming cross-checked against brute force on seeded random inputs.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { coinChange } from '../../algorithms/dynamicprogramming/coinchange/coin-change.js';

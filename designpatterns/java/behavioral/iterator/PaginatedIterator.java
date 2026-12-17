@@ -9,6 +9,8 @@ import java.util.NoSuchElementException;
  *
  * <p>Nothing is fetched in the constructor. A page is fetched only when a song that is not loaded
  * yet is needed, and never after a page said {@code hasMore == false}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class PaginatedIterator implements Iterator<Song> {
 

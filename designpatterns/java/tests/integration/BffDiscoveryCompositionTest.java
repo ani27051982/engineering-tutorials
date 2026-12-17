@@ -42,6 +42,8 @@ import org.junit.jupiter.api.Test;
  * composes the response with the {@link OrderDetailsComposer} and publishes {@code order.viewed},
  * which an analytics subscription on {@code order.*} polls and acknowledges. The last test sends
  * one composed request over real HTTP on 127.0.0.1.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class BffDiscoveryCompositionTest {

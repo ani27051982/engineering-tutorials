@@ -1,3 +1,9 @@
+/**
+ * Lazy dashboard route array that maps the empty path to the dashboard page
+ * with its title.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Routes } from '@angular/router';
 
 import { DashboardComponent } from './dashboard.component';

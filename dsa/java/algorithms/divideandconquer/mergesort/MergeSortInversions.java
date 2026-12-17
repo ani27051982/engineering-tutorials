@@ -6,6 +6,8 @@ import java.util.List;
 /**
  * Merge sort framed as divide and conquer: sorting while counting inversions, the pairs that
  * are out of order. O(n log n) time, O(n) extra space.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class MergeSortInversions {
 

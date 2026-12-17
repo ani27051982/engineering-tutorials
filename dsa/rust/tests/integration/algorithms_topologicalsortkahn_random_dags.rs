@@ -1,5 +1,7 @@
 //! Graph ordering + queue: Kahn's topological sort (which runs on the
 //! tutorial queue) respects every edge of random DAGs.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::algorithms::graphordering::topologicalsortkahn::topological_sort_kahn;

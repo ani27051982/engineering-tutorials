@@ -1,6 +1,8 @@
 """Named regressions for the sieve of Eratosthenes.
 
 The test name states the bug. If one of these fails, read its docstring before "fixing" the test.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

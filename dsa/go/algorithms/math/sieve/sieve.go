@@ -1,4 +1,6 @@
 // Package sieve lists the primes up to n with the sieve of Eratosthenes.
+//
+// Author: Animesh Kumar Dubey
 package sieve
 
 // Sieve returns every prime p <= n in ascending order; an empty, non-nil

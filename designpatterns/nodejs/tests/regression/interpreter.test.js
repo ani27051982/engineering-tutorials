@@ -1,6 +1,8 @@
 // Regression: fixtures/regression/interpreter.json
 // expected[i] is "error" when the input does not parse, otherwise
 // {canonical, value} where value may be "error".
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFixture, ERROR } from '../helpers/fixtures.js';

@@ -1,4 +1,7 @@
-"""Transactional Outbox pattern: atomic order + event, relay, idempotent consumer."""
+"""Transactional Outbox pattern: atomic order + event, relay, idempotent consumer.
+
+Author: Animesh Kumar Dubey
+"""
 
 from microservices.outbox.outbox import (
     DuplicateKeyError,

@@ -1,6 +1,8 @@
 # Integration 6 (R substitute for the localhost HTTP test, which needs an
 # HTTP server R's standard library does not have): gateway -> caching proxy
 # -> slow service, plus an adapted legacy sensor served through the gateway.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("gateway reads go through the caching proxy", {
   svc <- SlowDataService$new(list(`sku-1` = "12", `sku-2` = "0"))

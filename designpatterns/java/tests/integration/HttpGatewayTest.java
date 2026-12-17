@@ -17,7 +17,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** The API gateway served over real HTTP on 127.0.0.1 with the JDK's built-in server and client. */
+/**
+ * The API gateway served over real HTTP on 127.0.0.1 with the JDK's built-in
+ * server and client.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("integration")
 class HttpGatewayTest {
 

@@ -1,5 +1,7 @@
 //! Named regression tests: one per bug that is easy to reintroduce.
 //! The test name is the bug; the comment says how it would creep back in.
+//!
+//! Author: Animesh Kumar Dubey
 
 use designpatterns::behavioral::command::TextEditor;
 use designpatterns::behavioral::observer::EventBus;

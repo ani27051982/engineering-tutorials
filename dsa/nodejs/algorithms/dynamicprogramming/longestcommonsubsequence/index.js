@@ -1,2 +1,6 @@
-/** @module algorithms/dynamicprogramming/longestcommonsubsequence */
+/**
+ * @module algorithms/dynamicprogramming/longestcommonsubsequence
+ *
+ * @author Animesh Kumar Dubey
+ */
 export { lcs } from './longest-common-subsequence.js';

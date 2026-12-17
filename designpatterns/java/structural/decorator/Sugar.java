@@ -1,6 +1,10 @@
 package structural.decorator;
 
-/** Add-on: Sugar, {@value #PRICE_CENTS} cents. */
+/**
+ * Add-on: Sugar, {@value #PRICE_CENTS} cents.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class Sugar extends AddonDecorator {
 
     /** Price of the add-on in cents. */

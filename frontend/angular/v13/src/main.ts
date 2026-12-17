@@ -3,6 +3,8 @@
  * changed is underneath: View Engine is gone, so every component (including
  * the ones in node_modules) is Ivy code and nothing has to be converted by
  * ngcc first.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { enableProdMode } from '@angular/core';
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';

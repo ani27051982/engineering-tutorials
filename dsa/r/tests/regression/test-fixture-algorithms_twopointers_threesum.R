@@ -1,5 +1,7 @@
 # Regression: dsa/fixtures/regression/algorithms/twopointers.json, key `three_sum`.
 # The existing keys of that file are replayed by test-fixture-algorithms_twopointers.R.
+#
+# Author: Animesh Kumar Dubey
 
 more_three_sum_cases <- read_fixture("algorithms/twopointers.json")$three_sum
 

@@ -2,6 +2,8 @@
  * Counting sort for integer keys.
  *
  * @module algorithms/sorting/countingsort/counting-sort
+ *
+ * @author Animesh Kumar Dubey
  */
 import { identityKey, integerKeys } from '../integer-keys.js';
 

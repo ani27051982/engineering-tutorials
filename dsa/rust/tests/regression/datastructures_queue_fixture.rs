@@ -1,5 +1,7 @@
 //! `datastructures/queue.json`: operation scripts for the circular-buffer
 //! `Queue`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::{done, int_arg, result, run_scripts};
 use dsa::datastructures::queue::Queue;

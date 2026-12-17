@@ -1,2 +1,6 @@
-/** @module algorithms/divideandconquer/mergesort */
+/**
+ * @module algorithms/divideandconquer/mergesort
+ *
+ * @author Animesh Kumar Dubey
+ */
 export { mergeSortCountInversions } from './merge-sort-inversions.js';

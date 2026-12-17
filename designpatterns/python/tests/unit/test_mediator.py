@@ -1,4 +1,7 @@
-"""Unit tests for the Mediator pattern (behavioral/mediator)."""
+"""Unit tests for the Mediator pattern (behavioral/mediator).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

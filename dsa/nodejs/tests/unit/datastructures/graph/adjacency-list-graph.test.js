@@ -1,5 +1,7 @@
 // Unit tests for datastructures/graph: AdjacencyListGraph in isolation.
 // The two representations share their interface, so these tests mirror each other.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { AdjacencyListGraph } from '../../../../datastructures/graph/adjacency-list-graph.js';

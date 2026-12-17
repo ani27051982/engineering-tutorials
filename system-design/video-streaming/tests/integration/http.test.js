@@ -3,6 +3,8 @@
  * "player" reads the HLS playlists, picks renditions with the ABR
  * controller and fetches segments through two edge PoPs; byte ranges,
  * HEAD and the error statuses are checked on the wire.
+ *
+ * @author Animesh Kumar Dubey
  */
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';

@@ -6,6 +6,8 @@ import java.util.List;
 /**
  * Backend for the website: full details, bigger numbered pages, and related items aggregated
  * server-side so the browser makes one request per page instead of one per product.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class WebBff {
 

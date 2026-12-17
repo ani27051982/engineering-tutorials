@@ -1,3 +1,9 @@
+/**
+ * Root todo store holding the list and filter in signals and deriving visible
+ * todos and counts with computed from shared logic.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Injectable, computed, signal } from '@angular/core';
 
 import {

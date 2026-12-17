@@ -1,5 +1,9 @@
 //go:build regression
 
+// Regression tests: gof3 bugs.
+//
+// Author: Animesh Kumar Dubey
+
 package regression
 
 // Named regressions for Template Method, Visitor and Interpreter: each test

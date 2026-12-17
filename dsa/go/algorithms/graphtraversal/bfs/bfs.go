@@ -1,5 +1,7 @@
 // Package bfs implements breadth-first search on a graph given as plain
 // inputs (n, edges, directed, source); see algorithms/graphutil.
+//
+// Author: Animesh Kumar Dubey
 package bfs
 
 import (

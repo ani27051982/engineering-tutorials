@@ -1,6 +1,8 @@
 # Integration: Bridge + Observer. Two remotes publish their device's status
 # after every press on one EventBus; the display subscriber never knows which
 # remote or which device produced it.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("presses on any remote reach the display", {
   bus <- EventBus$new()

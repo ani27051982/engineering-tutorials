@@ -1,4 +1,7 @@
-"""Unit tests for log aggregation (microservices/logaggregation)."""
+"""Unit tests for log aggregation (microservices/logaggregation).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

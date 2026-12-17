@@ -1,3 +1,9 @@
+/**
+ * Shared NgModule that declares the money pipe and re-exports it with
+ * CommonModule and ReactiveFormsModule for feature modules.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';

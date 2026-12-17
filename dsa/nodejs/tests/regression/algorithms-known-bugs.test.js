@@ -1,6 +1,8 @@
 // Named regression tests for ALGORITHM bugs that are easy to reintroduce.
 // The test name says which bug; the comment says what the broken version did.
 // A new lesson adds its own named bugs in its own file (algorithms-<category>-<algorithm>-bugs.test.js).
+//
+// Author: Animesh Kumar Dubey
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { quickSort } from '../../algorithms/sorting/quicksort/quick-sort.js';

@@ -13,6 +13,8 @@
 //!
 //! Both SCC functions return components normalised (each sorted, ordered
 //! by smallest vertex), so their outputs can be compared directly.
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod kosaraju;
 pub mod tarjan;

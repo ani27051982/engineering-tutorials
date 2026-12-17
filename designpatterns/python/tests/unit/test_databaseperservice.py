@@ -1,4 +1,7 @@
-"""Unit tests for Database per Service (microservices/databaseperservice)."""
+"""Unit tests for Database per Service (microservices/databaseperservice).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

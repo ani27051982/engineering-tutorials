@@ -12,6 +12,8 @@
 //
 // This is the compact pattern lesson; system-design/event-sourcing-cqrs in
 // this repository goes further (snapshots, projections, schema changes).
+//
+// Author: Animesh Kumar Dubey
 package eventsourcing
 
 import (

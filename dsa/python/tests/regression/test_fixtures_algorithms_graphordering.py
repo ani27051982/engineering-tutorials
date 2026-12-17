@@ -2,6 +2,8 @@
 
 Replaces the pre-expansion ``graph.json`` topological test: the first cases of
 ``topological`` are copied from it, with the field ``order`` renamed ``kahn``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

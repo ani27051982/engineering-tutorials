@@ -1,4 +1,6 @@
 // Regression: fixtures/regression/algorithms/searching.json (binary_search is LEFTMOST, lower_bound).
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFixture } from '../helpers/fixtures.js';

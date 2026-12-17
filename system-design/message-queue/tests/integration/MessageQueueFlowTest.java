@@ -25,7 +25,12 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** The examples together: producers, a partitioned topic, a consumer group, retention and a queue. */
+/**
+ * The examples together: producers, a partitioned topic, a consumer group,
+ * retention and a queue.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("integration")
 class MessageQueueFlowTest {
 

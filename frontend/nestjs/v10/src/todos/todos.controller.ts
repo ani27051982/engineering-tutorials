@@ -1,3 +1,9 @@
+/**
+ * NestJS controller for the signed-in user's todos, exposing list, create,
+ * update, delete and clear-completed endpoints.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { User } from '../logic/auth';

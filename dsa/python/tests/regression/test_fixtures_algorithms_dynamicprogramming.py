@@ -1,4 +1,7 @@
-"""Regression: algorithms/dynamicprogramming.json (fibonacci, coin change, LCS, knapsack)."""
+"""Regression: algorithms/dynamicprogramming.json (fibonacci, coin change, LCS, knapsack).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

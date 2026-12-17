@@ -1,4 +1,6 @@
 // Package linearsearch implements linear (sequential) search.
+//
+// Author: Animesh Kumar Dubey
 package linearsearch
 
 // LinearSearch returns the index of the first element equal to target, or -1.

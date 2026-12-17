@@ -19,6 +19,8 @@
 //! directions. Forgetting one is invisible to a head-to-tail walk, which is
 //! why [`DoublyLinkedList::to_vec_reverse`] walks the `prev` links: the
 //! shared fixtures compare both walks.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::DsaError;
 

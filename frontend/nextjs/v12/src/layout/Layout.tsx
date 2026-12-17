@@ -1,3 +1,9 @@
+/**
+ * Page frame that renders the header with navigation and route progress, the
+ * main content and the announcer fix.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { ReactNode } from 'react';
 import { AnnouncerRoleFix } from './AnnouncerRoleFix';
 import { Nav } from './Nav';

@@ -2,6 +2,8 @@
  * All subsets (the power set) by backtracking, in pre-order.
  *
  * @module algorithms/backtracking/subsets/subsets
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

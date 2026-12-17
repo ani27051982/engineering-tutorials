@@ -1,3 +1,7 @@
+// Unit tests for huffman.go in the huffmancoding package.
+//
+// Author: Animesh Kumar Dubey
+
 package huffmancoding
 
 import (

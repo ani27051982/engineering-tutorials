@@ -1,3 +1,7 @@
+// Unit tests for bipartite_check.go in the bipartitecheck package.
+//
+// Author: Animesh Kumar Dubey
+
 package bipartitecheck
 
 import (

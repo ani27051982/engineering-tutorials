@@ -1,5 +1,7 @@
 # Integration: Strassen's product agrees with the schoolbook triple loop and
 # with R's built-in %*% on seeded random shapes.
+#
+# Author: Animesh Kumar Dubey
 
 #' Schoolbook matrix product, O(r * k * c): the obviously correct oracle.
 more_int_naive_multiply <- function(a, b) {

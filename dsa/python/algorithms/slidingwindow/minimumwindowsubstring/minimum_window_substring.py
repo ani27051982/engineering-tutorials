@@ -1,4 +1,7 @@
-"""Minimum window substring: shortest window of s containing all of t (with multiplicity)."""
+"""Minimum window substring: shortest window of s containing all of t (with multiplicity).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

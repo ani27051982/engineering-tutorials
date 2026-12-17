@@ -2,6 +2,8 @@
  * Rat in a maze: every simple path from the top-left to the bottom-right cell, by backtracking.
  *
  * @module algorithms/backtracking/ratinamaze/rat-in-a-maze
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Moves in the order they are tried; the letters are alphabetical, so paths come out sorted. */

@@ -14,6 +14,8 @@ The pattern:
 3. Because a crash between "publish" and "mark sent" causes a re-publish,
    delivery is *at least once*. Consumers make that safe by de-duplicating on
    the event id (``IdempotentConsumer``).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

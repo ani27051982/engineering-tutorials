@@ -2,6 +2,8 @@
 //
 // Uses http.request rather than fetch so that proxy settings in the
 // environment can never intercept a loopback call.
+//
+// Author: Animesh Kumar Dubey
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';

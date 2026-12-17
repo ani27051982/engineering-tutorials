@@ -1,4 +1,7 @@
-"""Unit tests for :class:`datastructures.trie.Trie`."""
+"""Unit tests for :class:`datastructures.trie.Trie`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

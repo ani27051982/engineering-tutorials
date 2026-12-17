@@ -1,3 +1,7 @@
+// Unit tests for binary_tree.go in the binarytree package.
+//
+// Author: Animesh Kumar Dubey
+
 package binarytree
 
 import (

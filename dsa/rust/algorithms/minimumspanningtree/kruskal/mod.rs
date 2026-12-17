@@ -5,6 +5,8 @@
 //! whose endpoints are already connected (it would close a cycle). A
 //! union-find structure answers "already connected?" in nearly O(1).
 //! O(E log E) time, O(V) extra space for the union-find.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::algorithms::graphutil::check_vertex;
 use crate::algorithms::sorting::mergesort::merge_sort_by_key;

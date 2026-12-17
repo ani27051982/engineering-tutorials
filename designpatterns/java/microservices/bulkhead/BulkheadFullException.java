@@ -1,6 +1,11 @@
 package microservices.bulkhead;
 
-/** Thrown by {@link Bulkhead#execute(java.util.function.Supplier)} when no slot is free. */
+/**
+ * Thrown by {@link Bulkhead#execute(java.util.function.Supplier)} when no slot
+ * is free.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class BulkheadFullException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;

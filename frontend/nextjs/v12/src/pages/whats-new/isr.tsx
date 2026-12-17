@@ -1,3 +1,9 @@
+/**
+ * Statically generated page showing its generation time, rebuilt on demand by
+ * the ISR demo.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { GetStaticProps } from 'next';
 import Head from 'next/head';
 

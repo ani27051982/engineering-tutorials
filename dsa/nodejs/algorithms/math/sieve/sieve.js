@@ -2,6 +2,8 @@
  * Sieve of Eratosthenes: all primes up to n.
  *
  * @module algorithms/math/sieve/sieve
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

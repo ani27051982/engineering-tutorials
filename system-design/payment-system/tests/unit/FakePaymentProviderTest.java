@@ -21,7 +21,12 @@ import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Example 3: the scripted provider, which deduplicates on the idempotency key like real ones. */
+/**
+ * Example 3: the scripted provider, which deduplicates on the idempotency key
+ * like real ones.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class FakePaymentProviderTest {
 

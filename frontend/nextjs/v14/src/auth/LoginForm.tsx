@@ -1,3 +1,9 @@
+/**
+ * Client sign-in form driven by a Server Action through useFormState,
+ * validating in the browser first and showing server errors.
+ *
+ * @author Animesh Kumar Dubey
+ */
 'use client';
 
 import { FormEvent, useState } from 'react';

@@ -1,4 +1,6 @@
 # Regression: named bugs in the math lessons.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("gcd is never negative", {
   expect_identical(gcd(-12, 18), 6)

@@ -1,6 +1,11 @@
 package behavioral.state;
 
-/** The names of the order lifecycle states, as used in the shared {@code state.json} fixture. */
+/**
+ * The names of the order lifecycle states, as used in the shared {@code
+ * state.json} fixture.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public enum OrderStatus {
     /** Created, not paid. */
     NEW,

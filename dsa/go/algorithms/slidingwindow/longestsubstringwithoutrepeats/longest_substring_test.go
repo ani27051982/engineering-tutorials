@@ -1,3 +1,8 @@
+// Unit tests for longest_substring.go in the longestsubstringwithoutrepeats
+// package.
+//
+// Author: Animesh Kumar Dubey
+
 package longestsubstringwithoutrepeats
 
 import "testing"

@@ -1,4 +1,7 @@
-"""Unit tests for the API Composition pattern (microservices/apicomposition)."""
+"""Unit tests for the API Composition pattern (microservices/apicomposition).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

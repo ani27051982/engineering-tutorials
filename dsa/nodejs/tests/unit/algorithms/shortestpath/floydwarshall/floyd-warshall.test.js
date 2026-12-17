@@ -1,4 +1,6 @@
 // Unit tests for algorithms/shortestpath/floydwarshall.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { floydWarshall } from '../../../../../algorithms/shortestpath/floydwarshall/floyd-warshall.js';

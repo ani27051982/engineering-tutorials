@@ -6,6 +6,8 @@ import java.util.List;
  * A fake paged web API: {@code fetchPage(i)} returns songs {@code [i*k, (i+1)*k)}.
  * {@link #fetchCount()} counts calls, which is how the tests prove that {@link PaginatedIterator}
  * is lazy.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class PagedSongApi implements PageSource {
 

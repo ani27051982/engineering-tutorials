@@ -10,6 +10,8 @@
 #      last good page for that product, else a generic page.
 # The health check reports the saturated bulkhead as a non-critical DOWN
 # component, so readiness is DEGRADED (still 200) while the pool is full.
+#
+# Author: Animesh Kumar Dubey
 
 REQUEST_BUDGET_MS <- 1000
 CATALOG_TIMEOUT_MS <- 300

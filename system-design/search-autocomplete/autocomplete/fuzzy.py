@@ -21,6 +21,8 @@ Levenshtein distance would count them as two.
 
 Only prefixes of at least ``min_length`` characters are corrected: one edit
 on a one- or two-letter prefix matches almost everything and helps nobody.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

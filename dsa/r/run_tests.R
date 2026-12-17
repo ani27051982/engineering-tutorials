@@ -13,6 +13,8 @@
 # We source load_all.R and tests/helpers.R into the global environment (each
 # test file runs in a child of it), then turn testthat's results into a
 # process exit status that make and CI understand.
+#
+# Author: Animesh Kumar Dubey
 
 suppressPackageStartupMessages({
   library(testthat)

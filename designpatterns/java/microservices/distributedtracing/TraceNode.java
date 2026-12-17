@@ -7,6 +7,8 @@ import java.util.List;
  *
  * @param span the finished span
  * @param children child nodes ordered by start time, then span id
+ *
+ * @author Animesh Kumar Dubey
  */
 public record TraceNode(SpanData span, List<TraceNode> children) {
 

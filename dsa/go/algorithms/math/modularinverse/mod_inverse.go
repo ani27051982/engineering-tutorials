@@ -1,5 +1,7 @@
 // Package modularinverse finds the inverse of a number modulo m with the
 // extended Euclidean algorithm.
+//
+// Author: Animesh Kumar Dubey
 package modularinverse
 
 import (

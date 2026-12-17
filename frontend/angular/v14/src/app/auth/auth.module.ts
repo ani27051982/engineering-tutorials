@@ -1,3 +1,9 @@
+/**
+ * Lazy feature NgModule for the sign-in lesson that declares the login page on
+ * its empty child route.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 

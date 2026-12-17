@@ -14,6 +14,8 @@
  *   presence  data = {user, online, devices, lastSeen}
  *   resync    data = {latest}: the replay was capped, call GET /sync
  * @module chat
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { systemClock } from './clock.js';

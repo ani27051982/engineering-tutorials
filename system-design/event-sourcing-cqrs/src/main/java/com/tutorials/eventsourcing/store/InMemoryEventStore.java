@@ -23,6 +23,8 @@ import java.util.function.Consumer;
  * making every append wait for the subscribers. Real systems deliver
  * asynchronously instead, so the read side lags slightly behind ("eventual
  * consistency"); {@code AccountSummaryProjection} is written to cope with both.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class InMemoryEventStore implements EventStore {
 

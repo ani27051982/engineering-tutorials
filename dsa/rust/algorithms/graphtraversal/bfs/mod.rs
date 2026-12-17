@@ -4,6 +4,8 @@
 //! every vertex one edge away, then two edges away, and so on. The frontier
 //! is a FIFO queue, here the tutorial [`Queue`] from `datastructures/queue`.
 //! O(V + E) time, O(V) space.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::algorithms::graphutil::{adjacency, check_vertex, Edge};
 use crate::datastructures::queue::Queue;

@@ -19,6 +19,8 @@
 //! **Hints** are writes a node accepted on behalf of a replica that was
 //! down (hinted handoff). They are kept apart from the node's own data, are
 //! not served to reads, and are delivered when the intended node is back.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::hash::hash64;
 use crate::vclock::VClock;

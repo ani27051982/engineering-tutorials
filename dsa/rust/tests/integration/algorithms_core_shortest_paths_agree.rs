@@ -2,6 +2,8 @@
 //! Bellman-Ford must agree with Dijkstra, and row `s` of Floyd-Warshall
 //! must agree with both. A* must agree with breadth-first distances on
 //! random grids (Dijkstra with unit weights, which visits by BFS level).
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::algorithms::shortestpath::astar::astar_grid;

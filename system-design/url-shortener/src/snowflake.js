@@ -13,6 +13,8 @@
  * creation time. If that matters, encrypt the ID with a small block cipher
  * (or shuffle the bits) before base62-encoding it.
  * @module snowflake
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { systemClock } from './clock.js';

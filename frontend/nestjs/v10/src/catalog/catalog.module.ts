@@ -1,3 +1,9 @@
+/**
+ * NestJS catalogue module registering the product entity, controller and
+ * service, exporting the service for GraphQL reuse.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CatalogController } from './catalog.controller';

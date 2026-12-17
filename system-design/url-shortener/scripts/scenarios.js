@@ -4,6 +4,8 @@
  * the regression tests run them again and compare, so both always share
  * one script. Everything is seeded: a fixed clock and a fixed PRNG.
  * @module scenarios
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { ClickAnalytics } from '../src/analytics.js';

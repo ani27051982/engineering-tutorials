@@ -3,6 +3,8 @@
  * `createRoot(el).render(<App />)`; only the new root turns on concurrent
  * rendering, automatic batching and transitions. (The old API still works
  * in 18, with a console warning, and behaves like React 17.)
+ *
+ * @author Animesh Kumar Dubey
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

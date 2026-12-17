@@ -11,6 +11,8 @@
  * walk over a 20 000-node degenerate tree would overflow the call stack.
  *
  * @module datastructures/binarysearchtree/binary-search-tree
+ *
+ * @author Animesh Kumar Dubey
  */
 import { EmptyCollectionError } from '../errors.js';
 

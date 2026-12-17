@@ -8,6 +8,8 @@
 #   * output: a NEW numeric vector in ascending order
 #   * the input is never modified (R arguments are copy-on-modify, so writing
 #     into the local copy can never reach the caller's vector)
+#
+# Author: Animesh Kumar Dubey
 
 #' Counting sort for whole numbers.
 #'

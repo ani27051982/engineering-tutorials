@@ -1,4 +1,7 @@
-"""Unit: ranked suggestions, exact matches blended with corrections (example 3)."""
+"""Unit: ranked suggestions, exact matches blended with corrections (example 3).
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

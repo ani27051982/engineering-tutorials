@@ -17,6 +17,8 @@
  * job with a grace period, because an upload in progress has not been
  * committed yet.
  * @module blockstore
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { createHash } from 'node:crypto';

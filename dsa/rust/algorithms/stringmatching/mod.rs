@@ -19,6 +19,8 @@
 //! | [`rabinkarp`] | `rabin_karp_hash`, `rabin_karp_search` | O(n + m) expected, O(n·m) worst |
 //! | [`zalgorithm`] | `z_array`, `z_search` | O(n + m) |
 //! | [`manacher`] | `manacher` | O(n) |
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

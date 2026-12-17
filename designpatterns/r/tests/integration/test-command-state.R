@@ -1,5 +1,7 @@
 # Integration 4: Command objects drive the order State machine, and the
 # generic CommandHistory gives undo/redo of business events for free.
+#
+# Author: Animesh Kumar Dubey
 
 #' Command that applies one event to an Order, remembering the previous state
 #' (a memento) so undo() can restore it.

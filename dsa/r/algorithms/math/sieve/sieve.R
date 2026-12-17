@@ -1,6 +1,8 @@
 # algorithms/math/sieve/sieve.R
 #
 # The sieve of Eratosthenes.
+#
+# Author: Animesh Kumar Dubey
 
 #' All primes up to and including `n`.
 #'

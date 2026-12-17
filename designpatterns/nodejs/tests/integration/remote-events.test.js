@@ -3,6 +3,8 @@
 // Two remotes (basic for the TV, advanced for the radio) publish the device
 // status after every press on one EventBus; the display subscriber never
 // knows which remote or device produced it.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EventBus, RecordingSubscriber } from '../../behavioral/observer/event-bus.js';

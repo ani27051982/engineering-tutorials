@@ -9,6 +9,8 @@ import java.util.List;
 /**
  * Depth-first search: go as deep as possible along one path before backing up. O(V + E) time,
  * O(V) extra space (the recursion stack).
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class DepthFirstSearch {
 

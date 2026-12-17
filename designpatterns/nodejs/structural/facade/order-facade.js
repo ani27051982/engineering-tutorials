@@ -9,6 +9,8 @@
  * still use them directly.
  *
  * @module structural/facade/order-facade
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Thrown when stock is missing for a SKU. */

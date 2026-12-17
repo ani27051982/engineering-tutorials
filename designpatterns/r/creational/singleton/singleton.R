@@ -9,6 +9,8 @@
 # cannot race. Parallel workers (parallel::mclapply, callr, future) run in
 # *separate processes*; each of them gets its own singleton. A singleton is
 # therefore "one per process", never "one per cluster".
+#
+# Author: Animesh Kumar Dubey
 
 # Identity token: environments compare by identity with identical(), so no
 # other code can forge this value even if it builds an identical-looking env.

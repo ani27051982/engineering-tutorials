@@ -7,6 +7,8 @@ import java.util.List;
 /**
  * A contiguous run of records, the unit retention deletes. On disk this would be one
  * file named after its base offset (Kafka's {@code 00000000000000000042.log}).
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class LogSegment {
 

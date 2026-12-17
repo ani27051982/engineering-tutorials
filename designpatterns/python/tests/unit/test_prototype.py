@@ -1,4 +1,7 @@
-"""Unit tests for the Prototype pattern (creational/prototype)."""
+"""Unit tests for the Prototype pattern (creational/prototype).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

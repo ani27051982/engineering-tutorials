@@ -1,3 +1,8 @@
+/**
+ * Unit tests for abr.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { AbrController, ThroughputEstimator, simulateSession } from '../../src/abr.js';

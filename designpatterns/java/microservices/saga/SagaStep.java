@@ -6,6 +6,8 @@ package microservices.saga;
  * <p>Compensation is not a database rollback: the step's effect was committed and possibly seen
  * by others, so the compensation is a new business action (refund, release stock). It should be
  * idempotent because a crashed orchestrator may run it again.
+ *
+ * @author Animesh Kumar Dubey
  */
 public interface SagaStep {
 

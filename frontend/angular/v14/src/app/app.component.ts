@@ -1,3 +1,9 @@
+/**
+ * Root shell component that renders the lesson navigation and router outlet,
+ * leaving document titles to the router's title strategy.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, VERSION } from '@angular/core';
 
 /**

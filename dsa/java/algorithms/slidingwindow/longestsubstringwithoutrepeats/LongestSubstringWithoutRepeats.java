@@ -6,6 +6,8 @@ import java.util.Map;
 /**
  * Longest substring without repeating characters, with a variable-size window and a
  * last-seen index per character. O(n) time.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class LongestSubstringWithoutRepeats {
 

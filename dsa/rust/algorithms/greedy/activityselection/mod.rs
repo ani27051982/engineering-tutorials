@@ -3,6 +3,8 @@
 //! Given activities as `[start, finish]` intervals, pick as many mutually
 //! compatible ones as possible. Greedy by earliest finish time is optimal:
 //! O(n log n) for the sort, then one O(n) pass.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

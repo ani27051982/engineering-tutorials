@@ -3,6 +3,8 @@
 //! Split an undirected graph into its connected pieces: two vertices are in
 //! the same component when a path joins them. Run a BFS from every vertex
 //! that no earlier BFS reached; each BFS collects one component. O(V + E).
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::algorithms::graphutil::{adjacency, Edge};
 use crate::datastructures::queue::Queue;

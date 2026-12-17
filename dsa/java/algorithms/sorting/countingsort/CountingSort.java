@@ -12,6 +12,8 @@ import java.util.function.ToIntFunction;
  * <p>O(n + k) time and O(n + k) extra space, where {@code k = max - min + 1} is the key range;
  * stable. Only sensible when {@code k} is not much larger than {@code n}. The methods return a
  * <strong>new</strong> list and never modify their input.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class CountingSort {
 

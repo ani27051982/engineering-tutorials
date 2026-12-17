@@ -1,4 +1,7 @@
-"""Unit tests for :class:`datastructures.queue.deque.Deque` (circular buffer, both ends)."""
+"""Unit tests for :class:`datastructures.queue.deque.Deque` (circular buffer, both ends).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

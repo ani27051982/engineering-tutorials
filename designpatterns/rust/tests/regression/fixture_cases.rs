@@ -1,5 +1,7 @@
 //! Every case of every design-pattern fixture file, one test per file.
 //! Assertion messages name the fixture case so a failure points at it.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::BTreeMap;
 

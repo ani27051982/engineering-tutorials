@@ -1,3 +1,7 @@
+// Unit tests for dfs.go in the dfs package.
+//
+// Author: Animesh Kumar Dubey
+
 package dfs
 
 import (

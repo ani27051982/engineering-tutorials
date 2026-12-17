@@ -1,3 +1,7 @@
+// Unit tests for ternary_search.go in the ternarysearch package.
+//
+// Author: Animesh Kumar Dubey
+
 package ternarysearch
 
 import (

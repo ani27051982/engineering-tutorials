@@ -1,6 +1,8 @@
 // Regression: fixtures/regression/backendforfrontend.json
 // The BFFs return camelCase objects (JavaScript style); the fixture uses the
 // contract's snake_case names, so results are converted before comparing.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFixture, ERROR } from '../helpers/fixtures.js';

@@ -1,4 +1,7 @@
-"""Coin change (minimum number of coins), solved bottom-up."""
+"""Coin change (minimum number of coins), solved bottom-up.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

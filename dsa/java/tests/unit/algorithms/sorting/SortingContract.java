@@ -13,6 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * used for every algorithm. Not a test class itself (no {@code @Test} methods).
  *
  * <p>Usage: {@code SortingContract.assertHandlesEdgeCases(MergeSort::mergeSort);}
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class SortingContract {
 

@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.graphordering.kosaraju`."""
+"""Unit tests for :mod:`algorithms.graphordering.kosaraju`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

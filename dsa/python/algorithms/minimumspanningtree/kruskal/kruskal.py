@@ -1,4 +1,7 @@
-"""Kruskal's minimum spanning forest: cheapest edges first, union-find rejects cycles."""
+"""Kruskal's minimum spanning forest: cheapest edges first, union-find rejects cycles.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

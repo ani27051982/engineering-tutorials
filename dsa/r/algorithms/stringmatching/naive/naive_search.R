@@ -6,6 +6,8 @@
 # contract: every 0-based start position where `pattern` occurs in `text`,
 # ascending, overlapping matches included; `numeric(0)` when the pattern is
 # longer than the text; an empty pattern is an error.
+#
+# Author: Animesh Kumar Dubey
 
 #' All start positions of `pattern` in `text`, by trying every alignment.
 #'

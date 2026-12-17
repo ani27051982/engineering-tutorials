@@ -1,4 +1,6 @@
 // Unit tests for datastructures/linkedlist: LinkedList in isolation.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { LinkedList } from '../../../../datastructures/linkedlist/linked-list.js';

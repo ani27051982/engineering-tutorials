@@ -20,6 +20,8 @@ import java.util.stream.Stream;
  * Replays {@code algorithms/sorting.json} against every sort that existed before the expansion.
  * A new sorting lesson adds its own fixture test calling {@link Fixtures#sortingTests} instead
  * of editing this table.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class SortingFixturesTest {

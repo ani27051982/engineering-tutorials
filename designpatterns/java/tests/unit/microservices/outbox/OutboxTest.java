@@ -16,6 +16,11 @@ import microservices.outbox.StoreWriteException;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Unit tests for Outbox.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class OutboxTest {
 

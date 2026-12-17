@@ -10,6 +10,8 @@ BLAKE2b is used because it is in the standard library, fast and well mixed.
 Cryptographic strength is not needed; even distribution is. Production systems
 usually pick MurmurHash3, xxHash or CRC32 for speed (Cassandra: Murmur3,
 Redis Cluster: CRC16).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

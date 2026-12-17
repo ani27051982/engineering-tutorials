@@ -6,6 +6,8 @@ package behavioral.state;
  * state means adding a class, not editing a growing {@code switch} in every method.
  *
  * <p>States hold no data, so one shared instance of each is enough (see {@link #of}).
+ *
+ * @author Animesh Kumar Dubey
  */
 public sealed interface OrderState
         permits NewState, PaidState, ShippedState, DeliveredState, CancelledState {

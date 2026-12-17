@@ -14,7 +14,11 @@ import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Example 1: key-based partitioning and per-key ordering. */
+/**
+ * Example 1: key-based partitioning and per-key ordering.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class PartitionerTest {
 

@@ -7,6 +7,8 @@ import java.util.List;
  * Backend for the mobile app: lean payloads, small pages, thumbnails, and a "next page" pointer
  * for infinite scroll. It only selects and reshapes what {@link CatalogService} returns; domain
  * logic stays in the domain service.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class MobileBff {
 

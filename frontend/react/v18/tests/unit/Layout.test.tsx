@@ -1,3 +1,8 @@
+/**
+ * Unit tests for Layout.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { screen, within } from '@testing-library/react';
 import { renderRoutes } from '../helpers/renderApp';
 import { createSessionStore } from '../../src/auth/sessionStore';

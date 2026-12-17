@@ -1,4 +1,6 @@
 // Named regression tests for MINIMUM SPANNING TREE bugs that are easy to reintroduce.
+//
+// Author: Animesh Kumar Dubey
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { kruskal } from '../../algorithms/minimumspanningtree/kruskal/kruskal.js';

@@ -1,4 +1,6 @@
 //! Named regressions for the two hash tables.
+//!
+//! Author: Animesh Kumar Dubey
 
 use dsa::datastructures::hashtable::bucket;
 use dsa::datastructures::hashtable::chaining::ChainingHashTable;

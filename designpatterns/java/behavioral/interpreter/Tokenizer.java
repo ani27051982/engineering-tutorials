@@ -3,7 +3,11 @@ package behavioral.interpreter;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Turns source text into tokens; whitespace (space, tab, CR, LF) is skipped. */
+/**
+ * Turns source text into tokens; whitespace (space, tab, CR, LF) is skipped.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class Tokenizer {
 
     /** Largest number literal, 2^53 - 1, so JavaScript and R can hold every literal exactly. */

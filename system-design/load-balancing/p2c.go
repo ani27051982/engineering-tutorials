@@ -1,3 +1,8 @@
+// Power-of-two-choices load-balancing strategy that samples two random alive
+// backends and picks the one with fewer in-flight requests.
+//
+// Author: Animesh Kumar Dubey
+
 package lb
 
 import (

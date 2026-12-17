@@ -12,6 +12,8 @@
 # Time comes from an injected clock function so tests never sleep.
 # The OPEN -> HALF_OPEN move happens lazily on the next call(), exactly as in
 # tools/generate_fixtures.py; state() therefore reports OPEN until then.
+#
+# Author: Animesh Kumar Dubey
 
 #' Circuit breaker with an injected clock.
 #'

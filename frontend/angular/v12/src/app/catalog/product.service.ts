@@ -1,3 +1,9 @@
+/**
+ * Service that loads the demo product list from /api/products.json with
+ * HttpClient.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';

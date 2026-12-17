@@ -1,3 +1,9 @@
+/**
+ * Standalone todos page that keeps the draft title in a signal and renders
+ * filter and item child components from the signal store.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NgFor, NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';

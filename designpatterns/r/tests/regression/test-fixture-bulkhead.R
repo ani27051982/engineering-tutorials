@@ -1,5 +1,7 @@
 # Regression: fixtures/regression/bulkhead.json.
 # Ops run against one fresh BulkheadRegistry; any failure is "error".
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("bulkhead")
 

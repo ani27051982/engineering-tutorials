@@ -2,6 +2,8 @@
 //!
 //! Pick a pivot, partition into `< pivot | == pivot | > pivot`, sort the two
 //! outer parts. O(n log n) expected, O(log n) stack, not stable.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cmp::Ordering;
 

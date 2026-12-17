@@ -6,6 +6,8 @@
 // list the vertices inside a group in different orders. Normalise puts every
 // answer in one canonical form so that all algorithms, and all six languages
 // of the repo, can be compared with plain equality.
+//
+// Author: Animesh Kumar Dubey
 package groups
 
 import (

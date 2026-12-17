@@ -1,4 +1,6 @@
 # Unit tests: algorithms/searching/binarysearch (binary_search, lower_bound, search_rotated)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("binary_search returns the leftmost index", {
   expect_equal(binary_search(c(1, 2, 2, 2, 3), 2), 1)

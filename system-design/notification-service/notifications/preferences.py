@@ -14,6 +14,8 @@ unsubscribes.
 Some categories are *mandatory*: security notices such as "your password was
 changed" go out even to users who opted out of everything, because they
 protect the user. (They still respect channel addresses: no phone, no SMS.)
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

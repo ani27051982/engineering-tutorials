@@ -1,4 +1,7 @@
-"""Tarjan's strongly connected components: one DFS with discovery indices and low-links."""
+"""Tarjan's strongly connected components: one DFS with discovery indices and low-links.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,7 @@
-"""Unit tests for the Rate Limiter pattern (microservices/ratelimiter)."""
+"""Unit tests for the Rate Limiter pattern (microservices/ratelimiter).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

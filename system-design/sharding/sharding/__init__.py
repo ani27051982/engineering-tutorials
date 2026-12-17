@@ -8,6 +8,8 @@
 
 :class:`sharding.store.ShardedKeyValueStore` routes ``get``/``put`` through
 any of them, and :mod:`sharding.http_api` serves it over HTTP.
+
+Author: Animesh Kumar Dubey
 """
 
 from sharding.consistent_hash import ConsistentHashRing

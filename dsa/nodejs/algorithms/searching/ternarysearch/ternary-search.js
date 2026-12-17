@@ -2,6 +2,8 @@
  * Ternary search for the peak of a unimodal array.
  *
  * @module algorithms/searching/ternarysearch/ternary-search
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

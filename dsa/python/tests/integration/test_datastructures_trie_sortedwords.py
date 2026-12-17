@@ -1,4 +1,7 @@
-"""Integration: trie autocomplete equals filtering a merge-sorted word list by prefix."""
+"""Integration: trie autocomplete equals filtering a merge-sorted word list by prefix.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

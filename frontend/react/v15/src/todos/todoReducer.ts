@@ -5,6 +5,8 @@
  * React 15 has no `useReducer`, but the idea is older than hooks (it is
  * how Redux works): the class component calls
  * `this.setState((prev) => ({ todos: todoReducer(prev.todos, action) }))`.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { addTodo, clearCompleted, initialTodoState, removeTodo, toggleTodo, type TodoState } from '../logic/todos';
 

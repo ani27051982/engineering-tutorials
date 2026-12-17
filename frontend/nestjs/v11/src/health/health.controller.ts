@@ -1,3 +1,9 @@
+/**
+ * Public NestJS controller for the health endpoint, a liveness probe that
+ * always answers status ok.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Controller, Get } from '@nestjs/common';
 import { Public } from '../auth/public.decorator';
 

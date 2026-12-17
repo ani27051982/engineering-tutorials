@@ -1,6 +1,8 @@
 # Regression: named bugs in the dynamic programming lessons added with
 # longestincreasingsubsequence, editdistance and matrixchainmultiplication.
 # (fibonacci, knapsack, lcs and coin change bugs live in test-bugs-algorithms.R.)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("LIS is strict: non-strict comparison or upper bound would count equal values", {
   # Bug: `<=` in the DP, or bisect_right / upper bound in patience sorting.

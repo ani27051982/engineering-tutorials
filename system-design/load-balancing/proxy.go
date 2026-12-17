@@ -1,3 +1,8 @@
+// Load-balancing HTTP reverse proxy with a pluggable strategy and passive
+// health checks, plus client IP extraction for affinity keys.
+//
+// Author: Animesh Kumar Dubey
+
 package lb
 
 import (

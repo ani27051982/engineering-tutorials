@@ -1,4 +1,6 @@
 //! `datastructures/trie.json`: operation scripts for `Trie`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::datastructures_ds_replay::{run_keyed_scripts, str_arg};
 use dsa::datastructures::trie::Trie;

@@ -1,4 +1,7 @@
-"""Unit tests for the Transactional Outbox pattern (microservices/outbox)."""
+"""Unit tests for the Transactional Outbox pattern (microservices/outbox).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

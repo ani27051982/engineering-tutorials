@@ -9,6 +9,8 @@
 //! registry of constructor functions, so new channels can be plugged in at run
 //! time with [`NotificationFactory::register`] (open for extension, closed for
 //! modification).
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::BTreeMap;
 use std::fmt;

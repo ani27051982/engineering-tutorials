@@ -1,3 +1,9 @@
+/**
+ * Demo of the directive composition API, applying a toggle directive to a
+ * favourite button through hostDirectives with renamed inputs and outputs.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NgFor } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Directive, EventEmitter, inject, Input, Output } from '@angular/core';
 

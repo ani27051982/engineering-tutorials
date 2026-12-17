@@ -3,6 +3,8 @@
 # plain list, so it is immutable from the caller's point of view: R lists are
 # copied on modification, which means a request returned by build() can never
 # be changed by later calls on the builder.
+#
+# Author: Animesh Kumar Dubey
 
 #' HTTP methods the builder accepts.
 HTTP_METHODS <- c("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD")

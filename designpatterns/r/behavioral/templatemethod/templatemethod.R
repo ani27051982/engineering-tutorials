@@ -11,6 +11,8 @@
 # R6 has no `final` methods, so a subclass could override export(); the base
 # class keeps the whole algorithm in export() and the subclasses in this file
 # never touch it. Results match fixtures/regression/templatemethod.json.
+#
+# Author: Animesh Kumar Dubey
 
 #' Signal an export error with a specific class (all share `export_error`).
 #'

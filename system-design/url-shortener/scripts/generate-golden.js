@@ -4,6 +4,8 @@
  *   node scripts/generate-golden.js     (or: make golden)
  *
  * Run it only when a behaviour change is intended, and review the diff.
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { mkdir, writeFile } from 'node:fs/promises';

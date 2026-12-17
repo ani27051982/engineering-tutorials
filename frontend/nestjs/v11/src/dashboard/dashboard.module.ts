@@ -1,3 +1,9 @@
+/**
+ * NestJS dashboard module registering the order entity, controller and service,
+ * relying on the globally registered cache.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { DashboardController } from './dashboard.controller';

@@ -1,4 +1,6 @@
 // Regression: fixtures/regression/logaggregation.json
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ERROR, loadFixture } from '../helpers/fixtures.js';

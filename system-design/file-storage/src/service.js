@@ -28,6 +28,8 @@
  *   PUT    /files/:id/shares/:user            {role: "viewer"|"editor"} (owner only)
  *   DELETE /files/:id/shares/:user            (owner only)
  * @module service
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import http from 'node:http';

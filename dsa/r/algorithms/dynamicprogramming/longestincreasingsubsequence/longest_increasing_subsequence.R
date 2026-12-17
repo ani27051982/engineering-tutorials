@@ -9,6 +9,8 @@
 #                  LIS whose list of indices is lexicographically smallest).
 # Patience sorting finds the right LENGTH but its piles rebuild a different
 # (equally long) subsequence, which is why the two are kept apart.
+#
+# Author: Animesh Kumar Dubey
 
 #' Length of the longest strictly increasing subsequence (patience sorting).
 #'

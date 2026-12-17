@@ -6,6 +6,8 @@ Shows how the three microservice patterns compose:
 * repeated failures trip the breaker, after which the gateway answers 503
   without touching the backend,
 * once the reset timeout passes, one successful trial closes the breaker.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

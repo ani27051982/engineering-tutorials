@@ -12,7 +12,11 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Unit tests for {@link QuickSelect}. */
+/**
+ * Unit tests for {@link QuickSelect}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class QuickSelectTest {
 

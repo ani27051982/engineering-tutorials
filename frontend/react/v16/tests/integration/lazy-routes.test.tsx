@@ -3,6 +3,8 @@
  * are React.lazy components. On the first visit the <Suspense> fallback
  * shows while the chunk loads. (This file runs in a fresh module graph, so
  * no lazy page has been loaded yet.)
+ *
+ * @author Animesh Kumar Dubey
  */
 import { screen } from '@testing-library/react';
 import { mockFetch } from '../helpers/mockFetch';

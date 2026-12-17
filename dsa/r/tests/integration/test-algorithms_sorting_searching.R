@@ -1,6 +1,8 @@
 # Integration 1: every existing sort's output feeds binary_search and lower_bound,
 # which must find every element at its leftmost position. (A new sort adds its
 # own integration file instead of editing this list.)
+#
+# Author: Animesh Kumar Dubey
 
 sorters <- list(insertion_sort = insertion_sort, merge_sort = merge_sort,
                 quick_sort = quick_sort, heap_sort = heap_sort, counting_sort = counting_sort)

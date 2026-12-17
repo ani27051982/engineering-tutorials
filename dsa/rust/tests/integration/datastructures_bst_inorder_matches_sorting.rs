@@ -1,5 +1,7 @@
 //! BST + sorting: an in-order walk of a BST is the sorted list of the
 //! distinct values inserted into it.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::algorithms::sorting::mergesort::merge_sort;

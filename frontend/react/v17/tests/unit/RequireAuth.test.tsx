@@ -1,3 +1,8 @@
+/**
+ * Unit tests for RequireAuth.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { screen } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import { RequireAuth } from '../../src/auth/RequireAuth';

@@ -1,6 +1,8 @@
 # Regression: fixtures/regression/mediator.json. Each case is a script of
 # join/leave/send/send_to; expected holds every op's result and, at the end,
 # every user's received-message log.
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("mediator")
 

@@ -8,7 +8,11 @@ import java.util.HexFormat;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
-/** SHA-256 and HMAC-SHA256 as lower-case hex, from the JDK alone. */
+/**
+ * SHA-256 and HMAC-SHA256 as lower-case hex, from the JDK alone.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class Hashing {
 
     private Hashing() {

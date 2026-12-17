@@ -24,6 +24,11 @@ import microservices.apicomposition.UserService;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Unit tests for OrderDetailsComposer.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class OrderDetailsComposerTest {
 

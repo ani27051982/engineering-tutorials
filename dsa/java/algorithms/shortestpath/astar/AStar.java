@@ -10,6 +10,8 @@ import java.util.PriorityQueue;
  *
  * <p>O(RC log RC) time and O(RC) space in the worst case for an R x C grid; with a good heuristic
  * far fewer cells are expanded than by Dijkstra or BFS.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class AStar {
 

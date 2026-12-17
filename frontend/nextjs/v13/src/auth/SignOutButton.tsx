@@ -1,3 +1,9 @@
+/**
+ * Client button that POSTs to /api/logout to clear the session cookie and then
+ * navigates to the login page.
+ *
+ * @author Animesh Kumar Dubey
+ */
 'use client';
 
 import { useState } from 'react';

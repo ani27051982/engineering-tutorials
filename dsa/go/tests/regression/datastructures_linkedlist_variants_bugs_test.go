@@ -1,5 +1,9 @@
 //go:build regression
 
+// Regression tests: datastructures linkedlist variants bugs.
+//
+// Author: Animesh Kumar Dubey
+
 package regression
 
 import (

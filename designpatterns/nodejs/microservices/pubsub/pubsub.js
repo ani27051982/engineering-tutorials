@@ -19,6 +19,8 @@
  * Behaviour matches `fixtures/regression/pubsub.json`.
  *
  * @module microservices/pubsub/pubsub
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** A topic or pattern has an empty segment, or a misplaced `*`. */

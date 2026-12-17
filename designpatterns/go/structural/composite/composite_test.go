@@ -1,3 +1,7 @@
+// Unit tests for composite.go in the composite package.
+//
+// Author: Animesh Kumar Dubey
+
 package composite_test
 
 import (

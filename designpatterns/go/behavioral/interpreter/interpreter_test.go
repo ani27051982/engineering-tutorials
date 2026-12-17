@@ -1,3 +1,7 @@
+// Unit tests for interpreter.go in the interpreter package.
+//
+// Author: Animesh Kumar Dubey
+
 package interpreter_test
 
 import (

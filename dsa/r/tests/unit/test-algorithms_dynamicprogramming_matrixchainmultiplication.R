@@ -1,4 +1,6 @@
 # Unit tests: algorithms/dynamicprogramming/matrixchainmultiplication (matrix_chain)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("matrix_chain handles one and two matrices", {
   expect_identical(matrix_chain(c(10, 20)), list(cost = 0, parenthesization = "A1"))

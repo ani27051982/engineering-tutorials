@@ -1,3 +1,8 @@
+// Directed or undirected graph stored as an n by n boolean matrix, with
+// constant-time edge operations, neighbours, degrees and edge listing.
+//
+// Author: Animesh Kumar Dubey
+
 package graph
 
 // AdjacencyMatrix stores the graph as an n x n table: has[u][v] is true when

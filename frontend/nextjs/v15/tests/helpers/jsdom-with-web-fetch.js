@@ -5,6 +5,8 @@
  * no TextEncoder. Route handlers, NextResponse and the App Router internals
  * behind next/link and next/form use those Web classes, so jest.config.js
  * makes this the default environment for v15.
+ *
+ * @author Animesh Kumar Dubey
  */
 const JsdomEnvironment = require('jest-environment-jsdom').default;
 

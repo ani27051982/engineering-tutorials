@@ -1,4 +1,7 @@
-"""Named regression: A* must use an admissible heuristic and close cells on pop, not on push."""
+"""Named regression: A* must use an admissible heuristic and close cells on pop, not on push.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

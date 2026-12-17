@@ -22,6 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * non-negative weights, row {@code s} of Floyd-Warshall agrees with both, Bellman-Ford agrees
  * with Floyd-Warshall on graphs with negative edges but no negative cycle, and A* on a grid
  * agrees with Dijkstra on the same grid turned into a graph.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class AlgorithmsCoreShortestPathsAgreeTest {

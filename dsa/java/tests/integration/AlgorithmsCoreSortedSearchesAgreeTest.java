@@ -19,6 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Sorting + searching: random data is sorted with Timsort, then every sorted-search lesson (jump,
  * interpolation, exponential) must return exactly what binary search returns, which on sorted
  * data is also what linear search returns (the leftmost index).
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class AlgorithmsCoreSortedSearchesAgreeTest {

@@ -5,6 +5,8 @@ package microservices.apicomposition;
  *
  * @param id user id
  * @param name display name
+ *
+ * @author Animesh Kumar Dubey
  */
 public record User(String id, String name) {
 }

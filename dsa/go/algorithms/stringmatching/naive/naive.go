@@ -1,5 +1,7 @@
 // Package naive finds every occurrence of a pattern in a text by trying
 // each start position: the baseline for the faster string-matching lessons.
+//
+// Author: Animesh Kumar Dubey
 package naive
 
 import "errors"

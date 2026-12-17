@@ -3,7 +3,12 @@ package structural.facade;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Subsystem 3 of the facade lesson: creates shipments with tracking numbers {@code TRK-1}, ... */
+/**
+ * Subsystem 3 of the facade lesson: creates shipments with tracking numbers
+ * {@code TRK-1}, ...
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class ShippingService {
 
     private final Map<String, String> shipments = new LinkedHashMap<>();

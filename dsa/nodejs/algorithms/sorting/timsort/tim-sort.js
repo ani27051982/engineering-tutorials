@@ -2,6 +2,8 @@
  * Simplified Timsort: natural runs, binary insertion sort, stack-based merging.
  *
  * @module algorithms/sorting/timsort/tim-sort
+ *
+ * @author Animesh Kumar Dubey
  */
 import { ascending } from '../comparators.js';
 

@@ -2,6 +2,8 @@
 //! sorting lessons' `heap_sort` and `merge_sort`; a max-heap drains the
 //! same values in reverse. The priority queue, given the values as
 //! priorities, is a *stable* heap sort.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::algorithms::sorting::heapsort::heap_sort;

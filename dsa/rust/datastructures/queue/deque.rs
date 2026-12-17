@@ -25,6 +25,8 @@
 //! | `to_vec` | O(n) |
 //!
 //! `std::collections::VecDeque` is the production version of this idea.
+//!
+//! Author: Animesh Kumar Dubey
 
 use super::INITIAL_CAPACITY;
 use crate::DsaError;

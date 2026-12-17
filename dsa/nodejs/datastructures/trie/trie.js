@@ -23,6 +23,8 @@
  * stored words`.
  *
  * @module datastructures/trie/trie
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** One trie node. */

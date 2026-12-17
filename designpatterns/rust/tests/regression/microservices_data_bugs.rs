@@ -1,5 +1,7 @@
 //! Named regression tests for the microservices data patterns: one per bug
 //! that is easy to reintroduce. The test name is the bug.
+//!
+//! Author: Animesh Kumar Dubey
 
 use designpatterns::microservices::circuitbreaker::ManualClock;
 use designpatterns::microservices::cqrs::{CatalogProjector, CatalogWriteModel, ProductListView};

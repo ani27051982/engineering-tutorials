@@ -7,6 +7,8 @@
  * Later lessons READ this file; they should never need to edit it.
  *
  * @module tests/helpers/sorting-contract
+ *
+ * @author Animesh Kumar Dubey
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';

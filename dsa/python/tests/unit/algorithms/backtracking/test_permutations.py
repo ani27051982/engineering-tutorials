@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.backtracking.permutations`."""
+"""Unit tests for :mod:`algorithms.backtracking.permutations`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

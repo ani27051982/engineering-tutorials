@@ -1,3 +1,9 @@
+/**
+ * React Router 6 route table with nested routes under the layout and a
+ * RequireAuth-wrapped dashboard, plus router future flags.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Route, Routes } from 'react-router-dom';
 import { LoginPage } from '../auth/LoginPage';
 import { RequireAuth } from '../auth/RequireAuth';

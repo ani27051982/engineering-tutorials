@@ -1,4 +1,7 @@
-"""Unit tests for example 2, hash mod N."""
+"""Unit tests for example 2, hash mod N.
+
+Author: Animesh Kumar Dubey
+"""
 
 from collections import Counter
 

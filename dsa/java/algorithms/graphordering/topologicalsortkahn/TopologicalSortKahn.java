@@ -10,6 +10,8 @@ import java.util.List;
 /**
  * Topological sort by Kahn's algorithm: repeatedly output a vertex that has no remaining
  * incoming edges. O(V + E) time, O(V + E) space.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class TopologicalSortKahn {
 

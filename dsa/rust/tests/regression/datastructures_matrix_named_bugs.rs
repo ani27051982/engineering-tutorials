@@ -1,4 +1,6 @@
 //! Named regressions for the matrix lesson.
+//!
+//! Author: Animesh Kumar Dubey
 
 use dsa::datastructures::matrix::{Matrix, MatrixError};
 

@@ -1,6 +1,10 @@
 package microservices.distributedtracing;
 
-/** Source of trace and span ids: random in production, sequential in tests. */
+/**
+ * Source of trace and span ids: random in production, sequential in tests.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public interface IdGenerator {
 
     /**

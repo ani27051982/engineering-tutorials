@@ -1,3 +1,9 @@
+/**
+ * Demo logging the value, status, touched and pristine events emitted by a form
+ * control's unified events stream.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {

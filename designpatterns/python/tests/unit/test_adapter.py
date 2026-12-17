@@ -1,4 +1,7 @@
-"""Unit tests for the Adapter pattern (structural/adapter)."""
+"""Unit tests for the Adapter pattern (structural/adapter).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

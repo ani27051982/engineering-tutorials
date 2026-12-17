@@ -14,6 +14,8 @@
 #     when absent raise `membership_error`; a direct message to yourself
 #     raises `self_message_error`;
 #   * a user keeps what it received after leaving; rejoining puts it last.
+#
+# Author: Animesh Kumar Dubey
 
 #' Raise a `membership_error`.
 #' @param fmt sprintf format.

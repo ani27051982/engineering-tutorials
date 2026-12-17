@@ -1,3 +1,9 @@
+/**
+ * React Router loader that guards the dashboard by redirecting to the login
+ * page when the session store has no user.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { redirect } from 'react-router';
 import { sessionStore, type SessionStore } from './sessionStore';
 

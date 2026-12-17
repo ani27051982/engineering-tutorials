@@ -1,3 +1,7 @@
+// Unit tests for jump_search.go in the jumpsearch package.
+//
+// Author: Animesh Kumar Dubey
+
 package jumpsearch
 
 import (

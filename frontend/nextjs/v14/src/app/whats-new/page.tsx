@@ -1,3 +1,9 @@
+/**
+ * Prerendered what's new route page that sets the title metadata and renders
+ * the Next.js 14 feature demos.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { Metadata } from 'next';
 import { FRAMEWORK_TITLE } from '@/layout/site';
 import { WhatsNew } from '@/whats-new/WhatsNew';

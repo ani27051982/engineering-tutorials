@@ -1,4 +1,7 @@
-"""Named regression: exponential search must cover index 0 and the last index."""
+"""Named regression: exponential search must cover index 0 and the last index.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

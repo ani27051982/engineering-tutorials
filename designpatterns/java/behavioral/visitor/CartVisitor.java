@@ -6,6 +6,8 @@ package behavioral.visitor;
  *
  * <p>Adding an operation is adding an implementation of this interface; the item classes do not
  * change. Adding an item kind, on the other hand, adds a method here and to every visitor.
+ *
+ * @author Animesh Kumar Dubey
  */
 public interface CartVisitor {
 

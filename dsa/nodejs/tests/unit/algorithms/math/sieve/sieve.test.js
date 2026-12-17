@@ -1,4 +1,6 @@
 // Unit tests for algorithms/math/sieve.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { sieve } from '../../../../../algorithms/math/sieve/sieve.js';

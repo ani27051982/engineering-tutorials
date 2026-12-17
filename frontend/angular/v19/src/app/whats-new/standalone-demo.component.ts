@@ -1,3 +1,9 @@
+/**
+ * Demo that calls isStandalone() on several of the app's classes to show they
+ * are standalone by default.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, isStandalone, signal } from '@angular/core';
 
 import { MoneyPipe } from '../shared/money.pipe';

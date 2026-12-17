@@ -1,3 +1,9 @@
+/**
+ * App Router route handler that expires the httpOnly session cookie on POST
+ * with a 204 response.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NextResponse } from 'next/server';
 import { sessionCookieOptions } from '@/auth/cookie';
 import { SESSION_COOKIE } from '@/auth/constants';

@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: datastructures balancedtree bst.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

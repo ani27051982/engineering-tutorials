@@ -1,5 +1,8 @@
 """Named regressions for the communication patterns (service discovery, API
-composition, backend for frontend, pub/sub). Each test name states the bug."""
+composition, backend for frontend, pub/sub). Each test name states the bug.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

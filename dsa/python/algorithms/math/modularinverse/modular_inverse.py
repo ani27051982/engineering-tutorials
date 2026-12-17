@@ -1,4 +1,7 @@
-"""Modular multiplicative inverse by the extended Euclidean algorithm."""
+"""Modular multiplicative inverse by the extended Euclidean algorithm.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

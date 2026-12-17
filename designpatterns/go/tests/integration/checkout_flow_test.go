@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: checkout flow.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

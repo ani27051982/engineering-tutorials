@@ -2,6 +2,8 @@
  * Back-of-the-envelope capacity estimate for a URL shortener, as code so
  * the numbers in the README are reproducible (and pinned by a golden file).
  * @module capacity
+ *
+ * @author Animesh Kumar Dubey
  */
 
 const SECONDS_PER_MONTH = 30 * 24 * 3600;

@@ -19,6 +19,8 @@ import java.util.List;
  * <p>Complexity for an m × n matrix: add, transpose, rotateClockwise, spiralOrder O(mn);
  * multiply (m × k by k × n) O(mnk) (the divide-and-conquer lesson covers Strassen's
  * O(n^2.81)); searchSorted O(m + n). Space: each result is a new O(mn) array.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Matrix {
 

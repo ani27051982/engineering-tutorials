@@ -20,6 +20,8 @@ Two details make it safe:
 
 The check and the remember must be atomic, or two concurrent retries both see
 "new" and both send; the service holds its lock across both.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

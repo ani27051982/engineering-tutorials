@@ -1,3 +1,8 @@
+/**
+ * What's new page that sets the title and renders the Next.js 12 feature demos.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import Head from 'next/head';
 import { FRAMEWORK_TITLE } from '@/layout/site';
 import { WhatsNew } from '@/whats-new/WhatsNew';

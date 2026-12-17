@@ -1,5 +1,9 @@
 //go:build regression
 
+// Regression tests: observability.
+//
+// Author: Animesh Kumar Dubey
+
 package regression
 
 // Every case of the observability fixtures: distributedtracing.json,

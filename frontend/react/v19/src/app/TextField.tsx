@@ -1,3 +1,9 @@
+/**
+ * Labelled input with an optional error message that receives ref as an
+ * ordinary prop, React 19 style.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { ComponentProps, Ref } from 'react';
 
 /** Props for {@link TextField}: a label, an optional error, and any <input> prop. */

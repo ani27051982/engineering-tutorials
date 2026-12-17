@@ -11,6 +11,8 @@ Examples (one module each):
   (request coalescing) using threads.
 
 :mod:`caching.http_service` ties them together behind a real HTTP server.
+
+Author: Animesh Kumar Dubey
 """
 
 from caching.clock import Clock, FakeClock, SystemClock

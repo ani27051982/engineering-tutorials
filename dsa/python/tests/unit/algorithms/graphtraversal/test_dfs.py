@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.graphtraversal.dfs`."""
+"""Unit tests for :mod:`algorithms.graphtraversal.dfs`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

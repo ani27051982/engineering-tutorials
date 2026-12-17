@@ -14,6 +14,8 @@ import java.util.stream.Stream;
  * Replays every key of {@code datastructures/matrix.json} against {@link Matrix}. Inputs are
  * read inside the checked call, so an invalid matrix ({@code [[]]}, ragged rows) yields
  * {@code "error"} for every operation, as the contract requires.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class MatrixFixturesTest {

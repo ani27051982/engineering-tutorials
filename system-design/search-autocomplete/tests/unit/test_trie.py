@@ -1,4 +1,7 @@
-"""Unit: the trie with per-node top-k caches (example 1)."""
+"""Unit: the trie with per-node top-k caches (example 1).
+
+Author: Animesh Kumar Dubey
+"""
 
 import random
 

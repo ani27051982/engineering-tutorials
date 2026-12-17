@@ -25,6 +25,8 @@
 //! every function makes.)
 //!
 //! In real code use `slice::sort` (stable) or `slice::sort_unstable`.
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod bubblesort;
 pub mod bucketsort;

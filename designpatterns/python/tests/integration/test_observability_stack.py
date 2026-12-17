@@ -6,6 +6,8 @@ incoming ``traceparent`` and logs through its request context into one
 aggregator (the gateway and payments write JSON, orders writes key=value).
 Afterwards the logs are queried by correlation id and by trace id, and the
 rebuilt trace tree must match the call graph.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

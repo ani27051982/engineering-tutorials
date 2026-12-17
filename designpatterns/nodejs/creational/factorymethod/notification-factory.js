@@ -6,6 +6,8 @@
  * not editing every `if (channel === ...)` in the code base.
  *
  * @module creational/factorymethod/notification-factory
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Thrown when no notifier is registered for a channel name. */

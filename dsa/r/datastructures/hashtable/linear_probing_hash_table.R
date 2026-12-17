@@ -23,6 +23,8 @@
 #     slots are EMPTY and every probe terminates
 #   * capacity starts at 8 and only doubles; with the rule in put() it ends up
 #     exactly the same as the chaining table's for the same live keys
+#
+# Author: Animesh Kumar Dubey
 
 #' Hash table with open addressing, linear probing and tombstones (integer keys).
 #'

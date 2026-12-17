@@ -1,3 +1,8 @@
+/**
+ * Unit tests for layout.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { act, render, screen, within } from '@testing-library/react';
 import { usePathname } from 'next/navigation';
 import { AnnouncerRoleFix, demoteRouteAnnouncer } from '@/layout/AnnouncerRoleFix';

@@ -1,4 +1,6 @@
 // Named regression tests for SEARCHING bugs that are easy to reintroduce.
+//
+// Author: Animesh Kumar Dubey
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { interpolationSearch } from '../../algorithms/searching/interpolationsearch/interpolation-search.js';

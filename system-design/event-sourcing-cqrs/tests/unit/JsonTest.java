@@ -14,7 +14,11 @@ import java.util.Map;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** The tiny JSON helper and the manual clock used by the examples. */
+/**
+ * The tiny JSON helper and the manual clock used by the examples.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class JsonTest {
 

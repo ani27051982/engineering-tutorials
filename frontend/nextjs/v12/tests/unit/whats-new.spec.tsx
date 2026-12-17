@@ -1,3 +1,8 @@
+/**
+ * Unit tests for whats-new.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FutureImageDemo } from '@/whats-new/FutureImageDemo';

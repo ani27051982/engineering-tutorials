@@ -1,6 +1,10 @@
 package microservices.timeout;
 
-/** A downstream call did not answer within its timeout. */
+/**
+ * A downstream call did not answer within its timeout.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class CallTimeoutException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;

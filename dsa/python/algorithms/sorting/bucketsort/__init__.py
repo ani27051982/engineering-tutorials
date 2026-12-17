@@ -1,4 +1,7 @@
-"""Bucket sort lesson. See README.md in this folder."""
+"""Bucket sort lesson. See README.md in this folder.
+
+Author: Animesh Kumar Dubey
+"""
 
 from algorithms.sorting.bucketsort.bucket_sort import bucket_sort
 

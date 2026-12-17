@@ -1,3 +1,9 @@
+/**
+ * Client Component button that counts its clicks in state, paired with the
+ * server refresh demo on the what's-new page.
+ *
+ * @author Animesh Kumar Dubey
+ */
 'use client';
 
 import { useState } from 'react';

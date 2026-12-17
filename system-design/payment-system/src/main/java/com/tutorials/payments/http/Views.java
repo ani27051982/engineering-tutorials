@@ -15,6 +15,8 @@ import java.util.Map;
 /**
  * Turns domain objects into JSON-ready maps with a fixed key order, shared by the HTTP API
  * and the golden files so both show the same shape.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Views {
 

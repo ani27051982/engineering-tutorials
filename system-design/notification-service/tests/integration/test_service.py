@@ -1,4 +1,7 @@
-"""Integration: templates, preferences, dedup, throttling and delivery in one service."""
+"""Integration: templates, preferences, dedup, throttling and delivery in one service.
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

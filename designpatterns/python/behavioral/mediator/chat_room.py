@@ -8,6 +8,8 @@
   anyone else changing.
 
 Behaviour matches ``fixtures/regression/mediator.json``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

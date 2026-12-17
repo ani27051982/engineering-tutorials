@@ -1,4 +1,6 @@
 # Unit tests: stable hashing and CanaryRelease.
+#
+# Author: Animesh Kumar Dubey
 
 ok_svc <- function(request) http_response(200L, "ok")
 bad_svc <- function(request) http_response(500L, "bad")

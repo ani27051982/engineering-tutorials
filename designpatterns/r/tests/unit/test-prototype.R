@@ -1,4 +1,6 @@
 # Unit tests: Prototype (Document deep copy + registry).
+#
+# Author: Animesh Kumar Dubey
 
 #' A two-section document with metadata.
 make_doc <- function() {

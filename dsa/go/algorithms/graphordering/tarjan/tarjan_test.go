@@ -1,3 +1,7 @@
+// Unit tests for tarjan.go in the tarjan package.
+//
+// Author: Animesh Kumar Dubey
+
 package tarjan
 
 import (

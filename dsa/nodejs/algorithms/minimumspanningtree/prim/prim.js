@@ -2,6 +2,8 @@
  * Prim's minimum spanning forest (lazy version with a binary heap).
  *
  * @module algorithms/minimumspanningtree/prim/prim
+ *
+ * @author Animesh Kumar Dubey
  */
 import { buildAdjacencyList } from '../../graphutil/adjacency.js';
 import { MinHeap } from '../../graphutil/min-heap.js';

@@ -11,7 +11,11 @@ import java.util.NoSuchElementException;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Named regression tests for {@link BinaryTree}. */
+/**
+ * Named regression tests for {@link BinaryTree}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class BinaryTreeNamedBugsTest {
 

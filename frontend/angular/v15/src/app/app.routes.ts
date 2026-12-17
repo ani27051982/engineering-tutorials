@@ -1,3 +1,9 @@
+/**
+ * Root route table that lazy-loads standalone components and route arrays,
+ * guards the dashboard with a functional guard, and sets titles.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Routes } from '@angular/router';
 
 import { authGuard } from './auth/auth.guard';

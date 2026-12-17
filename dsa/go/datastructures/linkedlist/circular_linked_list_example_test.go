@@ -1,3 +1,7 @@
+// Unit tests for the linkedlist package: circular linked list example.
+//
+// Author: Animesh Kumar Dubey
+
 package linkedlist_test
 
 import (

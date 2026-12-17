@@ -20,6 +20,8 @@
 # (`expression_overflow_error`). Divide truncates toward zero (-7 / 2 = -3),
 # not R's %/%, which floors (-7 %/% 2 = -4). Every condition here carries the
 # class `expression_error`. Results match fixtures/regression/interpreter.json.
+#
+# Author: Animesh Kumar Dubey
 
 #' The largest number literal and the largest exact result, 2^53 - 1.
 MAX_LITERAL <- 2^53 - 1

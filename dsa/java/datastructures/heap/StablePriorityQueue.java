@@ -18,6 +18,8 @@ import java.util.NoSuchElementException;
  * <p>Complexity: push, pop O(log n); peek, size, isEmpty O(1); drain O(n log n). Space O(n).
  *
  * @param <V> value type
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class StablePriorityQueue<V> {
 

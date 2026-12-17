@@ -10,6 +10,8 @@
 //	curl -i -X PUT --data Ada 'http://127.0.0.1:PORT/cache/user:1?version=1&ttl_ms=60000'
 //	curl -i http://127.0.0.1:PORT/cache/user:1
 //	curl -i -H 'If-None-Match: "v1"' http://127.0.0.1:PORT/cache/user:1
+//
+// Author: Animesh Kumar Dubey
 package main
 
 import (

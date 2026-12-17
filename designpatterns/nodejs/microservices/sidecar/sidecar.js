@@ -13,6 +13,8 @@
  * Behaviour matches `fixtures/regression/sidecar.json`.
  *
  * @module microservices/sidecar/sidecar
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { REQUEST_ID_HEADER, sequentialIds } from '../apigateway/api-gateway.js';

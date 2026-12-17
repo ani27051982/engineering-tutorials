@@ -1,4 +1,6 @@
 # Unit tests: algorithms/graphtraversal/connectedcomponents (connected_components)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("connected_components groups and normalises", {
   expect_equal(connected_components(5, list(c(4, 3), c(1, 0))), list(c(0, 1), 2, c(3, 4)))

@@ -8,6 +8,8 @@
 # with `core_sort_keys()`, sorts POSITIONS by those keys, and finally returns
 # `records[positions]`. So the record itself (for example its tag) is never
 # compared, exactly as the stability fixtures require.
+#
+# Author: Animesh Kumar Dubey
 
 #' Extract one numeric key per record, checking it as we go.
 #'

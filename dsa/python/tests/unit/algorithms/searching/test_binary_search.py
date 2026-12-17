@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.searching.binarysearch`."""
+"""Unit tests for :mod:`algorithms.searching.binarysearch`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

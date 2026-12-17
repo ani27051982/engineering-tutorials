@@ -1,4 +1,6 @@
 # Unit tests: Bridge (remotes over devices).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("devices start off with their defaults", {
   expect_equal(Tv$new()$status(), "Tv: off, volume 30, channel 1")

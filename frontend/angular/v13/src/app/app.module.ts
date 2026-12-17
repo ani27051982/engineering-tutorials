@@ -1,3 +1,9 @@
+/**
+ * Root NgModule that declares the shell and home page, imports HttpClientModule
+ * and the routes, and registers the API interceptor.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';

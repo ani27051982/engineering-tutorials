@@ -2,6 +2,8 @@
  * Seeded random graph generator for the CORE integration tests. Not a test file.
  *
  * @module tests/helpers/core-random-graph
+ *
+ * @author Animesh Kumar Dubey
  */
 import { randomInt } from './random.js';
 

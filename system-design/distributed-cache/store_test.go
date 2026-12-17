@@ -1,3 +1,7 @@
+// Unit tests for store.go in the distributed-cache package.
+//
+// Author: Animesh Kumar Dubey
+
 package dcache
 
 import (

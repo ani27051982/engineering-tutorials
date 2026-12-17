@@ -1,3 +1,9 @@
+/**
+ * Memoised list of filtered products with prices, stock notes and add-to-cart
+ * buttons.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { memo } from 'react';
 import { canAdd, type CartState } from '../logic/cart';
 import type { Product } from '../logic/catalog';

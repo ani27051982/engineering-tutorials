@@ -2,6 +2,8 @@
  * Selection sort.
  *
  * @module algorithms/sorting/selectionsort/selection-sort
+ *
+ * @author Animesh Kumar Dubey
  */
 import { ascending } from '../comparators.js';
 

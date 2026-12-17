@@ -18,7 +18,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** The payment API over real HTTP (com.sun.net.httpserver on 127.0.0.1). */
+/**
+ * The payment API over real HTTP (com.sun.net.httpserver on 127.0.0.1).
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("integration")
 class HttpApiTest {
 

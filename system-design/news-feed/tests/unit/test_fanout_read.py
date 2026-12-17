@@ -1,4 +1,7 @@
-"""Unit tests for example 2, fan-out on read (pull) and the k-way merge."""
+"""Unit tests for example 2, fan-out on read (pull) and the k-way merge.
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

@@ -15,6 +15,8 @@
  * Behaviour matches `fixtures/regression/memento.json`.
  *
  * @module behavioral/memento/editor-memento
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** @type {WeakMap<Snapshot, {owner: Editor, text: string, cursor: number}>} */

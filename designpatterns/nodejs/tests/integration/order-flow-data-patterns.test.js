@@ -8,6 +8,8 @@
 // model; the read model shows the stock change only after projection. An order
 // for an unknown product is a poison message: it ends in the DLQ and is
 // redriven once the product exists.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CreditLimitExceededError, CustomerService, OrderService } from '../../microservices/databaseperservice/database-per-service.js';

@@ -1,6 +1,8 @@
 //! `algorithms/stringmatching.json`: the shared `search` cases run through
 //! all four search algorithms (naive, KMP, Rabin-Karp, Z), plus the KMP
 //! prefix function, the Rabin-Karp hash, the Z-array and Manacher.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::{field, int, list, load, result, text, usizes};
 use dsa::algorithms::stringmatching::kmp::{kmp_search, prefix_function};

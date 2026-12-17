@@ -12,6 +12,8 @@
 //
 // The clock is injected so tests are deterministic. Behaviour matches
 // fixtures/regression/circuitbreaker.json.
+//
+// Author: Animesh Kumar Dubey
 package circuitbreaker
 
 import (

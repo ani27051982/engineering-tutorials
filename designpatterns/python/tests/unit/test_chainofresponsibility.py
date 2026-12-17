@@ -1,4 +1,7 @@
-"""Unit tests for Chain of Responsibility (behavioral/chainofresponsibility)."""
+"""Unit tests for Chain of Responsibility (behavioral/chainofresponsibility).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

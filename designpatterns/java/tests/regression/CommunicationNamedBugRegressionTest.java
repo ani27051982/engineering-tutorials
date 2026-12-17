@@ -20,7 +20,12 @@ import microservices.servicediscovery.UnknownInstanceException;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Bugs in the communication patterns that are easy to reintroduce. Each name says which bug. */
+/**
+ * Bugs in the communication patterns that are easy to reintroduce. Each name
+ * says which bug.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class CommunicationNamedBugRegressionTest {
 

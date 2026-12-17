@@ -15,6 +15,8 @@ import java.util.Objects;
  *                       to remember how far they have read
  * @param recordedAt     when the store accepted the event (from the injected clock)
  * @param event          the domain event itself
+ *
+ * @author Animesh Kumar Dubey
  */
 public record StoredEvent(String streamId, long version, long globalPosition, Instant recordedAt, AccountEvent event) {
     /** Validates the metadata. */

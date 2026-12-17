@@ -9,6 +9,8 @@ package algorithms.graphutil;
  * {@code {u, v}} or {@code {u, v, w}}, and every endpoint is in {@code [0, n)}. Validating the
  * whole input <em>before</em> doing any work means a bad edge at the end of the list cannot leave
  * a half-computed answer behind.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class GraphInput {
 

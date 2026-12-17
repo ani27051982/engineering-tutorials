@@ -14,6 +14,8 @@
 // Everything is in memory, synchronous and not safe for concurrent use; a
 // real broker (SQS, RabbitMQ, Kafka with a DLQ topic) also waits between
 // attempts.
+//
+// Author: Animesh Kumar Dubey
 package deadletterqueue
 
 import "errors"

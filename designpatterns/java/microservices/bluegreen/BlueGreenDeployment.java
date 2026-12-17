@@ -16,6 +16,8 @@ import microservices.apigateway.ServiceHandler;
  *
  * <p>Thread safety: every method is {@code synchronized}, so the flip is atomic for concurrent
  * callers; the handlers themselves run outside the lock only in {@link #handle}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class BlueGreenDeployment implements ServiceHandler {
 

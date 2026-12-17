@@ -13,6 +13,8 @@
 # sorts a vector of keys and carries along each key's ORIGINAL POSITION. The
 # numeric version returns the sorted keys; the record version returns the
 # records in the order of those positions.
+#
+# Author: Animesh Kumar Dubey
 
 #' Bubble-sort a key vector, carrying each key's original position.
 #'

@@ -1,5 +1,8 @@
 """Integration: push, pull and hybrid replay the same network and must show the same feeds,
-and the service combines hybrid fan-out, ranking and pagination."""
+and the service combines hybrid fan-out, ranking and pagination.
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

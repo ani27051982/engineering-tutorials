@@ -23,6 +23,8 @@
 //! 4 bytes, so `s[i]` does not exist: indexing by byte could split a
 //! character. These functions work on `char`s (`s.chars()`), which makes
 //! them correct for any Unicode text, not only ASCII.
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod builder;
 

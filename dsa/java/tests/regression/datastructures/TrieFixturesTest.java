@@ -8,7 +8,11 @@ import org.junit.jupiter.api.TestFactory;
 import java.util.Map;
 import java.util.stream.Stream;
 
-/** Replays {@code datastructures/trie.json} against {@link Trie}. */
+/**
+ * Replays {@code datastructures/trie.json} against {@link Trie}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class TrieFixturesTest {
 

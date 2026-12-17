@@ -1,3 +1,9 @@
+/**
+ * Dashboard that reads the user from the session store, loads orders with an
+ * abortable effect and shows revenue statistics.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSession } from '../auth/useSession';

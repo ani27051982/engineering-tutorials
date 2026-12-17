@@ -1,4 +1,7 @@
-"""Unit tests for the Timeout pattern (microservices/timeout)."""
+"""Unit tests for the Timeout pattern (microservices/timeout).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -6,7 +6,11 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Unit tests for {@link LongestCommonSubsequence}. */
+/**
+ * Unit tests for {@link LongestCommonSubsequence}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class LongestCommonSubsequenceTest {
 

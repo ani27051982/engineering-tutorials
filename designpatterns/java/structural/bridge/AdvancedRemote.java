@@ -1,6 +1,11 @@
 package structural.bridge;
 
-/** A refined abstraction: extends the remote with mute and direct tuning, still for any device. */
+/**
+ * A refined abstraction: extends the remote with mute and direct tuning, still
+ * for any device.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class AdvancedRemote extends BasicRemote {
 
     /**

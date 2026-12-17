@@ -1,4 +1,9 @@
-/** The headline Next.js 13.x features this page explains, with the release that shipped them. */
+/**
+ * The headline Next.js 13.x features this page explains, with the release that
+ * shipped them.
+ *
+ * @author Animesh Kumar Dubey
+ */
 export const FEATURES = {
   appRouter: {
     title: 'The App Router and React Server Components',

@@ -25,6 +25,8 @@ same moment, so they do not all come back at once.
 permanent error, the job is parked in the DLQ with its error history instead
 of being retried forever or silently dropped. Operators inspect it and can
 *redrive* a job once the cause is fixed.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

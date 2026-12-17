@@ -27,6 +27,8 @@ import static org.junit.jupiter.api.Assertions.fail;
  *       {@link IllegalArgumentException} (bad count, bad level-order list, self-loop,
  *       malformed run-length code, ...) is also an expected {@code "error"}.</li>
  * </ul>
+ *
+ * @author Animesh Kumar Dubey
  */
 final class DsFixtureScripts {
 

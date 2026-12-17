@@ -1,4 +1,7 @@
-"""Named regressions for the binary heaps and the stable priority queue."""
+"""Named regressions for the binary heaps and the stable priority queue.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

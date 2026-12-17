@@ -7,6 +7,8 @@
  * unit per character for ASCII text (the lessons' scope).
  *
  * @module datastructures/string/string-functions
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

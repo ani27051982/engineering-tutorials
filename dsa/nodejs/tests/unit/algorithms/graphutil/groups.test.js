@@ -1,4 +1,6 @@
 // Unit tests for algorithms/graphutil/groups (result normalisers).
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { normaliseGroups, normaliseEdges } from '../../../../algorithms/graphutil/groups.js';

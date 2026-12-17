@@ -13,7 +13,11 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Unit tests for {@link InterpolationSearch}. */
+/**
+ * Unit tests for {@link InterpolationSearch}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class InterpolationSearchTest {
 

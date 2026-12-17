@@ -1,6 +1,8 @@
 """Insertion sort: grow a sorted prefix one element at a time.
 
 Returns a NEW list; the input is never mutated.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -1,3 +1,8 @@
+/**
+ * Unit tests for segmenter.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { VideoError, fnv1a, hash32 } from '../../src/errors.js';

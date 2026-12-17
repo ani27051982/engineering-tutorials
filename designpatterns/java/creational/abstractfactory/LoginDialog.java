@@ -6,6 +6,8 @@ import java.util.List;
  * The client of the Abstract Factory lesson: a small login form built entirely through the
  * {@link WidgetFactory} it is given. It depends only on the abstract types, so the same code shows
  * a light or a dark dialog, and its widgets always match.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class LoginDialog {
 

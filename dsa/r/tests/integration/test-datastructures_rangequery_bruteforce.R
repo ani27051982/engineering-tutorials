@@ -1,6 +1,8 @@
 # Integration (DS): segment tree and Fenwick tree agree with each other and
 # with brute force (sum()/min() over a plain vector) on seeded random
 # updates and queries.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("segment tree, Fenwick tree and brute force agree on random updates", {
   set.seed(401)

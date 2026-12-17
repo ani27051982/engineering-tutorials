@@ -1,4 +1,6 @@
 // Unit tests for datastructures/disjointset: DisjointSet (union-find) in isolation.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { DisjointSet } from '../../../../datastructures/disjointset/disjoint-set.js';

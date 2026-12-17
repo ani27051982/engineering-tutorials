@@ -19,6 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Trie autocomplete equals the other classic way to answer prefix queries: sort the words once
  * (merge sort lesson), find the first word {@code >= prefix} with lower bound (binary search
  * lesson), and read forward while the words still start with the prefix.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class DatastructuresTrieAutocompleteTest {

@@ -1,4 +1,7 @@
-"""Three sum: all distinct value triplets with a given sum, by sorting plus two pointers."""
+"""Three sum: all distinct value triplets with a given sum, by sorting plus two pointers.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

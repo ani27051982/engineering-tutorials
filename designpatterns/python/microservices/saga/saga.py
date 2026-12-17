@@ -8,6 +8,8 @@ The failed step itself is not compensated: it is assumed to have had no effect.
 Log format (matches ``fixtures/regression/saga.json``): ``do:<step>`` for a
 successful action, ``fail:<step>`` for the failing one, ``undo:<step>`` for each
 compensation.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -6,6 +6,8 @@
  * checks the whole request once, in {@link HttpRequestBuilder#build}.
  *
  * @module creational/builder/http-request-builder
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Thrown by `build()` when the request is incomplete or contradictory. */

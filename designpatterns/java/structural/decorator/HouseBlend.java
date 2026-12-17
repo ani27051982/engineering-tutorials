@@ -1,6 +1,10 @@
 package structural.decorator;
 
-/** Base beverage: House Blend, {@value #PRICE_CENTS} cents. */
+/**
+ * Base beverage: House Blend, {@value #PRICE_CENTS} cents.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class HouseBlend implements Beverage {
 
     /** Price of a house blend in cents. */

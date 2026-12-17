@@ -1,5 +1,7 @@
 # Regression: named tests for shortest-path bugs that are easy to reintroduce.
 # Each test name says which bug it guards against.
+#
+# Author: Animesh Kumar Dubey
 
 path_fixture <- read_fixture("algorithms/shortestpath.json")
 core_path_bug_case <- function(key, name) Filter(function(case) identical(case$name, name), path_fixture[[key]])[[1]]

@@ -1,6 +1,8 @@
 """Integration: Bellman-Ford agrees with Dijkstra on non-negative graphs; Floyd-Warshall row s agrees with both.
 
 A* on a grid agrees with BFS distances on the same grid turned into a graph.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

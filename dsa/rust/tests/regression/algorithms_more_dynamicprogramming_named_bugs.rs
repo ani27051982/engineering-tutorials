@@ -1,6 +1,8 @@
 //! Named regressions for the phase-2 dynamic programming lessons (LIS, edit
 //! distance, matrix chain). Each test name states the bug it guards
 //! against; the comment says how the buggy version would fail.
+//!
+//! Author: Animesh Kumar Dubey
 
 use dsa::algorithms::dynamicprogramming::editdistance::edit_distance;
 use dsa::algorithms::dynamicprogramming::longestincreasingsubsequence::{lis_length, lis_sequence};

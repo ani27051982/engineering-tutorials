@@ -9,7 +9,11 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-/** Named regression tests for {@link DisjointSet}. */
+/**
+ * Named regression tests for {@link DisjointSet}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class DisjointSetNamedBugsTest {
 

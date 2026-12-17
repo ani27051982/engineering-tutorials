@@ -6,6 +6,8 @@
 //! sparse graphs. `has_edge` and the duplicate check in `add_edge` scan one
 //! list, O(degree). [`Graph::neighbors`] returns a sorted copy so that the
 //! answer does not depend on insertion order.
+//!
+//! Author: Animesh Kumar Dubey
 
 use super::{check_new_edge, check_vertex, Graph, GraphError};
 

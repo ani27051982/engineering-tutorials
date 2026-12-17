@@ -9,7 +9,11 @@ import com.tutorials.ridesharing.geo.GeoPoint;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Example 2 (part): the integer equirectangular distance. */
+/**
+ * Example 2 (part): the integer equirectangular distance.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class DistanceTest {
 

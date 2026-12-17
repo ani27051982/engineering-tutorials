@@ -1,3 +1,9 @@
+/**
+ * React 19 what's-new page with demos of Actions, useOptimistic, use, context
+ * providers, refs, metadata, Activity and useEffectEvent.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { ReactNode } from 'react';
 import { ActionsDemo } from './demos/ActionsDemo';
 import { ActivityDemo } from './demos/ActivityDemo';

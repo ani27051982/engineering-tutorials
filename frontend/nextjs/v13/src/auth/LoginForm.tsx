@@ -1,3 +1,9 @@
+/**
+ * Client sign-in form that validates email and password in the browser, POSTs
+ * them to /api/login and navigates to the dashboard on success.
+ *
+ * @author Animesh Kumar Dubey
+ */
 'use client';
 
 import { FormEvent, useState } from 'react';

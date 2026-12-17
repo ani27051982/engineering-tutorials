@@ -1,4 +1,6 @@
 # Unit tests: Chain of Responsibility (expense approval).
+#
+# Author: Animesh Kumar Dubey
 
 #' Names along a chain, by following next_handler().
 chain_names <- function(head) {

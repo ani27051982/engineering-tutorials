@@ -9,7 +9,12 @@ import regression.support.Fixtures;
 import java.util.Map;
 import java.util.stream.Stream;
 
-/** Replays the operation scripts in {@code datastructures/array.json} against {@link DynamicArray}. */
+/**
+ * Replays the operation scripts in {@code datastructures/array.json} against
+ * {@link DynamicArray}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class ArrayFixturesTest {
 

@@ -20,6 +20,8 @@
 //! [`SimulatedDownstream`] stands in for a network call: it takes a known
 //! time on a [`ManualClock`], so everything is deterministic. Behaviour
 //! matches `designpatterns/fixtures/regression/timeout.json`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

@@ -6,6 +6,8 @@ import java.util.List;
 /**
  * Sieve of Eratosthenes: all primes up to n by crossing out multiples. O(n log log n) time,
  * O(n) space.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Sieve {
 

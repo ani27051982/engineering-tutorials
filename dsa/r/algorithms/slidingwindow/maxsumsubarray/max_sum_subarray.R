@@ -2,6 +2,8 @@
 #
 # Fixed-size sliding window: keep the window's sum up to date in O(1) per
 # step instead of re-adding k numbers for every window.
+#
+# Author: Animesh Kumar Dubey
 
 #' Largest sum of `k` consecutive elements.
 #'

@@ -1,3 +1,7 @@
+// Unit tests for trie.go in the trie package.
+//
+// Author: Animesh Kumar Dubey
+
 package trie
 
 import (

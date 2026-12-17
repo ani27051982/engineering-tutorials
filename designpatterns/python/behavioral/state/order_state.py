@@ -11,6 +11,8 @@ for it and returns the next state; everything else falls through to the base
 class, which raises ``InvalidTransitionError``. The ``Order`` (the *context*)
 never branches on its state name, so adding a stage means adding a class, not
 editing a big ``if/elif`` chain.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

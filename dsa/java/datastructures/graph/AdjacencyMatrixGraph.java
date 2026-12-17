@@ -18,6 +18,8 @@ import java.util.Objects;
  *
  * <p>Complexity: addEdge, removeEdge, hasEdge O(1); neighbors, degree, inDegree O(n); edges
  * O(n²). Space O(n²).
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class AdjacencyMatrixGraph implements Graph {
 

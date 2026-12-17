@@ -1,3 +1,9 @@
+/**
+ * Dashboard page that loads orders with rxResource, derives statistics in a
+ * computed signal and defers the category revenue table.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';

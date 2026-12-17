@@ -15,7 +15,11 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Unit tests for {@link BinaryTree}. */
+/**
+ * Unit tests for {@link BinaryTree}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class BinaryTreeTest {
 

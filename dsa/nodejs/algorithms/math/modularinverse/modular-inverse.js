@@ -2,6 +2,8 @@
  * Modular inverse by the extended Euclidean algorithm.
  *
  * @module algorithms/math/modularinverse/modular-inverse
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

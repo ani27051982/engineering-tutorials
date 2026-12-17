@@ -1,6 +1,8 @@
 //! `datastructures/balancedtree.json`: key `avl` (exact shapes through
 //! `preorder`) and key `redblack` (exact shapes and colours through
 //! `preorder_colors`, written as `[value, "R" | "B"]`).
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::datastructures_ds_replay::run_keyed_scripts;
 use crate::support::{int_arg, result};

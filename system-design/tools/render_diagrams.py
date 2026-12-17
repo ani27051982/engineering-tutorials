@@ -40,6 +40,8 @@ problem is printed and the script exits with status 1.
 Requirements: Python 3.10+ and Pillow. DejaVu fonts (``fonts-dejavu-core``
 on Debian/Ubuntu) must be installed; the font directory can be overridden
 with the ``DIAGRAM_FONT_DIR`` environment variable.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

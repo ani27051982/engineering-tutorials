@@ -1,4 +1,7 @@
-"""Named regression: the bipartite check must look at every component."""
+"""Named regression: the bipartite check must look at every component.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,6 @@
 # Unit tests: algorithms/graphordering/topologicalsortkahn (topological_sort_kahn)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("topological_sort_kahn seeds the queue in ascending id order", {
   expect_equal(topological_sort_kahn(4, list(c(2, 0), c(0, 1), c(3, 1))), c(2, 3, 0, 1))

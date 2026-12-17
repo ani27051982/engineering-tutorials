@@ -10,6 +10,8 @@
  * so the minimum is always at index 0.
  *
  * @module algorithms/graphutil/min-heap
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

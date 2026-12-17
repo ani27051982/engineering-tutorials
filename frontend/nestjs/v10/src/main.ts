@@ -1,3 +1,9 @@
+/**
+ * NestJS 10 entry point that creates the app, applies the shared settings,
+ * enables shutdown hooks and listens on the configured port.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';

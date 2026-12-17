@@ -8,6 +8,8 @@
 //! Rust idiom: builder methods take `self` by value and return `Self`, so a
 //! chain moves one builder through every step without cloning, and `build`
 //! returns a `Result` instead of panicking on bad input.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 use std::time::Duration;

@@ -1,5 +1,7 @@
 /**
  * @jest-environment node
+ *
+ * @author Animesh Kumar Dubey
  */
 import { createSessionToken, readSessionToken } from '@/auth/session';
 import { SESSION_MAX_AGE_SECONDS } from '@/auth/constants';

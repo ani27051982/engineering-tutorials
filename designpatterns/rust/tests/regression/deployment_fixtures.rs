@@ -3,6 +3,8 @@
 //! `featureflags.json`. Op scripts mix strings, numbers, lists and nulls, so
 //! results are collected as `serde_json::Value` and compared with the
 //! expected array in one assertion per case.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;

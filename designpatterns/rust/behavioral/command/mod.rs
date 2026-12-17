@@ -16,6 +16,8 @@
 //! [`History`] is generic over the receiver `R`, so the same undo/redo
 //! machinery drives a [`TextEditor`] (`R = String`) here and an order state
 //! machine in the integration tests.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

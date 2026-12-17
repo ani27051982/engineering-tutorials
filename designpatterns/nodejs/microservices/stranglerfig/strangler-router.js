@@ -15,6 +15,8 @@
  * back at once. Behaviour matches `fixtures/regression/stranglerfig.json`.
  *
  * @module microservices/stranglerfig/strangler-router
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { prefixMatches } from '../apigateway/api-gateway.js';

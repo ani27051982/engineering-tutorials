@@ -1,3 +1,9 @@
+/**
+ * Demo comparing commit counts of a plain child and a React.memo child when the
+ * parent re-renders.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { memo, useLayoutEffect, useRef, useState } from 'react';
 
 /** Writes its own commit count into the DOM (state would cause more renders). */

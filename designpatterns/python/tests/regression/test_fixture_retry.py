@@ -1,4 +1,7 @@
-"""Regression: every case in fixtures/regression/retry.json."""
+"""Regression: every case in fixtures/regression/retry.json.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

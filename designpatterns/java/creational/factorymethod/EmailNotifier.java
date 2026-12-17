@@ -1,6 +1,10 @@
 package creational.factorymethod;
 
-/** Sends notifications by e-mail. Formats as {@code [EMAIL] to <to>: <message>}. */
+/**
+ * Sends notifications by e-mail. Formats as {@code [EMAIL] to <to>: <message>}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class EmailNotifier implements Notifier {
 
     /** Creates an e-mail notifier. */

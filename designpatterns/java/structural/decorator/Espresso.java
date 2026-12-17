@@ -1,6 +1,10 @@
 package structural.decorator;
 
-/** Base beverage: Espresso, {@value #PRICE_CENTS} cents. */
+/**
+ * Base beverage: Espresso, {@value #PRICE_CENTS} cents.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class Espresso implements Beverage {
 
     /** Price of an espresso in cents. */

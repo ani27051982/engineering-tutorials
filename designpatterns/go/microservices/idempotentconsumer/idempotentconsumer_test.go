@@ -1,3 +1,7 @@
+// Unit tests for idempotentconsumer.go in the idempotentconsumer package.
+//
+// Author: Animesh Kumar Dubey
+
 package idempotentconsumer_test
 
 import (

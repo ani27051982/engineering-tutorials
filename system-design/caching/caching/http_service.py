@@ -10,6 +10,8 @@ Metrics:    GET /stats
 Built on :mod:`http.server` from the standard library so the tutorial has no
 dependencies. ``ThreadingHTTPServer`` handles each request on its own thread,
 which is exactly the situation in which a cache stampede happens.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

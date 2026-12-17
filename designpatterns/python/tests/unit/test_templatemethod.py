@@ -1,4 +1,7 @@
-"""Unit tests for the Template Method pattern (behavioral/templatemethod)."""
+"""Unit tests for the Template Method pattern (behavioral/templatemethod).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -6,6 +6,8 @@ import java.util.List;
 /**
  * N-queens: place n queens on an n x n board so that no two share a row, column or diagonal.
  * Backtracking, one queen per row, with O(1) conflict checks. O(n!) time in the worst case.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class NQueens {
 

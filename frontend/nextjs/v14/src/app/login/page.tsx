@@ -1,3 +1,9 @@
+/**
+ * Login route page that shows the demo account credentials and passes the
+ * signIn Server Action to the login form.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { Metadata } from 'next';
 import { signIn } from '@/auth/actions';
 import { LoginForm } from '@/auth/LoginForm';

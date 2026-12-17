@@ -1,4 +1,7 @@
-"""Cycle detection in directed and undirected multigraphs, with an iterative DFS."""
+"""Cycle detection in directed and undirected multigraphs, with an iterative DFS.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,6 @@
 //! Named regressions for the heaps and the priority queue.
+//!
+//! Author: Animesh Kumar Dubey
 
 use dsa::datastructures::heap::priorityqueue::PriorityQueue;
 use dsa::datastructures::heap::{MaxHeap, MinHeap};

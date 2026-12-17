@@ -1,4 +1,7 @@
-"""Unit tests for the Strategy pattern (behavioral/strategy)."""
+"""Unit tests for the Strategy pattern (behavioral/strategy).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

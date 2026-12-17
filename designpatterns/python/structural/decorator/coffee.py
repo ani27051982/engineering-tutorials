@@ -5,6 +5,8 @@ beverage and adds its own price and name. Wrappers can be stacked in any order
 and any number of times (double whip is two ``Whip`` wrappers).
 
 Prices are integer cents and match ``fixtures/regression/decorator.json``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

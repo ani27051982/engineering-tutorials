@@ -1,3 +1,8 @@
+// Segment tree over a fixed-length int array answering range-sum and range-
+// minimum queries with point assignment updates.
+//
+// Author: Animesh Kumar Dubey
+
 package rangequery
 
 import "slices"

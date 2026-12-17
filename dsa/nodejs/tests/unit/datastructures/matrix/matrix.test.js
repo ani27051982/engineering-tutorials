@@ -1,4 +1,6 @@
 // Unit tests for datastructures/matrix: Matrix in isolation.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { Matrix } from '../../../../datastructures/matrix/matrix.js';

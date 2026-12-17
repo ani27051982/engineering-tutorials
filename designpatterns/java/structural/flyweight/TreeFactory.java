@@ -5,7 +5,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Creates each distinct {@link TreeType} once and hands out the same object afterwards. */
+/**
+ * Creates each distinct {@link TreeType} once and hands out the same object
+ * afterwards.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class TreeFactory {
 
     /**

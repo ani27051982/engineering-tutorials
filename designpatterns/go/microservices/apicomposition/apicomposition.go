@@ -15,6 +15,8 @@
 //     listed in Errors.
 //
 // Behaviour matches fixtures/regression/apicomposition.json.
+//
+// Author: Animesh Kumar Dubey
 package apicomposition
 
 import (

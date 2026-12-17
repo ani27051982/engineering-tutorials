@@ -19,6 +19,8 @@
  *   O(n log n), because most nodes are near the bottom and sift only a little.
  *
  * @module datastructures/heap/binary-heap
+ *
+ * @author Animesh Kumar Dubey
  */
 import { EmptyCollectionError } from '../errors.js';
 

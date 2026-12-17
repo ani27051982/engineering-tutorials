@@ -16,6 +16,8 @@
 # an R atomic vector is accepted as well as a list (a numeric(0) or
 # character(0) also stands for []), and 1L equals 1.0. The elements of an
 # atomic vector are scalars, so they never match a nested array.
+#
+# Author: Animesh Kumar Dubey
 
 #' Exact structural comparison of an R result with a parsed fixture value.
 #'

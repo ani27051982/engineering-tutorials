@@ -4,6 +4,8 @@
  * they talk to an in-process FileService in the unit tests; simple
  * uploads, downloads, version listing, conflicts, sharing and every error
  * status are checked on the wire.
+ *
+ * @author Animesh Kumar Dubey
  */
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';

@@ -1,6 +1,10 @@
 package structural.adapter;
 
-/** The interface our application expects: temperatures in degrees Celsius. */
+/**
+ * The interface our application expects: temperatures in degrees Celsius.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public interface TemperatureSensor {
 
     /**

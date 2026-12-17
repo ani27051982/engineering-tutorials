@@ -1,3 +1,7 @@
+// Unit tests for avl_tree.go in the balancedtree package.
+//
+// Author: Animesh Kumar Dubey
+
 package balancedtree
 
 import (

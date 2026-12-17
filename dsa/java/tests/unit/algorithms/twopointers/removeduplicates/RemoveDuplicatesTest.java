@@ -9,7 +9,11 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Unit tests for {@link RemoveDuplicates}. */
+/**
+ * Unit tests for {@link RemoveDuplicates}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class RemoveDuplicatesTest {
 

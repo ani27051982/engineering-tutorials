@@ -1,6 +1,8 @@
 // Integration: connected components equal the vertex sets BFS and DFS reach; an undirected
 // multigraph has a cycle exactly when it has more edges than a spanning forest
 // (E > V - components); a bipartite colouring really 2-colours every edge.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { connectedComponents } from '../../algorithms/graphtraversal/connectedcomponents/connected-components.js';

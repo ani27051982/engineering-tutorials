@@ -1,3 +1,8 @@
+/**
+ * Unit tests for whats-new.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { TestBed } from '@angular/core/testing';
 
 import { ControlFlowDemoComponent } from '../../src/app/whats-new/control-flow-demo.component';

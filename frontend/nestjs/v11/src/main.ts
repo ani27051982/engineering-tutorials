@@ -1,3 +1,9 @@
+/**
+ * NestJS 11 entry point that creates the app with an optional JSON console
+ * logger, applies shared settings and listens.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ConsoleLogger, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';

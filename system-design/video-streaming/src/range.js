@@ -18,6 +18,8 @@
  * multiple ranges (they need a multipart/byteranges body), other units and
  * syntactically invalid ranges, and serves the whole body with 200.
  * @module range
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

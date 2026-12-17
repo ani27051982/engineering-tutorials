@@ -1,5 +1,7 @@
 // Package countsetbits counts the 1 bits of an integer (its population
 // count) with Brian Kernighan's trick.
+//
+// Author: Animesh Kumar Dubey
 package countsetbits
 
 import (

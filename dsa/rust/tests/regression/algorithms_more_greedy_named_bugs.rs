@@ -1,5 +1,7 @@
 //! Named regressions for the greedy lessons. Each test name states the bug
 //! it guards against; the comment says how the buggy version would fail.
+//!
+//! Author: Animesh Kumar Dubey
 
 use dsa::algorithms::greedy::activityselection::activity_selection;
 use dsa::algorithms::greedy::fractionalknapsack::fractional_knapsack;

@@ -29,6 +29,8 @@
 //!
 //! Height bound: `h < 1.4405·log2(n + 2) − 0.3277`, so the recursion depth
 //! is tiny (under 45 levels for a billion values).
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::DsaError;
 use std::cmp::Ordering;

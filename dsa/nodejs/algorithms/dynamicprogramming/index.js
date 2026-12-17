@@ -1,6 +1,8 @@
 /**
  * Dynamic programming category barrel. A new lesson adds ONE line here.
  * @module algorithms/dynamicprogramming
+ *
+ * @author Animesh Kumar Dubey
  */
 export * from './fibonacci/index.js';
 export * from './coinchange/index.js';

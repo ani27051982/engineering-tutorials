@@ -3,6 +3,8 @@
  * role="alert". With it in the page, getByRole('alert') matched two elements
  * on /login and /todos, and "no alert after a valid todo" could never pass.
  * The layout must leave exactly the app's own alerts.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { act, render, screen } from '@testing-library/react';
 import { Layout } from '@/layout/Layout';

@@ -1,4 +1,7 @@
-"""Knuth-Morris-Pratt string search and its prefix (failure) function."""
+"""Knuth-Morris-Pratt string search and its prefix (failure) function.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

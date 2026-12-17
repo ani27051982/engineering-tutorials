@@ -16,6 +16,8 @@
 //! | [`poweroftwo`] | `is_power_of_two` | O(1) |
 //! | [`singlenumber`] | `single_number` | O(n) |
 //! | [`bitmasksubsets`] | `bitmask_subsets` | O(n · 2ⁿ) |
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod bitmasksubsets;
 pub mod countsetbits;

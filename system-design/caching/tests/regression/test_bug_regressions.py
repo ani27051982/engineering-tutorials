@@ -2,6 +2,8 @@
 
 The test name says which bug. If one fails, read its docstring before
 "fixing" the test.
+
+Author: Animesh Kumar Dubey
 """
 
 import threading

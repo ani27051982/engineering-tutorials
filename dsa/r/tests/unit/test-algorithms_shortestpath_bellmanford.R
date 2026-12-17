@@ -1,4 +1,6 @@
 # Unit tests: algorithms/shortestpath/bellmanford (bellman_ford)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("bellman_ford handles negative edges without a negative cycle", {
   edges <- list(c(0, 1, 4), c(0, 2, 5), c(1, 2, -3), c(2, 3, 2))

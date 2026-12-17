@@ -1,6 +1,8 @@
 # Regression: dsa/fixtures/regression/algorithms/dynamicprogramming.json, key `lis`
 # (lis_length and lis_sequence). The existing keys of that file are replayed
 # by test-fixture-algorithms_dynamicprogramming.R.
+#
+# Author: Animesh Kumar Dubey
 
 more_lis_cases <- read_fixture("algorithms/dynamicprogramming.json")$lis
 

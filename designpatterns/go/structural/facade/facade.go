@@ -7,6 +7,8 @@
 // Every subsystem is in-memory and deterministic (ids are counters), so tests
 // can assert exact values. None of them is safe for concurrent use; a real
 // service would put them behind a database transaction or a mutex.
+//
+// Author: Animesh Kumar Dubey
 package facade
 
 import (

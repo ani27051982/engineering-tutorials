@@ -30,7 +30,12 @@ import microservices.stranglerfig.StranglerRouter;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Named bugs of the deployment patterns. Each test name says which bug it guards against. */
+/**
+ * Named bugs of the deployment patterns. Each test name says which bug it
+ * guards against.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class DeploymentBugRegressionTest {
 

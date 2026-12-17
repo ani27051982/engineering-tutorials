@@ -10,6 +10,8 @@
  * order is fully determined.
  *
  * @module datastructures/heap/priority-queue
+ *
+ * @author Animesh Kumar Dubey
  */
 import { BinaryHeap } from './binary-heap.js';
 

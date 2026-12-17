@@ -1,3 +1,8 @@
+/**
+ * Unit tests for app.component.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { provideLocationMocks } from '@angular/common/testing';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';

@@ -29,6 +29,8 @@ import org.junit.jupiter.api.Test;
  * {@code ExpressionPricing} adapts a parsed rule over {@code unit} and {@code qty} to the strategy
  * lesson's {@link PricingStrategy}; {@code ExpressionShippingVisitor} is a new cart operation whose
  * per-kind rules are expressions over {@code price} and {@code weight}.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class ExpressionRulesTest {

@@ -1,3 +1,7 @@
+// Unit tests for dedup.go in the web-crawler package.
+//
+// Author: Animesh Kumar Dubey
+
 package crawler
 
 import (

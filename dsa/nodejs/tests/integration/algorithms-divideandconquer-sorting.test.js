@@ -2,6 +2,8 @@
 // quickselect(items, k) must equal sorted(items)[k - 1]; inversion counting must sort exactly like
 // the sorting lesson's merge sort and count like the O(n^2) definition; closest pair must equal
 // the all-pairs minimum.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { quickselect } from '../../algorithms/divideandconquer/quickselect/quickselect.js';

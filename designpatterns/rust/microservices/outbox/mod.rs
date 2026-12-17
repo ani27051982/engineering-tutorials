@@ -19,6 +19,8 @@
 //! all-or-nothing semantics by running the writes against a *copy* of the
 //! tables and swapping it in only on success: simple to read, O(n) per
 //! transaction. Real databases use a write-ahead or undo log instead.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;

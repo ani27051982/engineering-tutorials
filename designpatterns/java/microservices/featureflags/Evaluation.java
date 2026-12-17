@@ -5,6 +5,8 @@ package microservices.featureflags;
  *
  * @param value whether the feature is on
  * @param reason why
+ *
+ * @author Animesh Kumar Dubey
  */
 public record Evaluation(boolean value, Reason reason) {
 }

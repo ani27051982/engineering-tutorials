@@ -19,6 +19,8 @@ import static regression.support.Fixtures.ints;
 /**
  * Replays {@code algorithms/twopointers.json}: pair sum, remove duplicates, valid palindrome and
  * container with most water.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class TwoPointersFixturesTest {

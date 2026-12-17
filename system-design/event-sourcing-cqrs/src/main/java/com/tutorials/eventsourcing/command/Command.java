@@ -9,6 +9,8 @@ package com.tutorials.eventsourcing.command;
  * at the version I looked at", and a mismatch is reported back as a conflict.
  * When it is {@code null}, the handler retries automatically on a conflict,
  * because the decision is re-checked against fresh state anyway.
+ *
+ * @author Animesh Kumar Dubey
  */
 public sealed interface Command permits Command.OpenAccount, Command.Deposit, Command.Withdraw {
 

@@ -21,6 +21,8 @@ import org.junit.jupiter.api.Test;
  * Visitor totals exported through the Template Method exporters: the tax and shipping visitors
  * produce one amount per item, the amounts become table rows, and the same rows go out as CSV and
  * as a Markdown table. Neither pattern knows about the other.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class CartReportExportTest {

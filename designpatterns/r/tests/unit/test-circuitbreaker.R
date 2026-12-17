@@ -1,4 +1,6 @@
 # Unit tests: Circuit Breaker (injected clock).
+#
+# Author: Animesh Kumar Dubey
 
 #' Always-failing and always-succeeding calls.
 fail <- function() stop("backend down")

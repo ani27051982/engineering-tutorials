@@ -11,6 +11,8 @@
  * impossible to retarget. This service defaults to 302 and lets the
  * creator opt into 301 for links that will never change.
  * @module service
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import http from 'node:http';

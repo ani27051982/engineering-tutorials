@@ -18,6 +18,8 @@
 //!
 //! Space is O(capacity), and capacity is at most `2 * len` once the array has
 //! grown past its initial 4 slots, because the array never shrinks.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::DsaError;
 

@@ -1,3 +1,8 @@
+/**
+ * Unit tests for session.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { Component } from 'react';
 import { screen } from '@testing-library/dom';
 import { createSessionStore, readStoredUser, SESSION_KEY, SessionProvider, withSession, type SessionProps } from '../../src/auth/session';

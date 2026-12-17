@@ -2,6 +2,8 @@
  * Bipartite check (two-colouring) of an undirected graph.
  *
  * @module algorithms/graphtraversal/bipartitecheck/bipartite-check
+ *
+ * @author Animesh Kumar Dubey
  */
 import { Queue } from '../../../datastructures/queue/queue.js';
 import { buildAdjacencyList } from '../../graphutil/adjacency.js';

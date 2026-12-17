@@ -1,5 +1,8 @@
 """Integration: the sharded store behind a real HTTP server on localhost,
-including an online resharding while the server keeps answering."""
+including an online resharding while the server keeps answering.
+
+Author: Animesh Kumar Dubey
+"""
 
 import json
 import urllib.error

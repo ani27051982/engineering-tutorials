@@ -1,3 +1,9 @@
+/**
+ * Demo of createRef in a class and a forwardRef input component that the parent
+ * focuses through the ref.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { Component, createRef, forwardRef } from 'react';
 
 /** forwardRef (16.3): passes the parent's ref through to the real <input>. */

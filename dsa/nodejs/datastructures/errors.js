@@ -7,6 +7,8 @@
  * that need at least one element throw {@link EmptyCollectionError}.
  *
  * @module datastructures/errors
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

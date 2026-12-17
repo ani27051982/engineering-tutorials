@@ -1,6 +1,8 @@
 //! The four string search lessons (naive, KMP, Rabin-Karp, Z) agree on
 //! seeded random texts over small alphabets, where matches and overlaps are
 //! frequent; Manacher agrees with expand-around-centre.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::algorithms::stringmatching::kmp::kmp_search;

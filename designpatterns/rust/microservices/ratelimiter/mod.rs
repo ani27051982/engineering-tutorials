@@ -18,6 +18,8 @@
 //!
 //! Time comes from the same injected [`Clock`] as the circuit breaker lesson.
 //! Behaviour matches `designpatterns/fixtures/regression/ratelimiter.json`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::HashMap;
 use std::fmt;

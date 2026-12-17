@@ -1,6 +1,8 @@
 // Named regression tests for bugs that are easy to (re)introduce in the newer DP lessons
 // (LIS, edit distance, matrix chain). The test name says which bug; the comment says what the
 // broken version did.
+//
+// Author: Animesh Kumar Dubey
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { lisLength, lisSequence } from '../../algorithms/dynamicprogramming/longestincreasingsubsequence/longest-increasing-subsequence.js';

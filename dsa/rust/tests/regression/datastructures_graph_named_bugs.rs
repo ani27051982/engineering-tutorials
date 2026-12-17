@@ -1,4 +1,6 @@
 //! Named regressions for the graph data structure (both representations).
+//!
+//! Author: Animesh Kumar Dubey
 
 use dsa::datastructures::graph::adjacencylist::AdjacencyListGraph;
 use dsa::datastructures::graph::adjacencymatrix::AdjacencyMatrixGraph;

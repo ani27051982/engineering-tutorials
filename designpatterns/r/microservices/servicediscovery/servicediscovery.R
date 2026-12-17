@@ -12,6 +12,8 @@
 #
 # Behaviour matches fixtures/regression/servicediscovery.json. Time comes from
 # an injected clock function so tests never sleep.
+#
+# Author: Animesh Kumar Dubey
 
 # One registry key per (service, instance id). The unit separator cannot occur
 # in a sensible name, so two different pairs never share a key.

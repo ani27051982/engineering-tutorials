@@ -3,6 +3,8 @@
 # and Bellman-Ford's NA both mean "unreachable"). With negative weights but no
 # negative cycle (a DAG), Bellman-Ford agrees with Floyd-Warshall. On unit
 # weights, A* on a grid agrees with Dijkstra on the same grid as a graph.
+#
+# Author: Animesh Kumar Dubey
 
 core_random_weighted_edges <- function(n, m, low, high) {
   lapply(seq_len(m), function(k) c(sample(0:(n - 1), 2, replace = TRUE), sample(low:high, 1)))

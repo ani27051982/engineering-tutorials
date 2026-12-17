@@ -17,6 +17,8 @@ Returning the *reason* with the value makes "why is this on for me?" a log
 line instead of a debugging session. The rollout buckets ``"<flag>:<user>"``
 with the same FNV-1a hash as the canary lesson, so two flags at 30 % pick
 different users while each user stays put.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

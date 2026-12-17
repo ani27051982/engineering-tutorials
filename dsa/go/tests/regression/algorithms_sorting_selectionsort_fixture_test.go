@@ -1,5 +1,9 @@
 //go:build regression
 
+// Regression tests: algorithms sorting selectionsort fixture.
+//
+// Author: Animesh Kumar Dubey
+
 package regression
 
 import (

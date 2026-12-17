@@ -1,4 +1,6 @@
 // Unit tests for algorithms/stringmatching/kmp.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { prefixFunction, kmpSearch } from '../../../../../algorithms/stringmatching/kmp/kmp.js';

@@ -3,6 +3,8 @@
 //! `base^exp mod m` with O(log exp) multiplications instead of `exp`, by
 //! squaring: `b^13 = b^8 · b^4 · b^1` (13 = 1101 in binary). The engine of
 //! RSA, Diffie-Hellman and Fermat-based modular inverses.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

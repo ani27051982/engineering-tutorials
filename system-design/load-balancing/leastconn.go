@@ -1,3 +1,8 @@
+// Least-connections load-balancing strategy that picks the alive backend with
+// the fewest in-flight requests, breaking ties from a rotating start.
+//
+// Author: Animesh Kumar Dubey
+
 package lb
 
 import "sync"

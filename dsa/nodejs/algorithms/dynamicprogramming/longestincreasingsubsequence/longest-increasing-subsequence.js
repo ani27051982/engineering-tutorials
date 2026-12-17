@@ -3,6 +3,8 @@
  * and one canonical subsequence by a right-to-left DP.
  *
  * @module algorithms/dynamicprogramming/longestincreasingsubsequence/longest-increasing-subsequence
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

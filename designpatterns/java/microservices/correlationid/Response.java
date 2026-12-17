@@ -8,6 +8,8 @@ import java.util.Map;
  * @param status HTTP status code
  * @param headers headers (copied, unmodifiable)
  * @param body body
+ *
+ * @author Animesh Kumar Dubey
  */
 public record Response(int status, Map<String, String> headers, String body) {
 

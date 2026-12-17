@@ -1,3 +1,9 @@
+/**
+ * React Router 7 data-mode route objects nesting the pages under the layout,
+ * with a loader-guarded dashboard.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { RouteObject } from 'react-router';
 import { LoginPage } from '../auth/LoginPage';
 import { requireAuth } from '../auth/requireAuth';

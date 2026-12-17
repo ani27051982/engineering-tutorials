@@ -3,6 +3,8 @@ package algorithms.bitmanipulation.singlenumber;
 /**
  * Single number: when every value appears twice except one, XOR of everything is the lonely
  * value. O(n) time, O(1) extra space.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class SingleNumber {
 

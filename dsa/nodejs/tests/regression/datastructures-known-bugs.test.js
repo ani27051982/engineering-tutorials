@@ -1,6 +1,8 @@
 // Named regression tests for DATA STRUCTURE bugs that are easy to reintroduce.
 // The test name says which bug; the comment says what the broken version did.
 // A new lesson adds its own named bugs in its own file (datastructures-<topic>-bugs.test.js).
+//
+// Author: Animesh Kumar Dubey
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { Queue } from '../../datastructures/queue/queue.js';

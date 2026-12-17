@@ -1,4 +1,7 @@
-"""Longest substring with all characters distinct (variable-size sliding window)."""
+"""Longest substring with all characters distinct (variable-size sliding window).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

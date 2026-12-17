@@ -1,4 +1,6 @@
 // Unit tests for algorithms/greedy/huffmancoding.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { huffmanCodes, huffmanTotalBits } from '../../../../../algorithms/greedy/huffmancoding/huffman-coding.js';

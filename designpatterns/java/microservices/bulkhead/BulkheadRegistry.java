@@ -5,7 +5,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-/** One {@link Bulkhead} per downstream dependency, so a slow one cannot starve the others. */
+/**
+ * One {@link Bulkhead} per downstream dependency, so a slow one cannot starve
+ * the others.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class BulkheadRegistry {
 
     private final Map<String, Bulkhead> bulkheads = new TreeMap<>();

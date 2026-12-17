@@ -33,6 +33,8 @@ import java.util.NoSuchElementException;
  *
  * @param <K> key type; ordering is needed only to return {@link #keys()} sorted
  * @param <V> value type
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class LinearProbingHashTable<K extends Comparable<? super K>, V> {
 

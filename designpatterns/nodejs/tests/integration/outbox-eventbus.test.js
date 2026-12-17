@@ -1,6 +1,8 @@
 // Integration 3: outbox relay -> observer EventBus -> idempotent consumer.
 // Each event is handled once even when the relay runs twice, a publish
 // fails once, or an acknowledgement is lost after delivery.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { OrderStore, OutboxRelay, IdempotentConsumer } from '../../microservices/outbox/outbox.js';

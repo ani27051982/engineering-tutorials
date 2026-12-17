@@ -1,4 +1,6 @@
 # Unit tests: FeatureFlags (rule order, kill switch, rollout, validation).
+#
+# Author: Animesh Kumar Dubey
 
 ctx <- function(user = "", ...) EvaluationContext(user, list(...))
 

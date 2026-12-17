@@ -1,6 +1,10 @@
 package behavioral.state;
 
-/** SHIPPED: may only be delivered; it is too late to cancel. */
+/**
+ * SHIPPED: may only be delivered; it is too late to cancel.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class ShippedState implements OrderState {
 
     /** The shared instance. */

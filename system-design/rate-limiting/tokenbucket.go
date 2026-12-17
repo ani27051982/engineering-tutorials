@@ -1,3 +1,8 @@
+// Token-bucket rate limiter allowing bursts up to capacity and a steady refill
+// rate, tracking credit lazily in integer nanoseconds.
+//
+// Author: Animesh Kumar Dubey
+
 package ratelimit
 
 import "time"

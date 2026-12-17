@@ -8,6 +8,8 @@
 //! variant; everything the crate-wide [`DsaError`] already describes (a
 //! vertex out of range, an empty or ragged grid, a cell outside the grid)
 //! is wrapped in [`ShortestPathError::Input`], and `?` converts it.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::DsaError;
 use std::fmt;

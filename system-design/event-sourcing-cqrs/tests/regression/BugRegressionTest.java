@@ -30,7 +30,12 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Named regressions: each test guards against one bug that is easy to reintroduce. */
+/**
+ * Named regressions: each test guards against one bug that is easy to
+ * reintroduce.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class BugRegressionTest {
 

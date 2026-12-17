@@ -1,3 +1,7 @@
+// Unit tests for proxy.go in the proxy package.
+//
+// Author: Animesh Kumar Dubey
+
 package proxy_test
 
 import (

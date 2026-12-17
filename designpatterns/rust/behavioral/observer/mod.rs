@@ -20,6 +20,8 @@
 //! publish back into the same bus while it runs. Re-entrant publishing is a
 //! classic source of infinite loops in observer code; Rust rules it out at
 //! compile time.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::BTreeMap;
 use std::fmt;

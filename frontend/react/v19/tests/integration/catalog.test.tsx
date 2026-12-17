@@ -1,3 +1,8 @@
+/**
+ * Integration tests for catalog.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { screen, waitFor } from '@testing-library/react';
 import { mockFetch } from '../helpers/mockFetch';
 import { renderApp } from '../helpers/renderApp';

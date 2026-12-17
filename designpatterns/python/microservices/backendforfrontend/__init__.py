@@ -1,4 +1,7 @@
-"""Backend for Frontend pattern: one domain service, one tailored backend per client type."""
+"""Backend for Frontend pattern: one domain service, one tailored backend per client type.
+
+Author: Animesh Kumar Dubey
+"""
 
 from microservices.backendforfrontend.bff import (
     CatalogService,

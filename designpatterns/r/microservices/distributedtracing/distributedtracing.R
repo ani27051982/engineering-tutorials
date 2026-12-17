@@ -18,6 +18,8 @@
 # R notes: headers are named lists (as in the apigateway lesson); a root
 # span's parent id is NA_character_; errors are conditions of class
 # `span_ended_error`, `unknown_status_error` or `trace_error`.
+#
+# Author: Animesh Kumar Dubey
 
 #' Name of the W3C trace-context header (compared case-insensitively).
 TRACEPARENT_HEADER <- "traceparent"

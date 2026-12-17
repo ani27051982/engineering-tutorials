@@ -1,4 +1,6 @@
 # Unit tests: algorithms/greedy/huffmancoding (huffman_codes, huffman_total_bits)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("huffman_codes reproduces the CLRS example in input order", {
   freqs <- list(list("a", 45), list("b", 13), list("c", 12), list("d", 16), list("e", 9), list("f", 5))

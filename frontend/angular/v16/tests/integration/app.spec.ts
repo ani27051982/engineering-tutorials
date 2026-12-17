@@ -3,6 +3,8 @@
  * with its interceptor) running in jsdom. Only the network is replaced, at
  * the very edge, by HttpTestingController. These follow the same journeys as
  * the shared Playwright suite in frontend/e2e.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';

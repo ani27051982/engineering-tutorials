@@ -3,6 +3,8 @@
 # AdjacencyListGraph and unioned in a DisjointSet; the DisjointSet groups
 # must equal the vertex sets that bfs() reaches from each vertex, using the
 # graph's own edges() as bfs input.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("disjoint-set groups equal BFS components of the same undirected graph", {
   set.seed(601)

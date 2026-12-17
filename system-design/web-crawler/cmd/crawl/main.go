@@ -8,6 +8,8 @@
 // over real HTTP, but on a simulated clock: robots.txt asks for a 2 s crawl
 // delay, and the printed at_ms values show that delay without the command
 // actually waiting 30 s.
+//
+// Author: Animesh Kumar Dubey
 package main
 
 import (

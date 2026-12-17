@@ -1,4 +1,6 @@
 # Unit tests: algorithms/math/modularinverse (mod_inverse)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("mod_inverse finds x with a * x = 1 (mod m)", {
   expect_identical(mod_inverse(3, 11), 4)

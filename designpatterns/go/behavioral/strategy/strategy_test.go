@@ -1,3 +1,7 @@
+// Unit tests for strategy.go in the strategy package.
+//
+// Author: Animesh Kumar Dubey
+
 package strategy_test
 
 import (

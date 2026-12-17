@@ -1,5 +1,9 @@
 //go:build regression
 
+// Regression tests: gof3.
+//
+// Author: Animesh Kumar Dubey
+
 package regression
 
 import (

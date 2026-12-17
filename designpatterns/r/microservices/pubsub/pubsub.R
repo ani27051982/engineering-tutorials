@@ -22,6 +22,8 @@
 #
 # No dead-letter queue and no retention for late subscribers (see README).
 # Behaviour matches fixtures/regression/pubsub.json.
+#
+# Author: Animesh Kumar Dubey
 
 # Split on "." keeping empty segments: strsplit() alone drops a trailing empty
 # piece, which would make "orders." look valid.

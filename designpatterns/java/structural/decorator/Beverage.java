@@ -1,6 +1,11 @@
 package structural.decorator;
 
-/** The component interface of the Decorator lesson: anything with a price and a description. */
+/**
+ * The component interface of the Decorator lesson: anything with a price and a
+ * description.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public interface Beverage {
 
     /**

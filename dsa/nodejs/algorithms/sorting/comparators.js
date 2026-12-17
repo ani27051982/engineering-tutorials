@@ -10,6 +10,8 @@
  * that all sorts share one default order.
  *
  * @module algorithms/sorting/comparators
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

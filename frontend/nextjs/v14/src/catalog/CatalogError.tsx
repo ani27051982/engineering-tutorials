@@ -1,3 +1,9 @@
+/**
+ * Client error boundary for the catalogue that shows a load failure alert and a
+ * Try again button refreshing the router.
+ *
+ * @author Animesh Kumar Dubey
+ */
 'use client';
 
 import { useRouter } from 'next/navigation';

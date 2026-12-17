@@ -1,4 +1,6 @@
 // Named regression tests for the segment tree and Fenwick tree (contract section 11).
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { SegmentTree } from '../../datastructures/rangequery/segment-tree.js';

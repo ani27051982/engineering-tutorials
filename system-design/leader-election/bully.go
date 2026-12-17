@@ -19,6 +19,8 @@
 // Every source of nondeterminism is injected: simulated time is a tick
 // counter, randomness comes from seeded generators, and the lease clock is
 // a Clock. The same seed always produces the same election.
+//
+// Author: Animesh Kumar Dubey
 package election
 
 import "sort"

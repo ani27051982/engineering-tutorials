@@ -1,3 +1,9 @@
+/**
+ * Home page Server Component listing each tutorial lesson with a link and a
+ * one-line summary.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import Link from 'next/link';
 import { FRAMEWORK_TITLE, LESSONS } from '@/layout/site';
 

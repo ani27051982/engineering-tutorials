@@ -1,4 +1,7 @@
-"""Unit tests for :class:`datastructures.heap.MinHeap` and :class:`datastructures.heap.MaxHeap`."""
+"""Unit tests for :class:`datastructures.heap.MinHeap` and :class:`datastructures.heap.MaxHeap`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

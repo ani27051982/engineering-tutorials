@@ -7,6 +7,8 @@ package microservices.databaseperservice;
  * already reserved, so two orders that each fit the limit are both accepted. Nothing fails loudly;
  * the shared table just ends up over-committed, and the customer team cannot fix it because the
  * wrong rule lives in somebody else's code.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class SharedDatabaseOrderService {
 

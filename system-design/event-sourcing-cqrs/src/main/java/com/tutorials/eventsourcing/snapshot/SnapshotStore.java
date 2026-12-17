@@ -11,6 +11,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * one: two commands on the same account can finish out of order, and keeping the
  * older state would force longer replays (never wrong answers, because events
  * after the snapshot version are always replayed).
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class SnapshotStore {
 

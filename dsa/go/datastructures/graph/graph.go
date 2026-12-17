@@ -14,6 +14,8 @@
 // keep edge insertion order (algorithms/graphutil). This data structure
 // instead reports neighbours in ascending order, so both representations
 // give identical answers.
+//
+// Author: Animesh Kumar Dubey
 package graph
 
 import (

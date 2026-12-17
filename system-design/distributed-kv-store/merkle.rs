@@ -16,6 +16,8 @@
 //! The trade-off is the leaf size. Few leaves: cheap trees, but one stale
 //! key makes a whole large range be compared key by key. Many leaves: more
 //! hashes to keep and exchange, less data per mismatch.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::hash::hash64;
 use crate::ring::Ring;

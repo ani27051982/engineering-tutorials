@@ -1,3 +1,9 @@
+/**
+ * Sign-in form component with a typed reactive form that hides the failure
+ * alert using the form's unified control.events stream.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, ValueChangeEvent } from '@angular/forms';

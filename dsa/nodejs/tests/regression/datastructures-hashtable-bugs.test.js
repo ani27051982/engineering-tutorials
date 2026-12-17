@@ -1,4 +1,6 @@
 // Named regression tests for the hash tables (contract section 4).
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { ChainingHashTable } from '../../datastructures/hashtable/chaining-hash-table.js';

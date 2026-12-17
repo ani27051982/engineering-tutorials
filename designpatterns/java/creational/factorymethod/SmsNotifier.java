@@ -3,6 +3,8 @@ package creational.factorymethod;
 /**
  * Sends notifications by SMS. A single SMS holds {@value #MAX_LENGTH} characters, so longer
  * messages are cut and end in {@code "..."}. Formats as {@code [SMS] to <to>: <message>}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class SmsNotifier implements Notifier {
 

@@ -1,3 +1,9 @@
+/**
+ * Client form demo using useFormState with the shout Server Action and showing
+ * the uppercased result or an error.
+ *
+ * @author Animesh Kumar Dubey
+ */
 'use client';
 
 import { useFormState } from 'react-dom';

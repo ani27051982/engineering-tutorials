@@ -1,4 +1,6 @@
 //! The ID service over real HTTP on 127.0.0.1.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::{get, header, ids, start};
 use idgen::http::send;

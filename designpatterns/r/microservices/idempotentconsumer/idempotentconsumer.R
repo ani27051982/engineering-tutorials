@@ -11,6 +11,8 @@
 #    `retention_ms` old is forgotten; a duplicate does not refresh the time.
 #
 # (IdempotentConsumer in ../outbox is the minimal version without these two.)
+#
+# Author: Animesh Kumar Dubey
 
 #' A delivered message.
 #' @param message_id De-duplication key.

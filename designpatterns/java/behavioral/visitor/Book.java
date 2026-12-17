@@ -6,6 +6,8 @@ package behavioral.visitor;
  * @param name display name, not empty
  * @param priceCents price in cents, at least 0
  * @param weightGrams weight in grams, at least 0
+ *
+ * @author Animesh Kumar Dubey
  */
 public record Book(String name, long priceCents, long weightGrams) implements CartItem {
 

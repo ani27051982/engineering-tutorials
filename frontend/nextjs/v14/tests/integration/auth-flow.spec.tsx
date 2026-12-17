@@ -1,5 +1,7 @@
 /**
  * @jest-environment ./tests/helpers/jsdom-with-web-fetch.js
+ *
+ * @author Animesh Kumar Dubey
  */
 /**
  * Sign-in end to end, minus the browser: the real login page and form, the

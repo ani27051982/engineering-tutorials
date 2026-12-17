@@ -2,6 +2,8 @@
 # the sieve, Fermat's little theorem gives the modular inverse as
 # a^(p-2) mod p, which must equal the extended-Euclid answer; gcd and lcm
 # multiply back to |a * b|.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("mod_inverse(a, p) equals fast_power(a, p - 2, p) for sieve primes", {
   set.seed(9)

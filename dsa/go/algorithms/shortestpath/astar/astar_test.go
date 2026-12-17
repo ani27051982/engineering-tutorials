@@ -1,3 +1,7 @@
+// Unit tests for astar.go in the astar package.
+//
+// Author: Animesh Kumar Dubey
+
 package astar
 
 import (

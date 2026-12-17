@@ -1,3 +1,8 @@
+// Compact immutable consistent-hash ring the cache client uses to pick the
+// distinct replica nodes for each key.
+//
+// Author: Animesh Kumar Dubey
+
 package dcache
 
 import (

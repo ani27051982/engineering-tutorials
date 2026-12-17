@@ -16,6 +16,8 @@
 //!   correlation id).
 //!
 //! Run with `make test-regression` (`cargo test --test regression`).
+//!
+//! Author: Animesh Kumar Dubey
 
 mod communication_bugs;
 mod communication_fixtures;

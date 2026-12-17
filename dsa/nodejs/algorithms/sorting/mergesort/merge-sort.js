@@ -2,6 +2,8 @@
  * Merge sort and its heart, the two-pointer merge of two sorted arrays.
  *
  * @module algorithms/sorting/mergesort/merge-sort
+ *
+ * @author Animesh Kumar Dubey
  */
 import { ascending } from '../comparators.js';
 

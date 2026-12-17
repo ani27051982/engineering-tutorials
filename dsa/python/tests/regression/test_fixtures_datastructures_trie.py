@@ -1,4 +1,7 @@
-"""Regression: replay datastructures/trie.json on a fresh ``Trie`` per case."""
+"""Regression: replay datastructures/trie.json on a fresh ``Trie`` per case.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

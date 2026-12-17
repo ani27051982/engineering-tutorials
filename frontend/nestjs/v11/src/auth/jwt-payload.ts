@@ -1,3 +1,9 @@
+/**
+ * Type definitions for the JWT payload claims and the Express request carrying
+ * the authenticated user.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Request } from 'express';
 import { User } from '../logic/auth';
 

@@ -11,7 +11,11 @@ import java.util.NoSuchElementException;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Example 3 (part): driver status and the atomic reservation. */
+/**
+ * Example 3 (part): driver status and the atomic reservation.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class DriverRegistryTest {
 

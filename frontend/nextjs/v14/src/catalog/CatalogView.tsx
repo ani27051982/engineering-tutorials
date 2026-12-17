@@ -1,3 +1,9 @@
+/**
+ * Client catalogue component that filters and sorts server-loaded products and
+ * manages cart state in the browser.
+ *
+ * @author Animesh Kumar Dubey
+ */
 'use client';
 
 import { useMemo, useState } from 'react';

@@ -1,3 +1,7 @@
+// Unit tests for bfs.go in the bfs package.
+//
+// Author: Animesh Kumar Dubey
+
 package bfs
 
 import (

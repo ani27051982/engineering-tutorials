@@ -8,6 +8,8 @@
  * import { DynamicArray, mergeSort, bfs } from './index.js';
  *
  * @module tutorials-dsa-nodejs
+ *
+ * @author Animesh Kumar Dubey
  */
 export * from './datastructures/index.js';
 export * from './algorithms/index.js';

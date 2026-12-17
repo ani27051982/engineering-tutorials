@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.bitmanipulation.bitmasksubsets`."""
+"""Unit tests for :mod:`algorithms.bitmanipulation.bitmasksubsets`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

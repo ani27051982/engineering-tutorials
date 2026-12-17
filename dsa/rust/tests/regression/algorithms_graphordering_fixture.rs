@@ -1,6 +1,8 @@
 //! `algorithms/graphordering.json`: both topological sorts (`topological`:
 //! `kahn` and `dfs`, `[]` on a cycle) and both SCC algorithms
 //! (`strongly_connected_components`, normalised). `Err` is `"error"`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::core_regression_helpers::{groups, name, or_error, vertex_count};
 use crate::support::{field, list, load, weighted_edges};

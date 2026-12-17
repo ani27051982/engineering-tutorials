@@ -5,6 +5,8 @@
  * real route handlers in-process, their Set-Cookie headers fill a cookie
  * jar, and that jar backs the real middleware and the `cookies()` that the
  * dashboard Server Component reads.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

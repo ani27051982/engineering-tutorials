@@ -7,6 +7,8 @@
 //! * [`fibonacci_memo`]: top-down, the recursion plus a cache. O(n).
 //! * [`fibonacci_bottom_up`]: tabulation collapsed to two variables. O(n)
 //!   time, O(1) space.
+//!
+//! Author: Animesh Kumar Dubey
 
 /// Largest `n` whose Fibonacci number fits in a `u64` (fib(93) ≈ 1.2e19).
 pub const MAX_FIBONACCI_N: u32 = 93;

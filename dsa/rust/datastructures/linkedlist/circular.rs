@@ -25,6 +25,8 @@
 //! The nodes live in a `Vec` arena, as in the other linked lists (see
 //! [`super`]); a ring of `Box`es cannot exist at all, since the last node
 //! would have to own the first.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::DsaError;
 use std::num::NonZeroUsize;

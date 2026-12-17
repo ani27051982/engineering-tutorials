@@ -11,6 +11,8 @@ import java.util.List;
  * <p>O(log i) comparisons where {@code i} is the answer's position, O(1) extra space. Better than
  * plain binary search when the target is near the front, and it works on lists whose length is
  * unknown or unbounded. Timsort's galloping mode uses the same idea.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class ExponentialSearch {
 

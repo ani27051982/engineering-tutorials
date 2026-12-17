@@ -1,4 +1,6 @@
 # Unit tests: algorithms/twopointers/validpalindrome (is_palindrome)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("is_palindrome ignores case and non-alphanumerics", {
   expect_true(is_palindrome("A man, a plan, a canal: Panama"))

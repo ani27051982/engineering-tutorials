@@ -2,6 +2,8 @@
 
 The generic ``CommandHistory`` from the command tutorial works unchanged on a
 completely different receiver: the ``Order`` from the state tutorial.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

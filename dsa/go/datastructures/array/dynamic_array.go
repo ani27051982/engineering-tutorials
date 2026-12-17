@@ -5,6 +5,8 @@
 // Growth policy, shared by every language in the tutorials repo:
 // capacity starts at 4, doubles when a write finds the array full, and never
 // shrinks.
+//
+// Author: Animesh Kumar Dubey
 package array
 
 import (

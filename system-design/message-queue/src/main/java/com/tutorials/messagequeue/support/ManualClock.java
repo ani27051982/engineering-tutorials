@@ -12,6 +12,8 @@ import java.time.ZoneOffset;
  *
  * <p>Injecting a clock instead of calling {@code Instant.now()} makes every time-based
  * decision (timeouts, expiry, retention) reproducible, which the golden-file tests depend on.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class ManualClock extends Clock {
 

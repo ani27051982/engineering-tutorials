@@ -6,6 +6,8 @@
 # Inputs are plain values (n, edges); edges are undirected. The adjacency
 # lists come from algorithms/graphutil/adjacency.R and the priority queue is
 # GraphMinHeap from algorithms/graphutil/graph_min_heap.R.
+#
+# Author: Animesh Kumar Dubey
 
 #' Minimum spanning forest by Prim's algorithm (lazy version, binary heap).
 #'

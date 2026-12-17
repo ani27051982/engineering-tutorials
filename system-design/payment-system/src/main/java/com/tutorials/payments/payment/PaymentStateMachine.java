@@ -19,6 +19,8 @@ import java.util.Set;
  * The capture is posted to the ledger on the one transition into {@code SUCCEEDED}, so a
  * duplicated webhook or a second lookup, which find the payment already succeeded, can
  * never post it twice.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class PaymentStateMachine {
 

@@ -1,3 +1,9 @@
+/**
+ * Authentication service that checks demo credentials, holds the signed-in user
+ * in a signal and persists it in sessionStorage.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Injectable, computed, signal } from '@angular/core';
 
 import { DEMO_ACCOUNTS, User, authenticate } from '../core/logic/auth';

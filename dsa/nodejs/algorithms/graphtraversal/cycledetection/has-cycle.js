@@ -2,6 +2,8 @@
  * Cycle detection in directed and undirected multigraphs.
  *
  * @module algorithms/graphtraversal/cycledetection/has-cycle
+ *
+ * @author Animesh Kumar Dubey
  */
 import { buildAdjacencyList } from '../../graphutil/adjacency.js';
 

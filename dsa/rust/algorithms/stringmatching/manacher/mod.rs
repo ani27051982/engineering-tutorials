@@ -4,6 +4,8 @@
 //! 2n - 1 centres is O(n²); Manacher reuses the mirror image of positions
 //! inside the rightmost palindrome found so far, the same trick as the
 //! Z-algorithm's Z-box.
+//!
+//! Author: Animesh Kumar Dubey
 
 /// The longest palindromic substring of `s`, the **leftmost** one on ties;
 /// `""` for `""`. Byte by byte (the strings in this course are ASCII).

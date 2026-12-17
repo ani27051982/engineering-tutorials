@@ -17,6 +17,8 @@
 //! `support.rs` (`use crate::support::{load, run_scripts, ...};`).
 //!
 //! Run with `make test-regression` or `cargo test --test regression`.
+//!
+//! Author: Animesh Kumar Dubey
 
 mod support;
 

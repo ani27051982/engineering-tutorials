@@ -1,3 +1,9 @@
+/**
+ * Helper that wraps a one-shot request observable in a loading, error and data
+ * state, with an initial loading value for toSignal.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Observable, catchError, map, of, startWith } from 'rxjs';
 
 /** What a template needs to show a request: still loading, failed, or the data. */

@@ -1,3 +1,9 @@
+/**
+ * Async what's new route page that awaits searchParams for the greeting name,
+ * logs a visit with after() and renders the demos.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { Metadata } from 'next';
 import { after } from 'next/server';
 import { FRAMEWORK_TITLE } from '@/layout/site';

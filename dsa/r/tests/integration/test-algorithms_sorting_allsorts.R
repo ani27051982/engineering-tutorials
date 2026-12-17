@@ -1,5 +1,7 @@
 # Integration: all 11 sorting lessons agree with each other on seeded random
 # inputs, and the six stable sorts' `*_by_key` variants agree on records.
+#
+# Author: Animesh Kumar Dubey
 
 core_all_sorts <- list(
   bubble_sort = bubble_sort, selection_sort = selection_sort, insertion_sort = insertion_sort,

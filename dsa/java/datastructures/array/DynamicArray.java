@@ -25,6 +25,8 @@ import java.util.Objects;
  * shift; indexOf O(n). Space O(capacity).
  *
  * @param <T> element type; {@code null} elements are allowed
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class DynamicArray<T> {
 

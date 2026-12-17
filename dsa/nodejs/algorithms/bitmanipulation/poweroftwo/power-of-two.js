@@ -2,6 +2,8 @@
  * Power-of-two test with a single bit trick.
  *
  * @module algorithms/bitmanipulation/poweroftwo/power-of-two
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

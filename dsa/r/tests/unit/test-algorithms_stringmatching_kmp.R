@@ -1,4 +1,6 @@
 # Unit tests: algorithms/stringmatching/kmp (prefix_function, kmp_search)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("prefix_function gives the longest proper border lengths", {
   expect_identical(prefix_function(""), numeric(0))

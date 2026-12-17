@@ -1,4 +1,6 @@
 # Unit tests: Backend for Frontend (one catalog, a mobile and a web BFF).
+#
+# Author: Animesh Kumar Dubey
 
 product <- function(id, category, stock) {
   list(id = id, name = paste0("name-", id), description = paste("about", id), price_cents = 1000L,

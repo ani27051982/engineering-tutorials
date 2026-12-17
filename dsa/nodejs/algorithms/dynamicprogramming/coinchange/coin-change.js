@@ -2,6 +2,8 @@
  * Coin change (minimum number of coins), bottom-up dynamic programming.
  *
  * @module algorithms/dynamicprogramming/coinchange/coin-change
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

@@ -1,3 +1,9 @@
+/**
+ * Filter button bar for All, Active and Completed todos, using an input and
+ * output pair for two-way binding.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NgFor } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 

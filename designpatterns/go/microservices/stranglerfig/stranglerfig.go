@@ -12,6 +12,8 @@
 // Prefixes match on path-segment boundaries and the longest one wins,
 // exactly like the API gateway's router. Rollback removes a prefix: legacy is
 // back at once. Behaviour matches fixtures/regression/stranglerfig.json.
+//
+// Author: Animesh Kumar Dubey
 package stranglerfig
 
 import (

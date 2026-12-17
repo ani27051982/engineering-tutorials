@@ -2,6 +2,8 @@
  * The catalogue page with its real getServerSideProps: products are read
  * from data/products.json on the "server" (the test process), passed as
  * props, and the page is rendered with them, as Next.js does per request.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

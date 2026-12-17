@@ -1,4 +1,6 @@
 // Unit tests for datastructures/queue: circular-buffer Queue in isolation.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { Queue, INITIAL_QUEUE_CAPACITY } from '../../../../datastructures/queue/queue.js';

@@ -2,6 +2,8 @@
 
 The consumer must see each event exactly once even though the relay may
 publish an event more than once (at-least-once delivery).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

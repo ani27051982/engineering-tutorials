@@ -14,6 +14,8 @@
 // Every step that runs is logged in ExportResult.Steps; a hook that returns
 // no lines counts as skipped and is not logged. Results match
 // fixtures/regression/templatemethod.json.
+//
+// Author: Animesh Kumar Dubey
 package templatemethod
 
 import (

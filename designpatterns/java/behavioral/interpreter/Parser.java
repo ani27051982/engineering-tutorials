@@ -11,6 +11,8 @@ import java.util.List;
  * unary      := "-" unary | primary           binds tightest
  * primary    := NUMBER | IDENTIFIER | "(" expression ")"
  * </pre>
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Parser {
 

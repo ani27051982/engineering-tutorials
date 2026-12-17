@@ -1,3 +1,7 @@
+// Unit tests for max_area.go in the containerwithmostwater package.
+//
+// Author: Animesh Kumar Dubey
+
 package containerwithmostwater
 
 import "testing"

@@ -1,4 +1,6 @@
 # Unit tests: algorithms/greedy/jobsequencing (job_sequencing)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("job_sequencing schedules by profit into the latest free slot", {
   jobs <- list(list("a", 2, 100), list("b", 1, 19), list("c", 2, 27), list("d", 1, 25), list("e", 3, 15))

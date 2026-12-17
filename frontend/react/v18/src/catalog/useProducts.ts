@@ -1,3 +1,9 @@
+/**
+ * Hook that loads products once in an effect with an AbortController and
+ * returns a loading, error or ready state.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useEffect, useState } from 'react';
 import type { Product } from '../logic/catalog';
 import { fetchProducts } from './productsApi';

@@ -1,4 +1,7 @@
-"""Unit tests for the functions in :mod:`datastructures.string.string_functions`."""
+"""Unit tests for the functions in :mod:`datastructures.string.string_functions`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

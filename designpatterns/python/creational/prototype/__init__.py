@@ -1,4 +1,7 @@
-"""Prototype pattern: deep-cloning ``Document`` templates and a ``PrototypeRegistry``."""
+"""Prototype pattern: deep-cloning ``Document`` templates and a ``PrototypeRegistry``.
+
+Author: Animesh Kumar Dubey
+"""
 
 from creational.prototype.document import (
     Document,

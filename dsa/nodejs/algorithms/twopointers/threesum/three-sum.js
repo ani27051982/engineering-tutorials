@@ -2,6 +2,8 @@
  * Three sum: all distinct value triplets with a given sum, by sorting plus two pointers.
  *
  * @module algorithms/twopointers/threesum/three-sum
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

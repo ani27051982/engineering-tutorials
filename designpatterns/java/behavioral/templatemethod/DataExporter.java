@@ -20,6 +20,8 @@ import java.util.List;
  * <p>Subclasses must implement the primitive operation {@link #formatRow(List)} and may override the
  * hooks {@link #headerLines(List)} and {@link #footerLines(int)}. Behaviour matches
  * {@code templatemethod.json}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public abstract class DataExporter {
 

@@ -1,3 +1,9 @@
+/**
+ * TypeORM entity for the per-user todo table, plus a mapper that strips the
+ * owner field from responses.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 import { Todo } from '../logic/todos';
 

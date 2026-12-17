@@ -13,6 +13,8 @@ import java.util.Map;
  * nothing, so two writers can never both act on the same stale state.
  *
  * @param <E> event type
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class EventStore<E> {
 

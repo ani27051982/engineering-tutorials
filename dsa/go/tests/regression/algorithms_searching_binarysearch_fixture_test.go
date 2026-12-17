@@ -1,5 +1,9 @@
 //go:build regression
 
+// Regression tests: algorithms searching binarysearch fixture.
+//
+// Author: Animesh Kumar Dubey
+
 package regression
 
 import (

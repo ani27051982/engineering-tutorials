@@ -1,4 +1,6 @@
 # Regression: fixtures/regression/logaggregation.json.
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("logaggregation")
 

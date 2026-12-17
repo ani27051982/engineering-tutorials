@@ -1,4 +1,6 @@
 // Unit tests: creational/prototype
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Document, PrototypeRegistry, UnknownPrototypeError } from '../../creational/prototype/document-prototype.js';

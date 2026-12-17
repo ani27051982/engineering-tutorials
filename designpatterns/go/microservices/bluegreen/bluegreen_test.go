@@ -1,3 +1,7 @@
+// Unit tests for bluegreen.go in the bluegreen package.
+//
+// Author: Animesh Kumar Dubey
+
 package bluegreen_test
 
 import (

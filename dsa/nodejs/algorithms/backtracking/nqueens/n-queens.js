@@ -2,6 +2,8 @@
  * N-Queens by backtracking: one queen per row, O(1) attack checks with column and diagonal flags.
  *
  * @module algorithms/backtracking/nqueens/n-queens
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

@@ -1,6 +1,8 @@
 # Integration 5: dynamic programming cross-checked against brute force on
 # seeded random small inputs. Brute force is slow but obviously correct,
 # which makes it the perfect oracle for small cases.
+#
+# Author: Animesh Kumar Dubey
 
 #' Fewest coins by trying every multiset of coins up to `amount` coins (BFS over amounts).
 brute_coin_change <- function(coins, amount) {

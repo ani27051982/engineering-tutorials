@@ -11,6 +11,8 @@ import java.util.function.Consumer;
  * <p>The id is recorded only after the handler succeeds: if the handler throws, a redelivery gets
  * another chance. In a real service the "seen ids" set lives in the same database transaction as
  * the handler's own writes.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class IdempotentConsumer {
 

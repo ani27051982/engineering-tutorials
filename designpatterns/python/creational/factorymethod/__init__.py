@@ -1,4 +1,7 @@
-"""Factory Method pattern: ``NotificationFactory`` builds notifiers by channel name."""
+"""Factory Method pattern: ``NotificationFactory`` builds notifiers by channel name.
+
+Author: Animesh Kumar Dubey
+"""
 
 from creational.factorymethod.notification_factory import (
     EmailNotifier,

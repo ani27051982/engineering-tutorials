@@ -1,4 +1,7 @@
-"""Unit tests for Event Sourcing (microservices/eventsourcing)."""
+"""Unit tests for Event Sourcing (microservices/eventsourcing).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

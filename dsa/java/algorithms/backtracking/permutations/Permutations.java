@@ -5,6 +5,8 @@ import java.util.List;
 
 /**
  * All permutations of a list by backtracking with a {@code used[]} array. O(n * n!) time.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Permutations {
 

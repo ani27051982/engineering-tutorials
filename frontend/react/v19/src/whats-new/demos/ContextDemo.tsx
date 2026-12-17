@@ -1,3 +1,9 @@
+/**
+ * Demo rendering a context directly as a provider and reading the theme with
+ * use after a conditional early return.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { createContext, use, useState } from 'react';
 
 /** The theme for this demo. */

@@ -1,6 +1,10 @@
 package microservices.circuitbreaker;
 
-/** The three states of a {@link CircuitBreaker}. */
+/**
+ * The three states of a {@link CircuitBreaker}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public enum CircuitState {
     /** Normal operation: calls go through, consecutive failures are counted. */
     CLOSED,

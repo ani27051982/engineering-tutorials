@@ -1,3 +1,9 @@
+/**
+ * Demo rendering a dashed SVG circle with camelCase attributes and listing the
+ * attribute names React wrote to the DOM.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { Component } from 'react';
 
 /**

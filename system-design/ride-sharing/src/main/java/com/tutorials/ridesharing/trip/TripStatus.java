@@ -1,6 +1,11 @@
 package com.tutorials.ridesharing.trip;
 
-/** The states of a trip (example 4). {@link #COMPLETED} and {@link #CANCELLED} are final. */
+/**
+ * The states of a trip (example 4). {@link #COMPLETED} and {@link #CANCELLED}
+ * are final.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public enum TripStatus {
     /** The rider asked; no driver holds the trip yet. */
     REQUESTED,

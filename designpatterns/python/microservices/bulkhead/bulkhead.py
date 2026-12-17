@@ -17,6 +17,8 @@ which is how the queue becomes visible in a deterministic, single-threaded
 lesson. :meth:`Bulkhead.execute` is the wrapper for an ordinary synchronous
 call: a caller that cannot wait is rejected instead of queued. Behaviour
 matches ``fixtures/regression/bulkhead.json``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

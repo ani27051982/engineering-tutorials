@@ -16,6 +16,8 @@
  * `fixtures/regression/distributedtracing.json`.
  *
  * @module microservices/distributedtracing/distributed-tracing
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Name of the W3C trace-context header (looked up case-insensitively). */

@@ -1,6 +1,8 @@
 //! Named regressions for the algorithms: one test per bug that is easy to
 //! reintroduce. Each test name states the bug it guards against, and the
 //! comment says how the buggy version would fail.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::with_small_stack;
 use dsa::algorithms::dynamicprogramming::fibonacci::{fibonacci_bottom_up, fibonacci_memo};

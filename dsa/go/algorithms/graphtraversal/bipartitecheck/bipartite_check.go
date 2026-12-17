@@ -1,5 +1,7 @@
 // Package bipartitecheck decides whether an undirected graph is bipartite
 // (2-colourable) and returns a canonical 2-colouring when it is.
+//
+// Author: Animesh Kumar Dubey
 package bipartitecheck
 
 import "tutorials/dsa/algorithms/graphutil"

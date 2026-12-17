@@ -1,3 +1,7 @@
+// Unit tests for activity_selection.go in the activityselection package.
+//
+// Author: Animesh Kumar Dubey
+
 package activityselection
 
 import (

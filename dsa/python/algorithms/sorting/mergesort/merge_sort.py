@@ -2,6 +2,8 @@
 
 Written bottom-up (merge runs of width 1, 2, 4, ...) so there is no recursion
 at all, and therefore no recursion-depth limit. Returns a NEW list.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

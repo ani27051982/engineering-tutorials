@@ -1,4 +1,7 @@
-"""Unit tests for example 3: idempotency keys."""
+"""Unit tests for example 3: idempotency keys.
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

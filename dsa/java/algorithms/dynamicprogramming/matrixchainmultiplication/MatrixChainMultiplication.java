@@ -5,6 +5,8 @@ package algorithms.dynamicprogramming.matrixchainmultiplication;
  * Matrix multiplication is associative, so every parenthesisation gives the same product,
  * but the number of scalar multiplications can differ by orders of magnitude.
  * O(n^3) time, O(n^2) space for n matrices.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class MatrixChainMultiplication {
 

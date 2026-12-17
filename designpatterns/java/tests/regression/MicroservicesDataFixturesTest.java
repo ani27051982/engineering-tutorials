@@ -41,6 +41,8 @@ import org.junit.jupiter.api.TestFactory;
 /**
  * databaseperservice.json, cqrs.json, eventsourcing.json, idempotentconsumer.json and
  * deadletterqueue.json: every case is an operation script; results are compared as JSON.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class MicroservicesDataFixturesTest {

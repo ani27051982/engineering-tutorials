@@ -1,4 +1,6 @@
 # Unit tests: datastructures/binarytree (BinaryTree)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("the empty tree has no nodes and no LCA", {
   for (input in list(list(), list(NULL), c(NA, NA))) {

@@ -3,6 +3,8 @@ package algorithms.divideandconquer.quickselect;
 /**
  * Quickselect: the k-th smallest value without sorting everything, by partitioning like
  * quicksort but continuing into one side only. O(n) average, O(n^2) worst case.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class QuickSelect {
 

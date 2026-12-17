@@ -9,6 +9,8 @@ import java.util.Map;
  *
  * <p>{@link #toString()} returns the canonical, fully parenthesised text; parsing it again gives an
  * equal tree.
+ *
+ * @author Animesh Kumar Dubey
  */
 public sealed interface Expression permits Number, Variable, Negate, Add, Subtract, Multiply, Divide {
 

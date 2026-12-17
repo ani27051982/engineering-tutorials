@@ -8,6 +8,8 @@ algorithms:   how a geohash is built, the nearest-k search next to a cell edge, 
 Geohash bits and cell boxes are computed with the same rules as Geohash.java; search
 results, driver cells, matches and surge numbers are read from
 ride-sharing/tests/regression/golden/*.json.
+
+Author: Animesh Kumar Dubey
 """
 
 from render_diagrams import INK, PAL, QUIET, WHITE, Canvas, box, chip, golden, legend, zone

@@ -7,6 +7,8 @@
 #
 # Writes use "detach, modify, re-attach" so R updates the list in place;
 # see the performance note in datastructures/array/dynamic_array.R.
+#
+# Author: Animesh Kumar Dubey
 
 #' Last-in, first-out stack.
 #'

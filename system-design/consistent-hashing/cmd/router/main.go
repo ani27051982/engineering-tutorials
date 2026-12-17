@@ -8,6 +8,8 @@
 // The ring lives in this process's memory; in production its membership
 // would come from a coordination service (ZooKeeper, etcd, Consul) or a
 // gossip protocol so that every router and client sees the same nodes.
+//
+// Author: Animesh Kumar Dubey
 package main
 
 import (

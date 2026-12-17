@@ -1,4 +1,7 @@
-"""Template Method pattern: a data exporter whose algorithm is fixed and whose steps vary."""
+"""Template Method pattern: a data exporter whose algorithm is fixed and whose steps vary.
+
+Author: Animesh Kumar Dubey
+"""
 
 from behavioral.templatemethod.exporter import (
     CsvExporter,

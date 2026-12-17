@@ -12,7 +12,11 @@ import java.util.Map;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Example 1: geohash encoding, decoding and neighbouring cells. */
+/**
+ * Example 1: geohash encoding, decoding and neighbouring cells.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class GeohashTest {
 

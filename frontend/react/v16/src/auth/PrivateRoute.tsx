@@ -1,3 +1,9 @@
+/**
+ * React Router 5 route guard that renders its children when signed in or
+ * redirects to /login.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { type ReactNode } from 'react';
 import { Redirect, Route, type RouteProps } from 'react-router-dom';
 import { useSession } from './session';

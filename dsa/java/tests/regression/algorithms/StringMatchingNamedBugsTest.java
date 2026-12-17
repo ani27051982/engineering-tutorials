@@ -12,7 +12,11 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Named regressions for the string-matching lessons. */
+/**
+ * Named regressions for the string-matching lessons.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class StringMatchingNamedBugsTest {
 

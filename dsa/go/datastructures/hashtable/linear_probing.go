@@ -1,3 +1,8 @@
+// Int-to-int open-addressing hash table with linear probing, tombstones for
+// removals and rebuilding to keep a quarter of slots empty.
+//
+// Author: Animesh Kumar Dubey
+
 package hashtable
 
 // slotState says what a slot of a LinearProbingHashTable holds.

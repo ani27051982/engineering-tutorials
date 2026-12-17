@@ -8,6 +8,8 @@
 //!
 //! In Rust an adapter is usually a small wrapper struct (a "newtype") that
 //! implements the target trait by delegating to the wrapped value.
+//!
+//! Author: Animesh Kumar Dubey
 
 /// The interface the rest of the program is written against.
 pub trait TemperatureSensor {

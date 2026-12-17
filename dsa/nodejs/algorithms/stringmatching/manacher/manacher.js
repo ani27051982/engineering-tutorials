@@ -2,6 +2,8 @@
  * Manacher's algorithm: the longest palindromic substring in linear time.
  *
  * @module algorithms/stringmatching/manacher/manacher
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

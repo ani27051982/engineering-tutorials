@@ -11,6 +11,8 @@ import java.util.NoSuchElementException;
  * every API that takes an iterator. {@link #hasNext()} never advances.
  *
  * @param <T> element type
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class ForwardIterator<T> implements Iterator<T> {
 

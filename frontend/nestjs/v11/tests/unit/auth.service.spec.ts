@@ -1,3 +1,8 @@
+/**
+ * Unit tests for auth.service.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { AuthService } from '../../src/auth/auth.service';

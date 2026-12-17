@@ -1,4 +1,7 @@
-"""Named regressions for union-find: the exact union-by-rank rule decides the roots."""
+"""Named regressions for union-find: the exact union-by-rank rule decides the roots.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

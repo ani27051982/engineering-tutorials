@@ -14,6 +14,8 @@
  * Invariants: `0 <= count <= capacity`, `0 <= head < capacity`.
  *
  * @module datastructures/queue/queue
+ *
+ * @author Animesh Kumar Dubey
  */
 import { EmptyCollectionError } from '../errors.js';
 

@@ -3,6 +3,8 @@
 //! Build a max-heap inside the array, then repeatedly swap the maximum to
 //! the end and restore the heap on the shrinking prefix. O(n log n) in every
 //! case, O(1) extra space, not stable.
+//!
+//! Author: Animesh Kumar Dubey
 
 /// Heap sort: returns a new sorted `Vec`; the input is not modified.
 ///

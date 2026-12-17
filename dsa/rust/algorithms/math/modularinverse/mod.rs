@@ -3,6 +3,8 @@
 //! The `x` with `a·x ≡ 1 (mod m)`: division in modular arithmetic. It
 //! exists exactly when `gcd(a, m) = 1`, and the extended Euclidean
 //! algorithm finds it in O(log m).
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

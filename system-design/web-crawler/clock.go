@@ -5,6 +5,8 @@
 //
 // Every source of non-determinism is injected (the Clock, the Fetcher), so a
 // whole crawl can be replayed exactly in tests and golden files.
+//
+// Author: Animesh Kumar Dubey
 package crawler
 
 import (

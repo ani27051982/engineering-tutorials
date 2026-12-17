@@ -1,3 +1,9 @@
+// Sentinel errors for the package plus ShipWithinDays, which binary searches
+// the smallest ship capacity that delivers all packages in order within the
+// given days.
+//
+// Author: Animesh Kumar Dubey
+
 package binarysearchonanswer
 
 import (

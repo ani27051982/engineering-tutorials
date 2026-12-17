@@ -1,4 +1,6 @@
 // Unit tests for algorithms/graphtraversal/dfs (ported from the old Graph#dfs tests).
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { dfs } from '../../../../../algorithms/graphtraversal/dfs/dfs.js';

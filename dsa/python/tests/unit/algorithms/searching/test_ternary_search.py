@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.searching.ternarysearch`."""
+"""Unit tests for :mod:`algorithms.searching.ternarysearch`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

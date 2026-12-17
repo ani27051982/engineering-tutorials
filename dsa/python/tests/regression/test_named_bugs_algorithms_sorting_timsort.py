@@ -1,4 +1,7 @@
-"""Named regression: Timsort may reverse only STRICTLY descending runs."""
+"""Named regression: Timsort may reverse only STRICTLY descending runs.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

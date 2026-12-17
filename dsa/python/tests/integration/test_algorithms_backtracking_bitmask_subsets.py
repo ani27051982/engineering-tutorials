@@ -3,6 +3,8 @@
 * Both subset generators produce the same 2^n subsets (only the order differs);
 * every n-queens solution is a permutation of 0..n-1, and filtering all permutations by
   the diagonal rule finds exactly the n-queens solutions, in the same order.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

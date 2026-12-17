@@ -1,4 +1,7 @@
-"""Unit tests for CQRS (microservices/cqrs)."""
+"""Unit tests for CQRS (microservices/cqrs).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

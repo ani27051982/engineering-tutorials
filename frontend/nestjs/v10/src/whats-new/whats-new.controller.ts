@@ -1,3 +1,9 @@
+/**
+ * Public NestJS controller demonstrating NestJS 10 features: the feature list,
+ * SWC build check, Node runtime check and a cached clock.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { CacheInterceptor, CacheTTL } from '@nestjs/cache-manager';
 import { Controller, Get, UseInterceptors } from '@nestjs/common';
 import { Public } from '../auth/public.decorator';

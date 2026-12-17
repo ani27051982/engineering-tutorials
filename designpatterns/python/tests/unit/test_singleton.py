@@ -1,4 +1,7 @@
-"""Unit tests for the Singleton pattern (creational/singleton)."""
+"""Unit tests for the Singleton pattern (creational/singleton).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

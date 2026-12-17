@@ -9,6 +9,8 @@ package com.tutorials.payments.reconciliation;
  * @param ledgerMinor    amount in our ledger (0 if absent)
  * @param providerMinor  amount in the report (0 if absent)
  * @param note           details (currency or type mismatch)
+ *
+ * @author Animesh Kumar Dubey
  */
 public record Discrepancy(Kind kind, String externalId, String reference, long ledgerMinor, long providerMinor,
                           String note) {

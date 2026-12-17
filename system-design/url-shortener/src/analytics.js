@@ -8,6 +8,8 @@
  * in-memory version keeps the same shape: `record` is the event, the
  * summary is the aggregated read model.
  * @module analytics
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { systemClock } from './clock.js';

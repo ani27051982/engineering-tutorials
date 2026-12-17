@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: bff discovery composition.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

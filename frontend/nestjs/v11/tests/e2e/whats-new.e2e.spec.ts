@@ -1,3 +1,8 @@
+/**
+ * End-to-end tests for whats-new.e2e.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { createApp } from '../support/app';

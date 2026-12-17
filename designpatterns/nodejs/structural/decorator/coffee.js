@@ -9,6 +9,8 @@
  * Prices are integer cents and match `fixtures/regression/decorator.json`.
  *
  * @module structural/decorator/coffee
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Base prices in cents. */

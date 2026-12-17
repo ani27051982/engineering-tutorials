@@ -6,6 +6,8 @@
 //! on Tarjan's stack. A vertex whose `low` equals its own `index` is the
 //! root of an SCC, and that SCC is everything above it on the stack.
 //! O(V + E), one pass, no transposed graph.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::algorithms::graphutil::{adjacency, Edge};
 use crate::DsaError;

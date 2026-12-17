@@ -3,6 +3,8 @@
 //! The relay's publisher is the in-process event bus. A billing consumer
 //! subscribes to `order.placed` and must process every order exactly once,
 //! even though the outbox only guarantees *at least once* delivery.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::RefCell;
 use std::rc::Rc;

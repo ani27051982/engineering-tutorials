@@ -2,6 +2,8 @@
 # sorted-search lesson; jump, interpolation and exponential search must agree
 # with binary_search (leftmost index or -1), and lower_bound with the count of
 # smaller values.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("every sorted search agrees with binary_search on seeded random data", {
   set.seed(314)

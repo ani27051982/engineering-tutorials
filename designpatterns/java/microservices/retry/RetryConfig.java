@@ -10,6 +10,8 @@ package microservices.retry;
  * @param baseDelayMillis first wait in milliseconds, not negative
  * @param multiplier growth factor per retry, at least 1
  * @param maxDelayMillis cap on any single wait, at least {@code baseDelayMillis}
+ *
+ * @author Animesh Kumar Dubey
  */
 public record RetryConfig(int maxAttempts, long baseDelayMillis, long multiplier, long maxDelayMillis) {
 

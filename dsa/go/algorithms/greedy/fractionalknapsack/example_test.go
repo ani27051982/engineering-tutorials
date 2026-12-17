@@ -1,3 +1,8 @@
+// Runnable examples for the fractionalknapsack package, shown in its Go
+// documentation and checked by go test.
+//
+// Author: Animesh Kumar Dubey
+
 package fractionalknapsack_test
 
 import (

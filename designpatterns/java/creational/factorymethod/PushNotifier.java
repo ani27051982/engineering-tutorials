@@ -1,6 +1,11 @@
 package creational.factorymethod;
 
-/** Sends push notifications to a device token. Formats as {@code [PUSH] to <to>: <message>}. */
+/**
+ * Sends push notifications to a device token. Formats as {@code [PUSH] to <to>:
+ * <message>}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class PushNotifier implements Notifier {
 
     /** Creates a push notifier. */

@@ -1,6 +1,8 @@
 /**
  * Integration: the real service on a 127.0.0.1 node:http server, with live
  * Server-Sent Events streams, offline sync, receipts and presence together.
+ *
+ * @author Animesh Kumar Dubey
  */
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';

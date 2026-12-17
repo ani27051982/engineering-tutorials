@@ -1,3 +1,9 @@
+/**
+ * Server Component form whose action is the signOut Server Action, submitted
+ * with a pending-aware button.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { signOut } from './actions';
 import { SubmitButton } from './SubmitButton';
 

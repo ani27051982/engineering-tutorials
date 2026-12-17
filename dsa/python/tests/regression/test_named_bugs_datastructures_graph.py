@@ -1,4 +1,7 @@
-"""Named regressions for the graph data structure (both representations)."""
+"""Named regressions for the graph data structure (both representations).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

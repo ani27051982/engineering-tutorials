@@ -2,6 +2,8 @@
 //! other O(n log n) / O(n) lessons checked against slow, obviously correct
 //! brute force on small seeded random inputs. LIS's brute force enumerates
 //! subsequences with the bitmask subsets lesson.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::algorithms::bitmanipulation::bitmasksubsets::bitmask_subsets;

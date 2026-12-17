@@ -17,6 +17,11 @@ import microservices.sidecar.SidecarConfig;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Unit tests for Sidecar.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class SidecarTest {
 

@@ -1,4 +1,7 @@
-"""Sudoku solver: fill empty cells one by one, backtracking on dead ends."""
+"""Sudoku solver: fill empty cells one by one, backtracking on dead ends.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

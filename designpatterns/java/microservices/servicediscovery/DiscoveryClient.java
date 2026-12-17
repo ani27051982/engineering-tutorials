@@ -10,6 +10,8 @@ import java.util.Map;
  * <p>One counter per service, so traffic to {@code orders} does not shift which {@code users}
  * instance is picked next. The index is {@code counter % healthy.size()} against the
  * <em>current</em> healthy list, so it stays valid when instances expire or join.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class DiscoveryClient {
 

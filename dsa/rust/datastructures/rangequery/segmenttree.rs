@@ -21,6 +21,8 @@
 //! | build | O(n) |
 //! | `range_sum`, `range_min`, `update` | O(log n) |
 //! | `get`, `len` | O(1) |
+//!
+//! Author: Animesh Kumar Dubey
 
 use super::{check_index, check_range, InvalidRange};
 use crate::DsaError;

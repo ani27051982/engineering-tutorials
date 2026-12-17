@@ -1,3 +1,7 @@
+// Unit tests for bucket_sort.go in the bucketsort package.
+//
+// Author: Animesh Kumar Dubey
+
 package bucketsort
 
 import (

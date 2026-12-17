@@ -3,6 +3,8 @@
 The chain only exposes ``next_handler()``. Collecting the handlers into a list
 lets a ``ForwardIterator`` and a ``FilterIterator`` walk them, and the first
 handler the filter yields must be exactly the one the chain itself picks.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

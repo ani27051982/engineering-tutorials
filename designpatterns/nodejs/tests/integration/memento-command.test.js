@@ -1,6 +1,8 @@
 // Integration: the command lesson's CommandHistory drives the memento Editor.
 // Each command saves a snapshot before it runs and restores it on undo, so no
 // command needs its own inverse: the memento does that work.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CommandHistory } from '../../behavioral/command/text-editor.js';

@@ -1,4 +1,7 @@
-"""Unit tests for :class:`datastructures.binarytree.BinaryTree`."""
+"""Unit tests for :class:`datastructures.binarytree.BinaryTree`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

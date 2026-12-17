@@ -2,6 +2,8 @@
  * Remove duplicates from a sorted array with a slow and a fast pointer.
  *
  * @module algorithms/twopointers/removeduplicates/remove-duplicates
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

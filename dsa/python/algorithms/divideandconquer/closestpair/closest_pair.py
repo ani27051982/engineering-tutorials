@@ -1,4 +1,7 @@
-"""Closest pair of points in the plane by divide and conquer."""
+"""Closest pair of points in the plane by divide and conquer.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

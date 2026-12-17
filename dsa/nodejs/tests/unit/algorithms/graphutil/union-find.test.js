@@ -1,4 +1,6 @@
 // Unit tests for algorithms/graphutil/union-find (support code for Kruskal).
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { UnionFind } from '../../../../algorithms/graphutil/union-find.js';

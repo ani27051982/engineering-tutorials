@@ -1,4 +1,7 @@
-"""Named regression: Tarjan's low-link may only use vertices still on the stack."""
+"""Named regression: Tarjan's low-link may only use vertices still on the stack.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

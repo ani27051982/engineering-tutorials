@@ -14,6 +14,8 @@
 //! | `regular` | `unit * qty` |
 //! | `percentage` | `(base * (100 - p) + 50) / 100`, i.e. round half up |
 //! | `bulk` | `(unit - discount) * qty` when `qty >= threshold`, else `unit * qty` |
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::BTreeMap;
 use std::fmt;

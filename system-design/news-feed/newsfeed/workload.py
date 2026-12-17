@@ -6,6 +6,8 @@ against each strategy, and the work counters are compared. The graph has a few
 handful of others, which is the skew that makes the choice interesting.
 
 Run ``python3 -m newsfeed.workload`` to print the comparison table.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

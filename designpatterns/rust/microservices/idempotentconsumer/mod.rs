@@ -35,6 +35,8 @@
 //! assert_eq!(billing.handle(&Message::new("m1", "500")), Ok(false)); // duplicate
 //! assert_eq!(billing.value("acct-1"), 500);
 //! ```
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fmt;

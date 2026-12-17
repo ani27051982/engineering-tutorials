@@ -1,6 +1,8 @@
 /**
  * Sign-in, the guard and the dashboard together: the session service, the
  * guard on the lazy dashboard route, and the orders loaded over HTTP.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { TestBed } from '@angular/core/testing';
 

@@ -2,6 +2,8 @@
  * Longest common subsequence (length), bottom-up dynamic programming.
  *
  * @module algorithms/dynamicprogramming/longestcommonsubsequence/longest-common-subsequence
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

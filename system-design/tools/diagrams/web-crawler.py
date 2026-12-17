@@ -6,6 +6,8 @@ and the web, and where robots.txt and duplicate detection sit.
 algorithms: the per-host politeness schedule, URL normalisation examples and
 two SimHash fingerprints. Every number is read from the folder's golden files
 (frontier_politeness.json, normalize.json, simhash.json, crawl_site.json).
+
+Author: Animesh Kumar Dubey
 """
 
 from render_diagrams import PAL, QUIET, WHITE, Canvas, box, chip, golden, legend, wrap, zone

@@ -1,6 +1,8 @@
 # Regression: fixtures/regression/healthcheck.json.
 # Components get scripted checks ("UP", "DOWN" or "THROW"); "runs" counts how
 # often a component's check really ran (the TTL cache skips runs).
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("healthcheck")
 

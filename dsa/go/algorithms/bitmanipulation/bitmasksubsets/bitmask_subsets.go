@@ -1,5 +1,7 @@
 // Package bitmasksubsets lists every subset of a slice by counting through
 // bit masks: bit i of the mask says whether items[i] is in the subset.
+//
+// Author: Animesh Kumar Dubey
 package bitmasksubsets
 
 import (

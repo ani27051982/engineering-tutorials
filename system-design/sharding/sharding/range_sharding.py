@@ -14,6 +14,8 @@ sharding avoids that at the cost of losing range scans.
 Representation: a sorted list of split points ``splits`` and one more shard
 than splits. Shard ``i`` owns ``splits[i-1] <= key < splits[i]``: each range
 includes its lower bound and excludes its upper bound.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

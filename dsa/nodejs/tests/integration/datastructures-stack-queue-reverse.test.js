@@ -1,4 +1,6 @@
 // Integration 4a: reverse a queue (including a wrapped circular buffer) with the tutorial stack.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { Stack } from '../../datastructures/stack/stack.js';

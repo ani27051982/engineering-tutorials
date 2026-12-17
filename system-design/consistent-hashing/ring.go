@@ -1,3 +1,8 @@
+// Consistent-hash ring with virtual nodes, supporting node add and remove, key
+// lookup, replica preference lists and per-node ring shares.
+//
+// Author: Animesh Kumar Dubey
+
 package chash
 
 import (

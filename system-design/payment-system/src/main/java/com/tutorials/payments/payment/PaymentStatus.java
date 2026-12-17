@@ -1,6 +1,11 @@
 package com.tutorials.payments.payment;
 
-/** The states of a payment (example 3). {@link #FAILED} and {@link #REFUNDED} are final. */
+/**
+ * The states of a payment (example 3). {@link #FAILED} and {@link #REFUNDED}
+ * are final.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public enum PaymentStatus {
     /** Recorded, not yet sent to the provider. */
     CREATED,

@@ -17,6 +17,8 @@ event. Here the broker sits in between:
 Patterns are dot-separated; ``*`` matches exactly one segment, so
 ``orders.*`` matches ``orders.created`` but not ``orders.created.eu``.
 Behaviour matches ``fixtures/regression/pubsub.json``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

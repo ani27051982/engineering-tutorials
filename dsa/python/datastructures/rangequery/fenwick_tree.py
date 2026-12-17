@@ -17,6 +17,8 @@ The public API is 0-based like the rest of the repo: index ``i`` maps to
 internal position ``i + 1``. ``prefix_sum(i)`` is INCLUSIVE:
 ``a[0] + ... + a[i]``. A plain copy of the values is kept so that
 ``update`` (assignment) can be done as ``add(i, value - a[i])``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

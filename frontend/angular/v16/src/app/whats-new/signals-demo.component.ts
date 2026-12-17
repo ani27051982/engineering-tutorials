@@ -1,3 +1,9 @@
+/**
+ * Demo of signal, computed and effect with a counter, derived doubled and
+ * parity values, and an effect log.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NgFor } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, signal } from '@angular/core';
 

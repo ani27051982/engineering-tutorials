@@ -1,6 +1,10 @@
 package behavioral.mediator;
 
-/** Thrown when a user is, or is not, in the room against the rules. */
+/**
+ * Thrown when a user is, or is not, in the room against the rules.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class MembershipException extends IllegalStateException {
 
     private static final long serialVersionUID = 1L;

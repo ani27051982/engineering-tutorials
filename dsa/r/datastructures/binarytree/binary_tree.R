@@ -17,6 +17,8 @@
 #
 # Invariant: `root` is NULL exactly when the tree is empty; the structure is
 # a tree (every node is reachable from the root along exactly one path).
+#
+# Author: Animesh Kumar Dubey
 
 #' Turn a level-order description into a list whose NULL entries mean "no node".
 #'

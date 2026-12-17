@@ -10,7 +10,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Named regression tests for {@link Trie}. */
+/**
+ * Named regression tests for {@link Trie}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class TrieNamedBugsTest {
 

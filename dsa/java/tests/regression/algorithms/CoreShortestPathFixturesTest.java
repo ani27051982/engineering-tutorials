@@ -21,6 +21,8 @@ import static regression.support.Fixtures.intMatrix;
  * Replays {@code algorithms/shortestpath.json}: Dijkstra (-1 = unreachable), Bellman-Ford and
  * Floyd-Warshall ({@code null} = unreachable) and A* on grids. Replaces the
  * {@code shortest_path} part of the old {@code graph.json} test.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class CoreShortestPathFixturesTest {

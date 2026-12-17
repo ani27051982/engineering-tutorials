@@ -1,5 +1,9 @@
 //go:build regression
 
+// Regression tests: bugs.
+//
+// Author: Animesh Kumar Dubey
+
 package regression
 
 // Named regression tests: each guards against a specific bug that is easy

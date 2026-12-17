@@ -1,5 +1,7 @@
 # Regression: fixtures/regression/apicomposition.json.
 # `failing` lists downstream services that throw; a missing record throws too.
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("apicomposition")
 ds <- fx$downstream

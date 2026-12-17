@@ -14,6 +14,8 @@
 # working vector `a` stays a local of the outer function and the nested
 # helpers write to it with `<<-` (super-assignment); R then updates `a` in
 # place, so a swap is O(1).
+#
+# Author: Animesh Kumar Dubey
 
 #' Heap sort.
 #'

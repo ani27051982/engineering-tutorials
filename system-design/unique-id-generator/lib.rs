@@ -25,6 +25,8 @@
 //! Time and randomness are injected: every generator takes a [`clock::Clock`]
 //! and/or a [`rng::Rng`]. Tests use [`clock::FakeClock`] and a seeded
 //! [`rng::SplitMix64`], so every ID in the golden files is reproducible.
+//!
+//! Author: Animesh Kumar Dubey
 
 #![warn(missing_docs)]
 

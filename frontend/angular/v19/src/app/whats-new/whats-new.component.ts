@@ -1,3 +1,9 @@
+/**
+ * What's new page for Angular 19 with demos of linkedSignal, resource,
+ * afterRenderEffect and standalone by default, plus hydration notes.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, VERSION } from '@angular/core';
 
 import { AfterRenderEffectDemoComponent } from './after-render-effect-demo.component';

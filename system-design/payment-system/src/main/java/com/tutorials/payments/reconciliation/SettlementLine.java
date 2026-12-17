@@ -9,6 +9,8 @@ package com.tutorials.payments.reconciliation;
  * @param grossMinor  amount charged or refunded
  * @param feeMinor    provider fee withheld
  * @param currency    currency
+ *
+ * @author Animesh Kumar Dubey
  */
 public record SettlementLine(String externalId, String reference, Type type, long grossMinor, long feeMinor,
                              String currency) {

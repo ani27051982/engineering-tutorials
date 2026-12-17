@@ -1,4 +1,6 @@
 // Named regression tests for the heaps and the priority queue (contract section 5).
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { BinaryMinHeap, BinaryMaxHeap } from '../../datastructures/heap/binary-heap.js';

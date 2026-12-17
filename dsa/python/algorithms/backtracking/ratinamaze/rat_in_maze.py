@@ -1,4 +1,7 @@
-"""Rat in a maze: every simple path from the top-left to the bottom-right cell."""
+"""Rat in a maze: every simple path from the top-left to the bottom-right cell.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

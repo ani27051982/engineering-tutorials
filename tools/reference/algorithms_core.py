@@ -22,6 +22,8 @@ string ``"error"``.
 ``extend(files)`` adds NEW top-level keys to ``algorithms/sorting.json`` and
 ``algorithms/searching.json`` and creates four NEW graph files. It never changes
 an existing key (``build_dsa()`` checks that).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

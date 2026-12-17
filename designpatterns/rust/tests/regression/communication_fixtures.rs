@@ -2,6 +2,8 @@
 //! (`servicediscovery`, `apicomposition`, `backendforfrontend`, `pubsub`).
 //! Results are turned into `serde_json::Value`s with the fixture's snake_case
 //! field names and compared with `expected`; `"error"` means "returned Err".
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::RefCell;
 use std::collections::BTreeSet;

@@ -1,4 +1,6 @@
 # Unit tests: datastructures/rangequery (FenwickTree)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("prefix sums include the end index", {
   ft <- FenwickTree$new(c(3, 2, -1, 6, 5))

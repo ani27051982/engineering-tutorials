@@ -21,6 +21,8 @@
 //! database is hidden from callers. Meituan's Leaf (its "segment" mode)
 //! documents this design. The price: a client that crashes loses the rest
 //! of its segment (gaps), and IDs from different clients interleave.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

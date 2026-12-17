@@ -5,6 +5,8 @@ package behavioral.strategy;
  * {@code quantity >= threshold ? (unit - discount) * quantity : unit * quantity}.
  * The discounted unit price is floored at zero so a large discount can never make us pay the
  * customer.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class BulkDiscount implements PricingStrategy {
 

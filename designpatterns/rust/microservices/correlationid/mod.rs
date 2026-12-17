@@ -48,6 +48,8 @@
 //!     r#"payments|ts=1000 level=INFO msg="payment captured" correlation_id=gw-1"#,
 //! ]);
 //! ```
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::Cell;
 use std::collections::BTreeMap;

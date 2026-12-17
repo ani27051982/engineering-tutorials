@@ -1,3 +1,7 @@
+// Unit tests for graphutil.go in the graphutil package.
+//
+// Author: Animesh Kumar Dubey
+
 package graphutil
 
 import (

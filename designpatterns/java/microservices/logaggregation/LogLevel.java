@@ -2,7 +2,11 @@ package microservices.logaggregation;
 
 import java.util.Locale;
 
-/** Severity, in increasing order, so {@code compareTo} answers "at least WARN?". */
+/**
+ * Severity, in increasing order, so {@code compareTo} answers "at least WARN?".
+ *
+ * @author Animesh Kumar Dubey
+ */
 public enum LogLevel {
     /** Diagnostic detail. */
     DEBUG,

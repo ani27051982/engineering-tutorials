@@ -3,6 +3,8 @@ package behavioral.strategy;
 /**
  * The strategy interface: one way of turning a unit price and a quantity into a total.
  * All money is in integer cents; floating point would turn 0.1 + 0.2 into 0.30000000000000004.
+ *
+ * @author Animesh Kumar Dubey
  */
 @FunctionalInterface
 public interface PricingStrategy {

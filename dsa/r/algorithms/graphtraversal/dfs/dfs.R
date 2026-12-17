@@ -5,6 +5,8 @@
 #
 # Inputs are plain values (n, edges, directed, source); the adjacency lists
 # come from algorithms/graphutil/adjacency.R and keep edge insertion order.
+#
+# Author: Animesh Kumar Dubey
 
 #' Depth-first pre-order from `source`.
 #'

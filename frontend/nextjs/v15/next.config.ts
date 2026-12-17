@@ -1,3 +1,9 @@
+/**
+ * TypeScript Next.js 15 configuration enabling strict mode, ignoring ESLint
+ * during builds and removing the powered-by header.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { NextConfig } from 'next';
 
 /**

@@ -1,4 +1,7 @@
-"""Named regression: merge sort must take the LEFT element on ties."""
+"""Named regression: merge sort must take the LEFT element on ties.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

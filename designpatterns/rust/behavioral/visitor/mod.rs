@@ -17,6 +17,8 @@
 //!
 //! Money is `i64` cents and weight `i64` grams; constructors reject negative
 //! values. Results match `designpatterns/fixtures/regression/visitor.json`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

@@ -1,4 +1,6 @@
 # Unit tests: Iterator (playlist iterators and a lazily paged API).
+#
+# Author: Animesh Kumar Dubey
 
 #' A playlist with two genres.
 mixed_playlist <- function() {

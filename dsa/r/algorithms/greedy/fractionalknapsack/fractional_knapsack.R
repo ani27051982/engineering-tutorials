@@ -3,6 +3,8 @@
 # Fractional knapsack: items may be split, so the greedy "best value per unit
 # of weight first" is optimal (unlike the 0/1 knapsack in
 # ../../dynamicprogramming/knapsack, where greedy fails).
+#
+# Author: Animesh Kumar Dubey
 
 #' Item positions sorted by value/weight ratio, best first (private helper).
 #'

@@ -7,7 +7,11 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Unit tests for {@link PowerOfTwo}. */
+/**
+ * Unit tests for {@link PowerOfTwo}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class PowerOfTwoTest {
 

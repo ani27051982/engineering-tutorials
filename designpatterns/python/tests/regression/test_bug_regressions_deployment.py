@@ -2,6 +2,8 @@
 
 Each test name states the bug it guards against. Read the docstring before
 "fixing" a failing test.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

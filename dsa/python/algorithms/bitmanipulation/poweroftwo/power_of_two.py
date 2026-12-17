@@ -1,4 +1,7 @@
-"""Power-of-two test with a single bit trick."""
+"""Power-of-two test with a single bit trick.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

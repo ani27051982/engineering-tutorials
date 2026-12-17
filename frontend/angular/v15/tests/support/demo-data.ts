@@ -1,6 +1,8 @@
 /**
  * The demo data the app serves from public/api, read from disk so tests use
  * exactly what the real app (and the Playwright suite) sees.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { readFileSync } from 'fs';
 import { resolve } from 'path';

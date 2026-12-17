@@ -1,6 +1,8 @@
 # algorithms/dynamicprogramming/editdistance/edit_distance.R
 #
 # Levenshtein edit distance with two rolling rows of the DP table.
+#
+# Author: Animesh Kumar Dubey
 
 #' Levenshtein distance between two strings.
 #'

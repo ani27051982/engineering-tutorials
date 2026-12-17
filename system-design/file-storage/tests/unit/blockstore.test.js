@@ -1,3 +1,8 @@
+/**
+ * Unit tests for blockstore.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { BlockStore, HASH_PATTERN, sha256 } from '../../src/blockstore.js';

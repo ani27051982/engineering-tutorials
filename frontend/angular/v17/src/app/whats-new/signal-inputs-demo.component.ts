@@ -1,3 +1,9 @@
+/**
+ * Demo of a star rating built with input, input.required, model and output,
+ * bound two-way to a parent signal.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, computed, input, model, output, signal } from '@angular/core';
 
 /**

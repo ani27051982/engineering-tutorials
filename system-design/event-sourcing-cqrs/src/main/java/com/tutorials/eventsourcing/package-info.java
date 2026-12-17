@@ -20,5 +20,7 @@
  *       and a read-model projection (query side), served over HTTP by
  *       {@link com.tutorials.eventsourcing.http}.</li>
  * </ol>
+ *
+ * @author Animesh Kumar Dubey
  */
 package com.tutorials.eventsourcing;

@@ -1,4 +1,7 @@
-"""Regression: algorithms/searching.json (binary_search leftmost index and lower_bound)."""
+"""Regression: algorithms/searching.json (binary_search leftmost index and lower_bound).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

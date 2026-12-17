@@ -3,6 +3,8 @@
  * languages. Support code, not a lesson.
  *
  * @module algorithms/graphutil/groups
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

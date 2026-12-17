@@ -14,6 +14,8 @@ import java.util.Map;
  * Loads the shared golden files from {@code ../fixtures/regression/<name>.json}, relative to this
  * language folder (Surefire runs with the project base directory as working directory). The same
  * files are read by all six languages and are produced by {@code tools/generate_fixtures.py}.
+ *
+ * @author Animesh Kumar Dubey
  */
 final class Fixtures {
 

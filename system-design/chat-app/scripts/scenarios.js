@@ -5,6 +5,8 @@
  * one script. Everything is scripted: a manual clock, counter ids, no
  * randomness and no sockets.
  * @module scenarios
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { estimate } from '../src/capacity.js';

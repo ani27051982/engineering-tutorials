@@ -22,6 +22,8 @@ import java.util.function.Supplier;
  * finish later), which keeps the queue visible in a deterministic lesson; {@link #execute(Supplier)}
  * is the wrapper for an ordinary synchronous call, which cannot wait and is rejected instead.
  * Behaviour matches {@code bulkhead.json}. All methods are {@code synchronized}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Bulkhead {
 

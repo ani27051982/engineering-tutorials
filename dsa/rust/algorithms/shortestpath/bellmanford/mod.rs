@@ -5,6 +5,8 @@
 //! at most `V − 1` edges, and round `k` has found every shortest path of
 //! at most `k` edges. If one more round still improves something, a
 //! negative cycle is reachable and no shortest path exists. O(V · E).
+//!
+//! Author: Animesh Kumar Dubey
 
 use super::error::ShortestPathError;
 use crate::algorithms::graphutil::check_vertex;

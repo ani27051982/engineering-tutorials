@@ -1,5 +1,7 @@
 # Regression: dsa/fixtures/regression/algorithms/divideandconquer.json
 # (inversions, quickselect, closest_pair, strassen).
+#
+# Author: Animesh Kumar Dubey
 
 more_dac_fixture <- read_fixture("algorithms/divideandconquer.json")
 

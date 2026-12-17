@@ -1,4 +1,6 @@
 // Unit tests: microservices/circuitbreaker
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CircuitBreaker, CircuitOpenError, CircuitState } from '../../microservices/circuitbreaker/circuit-breaker.js';

@@ -11,6 +11,8 @@
 //!
 //! Because both implement [`DataService`], they stack:
 //! `AccessControlProxy<CachingProxy<SlowDataService>>`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;

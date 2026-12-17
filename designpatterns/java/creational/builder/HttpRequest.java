@@ -30,6 +30,8 @@ import java.util.stream.Collectors;
  *         .timeout(Duration.ofSeconds(5))
  *         .build();
  * }</pre>
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class HttpRequest {
 

@@ -22,6 +22,8 @@
 //! assert_eq!(accounts.balance("a1"), Ok(3_800));
 //! assert!(accounts.store_mut().append("a1", 1, vec![AccountEvent::MoneyDeposited { amount_cents: 1 }]).is_err());
 //! ```
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::BTreeMap;
 use std::fmt;

@@ -1,4 +1,6 @@
 # Unit tests: algorithms/slidingwindow/minimumwindowsubstring (minimum_window_substring)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("minimum_window_substring finds the shortest covering window", {
   expect_identical(minimum_window_substring("ADOBECODEBANC", "ABC"), "BANC")

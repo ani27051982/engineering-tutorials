@@ -10,6 +10,8 @@
 //! inversions = inversions inside the left half + inside the right half +
 //! the pairs that straddle the split, and the merge step counts the last
 //! kind.
+//!
+//! Author: Animesh Kumar Dubey
 
 /// The result of [`merge_sort_count_inversions`].
 #[derive(Debug, Clone, PartialEq, Eq)]

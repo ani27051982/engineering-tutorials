@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.divideandconquer.quickselect`."""
+"""Unit tests for :mod:`algorithms.divideandconquer.quickselect`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,6 @@
 // Unit tests for algorithms/graphtraversal/bipartitecheck.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { bipartiteColoring, isBipartite } from '../../../../../algorithms/graphtraversal/bipartitecheck/bipartite-check.js';

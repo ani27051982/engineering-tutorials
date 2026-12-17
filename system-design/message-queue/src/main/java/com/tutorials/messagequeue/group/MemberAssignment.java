@@ -10,6 +10,8 @@ import java.util.List;
  * @param generation the group generation the assignment belongs to; polls and commits
  *                   must quote it
  * @param partitions the partitions the member owns in this generation
+ *
+ * @author Animesh Kumar Dubey
  */
 public record MemberAssignment(String memberId, int generation, List<TopicPartition> partitions) {
 }

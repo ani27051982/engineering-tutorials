@@ -1,4 +1,7 @@
-"""Unit tests for the Idempotent Consumer (microservices/idempotentconsumer)."""
+"""Unit tests for the Idempotent Consumer (microservices/idempotentconsumer).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

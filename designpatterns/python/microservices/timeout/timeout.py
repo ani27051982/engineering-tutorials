@@ -18,6 +18,8 @@ promises not to take longer than ``timeout_ms`` (a real one passes it on as a
 socket or RPC deadline). :class:`SimulatedDownstream` is the in-process
 stand-in used by the lesson: it "takes" a known time on the fake clock.
 Behaviour matches ``fixtures/regression/timeout.json``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

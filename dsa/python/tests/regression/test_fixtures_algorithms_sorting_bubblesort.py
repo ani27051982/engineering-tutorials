@@ -1,4 +1,7 @@
-"""Regression: algorithms/sorting.json for ``bubble_sort`` (keys: cases, extra_cases, wide_range_cases, stability_cases)."""
+"""Regression: algorithms/sorting.json for ``bubble_sort`` (keys: cases, extra_cases, wide_range_cases, stability_cases).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -13,6 +13,8 @@
 //! exactly like the API gateway's route table. [`StranglerRouter::rollback`]
 //! removes a prefix: legacy is back at once. Behaviour matches
 //! `designpatterns/fixtures/regression/stranglerfig.json`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::BTreeMap;
 use std::fmt;

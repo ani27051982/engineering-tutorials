@@ -12,6 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Helpers shared by the CORE fixture tests (sorting, searching and the graph categories). Not a
  * test class; the shared {@link Fixtures} helper is deliberately left untouched.
+ *
+ * @author Animesh Kumar Dubey
  */
 final class CoreFixtureSupport {
 

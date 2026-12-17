@@ -1,6 +1,8 @@
 // Package kmp implements Knuth-Morris-Pratt string matching: a prefix
 // function computed from the pattern lets the search never move backwards in
 // the text.
+//
+// Author: Animesh Kumar Dubey
 package kmp
 
 import "errors"

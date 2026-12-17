@@ -8,6 +8,8 @@ import java.util.List;
  * The aggregate of the Iterator pattern: owns the songs and hands out iterators instead of its
  * list. Every iterator works on a snapshot taken when it is created, so adding a song later does
  * not change an iterator that is already running.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Playlist implements Iterable<Song> {
 

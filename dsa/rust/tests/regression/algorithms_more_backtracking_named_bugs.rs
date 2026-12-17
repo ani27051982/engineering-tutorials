@@ -1,5 +1,7 @@
 //! Named regressions for the backtracking lessons. Each test name states
 //! the bug it guards against; the comment says how the buggy version fails.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::{field, ints, list, load, text, with_small_stack};
 use dsa::algorithms::backtracking::nqueens::{n_queens_count, n_queens_solutions};

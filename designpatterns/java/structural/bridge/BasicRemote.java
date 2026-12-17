@@ -6,6 +6,8 @@ package structural.bridge;
  *
  * <p>While the device is off every button except power is ignored, as on a real remote. That rule
  * lives here, in the abstraction, so every device gets it without repeating it.
+ *
+ * @author Animesh Kumar Dubey
  */
 public class BasicRemote {
 

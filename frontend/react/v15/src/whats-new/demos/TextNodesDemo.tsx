@@ -1,3 +1,9 @@
+/**
+ * Demo that inspects a paragraph's markup to show React 15 renders text as
+ * comment-delimited nodes without extra spans.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { Component } from 'react';
 
 /**

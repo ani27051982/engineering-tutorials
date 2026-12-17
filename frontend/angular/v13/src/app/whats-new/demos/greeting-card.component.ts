@@ -1,3 +1,9 @@
+/**
+ * Simple card component that the dynamic component demo creates at run time,
+ * displaying its creation index.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 /**

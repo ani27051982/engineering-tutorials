@@ -1,3 +1,8 @@
+// Jump consistent hash, mapping a 64-bit key to a numbered bucket with no
+// table, and a Jump locator over named nodes.
+//
+// Author: Animesh Kumar Dubey
+
 package chash
 
 // JumpHash is jump consistent hash (Lamping and Veach, Google, 2014). It

@@ -1,4 +1,6 @@
 # Regression: fixtures/regression/iterator.json (operation scripts on one iterator).
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("iterator")
 

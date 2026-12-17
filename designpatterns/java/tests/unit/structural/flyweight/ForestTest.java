@@ -16,6 +16,11 @@ import structural.flyweight.Tree;
 import structural.flyweight.TreeFactory;
 import structural.flyweight.TreeType;
 
+/**
+ * Unit tests for Forest.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class ForestTest {
 

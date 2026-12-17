@@ -1,3 +1,9 @@
+/**
+ * Async Server Component that loads products on the server and passes them to
+ * the client catalogue view.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { loadProducts } from '@/server/data';
 import { CatalogView } from './CatalogView';
 

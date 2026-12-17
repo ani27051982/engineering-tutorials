@@ -6,6 +6,8 @@
 # Naming: the plain sorting lesson already defines `merge_sort()` in
 # algorithms/sorting/mergesort, and every top-level R name must be unique
 # across this folder, so this file uses a more specific name.
+#
+# Author: Animesh Kumar Dubey
 
 #' Sort a vector and count its inversions with merge sort.
 #'

@@ -7,6 +7,8 @@ import java.util.Objects;
  *
  * @param accountId   the account
  * @param amountCents a positive amount in cents
+ *
+ * @author Animesh Kumar Dubey
  */
 public record MoneyWithdrawn(String accountId, long amountCents) implements AccountEvent {
     /** Validates the fields. */

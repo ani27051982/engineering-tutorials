@@ -2,6 +2,8 @@
 //! `CircularLinkedList`. Negative `k`/`n` and `josephus(0)` cannot be
 //! passed to the Rust API (`usize`, `NonZeroUsize`), so the conversion
 //! itself reports `"error"`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::datastructures_ds_replay::run_keyed_scripts;
 use crate::support::{done, error, index_arg, index_or_minus_one, int_arg, result};

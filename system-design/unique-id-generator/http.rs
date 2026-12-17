@@ -5,6 +5,8 @@
 //! A production service would use a real server (hyper, axum, actix); the
 //! point here is to stay on the standard library and keep every byte on the
 //! wire visible.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};

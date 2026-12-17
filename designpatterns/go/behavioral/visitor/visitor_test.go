@@ -1,3 +1,7 @@
+// Unit tests for visitor.go in the visitor package.
+//
+// Author: Animesh Kumar Dubey
+
 package visitor_test
 
 import (

@@ -21,6 +21,11 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Unit tests for PlaylistIterator.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class PlaylistIteratorTest {
 

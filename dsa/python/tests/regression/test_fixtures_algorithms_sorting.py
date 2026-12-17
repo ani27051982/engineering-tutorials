@@ -3,6 +3,8 @@
 Each sort is checked on every case and must not mutate its input. A new sorting
 lesson does NOT edit this file: it adds its own
 ``test_fixtures_algorithms_sorting_<algorithm>.py`` that runs the same cases.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

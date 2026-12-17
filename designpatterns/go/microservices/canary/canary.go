@@ -13,6 +13,8 @@
 // rolls back to 0 % by itself. The rate is compared in integers,
 // errors*1000 > threshold*requests, so there is no division and no rounding.
 // Behaviour matches fixtures/regression/canary.json.
+//
+// Author: Animesh Kumar Dubey
 package canary
 
 import (

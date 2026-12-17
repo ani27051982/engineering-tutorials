@@ -7,6 +7,8 @@ algorithms:   an idempotency key's life, the ledger of one payment, every retry 
 
 Every number in the algorithms image is read from
 payment-system/tests/regression/golden/*.json; nothing is typed by hand.
+
+Author: Animesh Kumar Dubey
 """
 
 from render_diagrams import INK, PAL, QUIET, WHITE, Canvas, box, chip, golden, legend, zone

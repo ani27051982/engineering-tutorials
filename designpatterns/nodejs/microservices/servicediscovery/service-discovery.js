@@ -14,6 +14,8 @@
  * from an injected `now()` so tests never wait.
  *
  * @module microservices/servicediscovery/service-discovery
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** No instance of the service is registered at all. */

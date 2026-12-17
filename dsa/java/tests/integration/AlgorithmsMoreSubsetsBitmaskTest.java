@@ -19,6 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * The backtracking power set and the bitmask power set are the same collection in different
  * orders; subset sizes follow the popcount of the mask; and every permutation of a subset of
  * distinct values is distinct.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class AlgorithmsMoreSubsetsBitmaskTest {

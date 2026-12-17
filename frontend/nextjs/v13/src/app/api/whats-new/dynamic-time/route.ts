@@ -1,3 +1,9 @@
+/**
+ * Force-dynamic GET route handler that returns the current time computed on
+ * every request.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NextResponse } from 'next/server';
 
 /** Opt out of the static default: run on every request. */

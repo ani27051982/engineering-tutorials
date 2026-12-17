@@ -1,4 +1,6 @@
 // Unit tests for algorithms/twopointers/containerwithmostwater.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { maxArea } from '../../../../../algorithms/twopointers/containerwithmostwater/container-with-most-water.js';

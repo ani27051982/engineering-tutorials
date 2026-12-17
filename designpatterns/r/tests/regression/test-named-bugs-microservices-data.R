@@ -1,5 +1,7 @@
 # Named regressions for the microservices data patterns: each test guards a
 # bug that is easy to reintroduce. The test name says which bug.
+#
+# Author: Animesh Kumar Dubey
 
 # -- databaseperservice --------------------------------------------------------
 

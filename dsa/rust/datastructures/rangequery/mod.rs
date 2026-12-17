@@ -24,6 +24,8 @@
 //!
 //! Ranges are **inclusive** `[l, r]`, 0-based; `l > r` or `r >= n` is an
 //! [`InvalidRange`] error, so every range on an empty tree is too.
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod fenwicktree;
 pub mod segmenttree;

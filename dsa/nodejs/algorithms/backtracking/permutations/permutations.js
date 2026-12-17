@@ -2,6 +2,8 @@
  * All permutations by backtracking with a `used[]` array.
  *
  * @module algorithms/backtracking/permutations/permutations
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

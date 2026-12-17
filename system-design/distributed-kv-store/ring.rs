@@ -15,6 +15,8 @@
 //! Why consistent hashing at all: with `hash(key) % nodes` adding a fifth
 //! node to four moves about 80% of keys; on a ring only the keys on the arcs
 //! the new node takes over move, about 1/5 (see the `ring.json` golden file).
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::hash::hash_str;
 use std::collections::BTreeMap;

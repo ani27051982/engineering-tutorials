@@ -1,3 +1,9 @@
+/**
+ * Status line driven by Pages Router events that shows a loading message while
+ * the next page's data is fetched.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 

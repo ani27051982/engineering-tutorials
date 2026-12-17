@@ -5,6 +5,8 @@ import java.util.List;
 /**
  * Container with most water: pick two vertical lines that, with the x-axis, hold the most water.
  * Two pointers from both ends, always moving the shorter line. O(n) time, O(1) space.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class ContainerWithMostWater {
 

@@ -3,6 +3,8 @@
 # N-queens: place n queens on an n x n board so that no two share a row, a
 # column or a diagonal. One queen per row, so a solution is the vector of
 # queen COLUMNS for rows 0..n-1 (0-based, like the other languages).
+#
+# Author: Animesh Kumar Dubey
 
 #' Backtracking search shared by the two public functions (private helper).
 #'

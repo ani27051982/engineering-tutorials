@@ -1,4 +1,7 @@
-"""Regression: every case in fixtures/regression/bluegreen.json."""
+"""Regression: every case in fixtures/regression/bluegreen.json.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

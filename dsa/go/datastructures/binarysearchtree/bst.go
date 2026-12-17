@@ -6,6 +6,8 @@
 // costs O(n). Self-balancing variants (AVL, red-black) keep the height at
 // O(log n); this tutorial keeps the plain version so the shape is easy to
 // follow.
+//
+// Author: Animesh Kumar Dubey
 package binarysearchtree
 
 import "errors"

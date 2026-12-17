@@ -4,6 +4,8 @@
 // (IntSqrt), the smallest ship capacity that delivers packages in order within
 // a number of days (ShipWithinDays) and the slowest eating speed that finishes
 // all piles in time (MinEatingSpeed).
+//
+// Author: Animesh Kumar Dubey
 package binarysearchonanswer
 
 import "errors"

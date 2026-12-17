@@ -1,4 +1,6 @@
 # Unit tests: CQRS.
+#
+# Author: Animesh Kumar Dubey
 
 new_catalog <- function() {
   write <- CatalogWriteModel$new()

@@ -7,6 +7,8 @@ import java.util.List;
  * A colleague of the Mediator pattern: a chat participant that only talks to its
  * {@link ChatMediator}. It holds no reference to any other user, so users can join and leave
  * without anyone else changing.
+ *
+ * @author Animesh Kumar Dubey
  */
 public class User {
 

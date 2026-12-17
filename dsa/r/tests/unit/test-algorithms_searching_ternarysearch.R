@@ -1,4 +1,6 @@
 # Unit tests: algorithms/searching/ternarysearch (ternary_search)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("ternary_search finds the peak of a unimodal vector", {
   expect_equal(ternary_search(c(1, 3, 5, 7, 6, 2)), 3)

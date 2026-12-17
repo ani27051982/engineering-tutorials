@@ -7,6 +7,8 @@
 # adjacency lists come from algorithms/graphutil/adjacency.R. The DFS is
 # iterative (explicit frames, as in ../../graphtraversal/dfs/dfs.R) because R
 # allows only a few thousand nested calls.
+#
+# Author: Animesh Kumar Dubey
 
 #' Topological order as the reverse DFS post-order.
 #'

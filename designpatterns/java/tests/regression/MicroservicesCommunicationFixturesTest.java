@@ -32,7 +32,12 @@ import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.TestFactory;
 
-/** servicediscovery.json, apicomposition.json, backendforfrontend.json and pubsub.json. */
+/**
+ * servicediscovery.json, apicomposition.json, backendforfrontend.json and
+ * pubsub.json.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class MicroservicesCommunicationFixturesTest {
 

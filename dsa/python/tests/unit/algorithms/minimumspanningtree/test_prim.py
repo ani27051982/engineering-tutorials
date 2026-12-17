@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.minimumspanningtree.prim`."""
+"""Unit tests for :mod:`algorithms.minimumspanningtree.prim`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

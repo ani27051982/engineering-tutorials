@@ -1,4 +1,7 @@
-"""Integration: the examples combined with each other in-process."""
+"""Integration: the examples combined with each other in-process.
+
+Author: Animesh Kumar Dubey
+"""
 
 import random
 import threading

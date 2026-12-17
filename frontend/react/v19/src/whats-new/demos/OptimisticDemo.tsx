@@ -1,3 +1,9 @@
+/**
+ * Demo of a like button that increments optimistically with useOptimistic and
+ * rolls back when the simulated server fails.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { startTransition, useOptimistic, useState } from 'react';
 
 /**

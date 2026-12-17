@@ -1,6 +1,8 @@
 //! `datastructures/binarytree.json`: key `cases` (operation scripts on a
 //! tree built from `args = [level_order]`) and key `from_level_order`
 //! (build, then `to_level_order`, or `"error"`).
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::datastructures_ds_replay::{function_cases, run_keyed_scripts, some_or_error};
 use crate::support::{done, error, field, int_arg};

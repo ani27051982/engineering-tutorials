@@ -1,3 +1,7 @@
+// Unit tests for pubsub.go in the pubsub package.
+//
+// Author: Animesh Kumar Dubey
+
 package pubsub_test
 
 import (

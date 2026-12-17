@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.graphordering.topologicalsortdfs`."""
+"""Unit tests for :mod:`algorithms.graphordering.topologicalsortdfs`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

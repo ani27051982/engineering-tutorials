@@ -1,3 +1,7 @@
+// Unit tests for outbox.go in the outbox package.
+//
+// Author: Animesh Kumar Dubey
+
 package outbox_test
 
 import (

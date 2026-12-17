@@ -2,6 +2,8 @@
 //
 // Like every sort in this repo it returns a NEW sorted slice and never
 // modifies its input.
+//
+// Author: Animesh Kumar Dubey
 package shellsort
 
 import "cmp"

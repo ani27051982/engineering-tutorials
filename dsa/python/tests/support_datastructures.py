@@ -8,6 +8,8 @@ this module provides :func:`replay_ds_script`, which accepts those three error
 types. It also offers :func:`function_cases` for the function-style fixtures
 (``string.json``, ``matrix.json`` and ``binarytree.json`` key
 ``from_level_order``).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

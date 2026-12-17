@@ -3,6 +3,8 @@
 * ``quickselect(xs, k) == merge_sort(xs)[k - 1]`` for every ``k``;
 * the divide-and-conquer merge sort sorts exactly like the sorting lesson's merge sort,
   and its inversion count equals the number of swaps insertion sort's shifts would make.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

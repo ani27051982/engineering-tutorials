@@ -1,6 +1,8 @@
 // Regression: named tests for bugs in the communication patterns (service
 // discovery, API composition, backend for frontend, pub/sub). Each test name
 // says which bug it guards against.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ServiceRegistry, DiscoveryClient, UnknownInstanceError } from '../../microservices/servicediscovery/service-discovery.js';

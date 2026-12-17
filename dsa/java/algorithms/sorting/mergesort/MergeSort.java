@@ -8,6 +8,8 @@ import java.util.List;
  *
  * <p>O(n log n) in every case, O(n) extra space for the merge buffer, stable. The method
  * returns a <strong>new</strong> list and never modifies its input.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class MergeSort {
 

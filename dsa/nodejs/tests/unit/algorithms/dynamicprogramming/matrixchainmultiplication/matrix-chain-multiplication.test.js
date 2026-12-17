@@ -1,4 +1,6 @@
 // Unit tests for algorithms/dynamicprogramming/matrixchainmultiplication.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { matrixChain } from '../../../../../algorithms/dynamicprogramming/matrixchainmultiplication/matrix-chain-multiplication.js';

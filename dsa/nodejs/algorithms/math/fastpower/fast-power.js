@@ -2,6 +2,8 @@
  * Fast modular exponentiation by repeated squaring.
  *
  * @module algorithms/math/fastpower/fast-power
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

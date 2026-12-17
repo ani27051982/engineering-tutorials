@@ -1,4 +1,7 @@
-"""Unit tests for the Abstract Factory pattern (creational/abstractfactory)."""
+"""Unit tests for the Abstract Factory pattern (creational/abstractfactory).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

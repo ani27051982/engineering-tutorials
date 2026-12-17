@@ -4,6 +4,8 @@ Two regions of a map are separate forests that share one TreeFactory
 (Flyweight), so a type used in both regions exists once. The map is exported
 as a file tree (Composite): one directory per region and one file per tree
 whose size is the length of its drawn line.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -1,4 +1,6 @@
 # Unit tests: Flyweight (a forest sharing tree types).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("the factory returns the same object for the same fields", {
   f <- TreeFactory$new()

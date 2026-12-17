@@ -15,6 +15,8 @@ import java.util.stream.Stream;
 /**
  * Replays {@code datastructures/string.json}: the {@code builder} scripts against
  * {@link TextBuilder} and every function key against {@link StringFunctions}.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class StringFixturesTest {

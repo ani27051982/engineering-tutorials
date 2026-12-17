@@ -1,4 +1,6 @@
 // Unit tests for algorithms/divideandconquer/quickselect.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { quickselect } from '../../../../../algorithms/divideandconquer/quickselect/quickselect.js';

@@ -1,3 +1,9 @@
+/**
+ * NestJS dashboard service that seeds orders, computes stats and lists orders
+ * newest first, filtered by status and start date.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { BadRequestException, Injectable, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, MoreThanOrEqual, Repository } from 'typeorm';

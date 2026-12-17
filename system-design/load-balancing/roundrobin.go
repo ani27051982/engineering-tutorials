@@ -1,3 +1,8 @@
+// Round-robin load-balancing strategy that rotates requests through the
+// backends, skipping ones that are currently ejected.
+//
+// Author: Animesh Kumar Dubey
+
 package lb
 
 import "sync"

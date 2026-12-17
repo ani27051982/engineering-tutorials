@@ -1,4 +1,6 @@
 # Unit tests: algorithms/greedy/fractionalknapsack (fractional_knapsack)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("fractional_knapsack fills by value/weight ratio and splits the last item", {
   expect_equal(fractional_knapsack(c(10, 20, 30), c(60, 100, 120), 50), 240)

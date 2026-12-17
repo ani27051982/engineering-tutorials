@@ -11,7 +11,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Unit tests for {@link CircularQueue}. */
+/**
+ * Unit tests for {@link CircularQueue}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class CircularQueueTest {
 

@@ -8,6 +8,8 @@ Which keys apply to which sort is read from the fixture itself:
 ``cases`` and ``extra_cases`` apply to every name in ``algorithms``;
 ``wide_range_cases`` to every name in ``wide_range_algorithms``;
 ``stability_cases`` to every name in ``stable_algorithms``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

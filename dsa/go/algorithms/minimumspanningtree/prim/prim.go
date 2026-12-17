@@ -1,5 +1,7 @@
 // Package prim implements Prim's minimum spanning forest algorithm (the lazy
 // version with a binary heap).
+//
+// Author: Animesh Kumar Dubey
 package prim
 
 import (

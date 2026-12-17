@@ -24,6 +24,8 @@
 #
 # Invariants: `parent`, `rank` and `set_size` are integer vectors indexed by
 # element + 1; set_size is only meaningful at roots; `sets` counts the roots.
+#
+# Author: Animesh Kumar Dubey
 
 #' Union-find with union by rank and path compression.
 #'

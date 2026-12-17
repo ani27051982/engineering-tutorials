@@ -1,3 +1,8 @@
+/**
+ * Unit tests for whats-new.component.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';

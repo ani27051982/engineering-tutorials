@@ -1,3 +1,7 @@
+// Unit tests for prototype.go in the prototype package.
+//
+// Author: Animesh Kumar Dubey
+
 package prototype_test
 
 import (

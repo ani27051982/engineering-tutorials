@@ -12,7 +12,12 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static regression.support.Fixtures.ints;
 
-/** Replays {@code algorithms/searching.json}: leftmost binary search and lower bound. */
+/**
+ * Replays {@code algorithms/searching.json}: leftmost binary search and lower
+ * bound.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class SearchingFixturesTest {
 

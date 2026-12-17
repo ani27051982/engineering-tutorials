@@ -13,6 +13,8 @@
  * before the event returns, and other updates (after a promise or timer)
  * are applied synchronously, so the DOM is current as soon as a query runs.
  * Asynchronous results are awaited with `findBy...` / `waitFor`.
+ *
+ * @author Animesh Kumar Dubey
  */
 import type { ReactElement } from 'react';
 import ReactDOM from 'react-dom';

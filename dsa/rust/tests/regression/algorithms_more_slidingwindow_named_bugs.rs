@@ -1,5 +1,7 @@
 //! Named regressions for the sliding window lessons. Each test name states
 //! the bug it guards against.
+//!
+//! Author: Animesh Kumar Dubey
 
 use dsa::algorithms::slidingwindow::longestsubstringwithoutrepeats::longest_substring_without_repeats;
 use dsa::algorithms::slidingwindow::maxsumsubarray::max_sum_subarray;

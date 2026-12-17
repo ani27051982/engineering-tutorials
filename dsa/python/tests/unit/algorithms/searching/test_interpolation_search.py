@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.searching.interpolationsearch`."""
+"""Unit tests for :mod:`algorithms.searching.interpolationsearch`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

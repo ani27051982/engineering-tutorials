@@ -1,3 +1,9 @@
+/**
+ * Demo filtering three hundred items with a memoised results list driven by a
+ * useDeferredValue copy of the input.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { memo, useDeferredValue, useState } from 'react';
 
 const WORDS = Array.from({ length: 300 }, (_, i) => `item ${i + 1}`);

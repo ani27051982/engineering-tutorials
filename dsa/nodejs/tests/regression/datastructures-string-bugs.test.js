@@ -1,4 +1,6 @@
 // Named regression tests for the string lesson (contract section 12).
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { StringBuilder } from '../../datastructures/string/string-builder.js';

@@ -1,4 +1,6 @@
 # Regression: fixtures/regression/interpreter.json.
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("interpreter")
 

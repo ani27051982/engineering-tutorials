@@ -6,7 +6,11 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Unit tests for {@link GcdLcm}. */
+/**
+ * Unit tests for {@link GcdLcm}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class GcdLcmTest {
 

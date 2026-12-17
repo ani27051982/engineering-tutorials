@@ -5,6 +5,8 @@
  * one script. Everything is seeded: a manual clock, counter ids, seeded
  * pseudo-random file contents and no sockets.
  * @module scenarios
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { BlockStore, sha256 } from '../src/blockstore.js';

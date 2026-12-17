@@ -1,3 +1,8 @@
+/**
+ * Unit tests for money.pipe.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { MoneyPipe } from '../../src/app/shared/money.pipe';
 
 describe('MoneyPipe', () => {

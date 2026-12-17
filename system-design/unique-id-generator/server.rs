@@ -17,6 +17,8 @@
 //! Errors: `400` for a bad `count` or ID, `404` for an unknown path, `405`
 //! for anything but GET, `503` (with `Retry-After`) when the clock moved
 //! backwards or no ticket server is reachable.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::clock::Clock;
 use crate::http::{json_string, Handler, Request, Response};

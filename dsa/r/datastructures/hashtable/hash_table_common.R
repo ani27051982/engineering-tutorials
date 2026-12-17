@@ -3,6 +3,8 @@
 # Pieces shared by the two hash tables in this folder: the bucket function,
 # the key check and the "key not found" error. Functions only (no classes),
 # so the load order of the files in this folder does not matter.
+#
+# Author: Animesh Kumar Dubey
 
 #' Bucket of an integer key: identity hash, then FLOORED modulo.
 #'

@@ -32,6 +32,8 @@ import java.util.function.Supplier;
  *
  * <p>The event stream file doubles as a format check: if a refactoring changes
  * how events are named or numbered, old stored events would no longer match.
+ *
+ * @author Animesh Kumar Dubey
  */
 final class GoldenScenarios {
 

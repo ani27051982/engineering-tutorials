@@ -7,6 +7,8 @@
 * ``sorted_search``: ``{name, array, target, expected, lower_bound}``.
 
 :func:`core_sorted_search_params` merges both into ``(name, array, target, expected)``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -2,6 +2,8 @@
 #
 # Variable-size sliding window: grow on the right until the window is valid,
 # then shrink on the left while it stays valid.
+#
+# Author: Animesh Kumar Dubey
 
 #' Shortest substring of `s` that contains every character of `t`.
 #'

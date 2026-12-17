@@ -18,6 +18,8 @@
  * Everything else (size, height, mirror, LCA, serialization) is iterative.
  *
  * @module datastructures/binarytree/binary-tree
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

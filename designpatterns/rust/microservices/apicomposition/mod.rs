@@ -23,6 +23,8 @@
 //!   listed in [`Composition::errors`].
 //!
 //! Behaviour matches `designpatterns/fixtures/regression/apicomposition.json`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::any::Any;
 use std::collections::BTreeMap;

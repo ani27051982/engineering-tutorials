@@ -10,7 +10,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Unit tests for {@link NQueens}. */
+/**
+ * Unit tests for {@link NQueens}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class NQueensTest {
 

@@ -19,6 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * total weight, both with {@code n - components} edges (components counted by the
  * connected-components lesson), both acyclic, and no lighter than a brute-force check over every
  * spanning forest of small graphs.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class AlgorithmsCoreMinimumSpanningTreeTest {

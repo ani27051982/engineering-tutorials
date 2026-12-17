@@ -4,6 +4,8 @@ package com.tutorials.payments.ledger;
  * The five kinds of account in double-entry bookkeeping (example 2). The type decides on
  * which side a balance grows: debits increase assets and expenses, credits increase
  * liabilities, equity and revenue.
+ *
+ * @author Animesh Kumar Dubey
  */
 public enum AccountType {
     /** Something the business owns or is owed (cash, money the PSP owes us). Debit-normal. */

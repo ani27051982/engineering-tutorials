@@ -1,3 +1,8 @@
+/**
+ * Unit tests for api.interceptor.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { HTTP_INTERCEPTORS, HttpClient, HttpContext } from '@angular/common/http';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';

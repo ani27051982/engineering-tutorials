@@ -11,6 +11,8 @@
  * model. Behaviour matches `fixtures/regression/flyweight.json`.
  *
  * @module structural/flyweight/forest
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Bytes for the two coordinates a tree stores (8 each). */

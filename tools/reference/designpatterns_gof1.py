@@ -22,6 +22,8 @@ Every fixture is a list of named operation scripts:
 ``{"name", ..., "ops": [[op, *args], ...], "expected": [...]}`` where
 ``expected[i]`` is the result of ``ops[i]``, ``None``/``null`` means "returns
 nothing" and ``"error"`` means "must fail and change nothing".
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

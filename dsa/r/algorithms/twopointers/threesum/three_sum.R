@@ -2,6 +2,8 @@
 #
 # 3-sum: sort once, fix the first value, then run the two-pointer pair search
 # (see ../pairsum) on the rest. O(n^2) instead of O(n^3).
+#
+# Author: Animesh Kumar Dubey
 
 #' All distinct value triplets that add up to `target`.
 #'

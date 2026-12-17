@@ -14,6 +14,8 @@ O(L) instead of a subtree walk. ``delete`` *prunes*: nodes that no longer lie
 on the path of any stored word are removed, so the trie never keeps dead
 branches (otherwise ``starts_with`` would still find deleted words' prefixes
 if it only checked that the nodes exist).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

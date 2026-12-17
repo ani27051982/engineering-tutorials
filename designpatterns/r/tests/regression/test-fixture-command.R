@@ -1,4 +1,6 @@
 # Regression: fixtures/regression/command.json (expected[i] = text after op i).
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("command")
 

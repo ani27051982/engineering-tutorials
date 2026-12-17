@@ -1,4 +1,6 @@
 # Unit tests: Decorator (coffee add-ons).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("base drinks have menu prices", {
   expect_equal(Espresso$new()$cost(), 200L)

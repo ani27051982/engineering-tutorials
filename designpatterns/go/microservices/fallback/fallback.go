@@ -10,6 +10,8 @@
 // write to it, and the default is never cached (it would hide the real value
 // the next time the primary fails). A failing default is one more failed
 // step. Behaviour matches fixtures/regression/fallback.json.
+//
+// Author: Animesh Kumar Dubey
 package fallback
 
 import (

@@ -1,4 +1,7 @@
-"""Largest sum over all windows of exactly k consecutive elements (fixed-size sliding window)."""
+"""Largest sum over all windows of exactly k consecutive elements (fixed-size sliding window).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

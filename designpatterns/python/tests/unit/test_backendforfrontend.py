@@ -1,4 +1,7 @@
-"""Unit tests for the Backend for Frontend pattern (microservices/backendforfrontend)."""
+"""Unit tests for the Backend for Frontend pattern (microservices/backendforfrontend).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

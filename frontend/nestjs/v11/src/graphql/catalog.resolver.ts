@@ -1,3 +1,9 @@
+/**
+ * Public GraphQL resolver for products, a single product and categories,
+ * delegating to the same catalogue service as REST.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Args, Int, Query, Resolver } from '@nestjs/graphql';
 import { Public } from '../auth/public.decorator';
 import { CatalogService } from '../catalog/catalog.service';

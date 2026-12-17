@@ -1,4 +1,6 @@
 # Unit tests: algorithms/divideandconquer/quickselect (quickselect)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("quickselect finds the k-th smallest with 1-based k", {
   expect_identical(quickselect(c(3, 2, 1, 5, 6, 4), 2), 2)

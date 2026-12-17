@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: outbox observer.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

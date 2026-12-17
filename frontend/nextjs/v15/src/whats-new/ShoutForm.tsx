@@ -1,3 +1,9 @@
+/**
+ * Client form demo using React 19's useActionState with the shout Server Action
+ * and showing the uppercased result or an error.
+ *
+ * @author Animesh Kumar Dubey
+ */
 'use client';
 
 import { useActionState } from 'react';

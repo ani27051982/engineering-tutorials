@@ -5,6 +5,8 @@
 #
 # Inputs are plain values (n, edges); edges are always treated as undirected.
 # The adjacency lists come from algorithms/graphutil/adjacency.R.
+#
+# Author: Animesh Kumar Dubey
 
 #' Canonical 2-colouring of an undirected graph, or `integer(0)` if none exists.
 #'

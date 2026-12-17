@@ -1,3 +1,8 @@
+// Generic min-priority queue on a binary heap that stays first-in first-out
+// among equal priorities by ordering on a sequence number.
+//
+// Author: Animesh Kumar Dubey
+
 package heap
 
 // Item is one entry of a PriorityQueue: lower Priority comes out first.

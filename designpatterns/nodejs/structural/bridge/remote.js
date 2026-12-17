@@ -11,6 +11,8 @@
  * Behaviour matches `fixtures/regression/bridge.json`.
  *
  * @module structural/bridge/remote
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** How much one press of volume up/down changes the volume. */

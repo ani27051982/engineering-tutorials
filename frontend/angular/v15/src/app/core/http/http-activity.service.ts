@@ -1,3 +1,9 @@
+/**
+ * Service that records each API request seen by the functional interceptor so
+ * the What's new page can display them.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 

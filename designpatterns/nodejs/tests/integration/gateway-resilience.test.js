@@ -3,6 +3,8 @@
 // The breaker opens after repeated failures and the gateway answers 503
 // without touching the backend; after the reset timeout a successful trial
 // call closes the breaker again.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ApiGateway } from '../../microservices/apigateway/api-gateway.js';

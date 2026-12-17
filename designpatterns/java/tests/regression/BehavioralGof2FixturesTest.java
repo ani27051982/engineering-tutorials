@@ -34,6 +34,8 @@ import org.junit.jupiter.api.TestFactory;
  * <p>Each runner builds its results as Java values and converts them with Jackson's
  * {@code valueToTree}, so they compare to the fixture's {@code expected} node directly ({@code null},
  * numbers, strings, lists and maps all line up).
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class BehavioralGof2FixturesTest {

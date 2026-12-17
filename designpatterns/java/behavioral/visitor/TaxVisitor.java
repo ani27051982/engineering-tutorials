@@ -8,6 +8,8 @@ import java.util.Map;
  * Tax per item: book 0 %, electronics 18 %, food 5 % of the price, rounded half up per item with
  * integer maths. Rounding each item (not the sum) is what a till does: two 10-cent food items pay
  * 1 + 1 cents of tax, not round(0.5 + 0.5) = 1.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class TaxVisitor implements CartVisitor {
 

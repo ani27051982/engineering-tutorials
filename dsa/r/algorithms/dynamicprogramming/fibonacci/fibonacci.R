@@ -7,6 +7,8 @@
 # R note on numbers: R integers are 32-bit (max about 2.1e9), so results are
 # doubles. Doubles represent every whole number up to 2^53 exactly.
 # fib(70) = 190392490709135 < 2^53, so it stays exact.
+#
+# Author: Animesh Kumar Dubey
 
 #' Fibonacci number, top-down with memoization.
 #'

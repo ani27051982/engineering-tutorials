@@ -1,3 +1,9 @@
+/**
+ * Function component showing the cart's item count and total with a button to
+ * empty the cart.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React from 'react';
 import { cartCount, cartTotalCents, type CartState } from '../logic/cart';
 import type { Product } from '../logic/catalog';

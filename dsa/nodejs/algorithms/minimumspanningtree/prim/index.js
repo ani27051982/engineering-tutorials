@@ -1,2 +1,6 @@
-/** @module algorithms/minimumspanningtree/prim */
+/**
+ * @module algorithms/minimumspanningtree/prim
+ *
+ * @author Animesh Kumar Dubey
+ */
 export { prim } from './prim.js';

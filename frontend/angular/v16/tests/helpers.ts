@@ -2,6 +2,8 @@
  * Small DOM helpers shared by the unit and integration tests. They query the
  * same things the Playwright suite does (test ids, button names, labels) so
  * the jsdom tests exercise the real contract.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { readFileSync } from 'fs';
 import { resolve } from 'path';

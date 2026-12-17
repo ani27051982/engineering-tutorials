@@ -1,4 +1,8 @@
-/** The todos journey from the shared e2e suite, in jsdom. */
+/**
+ * The todos journey from the shared e2e suite, in jsdom.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import TodosPage from '@/pages/todos';

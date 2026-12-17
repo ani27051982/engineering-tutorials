@@ -7,6 +7,8 @@ package com.tutorials.payments.ledger;
  * @param name     unique name, for example {@code psp_receivable:USD}
  * @param type     asset, liability, ...
  * @param currency ISO 4217 code
+ *
+ * @author Animesh Kumar Dubey
  */
 public record Account(String name, AccountType type, String currency) {
 }

@@ -1,5 +1,7 @@
 //! `datastructures/linkedlist.json`, key `doubly`: operation scripts for
 //! `DoublyLinkedList` (the singly list's `"cases"` key has its own file).
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::datastructures_ds_replay::run_keyed_scripts;
 use crate::support::{done, error, index_arg, index_or_minus_one, int_arg, result};

@@ -21,6 +21,8 @@ import java.util.function.Supplier;
  *       part gives a partial result: its value is absent and it is listed in
  *       {@link Composition#errors()}.</li>
  * </ul>
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class ApiComposer {
 

@@ -1,4 +1,7 @@
-"""Integration: every sorted-search lesson agrees with binary_search on lists produced by the sorts."""
+"""Integration: every sorted-search lesson agrees with binary_search on lists produced by the sorts.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

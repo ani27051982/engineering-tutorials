@@ -2,6 +2,8 @@
 #
 # Binary search on the answer, worked example 3 ("Koko eating bananas"): the
 # slowest eating speed that finishes every pile within h hours.
+#
+# Author: Animesh Kumar Dubey
 
 #' Minimum integer eating speed k >= 1 with sum(ceiling(p / k)) <= h.
 #'

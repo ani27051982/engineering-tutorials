@@ -1,6 +1,11 @@
 package microservices.correlationid;
 
-/** A service's own code, which also receives the per-request {@link RequestContext}. */
+/**
+ * A service's own code, which also receives the per-request {@link
+ * RequestContext}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @FunctionalInterface
 public interface ContextHandler {
 

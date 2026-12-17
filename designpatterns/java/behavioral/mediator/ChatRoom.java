@@ -11,6 +11,8 @@ import java.util.Map;
  * <p>Members are kept in join order ({@link LinkedHashMap}), which is also delivery order; lookup
  * is by name. Rules match {@code mediator.json}. Not thread-safe; a real chat server would
  * synchronise or confine the room to one thread.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class ChatRoom implements ChatMediator {
 

@@ -1,3 +1,9 @@
+/**
+ * Toast rendered through a portal into document.body that announces an added
+ * cart item and hides itself after a delay.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { useEffect } from 'react';
 import ReactDOM from 'react-dom';
 

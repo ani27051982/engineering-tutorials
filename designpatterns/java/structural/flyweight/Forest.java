@@ -3,7 +3,12 @@ package structural.flyweight;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The client of the Flyweight lesson: plants trees whose types come from a {@link TreeFactory}. */
+/**
+ * The client of the Flyweight lesson: plants trees whose types come from a
+ * {@link TreeFactory}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class Forest {
 
     /** Bytes for the two coordinates a tree stores (8 each). */

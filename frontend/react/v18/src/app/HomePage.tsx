@@ -1,3 +1,9 @@
+/**
+ * React 18 landing page listing each lesson with a router link and a one-line
+ * summary.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Link } from 'react-router-dom';
 
 /** One line per lesson, linking to it. */

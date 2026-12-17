@@ -12,6 +12,8 @@ import java.util.Map;
  * @param paymentId   our payment id (the idempotency key we sent)
  * @param amountMinor amount
  * @param currency    currency
+ *
+ * @author Animesh Kumar Dubey
  */
 public record WebhookEvent(String id, String type, String chargeId, String paymentId, long amountMinor,
                            String currency) {

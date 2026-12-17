@@ -17,6 +17,8 @@ import java.util.function.Function;
 /**
  * A fully wired, deterministic payment system: manual clock, scripted provider whose
  * timeouts take 10 s of clock time, and retries that sleep by advancing the clock.
+ *
+ * @author Animesh Kumar Dubey
  */
 final class World {
 

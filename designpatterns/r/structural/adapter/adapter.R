@@ -4,6 +4,8 @@
 # Target interface : TemperatureSensor$read_celsius()
 # Adaptee          : LegacyFahrenheitSensor$read_fahrenheit()  (cannot change)
 # Adapter          : FahrenheitSensorAdapter wraps the adaptee and converts.
+#
+# Author: Animesh Kumar Dubey
 
 #' Target interface: anything that reports a temperature in Celsius.
 #'

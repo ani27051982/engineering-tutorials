@@ -2,6 +2,8 @@
  * Sudoku solver by plain backtracking over the empty cells.
  *
  * @module algorithms/backtracking/sudokusolver/sudoku-solver
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

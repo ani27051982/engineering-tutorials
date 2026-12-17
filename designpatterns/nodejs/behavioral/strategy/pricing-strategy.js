@@ -10,6 +10,8 @@
  * Matches `fixtures/regression/strategy.json`.
  *
  * @module behavioral/strategy/pricing-strategy
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Thrown for an unknown strategy name. */

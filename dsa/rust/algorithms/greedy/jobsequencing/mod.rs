@@ -3,6 +3,8 @@
 //! Each job takes one unit of time and pays its profit only if it finishes
 //! by its deadline. Greedy: most profitable first, each in the latest free
 //! slot before its deadline. O(n log n) for the sort plus the slot search.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::BTreeMap;
 use std::fmt;

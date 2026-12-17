@@ -2,6 +2,8 @@
  * Sorting category barrel: re-exports every sorting lesson.
  * A new sorting lesson adds ONE line here (and nothing anywhere else).
  * @module algorithms/sorting
+ *
+ * @author Animesh Kumar Dubey
  */
 export { ascending } from './comparators.js';
 export * from './bubblesort/index.js';

@@ -15,6 +15,8 @@
  * - for every node `n` with a successor, `n.next.prev === n`
  *
  * @module datastructures/linkedlist/doubly-linked-list
+ *
+ * @author Animesh Kumar Dubey
  */
 import { EmptyCollectionError } from '../errors.js';
 

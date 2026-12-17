@@ -3,6 +3,8 @@
 Each command takes a snapshot before it runs and restores it on undo. Undo
 then needs no inverse operation per command: the memento does the work,
 which is the alternative the command README mentions.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

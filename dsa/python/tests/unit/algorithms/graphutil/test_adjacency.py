@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.graphutil` (ported from the old ``Graph`` class tests)."""
+"""Unit tests for :mod:`algorithms.graphutil` (ported from the old ``Graph`` class tests).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

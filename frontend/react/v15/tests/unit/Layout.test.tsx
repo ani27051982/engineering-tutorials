@@ -1,3 +1,8 @@
+/**
+ * Unit tests for Layout.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React from 'react';
 import { screen, within } from '@testing-library/dom';
 import { Route, Switch } from 'react-router-dom';

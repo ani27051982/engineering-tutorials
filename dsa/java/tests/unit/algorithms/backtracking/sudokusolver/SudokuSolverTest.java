@@ -11,7 +11,11 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Unit tests for {@link SudokuSolver}. */
+/**
+ * Unit tests for {@link SudokuSolver}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class SudokuSolverTest {
 

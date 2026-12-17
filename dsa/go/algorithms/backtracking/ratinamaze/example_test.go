@@ -1,3 +1,8 @@
+// Runnable examples for the ratinamaze package, shown in its Go documentation
+// and checked by go test.
+//
+// Author: Animesh Kumar Dubey
+
 package ratinamaze_test
 
 import (

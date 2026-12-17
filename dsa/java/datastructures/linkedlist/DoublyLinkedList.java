@@ -26,6 +26,8 @@ import java.util.Objects;
  * find, remove, reverse, toList, toListReverse O(n). Space O(n), two pointers per node.
  *
  * @param <T> element type; {@code null} elements are allowed
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class DoublyLinkedList<T> {
 

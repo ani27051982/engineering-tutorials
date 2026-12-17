@@ -8,6 +8,8 @@ retries and the dead letter queue be written once.
 
 :class:`FakeProvider` records what it was asked to send and can be scripted
 to fail, which is how the retry and dead-letter tests run without a network.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

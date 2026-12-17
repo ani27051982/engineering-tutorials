@@ -1,3 +1,9 @@
+/**
+ * Presentational component showing the cart's item count, total and Clear
+ * button, with required inputs and one output event.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 
 import { MoneyPipe } from '../shared/money.pipe';

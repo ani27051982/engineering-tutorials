@@ -3,6 +3,8 @@
 // The tax and shipping visitors produce one amount per item; the amounts
 // become table rows, and the same rows go out as CSV and as a Markdown
 // table. Neither pattern knows about the other.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CsvExporter, MarkdownTableExporter } from '../../behavioral/templatemethod/data-exporter.js';

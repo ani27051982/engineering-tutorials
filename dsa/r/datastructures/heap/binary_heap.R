@@ -18,6 +18,8 @@
 # The sifts work on a LOCAL copy of the list (detached from the object) so
 # each swap is an O(1) in-place write; see the copy-on-modify note in
 # datastructures/array/dynamic_array.R.
+#
+# Author: Animesh Kumar Dubey
 
 #' Binary heap ordered by a comparison function (the parent of MinHeap and MaxHeap).
 #'

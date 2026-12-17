@@ -7,6 +7,8 @@
  *   curl -s localhost:8080/files/f1/versions -H 'X-User-Id: ana'
  *   curl -s localhost:8080/files/f1/content -H 'X-User-Id: ana'
  * @module index
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { fileURLToPath } from 'node:url';

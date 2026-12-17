@@ -15,6 +15,8 @@
  * this repository goes further (snapshots, projections, schema changes).
  *
  * @module microservices/eventsourcing/event-sourcing
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** An append's expected version did not match the stream's current version. */

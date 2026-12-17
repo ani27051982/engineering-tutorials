@@ -1,5 +1,7 @@
 // Integration 2: an orchestrated saga whose steps call the facade's subsystems.
 // A failing payment compensates the stock reservation.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Saga, SagaStatus } from '../../microservices/saga/saga.js';

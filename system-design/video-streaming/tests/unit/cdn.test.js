@@ -1,3 +1,8 @@
+/**
+ * Unit tests for cdn.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { ByteLru, CdnNetwork, Origin } from '../../src/cdn.js';

@@ -1,3 +1,9 @@
+/**
+ * Root routing NgModule that lazy-loads each lesson's feature module, guards
+ * the dashboard with AuthGuard and sets page titles through route data.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 

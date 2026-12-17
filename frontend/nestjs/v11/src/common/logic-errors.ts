@@ -1,3 +1,9 @@
+/**
+ * Helper that runs a call into the shared logic and turns any plain Error it
+ * throws into a 400 Bad Request.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { BadRequestException } from '@nestjs/common';
 
 /**

@@ -1,4 +1,6 @@
 //! Named regressions for the AVL and red-black trees.
+//!
+//! Author: Animesh Kumar Dubey
 
 use dsa::datastructures::balancedtree::avl::AvlTree;
 use dsa::datastructures::balancedtree::redblack::{Color, RedBlackTree};

@@ -1,3 +1,9 @@
+/**
+ * Demo opening a modal rendered into document.body through a portal and
+ * counting clicks that bubble through the React tree.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { useState } from 'react';
 import ReactDOM from 'react-dom';
 

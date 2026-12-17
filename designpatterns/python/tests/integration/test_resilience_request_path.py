@@ -12,6 +12,8 @@ A product page endpoint:
 
 A **health check** reports the saturated bulkhead as a non-critical DOWN
 component, so readiness says DEGRADED (still 200) while the pool is full.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -5,6 +5,8 @@
 # R note: bitwAnd() and friends work on 32-bit signed integers, and
 # -2^31 is NA_integer_ in R, so this lesson accepts 0 <= n < 2^31 and checks
 # the range BEFORE any bit operation.
+#
+# Author: Animesh Kumar Dubey
 
 #' Number of 1 bits in `n` (Kernighan's trick).
 #'

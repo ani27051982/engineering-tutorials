@@ -2,6 +2,8 @@
 
 The adjacency list and the adjacency matrix share one interface, so every
 script must give identical results on both.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

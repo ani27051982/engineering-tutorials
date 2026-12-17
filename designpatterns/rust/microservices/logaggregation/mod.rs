@@ -45,6 +45,8 @@
 //! assert_eq!((hits[0].service.as_str(), hits[0].message.as_str()), ("payments", "card declined"));
 //! assert_eq!(logs.dropped_count(), 1);
 //! ```
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;

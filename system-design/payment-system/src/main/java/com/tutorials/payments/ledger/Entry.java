@@ -6,6 +6,8 @@ package com.tutorials.payments.ledger;
  * @param account     account name
  * @param direction   debit or credit
  * @param amountMinor amount in minor units (cents), always positive: the direction carries the sign
+ *
+ * @author Animesh Kumar Dubey
  */
 public record Entry(String account, Direction direction, long amountMinor) {
 

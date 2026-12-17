@@ -1,3 +1,9 @@
+/**
+ * React 15 class todo page managing todos through a pure reducer called from
+ * setState updaters, with validation and filters.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React, { Component } from 'react';
 import { remainingLabel, validateTitle, visibleTodos, type TodoFilter, type TodoState } from '../logic/todos';
 import { initialTodoState, todoReducer, type TodoAction } from './todoReducer';

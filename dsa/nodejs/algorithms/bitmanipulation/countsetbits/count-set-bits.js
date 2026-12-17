@@ -2,6 +2,8 @@
  * Count the 1 bits of an integer with Brian Kernighan's trick.
  *
  * @module algorithms/bitmanipulation/countsetbits/count-set-bits
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Exclusive upper bound of the accepted range: JavaScript bitwise operators work on 32-bit signed integers. */

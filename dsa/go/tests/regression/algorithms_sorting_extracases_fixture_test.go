@@ -1,5 +1,9 @@
 //go:build regression
 
+// Regression tests: algorithms sorting extracases fixture.
+//
+// Author: Animesh Kumar Dubey
+
 package regression
 
 import (

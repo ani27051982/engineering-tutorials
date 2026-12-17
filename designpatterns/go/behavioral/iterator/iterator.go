@@ -15,6 +15,8 @@
 //
 // Behaviour matches fixtures/regression/iterator.json. Not safe for
 // concurrent use: an iterator is a cursor owned by one goroutine.
+//
+// Author: Animesh Kumar Dubey
 package iterator
 
 import (

@@ -1,6 +1,10 @@
 package structural.decorator;
 
-/** Add-on: Whip, {@value #PRICE_CENTS} cents. */
+/**
+ * Add-on: Whip, {@value #PRICE_CENTS} cents.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class Whip extends AddonDecorator {
 
     /** Price of the add-on in cents. */

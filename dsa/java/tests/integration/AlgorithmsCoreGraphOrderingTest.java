@@ -22,6 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * strongly connected components; both topological sorts return valid orders exactly when the
  * graph is acyclic (cycle detection agrees), and a graph is acyclic exactly when every SCC is a
  * singleton without a self-loop.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class AlgorithmsCoreGraphOrderingTest {

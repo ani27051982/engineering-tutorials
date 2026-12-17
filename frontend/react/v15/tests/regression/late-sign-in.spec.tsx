@@ -7,6 +7,8 @@
  * Can only update a mounted or mounting component". The page keeps a
  * `mounted` flag (set in componentDidMount, cleared in
  * componentWillUnmount) and ignores answers that arrive after it is gone.
+ *
+ * @author Animesh Kumar Dubey
  */
 import React from 'react';
 import { screen } from '@testing-library/dom';

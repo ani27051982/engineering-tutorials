@@ -6,7 +6,12 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import unit.algorithms.sorting.SortingContract;
 
-/** Unit tests for {@link MergeSort}, using the shared {@link SortingContract} assertions. */
+/**
+ * Unit tests for {@link MergeSort}, using the shared {@link SortingContract}
+ * assertions.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class MergeSortTest {
 

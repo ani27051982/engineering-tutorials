@@ -1,4 +1,6 @@
 # Unit tests: algorithms/graphtraversal/cycledetection (has_cycle)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("has_cycle on directed graphs uses grey, not just visited", {
   expect_false(has_cycle(4, list(c(0, 1), c(0, 2), c(1, 3), c(2, 3)), directed = TRUE))  # diamond

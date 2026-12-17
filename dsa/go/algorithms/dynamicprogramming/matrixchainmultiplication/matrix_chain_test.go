@@ -1,3 +1,7 @@
+// Unit tests for matrix_chain.go in the matrixchainmultiplication package.
+//
+// Author: Animesh Kumar Dubey
+
 package matrixchainmultiplication
 
 import (

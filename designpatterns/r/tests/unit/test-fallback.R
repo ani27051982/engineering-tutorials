@@ -1,4 +1,6 @@
 # Unit tests: FallbackChain (primary -> last known good -> static default).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("a primary success is returned with source primary and cached", {
   chain <- FallbackChain$new(function(user) paste0("recs-", user))

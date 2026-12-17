@@ -6,6 +6,8 @@ package structural.flyweight;
  * @param x horizontal position
  * @param y vertical position
  * @param type the shared flyweight
+ *
+ * @author Animesh Kumar Dubey
  */
 public record Tree(int x, int y, TreeType type) {
 

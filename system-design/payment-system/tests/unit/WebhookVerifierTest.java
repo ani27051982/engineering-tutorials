@@ -16,7 +16,11 @@ import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Example 5: webhook signatures with HMAC-SHA256 and a timestamp tolerance. */
+/**
+ * Example 5: webhook signatures with HMAC-SHA256 and a timestamp tolerance.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class WebhookVerifierTest {
 

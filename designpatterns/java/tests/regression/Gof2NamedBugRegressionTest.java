@@ -24,6 +24,8 @@ import org.junit.jupiter.api.Test;
 /**
  * Bugs in chain of responsibility, iterator, mediator and memento that are easy to reintroduce.
  * Each test name says which bug it guards against.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class Gof2NamedBugRegressionTest {

@@ -3,4 +3,6 @@
 This file deliberately imports nothing, so adding an algorithm folder never
 requires editing it. Import from the algorithm's own package, for example
 ``from algorithms.slidingwindow.<algorithm> import <function>``.
+
+Author: Animesh Kumar Dubey
 """

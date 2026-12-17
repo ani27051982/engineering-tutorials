@@ -1,3 +1,8 @@
+/**
+ * Unit tests for DashboardPage.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import React from 'react';
 import { screen } from '@testing-library/react';
 import { Route, Switch } from 'react-router-dom';

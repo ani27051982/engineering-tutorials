@@ -15,6 +15,8 @@ import java.util.Set;
  * <p>Ties are broken canonically so the codes are unique: every node has a creation number
  * (leaves 0..n-1 in input order, internal nodes n, n+1, ... as they are created) and the
  * priority queue orders by {@code (frequency, creation number)}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class HuffmanCoding {
 

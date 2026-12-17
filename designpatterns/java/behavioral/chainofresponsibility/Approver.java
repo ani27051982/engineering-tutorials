@@ -12,6 +12,8 @@ import java.util.List;
  * cannot approve, the result is {@link ApprovalResult#REJECTED} with every handler in the path.
  *
  * <p>Behaviour matches {@code chainofresponsibility.json}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public abstract class Approver {
 

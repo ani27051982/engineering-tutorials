@@ -9,6 +9,8 @@ import java.util.List;
  * instead of O(n). "First position where the predicate becomes true" is far easier to get right
  * than ad-hoc {@code lo <= hi} loops with early returns, so {@link #binarySearch} is lower bound
  * plus one equality check. {@link #searchRotated} shows the same halving idea on a rotated list.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class BinarySearch {
 

@@ -1,1 +1,4 @@
-"""regression tests (see the README for what this suite covers)."""
+"""regression tests (see the README for what this suite covers).
+
+Author: Animesh Kumar Dubey
+"""

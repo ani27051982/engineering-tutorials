@@ -1,5 +1,9 @@
 //go:build regression
 
+// Regression tests: datastructures graph bugs.
+//
+// Author: Animesh Kumar Dubey
+
 package regression
 
 import (

@@ -3,6 +3,8 @@
 Every number in the algorithms image is read from the folder's golden files
 (``news-feed/tests/regression/golden/*.json``), so ``make golden`` followed by
 a re-render keeps the picture in step with the code.
+
+Author: Animesh Kumar Dubey
 """
 
 from render_diagrams import EDGE, PAL, QUIET, Canvas, box, chip, golden, legend, line_height, wrap, zone

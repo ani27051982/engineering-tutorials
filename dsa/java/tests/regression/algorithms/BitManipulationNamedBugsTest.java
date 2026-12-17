@@ -14,7 +14,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Named regressions for the bit-manipulation lessons. */
+/**
+ * Named regressions for the bit-manipulation lessons.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class BitManipulationNamedBugsTest {
 

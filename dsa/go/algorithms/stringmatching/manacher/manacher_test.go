@@ -1,3 +1,7 @@
+// Unit tests for manacher.go in the manacher package.
+//
+// Author: Animesh Kumar Dubey
+
 package manacher
 
 import (

@@ -6,6 +6,8 @@ a matter of handing it a different object.
 
 All maths is integer maths so results match ``fixtures/regression/strategy.json``
 exactly; floating point would make 15% of 333 cents come out wrong.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

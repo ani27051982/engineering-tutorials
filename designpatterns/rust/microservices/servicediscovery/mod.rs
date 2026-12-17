@@ -15,6 +15,8 @@
 //!
 //! Behaviour matches `designpatterns/fixtures/regression/servicediscovery.json`.
 //! Time comes from an injected [`Clock`], so tests move time by hand.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap};

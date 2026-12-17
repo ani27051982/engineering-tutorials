@@ -15,7 +15,11 @@ import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Example 5: visibility timeout, receive count and the dead letter queue. */
+/**
+ * Example 5: visibility timeout, receive count and the dead letter queue.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class VisibilityQueueTest {
 

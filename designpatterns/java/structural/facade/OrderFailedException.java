@@ -3,6 +3,8 @@ package structural.facade;
 /**
  * Thrown by {@link OrderFacade#placeOrder} when any subsystem fails. By the time it is thrown the
  * facade has already undone the earlier steps, so the caller has nothing to clean up.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class OrderFailedException extends RuntimeException {
 

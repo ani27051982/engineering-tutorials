@@ -1,4 +1,7 @@
-"""Integration: reverse a tutorial queue using the tutorial stack (LIFO undoes FIFO)."""
+"""Integration: reverse a tutorial queue using the tutorial stack (LIFO undoes FIFO).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

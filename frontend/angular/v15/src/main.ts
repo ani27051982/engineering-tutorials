@@ -3,6 +3,8 @@
  * AppModule, no platformBrowserDynamic().bootstrapModule(). Everything the
  * app needs is listed here as providers, and each provide* function pulls in
  * only the code it uses, so the bundle can be tree-shaken.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { bootstrapApplication } from '@angular/platform-browser';

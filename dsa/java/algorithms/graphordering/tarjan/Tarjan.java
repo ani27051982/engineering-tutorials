@@ -14,6 +14,8 @@ import java.util.List;
  * Tarjan's strongly connected components: one depth-first pass with discovery indices,
  * low-links and an explicit stack of "open" vertices. O(V + E) time, O(V) extra space besides
  * the adjacency lists.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Tarjan {
 

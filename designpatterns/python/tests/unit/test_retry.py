@@ -1,4 +1,7 @@
-"""Unit tests for the Retry pattern (microservices/retry)."""
+"""Unit tests for the Retry pattern (microservices/retry).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

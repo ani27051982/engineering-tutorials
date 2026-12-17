@@ -1,4 +1,7 @@
-"""Merge sort with inversion counting lesson. See README.md in this folder."""
+"""Merge sort with inversion counting lesson. See README.md in this folder.
+
+Author: Animesh Kumar Dubey
+"""
 
 from algorithms.divideandconquer.mergesort.merge_sort_count_inversions import (
     InversionCount,

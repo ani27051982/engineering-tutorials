@@ -1,4 +1,6 @@
 # Unit tests: datastructures/heap (PriorityQueue: min-priority, FIFO among equals)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("entries come out by ascending priority", {
   pq <- PriorityQueue$new()

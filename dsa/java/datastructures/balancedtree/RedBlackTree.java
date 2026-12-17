@@ -35,6 +35,8 @@ import java.util.NoSuchElementException;
  * O(1), height O(n) (computed, not cached). Space O(n).
  *
  * @param <T> element type
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class RedBlackTree<T extends Comparable<? super T>> {
 

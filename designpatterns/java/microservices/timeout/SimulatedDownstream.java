@@ -6,6 +6,8 @@ package microservices.timeout;
  * when the caller stopped waiting) and throws {@link CallTimeoutException}.
  *
  * @param <T> result type
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class SimulatedDownstream<T> implements Downstream<T> {
 

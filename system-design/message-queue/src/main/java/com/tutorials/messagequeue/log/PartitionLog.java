@@ -15,6 +15,8 @@ import java.util.List;
  * </ul>
  * All methods are synchronized: a partition has a single writer (its leader) and the
  * lock keeps readers from seeing a half-rolled segment.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class PartitionLog {
 

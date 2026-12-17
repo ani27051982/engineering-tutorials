@@ -1,6 +1,8 @@
 # Integration: the four string-search lessons (naive, KMP, Rabin-Karp, Z)
 # agree on seeded random texts and patterns, and KMP's prefix function and
 # the Z-array describe the same borders.
+#
+# Author: Animesh Kumar Dubey
 
 more_int_random_string <- function(alphabet, n) paste(sample(alphabet, n, replace = TRUE), collapse = "")
 

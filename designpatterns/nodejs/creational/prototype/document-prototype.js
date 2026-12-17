@@ -13,6 +13,8 @@
  * `clone()` by hand keeps the result a real `Document`.
  *
  * @module creational/prototype/document-prototype
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Thrown when a prototype name is not registered. */

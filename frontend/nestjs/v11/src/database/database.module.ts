@@ -1,3 +1,9 @@
+/**
+ * NestJS database module configuring TypeORM with an in-memory sql.js SQLite
+ * database, auto-loaded entities and schema synchronisation.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 

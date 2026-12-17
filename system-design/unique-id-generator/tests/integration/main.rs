@@ -12,6 +12,8 @@
 //! [`idgen::rng::SplitMix64`], so nothing here sleeps or depends on timing.
 //!
 //! Run with `make test-integration` or `cargo test --test integration`.
+//!
+//! Author: Animesh Kumar Dubey
 
 mod generators_together;
 mod http_service;

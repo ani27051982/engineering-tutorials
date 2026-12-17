@@ -23,6 +23,8 @@
 //!
 //! No dead-letter queue and no retention for late subscribers (see the
 //! README). Behaviour matches `designpatterns/fixtures/regression/pubsub.json`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::BTreeMap;
 use std::fmt;

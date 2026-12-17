@@ -1,5 +1,7 @@
 // Package pairsum finds two numbers in a sorted slice that add up to a
 // target, with two pointers moving towards each other.
+//
+// Author: Animesh Kumar Dubey
 package pairsum
 
 // PairSum finds two positions i < j in an ascending slice with

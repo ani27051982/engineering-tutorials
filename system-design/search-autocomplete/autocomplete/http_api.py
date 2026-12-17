@@ -14,6 +14,8 @@ Routes (JSON out):
 current snapshot: no locks shared with logging or rebuilding. In production
 it would also send ``Cache-Control`` headers so browsers and CDNs can cache
 popular short prefixes for a few minutes.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

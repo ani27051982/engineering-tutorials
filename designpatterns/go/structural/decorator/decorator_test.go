@@ -1,3 +1,7 @@
+// Unit tests for decorator.go in the decorator package.
+//
+// Author: Animesh Kumar Dubey
+
 package decorator_test
 
 import (

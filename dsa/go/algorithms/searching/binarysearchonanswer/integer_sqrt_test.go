@@ -1,3 +1,7 @@
+// Unit tests for integer_sqrt.go in the binarysearchonanswer package.
+//
+// Author: Animesh Kumar Dubey
+
 package binarysearchonanswer
 
 import (

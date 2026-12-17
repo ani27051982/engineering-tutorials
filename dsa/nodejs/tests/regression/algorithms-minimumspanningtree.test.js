@@ -1,6 +1,8 @@
 // Regression: fixtures/regression/algorithms/minimumspanningtree.json (Kruskal and Prim).
 // Kruskal must match `kruskal_edges` exactly (order and orientation). Prim must match the
 // total weight and edge count, and the normalised edge set only when the MST is unique.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFixture } from '../helpers/fixtures.js';

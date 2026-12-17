@@ -1,3 +1,8 @@
+// Polite crawl frontier with one FIFO queue per host and a per-host delay, so
+// no host gets concurrent or rapid requests.
+//
+// Author: Animesh Kumar Dubey
+
 package crawler
 
 import (

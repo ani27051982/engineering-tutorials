@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: remote events.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

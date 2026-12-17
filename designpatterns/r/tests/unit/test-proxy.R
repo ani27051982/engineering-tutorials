@@ -1,4 +1,6 @@
 # Unit tests: Proxy (caching and access control).
+#
+# Author: Animesh Kumar Dubey
 
 #' Fresh backend with two keys.
 backend <- function() SlowDataService$new(list(a = "alpha", b = "beta"))

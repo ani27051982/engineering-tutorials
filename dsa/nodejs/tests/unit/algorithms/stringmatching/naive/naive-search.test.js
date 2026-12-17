@@ -1,4 +1,6 @@
 // Unit tests for algorithms/stringmatching/naive.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { naiveSearch } from '../../../../../algorithms/stringmatching/naive/naive-search.js';

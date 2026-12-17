@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.sorting.quicksort`."""
+"""Unit tests for :mod:`algorithms.sorting.quicksort`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

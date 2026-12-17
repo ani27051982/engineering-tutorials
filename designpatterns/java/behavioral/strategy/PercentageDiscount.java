@@ -4,6 +4,8 @@ package behavioral.strategy;
  * A percentage off the whole order, rounded half up to the nearest cent using integer maths only:
  * {@code (base * (100 - percent) + 50) / 100}. Adding 50 before the integer division turns
  * truncation into rounding (for non-negative values).
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class PercentageDiscount implements PricingStrategy {
 

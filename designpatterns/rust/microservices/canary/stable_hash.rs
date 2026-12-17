@@ -10,6 +10,8 @@
 //! h = 2166136261
 //! for each UTF-8 byte b:  h = (h XOR b) * 16777619   (mod 2^32)
 //! ```
+//!
+//! Author: Animesh Kumar Dubey
 
 /// FNV-1a 32-bit offset basis.
 pub const FNV_OFFSET_BASIS: u32 = 2_166_136_261;

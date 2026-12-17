@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: chat memento.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

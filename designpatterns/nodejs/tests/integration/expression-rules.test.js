@@ -6,6 +6,8 @@
 //    the existing PriceCalculator.
 // 2. ExpressionShippingVisitor is a new cart operation (no item class
 //    changes) whose per-kind rules are expressions over `price` and `weight`.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parse, ExpressionSyntaxError } from '../../behavioral/interpreter/expression.js';

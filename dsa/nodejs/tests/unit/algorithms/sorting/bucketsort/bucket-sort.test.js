@@ -1,4 +1,6 @@
 // Unit tests for algorithms/sorting/bucketsort.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { bucketSort } from '../../../../../algorithms/sorting/bucketsort/bucket-sort.js';

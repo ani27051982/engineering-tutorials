@@ -8,6 +8,8 @@
 //! The subsystems stay public and usable on their own: a facade simplifies
 //! the common path, it does not hide the parts from callers who need them
 //! (the saga integration test drives them directly).
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::BTreeMap;
 use std::fmt;

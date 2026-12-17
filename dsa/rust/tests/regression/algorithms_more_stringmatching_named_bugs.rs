@@ -1,5 +1,7 @@
 //! Named regressions for the string matching lessons. Each test name states
 //! the bug it guards against.
+//!
+//! Author: Animesh Kumar Dubey
 
 use dsa::algorithms::stringmatching::kmp::{kmp_search, prefix_function};
 use dsa::algorithms::stringmatching::manacher::manacher;

@@ -1,3 +1,9 @@
+/**
+ * Demo of next/future/image rendering a statically imported kite image with a
+ * button that toggles its size.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import Image from 'next/future/image';
 import { useState } from 'react';
 import kite from './kite.png';

@@ -1,3 +1,9 @@
+/**
+ * Demo with a next/form Form that submits a name to /whats-new and greets it
+ * from the awaited searchParams.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import Form from 'next/form';
 
 /** Props: the `name` search param, already awaited by the page. */

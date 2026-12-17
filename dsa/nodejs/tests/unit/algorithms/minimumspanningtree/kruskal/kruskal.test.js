@@ -1,4 +1,6 @@
 // Unit tests for algorithms/minimumspanningtree/kruskal.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { kruskal } from '../../../../../algorithms/minimumspanningtree/kruskal/kruskal.js';

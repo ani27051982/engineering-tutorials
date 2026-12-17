@@ -2,6 +2,8 @@
  * Next.js 12 configuration.
  *
  * @type {import('next').NextConfig}
+ *
+ * @author Animesh Kumar Dubey
  */
 module.exports = {
   reactStrictMode: true,

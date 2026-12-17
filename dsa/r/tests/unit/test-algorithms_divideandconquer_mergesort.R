@@ -1,4 +1,6 @@
 # Unit tests: algorithms/divideandconquer/mergesort (merge_sort_count_inversions)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("merge_sort_count_inversions sorts and counts", {
   expect_identical(merge_sort_count_inversions(c(2, 4, 1, 3, 5)),

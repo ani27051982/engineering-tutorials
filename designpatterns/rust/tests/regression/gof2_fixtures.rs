@@ -1,6 +1,8 @@
 //! Every case of the four `gof2` fixture files (chainofresponsibility,
 //! iterator, mediator, memento), one test per file. The fixture shapes are
 //! described in `designpatterns/contracts/gof2.md`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::BTreeMap;
 use std::rc::Rc;

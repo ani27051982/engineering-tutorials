@@ -23,6 +23,8 @@ One honest limit: a cursor freezes time, not affinity. If the reader likes a
 post's author mid-scroll, that author's other posts move up and can be seen
 twice or missed; feeds that need perfect stability store the ranked list per
 session instead.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

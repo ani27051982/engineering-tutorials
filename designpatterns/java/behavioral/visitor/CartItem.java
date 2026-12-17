@@ -5,6 +5,8 @@ package behavioral.visitor;
  * item's own kind: that call is the double dispatch (the item picks the method, the visitor object
  * picks the code). The interface is sealed, so the compiler knows the complete list of kinds that
  * every visitor must handle.
+ *
+ * @author Animesh Kumar Dubey
  */
 public sealed interface CartItem permits Book, Electronics, Food {
 

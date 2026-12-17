@@ -1,3 +1,8 @@
+/**
+ * Unit tests for catalog.resolver.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { CatalogService } from '../../src/catalog/catalog.service';
 import { CatalogResolver } from '../../src/graphql/catalog.resolver';
 

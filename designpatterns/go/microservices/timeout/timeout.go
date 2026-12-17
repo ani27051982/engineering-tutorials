@@ -15,6 +15,8 @@
 //
 // Real Go code would carry the deadline in a context.Context; this lesson
 // keeps the clock explicit so every step is deterministic and visible.
+//
+// Author: Animesh Kumar Dubey
 package timeout
 
 import (

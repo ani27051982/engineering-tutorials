@@ -1,4 +1,6 @@
 # Unit tests: algorithms/twopointers/threesum (three_sum)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("three_sum returns distinct sorted triplets in lexicographic order", {
   expect_identical(three_sum(c(-1, 0, 1, 2, -1, -4), 0), list(c(-1, -1, 2), c(-1, 0, 1)))

@@ -1,3 +1,9 @@
+/**
+ * Applies the shared app settings, the API prefix, a global validation pipe and
+ * CORS, used by main and the e2e tests.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 
 /** Every REST route lives under /api; GraphQL keeps its own /graphql path. */

@@ -1,4 +1,7 @@
-"""Named regressions for the hash tables (separate chaining and linear probing)."""
+"""Named regressions for the hash tables (separate chaining and linear probing).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

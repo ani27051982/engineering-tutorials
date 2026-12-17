@@ -23,6 +23,8 @@ import java.time.Clock;
  * @param repository loads/saves aggregates
  * @param commands   command handler
  * @param projection read model
+ *
+ * @author Animesh Kumar Dubey
  */
 public record BankApplication(InMemoryEventStore store, SnapshotStore snapshots, AccountRepository repository,
                               CommandHandler commands, AccountSummaryProjection projection) {

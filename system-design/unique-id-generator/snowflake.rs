@@ -28,6 +28,8 @@
 //! VM restored from a snapshot) the generator could issue an ID it has
 //! already issued. This one refuses with [`SnowflakeError::ClockMovedBackwards`]
 //! until the clock has caught up again.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::clock::Clock;
 use std::fmt;

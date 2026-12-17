@@ -1,4 +1,6 @@
 # Unit tests: distributed tracing (spans, traceparent, collector, trace tree).
+#
+# Author: Animesh Kumar Dubey
 
 #' A tracing world: one manual clock, shared ids and collector.
 tracing_world <- function() {

@@ -1,3 +1,9 @@
+/**
+ * Demo that shows the server start time recorded by the instrumentation
+ * register hook.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { serverStartedAt } from '@/server/started';
 
 /** Shows the start time that src/instrumentation.ts recorded in register(). */

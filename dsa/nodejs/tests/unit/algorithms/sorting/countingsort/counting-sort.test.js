@@ -1,4 +1,6 @@
 // Unit tests for algorithms/sorting/countingsort.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { countingSort } from '../../../../../algorithms/sorting/countingsort/counting-sort.js';

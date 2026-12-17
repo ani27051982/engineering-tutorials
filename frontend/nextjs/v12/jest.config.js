@@ -6,6 +6,8 @@
  * Components run in jsdom (the default below). Server code (API routes,
  * getServerSideProps, middleware, the session module) opts into the Node
  * environment with a `@jest-environment node` docblock at the top of the file.
+ *
+ * @author Animesh Kumar Dubey
  */
 const nextJest = require('next/jest');
 

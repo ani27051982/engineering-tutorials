@@ -1,3 +1,9 @@
+/**
+ * Cart store service, provided by the catalog module, that keeps cart state in
+ * a BehaviorSubject and applies the shared add and clear rules.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 

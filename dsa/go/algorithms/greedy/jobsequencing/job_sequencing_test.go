@@ -1,3 +1,7 @@
+// Unit tests for job_sequencing.go in the jobsequencing package.
+//
+// Author: Animesh Kumar Dubey
+
 package jobsequencing
 
 import (

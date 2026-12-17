@@ -9,6 +9,8 @@ import java.util.List;
  *
  * <p>Best O(n) (all equal), average O(n log n), worst O(n^2) time; O(log n) stack depth in every
  * case; not stable. The method returns a <strong>new</strong> list and never modifies its input.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class QuickSort {
 

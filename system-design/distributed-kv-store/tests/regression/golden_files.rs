@@ -1,4 +1,6 @@
 //! Compare every scenario with its checked-in golden file.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::scenarios;
 use serde_json::Value;

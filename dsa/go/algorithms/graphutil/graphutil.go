@@ -17,6 +17,8 @@
 //
 // The data structure lesson about graphs themselves (adjacency list vs
 // adjacency matrix) lives in datastructures/graph.
+//
+// Author: Animesh Kumar Dubey
 package graphutil
 
 import (

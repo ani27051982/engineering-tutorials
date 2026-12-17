@@ -1,3 +1,9 @@
+/**
+ * Public NestJS controller demonstrating NestJS 11 features: Express 5 named
+ * wildcards, JSON logging, the Node runtime check and a cached clock.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { CacheInterceptor, CacheTTL } from '@nestjs/cache-manager';
 import { Controller, Get, Param, Query, UseInterceptors } from '@nestjs/common';
 import { Public } from '../auth/public.decorator';

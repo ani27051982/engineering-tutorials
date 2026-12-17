@@ -1,3 +1,9 @@
+/**
+ * Controlled search box, category select and sort select for the catalogue,
+ * disabled until hydration.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useHydrated } from '@/layout/useHydrated';
 import { CatalogQuery, SORT_OPTIONS, SortKey } from '@/logic/catalog';
 

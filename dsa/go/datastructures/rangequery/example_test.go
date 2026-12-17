@@ -1,3 +1,8 @@
+// Runnable examples for the rangequery package, shown in its Go documentation
+// and checked by go test.
+//
+// Author: Animesh Kumar Dubey
+
 package rangequery_test
 
 import (

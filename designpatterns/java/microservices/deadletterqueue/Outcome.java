@@ -1,6 +1,10 @@
 package microservices.deadletterqueue;
 
-/** What happened to one delivery. */
+/**
+ * What happened to one delivery.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public enum Outcome {
     /** The handler succeeded; the message is gone. */
     ACKED,

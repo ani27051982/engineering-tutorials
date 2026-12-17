@@ -1,3 +1,9 @@
+/**
+ * Demo of linkedSignal keeping the chosen delivery option when the country
+ * changes if still offered, otherwise picking the first.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, computed, linkedSignal, signal } from '@angular/core';
 
 /** Delivery options per country, cheapest first. */

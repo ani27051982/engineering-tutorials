@@ -1,4 +1,6 @@
 # Unit tests: algorithms/shortestpath/floydwarshall (floyd_warshall)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("floyd_warshall computes all pairs, NA when unreachable", {
   d <- floyd_warshall(4, list(c(0, 1, 5), c(0, 3, 10), c(1, 2, 3), c(2, 3, 1)), directed = TRUE)

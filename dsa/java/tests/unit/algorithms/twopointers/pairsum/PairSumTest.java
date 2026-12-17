@@ -8,7 +8,11 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Unit tests for {@link PairSum}. */
+/**
+ * Unit tests for {@link PairSum}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class PairSumTest {
 

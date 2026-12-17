@@ -1,3 +1,8 @@
+/**
+ * Unit tests for load-state.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { of, Subject, throwError } from 'rxjs';
 import { toArray } from 'rxjs/operators';
 

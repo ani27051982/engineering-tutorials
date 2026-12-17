@@ -19,7 +19,11 @@ import structural.composite.Directory;
 import structural.composite.File;
 import structural.composite.Node;
 
-/** composite.json, plus named bugs of the Composite lesson. */
+/**
+ * composite.json, plus named bugs of the Composite lesson.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class CompositeRegressionTest {
 

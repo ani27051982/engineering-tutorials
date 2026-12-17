@@ -12,7 +12,12 @@ import behavioral.state.OrderStatus;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Command objects drive the State-pattern order lifecycle; undo restores the previous state. */
+/**
+ * Command objects drive the State-pattern order lifecycle; undo restores the
+ * previous state.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("integration")
 class CommandDrivenStateMachineTest {
 

@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.greedy.activityselection`."""
+"""Unit tests for :mod:`algorithms.greedy.activityselection`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

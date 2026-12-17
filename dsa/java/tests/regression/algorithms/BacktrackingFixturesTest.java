@@ -18,7 +18,12 @@ import static regression.algorithms.MoreFixtureSupport.name;
 import static regression.support.Fixtures.intArray;
 import static regression.support.Fixtures.intMatrix;
 
-/** Replays {@code algorithms/backtracking.json}: n-queens, sudoku, permutations, subsets, rat in a maze. */
+/**
+ * Replays {@code algorithms/backtracking.json}: n-queens, sudoku, permutations,
+ * subsets, rat in a maze.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class BacktrackingFixturesTest {
 

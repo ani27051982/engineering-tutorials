@@ -15,7 +15,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Outbox relay -&gt; observer EventBus -&gt; idempotent consumer: each event processed exactly once. */
+/**
+ * Outbox relay -&gt; observer EventBus -&gt; idempotent consumer: each event
+ * processed exactly once.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("integration")
 class OutboxToEventBusTest {
 

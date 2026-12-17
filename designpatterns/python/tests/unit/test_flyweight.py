@@ -1,4 +1,7 @@
-"""Unit tests for the Flyweight pattern (structural/flyweight)."""
+"""Unit tests for the Flyweight pattern (structural/flyweight).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

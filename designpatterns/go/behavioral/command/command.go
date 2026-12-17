@@ -7,6 +7,8 @@
 // Behaviour matches fixtures/regression/command.json:
 //   - a new command clears the redo stack (the old future is gone);
 //   - undo or redo with nothing to undo/redo is a silent no-op.
+//
+// Author: Animesh Kumar Dubey
 package command
 
 import (

@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.shortestpath.dijkstra`."""
+"""Unit tests for :mod:`algorithms.shortestpath.dijkstra`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

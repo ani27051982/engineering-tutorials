@@ -1,3 +1,8 @@
+// Red-black tree of distinct ints following CLRS insert and delete with a
+// shared black sentinel, plus traversals, heights and validation.
+//
+// Author: Animesh Kumar Dubey
+
 package balancedtree
 
 // Color is the colour of a red-black tree node.

@@ -1,3 +1,9 @@
+/**
+ * Client demo that repeatedly calls the uncached time route handler and lists
+ * the three latest server times.
+ *
+ * @author Animesh Kumar Dubey
+ */
 'use client';
 
 import { useState } from 'react';

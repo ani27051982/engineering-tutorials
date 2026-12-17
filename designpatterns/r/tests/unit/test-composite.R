@@ -1,4 +1,6 @@
 # Unit tests: Composite (files and directories).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("sizes and counts roll up", {
   root <- Directory$new("root")

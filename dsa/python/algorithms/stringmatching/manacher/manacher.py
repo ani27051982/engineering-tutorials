@@ -1,4 +1,7 @@
-"""Manacher's algorithm: the longest palindromic substring in linear time."""
+"""Manacher's algorithm: the longest palindromic substring in linear time.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

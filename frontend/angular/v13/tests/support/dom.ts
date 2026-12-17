@@ -2,6 +2,8 @@
  * Small DOM helpers shared by the unit and integration tests. They find
  * elements the way a user (and the Playwright suite) would: by data-testid,
  * by label text, or by a button's accessible name.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { ComponentFixture } from '@angular/core/testing';
 

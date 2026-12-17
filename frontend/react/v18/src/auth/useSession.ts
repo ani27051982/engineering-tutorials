@@ -1,3 +1,9 @@
+/**
+ * Hook that reads the signed-in user from the session store with React 18's
+ * useSyncExternalStore.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useSyncExternalStore } from 'react';
 import type { User } from '../logic/auth';
 import { sessionStore, type SessionStore } from './sessionStore';

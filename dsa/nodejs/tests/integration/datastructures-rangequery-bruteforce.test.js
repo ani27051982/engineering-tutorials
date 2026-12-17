@@ -1,5 +1,7 @@
 // DS integration: segment tree and Fenwick tree agree with each other and with brute
 // force on seeded random point updates and range queries.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { SegmentTree } from '../../datastructures/rangequery/segment-tree.js';

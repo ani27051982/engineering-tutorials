@@ -1,3 +1,9 @@
+/**
+ * Demo that fetches the time from the static and dynamic GET route handlers and
+ * shows both results.
+ *
+ * @author Animesh Kumar Dubey
+ */
 'use client';
 
 import { useState } from 'react';

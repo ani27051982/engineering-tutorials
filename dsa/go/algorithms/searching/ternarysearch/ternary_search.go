@@ -1,5 +1,7 @@
 // Package ternarysearch implements ternary search for the peak of a strictly
 // unimodal slice.
+//
+// Author: Animesh Kumar Dubey
 package ternarysearch
 
 import (

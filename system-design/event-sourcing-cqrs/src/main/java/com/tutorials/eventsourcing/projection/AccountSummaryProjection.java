@@ -25,6 +25,8 @@ import java.util.function.Consumer;
  * missed some). The projection therefore tracks the last global position it
  * applied: events at or below it are ignored (idempotency), and a gap triggers a
  * catch-up read from the store before the new event is applied.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class AccountSummaryProjection implements Consumer<StoredEvent> {
 

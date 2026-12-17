@@ -18,6 +18,11 @@ import microservices.deadletterqueue.WorkQueue;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Unit tests for DeadLetterQueue.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class DeadLetterQueueTest {
 

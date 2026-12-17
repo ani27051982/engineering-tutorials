@@ -1,3 +1,7 @@
+// Unit tests for the load-balancing package: helpers.
+//
+// Author: Animesh Kumar Dubey
+
 package lb
 
 import "testing"

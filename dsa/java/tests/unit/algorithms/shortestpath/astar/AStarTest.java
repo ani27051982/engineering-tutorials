@@ -8,7 +8,11 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Unit tests for {@link AStar}. */
+/**
+ * Unit tests for {@link AStar}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class AStarTest {
 

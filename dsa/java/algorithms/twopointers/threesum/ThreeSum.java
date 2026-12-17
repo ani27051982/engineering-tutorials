@@ -7,6 +7,8 @@ import java.util.List;
 /**
  * Three sum: every distinct value triplet that adds up to a target, by sorting and running
  * the two-pointer pair search once per first element. O(n^2) time.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class ThreeSum {
 

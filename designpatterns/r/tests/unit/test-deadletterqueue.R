@@ -1,4 +1,6 @@
 # Unit tests: Dead Letter Queue.
+#
+# Author: Animesh Kumar Dubey
 
 poison_handler <- function(m) if (startsWith(m$body, "poison")) stop("cannot process ", m$body)
 

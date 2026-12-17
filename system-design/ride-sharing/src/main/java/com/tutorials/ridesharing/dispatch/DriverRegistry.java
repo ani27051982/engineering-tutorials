@@ -19,6 +19,8 @@ import java.util.TreeMap;
  *
  * <p>{@link #release} only frees a driver who holds <em>that</em> trip, so a late
  * "cancel" for an old trip cannot free a driver who has since been given a new one.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class DriverRegistry {
 

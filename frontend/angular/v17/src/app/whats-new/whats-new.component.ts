@@ -1,3 +1,9 @@
+/**
+ * What's new page for Angular 17 with live demos of built-in control flow,
+ * deferrable views and signal inputs, model and output.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, VERSION } from '@angular/core';
 
 import { ControlFlowDemoComponent } from './control-flow-demo.component';

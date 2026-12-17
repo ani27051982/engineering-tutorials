@@ -18,6 +18,11 @@ import microservices.featureflags.Reason;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Unit tests for FeatureFlags.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class FeatureFlagsTest {
 

@@ -8,7 +8,11 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Unit tests for {@link Knapsack}. */
+/**
+ * Unit tests for {@link Knapsack}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class KnapsackTest {
 

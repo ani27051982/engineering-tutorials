@@ -6,6 +6,8 @@ import java.util.Map;
  * Picks a strategy by name at run time, for example from configuration or from the shared
  * {@code strategy.json} fixture: {@code regular}, {@code percentage} (param {@code percent}) and
  * {@code bulk} (params {@code threshold}, {@code discount_cents}).
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class PricingStrategies {
 

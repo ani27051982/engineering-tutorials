@@ -1,3 +1,8 @@
+/**
+ * Unit tests for PrivateRoute.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { screen } from '@testing-library/react';
 import React from 'react';
 import { Route, Switch } from 'react-router-dom';

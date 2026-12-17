@@ -4,7 +4,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/** A GitHub-style Markdown table: column line, {@code | --- |} separator, rows, row-count footer. */
+/**
+ * A GitHub-style Markdown table: column line, {@code | --- |} separator, rows,
+ * row-count footer.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class MarkdownTableExporter extends DataExporter {
 
     /**

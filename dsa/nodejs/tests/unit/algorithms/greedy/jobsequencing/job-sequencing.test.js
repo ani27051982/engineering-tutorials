@@ -1,4 +1,6 @@
 // Unit tests for algorithms/greedy/jobsequencing.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { jobSequencing } from '../../../../../algorithms/greedy/jobsequencing/job-sequencing.js';

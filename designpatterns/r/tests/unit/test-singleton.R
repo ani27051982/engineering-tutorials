@@ -1,4 +1,6 @@
 # Unit tests: Singleton (AppConfig).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("get_app_config returns the very same instance every time", {
   reset_app_config_for_tests()

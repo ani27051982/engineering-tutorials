@@ -11,6 +11,8 @@
  * implement `fetch(key): Promise<string>`.
  *
  * @module structural/proxy/data-proxy
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Thrown when a key does not exist in the backing service. */

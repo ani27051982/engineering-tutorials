@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.backtracking.ratinamaze`."""
+"""Unit tests for :mod:`algorithms.backtracking.ratinamaze`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

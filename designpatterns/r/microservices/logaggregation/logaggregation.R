@@ -20,6 +20,8 @@
 # hold every whole number up to 2^53 exactly (about 285,000 years of ms).
 # Errors are conditions of class `unknown_level_error`,
 # `invalid_query_error` or `unknown_format_error`.
+#
+# Author: Animesh Kumar Dubey
 
 #' The four levels, least severe first.
 LOG_LEVELS <- c("DEBUG", "INFO", "WARN", "ERROR")

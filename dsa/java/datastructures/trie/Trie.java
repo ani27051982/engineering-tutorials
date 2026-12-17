@@ -25,6 +25,8 @@ import java.util.TreeMap;
  * <p>Complexity (L = length of the word or prefix): insert, search, startsWith, countPrefix,
  * delete O(L * log 128) = O(L); autocomplete O(L + size of the subtree). Space O(total
  * characters) in the worst case, less when words share prefixes.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Trie {
 

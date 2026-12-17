@@ -3,6 +3,8 @@
 # Binary max-heap of numbers: the root is always the LARGEST value.
 # All the work is done by BinaryHeap (binary_heap.R, which sorts before this
 # file, as R6 inheritance requires); this class only fixes the comparison.
+#
+# Author: Animesh Kumar Dubey
 
 #' Binary max-heap of numbers.
 #'

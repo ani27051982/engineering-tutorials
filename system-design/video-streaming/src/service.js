@@ -13,6 +13,8 @@
  * The viewer's edge PoP is chosen by the `X-Edge-Pop` header (default: the
  * first PoP); in production DNS or anycast routes a viewer to a nearby PoP.
  * @module service
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import http from 'node:http';

@@ -1,3 +1,8 @@
+/**
+ * Unit tests for session.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { act, render, screen } from '@testing-library/react';
 import { SessionStoreContext, useSession } from '../../src/auth/session';
 import { createSessionStore } from '../../src/auth/sessionStore';

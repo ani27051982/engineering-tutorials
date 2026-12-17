@@ -2,6 +2,8 @@
 #
 # The Z-algorithm: for every position, how far the string matches its own
 # prefix, in linear time thanks to the rightmost "Z-box" seen so far.
+#
+# Author: Animesh Kumar Dubey
 
 #' Z-values of a vector of character codes (private helper).
 #'

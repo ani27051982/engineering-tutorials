@@ -20,6 +20,8 @@ import static regression.support.Fixtures.intArray;
  * Replays the keys added to {@code algorithms/dynamicprogramming.json} by the expansion:
  * {@code lis}, {@code edit_distance} and {@code matrix_chain}. The original keys are covered by
  * {@code DynamicProgrammingFixturesTest}.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class DynamicProgrammingMoreFixturesTest {

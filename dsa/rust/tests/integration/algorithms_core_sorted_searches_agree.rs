@@ -2,6 +2,8 @@
 //! what binary search gives (leftmost index or `None`) on seeded random
 //! sorted inputs produced by the sorting lessons; ternary search must find
 //! the same peak as a linear scan.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::algorithms::searching::binarysearch::binary_search;

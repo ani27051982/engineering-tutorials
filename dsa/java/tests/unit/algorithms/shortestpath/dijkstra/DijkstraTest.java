@@ -7,7 +7,11 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Unit tests for {@link Dijkstra}. */
+/**
+ * Unit tests for {@link Dijkstra}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class DijkstraTest {
 

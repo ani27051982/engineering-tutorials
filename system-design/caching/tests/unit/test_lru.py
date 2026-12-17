@@ -1,4 +1,7 @@
-"""Unit tests for example 1, the LRU cache."""
+"""Unit tests for example 1, the LRU cache.
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

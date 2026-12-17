@@ -4,6 +4,8 @@ Every number in the algorithms image is read from the folder's golden files
 (``notification-service/tests/regression/golden/*.json``) or, for the SMS retry
 offsets, computed with the same back-off rule as ``RetryPolicy.delay_ms``, so
 ``make golden`` followed by a re-render keeps the picture in step with the code.
+
+Author: Animesh Kumar Dubey
 """
 
 import re

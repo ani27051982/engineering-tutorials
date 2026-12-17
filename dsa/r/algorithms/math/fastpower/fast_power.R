@@ -6,6 +6,8 @@
 # two residues is at most (mod - 1)^2, which stays below 2^53 (exact) as long
 # as mod <= 94,906,265; larger moduli are rejected instead of silently
 # returning a rounded answer.
+#
+# Author: Animesh Kumar Dubey
 
 #' `base^exp mod mod` by square-and-multiply.
 #'

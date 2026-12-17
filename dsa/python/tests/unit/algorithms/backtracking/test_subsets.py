@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.backtracking.subsets`."""
+"""Unit tests for :mod:`algorithms.backtracking.subsets`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

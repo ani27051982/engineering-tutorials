@@ -19,6 +19,8 @@ import java.util.Objects;
  * <p>Complexity: addEdge, removeEdge, hasEdge O(deg); neighbors O(deg log deg); degree O(1);
  * inDegree O(V + E) when directed (every list must be scanned), O(1) undirected; edges
  * O(V + E log E). Space O(V + E).
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class AdjacencyListGraph implements Graph {
 

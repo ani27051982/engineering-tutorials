@@ -4,6 +4,8 @@
  * a cookie jar, the real middleware, and the real dashboard Server Component.
  * followRedirects() stands in for the client router following an action's
  * redirect().
+ *
+ * @author Animesh Kumar Dubey
  */
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

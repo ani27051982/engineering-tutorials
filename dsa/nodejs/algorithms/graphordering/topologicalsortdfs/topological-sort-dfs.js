@@ -2,6 +2,8 @@
  * Topological sort by depth-first search (reverse post-order).
  *
  * @module algorithms/graphordering/topologicalsortdfs/topological-sort-dfs
+ *
+ * @author Animesh Kumar Dubey
  */
 import { buildAdjacencyList } from '../../graphutil/adjacency.js';
 

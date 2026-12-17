@@ -1,2 +1,6 @@
-/** @module algorithms/divideandconquer/closestpair */
+/**
+ * @module algorithms/divideandconquer/closestpair
+ *
+ * @author Animesh Kumar Dubey
+ */
 export { closestPair } from './closest-pair.js';

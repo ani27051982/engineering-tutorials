@@ -1,6 +1,10 @@
 package behavioral.strategy;
 
-/** No discount: {@code unit * quantity}. */
+/**
+ * No discount: {@code unit * quantity}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class RegularPricing implements PricingStrategy {
 
     /** Creates the strategy. */

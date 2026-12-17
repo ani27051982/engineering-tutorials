@@ -19,6 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Connected components two ways: union-find over the edge list, and breadth-first search over
  * the graph data structure (using the deque lesson as the BFS queue). Both representations of
  * the graph must give the same components.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class DatastructuresDisjointSetGraphTest {

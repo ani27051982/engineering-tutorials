@@ -1,4 +1,7 @@
-"""Unit tests for the Facade pattern (structural/facade)."""
+"""Unit tests for the Facade pattern (structural/facade).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

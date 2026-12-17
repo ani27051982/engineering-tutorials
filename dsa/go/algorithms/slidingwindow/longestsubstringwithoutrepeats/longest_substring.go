@@ -1,5 +1,7 @@
 // Package longestsubstringwithoutrepeats finds the longest substring whose
 // characters are all different, with a variable-size sliding window.
+//
+// Author: Animesh Kumar Dubey
 package longestsubstringwithoutrepeats
 
 // LongestSubstringWithoutRepeats returns the longest substring of s in which

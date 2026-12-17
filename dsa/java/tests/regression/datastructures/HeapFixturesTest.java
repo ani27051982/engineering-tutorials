@@ -16,6 +16,8 @@ import java.util.stream.Stream;
  * Replays {@code datastructures/heap.json}: {@code minheap} against {@link MinHeap},
  * {@code maxheap} against {@link MaxHeap}, {@code priorityqueue} against
  * {@link StablePriorityQueue}.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class HeapFixturesTest {

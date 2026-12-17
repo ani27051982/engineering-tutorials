@@ -3,6 +3,8 @@
 Replaces the pre-expansion ``graph.json`` traversal test: the first cases of
 ``traversal`` are copied from it unchanged. ``"error"`` means the call must
 raise (``ValueError`` for a bad count, ``IndexError`` for a bad vertex).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

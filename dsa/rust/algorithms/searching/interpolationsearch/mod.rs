@@ -5,6 +5,8 @@
 //! book near "S" for "Smith". O(log log n) probes on uniformly spread
 //! values, O(n) in the worst case, O(1) extra space. Returns the
 //! **leftmost** match.
+//!
+//! Author: Animesh Kumar Dubey
 
 /// Leftmost index of `target` in the ascending slice `items`, or `None`
 /// (the fixtures write that as `-1`).

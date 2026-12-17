@@ -1,4 +1,7 @@
-"""Matrix chain multiplication: cheapest parenthesisation by interval DP."""
+"""Matrix chain multiplication: cheapest parenthesisation by interval DP.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

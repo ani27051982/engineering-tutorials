@@ -22,7 +22,11 @@ import java.util.function.Consumer;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** Example 5, command side: load, decide, append, retry. */
+/**
+ * Example 5, command side: load, decide, append, retry.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class CommandHandlerTest {
 

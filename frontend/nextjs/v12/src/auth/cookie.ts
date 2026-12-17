@@ -4,6 +4,8 @@
  * Pages Router API routes get a plain Node.js response object, so the cookie
  * header is written by hand here. (The App Router in Next.js 13+ gives you
  * `cookies().set()` instead.)
+ *
+ * @author Animesh Kumar Dubey
  */
 import { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from './constants';
 

@@ -10,6 +10,8 @@
 # rather than R's 32-bit integers, because integer arithmetic in R overflows
 # to NA at about 21.4 million dollars (2^31 - 1 cents) with only a warning.
 # Doubles hold every whole number exactly up to 2^53.
+#
+# Author: Animesh Kumar Dubey
 
 #' Validate unit price and quantity shared by all strategies.
 #'

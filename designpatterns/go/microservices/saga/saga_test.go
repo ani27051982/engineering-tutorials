@@ -1,3 +1,7 @@
+// Unit tests for saga.go in the saga package.
+//
+// Author: Animesh Kumar Dubey
+
 package saga_test
 
 import (

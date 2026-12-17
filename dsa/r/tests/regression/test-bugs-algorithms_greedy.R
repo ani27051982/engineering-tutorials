@@ -1,4 +1,6 @@
 # Regression: named bugs in the greedy lessons.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("activity_selection sorts by finish time, not start time", {
   # Bug: sorting by start picks the long [0, 6] first and only fits 2.

@@ -1,3 +1,9 @@
+/**
+ * Root App Router layout that defines the title template and description
+ * metadata and wraps every page in the site shell.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { FRAMEWORK_TITLE } from '@/layout/site';

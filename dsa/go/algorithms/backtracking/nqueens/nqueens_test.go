@@ -1,3 +1,7 @@
+// Unit tests for nqueens.go in the nqueens package.
+//
+// Author: Animesh Kumar Dubey
+
 package nqueens
 
 import (

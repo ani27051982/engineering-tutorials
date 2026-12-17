@@ -2,6 +2,8 @@
 
 Exercises TTL cache + single-flight + cache-aside writes + FakeDatabase
 together, through ``http.server`` and ``urllib`` from the standard library.
+
+Author: Animesh Kumar Dubey
 """
 
 import json

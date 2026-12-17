@@ -2,6 +2,8 @@
  * All subsets by counting through bitmasks.
  *
  * @module algorithms/bitmanipulation/bitmasksubsets/bitmask-subsets
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Largest input accepted: 2^20 subsets is already about a million lists. */

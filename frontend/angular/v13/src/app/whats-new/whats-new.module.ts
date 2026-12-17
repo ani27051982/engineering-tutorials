@@ -1,3 +1,9 @@
+/**
+ * Lazy NgModule for the What's new lesson that declares the Angular 13 demos,
+ * including the dynamically created greeting card.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 

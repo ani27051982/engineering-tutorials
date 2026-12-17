@@ -16,6 +16,8 @@
  * rounding. Behaviour matches `fixtures/regression/canary.json`.
  *
  * @module microservices/canary/canary-release
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { stableBucket } from './stable-hash.js';

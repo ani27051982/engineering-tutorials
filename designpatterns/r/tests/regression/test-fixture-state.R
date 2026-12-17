@@ -1,4 +1,6 @@
 # Regression: fixtures/regression/state.json ("error" = event rejected).
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("state")
 

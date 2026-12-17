@@ -13,6 +13,8 @@ import java.util.function.Predicate;
  * full, so {@code null} elements pass through correctly.
  *
  * @param <T> element type
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class FilterIterator<T> implements Iterator<T> {
 

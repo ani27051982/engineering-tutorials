@@ -17,6 +17,8 @@
 #
 # Why resize at all? The expected chain length is count / capacity, the
 # LOAD FACTOR. Keeping it bounded keeps every operation O(1) on average.
+#
+# Author: Animesh Kumar Dubey
 
 #' Hash table with separate chaining (integer keys, any values).
 #'

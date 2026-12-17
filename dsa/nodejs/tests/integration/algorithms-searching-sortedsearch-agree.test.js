@@ -2,6 +2,8 @@
 // with binary search on seeded random sorted arrays produced by the sorting lessons, ternary
 // search finds peaks built from sorted halves, and binary search on the answer agrees with
 // brute force over the answer range.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {

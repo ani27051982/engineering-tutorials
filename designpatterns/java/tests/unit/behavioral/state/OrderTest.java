@@ -11,6 +11,11 @@ import behavioral.state.PaidState;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Unit tests for Order.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class OrderTest {
 

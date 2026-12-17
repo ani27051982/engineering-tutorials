@@ -13,6 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * Small helpers shared by the fixture tests of the "more algorithms" categories (dynamic
  * programming, greedy, backtracking, divide and conquer, two pointers, sliding window, string
  * matching, bit manipulation, math). Not a test: the name does not end in {@code Test}.
+ *
+ * @author Animesh Kumar Dubey
  */
 final class MoreFixtureSupport {
 

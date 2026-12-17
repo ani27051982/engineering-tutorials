@@ -19,6 +19,8 @@
 //! remote.mute();
 //! assert_eq!(remote.device().status(), "Radio: on, volume 0, channel 5");
 //! ```
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

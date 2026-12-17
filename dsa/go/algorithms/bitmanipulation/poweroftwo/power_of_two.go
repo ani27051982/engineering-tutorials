@@ -1,5 +1,7 @@
 // Package poweroftwo tests whether an integer is a power of two with one
 // bit operation.
+//
+// Author: Animesh Kumar Dubey
 package poweroftwo
 
 // IsPowerOfTwo reports whether n is 1, 2, 4, 8, ...: a positive number with

@@ -1,4 +1,7 @@
-"""Named regressions for the string builder and the string functions."""
+"""Named regressions for the string builder and the string functions.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

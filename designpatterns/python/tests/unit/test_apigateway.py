@@ -1,4 +1,7 @@
-"""Unit tests for the API Gateway pattern (microservices/apigateway)."""
+"""Unit tests for the API Gateway pattern (microservices/apigateway).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

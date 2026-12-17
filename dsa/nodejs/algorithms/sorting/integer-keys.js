@@ -8,6 +8,8 @@
  * stability is tested.
  *
  * @module algorithms/sorting/integer-keys
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

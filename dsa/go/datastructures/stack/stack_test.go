@@ -1,3 +1,7 @@
+// Unit tests for stack.go in the stack package.
+//
+// Author: Animesh Kumar Dubey
+
 package stack
 
 import (

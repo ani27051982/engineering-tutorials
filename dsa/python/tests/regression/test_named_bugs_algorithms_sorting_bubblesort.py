@@ -1,4 +1,7 @@
-"""Named regression: bubble sort stops after one swap-free pass."""
+"""Named regression: bubble sort stops after one swap-free pass.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

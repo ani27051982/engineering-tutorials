@@ -1,3 +1,7 @@
+// Unit tests for min_eating_speed.go in the binarysearchonanswer package.
+//
+// Author: Animesh Kumar Dubey
+
 package binarysearchonanswer
 
 import (

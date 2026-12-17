@@ -1,4 +1,6 @@
 # Integration 4b: linked list -> dynamic array -> merge_sort round trip.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("linked list -> dynamic array -> merge_sort round trip", {
   set.seed(21)

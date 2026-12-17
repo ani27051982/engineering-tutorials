@@ -4,6 +4,8 @@
  * a single `now()` method returning milliseconds since the Unix epoch, so
  * tests can control time exactly instead of sleeping.
  * @module clock
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** The real wall clock. */

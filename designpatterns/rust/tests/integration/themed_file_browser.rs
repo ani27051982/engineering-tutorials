@@ -1,6 +1,8 @@
 //! Composite + abstract factory + observer: a file tree shown as widgets of
 //! one theme. A `theme.changed` event on the event bus swaps the factory, so
 //! no widget of the old theme survives a switch.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::RefCell;
 use std::collections::BTreeSet;

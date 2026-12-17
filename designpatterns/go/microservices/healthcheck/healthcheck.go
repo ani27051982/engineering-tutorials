@@ -12,6 +12,8 @@
 // (reused while now - checkedAt < ttl). A check that returns an error or
 // panics is DOWN with that message; it never breaks the endpoint. Behaviour
 // matches fixtures/regression/healthcheck.json.
+//
+// Author: Animesh Kumar Dubey
 package healthcheck
 
 import (

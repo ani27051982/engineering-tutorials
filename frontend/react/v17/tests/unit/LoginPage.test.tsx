@@ -1,3 +1,8 @@
+/**
+ * Unit tests for LoginPage.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { screen } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import { createAuthService, type AuthService } from '../../src/auth/authService';

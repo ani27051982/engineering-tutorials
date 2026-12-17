@@ -9,6 +9,8 @@
 :class:`newsfeed.service.NewsFeedService` combines them and
 :mod:`newsfeed.http_api` serves it over HTTP; :mod:`newsfeed.workload`
 replays a seeded network against each strategy and counts the work.
+
+Author: Animesh Kumar Dubey
 """
 
 from newsfeed.clock import Clock, FakeClock, SequentialIds, SystemClock

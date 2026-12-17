@@ -5,6 +5,8 @@
    written as text in a config file drops into the existing ``Checkout``.
 2. ``ExpressionShippingVisitor`` is a new cart operation (no item class
    changes) whose per-kind rules are expressions over ``price`` and ``weight``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

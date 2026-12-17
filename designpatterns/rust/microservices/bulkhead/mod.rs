@@ -24,6 +24,8 @@
 //! Limits are `usize`, so the "negative queue size" error of the other
 //! languages cannot even be written here; `max_concurrent == 0` is still an
 //! error.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::{BTreeMap, VecDeque};
 use std::fmt;

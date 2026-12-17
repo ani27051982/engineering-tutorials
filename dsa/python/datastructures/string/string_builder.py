@@ -10,6 +10,8 @@ characters cost O(n) amortised. Capacity starts at 16 and never shrinks;
 
 In real Python code, collect pieces in a list and call ``"".join(pieces)``
 once (or use ``io.StringIO``); this class shows what happens underneath.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

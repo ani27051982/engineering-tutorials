@@ -4,6 +4,8 @@
 //! multiplications. Splitting each matrix into four quadrants needs eight
 //! quadrant products, which is still n³; Strassen (1969) found a way with
 //! **seven**, giving O(n^log₂7) ≈ O(n^2.81).
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

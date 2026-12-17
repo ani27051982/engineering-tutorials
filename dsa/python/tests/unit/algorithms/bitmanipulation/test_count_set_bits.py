@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.bitmanipulation.countsetbits`."""
+"""Unit tests for :mod:`algorithms.bitmanipulation.countsetbits`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

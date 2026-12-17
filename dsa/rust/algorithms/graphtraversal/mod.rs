@@ -12,6 +12,8 @@
 //! | [`cycledetection`] | `has_cycle` | O(V + E) | O(V + E) | is there a cycle (directed: colours; undirected: arrival edge) |
 //! | [`connectedcomponents`] | `connected_components` | O(V + E) | O(V + E) | the connected pieces, normalised |
 //! | [`bipartitecheck`] | `is_bipartite`, `bipartite_coloring` | O(V + E) | O(V + E) | can it be two-coloured, and how |
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod bfs;
 pub mod bipartitecheck;

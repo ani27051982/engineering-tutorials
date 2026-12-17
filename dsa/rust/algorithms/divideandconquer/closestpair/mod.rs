@@ -4,6 +4,8 @@
 //! is O(n²); divide and conquer splits the points by x, solves both halves,
 //! and only has to look at a narrow strip around the split line, where a
 //! packing argument bounds the work. O(n log n).
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

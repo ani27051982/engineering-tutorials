@@ -1,3 +1,9 @@
+/**
+ * What's new page for Angular 18 with demos of zoneless change detection, @let,
+ * function redirects, ng-content defaults and form events.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, VERSION, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 

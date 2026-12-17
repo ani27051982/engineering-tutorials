@@ -12,6 +12,8 @@ import java.nio.charset.StandardCharsets;
  * h = 2166136261
  * for each UTF-8 byte b:  h = ((h XOR b) * 16777619) mod 2^32
  * </pre>
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class StableHash {
 

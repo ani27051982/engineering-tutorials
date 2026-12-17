@@ -1,4 +1,7 @@
-"""Facade pattern: ``OrderFacade.place_order`` over inventory, payment and shipping."""
+"""Facade pattern: ``OrderFacade.place_order`` over inventory, payment and shipping.
+
+Author: Animesh Kumar Dubey
+"""
 
 from structural.facade.order_facade import (
     Inventory,

@@ -1,6 +1,8 @@
 //! Bridge + observer: two remotes publish their device's status after every
 //! press on one event bus; the display subscriber never knows which remote or
 //! which device produced it.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::RefCell;
 use std::rc::Rc;

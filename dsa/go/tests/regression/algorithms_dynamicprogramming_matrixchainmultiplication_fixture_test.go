@@ -1,5 +1,10 @@
 //go:build regression
 
+// Regression tests: algorithms dynamicprogramming matrixchainmultiplication
+// fixture.
+//
+// Author: Animesh Kumar Dubey
+
 package regression
 
 import (

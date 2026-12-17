@@ -2,6 +2,8 @@
  * Exponential (galloping) search on a sorted array.
  *
  * @module algorithms/searching/exponentialsearch/exponential-search
+ *
+ * @author Animesh Kumar Dubey
  */
 /**
  * Exponential search: double a bound (1, 2, 4, 8, …) while `sorted[bound] < target`,

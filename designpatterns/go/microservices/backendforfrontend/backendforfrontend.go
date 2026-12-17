@@ -13,6 +13,8 @@
 //
 // The response types carry json tags: they are what the BFF sends on the
 // wire. Behaviour matches fixtures/regression/backendforfrontend.json.
+//
+// Author: Animesh Kumar Dubey
 package backendforfrontend
 
 import (

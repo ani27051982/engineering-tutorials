@@ -14,6 +14,8 @@ import java.util.stream.Stream;
  * Replays {@code datastructures/balancedtree.json}: {@code avl} against {@link AvlTree} and
  * {@code redblack} against {@link RedBlackTree}. The fixtures compare exact shapes (preorder,
  * colours), so they pin down every rotation and fix-up case, both mirror images.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class BalancedTreeFixturesTest {

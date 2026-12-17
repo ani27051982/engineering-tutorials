@@ -1,3 +1,9 @@
+/**
+ * Sign-in form component that validates with the shared rules and awaits the
+ * login through RxJS 7 firstValueFrom before opening the dashboard.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';

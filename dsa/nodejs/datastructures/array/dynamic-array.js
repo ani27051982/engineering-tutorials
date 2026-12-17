@@ -11,6 +11,8 @@
  * - capacity starts at {@link INITIAL_CAPACITY}, doubles when full and never shrinks
  *
  * @module datastructures/array/dynamic-array
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Capacity of a brand-new array. */

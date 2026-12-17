@@ -16,6 +16,8 @@ Two rules make a composer predictable:
   response: its value is ``None`` and its name goes into ``errors``.
 
 Behaviour matches ``fixtures/regression/apicomposition.json``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

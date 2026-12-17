@@ -1,4 +1,6 @@
 # Unit tests: algorithms/bitmanipulation/countsetbits (count_set_bits)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("count_set_bits counts 1 bits", {
   expect_identical(count_set_bits(0), 0)

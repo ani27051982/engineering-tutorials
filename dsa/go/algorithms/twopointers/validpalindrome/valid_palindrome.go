@@ -1,5 +1,7 @@
 // Package validpalindrome checks whether a sentence is a palindrome with two
 // pointers moving towards each other.
+//
+// Author: Animesh Kumar Dubey
 package validpalindrome
 
 // IsPalindrome reports whether text reads the same forwards and backwards

@@ -1,4 +1,6 @@
 # Unit tests: algorithms/minimumspanningtree/prim (prim)
+#
+# Author: Animesh Kumar Dubey
 
 core_prim_total <- function(chosen) sum(vapply(chosen, function(e) e[[3]], numeric(1)))
 

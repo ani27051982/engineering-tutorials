@@ -1,4 +1,7 @@
-"""Regression: algorithms/divideandconquer.json (inversions, quickselect, closest pair, Strassen)."""
+"""Regression: algorithms/divideandconquer.json (inversions, quickselect, closest pair, Strassen).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -17,6 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * Binary search tree + sorting + two pointers: three different routes to "the distinct values
  * in ascending order" must agree.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class DatastructuresBinarySearchTreeSortingTest {

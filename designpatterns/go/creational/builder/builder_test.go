@@ -1,3 +1,7 @@
+// Unit tests for builder.go in the builder package.
+//
+// Author: Animesh Kumar Dubey
+
 package builder_test
 
 import (

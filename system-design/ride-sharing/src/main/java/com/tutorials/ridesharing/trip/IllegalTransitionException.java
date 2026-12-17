@@ -1,6 +1,10 @@
 package com.tutorials.ridesharing.trip;
 
-/** A trip was asked to move to a state that its current state does not lead to. */
+/**
+ * A trip was asked to move to a state that its current state does not lead to.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class IllegalTransitionException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;

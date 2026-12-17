@@ -1,3 +1,7 @@
+// Unit tests for max_sum_subarray.go in the maxsumsubarray package.
+//
+// Author: Animesh Kumar Dubey
+
 package maxsumsubarray
 
 import (

@@ -10,7 +10,11 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Unit tests for {@link ActivitySelection}. */
+/**
+ * Unit tests for {@link ActivitySelection}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class ActivitySelectionTest {
 

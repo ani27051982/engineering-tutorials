@@ -1,4 +1,6 @@
 # Regression: named bugs in the disjoint set (contract section 10).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("union_by_rank_tie_makes_first_root_parent", {
   ds <- DisjointSet$new(2)

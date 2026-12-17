@@ -6,6 +6,8 @@
  * is always the least recently used: O(1) get, set and eviction without a
  * hand-written doubly linked list.
  * @module lru
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Fixed-capacity LRU cache. */

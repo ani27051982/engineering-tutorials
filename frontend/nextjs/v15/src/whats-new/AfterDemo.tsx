@@ -1,3 +1,9 @@
+/**
+ * Server Component demo listing the visit and sign-in events that after()
+ * logged once earlier responses were sent.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { recentEvents } from './server-log';
 
 /**

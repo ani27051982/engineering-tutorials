@@ -6,6 +6,8 @@
  * can never clash with the data-structure lesson.
  *
  * @module algorithms/graphutil/union-find
+ *
+ * @author Animesh Kumar Dubey
  */
 import { checkVertex, checkVertexCount } from './adjacency.js';
 

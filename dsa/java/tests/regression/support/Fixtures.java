@@ -40,6 +40,8 @@ import static org.junit.jupiter.api.Assertions.fail;
  * languages, so a disagreement with them means this implementation drifted from the reference.
  * Encoding: {@code null} = the operation returns nothing, {@code "error"} = the operation must
  * fail.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Fixtures {
 

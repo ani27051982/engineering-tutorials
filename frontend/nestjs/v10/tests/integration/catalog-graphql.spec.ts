@@ -1,3 +1,8 @@
+/**
+ * Integration tests for catalog-graphql.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { INestApplication } from '@nestjs/common';
 import { GraphQLSchemaHost } from '@nestjs/graphql';
 import { graphql, printSchema } from 'graphql';

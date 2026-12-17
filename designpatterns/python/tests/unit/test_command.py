@@ -1,4 +1,7 @@
-"""Unit tests for the Command pattern (behavioral/command)."""
+"""Unit tests for the Command pattern (behavioral/command).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

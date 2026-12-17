@@ -1,3 +1,9 @@
+/**
+ * Demo component that switches between lazy and priority images rendered with
+ * NgOptimizedImage and inspects the attributes it set.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NgIf, NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, ViewChild } from '@angular/core';
 

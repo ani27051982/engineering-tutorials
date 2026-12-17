@@ -4,6 +4,8 @@
 // regressions for the consistent-hashing lesson. Run with
 //
 //	go test -tags regression ./tests/regression/
+//
+// Author: Animesh Kumar Dubey
 package regression
 
 import (

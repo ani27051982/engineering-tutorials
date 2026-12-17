@@ -1,3 +1,9 @@
+/**
+ * NestJS GraphQL module serving a code-first Apollo schema at /graphql and
+ * passing the Express request to the context.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { Module } from '@nestjs/common';
 import { GraphQLModule } from '@nestjs/graphql';

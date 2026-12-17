@@ -20,6 +20,8 @@ import structural.composite.File;
 /**
  * Composite + Abstract Factory + Observer: a file tree shown as widgets of one theme. A
  * "theme.changed" event on the EventBus swaps the factory; no widget of the old theme survives.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class ThemedFileBrowserTest {

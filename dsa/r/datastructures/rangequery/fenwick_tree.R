@@ -17,6 +17,8 @@
 #
 # The public API is 0-based like every lesson here: prefix_sum(i) is
 # a[0] + ... + a[i], INCLUSIVE of i.
+#
+# Author: Animesh Kumar Dubey
 
 #' Lowest set bit of a positive integer: `i & -i`.
 #'

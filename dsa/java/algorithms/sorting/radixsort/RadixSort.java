@@ -11,6 +11,8 @@ import java.util.function.ToIntFunction;
  * <p>O(d * (n + 10)) time, where d is the number of decimal digits of {@code max - min}; O(n)
  * extra space; stable. No element comparisons at all. The methods return a <strong>new</strong>
  * list and never modify their input.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class RadixSort {
 

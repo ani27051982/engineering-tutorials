@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.stringmatching.rabinkarp`."""
+"""Unit tests for :mod:`algorithms.stringmatching.rabinkarp`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -1,3 +1,7 @@
+// Unit tests for interpolation_search.go in the interpolationsearch package.
+//
+// Author: Animesh Kumar Dubey
+
 package interpolationsearch
 
 import (

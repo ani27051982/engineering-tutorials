@@ -3,6 +3,8 @@
 //! Like the 0/1 knapsack, but any fraction of an item may be taken. Then the
 //! greedy rule "best value per unit of weight first" is optimal:
 //! O(n log n) for the sort.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cmp::Ordering;
 use std::fmt;

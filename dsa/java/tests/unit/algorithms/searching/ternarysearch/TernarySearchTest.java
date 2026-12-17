@@ -12,7 +12,11 @@ import java.util.NoSuchElementException;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Unit tests for {@link TernarySearch}. */
+/**
+ * Unit tests for {@link TernarySearch}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class TernarySearchTest {
 

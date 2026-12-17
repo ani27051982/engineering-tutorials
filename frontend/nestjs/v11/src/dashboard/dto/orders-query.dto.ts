@@ -1,3 +1,9 @@
+/**
+ * Query DTO for the orders list status filter; the date filter is parsed
+ * separately by the controller.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { IsOptional, IsString } from 'class-validator';
 
 /**

@@ -1,3 +1,8 @@
+// Generic double-ended queue on a growable circular buffer, supporting
+// constant-time pushes and pops at both ends and indexed access.
+//
+// Author: Animesh Kumar Dubey
+
 package queue
 
 import (

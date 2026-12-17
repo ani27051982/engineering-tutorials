@@ -8,6 +8,8 @@
 //! cells are expanded than with Dijkstra. Here the map is a text grid,
 //! moves are up/down/left/right with cost 1, and `h` is the Manhattan
 //! distance. O(RC log RC) time, O(RC) space.
+//!
+//! Author: Animesh Kumar Dubey
 
 use super::error::ShortestPathError;
 use crate::DsaError;

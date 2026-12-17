@@ -3,6 +3,8 @@
 //! The fewest single-character edits (insert, delete, substitute, each
 //! costing 1) that turn one string into another. Bottom-up DP over prefixes,
 //! kept to two rows: O(|a|·|b|) time, O(|b|) space.
+//!
+//! Author: Animesh Kumar Dubey
 
 /// Levenshtein distance between `a` and `b`: the minimum number of
 /// insertions, deletions and substitutions (each cost 1, no

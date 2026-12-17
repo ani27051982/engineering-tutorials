@@ -3,6 +3,8 @@
 // Two regions are forests that share one TreeFactory, so a type used in both
 // exists once. The map is exported as a file tree: one directory per region
 // and one file per tree, sized by the length of its drawn line.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Directory, File } from '../../structural/composite/file-system.js';

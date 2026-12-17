@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: saga observability.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 // An order saga that is traced, correlated and logged. The orders service is

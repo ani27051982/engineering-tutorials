@@ -24,6 +24,8 @@
  * `fixtures/regression/interpreter.json`.
  *
  * @module behavioral/interpreter/expression
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Largest number literal: 2^53 - 1. */

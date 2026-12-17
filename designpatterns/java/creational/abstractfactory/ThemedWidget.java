@@ -5,6 +5,8 @@ import java.util.Locale;
 /**
  * Shared state of every concrete product: a theme and a label. The products of one family differ
  * only in their theme, so the label check and the rendering prefix live here once.
+ *
+ * @author Animesh Kumar Dubey
  */
 abstract class ThemedWidget {
 

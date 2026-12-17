@@ -13,6 +13,8 @@
 #   OutboxStore          in-memory "database" with an atomic transaction()
 #   OutboxRelay          publishes pending events in order, marks them sent
 #   IdempotentConsumer   de-duplicates by event id
+#
+# Author: Animesh Kumar Dubey
 
 #' In-memory store with two tables (orders, outbox) and atomic transactions.
 #'

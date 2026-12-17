@@ -1,3 +1,7 @@
+// Unit tests for the leader-election package: helpers.
+//
+// Author: Animesh Kumar Dubey
+
 package election
 
 import (

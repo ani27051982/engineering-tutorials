@@ -1,3 +1,8 @@
+/**
+ * Unit tests for chunking.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { BYTE_TABLE, RollingHash, WINDOW, cdcChunks, fixedChunks, split, windowHash } from '../../src/chunking.js';

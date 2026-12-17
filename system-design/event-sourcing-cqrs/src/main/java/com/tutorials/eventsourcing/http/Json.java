@@ -11,6 +11,8 @@ import java.util.Map;
  * numbers, booleans or null (all the request bodies of this API need).
  * {@link #write} serialises maps, lists, strings, numbers, booleans and null.
  * Real services should use Jackson or similar; the tests do.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Json {
 

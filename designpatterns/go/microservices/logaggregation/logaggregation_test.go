@@ -1,3 +1,7 @@
+// Unit tests for logaggregation.go in the logaggregation package.
+//
+// Author: Animesh Kumar Dubey
+
 package logaggregation_test
 
 import (

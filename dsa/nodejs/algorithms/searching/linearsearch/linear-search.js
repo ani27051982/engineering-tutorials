@@ -2,6 +2,8 @@
  * Linear search.
  *
  * @module algorithms/searching/linearsearch/linear-search
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

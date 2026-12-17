@@ -1,4 +1,7 @@
-"""Named regression: interpolation search on a window of equal values."""
+"""Named regression: interpolation search on a window of equal values.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

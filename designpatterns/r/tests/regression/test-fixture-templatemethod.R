@@ -1,4 +1,6 @@
 # Regression: fixtures/regression/templatemethod.json.
+#
+# Author: Animesh Kumar Dubey
 
 fx <- load_fixture("templatemethod")
 

@@ -15,7 +15,12 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static regression.support.Fixtures.intArray;
 
-/** Replays {@code algorithms/dynamicprogramming.json}: Fibonacci, coin change, LCS and knapsack. */
+/**
+ * Replays {@code algorithms/dynamicprogramming.json}: Fibonacci, coin change,
+ * LCS and knapsack.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class DynamicProgrammingFixturesTest {
 

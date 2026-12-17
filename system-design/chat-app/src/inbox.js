@@ -19,6 +19,8 @@
  * syncs racing, a retried request) must not rewind the cursor, or the
  * device would download everything after it again.
  * @module inbox
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { ChatError } from './errors.js';

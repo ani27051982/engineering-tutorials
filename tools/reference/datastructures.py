@@ -28,6 +28,8 @@ The reference implementations favour clarity over speed. Where an internal
 detail is observable (a growth policy, the root chosen by union by rank, the
 shape of a balanced tree) the code follows the rule in the spec exactly and the
 comment says why the rule matters.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

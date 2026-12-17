@@ -1,4 +1,6 @@
 // Unit tests for algorithms/sorting/shellsort.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { shellSort } from '../../../../../algorithms/sorting/shellsort/shell-sort.js';

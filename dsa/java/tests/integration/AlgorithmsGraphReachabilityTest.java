@@ -18,6 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Graph traversal + shortest path (+ the tutorial queue, which BFS runs on): BFS, DFS and
  * Dijkstra must agree on which vertices are reachable.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class AlgorithmsGraphReachabilityTest {

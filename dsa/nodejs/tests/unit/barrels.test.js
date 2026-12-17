@@ -3,6 +3,8 @@
 // index, and no two lessons export the same name (with `export *` a clash silently
 // removes the name from the root import, so we fail loudly instead).
 // This file discovers folders at run time, so adding a lesson never requires editing it.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';

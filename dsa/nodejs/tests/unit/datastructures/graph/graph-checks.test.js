@@ -1,4 +1,6 @@
 // Unit tests for datastructures/graph/graph-checks: shared argument validation.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkGraphVertex, checkNewEdge, checkVertexCount } from '../../../../datastructures/graph/graph-checks.js';

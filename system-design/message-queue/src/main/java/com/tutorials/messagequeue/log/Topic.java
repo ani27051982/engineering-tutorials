@@ -9,6 +9,8 @@ import java.util.List;
  *
  * <p>Ordering is per partition only: two records with different keys may be read in
  * either order, two records with the same key never.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Topic {
 

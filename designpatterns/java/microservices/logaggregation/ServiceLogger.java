@@ -4,7 +4,11 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.LongSupplier;
 
-/** What a service uses to write structured lines in its chosen format. */
+/**
+ * What a service uses to write structured lines in its chosen format.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class ServiceLogger {
 
     /** The two line formats. */

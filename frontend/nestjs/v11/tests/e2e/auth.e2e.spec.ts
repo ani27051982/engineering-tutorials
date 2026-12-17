@@ -1,3 +1,8 @@
+/**
+ * End-to-end tests for auth.e2e.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { createApp, DEMO } from '../support/app';

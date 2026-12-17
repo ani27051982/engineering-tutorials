@@ -1,3 +1,9 @@
+/**
+ * Standalone sign-in form component with a typed reactive form that validates
+ * with shared rules and opens the dashboard on success.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';

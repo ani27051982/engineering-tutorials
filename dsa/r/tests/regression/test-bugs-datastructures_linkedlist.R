@@ -1,5 +1,7 @@
 # Regression: named bugs in the doubly and circular linked lists
 # (contract: dsa/contracts/datastructures.md, sections 1 and 2).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("doubly_pop_last_node_clears_both_head_and_tail", {
   # Bug: popping the only node resets head but not tail (or vice versa), so

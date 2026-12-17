@@ -1,4 +1,7 @@
-"""Unit tests for the Decorator pattern (structural/decorator)."""
+"""Unit tests for the Decorator pattern (structural/decorator).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

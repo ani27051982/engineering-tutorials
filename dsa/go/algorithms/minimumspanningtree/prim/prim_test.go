@@ -1,3 +1,7 @@
+// Unit tests for prim.go in the prim package.
+//
+// Author: Animesh Kumar Dubey
+
 package prim
 
 import (

@@ -1,3 +1,7 @@
+// Unit tests for closest_pair.go in the closestpair package.
+//
+// Author: Animesh Kumar Dubey
+
 package closestpair
 
 import (

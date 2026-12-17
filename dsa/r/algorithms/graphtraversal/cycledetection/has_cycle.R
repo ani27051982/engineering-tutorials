@@ -6,6 +6,8 @@
 # algorithms/graphutil/adjacency.R and keep edge insertion order. The DFS is
 # iterative (explicit frames, as in ../dfs/dfs.R) because R allows only a few
 # thousand nested calls.
+#
+# Author: Animesh Kumar Dubey
 
 #' Does the graph contain a cycle?
 #'

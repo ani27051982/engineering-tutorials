@@ -2,6 +2,8 @@
 
 Both keys hold the same scripts; with the shared resize policy the two tables
 must also report the same capacities.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

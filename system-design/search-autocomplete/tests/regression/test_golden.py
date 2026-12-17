@@ -1,4 +1,7 @@
-"""Regression: every scenario must still produce exactly its golden JSON file."""
+"""Regression: every scenario must still produce exactly its golden JSON file.
+
+Author: Animesh Kumar Dubey
+"""
 
 import json
 from pathlib import Path

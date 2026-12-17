@@ -1,6 +1,10 @@
 package com.tutorials.payments.webhook;
 
-/** A webhook was rejected; {@link #reason()} says which check failed. */
+/**
+ * A webhook was rejected; {@link #reason()} says which check failed.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class WebhookVerificationException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;

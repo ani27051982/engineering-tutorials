@@ -13,6 +13,8 @@ spread and smaller, more numerous chunks moved on membership changes, at the
 cost of a bigger ring to search (O(log(N * vnodes)) per lookup).
 
 A ``weight`` per node gives a bigger machine proportionally more points.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

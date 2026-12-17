@@ -1,3 +1,7 @@
+// Unit tests for observer.go in the observer package.
+//
+// Author: Animesh Kumar Dubey
+
 package observer_test
 
 import (

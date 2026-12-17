@@ -6,6 +6,8 @@ package creational.abstractfactory;
  * <p>Every product a factory returns has the factory's {@link #theme()}. A client that receives
  * one factory and creates all its widgets through it can therefore never mix themes, and it never
  * names a concrete class such as {@link LightButton}.
+ *
+ * @author Animesh Kumar Dubey
  */
 public interface WidgetFactory {
 

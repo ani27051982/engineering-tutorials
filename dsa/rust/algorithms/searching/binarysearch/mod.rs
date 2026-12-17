@@ -7,6 +7,8 @@
 //! * [`lower_bound`]: first index with `items[i] >= target`.
 //! * [`binary_search`]: the **leftmost** index equal to `target`.
 //! * [`search_rotated`]: search a rotated sorted slice of distinct values.
+//!
+//! Author: Animesh Kumar Dubey
 
 /// First index `i` with `items[i] >= target`, or `items.len()` if there is
 /// none. This is also where `target` would be inserted to keep the slice

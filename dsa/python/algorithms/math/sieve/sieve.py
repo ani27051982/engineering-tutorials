@@ -1,4 +1,7 @@
-"""Sieve of Eratosthenes: all primes up to n."""
+"""Sieve of Eratosthenes: all primes up to n.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

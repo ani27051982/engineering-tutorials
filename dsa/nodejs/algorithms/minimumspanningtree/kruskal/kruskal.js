@@ -2,6 +2,8 @@
  * Kruskal's minimum spanning forest.
  *
  * @module algorithms/minimumspanningtree/kruskal/kruskal
+ *
+ * @author Animesh Kumar Dubey
  */
 import { buildAdjacencyList } from '../../graphutil/adjacency.js';
 import { UnionFind } from '../../graphutil/union-find.js';

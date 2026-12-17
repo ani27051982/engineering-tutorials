@@ -1,3 +1,9 @@
+/**
+ * NestJS controller for the auth endpoints: a public login route that returns a
+ * JWT and a protected who-am-I route.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Body, Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { User } from '../logic/auth';
 import { AuthService, LoginResult } from './auth.service';

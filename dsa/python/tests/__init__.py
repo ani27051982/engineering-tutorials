@@ -1,1 +1,4 @@
-"""Test package (makes module names unique across suites)."""
+"""Test package (makes module names unique across suites).
+
+Author: Animesh Kumar Dubey
+"""

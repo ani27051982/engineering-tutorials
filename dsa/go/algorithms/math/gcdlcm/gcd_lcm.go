@@ -1,5 +1,7 @@
 // Package gcdlcm computes greatest common divisors with Euclid's algorithm
 // and least common multiples from them.
+//
+// Author: Animesh Kumar Dubey
 package gcdlcm
 
 // abs returns |x|. (Overflow for math.MinInt64 is out of scope here.)

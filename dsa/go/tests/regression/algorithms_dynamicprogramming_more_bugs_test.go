@@ -1,5 +1,9 @@
 //go:build regression
 
+// Regression tests: algorithms dynamicprogramming more bugs.
+//
+// Author: Animesh Kumar Dubey
+
 package regression
 
 import (

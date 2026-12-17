@@ -13,6 +13,8 @@ Tombstones occupy slots, so they count toward the load factor; otherwise a
 put/remove churn could fill every slot with tombstones and a miss would probe
 forever. A rebuild (re-inserting the live entries into a fresh array) clears
 them.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

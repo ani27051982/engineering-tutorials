@@ -1,4 +1,6 @@
 // Unit tests: behavioral/iterator
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {

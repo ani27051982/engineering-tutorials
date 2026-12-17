@@ -1,3 +1,8 @@
+// Generic circular singly linked list that keeps only a tail pointer, with
+// rotation, cycling, search, removal and a Josephus elimination.
+//
+// Author: Animesh Kumar Dubey
+
 package linkedlist
 
 import (

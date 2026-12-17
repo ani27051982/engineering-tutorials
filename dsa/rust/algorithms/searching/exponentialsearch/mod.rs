@@ -5,6 +5,8 @@
 //! of the answer, which beats plain binary search when the answer is near
 //! the front, and works on lists whose length is unknown or unbounded.
 //! Returns the **leftmost** match.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::algorithms::searching::binarysearch::lower_bound;
 

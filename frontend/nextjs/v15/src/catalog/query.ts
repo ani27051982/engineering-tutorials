@@ -1,5 +1,7 @@
 /**
  * Turns the catalogue's URL search params into a CatalogQuery.
+ *
+ * @author Animesh Kumar Dubey
  */
 import { CatalogQuery, DEFAULT_QUERY, SORT_OPTIONS, SortKey } from '@/logic/catalog';
 

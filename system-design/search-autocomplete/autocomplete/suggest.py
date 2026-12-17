@@ -18,6 +18,8 @@ never beats an exact match of similar popularity.
 
 :func:`merge_ranked` is also what the shard router uses to combine the
 answers of several shards, so one shard or many give the same order.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -5,6 +5,8 @@
 # span of the request span and a log line with the correlation id, so a failed
 # saga can be investigated from either side: the aggregated logs or the trace
 # tree.
+#
+# Author: Animesh Kumar Dubey
 
 test_that("a failed saga shows its compensation in the logs and the trace", {
   world <- new.env()

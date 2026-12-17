@@ -18,6 +18,8 @@ import microservices.apigateway.ServiceHandler;
  * the API gateway's router. {@link #rollback} removes a prefix: legacy is back at once.
  *
  * <p>The router is itself a {@link ServiceHandler}; it is not thread-safe (synchronise externally).
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class StranglerRouter implements ServiceHandler {
 

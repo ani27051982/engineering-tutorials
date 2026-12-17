@@ -10,6 +10,8 @@ import java.util.List;
  * <p>This is the "transparent" variant: {@link #add(Node)} is declared here, so callers need no
  * type checks, and a {@link File} refuses it at run time. The class is sealed: the tree rules in
  * {@link Directory#add(Node)} rely on knowing every kind of node.
+ *
+ * @author Animesh Kumar Dubey
  */
 public abstract sealed class Node permits File, Directory {
 

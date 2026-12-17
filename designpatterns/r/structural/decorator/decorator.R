@@ -4,6 +4,8 @@
 # works without a subclass per combination (EspressoWithMilkAndWhip...).
 #
 # Prices are integer cents, exactly as in fixtures/regression/decorator.json.
+#
+# Author: Animesh Kumar Dubey
 
 #' The coffee menu: base prices, add-on prices (cents) and display names.
 #'

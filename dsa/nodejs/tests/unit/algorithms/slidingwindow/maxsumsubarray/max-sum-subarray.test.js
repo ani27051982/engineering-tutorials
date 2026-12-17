@@ -1,4 +1,6 @@
 // Unit tests for algorithms/slidingwindow/maxsumsubarray.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { maxSumSubarray } from '../../../../../algorithms/slidingwindow/maxsumsubarray/max-sum-subarray.js';

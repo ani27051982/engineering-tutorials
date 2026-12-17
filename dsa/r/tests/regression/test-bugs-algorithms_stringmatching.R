@@ -1,4 +1,6 @@
 # Regression: named bugs in the string-matching lessons.
+#
+# Author: Animesh Kumar Dubey
 
 more_bugs_sm_searches <- list(naive_search = naive_search, kmp_search = kmp_search,
                               rabin_karp_search = rabin_karp_search, z_search = z_search)

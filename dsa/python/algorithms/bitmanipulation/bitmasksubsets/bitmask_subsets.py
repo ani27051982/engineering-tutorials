@@ -1,4 +1,7 @@
-"""All subsets by counting through bitmasks."""
+"""All subsets by counting through bitmasks.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

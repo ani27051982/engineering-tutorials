@@ -26,6 +26,8 @@
 //!
 //! * [`doubly`]: links in both directions, O(1) at both ends.
 //! * [`circular`]: a singly linked ring that keeps only a tail link.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::DsaError;
 

@@ -4,6 +4,8 @@
 //! starting there agrees with the string's own beginning. It is computed in
 //! O(n) by reusing the rightmost match found so far (the *Z-box*), and it
 //! turns pattern search into one Z-array of `pattern + text`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use super::EmptyPattern;
 

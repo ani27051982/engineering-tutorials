@@ -4,6 +4,8 @@
 //! vs `bipartite_coloring`, where `None` is the fixture's `[]`). Graphs
 //! are plain `n` + `edges`, exactly as the functions take them; `Err` (or
 //! an input a Rust type cannot hold) is `"error"`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::core_regression_helpers::{directed, groups, name, or_error, source, vertex_count};
 use crate::support::{field, list, load, weighted_edges};

@@ -26,6 +26,8 @@ import org.junit.jupiter.api.Test;
  * <p>A lost broker acknowledgement makes the relay publish an event twice; the idempotent consumer
  * charges it once. An order from a blocked customer cannot be billed: it is retried, then parked in
  * the dead letter queue while the other orders keep flowing.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class OutboxToDeadLetterQueueTest {

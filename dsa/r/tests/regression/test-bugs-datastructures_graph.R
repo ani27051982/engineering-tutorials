@@ -1,4 +1,6 @@
 # Regression: named bugs in the graph data structure (contract section 9).
+#
+# Author: Animesh Kumar Dubey
 
 for (cls in list(AdjacencyListGraph, AdjacencyMatrixGraph)) {
   local({

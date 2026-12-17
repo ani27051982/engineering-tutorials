@@ -11,6 +11,8 @@ but it evaluates ``{user.__class__}``-style attribute and index lookups, and
 templates are often edited by people outside the engineering team, so that is
 an injection risk. A missing variable is an error rather than an empty string,
 because "Hi , your code is " is worse than no message.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

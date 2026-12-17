@@ -6,6 +6,8 @@ import java.util.List;
 /**
  * Remove duplicates from a sorted list: a slow "write" pointer trails a fast "read" pointer.
  * O(n) time.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class RemoveDuplicates {
 

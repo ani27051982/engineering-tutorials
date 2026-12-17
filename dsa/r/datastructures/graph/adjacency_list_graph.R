@@ -15,6 +15,8 @@
 # Note: neighbors() returns the list SORTED, as the contract asks. The graph
 # ALGORITHM lessons (algorithms/graphutil) keep insertion order instead;
 # don't mix the two up.
+#
+# Author: Animesh Kumar Dubey
 
 #' Graph on vertices 0..n-1 stored as adjacency lists.
 #'

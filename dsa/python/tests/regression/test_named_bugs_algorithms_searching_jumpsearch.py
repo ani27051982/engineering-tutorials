@@ -1,4 +1,7 @@
-"""Named regression: jump search must return the leftmost duplicate."""
+"""Named regression: jump search must return the leftmost duplicate.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

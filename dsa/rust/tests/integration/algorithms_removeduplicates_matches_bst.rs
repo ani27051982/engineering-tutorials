@@ -1,5 +1,7 @@
 //! Two pointers + sorting + BST: removing duplicates from a sorted list
 //! gives exactly what a BST (which rejects duplicates) holds in order.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::SplitMix64;
 use dsa::algorithms::sorting::mergesort::merge_sort;

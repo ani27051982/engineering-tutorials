@@ -8,6 +8,8 @@ import java.util.Map;
 /**
  * The result of {@link ApiComposer#compose()}: values by part name (a failed optional part is
  * absent) and the optional parts that failed, in part order.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Composition {
 

@@ -6,6 +6,8 @@
 // Unlike datastructures/binarysearchtree, values here are in no particular
 // order: the SHAPE is the data. That is why the constructor takes a
 // level-order description of the shape and ToLevelOrder gives it back.
+//
+// Author: Animesh Kumar Dubey
 package binarytree
 
 import (

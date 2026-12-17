@@ -30,6 +30,8 @@ import org.junit.jupiter.api.Test;
  * {@code catalog} bulkhead (two slots) and under the request deadline with a 300 ms per-call
  * timeout; a bulkhead rejection or a timeout is served by the fallback chain (last good page for
  * the product, else a generic page).
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class ResilientRequestPathTest {

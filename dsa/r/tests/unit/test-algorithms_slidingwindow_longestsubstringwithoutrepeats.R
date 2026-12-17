@@ -1,4 +1,6 @@
 # Unit tests: algorithms/slidingwindow/longestsubstringwithoutrepeats (longest_substring_without_repeats)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("longest_substring_without_repeats finds the longest distinct window", {
   expect_identical(longest_substring_without_repeats("abcabcbb"), "abc")

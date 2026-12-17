@@ -36,6 +36,8 @@
 //! | `autocomplete(prefix)` | O(L + size of the prefix's subtree) |
 //! | `len` | O(1) |
 //! | `node_count` | O(nodes) |
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::BTreeMap;
 

@@ -31,6 +31,8 @@
 //! assert_eq!(rock.next_item().unwrap().title, "Paranoid");
 //! assert!(rock.next_item().is_err());
 //! ```
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

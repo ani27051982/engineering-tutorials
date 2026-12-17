@@ -1,4 +1,6 @@
 // Unit tests for algorithms/divideandconquer/mergesort (inversion counting).
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { mergeSortCountInversions } from '../../../../../algorithms/divideandconquer/mergesort/merge-sort-inversions.js';

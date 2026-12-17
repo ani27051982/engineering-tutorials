@@ -1,5 +1,7 @@
 // Regression: named tests for Template Method, Visitor and Interpreter bugs
 // that are easy to reintroduce. Each test name says which bug it guards against.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CsvExporter, DataExporter, ExportError } from '../../behavioral/templatemethod/data-exporter.js';

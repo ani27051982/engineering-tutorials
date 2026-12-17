@@ -1,4 +1,6 @@
 // Package sudokusolver solves 9x9 sudoku puzzles by backtracking.
+//
+// Author: Animesh Kumar Dubey
 package sudokusolver
 
 import (

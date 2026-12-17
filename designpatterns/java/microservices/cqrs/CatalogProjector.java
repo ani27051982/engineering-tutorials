@@ -8,6 +8,8 @@ import java.util.List;
  * <p>The read side is eventually consistent: it only changes when {@link #project()} runs. Here
  * that step is explicit so tests can observe a stale read; in production a background worker runs
  * it continuously.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class CatalogProjector {
 

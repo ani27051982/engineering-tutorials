@@ -2,6 +2,8 @@
  * Closest pair of points by divide and conquer, returning the exact SQUARED distance.
  *
  * @module algorithms/divideandconquer/closestpair/closest-pair
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

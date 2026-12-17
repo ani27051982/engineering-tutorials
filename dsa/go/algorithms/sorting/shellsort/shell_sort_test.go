@@ -1,3 +1,7 @@
+// Unit tests for shell_sort.go in the shellsort package.
+//
+// Author: Animesh Kumar Dubey
+
 package shellsort
 
 import (

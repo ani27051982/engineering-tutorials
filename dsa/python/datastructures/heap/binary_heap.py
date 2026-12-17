@@ -15,6 +15,8 @@ is at index 0. A max-heap flips the comparison. Two repair moves keep it:
 
 ``MinHeap`` and ``MaxHeap`` share all code; they differ only in
 :meth:`_BinaryHeap._before`, the "should ``a`` sit above ``b``" test.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -6,6 +6,8 @@
 // timeout is served by the fallback chain (last good page, else a generic
 // page). A health check reports the saturated bulkhead as a non-critical DOWN
 // component, so readiness is DEGRADED (still 200) while the pool is full.
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { RateLimiter } from '../../microservices/ratelimiter/rate-limiter.js';

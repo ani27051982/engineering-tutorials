@@ -1,5 +1,7 @@
 // Package maxsumsubarray finds the largest sum of k consecutive elements
 // with a fixed-size sliding window.
+//
+// Author: Animesh Kumar Dubey
 package maxsumsubarray
 
 import (

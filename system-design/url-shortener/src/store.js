@@ -8,6 +8,8 @@
  * and links rarely change, so a small cache of hot links absorbs most
  * reads: link popularity follows a power law.
  * @module store
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { LRUCache } from './lru.js';

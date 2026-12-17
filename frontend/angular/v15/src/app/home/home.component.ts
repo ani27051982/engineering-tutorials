@@ -1,3 +1,9 @@
+/**
+ * Home page component that names the running Angular version and links to each
+ * lesson with a short summary.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NgFor } from '@angular/common';
 import { ChangeDetectionStrategy, Component, VERSION } from '@angular/core';
 import { RouterLink } from '@angular/router';

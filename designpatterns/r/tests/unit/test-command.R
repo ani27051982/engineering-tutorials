@@ -1,4 +1,6 @@
 # Unit tests: Command (text editor with undo/redo).
+#
+# Author: Animesh Kumar Dubey
 
 #' Fresh editor and history.
 setup_editor <- function() list(editor = TextEditor$new(), history = CommandHistory$new())

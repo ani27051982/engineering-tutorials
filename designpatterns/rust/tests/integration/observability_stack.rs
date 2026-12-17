@@ -7,6 +7,8 @@
 //! (the gateway and payments write JSON, orders writes key=value). The logs
 //! are then queried by correlation id and by trace id, and the rebuilt trace
 //! tree must match the call graph.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::Cell;
 use std::collections::BTreeMap;

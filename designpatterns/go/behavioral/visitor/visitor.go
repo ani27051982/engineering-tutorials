@@ -15,6 +15,8 @@
 //
 // Money is int64 cents, weight int64 grams. Results match
 // fixtures/regression/visitor.json.
+//
+// Author: Animesh Kumar Dubey
 package visitor
 
 import (

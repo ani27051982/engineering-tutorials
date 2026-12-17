@@ -1,5 +1,7 @@
 // Package ratinamaze lists every path through a 0/1 grid maze from the
 // top-left to the bottom-right cell, by backtracking.
+//
+// Author: Animesh Kumar Dubey
 package ratinamaze
 
 import (

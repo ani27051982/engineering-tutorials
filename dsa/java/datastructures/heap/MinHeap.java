@@ -17,6 +17,8 @@ import java.util.NoSuchElementException;
  * (priority, value) pairs.
  *
  * @param <T> element type
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class MinHeap<T extends Comparable<? super T>> {
 

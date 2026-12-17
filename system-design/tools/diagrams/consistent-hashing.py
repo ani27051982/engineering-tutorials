@@ -5,6 +5,8 @@ ring.go (Hash32 = FNV-1a 32 + murmur3 finaliser, points "<node>#<i>" sorted
 by (hash, node), clockwise lookup with wrap-around, replicas = next distinct
 physical nodes). Every measured number (load spread, keys moved, bounded
 load) is read from the folder's golden files.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

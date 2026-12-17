@@ -1,3 +1,7 @@
+// Unit tests for state.go in the state package.
+//
+// Author: Animesh Kumar Dubey
+
 package state_test
 
 import (

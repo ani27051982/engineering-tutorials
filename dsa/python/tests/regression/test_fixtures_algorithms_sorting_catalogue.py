@@ -1,6 +1,8 @@
 """Regression: the algorithm lists in algorithms/sorting.json match the Python sorting lessons.
 
 Guards against a new name in the fixture that no Python test replays.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

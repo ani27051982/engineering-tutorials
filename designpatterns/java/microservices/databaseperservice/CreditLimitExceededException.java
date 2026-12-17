@@ -1,6 +1,10 @@
 package microservices.databaseperservice;
 
-/** A reservation would take the customer over their credit limit. */
+/**
+ * A reservation would take the customer over their credit limit.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class CreditLimitExceededException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;

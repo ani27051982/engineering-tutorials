@@ -1,4 +1,7 @@
-"""Matrix chain multiplication lesson. See README.md in this folder."""
+"""Matrix chain multiplication lesson. See README.md in this folder.
+
+Author: Animesh Kumar Dubey
+"""
 
 from algorithms.dynamicprogramming.matrixchainmultiplication.matrix_chain_multiplication import (
     MatrixChainResult,

@@ -1,4 +1,7 @@
-"""All subsets (the power set) by backtracking, in pre-order."""
+"""All subsets (the power set) by backtracking, in pre-order.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

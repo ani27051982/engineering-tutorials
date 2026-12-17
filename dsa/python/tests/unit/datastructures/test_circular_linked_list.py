@@ -1,4 +1,7 @@
-"""Unit tests for :class:`datastructures.linkedlist.circular_linked_list.CircularLinkedList`."""
+"""Unit tests for :class:`datastructures.linkedlist.circular_linked_list.CircularLinkedList`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -8,6 +8,8 @@ and there is never a pause after the last attempt (sleeping and then giving up
 would only waste the caller's time). Sleeping is injected so tests record the
 delays instead of waiting. An optional ``jitter`` hook can spread retries out
 in production; it defaults to none so results are deterministic.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

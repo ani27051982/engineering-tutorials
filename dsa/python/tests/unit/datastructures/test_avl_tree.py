@@ -1,4 +1,7 @@
-"""Unit tests for :class:`datastructures.balancedtree.AVLTree`."""
+"""Unit tests for :class:`datastructures.balancedtree.AVLTree`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

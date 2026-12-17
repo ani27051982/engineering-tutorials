@@ -3,6 +3,8 @@
 //
 // The top of the stack is the END of the slice: appending and truncating at
 // the end are O(1), while working at the front would shift every element.
+//
+// Author: Animesh Kumar Dubey
 package stack
 
 import "errors"

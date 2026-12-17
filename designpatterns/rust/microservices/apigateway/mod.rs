@@ -22,6 +22,8 @@
 //! fast and deterministic. (The Java, Python, Node.js and Go versions also run
 //! a test over real localhost HTTP; Rust's standard library has no HTTP
 //! server, and this crate avoids dependencies.)
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::BTreeMap;
 use std::fmt;

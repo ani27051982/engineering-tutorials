@@ -1,3 +1,9 @@
+/**
+ * Todo page that adds todos through an async Action with useOptimistic showing
+ * pending items while the todo API saves them.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { startTransition, useOptimistic, useReducer, useState, type FormEvent } from 'react';
 import { remainingLabel, validateTitle, visibleTodos, type Todo, type TodoFilter } from '../logic/todos';
 import { todoApi as defaultTodoApi, type TodoApi } from './todoApi';

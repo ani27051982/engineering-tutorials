@@ -2,6 +2,8 @@
  * Maximum sum of a window of exactly k consecutive elements (fixed-size sliding window).
  *
  * @module algorithms/slidingwindow/maxsumsubarray/max-sum-subarray
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

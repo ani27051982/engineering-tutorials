@@ -1,4 +1,7 @@
-"""Unit tests for example 5, cursor pagination."""
+"""Unit tests for example 5, cursor pagination.
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

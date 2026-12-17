@@ -1,5 +1,7 @@
 //! Named regressions for the deployment patterns. The test name is the bug;
 //! the comment says how it would creep back in.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;

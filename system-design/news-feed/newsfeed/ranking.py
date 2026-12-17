@@ -22,6 +22,8 @@ first), so the order is total and a pagination cursor can point into it.
 Production rankers (EdgeRank in Facebook's early days, machine-learned models
 since) use many more signals, but the shape is the same: features in, one
 number out, sort by it.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

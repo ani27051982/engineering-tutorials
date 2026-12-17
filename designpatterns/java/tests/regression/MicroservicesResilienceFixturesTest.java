@@ -34,6 +34,8 @@ import org.junit.jupiter.api.TestFactory;
 /**
  * bulkhead.json, ratelimiter.json, timeout.json, fallback.json and healthcheck.json. Each op's
  * result is turned into JSON and compared with the fixture's {@code expected} as a whole.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("regression")
 class MicroservicesResilienceFixturesTest {

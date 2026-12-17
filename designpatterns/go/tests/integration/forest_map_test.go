@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: forest map.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

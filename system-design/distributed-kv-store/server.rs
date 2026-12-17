@@ -21,6 +21,8 @@
 //! Status codes: `400` bad context, empty key or a coordinator that is not
 //! a replica; `404` unknown node or endpoint, or a key with no live value;
 //! `405` wrong method; `503` quorum not met or the chosen node is down.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::cluster::{Cluster, KvError, ReadReport, WriteReport};
 use crate::http::{json_string, Handler, Request, Response};

@@ -1,3 +1,9 @@
+/**
+ * Lazy catalog route array that shows the catalog page and provides the cart
+ * store at route level.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Routes } from '@angular/router';
 
 import { CartStore } from './cart-store.service';

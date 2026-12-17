@@ -1,4 +1,7 @@
-"""Regression: every case in fixtures/regression/stranglerfig.json."""
+"""Regression: every case in fixtures/regression/stranglerfig.json.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

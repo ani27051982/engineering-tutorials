@@ -12,6 +12,8 @@ import java.util.List;
  * stable. This is the algorithm behind Python's {@code sorted} and Java's
  * {@code List.sort} for objects, minus galloping mode (a speed optimisation that never changes
  * the output). The method returns a <strong>new</strong> list and never modifies its input.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class TimSort {
 

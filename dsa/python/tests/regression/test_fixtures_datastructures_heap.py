@@ -1,4 +1,7 @@
-"""Regression: replay datastructures/heap.json (keys ``minheap``, ``maxheap``, ``priorityqueue``)."""
+"""Regression: replay datastructures/heap.json (keys ``minheap``, ``maxheap``, ``priorityqueue``).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

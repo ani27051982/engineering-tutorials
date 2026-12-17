@@ -16,6 +16,8 @@ for exactly one client. The domain logic stays in the domain service; a BFF
 only selects, reshapes and aggregates.
 
 Behaviour matches ``fixtures/regression/backendforfrontend.json``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

@@ -1,5 +1,7 @@
 // Package floydwarshall implements the Floyd-Warshall all-pairs shortest
 // paths algorithm.
+//
+// Author: Animesh Kumar Dubey
 package floydwarshall
 
 import (

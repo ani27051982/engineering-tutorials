@@ -6,6 +6,8 @@
 //! lesson never touches this file: a new algorithm is a folder
 //! `algorithms/<category>/<algorithm>/` declared in its category's `mod.rs`.
 //! [`graphutil`] is shared support code for the graph lessons, not a lesson.
+//!
+//! Author: Animesh Kumar Dubey
 
 pub mod backtracking;
 pub mod bitmanipulation;

@@ -16,6 +16,8 @@
 // Patterns are dot-separated; "*" matches exactly one segment ("orders.*"
 // matches "orders.created", not "orders.created.eu"). Behaviour matches
 // fixtures/regression/pubsub.json.
+//
+// Author: Animesh Kumar Dubey
 package pubsub
 
 import (

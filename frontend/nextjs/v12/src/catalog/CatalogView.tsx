@@ -1,3 +1,9 @@
+/**
+ * Interactive catalogue that filters and sorts server-loaded products and
+ * manages cart state in the browser.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useMemo, useState } from 'react';
 import { CartState, addToCart, clearCart, initialCart } from '@/logic/cart';
 import { CatalogQuery, DEFAULT_QUERY, Product, categories, filterProducts } from '@/logic/catalog';

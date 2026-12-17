@@ -1,4 +1,6 @@
 # Unit tests: algorithms/bitmanipulation/poweroftwo (is_power_of_two)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("is_power_of_two accepts every power of two up to 2^30", {
   for (k in 0:30) expect_true(is_power_of_two(2^k), label = paste("2 ^", k))

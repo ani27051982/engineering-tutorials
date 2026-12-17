@@ -1,3 +1,8 @@
+/**
+ * Unit tests for whatsNew.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { EffectTimingDemo } from '../../src/whats-new/demos/EffectTimingDemo';

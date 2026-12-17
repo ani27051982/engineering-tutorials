@@ -1,6 +1,8 @@
 //! Flyweight + composite: two regions are forests sharing one tree factory,
 //! so a type used in both exists once; the map is exported as a file tree
 //! with one file per tree, sized by the length of its drawn line.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::rc::Rc;
 

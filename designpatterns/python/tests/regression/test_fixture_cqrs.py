@@ -1,4 +1,7 @@
-"""Regression: every case in fixtures/regression/cqrs.json."""
+"""Regression: every case in fixtures/regression/cqrs.json.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

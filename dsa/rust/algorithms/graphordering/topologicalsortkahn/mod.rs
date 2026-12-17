@@ -3,6 +3,8 @@
 //! Order the vertices of a directed graph so that every edge `u -> v` has
 //! `u` before `v`. Kahn's algorithm repeatedly outputs a vertex with no
 //! remaining incoming edges and removes its outgoing edges. O(V + E).
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::algorithms::graphutil::{adjacency, Edge};
 use crate::datastructures::queue::Queue;

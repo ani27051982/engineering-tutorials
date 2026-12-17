@@ -1,3 +1,7 @@
+// Unit tests for cqrs.go in the cqrs package.
+//
+// Author: Animesh Kumar Dubey
+
 package cqrs_test
 
 import (

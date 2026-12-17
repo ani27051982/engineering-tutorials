@@ -1,4 +1,7 @@
-"""Idempotent Consumer: skip duplicate deliveries, record ids with the side effect."""
+"""Idempotent Consumer: skip duplicate deliveries, record ids with the side effect.
+
+Author: Animesh Kumar Dubey
+"""
 
 from microservices.idempotentconsumer.consumer import (
     ConsumerTransaction,

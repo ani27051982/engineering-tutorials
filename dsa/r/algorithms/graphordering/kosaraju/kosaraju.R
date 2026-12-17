@@ -7,6 +7,8 @@
 # adjacency lists come from algorithms/graphutil/adjacency.R. Both DFS passes
 # are iterative (explicit frames) because R allows only a few thousand nested
 # calls.
+#
+# Author: Animesh Kumar Dubey
 
 #' Strongly connected components (Kosaraju, two passes).
 #'

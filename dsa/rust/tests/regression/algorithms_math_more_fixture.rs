@@ -1,5 +1,7 @@
 //! `algorithms/math.json`: gcd and lcm, the sieve, fast power and the
 //! modular inverse. `"error"` means the call must return `Err`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::{field, int, list, load, result, usizes};
 use dsa::algorithms::math::fastpower::fast_power;

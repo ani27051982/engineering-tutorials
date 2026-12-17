@@ -5,6 +5,8 @@
 // The input must be sorted in ascending order (for SearchRotated: sorted,
 // then rotated). The functions do not check that, because it would cost O(n)
 // and defeat the purpose; on unsorted input their result is unspecified.
+//
+// Author: Animesh Kumar Dubey
 package binarysearch
 
 import "cmp"

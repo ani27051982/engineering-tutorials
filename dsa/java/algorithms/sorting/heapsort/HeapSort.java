@@ -8,6 +8,8 @@ import java.util.List;
  *
  * <p>O(n log n) in every case, O(1) extra space (ignoring the defensive copy), not stable. The
  * method returns a <strong>new</strong> list and never modifies its input.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class HeapSort {
 

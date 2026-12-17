@@ -4,6 +4,8 @@
 //! adds up to a target. Sorting first turns the inner "find two that sum
 //! to x" step into the two-pointer [`pair_sum`](super::pairsum) walk:
 //! O(n²) instead of O(n³).
+//!
+//! Author: Animesh Kumar Dubey
 
 /// All **distinct value triplets** `[a, b, c]` taken from three different
 /// positions of `nums` with `a + b + c == target`. Each triplet is sorted

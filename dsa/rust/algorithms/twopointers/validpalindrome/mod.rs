@@ -3,6 +3,8 @@
 //! Does a text read the same forwards and backwards, considering only
 //! letters and digits and ignoring case? Compare from both ends inward.
 //! O(n) time.
+//!
+//! Author: Animesh Kumar Dubey
 
 /// `true` if `text` reads the same both ways, considering only ASCII letters
 /// and digits and ignoring case. Every other character (spaces, punctuation,

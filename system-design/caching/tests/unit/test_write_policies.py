@@ -1,4 +1,7 @@
-"""Unit tests for example 4: cache-aside, write-through and write-back."""
+"""Unit tests for example 4: cache-aside, write-through and write-back.
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

@@ -14,6 +14,8 @@
  * Behaviour matches `fixtures/regression/backendforfrontend.json`.
  *
  * @module microservices/backendforfrontend/backend-for-frontend
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** No product has this id. */

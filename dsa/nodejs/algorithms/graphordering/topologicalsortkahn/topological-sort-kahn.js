@@ -2,6 +2,8 @@
  * Topological sort by Kahn's algorithm on plain graph inputs.
  *
  * @module algorithms/graphordering/topologicalsortkahn/topological-sort-kahn
+ *
+ * @author Animesh Kumar Dubey
  */
 import { Queue } from '../../../datastructures/queue/queue.js';
 import { buildAdjacencyList, inDegrees } from '../../graphutil/adjacency.js';

@@ -1,4 +1,7 @@
-"""Unit tests for example 3, the TTL cache with an injected clock."""
+"""Unit tests for example 3, the TTL cache with an injected clock.
+
+Author: Animesh Kumar Dubey
+"""
 
 import pytest
 

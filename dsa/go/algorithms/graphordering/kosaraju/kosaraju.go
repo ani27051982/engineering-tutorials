@@ -1,5 +1,7 @@
 // Package kosaraju finds the strongly connected components of a directed
 // graph with Kosaraju's two-pass algorithm.
+//
+// Author: Animesh Kumar Dubey
 package kosaraju
 
 import (

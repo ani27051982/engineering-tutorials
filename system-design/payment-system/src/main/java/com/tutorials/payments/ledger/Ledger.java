@@ -28,6 +28,8 @@ import java.util.TreeMap;
  * </ul>
  * Posted transactions are never edited or deleted: a mistake is corrected by posting the
  * opposite transaction ({@link #reverse}), so history stays auditable.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Ledger {
 

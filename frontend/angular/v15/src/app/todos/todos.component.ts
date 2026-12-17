@@ -1,3 +1,9 @@
+/**
+ * Standalone todos page component with a typed reactive form that adds,
+ * toggles, deletes, filters and clears todos through TodoStore.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { AsyncPipe, NgFor, NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';

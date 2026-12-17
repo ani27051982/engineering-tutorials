@@ -1,5 +1,7 @@
 //! Named regressions for Template Method, Visitor and Interpreter: each test
 //! name says which bug it guards against.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::RefCell;
 use std::collections::HashMap;

@@ -5,6 +5,8 @@
 #
 # Inputs are plain values (n, edges); edges are always treated as undirected.
 # The adjacency lists come from algorithms/graphutil/adjacency.R.
+#
+# Author: Animesh Kumar Dubey
 
 #' Connected components (BFS from every unvisited vertex).
 #'

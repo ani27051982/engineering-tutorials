@@ -17,6 +17,8 @@
  * Kafka with a DLQ topic) also waits between attempts.
  *
  * @module microservices/deadletterqueue/dead-letter-queue
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

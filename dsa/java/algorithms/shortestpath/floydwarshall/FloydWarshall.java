@@ -9,6 +9,8 @@ import java.util.List;
  * Floyd-Warshall all-pairs shortest paths: dynamic programming over the set of vertices allowed
  * as intermediate stops. Negative weights are allowed; negative cycles are reported. O(V^3) time,
  * O(V^2) space.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class FloydWarshall {
 

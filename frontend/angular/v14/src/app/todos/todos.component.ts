@@ -1,3 +1,9 @@
+/**
+ * Todos page component with a typed non-nullable form that adds, toggles,
+ * deletes, filters and clears todos through TodoStore.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 

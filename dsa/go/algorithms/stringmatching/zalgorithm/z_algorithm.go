@@ -1,5 +1,7 @@
 // Package zalgorithm computes the Z-array of a string in linear time and
 // uses it for pattern search.
+//
+// Author: Animesh Kumar Dubey
 package zalgorithm
 
 import "errors"

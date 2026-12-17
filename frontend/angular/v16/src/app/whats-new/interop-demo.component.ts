@@ -1,3 +1,9 @@
+/**
+ * Demo that turns a signal into an observable for debouncing and back into a
+ * signal with toSignal for display.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { debounceTime, map } from 'rxjs';

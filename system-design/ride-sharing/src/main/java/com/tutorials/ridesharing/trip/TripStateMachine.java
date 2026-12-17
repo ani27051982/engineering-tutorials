@@ -18,6 +18,8 @@ import java.util.Set;
  * Keeping the rules in data rather than scattered {@code if}s means every endpoint is
  * checked the same way, and a retried "complete" cannot run twice: the second call finds
  * the trip already {@code COMPLETED} and is rejected instead of charging again.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class TripStateMachine {
 

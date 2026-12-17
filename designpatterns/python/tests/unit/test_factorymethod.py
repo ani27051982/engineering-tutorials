@@ -1,4 +1,7 @@
-"""Unit tests for the Factory Method pattern (creational/factorymethod)."""
+"""Unit tests for the Factory Method pattern (creational/factorymethod).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

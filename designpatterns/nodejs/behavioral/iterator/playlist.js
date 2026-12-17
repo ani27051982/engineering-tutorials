@@ -15,6 +15,8 @@
  * Behaviour matches `fixtures/regression/iterator.json`.
  *
  * @module behavioral/iterator/playlist
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /** Thrown by `next()` when no element is left. */

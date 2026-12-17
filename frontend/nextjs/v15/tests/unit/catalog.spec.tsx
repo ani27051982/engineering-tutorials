@@ -1,3 +1,8 @@
+/**
+ * Unit tests for catalog.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { CartSummary } from '@/catalog/CartSummary';
 import { CatalogControls } from '@/catalog/CatalogControls';

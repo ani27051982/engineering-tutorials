@@ -8,6 +8,8 @@
  *   curl -s -XPOST localhost:8080/conversations/dm:ana:bob/messages -H 'X-User-Id: ana' \
  *        -H 'content-type: application/json' -d '{"body":"hi","clientMsgId":"m1"}'
  * @module index
+ *
+ * @author Animesh Kumar Dubey
  */
 
 import { fileURLToPath } from 'node:url';

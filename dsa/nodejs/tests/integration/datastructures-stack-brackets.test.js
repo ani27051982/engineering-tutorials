@@ -1,4 +1,6 @@
 // Integration 4c: the tutorial stack used as the classic balanced-brackets checker.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { Stack } from '../../datastructures/stack/stack.js';

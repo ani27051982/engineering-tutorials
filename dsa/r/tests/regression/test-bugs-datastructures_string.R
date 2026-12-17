@@ -1,4 +1,6 @@
 # Regression: named bugs in the string lessons (contract section 12).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("string_builder_insert_triggers_growth", {
   # Bug: only append() checks the capacity, so a long insert overruns the buffer.

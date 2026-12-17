@@ -9,6 +9,8 @@ import java.util.Map;
  * @param path request path
  * @param headers headers (copied, unmodifiable)
  * @param body body, empty for none
+ *
+ * @author Animesh Kumar Dubey
  */
 public record Request(String method, String path, Map<String, String> headers, String body) {
 

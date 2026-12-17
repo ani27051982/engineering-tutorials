@@ -1,4 +1,6 @@
 // Unit tests for datastructures/rangequery: FenwickTree in isolation.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { FenwickTree } from '../../../../datastructures/rangequery/fenwick-tree.js';

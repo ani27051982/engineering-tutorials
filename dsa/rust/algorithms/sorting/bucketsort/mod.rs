@@ -4,6 +4,8 @@
 //! the value range, sort each (small) bucket with insertion sort, and
 //! concatenate. O(n) expected on uniformly spread data, O(n²) worst case,
 //! O(n) extra space. Stable with the choices made here.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::algorithms::sorting::insertionsort::insertion_sort;
 

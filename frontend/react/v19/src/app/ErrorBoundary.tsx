@@ -1,3 +1,9 @@
+/**
+ * Class error boundary that renders a given fallback once a child throws,
+ * including a rejected promise read with use.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 /** Props for {@link ErrorBoundary}. */

@@ -1,3 +1,9 @@
+/**
+ * Page shown for unknown paths with a page-not-found heading and a link back to
+ * the start.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Link } from 'react-router-dom';
 
 /** Shown for any path the route table does not know. */

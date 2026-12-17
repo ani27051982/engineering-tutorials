@@ -1,6 +1,10 @@
 package com.tutorials.payments.payment;
 
-/** A payment was asked to move to a state its current state does not lead to. */
+/**
+ * A payment was asked to move to a state its current state does not lead to.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class IllegalPaymentTransitionException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;

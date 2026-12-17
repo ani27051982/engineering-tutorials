@@ -1,5 +1,7 @@
 # Regression: named tests for graph ordering bugs that are easy to reintroduce.
 # Each test name says which bug it guards against.
+#
+# Author: Animesh Kumar Dubey
 
 ordering_fixture <- read_fixture("algorithms/graphordering.json")
 core_ordering_bug_case <- function(key, name) Filter(function(case) identical(case$name, name), ordering_fixture[[key]])[[1]]

@@ -8,6 +8,8 @@ package microservices.eventsourcing;
  * @param position 1-based position across all streams
  * @param event the event itself
  * @param <E> event type
+ *
+ * @author Animesh Kumar Dubey
  */
 public record RecordedEvent<E>(String streamId, long version, long position, E event) {
 

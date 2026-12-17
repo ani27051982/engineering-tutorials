@@ -9,6 +9,8 @@ Graph algorithms in this repo take plain inputs instead of a ``Graph`` object:
 This module is support code, not a lesson: it is shared by every folder under
 ``algorithms/graphtraversal``, ``algorithms/shortestpath``, ``algorithms/graphordering``
 and ``algorithms/minimumspanningtree``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

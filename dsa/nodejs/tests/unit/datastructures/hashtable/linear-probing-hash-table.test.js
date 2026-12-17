@@ -1,4 +1,6 @@
 // Unit tests for datastructures/hashtable: LinearProbingHashTable in isolation.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { LinearProbingHashTable } from '../../../../datastructures/hashtable/linear-probing-hash-table.js';

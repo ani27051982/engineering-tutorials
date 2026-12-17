@@ -1,4 +1,6 @@
 //! Named regressions for the trie.
+//!
+//! Author: Animesh Kumar Dubey
 
 use dsa::datastructures::trie::Trie;
 

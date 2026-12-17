@@ -8,6 +8,8 @@ so callers cannot tell them apart:
 * ``AccessControlProxy`` checks the caller's role before forwarding.
 
 Proxies stack: ``AccessControlProxy(CachingProxy(SlowDataService(...)))``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

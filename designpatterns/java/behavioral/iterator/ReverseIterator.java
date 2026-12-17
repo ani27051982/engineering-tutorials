@@ -8,6 +8,8 @@ import java.util.NoSuchElementException;
  * Walks a list from the last element to the first.
  *
  * @param <T> element type
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class ReverseIterator<T> implements Iterator<T> {
 

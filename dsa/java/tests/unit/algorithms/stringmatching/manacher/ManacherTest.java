@@ -9,7 +9,11 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Unit tests for {@link Manacher}. */
+/**
+ * Unit tests for {@link Manacher}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class ManacherTest {
 

@@ -3,6 +3,8 @@
 //! Find two positions whose values add up to a target. Pointers start at
 //! both ends and walk inward: O(n) time, O(1) space, instead of trying all
 //! O(n²) pairs.
+//!
+//! Author: Animesh Kumar Dubey
 
 /// Indices `(i, j)` with `i < j` and `sorted[i] + sorted[j] == target`, or
 /// `None` (the fixtures write a pair as `[i, j]` and "none" as `[]`).

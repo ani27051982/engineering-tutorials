@@ -12,6 +12,8 @@
 #   expect_sorts_like_fixture(sort_fn, name)    run sorting.json against a sort
 #   test_sort_contract(sort_fn, name)           the unit tests every sort must pass
 #   normalize_value(x)                          compare fixture values with R results
+#
+# Author: Animesh Kumar Dubey
 
 #' Read a shared fixture file from dsa/fixtures/regression.
 #'

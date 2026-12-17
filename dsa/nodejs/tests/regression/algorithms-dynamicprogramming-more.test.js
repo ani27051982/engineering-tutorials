@@ -1,5 +1,7 @@
 // Regression: the NEW keys of fixtures/regression/algorithms/dynamicprogramming.json
 // (lis, edit_distance, matrix_chain). The original keys stay in algorithms-dynamicprogramming.test.js.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFixture } from '../helpers/fixtures.js';

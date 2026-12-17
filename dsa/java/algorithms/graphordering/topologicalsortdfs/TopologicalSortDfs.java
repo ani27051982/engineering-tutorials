@@ -11,6 +11,8 @@ import java.util.List;
  * Topological sort by depth-first search: a vertex finishes only after everything reachable
  * from it has finished, so the reverse of the finishing order puts every edge {@code u -> v}
  * with {@code u} before {@code v}. O(V + E) time, O(V + E) space.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class TopologicalSortDfs {
 

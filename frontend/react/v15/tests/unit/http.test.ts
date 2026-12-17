@@ -1,3 +1,8 @@
+/**
+ * Unit tests for http.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { getJson, HttpError } from '../../src/app/http';
 import { mockFetch } from '../helpers/mockFetch';
 

@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: gateway resilience.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

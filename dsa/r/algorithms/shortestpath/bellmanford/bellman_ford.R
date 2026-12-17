@@ -5,6 +5,8 @@
 #
 # Inputs are plain values (n, edges, directed, source); the edge list is
 # validated by algorithms/graphutil/adjacency.R.
+#
+# Author: Animesh Kumar Dubey
 
 #' Shortest path lengths from `source`, negative weights allowed (Bellman-Ford).
 #'

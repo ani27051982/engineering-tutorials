@@ -1,4 +1,6 @@
 # Unit tests: algorithms/graphordering/topologicalsortdfs (topological_sort_dfs)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("topological_sort_dfs is the reverse finishing order", {
   expect_equal(topological_sort_dfs(6, list(c(5, 2), c(5, 0), c(4, 0), c(4, 1), c(2, 3), c(3, 1))), c(5, 4, 2, 3, 1, 0))

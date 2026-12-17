@@ -1,4 +1,7 @@
-"""Unit tests for :mod:`algorithms.stringmatching.kmp`."""
+"""Unit tests for :mod:`algorithms.stringmatching.kmp`.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

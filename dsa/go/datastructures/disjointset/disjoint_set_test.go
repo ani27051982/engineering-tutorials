@@ -1,3 +1,7 @@
+// Unit tests for disjoint_set.go in the disjointset package.
+//
+// Author: Animesh Kumar Dubey
+
 package disjointset
 
 import (

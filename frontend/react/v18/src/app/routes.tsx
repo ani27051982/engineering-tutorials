@@ -1,3 +1,9 @@
+/**
+ * React Router data-router route objects with a loader-guarded dashboard, plus
+ * the router and provider future flags.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { FutureConfig as ProviderFuture } from 'react-router-dom';
 import type { RouteObject } from 'react-router-dom';
 import { LoginPage } from '../auth/LoginPage';

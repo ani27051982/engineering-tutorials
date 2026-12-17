@@ -1,6 +1,11 @@
 package creational.abstractfactory;
 
-/** Concrete product: a checkbox of the dark theme. Made by {@link DarkThemeFactory}. */
+/**
+ * Concrete product: a checkbox of the dark theme. Made by {@link
+ * DarkThemeFactory}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class DarkCheckbox extends ThemedWidget implements Checkbox {
 
     private boolean checked;

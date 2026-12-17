@@ -16,6 +16,8 @@
 //! itself. The rate is compared in integers,
 //! `errors * 1000 > threshold * requests`, so there is no division and no
 //! rounding. Behaviour matches `designpatterns/fixtures/regression/canary.json`.
+//!
+//! Author: Animesh Kumar Dubey
 
 mod stable_hash;
 

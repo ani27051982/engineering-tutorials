@@ -1,6 +1,10 @@
 package microservices.backendforfrontend;
 
-/** Pages are 1-based; a page below 1 is a client bug, not an empty page. */
+/**
+ * Pages are 1-based; a page below 1 is a client bug, not an empty page.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class InvalidPageException extends IllegalArgumentException {
 
     private static final long serialVersionUID = 1L;

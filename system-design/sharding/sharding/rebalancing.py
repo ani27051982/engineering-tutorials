@@ -11,6 +11,8 @@ questions matter:
    reads and writes (dual read, write to new owner; see
    :mod:`sharding.store`). Batches keep each step short, which in a real
    system bounds the load added to the shards and lets the job pause.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

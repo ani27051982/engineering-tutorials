@@ -1,3 +1,9 @@
+/**
+ * Demo component comparing the nullish coalescing operator with logical OR in
+ * templates across several stock values.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 /** A value the demo can switch between, with a label for its button. */

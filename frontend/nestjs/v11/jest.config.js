@@ -3,6 +3,8 @@
  * (`jest tests/unit`, `jest tests/e2e`, ...). ts-jest compiles with the real
  * TypeScript compiler, so decorator metadata (which Nest's dependency
  * injection reads) is emitted exactly as `tsc` would.
+ *
+ * @author Animesh Kumar Dubey
  */
 module.exports = {
   rootDir: '.',

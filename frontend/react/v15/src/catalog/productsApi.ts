@@ -1,3 +1,9 @@
+/**
+ * Defines the products JSON URL and a fetchProducts function that loads the
+ * product list from the static demo API.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { getJson } from '../app/http';
 import type { Product } from '../logic/catalog';
 

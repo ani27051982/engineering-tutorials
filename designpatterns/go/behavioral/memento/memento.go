@@ -13,6 +13,8 @@
 //
 // Behaviour matches fixtures/regression/memento.json. Not safe for
 // concurrent use.
+//
+// Author: Animesh Kumar Dubey
 package memento
 
 import (

@@ -2,6 +2,8 @@
  * Sign-in validation and the credential check.
  *
  * Generated from frontend/shared/logic: edit it there and run `make sync`.
+ *
+ * @author Animesh Kumar Dubey
  */
 
 export interface User {

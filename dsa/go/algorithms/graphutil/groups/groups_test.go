@@ -1,3 +1,7 @@
+// Unit tests for groups.go in the groups package.
+//
+// Author: Animesh Kumar Dubey
+
 package groups
 
 import (

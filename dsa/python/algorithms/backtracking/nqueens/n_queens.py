@@ -1,4 +1,7 @@
-"""N-queens: place n queens on an n x n board so that no two attack each other."""
+"""N-queens: place n queens on an n x n board so that no two attack each other.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -1,5 +1,7 @@
 # Unit tests: datastructures/graph (AdjacencyListGraph, AdjacencyMatrixGraph)
 # Both classes share one interface, so every test runs against both.
+#
+# Author: Animesh Kumar Dubey
 
 for (cls in list(AdjacencyListGraph, AdjacencyMatrixGraph)) {
   local({

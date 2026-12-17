@@ -1,3 +1,7 @@
+// Unit tests for insertion_sort_func.go in the insertionsort package.
+//
+// Author: Animesh Kumar Dubey
+
 package insertionsort
 
 import (

@@ -5,6 +5,8 @@ package microservices.sidecar;
  *
  * @param authToken credential sent as {@code Authorization: Bearer <token>}; empty means none
  * @param retryIdempotent retry a failed {@code GET} once
+ *
+ * @author Animesh Kumar Dubey
  */
 public record SidecarConfig(String authToken, boolean retryIdempotent) {
 

@@ -1,4 +1,6 @@
 # Unit tests: Adapter (Fahrenheit legacy sensor -> Celsius interface).
+#
+# Author: Animesh Kumar Dubey
 
 test_that("conversion formula is correct at known points", {
   expect_equal(fahrenheit_to_celsius(32), 0)

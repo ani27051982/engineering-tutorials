@@ -2,6 +2,8 @@
 //! fractional knapsack (float, tolerance 1e-6), Huffman codes (canonical
 //! tie-break, codes and total bits) and job sequencing (profit, count and
 //! schedule). `"error"` means the call must return `Err`.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::support::{error, field, int, ints, list, load, result, text};
 use dsa::algorithms::greedy::activityselection::activity_selection;

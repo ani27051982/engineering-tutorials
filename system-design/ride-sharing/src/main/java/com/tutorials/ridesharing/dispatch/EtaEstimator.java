@@ -11,6 +11,8 @@ package com.tutorials.ridesharing.dispatch;
  *
  * <p>All arithmetic is in whole metres and seconds; times are rounded <em>up</em> so an
  * ETA of 0.2 s is shown as 1 s, never as "already here".
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class EtaEstimator {
 

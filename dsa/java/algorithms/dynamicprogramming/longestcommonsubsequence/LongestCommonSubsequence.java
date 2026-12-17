@@ -3,6 +3,8 @@ package algorithms.dynamicprogramming.longestcommonsubsequence;
 /**
  * Longest common subsequence: the longest sequence of characters that appears, in order but not
  * necessarily adjacent, in both strings. O(|a| * |b|) time and space.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class LongestCommonSubsequence {
 

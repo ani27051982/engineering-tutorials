@@ -12,6 +12,8 @@
 // easy to construct (1, 9, 17 and -7 all land in bucket 1 of 8) so the
 // lessons and tests can exercise them. A production table (Go's built-in
 // map) uses a randomly seeded hash to defeat crafted collisions.
+//
+// Author: Animesh Kumar Dubey
 package hashtable
 
 import (

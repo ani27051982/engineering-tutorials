@@ -1,3 +1,9 @@
+/**
+ * Demo comparing an autobound createReactClass counter with an ES6 class
+ * counter using a class-property arrow handler.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import createReactClass from 'create-react-class';
 import React, { Component } from 'react';
 

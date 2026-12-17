@@ -1,6 +1,10 @@
 package behavioral.command;
 
-/** Appends text; undo removes exactly that many characters from the end. */
+/**
+ * Appends text; undo removes exactly that many characters from the end.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class AppendCommand implements Command {
 
     private final TextEditor editor;

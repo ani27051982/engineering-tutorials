@@ -1,3 +1,7 @@
+// Unit tests for rendezvous.go in the consistent-hashing package.
+//
+// Author: Animesh Kumar Dubey
+
 package chash
 
 import (

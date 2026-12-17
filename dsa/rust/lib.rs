@@ -22,6 +22,8 @@
 //!   to `-1` when it compares.
 //! * Library code does not panic. The few places that could (internal
 //!   invariants that a bug would break) say so in their docs.
+//!
+//! Author: Animesh Kumar Dubey
 
 #![warn(missing_docs)]
 

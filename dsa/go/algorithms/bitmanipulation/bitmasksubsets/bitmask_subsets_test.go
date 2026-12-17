@@ -1,3 +1,7 @@
+// Unit tests for bitmask_subsets.go in the bitmasksubsets package.
+//
+// Author: Animesh Kumar Dubey
+
 package bitmasksubsets
 
 import (

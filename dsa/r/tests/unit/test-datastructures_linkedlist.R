@@ -1,4 +1,6 @@
 # Unit tests: datastructures/linkedlist (LinkedList)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("an empty list has size 0 and fails on pop/peek", {
   lst <- LinkedList$new()

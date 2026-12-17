@@ -3,6 +3,8 @@
  * so no experimental flag is needed; swcMinify is now the default.
  *
  * @type {import('next').NextConfig}
+ *
+ * @author Animesh Kumar Dubey
  */
 module.exports = {
   reactStrictMode: true,

@@ -1,3 +1,7 @@
+// Unit tests for command.go in the command package.
+//
+// Author: Animesh Kumar Dubey
+
 package command_test
 
 import (

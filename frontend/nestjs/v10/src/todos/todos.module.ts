@@ -1,3 +1,9 @@
+/**
+ * NestJS todos module registering the todo entity, controller and service for
+ * per-user CRUD.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { TodoEntity } from './todo.entity';

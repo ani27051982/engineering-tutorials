@@ -1,3 +1,7 @@
+// Unit tests for cycle_detection.go in the cycledetection package.
+//
+// Author: Animesh Kumar Dubey
+
 package cycledetection
 
 import (

@@ -1,3 +1,7 @@
+// Unit tests for lcs.go in the longestcommonsubsequence package.
+//
+// Author: Animesh Kumar Dubey
+
 package longestcommonsubsequence
 
 import "testing"

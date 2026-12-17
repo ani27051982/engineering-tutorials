@@ -20,6 +20,8 @@ recursive descent, one method per grammar rule)::
 Integers only. Division truncates toward zero (``-7 / 2 == -3``), unlike
 Python's ``//``, which floors (``-7 // 2 == -4``). Results match
 ``fixtures/regression/interpreter.json``.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

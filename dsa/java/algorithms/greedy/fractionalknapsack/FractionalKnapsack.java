@@ -6,6 +6,8 @@ import java.util.stream.IntStream;
 /**
  * Fractional knapsack: fill a capacity with items that may be cut, maximising value. Greedy by
  * value per unit of weight is optimal here (unlike the 0/1 knapsack). O(n log n) time.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class FractionalKnapsack {
 

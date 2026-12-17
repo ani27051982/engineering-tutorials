@@ -1,4 +1,7 @@
-"""Regression: replay datastructures/disjointset.json; the scripts compare exact roots (union-by-rank tie rule)."""
+"""Regression: replay datastructures/disjointset.json; the scripts compare exact roots (union-by-rank tie rule).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

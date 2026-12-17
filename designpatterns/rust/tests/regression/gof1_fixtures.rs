@@ -2,6 +2,8 @@
 //! `composite.json`, `flyweight.json`). Each case is an operation script:
 //! `expected[i]` is the result of `ops[i]`, `null` for "returns nothing" and
 //! `"error"` for "must fail".
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::collections::HashMap;
 use std::rc::Rc;

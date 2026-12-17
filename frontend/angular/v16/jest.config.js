@@ -5,6 +5,8 @@
  *
  * `npm run test:unit`, `test:integration` and `test:regression` run one
  * folder; `npm test` runs all three.
+ *
+ * @author Animesh Kumar Dubey
  */
 module.exports = {
   preset: 'jest-preset-angular',

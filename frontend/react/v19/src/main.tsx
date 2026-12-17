@@ -2,6 +2,8 @@
  * Entry point. Same `createRoot` as React 18, plus two React 19 options:
  * `onUncaughtError` and `onCaughtError` report errors once, in one place
  * (React 18 re-threw caught errors and logged them twice).
+ *
+ * @author Animesh Kumar Dubey
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

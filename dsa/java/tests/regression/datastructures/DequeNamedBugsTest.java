@@ -8,7 +8,11 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Named regression tests for {@link CircularDeque}. */
+/**
+ * Named regression tests for {@link CircularDeque}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("regression")
 class DequeNamedBugsTest {
 

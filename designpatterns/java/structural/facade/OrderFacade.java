@@ -7,6 +7,8 @@ package structural.facade;
  * order means "reserve stock, then charge, then ship, and undo in reverse if a later step fails".
  * The facade owns that sequence; callers make one call. The subsystems stay public, so advanced
  * callers can still use them directly: a facade simplifies, it does not hide by force.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class OrderFacade {
 

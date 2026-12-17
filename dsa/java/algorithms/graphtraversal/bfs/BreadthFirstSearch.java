@@ -10,6 +10,8 @@ import java.util.List;
 /**
  * Breadth-first search: visit vertices in order of their distance (in edges) from a source,
  * one "ring" at a time. O(V + E) time, O(V) extra space.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class BreadthFirstSearch {
 

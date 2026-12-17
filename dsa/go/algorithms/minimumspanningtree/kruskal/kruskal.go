@@ -1,5 +1,7 @@
 // Package kruskal implements Kruskal's minimum spanning forest algorithm
 // with a union-find (disjoint set) structure.
+//
+// Author: Animesh Kumar Dubey
 package kruskal
 
 import (

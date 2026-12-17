@@ -5,6 +5,8 @@
 //! *decreasing* finishing time puts every `u` before every `v` it points
 //! to: that is a topological order. A neighbour that is still on the DFS
 //! path (GREY) means a cycle, and then no order exists. O(V + E).
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::algorithms::graphutil::{adjacency, Edge};
 use crate::DsaError;

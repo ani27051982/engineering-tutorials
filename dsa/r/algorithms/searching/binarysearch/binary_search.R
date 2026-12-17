@@ -6,6 +6,8 @@
 # Positions in results are 0-based and -1 means "not found", exactly like
 # the other five languages (see dsa/r/README.md for why the public API of this
 # R folder does not use R's usual 1-based indexing).
+#
+# Author: Animesh Kumar Dubey
 
 #' Lower bound: first position whose value is >= target.
 #'

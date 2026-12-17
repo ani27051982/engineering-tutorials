@@ -1,3 +1,7 @@
+// Unit tests for single_number.go in the singlenumber package.
+//
+// Author: Animesh Kumar Dubey
+
 package singlenumber
 
 import (

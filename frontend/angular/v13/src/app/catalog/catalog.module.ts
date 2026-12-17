@@ -1,3 +1,9 @@
+/**
+ * Lazy feature NgModule for the catalog lesson that declares the catalog page
+ * and provides the cart store.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 

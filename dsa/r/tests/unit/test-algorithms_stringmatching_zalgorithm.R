@@ -1,4 +1,6 @@
 # Unit tests: algorithms/stringmatching/zalgorithm (z_array, z_search)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("z_array has z[0] = length and prefix-match lengths elsewhere", {
   expect_identical(z_array(""), numeric(0))

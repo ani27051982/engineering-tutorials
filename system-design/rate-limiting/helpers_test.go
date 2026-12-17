@@ -1,3 +1,7 @@
+// Unit tests for the rate-limiting package: helpers.
+//
+// Author: Animesh Kumar Dubey
+
 package ratelimit
 
 import (

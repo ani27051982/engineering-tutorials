@@ -3,6 +3,8 @@
 //! Given wall heights, pick two walls that, with the x-axis, hold the most
 //! water: maximise `(j - i) * min(h[i], h[j])`. Start wide and always move
 //! the shorter wall inward. O(n) time, O(1) space.
+//!
+//! Author: Animesh Kumar Dubey
 
 /// The largest `(j - i) * min(heights[i], heights[j])` over `i < j`, or 0
 /// with fewer than two walls.

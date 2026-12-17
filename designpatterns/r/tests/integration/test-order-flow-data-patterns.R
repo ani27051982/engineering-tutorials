@@ -10,6 +10,8 @@
 # model shows the stock change only after projection. An order for an unknown
 # product is a poison message: it ends in the DLQ and is redriven once the
 # product exists.
+#
+# Author: Animesh Kumar Dubey
 
 # All the services of the flow, wired together in memory (an environment, so
 # the helpers below can update it in place).

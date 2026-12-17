@@ -1,3 +1,9 @@
+/**
+ * Pages Router API route that accepts POST requests and expires the httpOnly
+ * session cookie.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { clearedSessionCookie } from '@/auth/cookie';
 

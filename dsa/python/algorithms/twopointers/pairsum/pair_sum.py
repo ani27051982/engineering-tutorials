@@ -1,4 +1,7 @@
-"""Pair sum in a sorted array with two pointers moving towards each other."""
+"""Pair sum in a sorted array with two pointers moving towards each other.
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

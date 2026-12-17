@@ -8,6 +8,8 @@ package datastructures.hashtable;
  * @param value the value stored under {@code key}
  * @param <K>   key type
  * @param <V>   value type
+ *
+ * @author Animesh Kumar Dubey
  */
 public record Entry<K, V>(K key, V value) {
 }

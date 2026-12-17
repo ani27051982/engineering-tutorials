@@ -8,6 +8,8 @@
 ``Command`` and ``CommandHistory`` know nothing about text, so the same
 history can drive any receiver (the integration tests use it on the order
 state machine).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

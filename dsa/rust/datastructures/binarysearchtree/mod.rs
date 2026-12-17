@@ -21,6 +21,8 @@
 //! the default recursive `Drop` of nested `Box`es) can overflow the thread's
 //! stack on a few thousand sorted inserts. Every walk here uses an explicit
 //! `Vec` as its stack instead, and `Drop` is implemented by hand.
+//!
+//! Author: Animesh Kumar Dubey
 
 use crate::DsaError;
 use std::cmp::Ordering;

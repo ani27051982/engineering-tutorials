@@ -1,4 +1,6 @@
 // Integration 2: the BST's in-order traversal agrees with merge sort.
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { BinarySearchTree } from '../../datastructures/binarysearchtree/binary-search-tree.js';

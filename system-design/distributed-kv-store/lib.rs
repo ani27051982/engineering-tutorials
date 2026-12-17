@@ -24,6 +24,8 @@
 //! hash ([`hash`]), ordering is causal (vector clocks), and failures happen
 //! exactly when a test calls [`cluster::Cluster::fail`]. Every golden file
 //! is therefore reproducible bit for bit.
+//!
+//! Author: Animesh Kumar Dubey
 
 #![warn(missing_docs)]
 

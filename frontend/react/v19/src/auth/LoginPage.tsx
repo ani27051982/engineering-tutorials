@@ -1,3 +1,9 @@
+/**
+ * Sign-in page built with a form action and useActionState that validates,
+ * calls the auth service, signs in and focuses invalid fields.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { useActionState, useEffect, useId, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { TextField } from '../app/TextField';

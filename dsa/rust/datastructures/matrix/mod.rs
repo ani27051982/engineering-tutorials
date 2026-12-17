@@ -22,6 +22,8 @@
 //! Multiplication by the definition is O(n³) for square matrices; Strassen's
 //! divide-and-conquer algorithm (in `algorithms/divideandconquer`) does
 //! better on large ones.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::fmt;
 

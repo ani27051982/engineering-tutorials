@@ -1,3 +1,8 @@
+// Generic MinHeap and MaxHeap wrappers over a shared binary heap, with push,
+// pop, peek, bottom-up heapify and drain.
+//
+// Author: Animesh Kumar Dubey
+
 package heap
 
 import "cmp"

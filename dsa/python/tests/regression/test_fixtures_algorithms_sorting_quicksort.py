@@ -1,4 +1,7 @@
-"""Regression: algorithms/sorting.json for ``quick_sort`` (keys: extra_cases, wide_range_cases)."""
+"""Regression: algorithms/sorting.json for ``quick_sort`` (keys: extra_cases, wide_range_cases).
+
+Author: Animesh Kumar Dubey
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,6 @@
 // Regression: fixtures/regression/command.json (expected[i] = text after ops[i])
+//
+// Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFixture } from '../helpers/fixtures.js';

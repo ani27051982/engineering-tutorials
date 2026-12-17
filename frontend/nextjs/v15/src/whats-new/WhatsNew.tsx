@@ -1,3 +1,9 @@
+/**
+ * Body of the what's-new page rendering Next.js 15 feature sections with the
+ * shout, greeting, time, after and instrumentation demos.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { ReactNode } from 'react';
 import { AfterDemo } from './AfterDemo';
 import { shout } from './actions';

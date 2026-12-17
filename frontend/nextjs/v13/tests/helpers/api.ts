@@ -1,4 +1,8 @@
-/** Small helpers for tests that talk HTTP without a server. */
+/**
+ * Small helpers for tests that talk HTTP without a server.
+ *
+ * @author Animesh Kumar Dubey
+ */
 
 /** "name=value; Path=/; ..." -> { name: value } for the first pair of a Set-Cookie header. */
 export function cookieFrom(setCookie: string | string[] | undefined): Record<string, string> {

@@ -1,3 +1,9 @@
+/**
+ * Client component that keeps removing role alert from Next.js's route
+ * announcer while keeping aria-live, so tests find only real alerts.
+ *
+ * @author Animesh Kumar Dubey
+ */
 'use client';
 
 import { useEffect } from 'react';

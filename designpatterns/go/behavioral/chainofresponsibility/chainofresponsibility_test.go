@@ -1,3 +1,7 @@
+// Unit tests for chainofresponsibility.go in the chainofresponsibility package.
+//
+// Author: Animesh Kumar Dubey
+
 package chainofresponsibility_test
 
 import (

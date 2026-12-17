@@ -1,5 +1,9 @@
 //go:build integration
 
+// Integration tests: strangler gateway breaker.
+//
+// Author: Animesh Kumar Dubey
+
 package integration
 
 import (

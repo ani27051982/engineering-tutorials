@@ -9,7 +9,11 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Unit tests for {@link Strassen}. */
+/**
+ * Unit tests for {@link Strassen}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 @Tag("unit")
 class StrassenTest {
 

@@ -4,6 +4,8 @@ Every number in the second image is read from the folder's golden files:
 replica placement (sharding.json), reads with nodes down (failover.json),
 the near-cache timeline (near_cache.json) and cache-aside hit ratios and
 database time (cache_aside.json).
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

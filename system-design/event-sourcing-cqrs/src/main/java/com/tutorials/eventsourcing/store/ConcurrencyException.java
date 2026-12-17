@@ -7,6 +7,8 @@ package com.tutorials.eventsourcing.store;
  * the writer states which version it based its decision on, and the store refuses
  * the write if that is no longer the current version. The caller reloads and
  * decides again (or reports a conflict to its client).
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class ConcurrencyException extends RuntimeException {
 

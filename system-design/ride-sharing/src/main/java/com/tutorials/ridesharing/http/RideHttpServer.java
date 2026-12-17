@@ -48,6 +48,8 @@ import java.util.concurrent.Executors;
  * <p>Status codes: 400 bad input, 403 a driver acting on someone else's trip, 404 unknown
  * driver or trip, 409 a transition the trip's state does not allow (the body carries
  * {@code status}) or a driver going offline mid-trip.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class RideHttpServer {
 

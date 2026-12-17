@@ -13,6 +13,8 @@ Pick it when writes are expensive to fan out (celebrities, very large
 follower counts) or most feeds are rarely read. The price is read latency:
 a reader who follows 2,000 accounts triggers 2,000 timeline fetches on every
 refresh, which is why pure pull is rare for home feeds.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

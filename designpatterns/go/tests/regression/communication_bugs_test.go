@@ -1,5 +1,9 @@
 //go:build regression
 
+// Regression tests: communication bugs.
+//
+// Author: Animesh Kumar Dubey
+
 package regression
 
 // Named regression tests for the microservices communication lessons. Each

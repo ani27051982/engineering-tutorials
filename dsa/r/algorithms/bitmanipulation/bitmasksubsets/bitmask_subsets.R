@@ -3,6 +3,8 @@
 # The power set by counting: the numbers 0 .. 2^n - 1 written in binary are
 # exactly the n-bit membership masks. Compare with ../../backtracking/subsets,
 # which lists the same subsets in a different order.
+#
+# Author: Animesh Kumar Dubey
 
 #' All subsets of `items`, in bit-mask order.
 #'

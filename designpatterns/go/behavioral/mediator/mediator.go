@@ -9,6 +9,8 @@
 //
 // Behaviour matches fixtures/regression/mediator.json. Not safe for
 // concurrent use; a real chat server would guard ChatRoom with a mutex.
+//
+// Author: Animesh Kumar Dubey
 package mediator
 
 import (

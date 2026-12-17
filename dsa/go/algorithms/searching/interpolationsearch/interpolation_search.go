@@ -1,5 +1,7 @@
 // Package interpolationsearch implements interpolation search on a sorted
 // slice of integers.
+//
+// Author: Animesh Kumar Dubey
 package interpolationsearch
 
 // InterpolationSearch returns the index of the LEFTMOST element equal to

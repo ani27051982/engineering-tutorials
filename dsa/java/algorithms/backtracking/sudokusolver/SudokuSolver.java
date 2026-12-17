@@ -3,6 +3,8 @@ package algorithms.backtracking.sudokusolver;
 /**
  * Sudoku solver: fill a 9x9 grid so every row, column and 3x3 box holds 1..9 once, by
  * backtracking over the empty cells. Exponential in the worst case, fast on real puzzles.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class SudokuSolver {
 

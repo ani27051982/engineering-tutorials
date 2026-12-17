@@ -1,3 +1,9 @@
+/**
+ * React 18 what's-new page with demos of automatic batching, transitions,
+ * deferred values, useId, external stores and StrictMode effects.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import type { ReactNode } from 'react';
 import { BatchingDemo } from './demos/BatchingDemo';
 import { DeferredValueDemo } from './demos/DeferredValueDemo';

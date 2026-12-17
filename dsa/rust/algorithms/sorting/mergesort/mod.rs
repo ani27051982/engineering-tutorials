@@ -2,6 +2,8 @@
 //!
 //! Split in half, sort each half recursively, merge the two sorted halves.
 //! Always O(n log n), O(n) extra space, stable.
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cmp::Ordering;
 

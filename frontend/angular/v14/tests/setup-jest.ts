@@ -5,6 +5,8 @@
  * Angular 13 made `teardown: { destroyAfterEach: true }` the default, so the
  * opt-in the Angular 12 project needed here is gone: TestBed destroys every
  * test's components and modules after the test.
+ *
+ * @author Animesh Kumar Dubey
  */
 import 'jest-preset-angular/setup-jest';
 

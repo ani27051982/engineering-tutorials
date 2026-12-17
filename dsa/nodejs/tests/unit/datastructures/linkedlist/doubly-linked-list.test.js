@@ -1,5 +1,7 @@
 // Unit tests for datastructures/linkedlist: DoublyLinkedList in isolation.
 // Every structural check looks at BOTH directions (toList and toListReverse).
+//
+// Author: Animesh Kumar Dubey
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { DoublyLinkedList } from '../../../../datastructures/linkedlist/doubly-linked-list.js';

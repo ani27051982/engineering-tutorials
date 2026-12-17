@@ -26,6 +26,8 @@
 //! orders.cancel_order("o1").unwrap();
 //! assert_eq!(customers.available_credit("c1"), Ok(10_000));
 //! ```
+//!
+//! Author: Animesh Kumar Dubey
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;

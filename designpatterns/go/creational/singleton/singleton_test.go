@@ -1,3 +1,7 @@
+// Unit tests for singleton.go in the singleton package.
+//
+// Author: Animesh Kumar Dubey
+
 package singleton_test
 
 import (

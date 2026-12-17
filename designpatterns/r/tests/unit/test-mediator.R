@@ -1,4 +1,6 @@
 # Unit tests: Mediator (chat room).
+#
+# Author: Animesh Kumar Dubey
 
 #' A room with these members joined in order; returns list(room, users).
 room_of <- function(names) {

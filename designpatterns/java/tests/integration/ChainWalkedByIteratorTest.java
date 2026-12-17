@@ -21,6 +21,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  * {@code nextHandler()}; collecting the handlers lets a {@link ForwardIterator} and a
  * {@link FilterIterator} walk them, and the first handler the filter yields must be the one the
  * chain itself picks.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class ChainWalkedByIteratorTest {

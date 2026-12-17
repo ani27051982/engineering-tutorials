@@ -5,6 +5,8 @@ package com.tutorials.messagequeue.log;
  *
  * @param topic     topic name
  * @param partition partition number, 0-based
+ *
+ * @author Animesh Kumar Dubey
  */
 public record TopicPartition(String topic, int partition) implements Comparable<TopicPartition> {
 

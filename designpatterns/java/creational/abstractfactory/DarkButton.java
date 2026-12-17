@@ -1,6 +1,11 @@
 package creational.abstractfactory;
 
-/** Concrete product: a button of the dark theme. Made by {@link DarkThemeFactory}. */
+/**
+ * Concrete product: a button of the dark theme. Made by {@link
+ * DarkThemeFactory}.
+ *
+ * @author Animesh Kumar Dubey
+ */
 public final class DarkButton extends ThemedWidget implements Button {
 
     /**

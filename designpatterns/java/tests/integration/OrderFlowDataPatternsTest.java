@@ -37,6 +37,8 @@ import org.junit.jupiter.api.Test;
  * the catalogue's write model; the read model shows the stock change only after projection. An
  * order for an unknown product is a poison message: it ends in the DLQ and is redriven once the
  * product exists.
+ *
+ * @author Animesh Kumar Dubey
  */
 @Tag("integration")
 class OrderFlowDataPatternsTest {

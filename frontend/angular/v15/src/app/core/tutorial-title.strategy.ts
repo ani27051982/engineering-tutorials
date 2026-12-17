@@ -1,3 +1,9 @@
+/**
+ * Custom router TitleStrategy that appends the Angular version tutorial suffix
+ * to each route's title.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { inject, Injectable, VERSION } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy } from '@angular/router';

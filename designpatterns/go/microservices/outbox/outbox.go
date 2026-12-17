@@ -20,6 +20,8 @@
 //     delivery into effectively-once processing.
 //
 // Everything is in memory and deterministic (event ids are "evt-1", ...).
+//
+// Author: Animesh Kumar Dubey
 package outbox
 
 import (

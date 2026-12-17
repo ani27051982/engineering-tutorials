@@ -19,6 +19,8 @@ package com.tutorials.ridesharing.geo;
  * which is much smaller than the gap between straight-line and road distance, so the
  * ETA model multiplies by a road factor anyway. Use haversine or a road graph for long
  * distances or real routing.
+ *
+ * @author Animesh Kumar Dubey
  */
 public final class Distance {
 

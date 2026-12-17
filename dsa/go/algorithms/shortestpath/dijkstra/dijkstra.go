@@ -1,6 +1,8 @@
 // Package dijkstra implements Dijkstra's single-source shortest paths with a
 // binary heap, on a graph given as plain inputs (n, edges, directed, source);
 // see algorithms/graphutil.
+//
+// Author: Animesh Kumar Dubey
 package dijkstra
 
 import (

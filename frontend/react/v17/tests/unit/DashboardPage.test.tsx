@@ -1,3 +1,8 @@
+/**
+ * Unit tests for DashboardPage.
+ *
+ * @author Animesh Kumar Dubey
+ */
 import { screen } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import { SESSION_KEY } from '../../src/auth/session';

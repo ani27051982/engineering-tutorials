@@ -1,4 +1,6 @@
 # Unit tests: algorithms/graphordering/tarjan (tarjan)
+#
+# Author: Animesh Kumar Dubey
 
 test_that("tarjan finds the classic components, normalised", {
   edges <- list(c(0, 1), c(1, 2), c(2, 0), c(2, 3), c(3, 4), c(4, 5), c(5, 3), c(6, 5), c(6, 7), c(7, 6))

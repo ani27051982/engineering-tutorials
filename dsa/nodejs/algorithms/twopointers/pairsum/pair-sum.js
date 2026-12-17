@@ -2,6 +2,8 @@
  * Pair sum on a sorted array, with pointers moving in from both ends.
  *
  * @module algorithms/twopointers/pairsum/pair-sum
+ *
+ * @author Animesh Kumar Dubey
  */
 
 /**

@@ -3,6 +3,8 @@
 Cross-checks: a graph is a DAG exactly when every SCC is a singleton without a
 self-loop, i.e. exactly when the topological sorts succeed; and on the
 symmetric closure of a graph, SCCs equal the connected components.
+
+Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations

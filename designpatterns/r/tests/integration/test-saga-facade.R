@@ -1,6 +1,8 @@
 # Integration 2: a saga whose steps call the facade's subsystems directly
 # (Inventory, PaymentGateway, ShippingService). A declined payment must
 # compensate the stock reservation.
+#
+# Author: Animesh Kumar Dubey
 
 #' Saga of reserve_stock, charge_card, ship over the facade subsystems.
 #' @return A SagaOrchestrator.
