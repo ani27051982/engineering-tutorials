@@ -1,0 +1,513 @@
+{
+  "failures": [
+    {
+      "config": {
+        "cache_entries": 10000,
+        "db_base_ms": 1.0,
+        "db_connections": 32,
+        "db_extra_ms": 1.5,
+        "db_failure_rate": 0.05,
+        "db_queue_timeout_ms": 50.0,
+        "db_timeout_ms": 100.0,
+        "duration_s": 3.0,
+        "fail_node_at_s": null,
+        "keys": 50000,
+        "name": "5% DB errors, headroom, no retry",
+        "policy": "lru",
+        "qps": 40000.0,
+        "retries": 0,
+        "retry_budget": null,
+        "seed": 42,
+        "shards": 1,
+        "warmup_s": 1.0,
+        "window_s": 0.5,
+        "zipf_s": 0.99
+      },
+      "db_qps": 8356,
+      "db_utilization": 0.656,
+      "error_rate": 0.0106,
+      "hit_ratio": 0.7912,
+      "latency_ms": {
+        "p50": 0.25,
+        "p95": 3.431,
+        "p99": 5.82
+      },
+      "requests": 120071,
+      "retries": 0,
+      "served_per_s": 39598
+    },
+    {
+      "config": {
+        "cache_entries": 10000,
+        "db_base_ms": 1.0,
+        "db_connections": 32,
+        "db_extra_ms": 1.5,
+        "db_failure_rate": 0.05,
+        "db_queue_timeout_ms": 50.0,
+        "db_timeout_ms": 100.0,
+        "duration_s": 3.0,
+        "fail_node_at_s": null,
+        "keys": 50000,
+        "name": "5% DB errors, headroom, 2 retries",
+        "policy": "lru",
+        "qps": 40000.0,
+        "retries": 2,
+        "retry_budget": null,
+        "seed": 42,
+        "shards": 1,
+        "warmup_s": 1.0,
+        "window_s": 0.5,
+        "zipf_s": 0.99
+      },
+      "db_qps": 8864,
+      "db_utilization": 0.695,
+      "error_rate": 0.0,
+      "hit_ratio": 0.7898,
+      "latency_ms": {
+        "p50": 0.251,
+        "p95": 3.707,
+        "p99": 7.247
+      },
+      "requests": 120071,
+      "retries": 1356,
+      "served_per_s": 40023
+    },
+    {
+      "config": {
+        "cache_entries": 2500,
+        "db_base_ms": 1.0,
+        "db_connections": 32,
+        "db_extra_ms": 1.5,
+        "db_failure_rate": 0.05,
+        "db_queue_timeout_ms": 50.0,
+        "db_timeout_ms": 100.0,
+        "duration_s": 3.0,
+        "fail_node_at_s": null,
+        "keys": 50000,
+        "name": "5% DB errors, saturated, no retry",
+        "policy": "lru",
+        "qps": 40000.0,
+        "retries": 0,
+        "retry_budget": null,
+        "seed": 42,
+        "shards": 1,
+        "warmup_s": 1.0,
+        "window_s": 0.5,
+        "zipf_s": 0.99
+      },
+      "db_qps": 14827,
+      "db_utilization": 1.0,
+      "error_rate": 0.0633,
+      "hit_ratio": 0.6295,
+      "latency_ms": {
+        "p50": 0.28,
+        "p95": 53.538,
+        "p99": 55.924
+      },
+      "requests": 120071,
+      "retries": 0,
+      "served_per_s": 37489
+    },
+    {
+      "config": {
+        "cache_entries": 2500,
+        "db_base_ms": 1.0,
+        "db_connections": 32,
+        "db_extra_ms": 1.5,
+        "db_failure_rate": 0.05,
+        "db_queue_timeout_ms": 50.0,
+        "db_timeout_ms": 100.0,
+        "duration_s": 3.0,
+        "fail_node_at_s": null,
+        "keys": 50000,
+        "name": "5% DB errors, saturated, 2 retries",
+        "policy": "lru",
+        "qps": 40000.0,
+        "retries": 2,
+        "retry_budget": null,
+        "seed": 42,
+        "shards": 1,
+        "warmup_s": 1.0,
+        "window_s": 0.5,
+        "zipf_s": 0.99
+      },
+      "db_qps": 26729,
+      "db_utilization": 1.0,
+      "error_rate": 0.0593,
+      "hit_ratio": 0.6279,
+      "latency_ms": {
+        "p50": 0.28,
+        "p95": 159.314,
+        "p99": 163.977
+      },
+      "requests": 120071,
+      "retries": 35514,
+      "served_per_s": 37650
+    },
+    {
+      "config": {
+        "cache_entries": 2500,
+        "db_base_ms": 1.0,
+        "db_connections": 32,
+        "db_extra_ms": 1.5,
+        "db_failure_rate": 0.05,
+        "db_queue_timeout_ms": 50.0,
+        "db_timeout_ms": 100.0,
+        "duration_s": 3.0,
+        "fail_node_at_s": null,
+        "keys": 50000,
+        "name": "5% DB errors, saturated, 2 retries, 10% budget",
+        "policy": "lru",
+        "qps": 40000.0,
+        "retries": 2,
+        "retry_budget": 0.1,
+        "seed": 42,
+        "shards": 1,
+        "warmup_s": 1.0,
+        "window_s": 0.5,
+        "zipf_s": 0.99
+      },
+      "db_qps": 16330,
+      "db_utilization": 1.0,
+      "error_rate": 0.0635,
+      "hit_ratio": 0.6287,
+      "latency_ms": {
+        "p50": 0.28,
+        "p95": 55.134,
+        "p99": 106.68
+      },
+      "requests": 120071,
+      "retries": 4407,
+      "served_per_s": 37483
+    }
+  ],
+  "node_loss": {
+    "config": {
+      "cache_entries": 10000,
+      "db_base_ms": 1.0,
+      "db_connections": 32,
+      "db_extra_ms": 1.5,
+      "db_failure_rate": 0.0,
+      "db_queue_timeout_ms": 50.0,
+      "db_timeout_ms": 100.0,
+      "duration_s": 3.0,
+      "fail_node_at_s": 1.0,
+      "keys": 50000,
+      "name": "4 LRU shards, 1 lost at 1.0 s",
+      "policy": "lru",
+      "qps": 40000.0,
+      "retries": 0,
+      "retry_budget": null,
+      "seed": 42,
+      "shards": 4,
+      "warmup_s": 1.0,
+      "window_s": 0.25,
+      "zipf_s": 0.99
+    },
+    "db_qps": 9434,
+    "db_utilization": 0.739,
+    "error_rate": 0.0,
+    "failed_node": "cache-3",
+    "hit_ratio": 0.7643,
+    "latency_ms": {
+      "p50": 0.254,
+      "p95": 3.631,
+      "p99": 6.017
+    },
+    "requests": 120071,
+    "retries": 0,
+    "served_per_s": 40024,
+    "windows": [
+      {
+        "db_qps": 8516,
+        "error_rate": 0.0,
+        "hit_ratio": 0.7887,
+        "start_s": 0.0
+      },
+      {
+        "db_qps": 8152,
+        "error_rate": 0.0,
+        "hit_ratio": 0.7937,
+        "start_s": 0.25
+      },
+      {
+        "db_qps": 8624,
+        "error_rate": 0.0,
+        "hit_ratio": 0.7833,
+        "start_s": 0.5
+      },
+      {
+        "db_qps": 8264,
+        "error_rate": 0.0,
+        "hit_ratio": 0.7905,
+        "start_s": 0.75
+      },
+      {
+        "db_qps": 11020,
+        "error_rate": 0.0,
+        "hit_ratio": 0.7259,
+        "start_s": 1.0
+      },
+      {
+        "db_qps": 10120,
+        "error_rate": 0.0,
+        "hit_ratio": 0.7472,
+        "start_s": 1.25
+      },
+      {
+        "db_qps": 9728,
+        "error_rate": 0.0,
+        "hit_ratio": 0.7588,
+        "start_s": 1.5
+      },
+      {
+        "db_qps": 9540,
+        "error_rate": 0.0,
+        "hit_ratio": 0.7609,
+        "start_s": 1.75
+      },
+      {
+        "db_qps": 9788,
+        "error_rate": 0.0,
+        "hit_ratio": 0.7571,
+        "start_s": 2.0
+      },
+      {
+        "db_qps": 9636,
+        "error_rate": 0.0,
+        "hit_ratio": 0.7589,
+        "start_s": 2.25
+      },
+      {
+        "db_qps": 9980,
+        "error_rate": 0.0,
+        "hit_ratio": 0.7517,
+        "start_s": 2.5
+      },
+      {
+        "db_qps": 9844,
+        "error_rate": 0.0,
+        "hit_ratio": 0.7557,
+        "start_s": 2.75
+      }
+    ]
+  },
+  "policy_and_size": [
+    {
+      "config": {
+        "cache_entries": 2500,
+        "db_base_ms": 1.0,
+        "db_connections": 32,
+        "db_extra_ms": 1.5,
+        "db_failure_rate": 0.0,
+        "db_queue_timeout_ms": 50.0,
+        "db_timeout_ms": 100.0,
+        "duration_s": 3.0,
+        "fail_node_at_s": null,
+        "keys": 50000,
+        "name": "no cache",
+        "policy": "none",
+        "qps": 40000.0,
+        "retries": 0,
+        "retry_budget": null,
+        "seed": 42,
+        "shards": 1,
+        "warmup_s": 1.0,
+        "window_s": 0.5,
+        "zipf_s": 0.99
+      },
+      "db_qps": 40024,
+      "db_utilization": 1.0,
+      "error_rate": 0.6759,
+      "hit_ratio": 0.0,
+      "latency_ms": {
+        "p50": 50.0,
+        "p95": 53.746,
+        "p99": 56.157
+      },
+      "requests": 120071,
+      "retries": 0,
+      "served_per_s": 12972
+    },
+    {
+      "config": {
+        "cache_entries": 500,
+        "db_base_ms": 1.0,
+        "db_connections": 32,
+        "db_extra_ms": 1.5,
+        "db_failure_rate": 0.0,
+        "db_queue_timeout_ms": 50.0,
+        "db_timeout_ms": 100.0,
+        "duration_s": 3.0,
+        "fail_node_at_s": null,
+        "keys": 50000,
+        "name": "LRU 1% (500)",
+        "policy": "lru",
+        "qps": 40000.0,
+        "retries": 0,
+        "retry_budget": null,
+        "seed": 42,
+        "shards": 1,
+        "warmup_s": 1.0,
+        "window_s": 0.5,
+        "zipf_s": 0.99
+      },
+      "db_qps": 21763,
+      "db_utilization": 1.0,
+      "error_rate": 0.2197,
+      "hit_ratio": 0.4562,
+      "latency_ms": {
+        "p50": 50.207,
+        "p95": 53.914,
+        "p99": 56.32
+      },
+      "requests": 120071,
+      "retries": 0,
+      "served_per_s": 31231
+    },
+    {
+      "config": {
+        "cache_entries": 2500,
+        "db_base_ms": 1.0,
+        "db_connections": 32,
+        "db_extra_ms": 1.5,
+        "db_failure_rate": 0.0,
+        "db_queue_timeout_ms": 50.0,
+        "db_timeout_ms": 100.0,
+        "duration_s": 3.0,
+        "fail_node_at_s": null,
+        "keys": 50000,
+        "name": "LRU 5% (2,500)",
+        "policy": "lru",
+        "qps": 40000.0,
+        "retries": 0,
+        "retry_budget": null,
+        "seed": 42,
+        "shards": 1,
+        "warmup_s": 1.0,
+        "window_s": 0.5,
+        "zipf_s": 0.99
+      },
+      "db_qps": 14866,
+      "db_utilization": 1.0,
+      "error_rate": 0.0476,
+      "hit_ratio": 0.6286,
+      "latency_ms": {
+        "p50": 0.28,
+        "p95": 53.538,
+        "p99": 55.94
+      },
+      "requests": 120071,
+      "retries": 0,
+      "served_per_s": 38120
+    },
+    {
+      "config": {
+        "cache_entries": 10000,
+        "db_base_ms": 1.0,
+        "db_connections": 32,
+        "db_extra_ms": 1.5,
+        "db_failure_rate": 0.0,
+        "db_queue_timeout_ms": 50.0,
+        "db_timeout_ms": 100.0,
+        "duration_s": 3.0,
+        "fail_node_at_s": null,
+        "keys": 50000,
+        "name": "LRU 20% (10,000)",
+        "policy": "lru",
+        "qps": 40000.0,
+        "retries": 0,
+        "retry_budget": null,
+        "seed": 42,
+        "shards": 1,
+        "warmup_s": 1.0,
+        "window_s": 0.5,
+        "zipf_s": 0.99
+      },
+      "db_qps": 8411,
+      "db_utilization": 0.659,
+      "error_rate": 0.0,
+      "hit_ratio": 0.7898,
+      "latency_ms": {
+        "p50": 0.251,
+        "p95": 3.437,
+        "p99": 5.814
+      },
+      "requests": 120071,
+      "retries": 0,
+      "served_per_s": 40024
+    },
+    {
+      "config": {
+        "cache_entries": 2500,
+        "db_base_ms": 1.0,
+        "db_connections": 32,
+        "db_extra_ms": 1.5,
+        "db_failure_rate": 0.0,
+        "db_queue_timeout_ms": 50.0,
+        "db_timeout_ms": 100.0,
+        "duration_s": 3.0,
+        "fail_node_at_s": null,
+        "keys": 50000,
+        "name": "LFU 5% (2,500)",
+        "policy": "lfu",
+        "qps": 40000.0,
+        "retries": 0,
+        "retry_budget": null,
+        "seed": 42,
+        "shards": 1,
+        "warmup_s": 1.0,
+        "window_s": 0.5,
+        "zipf_s": 0.99
+      },
+      "db_qps": 12326,
+      "db_utilization": 0.968,
+      "error_rate": 0.0,
+      "hit_ratio": 0.692,
+      "latency_ms": {
+        "p50": 0.264,
+        "p95": 6.563,
+        "p99": 9.953
+      },
+      "requests": 120071,
+      "retries": 0,
+      "served_per_s": 40024
+    },
+    {
+      "config": {
+        "cache_entries": 2500,
+        "db_base_ms": 1.0,
+        "db_connections": 32,
+        "db_extra_ms": 1.5,
+        "db_failure_rate": 0.0,
+        "db_queue_timeout_ms": 50.0,
+        "db_timeout_ms": 100.0,
+        "duration_s": 3.0,
+        "fail_node_at_s": null,
+        "keys": 50000,
+        "name": "TinyLFU 5% (2,500)",
+        "policy": "tinylfu",
+        "qps": 40000.0,
+        "retries": 0,
+        "retry_budget": null,
+        "seed": 42,
+        "shards": 1,
+        "warmup_s": 1.0,
+        "window_s": 0.5,
+        "zipf_s": 0.99
+      },
+      "db_qps": 12775,
+      "db_utilization": 1.0,
+      "error_rate": 0.0,
+      "hit_ratio": 0.6808,
+      "latency_ms": {
+        "p50": 0.267,
+        "p95": 21.262,
+        "p99": 25.224
+      },
+      "requests": 120071,
+      "retries": 0,
+      "served_per_s": 40024
+    }
+  ]
+}

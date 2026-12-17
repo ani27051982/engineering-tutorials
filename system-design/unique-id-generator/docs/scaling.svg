@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1350" viewBox="0 0 1800 1350" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Unique ID generator at scale: leases, clocks, a fleet behind a router">
+<title>Unique ID generator at scale: leases, clocks, a fleet behind a router</title>
+<rect x="0" y="0" width="1800" height="1350" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Unique ID generator at scale: leases, clocks, a fleet behind a router</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Worker numbers come from leases; the ID's own timestamp is the fence. Numbers from tests/regression/golden (leases, rollback, loadtest, fleet).</text>
+<rect x="40" y="200" width="210" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="145" y="243.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Clients in DC 0</text>
+<text x="145" y="270.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /snowflake</text>
+<rect x="40" y="390" width="210" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="145" y="433.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Clients in DC 1</text>
+<text x="145" y="460.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /snowflake</text>
+<rect x="300" y="250" width="260" height="190" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="430" y="300.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Router</text>
+<text x="430" y="326.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">least loaded</text>
+<text x="430" y="352.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">ties taken in turn</text>
+<text x="430" y="378.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">eject after 3 fails</text>
+<text x="430" y="404.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">retry once elsewhere</text>
+<polyline points="250,250 275,250 275,345 290,345" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="300,345 285.4,351.5 285.4,338.5" fill="#646e7d"/>
+<polyline points="250,440 275,440 275,345 290,345" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="300,345 285.4,351.5 285.4,338.5" fill="#646e7d"/>
+<rect x="610" y="150" width="570" height="380" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="628" y="178" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Datacenter 0: IDs carry dc = 0</text>
+<rect x="640" y="200" width="250" height="75" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="765" y="232" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node: worker 0</text>
+<text x="765" y="257" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">256 IDs per ms</text>
+<rect x="640" y="295" width="250" height="75" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="765" y="327" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node: worker 1</text>
+<text x="765" y="352" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">256 IDs per ms</text>
+<rect x="640" y="390" width="250" height="75" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="765" y="422" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node: worker 7</text>
+<text x="765" y="447" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">256 IDs per ms</text>
+<rect x="940" y="230" width="220" height="140" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1050" y="271" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Lease store</text>
+<text x="1050" y="296" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">etcd / ZooKeeper</text>
+<text x="1050" y="320" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">TTL, CAS,</text>
+<text x="1050" y="344" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">fencing token</text>
+<polyline points="890,237.5 915,237.5 915,300 930,300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="940,300 925.4,306.5 925.4,293.5" fill="#646e7d"/>
+<polyline points="890,332.5 915,332.5 915,300 930,300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="940,300 925.4,306.5 925.4,293.5" fill="#646e7d"/>
+<polyline points="890,427.5 915,427.5 915,300 930,300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="940,300 925.4,306.5 925.4,293.5" fill="#646e7d"/>
+<text x="640" y="502" font-size="15" fill="#4b5563" xml:space="preserve">same worker numbers in both DCs: the dc field keeps them apart</text>
+<rect x="1200" y="150" width="570" height="380" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1218" y="178" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Datacenter 1: IDs carry dc = 1</text>
+<rect x="1230" y="200" width="250" height="75" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1355" y="232" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node: worker 0</text>
+<text x="1355" y="257" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">256 IDs per ms</text>
+<rect x="1230" y="295" width="250" height="75" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1355" y="327" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node: worker 1</text>
+<text x="1355" y="352" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">256 IDs per ms</text>
+<rect x="1230" y="390" width="250" height="75" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1355" y="422" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node: worker 7</text>
+<text x="1355" y="447" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">256 IDs per ms</text>
+<rect x="1530" y="230" width="220" height="140" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1640" y="271" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Lease store</text>
+<text x="1640" y="296" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">etcd / ZooKeeper</text>
+<text x="1640" y="320" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">TTL, CAS,</text>
+<text x="1640" y="344" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">fencing token</text>
+<polyline points="1480,237.5 1505,237.5 1505,300 1520,300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1530,300 1515.4,306.5 1515.4,293.5" fill="#646e7d"/>
+<polyline points="1480,332.5 1505,332.5 1505,300 1520,300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1530,300 1515.4,306.5 1515.4,293.5" fill="#646e7d"/>
+<polyline points="1480,427.5 1505,427.5 1505,300 1520,300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1530,300 1515.4,306.5 1515.4,293.5" fill="#646e7d"/>
+<text x="1230" y="502" font-size="15" fill="#4b5563" xml:space="preserve">same worker numbers in both DCs: the dc field keeps them apart</text>
+<polyline points="560,345 585,345 585,237.5 630,237.5" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="640,237.5 625.4,244 625.4,231" fill="#646e7d"/>
+<polyline points="560,345 585,345 585,332.5 630,332.5" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="640,332.5 625.4,339 625.4,326" fill="#646e7d"/>
+<polyline points="560,345 585,345 585,427.5 630,427.5" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="640,427.5 625.4,434 625.4,421" fill="#646e7d"/>
+<polyline points="430,440 430,565 1190,565 1190,237.5 1220,237.5" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1230,237.5 1215.4,244 1215.4,231" fill="#646e7d"/>
+<rect x="717.9" y="552" width="324.3" height="26" rx="6" fill="#ffffff"/>
+<text x="880" y="571" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">failover: DC 0 has no healthy node</text>
+<rect x="20" y="610" width="870" height="320" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="638" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Worker 0 through a GC pause (leases.json)</text>
+<rect x="70" y="680" width="300.9" height="32" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="220.4" y="701" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">A: lease to 1,333 ms</text>
+<rect x="370.7" y="680" width="451.4" height="32" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="1.5"/>
+<text x="596.5" y="701" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">A frozen (GC pause)</text>
+<circle cx="822.1" cy="696" r="9" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="808.1" y="736" font-size="15" fill="#dc2626" text-anchor="end" xml:space="preserve">wakes: refused</text>
+<rect x="370.9" y="760" width="489.1" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="615.4" y="781" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">C: worker 0, valid from 1,333 ms (acquired at 1,500)</text>
+<polyline points="370.9,660 370.9,808" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="70,816 70,824" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70" y="842.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">0 ms</text>
+<polyline points="295.7,816 295.7,824" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="295.7" y="842.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">1,000 ms</text>
+<polyline points="521.4,816 521.4,824" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="521.4" y="842.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">2,000 ms</text>
+<polyline points="747.1,816 747.1,824" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="747.1" y="842.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">3,000 ms</text>
+<text x="40" y="875" font-size="16" fill="#1f2937" xml:space="preserve">A's last ID carries 1,332 ms, C's first 1,500 ms: 8 of 8 distinct.</text>
+<text x="40" y="903" font-size="16" fill="#dc2626" xml:space="preserve">Without the fence: 100 of 100 IDs duplicated. Stale replica: both claimers got worker 0.</text>
+<rect x="910" y="610" width="870" height="320" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="638" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">Clock steps back 5 ms, then 30 ms (rollback.json)</text>
+<text x="935" y="667" font-size="16" fill="#4b5563" xml:space="preserve">4 strategies, 80 requests of 100 IDs; bar = requests refused</text>
+<rect x="935" y="690" width="74" height="32" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="972" y="711.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">refuse</text>
+<rect x="1120" y="694" width="107.2" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1237.2" y="711" font-size="16" fill="#4b5563" xml:space="preserve">33 refused</text>
+<text x="1470" y="710" font-size="15" fill="#4b5563" xml:space="preserve">down for the whole step</text>
+<rect x="935" y="746" width="57.6" height="32" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="963.8" y="767.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">wait</text>
+<rect x="1120" y="750" width="61.8" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1191.8" y="767" font-size="16" fill="#4b5563" xml:space="preserve">19 refused</text>
+<text x="1470" y="766" font-size="15" fill="#4b5563" xml:space="preserve">slept 14 ms, queue up to 10 ms</text>
+<rect x="935" y="802" width="79.4" height="32" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="974.7" y="823.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">borrow</text>
+<text x="1130" y="823" font-size="16" fill="#4b5563" xml:space="preserve">0 refused</text>
+<text x="1470" y="822" font-size="15" fill="#4b5563" xml:space="preserve">timestamps up to 29 ms ahead</text>
+<rect x="935" y="858" width="147.8" height="32" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1008.9" y="879.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">spare worker id</text>
+<text x="1130" y="879" font-size="16" fill="#4b5563" xml:space="preserve">0 refused</text>
+<text x="1470" y="878" font-size="15" fill="#4b5563" xml:space="preserve">2 spare worker ids used up</text>
+<rect x="20" y="950" width="1160" height="320" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="978" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">make load-test: 1, 4 and 16 nodes on a virtual clock (loadtest.json)</text>
+<text x="40" y="1004" font-size="15" fill="#4b5563" xml:space="preserve">100 IDs/ms, bursts of 800 IDs/ms; 256 IDs per ms per node; two clock steps; p99 on a log scale</text>
+<text x="40" y="1037" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">config</text>
+<text x="330" y="1037" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">busiest 10 ms, /s</text>
+<text x="520" y="1037" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">waits</text>
+<text x="600" y="1037" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">errors</text>
+<text x="700" y="1037" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 latency</text>
+<text x="40" y="1069" font-size="16" fill="#1f2937" xml:space="preserve">1 node</text>
+<text x="330" y="1069" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">257,000</text>
+<text x="520" y="1069" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">899</text>
+<text x="600" y="1069" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0.6%</text>
+<rect x="700" y="1052" width="290.2" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1000.2" y="1069" font-size="16" fill="#4b5563" xml:space="preserve">42.4 ms</text>
+<text x="40" y="1111" font-size="16" fill="#1f2937" xml:space="preserve">4 nodes (2 DCs)</text>
+<text x="330" y="1111" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">802,900</text>
+<text x="520" y="1111" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">7</text>
+<text x="600" y="1111" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0.0%</text>
+<rect x="700" y="1094" width="70.9" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="780.9" y="1111" font-size="16" fill="#4b5563" xml:space="preserve">77 us</text>
+<text x="40" y="1153" font-size="16" fill="#1f2937" xml:space="preserve">16 nodes (2 DCs)</text>
+<text x="330" y="1153" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">802,800</text>
+<text x="520" y="1153" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="600" y="1153" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0.0%</text>
+<rect x="700" y="1136" width="38.2" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="748.2" y="1153" font-size="16" fill="#4b5563" xml:space="preserve">30 us</text>
+<text x="40" y="1195" font-size="16" fill="#1f2937" xml:space="preserve">16 nodes, sticky routing</text>
+<text x="330" y="1195" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">804,000</text>
+<text x="520" y="1195" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">20</text>
+<text x="600" y="1195" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0.0%</text>
+<rect x="700" y="1178" width="83.3" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="793.3" y="1195" font-size="16" fill="#4b5563" xml:space="preserve">110 us</text>
+<text x="40" y="1240" font-size="15" fill="#4b5563" xml:space="preserve">Duplicates across all four runs: 0. One node is capped by its 8-bit sequence; sticky routing piles a hot client on one node.</text>
+<rect x="1200" y="950" width="580" height="320" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1218" y="978" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Order across nodes (fleet.json)</text>
+<text x="1220" y="1004" font-size="15" fill="#4b5563" xml:space="preserve">8 nodes, 4,000 IDs; how far behind</text>
+<text x="1220" y="1026" font-size="15" fill="#4b5563" xml:space="preserve">the newest earlier ID an ID can land</text>
+<text x="1220" y="1060" font-size="15" fill="#1f2937" xml:space="preserve">no skew</text>
+<rect x="1400" y="1045" width="4" height="22" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<rect x="1408" y="1044" width="48.7" height="22" rx="6" fill="#ffffff"/>
+<text x="1414" y="1060" font-size="15" fill="#4b5563" xml:space="preserve">0 ms</text>
+<text x="1220" y="1100" font-size="15" fill="#1f2937" xml:space="preserve">skew +/-1 ms</text>
+<rect x="1400" y="1085" width="13.1" height="22" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<rect x="1417.1" y="1084" width="48.7" height="22" rx="6" fill="#ffffff"/>
+<text x="1423.1" y="1100" font-size="15" fill="#4b5563" xml:space="preserve">2 ms</text>
+<text x="1220" y="1140" font-size="15" fill="#1f2937" xml:space="preserve">skew +/-2 ms</text>
+<rect x="1400" y="1125" width="26.3" height="22" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<rect x="1430.3" y="1124" width="48.7" height="22" rx="6" fill="#ffffff"/>
+<text x="1436.3" y="1140" font-size="15" fill="#4b5563" xml:space="preserve">4 ms</text>
+<text x="1220" y="1180" font-size="15" fill="#1f2937" xml:space="preserve">skew +/-5 ms</text>
+<rect x="1400" y="1165" width="65.7" height="22" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<rect x="1469.7" y="1164" width="58.3" height="22" rx="6" fill="#ffffff"/>
+<text x="1475.7" y="1180" font-size="15" fill="#4b5563" xml:space="preserve">10 ms</text>
+<text x="1220" y="1220" font-size="15" fill="#1f2937" xml:space="preserve">skew +/-20 ms</text>
+<rect x="1400" y="1205" width="230" height="22" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<rect x="1634" y="1204" width="58.3" height="22" rx="6" fill="#ffffff"/>
+<text x="1640" y="1220" font-size="15" fill="#4b5563" xml:space="preserve">35 ms</text>
+<rect x="20" y="1286" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1316" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1299" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1316" font-size="18" fill="#4b5563" xml:space="preserve">node / lease A</text>
+<rect x="340.5" y="1299" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="382.5" y="1316" font-size="18" fill="#4b5563" xml:space="preserve">lease store / new holder</text>
+<rect x="629.1" y="1299" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="671.1" y="1316" font-size="18" fill="#4b5563" xml:space="preserve">router</text>
+<rect x="756" y="1299" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="798" y="1316" font-size="18" fill="#4b5563" xml:space="preserve">rollback strategy</text>
+<rect x="979.7" y="1299" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1021.7" y="1316" font-size="18" fill="#4b5563" xml:space="preserve">refused / fence</text>
+<rect x="1186.7" y="1299" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1228.7" y="1316" font-size="18" fill="#4b5563" xml:space="preserve">frozen / clients</text>
+<polyline points="1391.3,1310 1427.3,1310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1437.3,1310 1422.7,1316.5 1422.7,1303.5" fill="#646e7d"/>
+<text x="1449.3" y="1316" font-size="18" fill="#4b5563" xml:space="preserve">request</text>
+<polyline points="1547.7,1310 1583.7,1310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1593.7,1310 1579.1,1316.5 1579.1,1303.5" fill="#646e7d"/>
+<text x="1605.7" y="1316" font-size="18" fill="#4b5563" xml:space="preserve">lease or failover</text>
+</svg>

@@ -1,0 +1,140 @@
+{
+  "results": [
+    {
+      "name": "1 of 5 dead, no retries",
+      "requests": 9885,
+      "succeeded": 7903,
+      "failed": 1982,
+      "error_rate_pct": 20.05,
+      "goodput_rps": 395.2,
+      "p50_ms": 9.9,
+      "p95_ms": 55.4,
+      "p99_ms": 89.5,
+      "attempts": 9885,
+      "attempts_per_request": 1,
+      "retries": 0,
+      "retries_denied_by_budget": 0,
+      "ejections": 0,
+      "attempts_by_backend": {
+        "dead": 1977,
+        "n1": 1977,
+        "n2": 1977,
+        "n3": 1977,
+        "n4": 1977
+      }
+    },
+    {
+      "name": "1 of 5 dead, 3 attempts, no budget",
+      "requests": 9858,
+      "succeeded": 9858,
+      "failed": 0,
+      "error_rate_pct": 0,
+      "goodput_rps": 492.9,
+      "p50_ms": 16.5,
+      "p95_ms": 62.7,
+      "p99_ms": 95.9,
+      "attempts": 12159,
+      "attempts_per_request": 1.233,
+      "retries": 2301,
+      "retries_denied_by_budget": 0,
+      "ejections": 0,
+      "attempts_by_backend": {
+        "dead": 2290,
+        "n1": 2467,
+        "n2": 2468,
+        "n3": 2467,
+        "n4": 2467
+      }
+    },
+    {
+      "name": "1 of 5 dead, 3 attempts, 20% budget",
+      "requests": 9882,
+      "succeeded": 9687,
+      "failed": 195,
+      "error_rate_pct": 1.97,
+      "goodput_rps": 484.4,
+      "p50_ms": 15.8,
+      "p95_ms": 63.2,
+      "p99_ms": 94,
+      "attempts": 11957,
+      "attempts_per_request": 1.21,
+      "retries": 2075,
+      "retries_denied_by_budget": 195,
+      "ejections": 0,
+      "attempts_by_backend": {
+        "dead": 2258,
+        "n1": 2425,
+        "n2": 2425,
+        "n3": 2425,
+        "n4": 2424
+      }
+    },
+    {
+      "name": "1.4x overload, no retries",
+      "requests": 21952,
+      "succeeded": 15918,
+      "failed": 6034,
+      "error_rate_pct": 27.49,
+      "goodput_rps": 795.9,
+      "p50_ms": 76.2,
+      "p95_ms": 138.2,
+      "p99_ms": 170.9,
+      "attempts": 21952,
+      "attempts_per_request": 1,
+      "retries": 0,
+      "retries_denied_by_budget": 0,
+      "ejections": 0,
+      "attempts_by_backend": {
+        "n1": 5488,
+        "n2": 5488,
+        "n3": 5488,
+        "n4": 5488
+      }
+    },
+    {
+      "name": "1.4x overload, 3 attempts, no budget",
+      "requests": 21784,
+      "succeeded": 16182,
+      "failed": 5602,
+      "error_rate_pct": 25.72,
+      "goodput_rps": 809.1,
+      "p50_ms": 83.1,
+      "p95_ms": 143.3,
+      "p99_ms": 175.6,
+      "attempts": 42466,
+      "attempts_per_request": 1.949,
+      "retries": 20682,
+      "retries_denied_by_budget": 0,
+      "ejections": 0,
+      "attempts_by_backend": {
+        "n1": 10627,
+        "n2": 10629,
+        "n3": 10610,
+        "n4": 10600
+      }
+    },
+    {
+      "name": "1.4x overload, 3 attempts, 20% budget",
+      "requests": 21852,
+      "succeeded": 15975,
+      "failed": 5877,
+      "error_rate_pct": 26.89,
+      "goodput_rps": 798.8,
+      "p50_ms": 79.9,
+      "p95_ms": 141.6,
+      "p99_ms": 171.6,
+      "attempts": 26288,
+      "attempts_per_request": 1.203,
+      "retries": 4436,
+      "retries_denied_by_budget": 5656,
+      "ejections": 0,
+      "attempts_by_backend": {
+        "n1": 6588,
+        "n2": 6569,
+        "n3": 6551,
+        "n4": 6580
+      }
+    }
+  ],
+  "workload": "round robin, 20 s; outage: 500 req/s over 4 normal backends and 1 dead one; overload: 1100 req/s over 4 backends (capacity about 800 req/s) that shed load past 16 queued requests"
+}

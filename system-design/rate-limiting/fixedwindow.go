@@ -44,9 +44,10 @@ func (f *FixedWindow) Allow(key string) Decision {
 	if !s.windowStart.Equal(start) {
 		s.windowStart, s.count = start, 0
 	}
+	reset := start.Add(f.window).Sub(now) // the counter starts again at the next window
 	if s.count >= f.limit {
-		return Decision{Limit: f.limit, RetryAfter: start.Add(f.window).Sub(now)}
+		return Decision{Limit: f.limit, RetryAfter: reset, Reset: reset}
 	}
 	s.count++
-	return Decision{Allowed: true, Limit: f.limit, Remaining: f.limit - s.count}
+	return Decision{Allowed: true, Limit: f.limit, Remaining: f.limit - s.count, Reset: reset}
 }

@@ -1,0 +1,120 @@
+{
+  "capacities": {
+    "100": {
+      "lfu": {
+        "overall": 0.177,
+        "phases": {
+          "after_scan": 0.3709,
+          "after_shift": 0.0079,
+          "before_scan": 0.3654,
+          "scan": 0.0
+        }
+      },
+      "lru": {
+        "overall": 0.2482,
+        "phases": {
+          "after_scan": 0.2572,
+          "after_shift": 0.2664,
+          "before_scan": 0.2647,
+          "scan": 0.0
+        }
+      },
+      "tinylfu": {
+        "admitted": 3121,
+        "overall": 0.3133,
+        "phases": {
+          "after_scan": 0.33,
+          "after_shift": 0.3365,
+          "before_scan": 0.3285,
+          "scan": 0.0
+        },
+        "rejected": 55150,
+        "sketch_counters": 512,
+        "sketch_resets": 169
+      },
+      "w_tinylfu": {
+        "admitted": 3089,
+        "overall": 0.3156,
+        "phases": {
+          "after_scan": 0.3216,
+          "after_shift": 0.3423,
+          "before_scan": 0.3352,
+          "scan": 0.0
+        },
+        "rejected": 54984,
+        "sketch_counters": 512,
+        "sketch_resets": 169
+      }
+    },
+    "1000": {
+      "lfu": {
+        "overall": 0.4145,
+        "phases": {
+          "after_scan": 0.6244,
+          "after_shift": 0.2722,
+          "before_scan": 0.5927,
+          "scan": 0.0
+        }
+      },
+      "lru": {
+        "overall": 0.5204,
+        "phases": {
+          "after_scan": 0.5455,
+          "after_shift": 0.5571,
+          "before_scan": 0.5521,
+          "scan": 0.0
+        }
+      },
+      "tinylfu": {
+        "admitted": 3142,
+        "overall": 0.5367,
+        "phases": {
+          "after_scan": 0.5544,
+          "after_shift": 0.572,
+          "before_scan": 0.5826,
+          "scan": 0.0
+        },
+        "rejected": 35236,
+        "sketch_counters": 4096,
+        "sketch_resets": 16
+      },
+      "w_tinylfu": {
+        "admitted": 3212,
+        "overall": 0.5362,
+        "phases": {
+          "after_scan": 0.5407,
+          "after_shift": 0.5786,
+          "before_scan": 0.5807,
+          "scan": 0.0
+        },
+        "rejected": 35213,
+        "sketch_counters": 4096,
+        "sketch_resets": 16
+      }
+    }
+  },
+  "workload": {
+    "keys_per_phase": 10000,
+    "phases": {
+      "after_scan": [
+        25000,
+        45000
+      ],
+      "after_shift": [
+        45000,
+        85000
+      ],
+      "before_scan": [
+        0,
+        20000
+      ],
+      "scan": [
+        20000,
+        25000
+      ]
+    },
+    "requests": 85000,
+    "scan": 5000,
+    "zipf_s": 0.9
+  }
+}

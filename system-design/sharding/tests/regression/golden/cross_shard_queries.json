@@ -1,0 +1,21 @@
+{
+  "global_index": {
+    "hits_after_drain": 1,
+    "hits_before_drain": 0,
+    "lag_events_before_drain": 300,
+    "partition": "s3"
+  },
+  "local_full": {
+    "partial": false,
+    "rows": 100,
+    "shards_asked": 4
+  },
+  "local_with_slow_shard": {
+    "latency_ms": 50.0,
+    "partial": true,
+    "rows": 78,
+    "timed_out": [
+      "s1"
+    ]
+  }
+}

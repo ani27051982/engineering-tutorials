@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1300" viewBox="0 0 1800 1300" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Load balancing at scale: strategies, retries, ejection, zones">
+<title>Load balancing at scale: strategies, retries, ejection, zones</title>
+<rect x="0" y="0" width="1800" height="1300" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Load balancing at scale: strategies, retries, ejection, zones</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Numbers read from load-balancing/tests/regression/golden/: the virtual-clock load test, the retry comparison, the outlier timeline and zone spill-over.</text>
+<rect x="20" y="140" width="870" height="520" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Same workload, four strategies (load_test_simulation.json)</text>
+<text x="40" y="192" font-size="17" fill="#4b5563" xml:space="preserve">700 req/s for 30 s over 6 backends: 4 normal, 1 slow (10x service time), 1 flapping (4 s of every</text>
+<text x="40" y="216" font-size="17" fill="#4b5563" xml:space="preserve">10 answering 503 in 2 ms). Virtual clock, so the numbers never change.</text>
+<text x="40" y="257" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">error rate</text>
+<text x="470" y="257" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 latency (1 s timeout)</text>
+<text x="40" y="294" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">round robin</text>
+<rect x="40" y="306" width="300" height="30" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="348" y="326.5" font-size="16" fill="#4b5563" xml:space="preserve">22.50%</text>
+<rect x="470" y="306" width="300" height="30" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="778" y="326.5" font-size="16" fill="#4b5563" xml:space="preserve">1000 ms</text>
+<text x="40" y="378" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">least connections</text>
+<rect x="40" y="390" width="222.4" height="30" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="270.4" y="410.5" font-size="16" fill="#4b5563" xml:space="preserve">16.68%</text>
+<rect x="470" y="390" width="54.7" height="30" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="532.7" y="410.5" font-size="16" fill="#4b5563" xml:space="preserve">182 ms</text>
+<text x="40" y="462" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">P2C</text>
+<rect x="40" y="474" width="143.7" height="30" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="191.7" y="494.5" font-size="16" fill="#4b5563" xml:space="preserve">10.78%</text>
+<rect x="470" y="474" width="78.8" height="30" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="556.8" y="494.5" font-size="16" fill="#4b5563" xml:space="preserve">263 ms</text>
+<text x="40" y="546" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">P2C + outlier ejection</text>
+<rect x="40" y="558" width="8.1" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="56.1" y="578.5" font-size="16" fill="#4b5563" xml:space="preserve">0.61%</text>
+<rect x="470" y="558" width="134.3" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="612.3" y="578.5" font-size="16" fill="#4b5563" xml:space="preserve">448 ms</text>
+<text x="40" y="611" font-size="16" fill="#4b5563" xml:space="preserve">Least connections sent 6,378 tries to the flapping backend and 3,540 to n1: a backend that fails in 2</text>
+<text x="40" y="635" font-size="16" fill="#4b5563" xml:space="preserve">ms always looks least busy. Ejection fixes the errors.</text>
+<rect x="910" y="140" width="870" height="520" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Retries: when they help, when they hurt (retry_storm_simulation.json)</text>
+<text x="930" y="192" font-size="17" fill="#4b5563" xml:space="preserve">Round robin, 3 attempts per request at most. Bars: upstream tries per request.</text>
+<text x="930" y="233" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">One of 5 backends dead: retries fix the errors</text>
+<text x="930" y="274" font-size="17" fill="#1f2937" xml:space="preserve">no retries</text>
+<rect x="1080" y="252" width="20" height="30" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1108" y="272.5" font-size="16" fill="#4b5563" xml:space="preserve">1.00 tries/req, 20.1% errors</text>
+<text x="930" y="328" font-size="17" fill="#1f2937" xml:space="preserve">no budget</text>
+<rect x="1080" y="306" width="89.9" height="30" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1177.9" y="326.5" font-size="16" fill="#4b5563" xml:space="preserve">1.23 tries/req, 0.0% errors</text>
+<text x="930" y="382" font-size="17" fill="#1f2937" xml:space="preserve">20% budget</text>
+<rect x="1080" y="360" width="83" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1171" y="380.5" font-size="16" fill="#4b5563" xml:space="preserve">1.21 tries/req, 2.0% errors</text>
+<text x="930" y="453" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">1.4x overload: retries only add load</text>
+<text x="930" y="494" font-size="17" fill="#1f2937" xml:space="preserve">no retries</text>
+<rect x="1080" y="472" width="20" height="30" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1108" y="492.5" font-size="16" fill="#4b5563" xml:space="preserve">1.00 tries/req, 27.5% errors</text>
+<text x="930" y="548" font-size="17" fill="#1f2937" xml:space="preserve">no budget</text>
+<rect x="1080" y="526" width="304.7" height="30" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1392.7" y="546.5" font-size="16" fill="#4b5563" xml:space="preserve">1.95 tries/req, 25.7% errors</text>
+<text x="930" y="602" font-size="17" fill="#1f2937" xml:space="preserve">20% budget</text>
+<rect x="1080" y="580" width="80.9" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1168.9" y="600.5" font-size="16" fill="#4b5563" xml:space="preserve">1.20 tries/req, 26.9% errors</text>
+<text x="930" y="627" font-size="16" fill="#4b5563" xml:space="preserve">A 20% budget caps the extra load at 1.2x however bad the outage gets.</text>
+<rect x="20" y="680" width="870" height="530" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="708" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">3. Outlier ejection over 100 s (outlier_detection.json)</text>
+<text x="40" y="732" font-size="17" fill="#4b5563" xml:space="preserve">Six backends, 20 req/s each. a fails completely at 0 to 5 s and 30 to 40 s; b fails 3 of every 10</text>
+<text x="40" y="756" font-size="17" fill="#4b5563" xml:space="preserve">requests. Envoy defaults: 5 in a row, 10 s intervals, 30 s x times ejected.</text>
+<polyline points="110,1060 860,1060" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110,1054 110,1066" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="110" y="1087" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">0 s</text>
+<polyline points="260,1054 260,1066" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="260" y="1087" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">20 s</text>
+<polyline points="410,1054 410,1066" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="410" y="1087" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">40 s</text>
+<polyline points="560,1054 560,1066" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="560" y="1087" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">60 s</text>
+<polyline points="710,1054 710,1066" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="710" y="1087" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">80 s</text>
+<polyline points="860,1054 860,1066" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="860" y="1087" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">100 s</text>
+<text x="40" y="849" font-size="22" fill="#1f2937" font-weight="bold" xml:space="preserve">a</text>
+<rect x="110" y="820" width="750" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="40" y="959" font-size="22" fill="#1f2937" font-weight="bold" xml:space="preserve">b</text>
+<rect x="110" y="930" width="750" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="110.3" y="820" width="225" height="40" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="222.8" y="845" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">5 x 5xx, #1: 30 s</text>
+<rect x="185" y="930" width="225" height="40" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="297.5" y="955" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">success rate, #1: 30 s</text>
+<rect x="335.6" y="820" width="450" height="40" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="560.6" y="845" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">5 x 5xx, #2: 60 s</text>
+<rect x="485" y="930" width="375" height="40" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="672.5" y="955" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">success rate, #2: 60 s</text>
+<text x="40" y="1125" font-size="16" fill="#4b5563" xml:space="preserve">The second ejection lasts twice as long: a backend that keeps failing stays out longer. b never fails 5</text>
+<text x="40" y="1149" font-size="16" fill="#4b5563" xml:space="preserve">times in a row; only the success-rate check (mean - 1.9 stdev) catches it.</text>
+<rect x="910" y="680" width="870" height="530" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="928" y="708" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. Zone-aware routing with spill-over (zone_aware.json)</text>
+<text x="930" y="732" font-size="17" fill="#4b5563" xml:space="preserve">A proxy in zone A, 3 backends in A and 3 in B, 3,000 requests. Local share = min(1, healthy</text>
+<text x="930" y="756" font-size="17" fill="#4b5563" xml:space="preserve">fraction x 1.4): small losses stay local, big ones spill to B.</text>
+<text x="930" y="828" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">3 of 3 healthy in A</text>
+<rect x="1150" y="806" width="560" height="34" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1150" y="862" font-size="15" fill="#4b5563" xml:space="preserve">A 3,000  /  B 0   (local share 1.000)</text>
+<text x="930" y="910" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">2 of 3 healthy in A</text>
+<rect x="1150" y="888" width="523.2" height="34" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="1673.2" y="888" width="36.8" height="34" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1150" y="944" font-size="15" fill="#4b5563" xml:space="preserve">A 2,803  /  B 197   (local share 0.933)</text>
+<text x="930" y="992" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">1 of 3 healthy in A</text>
+<rect x="1150" y="970" width="259.3" height="34" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="1409.3" y="970" width="300.7" height="34" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1150" y="1026" font-size="15" fill="#4b5563" xml:space="preserve">A 1,389  /  B 1,611   (local share 0.467)</text>
+<text x="930" y="1074" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">0 of 3 healthy in A</text>
+<rect x="1150" y="1052" width="560" height="34" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1150" y="1108" font-size="15" fill="#4b5563" xml:space="preserve">A 0  /  B 3,000   (local share 0.000)</text>
+<text x="930" y="1161" font-size="16" fill="#4b5563" xml:space="preserve">Cross-zone hops cost money and about 1 ms; overloading the</text>
+<text x="930" y="1185" font-size="16" fill="#4b5563" xml:space="preserve">surviving local backends costs much more.</text>
+<rect x="20" y="1236" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1266" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1249" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">round robin / no retries</text>
+<rect x="420" y="1249" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="462" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">least conn / zone B</text>
+<rect x="663.5" y="1249" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="705.5" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">P2C / zone A</text>
+<rect x="848.8" y="1249" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="890.8" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">P2C + ejection / budget / in rotation</text>
+<rect x="1245.3" y="1249" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1287.3" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">no budget / ejected</text>
+</svg>

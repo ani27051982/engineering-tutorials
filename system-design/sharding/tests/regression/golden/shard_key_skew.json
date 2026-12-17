@@ -1,0 +1,34 @@
+[
+  {
+    "hot_split_helps": false,
+    "hottest_shard": "s1",
+    "hottest_share": 0.3158,
+    "max_over_mean": 2.53,
+    "shards_per_tenant_query": 1,
+    "strategy": "tenant_id"
+  },
+  {
+    "hot_split_helps": true,
+    "hottest_shard": "s1",
+    "hottest_share": 0.127,
+    "max_over_mean": 1.02,
+    "shards_per_tenant_query": 8,
+    "strategy": "tenant_id+user_id"
+  },
+  {
+    "hot_split_helps": true,
+    "hottest_shard": "s6",
+    "hottest_share": 0.181,
+    "max_over_mean": 1.45,
+    "shards_per_tenant_query": 1,
+    "strategy": "tenant_id, celebrity salted"
+  },
+  {
+    "hot_split_helps": false,
+    "hottest_shard": "s7",
+    "hottest_share": 1.0,
+    "max_over_mean": 8.0,
+    "shards_per_tenant_query": 8,
+    "strategy": "created_at (range)"
+  }
+]

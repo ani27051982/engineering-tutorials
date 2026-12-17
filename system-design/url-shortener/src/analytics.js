@@ -26,24 +26,28 @@ export class ClickAnalytics {
   /**
    * Records one click.
    * @param {string} code
-   * @param {{referrer?: string|null}} [details]
+   * @param {{referrer?: string|null, host?: string, atMs?: number}} [details]
+   *   referrer: the raw Referer header; host: an already reduced referrer
+   *   host (click events carry only that); atMs: the click's own time
+   *   (event time) when it is processed later, default now
    */
-  record(code, { referrer = null } = {}) {
+  record(code, { referrer = null, host, atMs } = {}) {
     let s = this.byCode.get(code);
     if (!s) {
       s = { total: 0, byDay: new Map(), referrers: new Map(), firstClickMs: null, lastClickMs: null };
       this.byCode.set(code, s);
     }
-    const now = this.clock.now();
+    const now = atMs ?? this.clock.now();
     s.total++;
-    s.firstClickMs ??= now;
-    s.lastClickMs = now;
+    // Events can arrive out of order, so keep the min and max, not first and last seen.
+    s.firstClickMs = s.firstClickMs === null ? now : Math.min(s.firstClickMs, now);
+    s.lastClickMs = s.lastClickMs === null ? now : Math.max(s.lastClickMs, now);
     // UTC day, so a click near midnight lands in the same bucket on every
     // server regardless of its time zone.
     const day = new Date(now).toISOString().slice(0, 10);
     s.byDay.set(day, (s.byDay.get(day) ?? 0) + 1);
-    const host = referrerHost(referrer);
-    s.referrers.set(host, (s.referrers.get(host) ?? 0) + 1);
+    const source = host ?? referrerHost(referrer);
+    s.referrers.set(source, (s.referrers.get(source) ?? 0) + 1);
   }
 
   /**

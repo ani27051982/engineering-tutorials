@@ -1,0 +1,67 @@
+{
+  "offsetLookups" : [ {
+    "file" : "00000000000000000000.log",
+    "indexedOffset" : 0,
+    "indexedPosition" : 0,
+    "offset" : 0,
+    "position" : 0,
+    "recordsScanned" : 0
+  }, {
+    "file" : "00000000000000000000.log",
+    "indexedOffset" : 4,
+    "indexedPosition" : 52,
+    "offset" : 7,
+    "position" : 91,
+    "recordsScanned" : 3
+  }, {
+    "file" : "00000000000000000000.log",
+    "indexedOffset" : 12,
+    "indexedPosition" : 158,
+    "offset" : 13,
+    "position" : 172,
+    "recordsScanned" : 1
+  }, {
+    "file" : "00000000000000000015.log",
+    "indexedOffset" : 21,
+    "indexedPosition" : 84,
+    "offset" : 21,
+    "position" : 84,
+    "recordsScanned" : 0
+  }, {
+    "file" : "00000000000000000029.log",
+    "indexedOffset" : 29,
+    "indexedPosition" : 0,
+    "offset" : 29,
+    "position" : 0,
+    "recordsScanned" : 0
+  } ],
+  "segments" : [ {
+    "baseOffset" : 0,
+    "bytes" : 200,
+    "file" : "00000000000000000000.log",
+    "offsetIndex" : [ "4@52", "8@104", "12@158" ],
+    "records" : 15,
+    "timeIndex" : [ "1400->4", "1800->8", "2200->12" ]
+  }, {
+    "baseOffset" : 15,
+    "bytes" : 196,
+    "file" : "00000000000000000015.log",
+    "offsetIndex" : [ "18@42", "21@84", "24@126", "27@168" ],
+    "records" : 14,
+    "timeIndex" : [ "2800->18", "3100->21", "3400->24", "3700->27" ]
+  }, {
+    "baseOffset" : 29,
+    "bytes" : 14,
+    "file" : "00000000000000000029.log",
+    "offsetIndex" : [ ],
+    "records" : 1,
+    "timeIndex" : [ ]
+  } ],
+  "timeLookups" : {
+    "0" : 0,
+    "1550" : 6,
+    "2000" : 10,
+    "3900" : 29,
+    "4000" : null
+  }
+}

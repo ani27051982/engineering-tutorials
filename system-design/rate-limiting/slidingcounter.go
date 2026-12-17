@@ -63,10 +63,24 @@ func (c *SlidingWindowCounter) Allow(key string) Decision {
 	withThis := int64(s.previous)*(w-elapsed) + int64(s.current+1)*w
 	budget := int64(c.limit) * w
 	if withThis > budget {
-		return Decision{Limit: c.limit, RetryAfter: c.retryAfter(s, w, elapsed)}
+		return Decision{Limit: c.limit, RetryAfter: c.retryAfter(s, w, elapsed), Reset: c.reset(s, w, elapsed)}
 	}
 	s.current++
-	return Decision{Allowed: true, Limit: c.limit, Remaining: int((budget - withThis) / w)}
+	return Decision{Allowed: true, Limit: c.limit, Remaining: int((budget - withThis) / w), Reset: c.reset(s, w, elapsed)}
+}
+
+// reset is how long until the estimate decays to zero: requests in the
+// current window still weigh on the next one, so they are forgotten only at
+// the end of the next window; a non-empty previous window is forgotten when
+// this one ends.
+func (c *SlidingWindowCounter) reset(s *counterState, w, elapsed int64) time.Duration {
+	switch {
+	case s.current > 0:
+		return time.Duration(2*w - elapsed)
+	case s.previous > 0:
+		return time.Duration(w - elapsed)
+	}
+	return 0
 }
 
 // retryAfter returns the smallest t with

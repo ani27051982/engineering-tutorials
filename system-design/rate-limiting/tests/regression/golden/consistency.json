@@ -1,0 +1,18 @@
+[
+  {
+    "approach": "atomic-script",
+    "offered": 100290,
+    "allowed": 10000,
+    "limit_total": 10000,
+    "over_limit_pct": 0,
+    "lost_increments": 0
+  },
+  {
+    "approach": "read-then-write",
+    "offered": 100290,
+    "allowed": 57189,
+    "limit_total": 10000,
+    "over_limit_pct": 471.9,
+    "lost_increments": 47189
+  }
+]

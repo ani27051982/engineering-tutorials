@@ -1,0 +1,105 @@
+{
+  "distribution": {
+    "s0": 985,
+    "s1": 1007,
+    "s2": 510,
+    "s3": 941,
+    "s4": 517
+  },
+  "job": {
+    "batches": 6,
+    "job_id": "reshard-1",
+    "map_version_after": 2,
+    "map_version_before": 1,
+    "phase": "done",
+    "repaired_slots": 0,
+    "rows_copied": 519,
+    "slots": [
+      2575,
+      3072
+    ],
+    "source": "s2",
+    "target": "s4"
+  },
+  "map_ranges": [
+    [
+      0,
+      1024,
+      "s0"
+    ],
+    [
+      1024,
+      2048,
+      "s1"
+    ],
+    [
+      2048,
+      2575,
+      "s2"
+    ],
+    [
+      2575,
+      3072,
+      "s4"
+    ],
+    [
+      3072,
+      4096,
+      "s3"
+    ]
+  ],
+  "map_ranges_before": [
+    [
+      0,
+      1024,
+      "s0"
+    ],
+    [
+      1024,
+      2048,
+      "s1"
+    ],
+    [
+      2048,
+      3072,
+      "s2"
+    ],
+    [
+      3072,
+      4096,
+      "s3"
+    ]
+  ],
+  "phases": [
+    "planned",
+    "copying",
+    "verified",
+    "frozen",
+    "cut_over",
+    "done"
+  ],
+  "plan": {
+    "at": 2575,
+    "hi": 3072,
+    "hottest_slot": 2727,
+    "hottest_slot_share": 0.0058,
+    "left_load": 517.0,
+    "lo": 2048,
+    "reason": "halves the load",
+    "right_load": 519.0,
+    "shard": "s2",
+    "splittable": true
+  },
+  "source_rows_dropped": 517,
+  "stale_router": {
+    "keys_readable": 3960,
+    "map_version": 2,
+    "redirects": 1
+  },
+  "verify": {
+    "mismatched": 0,
+    "slots": 331,
+    "source_keys": 517,
+    "target_keys": 517
+  }
+}

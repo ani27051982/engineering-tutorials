@@ -12,7 +12,7 @@ publish = false
 name = "idgen"
 path = "lib.rs"
 
-# The ID service: `cargo run --bin idserver -- --addr 127.0.0.1:8080`.
+# The ID service: `cargo run --bin idserver -- --addr 127.0.0.1:18004`.
 [[bin]]
 name = "idserver"
 path = "cmd/idserver/main.rs"
@@ -22,6 +22,11 @@ path = "cmd/idserver/main.rs"
 [[example]]
 name = "golden"
 path = "cmd/golden/main.rs"
+
+# The load test (`make load-test`): the fleet simulation and a real HTTP run.
+[[example]]
+name = "loadtest"
+path = "cmd/loadtest/main.rs"
 
 [[test]]
 name = "integration"

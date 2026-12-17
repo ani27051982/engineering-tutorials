@@ -62,8 +62,8 @@ func (b *TokenBucket) Allow(key string) Decision {
 		s.last = now
 	}
 	if s.credit < b.interval {
-		return Decision{Limit: b.capacity, RetryAfter: b.interval - s.credit}
+		return Decision{Limit: b.capacity, RetryAfter: b.interval - s.credit, Reset: full - s.credit}
 	}
 	s.credit -= b.interval
-	return Decision{Allowed: true, Limit: b.capacity, Remaining: int(s.credit / b.interval)}
+	return Decision{Allowed: true, Limit: b.capacity, Remaining: int(s.credit / b.interval), Reset: full - s.credit}
 }

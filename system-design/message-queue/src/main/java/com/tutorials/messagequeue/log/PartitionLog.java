@@ -26,17 +26,30 @@ public final class PartitionLog {
     private long logStartOffset;
     private long logEndOffset;
     private long bytes;
+    private final int indexIntervalBytes;
 
     /**
-     * Creates an empty partition.
+     * Creates an empty partition with Kafka's default index interval of 4096 bytes.
      *
      * @param id     which partition this is
      * @param policy segment size and retention limits
      */
     public PartitionLog(TopicPartition id, RetentionPolicy policy) {
+        this(id, policy, 4096);
+    }
+
+    /**
+     * Creates an empty partition.
+     *
+     * @param id                 which partition this is
+     * @param policy             segment size and retention limits
+     * @param indexIntervalBytes bytes between two entries of the sparse offset and time indexes
+     */
+    public PartitionLog(TopicPartition id, RetentionPolicy policy, int indexIntervalBytes) {
         this.id = id;
         this.policy = policy;
-        segments.add(new LogSegment(0));
+        this.indexIntervalBytes = indexIntervalBytes;
+        segments.add(new LogSegment(0, indexIntervalBytes));
     }
 
     /**
@@ -55,7 +68,7 @@ public final class PartitionLog {
         // Roll before the active segment would overflow, but never leave a segment empty:
         // a record larger than segmentBytes still needs a home.
         if (active.size() > 0 && active.bytes() + Record.sizeOf(key, value) > policy.segmentBytes()) {
-            active = new LogSegment(logEndOffset);
+            active = new LogSegment(logEndOffset, indexIntervalBytes);
             segments.add(active);
         }
         Record record = new Record(logEndOffset, timestamp, key, value);
@@ -136,6 +149,46 @@ public final class PartitionLog {
             deleted++;
         }
         return deleted;
+    }
+
+    /**
+     * Locates an offset on "disk": which segment file, which index entry and how many
+     * records had to be scanned after it.
+     *
+     * @param offset an offset between the log start and end offsets
+     * @return the lookup
+     * @throws OffsetOutOfRangeException if the offset is not stored
+     */
+    public synchronized IndexLookup lookup(long offset) {
+        if (offset < logStartOffset || offset >= logEndOffset) {
+            throw new OffsetOutOfRangeException(offset, logStartOffset, logEndOffset);
+        }
+        return segments.get(segmentIndexFor(offset)).lookup(offset);
+    }
+
+    /**
+     * Kafka's {@code ListOffsets} by time: the first offset whose timestamp is at or after
+     * {@code timestamp}. Segments are skipped by their newest timestamp, then the segment's
+     * time index narrows the scan.
+     *
+     * @param timestamp epoch milliseconds
+     * @return the offset, or empty when every stored record is older
+     */
+    public synchronized java.util.OptionalLong offsetForTimestamp(long timestamp) {
+        for (LogSegment s : segments) {
+            if (s.maxTimestamp() >= timestamp) {
+                long o = s.offsetForTimestamp(timestamp);
+                if (o >= 0) {
+                    return java.util.OptionalLong.of(o);
+                }
+            }
+        }
+        return java.util.OptionalLong.empty();
+    }
+
+    /** @return the segments, oldest first (read-only views for the golden files and tests) */
+    public synchronized List<LogSegment> segments() {
+        return List.copyOf(segments);
     }
 
     /** @return which partition this is */

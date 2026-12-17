@@ -1,0 +1,98 @@
+{
+  "clicks": 1000,
+  "sent": 1000,
+  "sendErrors": 4,
+  "brokerLog": 1050,
+  "processed": 1000,
+  "duplicatesSkipped": 150,
+  "totals": {
+    "abc1234": 334,
+    "xyz5678": 666
+  },
+  "byDay": {
+    "2026-06-30": 332,
+    "2026-07-01": 334
+  },
+  "timeline": [
+    {
+      "atClick": 100,
+      "buffered": 0,
+      "brokerLog": 100,
+      "committed": 100,
+      "processed": 100,
+      "duplicates": 0
+    },
+    {
+      "atClick": 200,
+      "buffered": 0,
+      "brokerLog": 200,
+      "committed": 200,
+      "processed": 200,
+      "duplicates": 0
+    },
+    {
+      "atClick": 300,
+      "buffered": 28,
+      "brokerLog": 272,
+      "committed": 272,
+      "processed": 272,
+      "duplicates": 0
+    },
+    {
+      "atClick": 400,
+      "buffered": 28,
+      "brokerLog": 372,
+      "committed": 372,
+      "processed": 372,
+      "duplicates": 0
+    },
+    {
+      "atClick": 500,
+      "buffered": 28,
+      "brokerLog": 472,
+      "committed": 472,
+      "processed": 472,
+      "duplicates": 0
+    },
+    {
+      "atClick": 600,
+      "buffered": 25,
+      "brokerLog": 625,
+      "committed": 625,
+      "processed": 575,
+      "duplicates": 50
+    },
+    {
+      "atClick": 700,
+      "buffered": 25,
+      "brokerLog": 725,
+      "committed": 625,
+      "processed": 675,
+      "duplicates": 50
+    },
+    {
+      "atClick": 800,
+      "buffered": 25,
+      "brokerLog": 825,
+      "committed": 825,
+      "processed": 775,
+      "duplicates": 150
+    },
+    {
+      "atClick": 900,
+      "buffered": 25,
+      "brokerLog": 925,
+      "committed": 925,
+      "processed": 875,
+      "duplicates": 150
+    },
+    {
+      "atClick": 1000,
+      "buffered": 25,
+      "brokerLog": 1025,
+      "committed": 1025,
+      "processed": 975,
+      "duplicates": 150
+    }
+  ]
+}

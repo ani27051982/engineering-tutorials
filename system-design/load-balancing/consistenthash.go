@@ -137,3 +137,15 @@ func (c *ConsistentHash) Pick(key string, alive func(*Backend) bool) (*Backend, 
 	}
 	return nil, ErrNoBackend
 }
+
+// Members returns the backends on the ring, sorted by name.
+func (c *ConsistentHash) Members() []*Backend {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	out := make([]*Backend, 0, len(c.members))
+	for _, b := range c.members {
+		out = append(out, b)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+	return out
+}

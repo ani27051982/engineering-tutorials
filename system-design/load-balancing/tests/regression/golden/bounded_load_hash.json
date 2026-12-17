@@ -1,0 +1,35 @@
+{
+  "bounded_load": {
+    "hot_key_requests_off_home": 379,
+    "peak_in_flight": {
+      "a": 20,
+      "b": 20,
+      "c": 20,
+      "d": 20
+    },
+    "requests": {
+      "a": 581,
+      "b": 430,
+      "c": 617,
+      "d": 372
+    }
+  },
+  "factor": 1.25,
+  "hot_key_share": 0.4,
+  "in_flight": 64,
+  "plain_ring": {
+    "hot_key_requests_off_home": 0,
+    "peak_in_flight": {
+      "a": 22,
+      "b": 15,
+      "c": 48,
+      "d": 18
+    },
+    "requests": {
+      "a": 306,
+      "b": 269,
+      "c": 1150,
+      "d": 275
+    }
+  }
+}

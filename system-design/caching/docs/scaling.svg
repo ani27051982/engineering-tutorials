@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1290" viewBox="0 0 1800 1290" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Caching at scale: sizing, load, node loss, consistency">
+<title>Caching at scale: sizing, load, node loss, consistency</title>
+<rect x="0" y="0" width="1800" height="1290" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Caching at scale: sizing, load, node loss, consistency</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Numbers read from caching/tests/regression/golden/: a seeded Zipf workload, the virtual-clock load test and every interleaving of the invalidation races.</text>
+<rect x="20" y="140" width="870" height="510" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">1. Hit ratio vs cache size (sizing_curve.json)</text>
+<text x="40" y="191" font-size="16" fill="#4b5563" xml:space="preserve">60,000 requests, Zipf s=0.9 over 10,000 keys; LRU from one Mattson pass, LFU and TinyLFU simulated</text>
+<polyline points="120,560 850,560" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="108" y="565" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">0%</text>
+<polyline points="120,494 850,494" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="108" y="499" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">20%</text>
+<polyline points="120,428 850,428" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="108" y="433" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">40%</text>
+<polyline points="120,362 850,362" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="108" y="367" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">60%</text>
+<polyline points="120,296 850,296" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="108" y="301" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">80%</text>
+<polyline points="120,230 850,230" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="108" y="235" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">100%</text>
+<polyline points="120,560 120,566" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="120" y="585" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">125</text>
+<polyline points="266,560 266,566" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="266" y="585" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">250</text>
+<polyline points="412,560 412,566" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="412" y="585" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">500</text>
+<polyline points="558,560 558,566" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="558" y="585" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">1,000</text>
+<polyline points="704,560 704,566" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="704" y="585" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">2,000</text>
+<polyline points="850,560 850,566" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="850" y="585" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">4,000</text>
+<text x="485" y="611" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">cache size in entries (log scale: each step doubles)</text>
+<polyline points="120,464.7 266,438 412,408.6 558,375.6 704,340.9 850,303.8" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="120" cy="464.7" r="5" fill="#2563eb"/>
+<circle cx="266" cy="438" r="5" fill="#2563eb"/>
+<circle cx="412" cy="408.6" r="5" fill="#2563eb"/>
+<circle cx="558" cy="375.6" r="5" fill="#2563eb"/>
+<circle cx="704" cy="340.9" r="5" fill="#2563eb"/>
+<circle cx="850" cy="303.8" r="5" fill="#2563eb"/>
+<polyline points="120,428.2 266,407 412,382.6 558,356.5 704,328.6 850,300" fill="none" stroke="#7c3aed" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="120" cy="428.2" r="5" fill="#7c3aed"/>
+<circle cx="266" cy="407" r="5" fill="#7c3aed"/>
+<circle cx="412" cy="382.6" r="5" fill="#7c3aed"/>
+<circle cx="558" cy="356.5" r="5" fill="#7c3aed"/>
+<circle cx="704" cy="328.6" r="5" fill="#7c3aed"/>
+<circle cx="850" cy="300" r="5" fill="#7c3aed"/>
+<polyline points="120,441.1 266,418.8 412,386.2 558,358.8 704,330.8 850,300.6" fill="none" stroke="#0d9488" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="120" cy="441.1" r="5" fill="#0d9488"/>
+<circle cx="266" cy="418.8" r="5" fill="#0d9488"/>
+<circle cx="412" cy="386.2" r="5" fill="#0d9488"/>
+<circle cx="558" cy="358.8" r="5" fill="#0d9488"/>
+<circle cx="704" cy="330.8" r="5" fill="#0d9488"/>
+<circle cx="850" cy="300.6" r="5" fill="#0d9488"/>
+<rect x="136" y="236" width="49.8" height="28" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="160.9" y="255" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">LRU</text>
+<rect x="195.8" y="236" width="48" height="28" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="219.8" y="255" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">LFU</text>
+<rect x="253.7" y="236" width="79.2" height="28" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="293.3" y="255" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">TinyLFU</text>
+<text x="136" y="290" font-size="15" fill="#1f2937" xml:space="preserve">Entries for a 70% hit ratio: LRU 2,500, TinyLFU 2,086, LFU 1,982</text>
+<text x="136" y="316" font-size="15" fill="#4b5563" xml:space="preserve">LRU gains 8 to 11 points per doubling: no knee before the working set fits</text>
+<rect x="910" y="140" width="870" height="510" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">2. Load test: database load per policy and size (load_simulation.json)</text>
+<text x="930" y="191" font-size="16" fill="#4b5563" xml:space="preserve">40,000 req/s, Zipf over 50,000 keys, 32 DB connections (~12,800 q/s), virtual clock</text>
+<polyline points="1258.1,220 1258.1,614" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="1252.1" y="228" font-size="15" fill="#dc2626" text-anchor="end" xml:space="preserve">DB capacity ~12.8k q/s</text>
+<text x="930" y="271" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">no cache</text>
+<rect x="1135" y="250" width="385" height="34" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1512" y="271" font-size="15" fill="#1f2937" text-anchor="end" xml:space="preserve">40.0k q/s</text>
+<text x="1540" y="262" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 56.2 ms</text>
+<text x="1540" y="284" font-size="15" fill="#dc2626" xml:space="preserve">hit 0.0%, err 67.6%</text>
+<text x="930" y="333" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">LRU 1% (500)</text>
+<rect x="1135" y="312" width="209.3" height="34" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1352.3" y="333" font-size="15" fill="#4b5563" xml:space="preserve">21.8k q/s</text>
+<text x="1540" y="324" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 56.3 ms</text>
+<text x="1540" y="346" font-size="15" fill="#dc2626" xml:space="preserve">hit 45.6%, err 22.0%</text>
+<text x="930" y="395" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">LRU 5% (2,500)</text>
+<rect x="1135" y="374" width="143" height="34" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1286" y="395" font-size="15" fill="#4b5563" xml:space="preserve">14.9k q/s</text>
+<text x="1540" y="386" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 55.9 ms</text>
+<text x="1540" y="408" font-size="15" fill="#dc2626" xml:space="preserve">hit 62.9%, err 4.8%</text>
+<text x="930" y="457" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">LRU 20% (10,000)</text>
+<rect x="1135" y="436" width="80.9" height="34" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1266.1" y="457" font-size="15" fill="#4b5563" xml:space="preserve">8.4k q/s</text>
+<text x="1540" y="448" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 5.8 ms</text>
+<text x="1540" y="470" font-size="15" fill="#4b5563" xml:space="preserve">hit 79.0%, err 0.0%</text>
+<text x="930" y="519" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">LFU 5% (2,500)</text>
+<rect x="1135" y="498" width="118.6" height="34" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1266.1" y="519" font-size="15" fill="#4b5563" xml:space="preserve">12.3k q/s</text>
+<text x="1540" y="510" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 10.0 ms</text>
+<text x="1540" y="532" font-size="15" fill="#4b5563" xml:space="preserve">hit 69.2%, err 0.0%</text>
+<text x="930" y="581" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">TinyLFU 5% (2,500)</text>
+<rect x="1135" y="560" width="122.9" height="34" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1266.1" y="581" font-size="15" fill="#4b5563" xml:space="preserve">12.8k q/s</text>
+<text x="1540" y="572" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 25.2 ms</text>
+<text x="1540" y="594" font-size="15" fill="#4b5563" xml:space="preserve">hit 68.1%, err 0.0%</text>
+<text x="930" y="636" font-size="15" fill="#4b5563" xml:space="preserve">Red bars exceed the database: queries are shed (errors) and p99 sits near the 50 ms limit.</text>
+<rect x="20" y="680" width="870" height="510" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="708" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. One of four cache nodes crashes (load_simulation.json)</text>
+<text x="40" y="731" font-size="16" fill="#4b5563" xml:space="preserve">4 LRU shards on a consistent-hash ring, 10,000 entries in total; cache-3 lost at 1.0 s</text>
+<polyline points="120,1100 860,1100" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="108" y="1105" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">0k</text>
+<polyline points="120,1000 860,1000" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="108" y="1005" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">4k</text>
+<polyline points="120,900 860,900" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="108" y="905" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">8k</text>
+<polyline points="120,800 860,800" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="108" y="805" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">12k</text>
+<rect x="128" y="887.1" width="45.7" height="212.9" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="150.8" y="877.6" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">8.5</text>
+<text x="120" y="1122.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">0.0 s</text>
+<rect x="189.7" y="896.2" width="45.7" height="203.8" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="212.5" y="886.7" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">8.2</text>
+<rect x="251.3" y="884.4" width="45.7" height="215.6" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="274.2" y="874.9" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">8.6</text>
+<text x="243.3" y="1122.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">0.5 s</text>
+<rect x="313" y="893.4" width="45.7" height="206.6" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="335.8" y="883.9" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">8.3</text>
+<rect x="374.7" y="824.5" width="45.7" height="275.5" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="397.5" y="815" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">11.0</text>
+<text x="366.7" y="1122.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">1.0 s</text>
+<rect x="436.3" y="847" width="45.7" height="253" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="459.2" y="837.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">10.1</text>
+<rect x="498" y="856.8" width="45.7" height="243.2" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="520.8" y="847.3" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">9.7</text>
+<text x="490" y="1122.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">1.5 s</text>
+<rect x="559.7" y="861.5" width="45.7" height="238.5" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="582.5" y="852" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">9.5</text>
+<rect x="621.3" y="855.3" width="45.7" height="244.7" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="644.2" y="845.8" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">9.8</text>
+<text x="613.3" y="1122.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">2.0 s</text>
+<rect x="683" y="859.1" width="45.7" height="240.9" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="705.8" y="849.6" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">9.6</text>
+<rect x="744.7" y="850.5" width="45.7" height="249.5" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="767.5" y="841" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">10.0</text>
+<text x="736.7" y="1122.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">2.5 s</text>
+<rect x="806.3" y="853.9" width="45.7" height="246.1" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="829.2" y="844.4" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">9.8</text>
+<polyline points="366.7,760 366.7,1100" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="374.7" y="768" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">node crash: its keys miss on their new owners</text>
+<text x="40" y="1150" font-size="15" fill="#4b5563" xml:space="preserve">DB q/s per 0.25 s window, in thousands. Jump 8,264 -&gt; 11,020 q/s;</text>
+<text x="40" y="1174" font-size="15" fill="#4b5563" xml:space="preserve">hit ratio 79.0% -&gt; 72.6%, then it settles lower: a quarter of the cache memory is gone.</text>
+<rect x="910" y="680" width="870" height="510" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="928" y="708" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">4. Stale fill race and its fixes (consistency_races.json)</text>
+<text x="930" y="731" font-size="16" fill="#4b5563" xml:space="preserve">Cache-aside, delete after commit. Each chip is one step; time runs left to right.</text>
+<text x="930" y="810" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Reader</text>
+<text x="930" y="870" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Writer</text>
+<rect x="1020" y="790" width="50.4" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1045.2" y="810" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">miss</text>
+<rect x="1082.4" y="790" width="96.8" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1130.8" y="810" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">read db v1</text>
+<rect x="1191.2" y="850" width="72.7" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1227.5" y="870" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">commit</text>
+<rect x="1275.9" y="850" width="76.7" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1314.2" y="870" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">delete k</text>
+<rect x="1364.6" y="790" width="92.9" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1411" y="810" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">set k = v1</text>
+<text x="930" y="910" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">Final cache: v1, database: v2. Stale until the TTL expires.</text>
+<text x="930" y="948" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Strategy</text>
+<text x="1250" y="948" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">reader + writer</text>
+<text x="1480" y="948" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">2 writers</text>
+<text x="1660" y="948" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">verdict</text>
+<text x="1250" y="967" font-size="13" fill="#4b5563" xml:space="preserve">stale / interleavings</text>
+<text x="930" y="994" font-size="15" fill="#1f2937" xml:space="preserve">Delete before commit</text>
+<text x="1250" y="994" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">6 / 10</text>
+<text x="1480" y="994" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0 / 6</text>
+<text x="1660" y="994" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">stale</text>
+<text x="930" y="1021" font-size="15" fill="#1f2937" xml:space="preserve">Delete after commit</text>
+<text x="1250" y="1021" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1 / 10</text>
+<text x="1480" y="1021" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0 / 6</text>
+<text x="1660" y="1021" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">stale</text>
+<text x="930" y="1048" font-size="15" fill="#1f2937" xml:space="preserve">+ delayed second delete</text>
+<text x="1250" y="1048" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1 / 20</text>
+<text x="1480" y="1048" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0 / 20</text>
+<text x="1660" y="1048" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">rarer</text>
+<text x="930" y="1075" font-size="15" fill="#1f2937" xml:space="preserve">Versioned sets (CAS)</text>
+<text x="1250" y="1075" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0 / 10</text>
+<text x="1480" y="1075" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0 / 6</text>
+<text x="1660" y="1075" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">safe</text>
+<text x="930" y="1102" font-size="15" fill="#1f2937" xml:space="preserve">Leases</text>
+<text x="1250" y="1102" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0 / 10</text>
+<text x="1480" y="1102" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0 / 6</text>
+<text x="1660" y="1102" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">safe</text>
+<text x="930" y="1129" font-size="15" fill="#1f2937" xml:space="preserve">Update cache on write</text>
+<text x="1250" y="1129" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1 / 10</text>
+<text x="1480" y="1129" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2 / 6</text>
+<text x="1660" y="1129" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">stale</text>
+<text x="930" y="1156" font-size="15" fill="#1f2937" xml:space="preserve">Versioned update</text>
+<text x="1250" y="1156" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0 / 10</text>
+<text x="1480" y="1156" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0 / 6</text>
+<text x="1660" y="1156" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">safe</text>
+<rect x="20" y="1226" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1256" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1239" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1256" font-size="18" fill="#4b5563" xml:space="preserve">LRU / before the crash</text>
+<rect x="413.7" y="1239" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="455.7" y="1256" font-size="18" fill="#4b5563" xml:space="preserve">LFU</text>
+<rect x="519.3" y="1239" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="561.3" y="1256" font-size="18" fill="#4b5563" xml:space="preserve">TinyLFU</text>
+<rect x="662.4" y="1239" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="704.4" y="1256" font-size="18" fill="#4b5563" xml:space="preserve">after the crash</text>
+<rect x="867.1" y="1239" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="909.1" y="1256" font-size="18" fill="#4b5563" xml:space="preserve">over capacity / stale</text>
+<rect x="1122" y="1239" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1164" y="1256" font-size="18" fill="#4b5563" xml:space="preserve">safe step</text>
+<rect x="1276.5" y="1239" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1318.5" y="1256" font-size="18" fill="#4b5563" xml:space="preserve">no cache</text>
+</svg>

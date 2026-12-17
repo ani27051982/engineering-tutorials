@@ -1,0 +1,57 @@
+{
+  "keys": 20000,
+  "spread": [
+    {
+      "vnodes": 1,
+      "min": 18,
+      "max": 8287,
+      "maxOverMeanPct": 331
+    },
+    {
+      "vnodes": 16,
+      "min": 1637,
+      "max": 3067,
+      "maxOverMeanPct": 123
+    },
+    {
+      "vnodes": 64,
+      "min": 2130,
+      "max": 3015,
+      "maxOverMeanPct": 121
+    },
+    {
+      "vnodes": 256,
+      "min": 2284,
+      "max": 2780,
+      "maxOverMeanPct": 111
+    }
+  ],
+  "before": {
+    "s0": 2410,
+    "s1": 2433,
+    "s2": 2258,
+    "s3": 2566,
+    "s4": 2130,
+    "s5": 3015,
+    "s6": 2879,
+    "s7": 2309
+  },
+  "after": {
+    "s0": 2268,
+    "s1": 2052,
+    "s2": 2061,
+    "s3": 2500,
+    "s4": 2038,
+    "s5": 2487,
+    "s6": 2712,
+    "s7": 2092,
+    "s8": 1790
+  },
+  "addShard": {
+    "moved": 1790,
+    "total": 20000,
+    "movedPct": 9,
+    "idealPct": 11.1
+  },
+  "moduloMovedPct": 88.9
+}

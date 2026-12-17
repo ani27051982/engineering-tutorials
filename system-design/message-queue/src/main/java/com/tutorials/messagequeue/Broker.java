@@ -8,6 +8,7 @@ import com.tutorials.messagequeue.log.RecordMetadata;
 import com.tutorials.messagequeue.log.RetentionPolicy;
 import com.tutorials.messagequeue.log.Topic;
 import com.tutorials.messagequeue.queue.VisibilityQueue;
+import com.tutorials.messagequeue.replication.ReplicationCluster;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
@@ -21,7 +22,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * SQS-style queues, all sharing one injected clock.
  *
  * <p>A real cluster spreads partitions over many brokers with replicas; one process is
- * enough to show every idea of the five examples.
+ * enough to show every idea of the five examples. The replicated topics of the "going
+ * deeper" part live in {@link #cluster()}: three simulated brokers in this process, with
+ * leaders, followers, an in-sync replica set and a high watermark per partition.
  *
  * @author Animesh Kumar Dubey
  */
@@ -31,6 +34,7 @@ public final class Broker {
     private final Map<String, Topic> topics = new ConcurrentHashMap<>();
     private final Map<String, ConsumerGroup> groups = new ConcurrentHashMap<>();
     private final Map<String, VisibilityQueue> queues = new ConcurrentHashMap<>();
+    private final ReplicationCluster cluster;
 
     /**
      * Creates an empty broker.
@@ -39,6 +43,7 @@ public final class Broker {
      */
     public Broker(Clock clock) {
         this.clock = clock;
+        this.cluster = new ReplicationCluster(3, clock::millis);
     }
 
     /**
@@ -194,6 +199,16 @@ public final class Broker {
             }
         }
         return deleted;
+    }
+
+    /** @return consumer groups by name, sorted */
+    public Map<String, ConsumerGroup> groups() {
+        return new TreeMap<>(groups);
+    }
+
+    /** @return the three-broker replicated cluster (going deeper: replication and failover) */
+    public ReplicationCluster cluster() {
+        return cluster;
     }
 
     /** @return the broker clock */

@@ -1,8 +1,9 @@
-# Same four targets as every other folder in the repo (see CONTRIBUTING.md).
+# Same targets as every other folder in the repo (see CONTRIBUTING.md), plus load-test.
+# Author: Animesh Kumar Dubey
 PYTHON ?= python3
 PYTEST = $(PYTHON) -m pytest
 
-.PHONY: test test-unit test-integration test-regression golden run run-all
+.PHONY: test test-unit test-integration test-regression golden run run-all load-test
 
 test: test-unit test-integration test-regression
 
@@ -20,14 +21,19 @@ test-regression:
 golden:
 	$(PYTHON) -m tests.regression.generate_golden
 
-# Start the product-catalog HTTP service on 127.0.0.1:8080 (Ctrl-C to stop).
+# Start the product-catalog HTTP service on 127.0.0.1:18005 (Ctrl-C to stop).
 run:
 	$(PYTHON) -m caching.http_service
+
+# Deterministic simulation on a virtual clock (policies, sizes, node loss,
+# retries), then a short real HTTP run on a free port that checks counters.
+load-test:
+	$(PYTHON) -m caching.loadtest
 
 # No demo here runs to completion, so run-all checks the server that `make run` starts.
 SERVE_PREP = true
 SERVE_CMD = $(PYTHON) -m caching.http_service
-SERVE_URL = http://127.0.0.1:8080/stats
+SERVE_URL = http://127.0.0.1:18005/metrics
 
 # Smoke check behind run-all: start the server in the background, wait up to
 # 20 s for SERVE_URL to answer 2xx on loopback, print OK, then stop it (the

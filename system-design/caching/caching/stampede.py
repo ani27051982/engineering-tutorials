@@ -125,9 +125,18 @@ class CoalescingLoader:
 
     def get(self, key: Hashable) -> Any:
         """Return the cached value or load it once for all concurrent callers."""
+        return self.get_with_source(key)[0]
+
+    def get_with_source(self, key: Hashable) -> tuple[Any, str]:
+        """Like :meth:`get`, also saying where the value came from.
+
+        The source is ``"hit"`` (cache), ``"load"`` (this caller ran the
+        loader as leader) or ``"shared"`` (this caller waited for another
+        caller's load). The HTTP service puts it in logs and metrics.
+        """
         value = self.cache.get(key, _MISSING)
         if value is not _MISSING:
-            return value
+            return value, "hit"
 
         def load() -> Any:
             # Double-check: between our miss and becoming leader, a previous
@@ -141,5 +150,5 @@ class CoalescingLoader:
                 self.cache.put(key, loaded)
             return loaded
 
-        value, _shared = self.flight.do(key, load)
-        return value
+        value, shared = self.flight.do(key, load)
+        return value, ("shared" if shared else "load")

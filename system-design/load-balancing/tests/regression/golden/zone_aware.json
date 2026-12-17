@@ -1,0 +1,36 @@
+{
+  "local_zone": "A",
+  "overprovisioning_factor": 1.4,
+  "rows": [
+    {
+      "healthy_backends_in_A": 3,
+      "local_share": 1,
+      "requests_by_zone": {
+        "A": 3000
+      }
+    },
+    {
+      "healthy_backends_in_A": 2,
+      "local_share": 0.933,
+      "requests_by_zone": {
+        "A": 2803,
+        "B": 197
+      }
+    },
+    {
+      "healthy_backends_in_A": 1,
+      "local_share": 0.467,
+      "requests_by_zone": {
+        "A": 1389,
+        "B": 1611
+      }
+    },
+    {
+      "healthy_backends_in_A": 0,
+      "local_share": 0,
+      "requests_by_zone": {
+        "B": 3000
+      }
+    }
+  ]
+}

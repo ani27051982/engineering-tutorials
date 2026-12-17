@@ -14,6 +14,10 @@
 //     httptest backends on 127.0.0.1, with passive health checks: backend c
 //     answers 500, is ejected after two failures, stays out during the
 //     cooldown, and comes back once it is healthy and the cooldown is over.
+//  3. The advanced proxy: retries with a retry budget hide a failing
+//     backend from clients, outlier detection ejects it after 3 failures in
+//     a row, and GET /metrics shows what happened; then the slow-start ramp
+//     of a new backend and zone-aware spill-over, computed by the library.
 //
 // The output is deterministic: the random source is seeded, the health
 // checker reads an injected clock that the demo moves forward by hand, and
@@ -45,7 +49,10 @@ func main() {
 
 func run() error {
 	strategies()
-	return proxyWithHealth()
+	if err := proxyWithHealth(); err != nil {
+		return err
+	}
+	return advanced()
 }
 
 // pool returns fresh backends so that each strategy starts from a clean
@@ -246,5 +253,102 @@ func proxyWithHealth() error {
 		return fmt.Errorf("c was not readmitted after the cooldown (request 11 went to %s)", servedBy[11])
 	}
 	fmt.Println("OK: c was ejected after 2 failures and readmitted after the cooldown")
+	return nil
+}
+
+func advanced() error {
+	fmt.Println("== advanced proxy: P2C, outlier ejection after 3 failures, 2 attempts per request, 20% retry budget, metrics")
+	var backends []*lb.Backend
+	for _, name := range []string{"a", "b", "c"} {
+		name := name
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			if name == "c" {
+				http.Error(w, "c is failing", http.StatusServiceUnavailable)
+				return
+			}
+			_, _ = io.WriteString(w, "hello from "+name)
+		}))
+		defer srv.Close()
+		be, err := lb.NewHTTPBackend(name, 1, srv.URL)
+		if err != nil {
+			return err
+		}
+		backends = append(backends, be)
+	}
+	clock := &manualClock{t: time.Unix(1_700_000_000, 0)}
+	oc := lb.DefaultOutlierConfig()
+	oc.Consecutive5xx = 3
+	oc.MaxEjectionPercent = 34
+	metrics := lb.NewProxyMetrics()
+	proxy, err := lb.NewProxy(lb.ProxyConfig{
+		Strategy: lb.NewRoundRobin(backends...),
+		Backends: backends,
+		Outlier:  lb.NewOutlierDetector(oc, clock.now, backends...),
+		Retry:    &lb.RetryPolicy{MaxAttempts: 2, Budget: lb.NewRetryBudget(0.2, 5, 20, clock.now)},
+		Metrics:  metrics,
+	})
+	if err != nil {
+		return err
+	}
+	front := httptest.NewServer(proxy.Handler())
+	defer front.Close()
+	client := front.Client()
+	var line []string
+	for i := 1; i <= 9; i++ {
+		resp, err := client.Get(front.URL + "/")
+		if err != nil {
+			return err
+		}
+		_, _ = io.Copy(io.Discard, resp.Body)
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			return fmt.Errorf("request %d: status %d, retries should have hidden c", i, resp.StatusCode)
+		}
+		line = append(line, fmt.Sprintf("%s(%s)", resp.Header.Get("X-Served-By"), resp.Header.Get("X-Attempts")))
+	}
+	fmt.Printf("9 requests, served-by(attempts): %s\n", strings.Join(line, " "))
+	fmt.Printf("every client got 200; c failed %v times, was ejected %v time(s), %v retries were made\n",
+		metrics.Requests.Value("c", "503"), metrics.Ejections.Value("c", "consecutive_5xx"), metrics.Retries.Value("retried"))
+	resp, err := client.Get(front.URL + "/metrics")
+	if err != nil {
+		return err
+	}
+	body, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	for _, l := range strings.Split(string(body), "\n") {
+		if strings.HasPrefix(l, "lb_upstream_requests_total") || strings.HasPrefix(l, "lb_ejections_total{") || strings.HasPrefix(l, "lb_backend_up{") {
+			fmt.Println("  /metrics:", l)
+		}
+	}
+	if metrics.Ejections.Value("c", "consecutive_5xx") != 1 {
+		return fmt.Errorf("c was not ejected")
+	}
+
+	pool := lb.NewPool(lb.PoolConfig{SlowStart: 30 * time.Second, SlowStartMinPercent: 10}, clock.now, backends[:2]...)
+	d := lb.NewBackend("d", 1)
+	pool.Add(d)
+	var ramp []string
+	for _, s := range []int{0, 6, 15, 24, 30} {
+		at := clock.t
+		clock.advance(time.Duration(s) * time.Second)
+		ramp = append(ramp, fmt.Sprintf("%ds=%.0f%%", s, 100*pool.SlowStartFactor(d)))
+		clock.t = at
+	}
+	fmt.Printf("slow start (30 s window, 10%% minimum), new backend d's weight: %s\n", strings.Join(ramp, " "))
+
+	var zoned []*lb.Backend
+	for i, z := range []string{"A", "A", "A", "B", "B", "B"} {
+		b := lb.NewBackend(fmt.Sprintf("%s%d", strings.ToLower(z), i%3+1), 1)
+		b.Zone = z
+		zoned = append(zoned, b)
+	}
+	za := lb.NewZoneAware("A", 1.4, rand.New(rand.NewPCG(3, 4)), zoned...)
+	var shares []string
+	for dead := 0; dead <= 3; dead++ {
+		alive := func(b *lb.Backend) bool { return !(b.Zone == "A" && int(b.Name[1]-'0') <= dead) }
+		shares = append(shares, fmt.Sprintf("%d/3 healthy=%.0f%%", 3-dead, 100*za.LocalShare(alive)))
+	}
+	fmt.Printf("zone-aware (proxy in zone A, overprovisioning 1.4), share kept in A: %s\n", strings.Join(shares, ", "))
+	fmt.Println("OK: retries hid the failing backend, outlier detection ejected it, metrics recorded both")
 	return nil
 }

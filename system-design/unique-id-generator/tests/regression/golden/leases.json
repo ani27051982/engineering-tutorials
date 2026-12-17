@@ -1,0 +1,84 @@
+{
+  "consistency": {
+    "compare_and_set_workers": [
+      0,
+      1
+    ],
+    "stale_replica_duplicates_of_50": 50,
+    "stale_replica_workers": [
+      0,
+      0
+    ]
+  },
+  "gc_pause": {
+    "a_ids": 2,
+    "a_last_timestamp_ms": 1332,
+    "c_first_timestamp_ms": 1500,
+    "c_ids": 6,
+    "distinct": 8,
+    "fence_ms": 1333,
+    "without_fence_duplicates_of_100": 100
+  },
+  "renew_every_ms": 333,
+  "store_outage": {
+    "back": {
+      "t_ms": 5892,
+      "valid_from_ms": 4165,
+      "worker": 0
+    },
+    "first_refused_ms": 2998,
+    "first_retries_at_ms": [
+      2342,
+      2369,
+      2521,
+      2558,
+      3208,
+      4028
+    ],
+    "keeper": {
+      "acquired": 2,
+      "failures": 7,
+      "fenced": 1,
+      "renewed": 6
+    },
+    "last_id_before_refusals_ms": 2997,
+    "renew_retries": 7,
+    "unreachable_ms": [
+      2000,
+      5000
+    ]
+  },
+  "trace": [
+    {
+      "event": "acquire: worker 0, token 1, valid [0, 1000) ms",
+      "t_ms": 0,
+      "who": "A"
+    },
+    {
+      "event": "renew: expires at 1333 ms",
+      "t_ms": 333,
+      "who": "A"
+    },
+    {
+      "event": "makes an ID at 1,332 ms, then pauses for 2 s (GC) before answering",
+      "t_ms": 1332,
+      "who": "A"
+    },
+    {
+      "event": "acquire: worker 0 (A's lease expired), token 2, valid from 1333 ms",
+      "t_ms": 1500,
+      "who": "C"
+    },
+    {
+      "event": "wakes; next ID refused: lease expired at 1767312001333, id would carry 1767312003332",
+      "t_ms": 3332,
+      "who": "A"
+    },
+    {
+      "event": "renew with token 1: Fenced",
+      "t_ms": 3332,
+      "who": "A"
+    }
+  ],
+  "ttl_ms": 1000
+}

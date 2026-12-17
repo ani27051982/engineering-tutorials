@@ -47,8 +47,10 @@ func (l *SlidingWindowLog) Allow(key string) Decision {
 		// The oldest entry leaving the window frees the next slot.
 		// Rejected requests are deliberately NOT logged: logging them would
 		// let a client that keeps retrying lock itself out forever.
-		return Decision{Limit: l.limit, RetryAfter: s.times[0].Add(l.window).Sub(now)}
+		return Decision{Limit: l.limit, RetryAfter: s.times[0].Add(l.window).Sub(now),
+			Reset: s.times[len(s.times)-1].Add(l.window).Sub(now)}
 	}
 	s.times = append(s.times, now)
-	return Decision{Allowed: true, Limit: l.limit, Remaining: l.limit - len(s.times)}
+	// The whole limit is back once the newest entry (this one) slides out.
+	return Decision{Allowed: true, Limit: l.limit, Remaining: l.limit - len(s.times), Reset: l.window}
 }

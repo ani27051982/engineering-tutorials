@@ -106,6 +106,6 @@ def serve_in_background(server: ThreadingHTTPServer, poll_interval: float = 0.05
 if __name__ == "__main__":  # pragma: no cover - manual demo
     from sharding.consistent_hash import ConsistentHashRing
 
-    srv = make_server(ShardedKeyValueStore(ConsistentHashRing(["db-a", "db-b", "db-c"])), port=8081)
-    print("serving on http://127.0.0.1:8081/kv/<key> and /shards  (Ctrl-C to stop)")
+    srv = make_server(ShardedKeyValueStore(ConsistentHashRing(["db-a", "db-b", "db-c"])), port=18006)
+    print("serving on http://127.0.0.1:18006/kv/<key> and /shards  (Ctrl-C to stop)")
     srv.serve_forever()

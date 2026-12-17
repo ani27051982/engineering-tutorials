@@ -1,0 +1,61 @@
+{
+  "config": {
+    "base_ejection_s": 30,
+    "consecutive_5xx": 5,
+    "interval_s": 10,
+    "max_ejection_percent": 50,
+    "success_rate_minimum_hosts": 5,
+    "success_rate_request_volume": 100,
+    "success_rate_stdev_factor": 1.9
+  },
+  "max_ejection_percent_34_all_3_failing": {
+    "ejected": [
+      "a"
+    ],
+    "skipped": 2
+  },
+  "requests_sent": {
+    "a": 202,
+    "b": 400,
+    "c": 2000,
+    "d": 2000,
+    "e": 2000,
+    "f": 2000
+  },
+  "small_pool_4_hosts_d_fails_60pct": {
+    "success_rate_only": {},
+    "with_failure_percentage_50": {
+      "failure_percentage": 1
+    }
+  },
+  "timeline": [
+    {
+      "at_s": 0.04,
+      "backend": "a",
+      "reason": "consecutive_5xx",
+      "times_ejected": 1,
+      "until_s": 30.04
+    },
+    {
+      "at_s": 10,
+      "backend": "b",
+      "reason": "success_rate",
+      "times_ejected": 1,
+      "until_s": 40
+    },
+    {
+      "at_s": 30.08,
+      "backend": "a",
+      "reason": "consecutive_5xx",
+      "times_ejected": 2,
+      "until_s": 90.08
+    },
+    {
+      "at_s": 50,
+      "backend": "b",
+      "reason": "success_rate",
+      "times_ejected": 2,
+      "until_s": 110
+    }
+  ]
+}

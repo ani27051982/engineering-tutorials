@@ -1,6 +1,8 @@
 // Package scenarios holds the deterministic timelines behind the regression
 // golden files. cmd/golden writes their output to tests/regression/golden
 // and the regression tests replay them, so both always use the same script.
+// The single-limiter timelines live here; the distributed load-test
+// scenarios come from package sim (the same numbers make load-test prints).
 //
 // Author: Animesh Kumar Dubey
 package scenarios
@@ -9,6 +11,7 @@ import (
 	"time"
 
 	ratelimit "tutorials/system-design/rate-limiting"
+	"tutorials/system-design/rate-limiting/sim"
 )
 
 // Start is the fixed start time of every timeline, aligned to a minute.
@@ -99,5 +102,8 @@ func All() map[string]any {
 		}
 	}
 	out["summary_allowed_counts"] = map[string]any{"events": len(Timeline()), "allowed": summary}
+	for name, v := range sim.RunAll().Golden() {
+		out[name] = v
+	}
 	return out
 }

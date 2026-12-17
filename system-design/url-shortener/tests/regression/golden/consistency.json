@@ -1,0 +1,33 @@
+[
+  {
+    "policy": "replica",
+    "lagBefore": 1,
+    "foundBeforeReplication": false,
+    "foundAfterReplication": true,
+    "primaryFallbacks": 0,
+    "nodeReads": {
+      "follower": 2
+    }
+  },
+  {
+    "policy": "replica-fallback",
+    "lagBefore": 1,
+    "foundBeforeReplication": true,
+    "foundAfterReplication": true,
+    "primaryFallbacks": 1,
+    "nodeReads": {
+      "follower": 2,
+      "primary": 1
+    }
+  },
+  {
+    "policy": "primary",
+    "lagBefore": 1,
+    "foundBeforeReplication": true,
+    "foundAfterReplication": true,
+    "primaryFallbacks": 0,
+    "nodeReads": {
+      "primary": 2
+    }
+  }
+]

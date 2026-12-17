@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1310" viewBox="0 0 1800 1310" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Rate limiting at scale: a fleet sharing one limit">
+<title>Rate limiting at scale: a fleet sharing one limit</title>
+<rect x="0" y="0" width="1800" height="1310" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Rate limiting at scale: a fleet sharing one limit</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Numbers read from rate-limiting/tests/regression/golden/: the virtual-clock load test, the sync accuracy grid, the store outage and partitioning.</text>
+<rect x="20" y="140" width="870" height="500" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. One request through a gateway node</text>
+<rect x="40" y="190" width="290" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="185" y="227.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Global level</text>
+<text x="185" y="252.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">fair share or split</text>
+<text x="185" y="276.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">local, no store call</text>
+<rect x="40" y="340" width="290" height="130" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="185" y="375.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Guard</text>
+<text x="185" y="400.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">timeout + breaker</text>
+<text x="185" y="424.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">fail open / closed /</text>
+<text x="185" y="448.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">local</text>
+<rect x="470" y="190" width="400" height="140" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="670" y="242.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">One Lua-style script</text>
+<text x="670" y="267.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">GCRA on tenant, user and</text>
+<text x="670" y="291.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">endpoint: all or nothing</text>
+<rect x="470" y="370" width="400" height="100" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="670" y="414.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Shard owning slot of {acme}</text>
+<text x="670" y="439.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">16,384 slots, CRC16(hash tag)</text>
+<polyline points="185,300 185,330" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="185,340 178.5,325.4 191.5,325.4" fill="#646e7d"/>
+<rect x="143.4" y="307" width="83.2" height="26" rx="6" fill="#ffffff"/>
+<text x="185" y="326" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">peek ok</text>
+<polyline points="330,420 460,420" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="470,420 455.4,426.5 455.4,413.5" fill="#646e7d"/>
+<rect x="378.5" y="427" width="42.9" height="26" rx="6" fill="#ffffff"/>
+<text x="400" y="446" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">call</text>
+<polyline points="670,330 670,360" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="670,370 663.5,355.4 676.5,355.4" fill="#646e7d"/>
+<rect x="630.1" y="337" width="79.7" height="26" rx="6" fill="#ffffff"/>
+<text x="670" y="356" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">runs on</text>
+<polyline points="470,245 340,245" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="330,245 344.6,238.5 344.6,251.5" fill="#646e7d"/>
+<rect x="319.5" y="212" width="161.1" height="26" rx="6" fill="#ffffff"/>
+<text x="400" y="231" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">allowed: commit</text>
+<text x="40" y="509" font-size="16" fill="#4b5563" xml:space="preserve">Adding a fifth shard to four moved 3,276 slots (20%) and 229 of 1,000 tenants with their state: 0</text>
+<text x="40" y="533" font-size="16" fill="#4b5563" xml:space="preserve">decisions changed. With 8 shards the hot tenant's shard took 4.0x the mean load; limiting hot keys</text>
+<text x="40" y="557" font-size="16" fill="#4b5563" xml:space="preserve">locally cut that to 2.2x.</text>
+<rect x="910" y="140" width="870" height="500" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">2. Six approaches, 8 nodes, 20 bursty tenants, 30 s (load_test.json)</text>
+<text x="930" y="191" font-size="16" fill="#4b5563" xml:space="preserve">Store calls per second (left) and p99 added latency (right); accuracy against an exact limiter.</text>
+<text x="930" y="229" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">local-split: accuracy 84.2%, worst 1 s 97%</text>
+<rect x="930" y="240" width="3" height="26" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="941" y="258" font-size="15" fill="#4b5563" xml:space="preserve">0/s</text>
+<rect x="1390" y="240" width="3" height="26" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1401" y="258" font-size="15" fill="#4b5563" xml:space="preserve">2 us</text>
+<text x="930" y="297" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">central-counter: accuracy 100.0%, worst 1 s 185%</text>
+<rect x="930" y="308" width="300" height="26" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1238" y="326" font-size="15" fill="#4b5563" xml:space="preserve">8,838/s</text>
+<rect x="1390" y="308" width="220" height="26" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1618" y="326" font-size="15" fill="#4b5563" xml:space="preserve">1,041 us</text>
+<text x="930" y="365" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">local-sync-100ms: accuracy 100.8%, worst 1 s 130%</text>
+<rect x="930" y="376" width="53.8" height="26" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="991.8" y="394" font-size="15" fill="#4b5563" xml:space="preserve">1,586/s</text>
+<rect x="1390" y="376" width="3" height="26" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1401" y="394" font-size="15" fill="#4b5563" xml:space="preserve">2 us</text>
+<text x="930" y="433" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">central-gcra: accuracy 100.0%, worst 1 s 100%</text>
+<rect x="930" y="444" width="300" height="26" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1238" y="462" font-size="15" fill="#4b5563" xml:space="preserve">8,838/s</text>
+<rect x="1390" y="444" width="220" height="26" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1618" y="462" font-size="15" fill="#4b5563" xml:space="preserve">1,041 us</text>
+<text x="930" y="501" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">central-gcra-deny-cache: accuracy 100.0%, worst 1 s 100%</text>
+<rect x="930" y="512" width="232.6" height="26" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1170.6" y="530" font-size="15" fill="#4b5563" xml:space="preserve">6,852/s</text>
+<rect x="1390" y="512" width="206.5" height="26" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1604.5" y="530" font-size="15" fill="#4b5563" xml:space="preserve">977 us</text>
+<text x="930" y="569" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">hybrid-hot-keys-local: accuracy 100.0%, worst 1 s 114%</text>
+<rect x="930" y="580" width="143.1" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1081.1" y="598" font-size="15" fill="#4b5563" xml:space="preserve">4,215/s</text>
+<rect x="1390" y="580" width="183.7" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1581.7" y="598" font-size="15" fill="#4b5563" xml:space="preserve">869 us</text>
+<rect x="20" y="660" width="870" height="560" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="688" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Local buckets with sync (distributed_accuracy.json)</text>
+<text x="40" y="711" font-size="16" fill="#4b5563" xml:space="preserve">Worst 1 s of one tenant as % of what one exact limiter allows (rate + burst). Optimistic nodes each</text>
+<text x="40" y="735" font-size="16" fill="#4b5563" xml:space="preserve">spend what is left; split nodes take 1/N.</text>
+<text x="40" y="775" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">1 node</text>
+<text x="40" y="805" font-size="15" fill="#4b5563" xml:space="preserve">sync 10 ms</text>
+<rect x="170" y="788" width="133.1" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="311.1" y="805" font-size="15" fill="#4b5563" xml:space="preserve">100%  (split: 100%, accuracy 100%)</text>
+<text x="40" y="839" font-size="15" fill="#4b5563" xml:space="preserve">sync 100 ms</text>
+<rect x="170" y="822" width="136.3" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="314.3" y="839" font-size="15" fill="#4b5563" xml:space="preserve">102%  (split: 102%, accuracy 100%)</text>
+<text x="40" y="873" font-size="15" fill="#4b5563" xml:space="preserve">sync 1000 ms</text>
+<rect x="170" y="856" width="154.9" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="332.9" y="873" font-size="15" fill="#4b5563" xml:space="preserve">116%  (split: 116%, accuracy 101%)</text>
+<text x="40" y="913" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">4 nodes</text>
+<text x="40" y="943" font-size="15" fill="#4b5563" xml:space="preserve">sync 10 ms</text>
+<rect x="170" y="926" width="135.9" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="313.9" y="943" font-size="15" fill="#4b5563" xml:space="preserve">102%  (split: 101%, accuracy 100%)</text>
+<text x="40" y="977" font-size="15" fill="#4b5563" xml:space="preserve">sync 100 ms</text>
+<rect x="170" y="960" width="162.1" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="340.1" y="977" font-size="15" fill="#4b5563" xml:space="preserve">122%  (split: 107%, accuracy 100%)</text>
+<text x="40" y="1011" font-size="15" fill="#4b5563" xml:space="preserve">sync 1000 ms</text>
+<rect x="170" y="994" width="412" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="590" y="1011" font-size="15" fill="#4b5563" xml:space="preserve">310%  (split: 113%, accuracy 96%)</text>
+<text x="40" y="1051" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">16 nodes</text>
+<text x="40" y="1081" font-size="15" fill="#4b5563" xml:space="preserve">sync 10 ms</text>
+<rect x="170" y="1064" width="134.3" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="312.3" y="1081" font-size="15" fill="#4b5563" xml:space="preserve">101%  (split: 99%, accuracy 100%)</text>
+<text x="40" y="1115" font-size="15" fill="#4b5563" xml:space="preserve">sync 100 ms</text>
+<rect x="170" y="1098" width="152.5" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="330.5" y="1115" font-size="15" fill="#4b5563" xml:space="preserve">115%  (split: 107%, accuracy 91%)</text>
+<text x="40" y="1149" font-size="15" fill="#4b5563" xml:space="preserve">sync 1000 ms</text>
+<rect x="170" y="1132" width="420" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="598" y="1149" font-size="15" fill="#4b5563" xml:space="preserve">316%  (split: 112%, accuracy 83%)</text>
+<rect x="910" y="660" width="870" height="560" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="928" y="688" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">4. Store down from 10 s to 15 s of 30 s (fail_modes.json)</text>
+<text x="930" y="711" font-size="16" fill="#4b5563" xml:space="preserve">Central GCRA on 8 nodes. Over-admission is against the exact limiter; latency is what the limiter adds</text>
+<text x="930" y="735" font-size="16" fill="#4b5563" xml:space="preserve">to every request.</text>
+<text x="930" y="786" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">1 s timeout, no breaker, fail open</text>
+<rect x="930" y="800" width="250.2" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1188.2" y="817" font-size="15" fill="#4b5563" xml:space="preserve">over-admit +13.9%</text>
+<rect x="1400" y="800" width="200" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1608" y="817" font-size="15" fill="#4b5563" xml:space="preserve">p99 1,000,002 us</text>
+<text x="930" y="846" font-size="15" fill="#4b5563" xml:space="preserve">breaker opened 0 times, 0 calls skipped</text>
+<text x="930" y="890" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">5 ms timeout + breaker, fail open</text>
+<rect x="930" y="904" width="255.6" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1193.6" y="921" font-size="15" fill="#4b5563" xml:space="preserve">over-admit +14.2%</text>
+<rect x="1400" y="904" width="3" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1411" y="921" font-size="15" fill="#4b5563" xml:space="preserve">p99 1,005 us</text>
+<text x="930" y="950" font-size="15" fill="#4b5563" xml:space="preserve">breaker opened 80 times, 42,438 calls skipped</text>
+<text x="930" y="994" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">5 ms timeout + breaker, fail closed</text>
+<rect x="930" y="1008" width="3" height="24" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="941" y="1025" font-size="15" fill="#4b5563" xml:space="preserve">over-admit -16.9%</text>
+<rect x="1400" y="1008" width="3" height="24" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1411" y="1025" font-size="15" fill="#4b5563" xml:space="preserve">p99 1,005 us</text>
+<text x="930" y="1054" font-size="15" fill="#4b5563" xml:space="preserve">breaker opened 80 times, 42,438 calls skipped</text>
+<text x="930" y="1098" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">5 ms timeout + breaker, fail local</text>
+<rect x="930" y="1112" width="3" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="941" y="1129" font-size="15" fill="#4b5563" xml:space="preserve">over-admit -2.0%</text>
+<rect x="1400" y="1112" width="3" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1411" y="1129" font-size="15" fill="#4b5563" xml:space="preserve">p99 1,005 us</text>
+<text x="930" y="1158" font-size="15" fill="#4b5563" xml:space="preserve">breaker opened 80 times, 42,438 calls skipped</text>
+<rect x="20" y="1246" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1276" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1259" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="182.5" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">central counter / optimistic sync</text>
+<rect x="503.2" y="1259" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="545.2" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">central GCRA</text>
+<rect x="694.4" y="1259" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="736.4" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">local sync</text>
+<rect x="855.4" y="1259" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="897.4" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">hybrid / fail local</text>
+<rect x="1077.2" y="1259" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1119.2" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">fails the limit</text>
+<rect x="1266.6" y="1259" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1308.6" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">local only</text>
+</svg>

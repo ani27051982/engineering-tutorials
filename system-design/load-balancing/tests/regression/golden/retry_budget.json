@@ -1,0 +1,29 @@
+{
+  "allowed": 16,
+  "burst": 10,
+  "denied": 4,
+  "log": [
+    "t=0s retry 1: allowed",
+    "t=0s retry 2: allowed",
+    "t=0s retry 3: allowed",
+    "t=0s retry 4: allowed",
+    "t=0s retry 5: denied",
+    "t=0s retry 6: denied",
+    "t=1.5s retry 1: allowed",
+    "t=1.5s retry 2: allowed",
+    "t=1.5s retry 3: allowed",
+    "t=1.5s retry 4: allowed",
+    "t=1.5s retry 5: allowed",
+    "t=1.5s retry 6: allowed",
+    "t=1.5s retry 7: allowed",
+    "t=1.5s retry 8: allowed",
+    "t=1.5s retry 9: allowed",
+    "t=1.5s retry 10: allowed",
+    "t=1.5s retry 11: allowed",
+    "t=1.5s retry 12: allowed",
+    "t=1.5s retry 13: denied",
+    "t=1.5s retry 14: denied"
+  ],
+  "min_per_second": 2,
+  "ratio": 0.2
+}

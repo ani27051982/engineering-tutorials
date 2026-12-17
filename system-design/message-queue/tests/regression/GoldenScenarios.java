@@ -53,6 +53,11 @@ final class GoldenScenarios {
         scenarios.put("redelivery", GoldenScenarios::redelivery);
         scenarios.put("retention", GoldenScenarios::retention);
         scenarios.put("visibility_queue", GoldenScenarios::visibilityQueue);
+        // Going deeper: replication, idempotent producer, segment indexes, load simulation.
+        scenarios.put("replication", AdvancedGoldenScenarios::replication);
+        scenarios.put("idempotence", AdvancedGoldenScenarios::idempotence);
+        scenarios.put("offset_index", AdvancedGoldenScenarios::offsetIndex);
+        scenarios.put("load_test", AdvancedGoldenScenarios::loadTest);
         return scenarios;
     }
 

@@ -1285,8 +1285,9 @@ def load_plugins() -> None:
     Each case study added after the first six keeps its two diagrams in its own
     module, so lessons can be added without editing this file. A module imports
     the drawing helpers from here (``from render_diagrams import Canvas, box, ...``)
-    and defines ``PATTERN`` (the folder name) and ``DIAGRAMS`` (a dict with the
-    ``architecture`` and ``algorithms`` builders).
+    and defines ``PATTERN`` (the folder under ``system-design/``, which may be
+    nested such as ``patterns/saga``) and ``DIAGRAMS`` (a dict from image name
+    to builder, usually ``architecture`` and ``algorithms``).
     """
     import importlib.util
 
@@ -1299,9 +1300,14 @@ def load_plugins() -> None:
         spec = importlib.util.spec_from_file_location(f"diagrams.{path.stem}", path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        if module.PATTERN in DIAGRAMS:
-            raise SystemExit(f"{path.name}: pattern {module.PATTERN!r} already has diagrams")
-        DIAGRAMS[module.PATTERN] = module.DIAGRAMS
+        # A pattern may get extra diagrams from a second module (for example
+        # ``caching_advanced.py`` adds ``docs/scaling.png`` to ``caching``), but
+        # two modules may never define the same image.
+        existing = DIAGRAMS.setdefault(module.PATTERN, {})
+        clash = sorted(set(existing) & set(module.DIAGRAMS))
+        if clash:
+            raise SystemExit(f"{path.name}: pattern {module.PATTERN!r} already has diagrams {clash}")
+        existing.update(module.DIAGRAMS)
 
 
 def main(argv=None) -> int:

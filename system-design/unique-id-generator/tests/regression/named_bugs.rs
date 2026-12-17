@@ -239,3 +239,284 @@ fn regression_zero_segment_size_loops_forever() {
         TicketError::EmptySegment
     );
 }
+
+// ---------------------------------------------------------------------------
+// Running it at scale
+// ---------------------------------------------------------------------------
+
+mod scale {
+    use idgen::clock::FakeClock;
+    use idgen::fleet::{Fleet, FleetConfig, Policy};
+    use idgen::lease::LeaseStore;
+    use idgen::node::{IdNode, Layout, NodeError, Rollback};
+    use idgen::snowflake::TUTORIAL_EPOCH_MS;
+    use std::collections::HashSet;
+    use std::sync::Arc;
+
+    const T0: u64 = TUTORIAL_EPOCH_MS + 86_400_000;
+
+    fn fleet_cfg(policy: Policy) -> FleetConfig {
+        FleetConfig {
+            layout: Layout::SNOWFLAKE,
+            epoch_ms: TUTORIAL_EPOCH_MS,
+            strategy: Rollback::Wait { max_ms: 10 },
+            ttl_ms: 10_000,
+            policy,
+            request_cost_us: 20,
+            id_cost_us: 1,
+        }
+    }
+
+    /// Bug: the lease was checked against the wall clock *before* the
+    /// generator ran, so a holder that paused between the check and the
+    /// ID went on issuing after its lease had passed to someone else.
+    /// The fence must be on the timestamp the ID carries.
+    #[test]
+    fn regression_paused_holder_issues_after_its_lease_passed_on() {
+        let mut store = LeaseStore::new(4, 1_000);
+        let la = store.acquire("a", T0).unwrap();
+        let clock = Arc::new(FakeClock::new(T0 + 999));
+        let mut a = IdNode::new(
+            clock.clone(),
+            TUTORIAL_EPOCH_MS,
+            Layout::SNOWFLAKE,
+            0,
+            la.worker,
+            Rollback::Refuse,
+        )
+        .unwrap();
+        a.assign(la.worker, la.valid_from_ms, la.expires_ms)
+            .unwrap();
+        assert!(a.next_id().is_ok());
+        clock.set(T0 + 1_000); // the pause ends exactly at the expiry
+        assert_eq!(
+            a.next_id(),
+            Err(NodeError::LeaseExpired {
+                ts_ms: T0 + 1_000,
+                expires_ms: T0 + 1_000
+            })
+        );
+    }
+
+    /// Bug: a borrowed (logical) timestamp ran past the lease's expiry while
+    /// the wall clock was still inside it, overlapping the next holder.
+    #[test]
+    fn regression_borrowed_timestamp_crosses_the_lease_expiry() {
+        let clock = Arc::new(FakeClock::new(T0 + 10));
+        let l = Layout::new(41, 5, 12, 5).unwrap(); // 32 IDs per ms
+        let mut n = IdNode::new(
+            clock.clone(),
+            TUTORIAL_EPOCH_MS,
+            l,
+            0,
+            1,
+            Rollback::Borrow { max_ahead_ms: 100 },
+        )
+        .unwrap();
+        n.assign(1, T0, T0 + 12).unwrap();
+        n.next_id().unwrap();
+        clock.rewind(5); // wall clock at T0 + 5, well inside the lease
+        let mut last = Ok(0);
+        for _ in 0..100 {
+            last = n.next_id();
+            if last.is_err() {
+                break;
+            }
+        }
+        assert!(matches!(last, Err(NodeError::LeaseExpired { ts_ms, .. }) if ts_ms == T0 + 12));
+    }
+
+    /// Bug: worker numbers were claimed by reading a replica and writing
+    /// blindly; two processes got the same number. Claims must be a
+    /// compare-and-set on the leader.
+    #[test]
+    fn regression_stale_replica_grants_one_worker_twice() {
+        let mut s = LeaseStore::new(8, 1_000);
+        let view = s.snapshot();
+        let a = s.claim_from_snapshot(&view, "a", T0).unwrap();
+        let b = s.claim_from_snapshot(&view, "b", T0).unwrap();
+        assert_eq!(a.worker, b.worker, "the anomaly the stale path allows");
+        let mut s = LeaseStore::new(8, 1_000);
+        let a = s.acquire("a", T0).unwrap();
+        let b = s.acquire("b", T0).unwrap();
+        assert_ne!(a.worker, b.worker, "the compare-and-set path");
+    }
+
+    /// Bug: a released worker number was handed out with no fence, so the
+    /// next holder (whose clock was 3 ms behind) reissued the old holder's
+    /// last IDs.
+    #[test]
+    fn regression_released_worker_reissues_the_old_holders_last_ids() {
+        let mut s = LeaseStore::new(1, 60_000);
+        let ca = Arc::new(FakeClock::new(T0 + 100));
+        let la = s.acquire("a", T0).unwrap();
+        let mut a = IdNode::new(
+            ca.clone(),
+            TUTORIAL_EPOCH_MS,
+            Layout::SNOWFLAKE,
+            0,
+            0,
+            Rollback::Refuse,
+        )
+        .unwrap();
+        a.assign(0, la.valid_from_ms, la.expires_ms).unwrap();
+        let old: HashSet<u64> = (0..10).map(|_| a.next_id().unwrap()).collect();
+        s.release(&la, a.issued_below_ms().unwrap()).unwrap();
+        let lb = s.acquire("b", T0 + 100).unwrap();
+        assert_eq!(lb.valid_from_ms, T0 + 101);
+        let cb = Arc::new(FakeClock::new(T0 + 97)); // b's clock is behind
+        let mut b = IdNode::new(
+            cb,
+            TUTORIAL_EPOCH_MS,
+            Layout::SNOWFLAKE,
+            0,
+            0,
+            Rollback::Refuse,
+        )
+        .unwrap();
+        b.assign(0, lb.valid_from_ms, lb.expires_ms).unwrap();
+        for _ in 0..10 {
+            assert!(!old.contains(&b.next_id().unwrap()));
+        }
+    }
+
+    /// Bug: the round-robin turn counter was shared by all datacenters, so
+    /// with clients alternating between two datacenters each one only ever
+    /// used half its nodes.
+    #[test]
+    fn regression_round_robin_counter_shared_across_datacenters() {
+        let mut f = Fleet::new(fleet_cfg(Policy::RoundRobin), &[4, 4], T0).unwrap();
+        let mut used = HashSet::new();
+        for k in 0..16u64 {
+            used.insert(f.route((k % 2) as usize, k, T0 * 1_000, &[]).unwrap());
+        }
+        assert_eq!(used.len(), 8, "every node of both datacenters gets turns");
+    }
+
+    /// Bug: least-loaded routing broke ties by taking the first node, so at
+    /// low load one node took all the traffic and the rest stayed idle.
+    #[test]
+    fn regression_least_loaded_ties_always_pick_the_first_node() {
+        let c = fleet_cfg(Policy::LeastLoaded);
+        let mut f = Fleet::new(c, &[4], T0).unwrap();
+        for k in 0..40u64 {
+            let at = T0 * 1_000 + k * 1_000; // one request per ms: every node idle
+            let n = f.route(0, k, at, &[]).unwrap();
+            f.node_mut(n).serve(at, 1, &c);
+        }
+        assert!(f.nodes().all(|n| n.served == 10), "ties rotate");
+    }
+
+    /// Bug: the "wait" strategy slept through any clock step, so a 10
+    /// minute NTP correction hung the node for 10 minutes. It must refuse
+    /// steps longer than its limit.
+    #[test]
+    fn regression_wait_strategy_hangs_on_a_long_clock_step() {
+        let clock = Arc::new(FakeClock::new(T0));
+        let mut n = IdNode::new(
+            clock.clone(),
+            TUTORIAL_EPOCH_MS,
+            Layout::SNOWFLAKE,
+            0,
+            0,
+            Rollback::Wait { max_ms: 10 },
+        )
+        .unwrap();
+        n.next_id().unwrap();
+        clock.rewind(600_000);
+        assert!(matches!(
+            n.next_id(),
+            Err(NodeError::ClockMovedBackwards { .. })
+        ));
+        assert_eq!(clock.slept_ms(), 0);
+    }
+
+    /// Bug: a spare worker number went back on the list after use, so a
+    /// second clock step switched to it again and repeated its IDs.
+    #[test]
+    fn regression_spare_worker_reused_after_a_second_step() {
+        let clock = Arc::new(FakeClock::new(T0));
+        let mut n = IdNode::new(
+            clock.clone(),
+            TUTORIAL_EPOCH_MS,
+            Layout::SNOWFLAKE,
+            0,
+            0,
+            Rollback::SpareWorker,
+        )
+        .unwrap()
+        .with_spares(vec![5])
+        .unwrap();
+        let mut seen = HashSet::new();
+        seen.insert(n.next_id().unwrap());
+        clock.rewind(3);
+        seen.insert(n.next_id().unwrap()); // switches to worker 5
+        clock.rewind(3);
+        assert!(n.next_id().is_err(), "no spare left: refuse, never reuse");
+        assert_eq!((n.worker(), seen.len()), (5, 2));
+    }
+}
+
+mod observability {
+    use idgen::clock::FakeClock;
+    use idgen::http::Request;
+    use idgen::rng::{Rng, SplitMix64};
+    use idgen::server::{IdService, ServiceConfig};
+    use idgen::snowflake::TUTORIAL_EPOCH_MS;
+    use std::sync::Arc;
+
+    fn get(s: &IdService, path: &str) -> u16 {
+        s.handle(&Request {
+            method: "GET".into(),
+            path: path.into(),
+            query: vec![],
+            headers: vec![],
+            body: vec![],
+        })
+        .status
+    }
+
+    fn service(clock: Arc<FakeClock>) -> IdService {
+        IdService::new(ServiceConfig {
+            clock,
+            rng: Box::new(|| Box::new(SplitMix64::new(1)) as Box<dyn Rng>),
+            epoch_ms: TUTORIAL_EPOCH_MS,
+            datacenter: 0,
+            worker: 0,
+            segment_size: 10,
+        })
+        .unwrap()
+    }
+
+    /// Bug: every refused call during one clock step counted as a new
+    /// rollback event, so one NTP step looked like hundreds and paged.
+    #[test]
+    fn regression_one_clock_step_counted_as_many_rollback_events() {
+        let clock = Arc::new(FakeClock::new(TUTORIAL_EPOCH_MS + 1_000));
+        let s = service(clock.clone());
+        get(&s, "/snowflake");
+        clock.rewind(100);
+        for _ in 0..50 {
+            assert_eq!(get(&s, "/snowflake"), 503);
+        }
+        assert_eq!(s.metrics().clock_rollbacks.get(), 1);
+        assert_eq!(s.metrics().clock_rollback_refusals.get(), 50);
+    }
+
+    /// Bug: the request path was used as a metric label, so a scanner
+    /// requesting random paths created unbounded time series.
+    #[test]
+    fn regression_random_paths_create_unbounded_metric_labels() {
+        let s = service(Arc::new(FakeClock::new(TUTORIAL_EPOCH_MS)));
+        for i in 0..100 {
+            get(&s, &format!("/scan/{i}"));
+        }
+        let text = s.render_metrics();
+        let series = text
+            .lines()
+            .filter(|l| l.starts_with("idgen_requests_total{"))
+            .count();
+        assert_eq!(series, 1);
+        assert!(text.contains("idgen_requests_total{endpoint=\"other\",status=\"404\"} 100\n"));
+    }
+}

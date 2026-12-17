@@ -1,0 +1,140 @@
+{
+  "failover": {
+    "client_dc": 0,
+    "dc0_down_id_dc": 1,
+    "local_id_dc": 0
+  },
+  "ksort_by_skew": {
+    "datacenters": 2,
+    "ids": 4000,
+    "interval_us": 50,
+    "nodes": 8,
+    "rows": [
+      {
+        "ids": 4000,
+        "late_ids": 0,
+        "late_pct": 0.0,
+        "max_displacement": 16,
+        "max_lag_ms": 0,
+        "skew_spread_ms": 0
+      },
+      {
+        "ids": 4000,
+        "late_ids": 2600,
+        "late_pct": 65.0,
+        "max_displacement": 33,
+        "max_lag_ms": 2,
+        "skew_spread_ms": 1
+      },
+      {
+        "ids": 4000,
+        "late_ids": 2999,
+        "late_pct": 75.0,
+        "max_displacement": 55,
+        "max_lag_ms": 4,
+        "skew_spread_ms": 2
+      },
+      {
+        "ids": 4000,
+        "late_ids": 3399,
+        "late_pct": 85.0,
+        "max_displacement": 122,
+        "max_lag_ms": 10,
+        "skew_spread_ms": 5
+      },
+      {
+        "ids": 4000,
+        "late_ids": 3499,
+        "late_pct": 87.5,
+        "max_displacement": 426,
+        "max_lag_ms": 35,
+        "skew_spread_ms": 20
+      }
+    ]
+  },
+  "layouts": [
+    {
+      "dcs": 32,
+      "fleet_ceiling_ids_per_s": 4194304000,
+      "ids_per_ms_per_node": 256,
+      "ids_per_s_per_node": 256000,
+      "layout": "41/5/9/8",
+      "nodes_for_10m_per_s": 40,
+      "workers_per_dc": 512
+    },
+    {
+      "dcs": 32,
+      "fleet_ceiling_ids_per_s": 4194304000,
+      "ids_per_ms_per_node": 1024,
+      "ids_per_s_per_node": 1024000,
+      "layout": "41/5/7/10",
+      "nodes_for_10m_per_s": 10,
+      "workers_per_dc": 128
+    },
+    {
+      "dcs": 32,
+      "fleet_ceiling_ids_per_s": 4194304000,
+      "ids_per_ms_per_node": 4096,
+      "ids_per_s_per_node": 4096000,
+      "layout": "41/5/5/12",
+      "nodes_for_10m_per_s": 3,
+      "workers_per_dc": 32
+    },
+    {
+      "dcs": 32,
+      "fleet_ceiling_ids_per_s": 4194304000,
+      "ids_per_ms_per_node": 16384,
+      "ids_per_s_per_node": 16384000,
+      "layout": "41/5/3/14",
+      "nodes_for_10m_per_s": 1,
+      "workers_per_dc": 8
+    }
+  ],
+  "rebalance": {
+    "duplicates": 0,
+    "ids_per_step": 2000,
+    "steps": [
+      {
+        "distinct_ids_so_far": 2000,
+        "step": "start with 4 nodes",
+        "workers": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "distinct_ids_so_far": 4000,
+        "step": "scale out to 8",
+        "workers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "distinct_ids_so_far": 6000,
+        "step": "scale in to 2 (leases released)",
+        "workers": [
+          0,
+          7
+        ]
+      },
+      {
+        "distinct_ids_so_far": 8000,
+        "step": "scale out to 3 (reuses worker 1)",
+        "workers": [
+          0,
+          7,
+          1
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "policy": "immediate-retry-10ms",
+    "attempts": 83532,
+    "rejected": 79532,
+    "succeeded": 4000,
+    "done_at_s": 7.9,
+    "peak_attempts_per_s": 19249,
+    "rejected_per_success": 19.88
+  },
+  {
+    "policy": "retry-after-exact",
+    "attempts": 14526,
+    "rejected": 10526,
+    "succeeded": 4000,
+    "done_at_s": 66,
+    "peak_attempts_per_s": 268,
+    "rejected_per_success": 2.63
+  },
+  {
+    "policy": "retry-after-plus-jitter",
+    "attempts": 5198,
+    "rejected": 1198,
+    "succeeded": 4000,
+    "done_at_s": 11.8,
+    "peak_attempts_per_s": 631,
+    "rejected_per_success": 0.29
+  },
+  {
+    "policy": "proactive-headers-plus-jitter",
+    "attempts": 5068,
+    "rejected": 1068,
+    "succeeded": 4000,
+    "done_at_s": 17.1,
+    "peak_attempts_per_s": 543,
+    "rejected_per_success": 0.26
+  }
+]

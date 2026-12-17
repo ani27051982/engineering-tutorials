@@ -77,3 +77,17 @@ func TestByIPWithoutPort(t *testing.T) {
 		t.Fatal("fallback failed")
 	}
 }
+
+func TestMiddlewareSendsIETFRateLimitHeaders(t *testing.T) {
+	clk := NewFakeClock(t0)
+	h := Middleware(NewTokenBucket(3, 1, clk), nil, ok)
+	w := serve(h, "1.2.3.4:1", nil)
+	for k, want := range map[string]string{"RateLimit-Limit": "3", "RateLimit-Remaining": "2", "RateLimit-Reset": "1"} {
+		if got := w.Header().Get(k); got != want {
+			t.Fatalf("%s = %q, want %q", k, got, want)
+		}
+	}
+	if w.Header().Get("Retry-After") != "" {
+		t.Fatal("Retry-After on an allowed response")
+	}
+}

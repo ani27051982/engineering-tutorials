@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1270" viewBox="0 0 1800 1270" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Message queue at scale: replication, failover and the load test">
+<title>Message queue at scale: replication, failover and the load test</title>
+<rect x="0" y="0" width="1800" height="1270" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Message queue at scale: replication, failover and the load test</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">message-queue/ (Java 21). Logs, high watermarks and numbers are read from tests/regression/golden/replication.json and load_test.json.</text>
+<rect x="20" y="130" width="870" height="540" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Leader 0 crashes right after d and e were acknowledged</text>
+<text x="50" y="189" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">acks=1: answered by the leader alone</text>
+<text x="50" y="256" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">broker 0</text>
+<text x="134" y="255" font-size="15" fill="#4b5563" xml:space="preserve">leader</text>
+<rect x="230" y="230" width="54" height="40" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="257" y="255.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">a</text>
+<rect x="290" y="230" width="54" height="40" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="317" y="255.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">b</text>
+<rect x="350" y="230" width="54" height="40" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="377" y="255.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">c</text>
+<rect x="410" y="230" width="54" height="40" rx="7" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="437" y="255.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">d</text>
+<rect x="470" y="230" width="54" height="40" rx="7" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="497" y="255.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">e</text>
+<text x="50" y="308" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">broker 1</text>
+<text x="134" y="307" font-size="15" fill="#4b5563" xml:space="preserve">ISR</text>
+<rect x="230" y="282" width="54" height="40" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="257" y="307.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">a</text>
+<rect x="290" y="282" width="54" height="40" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="317" y="307.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">b</text>
+<rect x="350" y="282" width="54" height="40" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="377" y="307.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">c</text>
+<text x="50" y="360" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">broker 2</text>
+<text x="134" y="359" font-size="15" fill="#4b5563" xml:space="preserve">ISR</text>
+<rect x="230" y="334" width="54" height="40" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="257" y="359.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">a</text>
+<rect x="290" y="334" width="54" height="40" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="317" y="359.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">b</text>
+<rect x="350" y="334" width="54" height="40" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="377" y="359.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">c</text>
+<polyline points="407,218 407,382" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="407" y="211.5" font-size="16" fill="#2563eb" font-weight="bold" text-anchor="middle" xml:space="preserve">HW 3</text>
+<text x="50" y="407" font-size="16" fill="#4b5563" xml:space="preserve">Broker 1 takes over (epoch 1) with HW 3, broker 0 returns and truncates to the epoch boundary:</text>
+<text x="50" y="431" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">acknowledged d, e are lost; final log a b c f.</text>
+<text x="50" y="477" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">acks=all: answered once the HW passed it</text>
+<text x="50" y="509" font-size="16" fill="#4b5563" xml:space="preserve">Every in-sync replica already holds a b c d e (HW 5), so any of them can lead.</text>
+<text x="50" y="533" font-size="16" fill="#059669" font-weight="bold" xml:space="preserve">Lost after the crash: 0; final log a b c d e f.</text>
+<text x="50" y="577" font-size="16" fill="#4b5563" xml:space="preserve">Consumers read only below the HW, so they never saw d or e in the acks=1 run;</text>
+<text x="50" y="601" font-size="16" fill="#4b5563" xml:space="preserve">the producer did, which is why acks=1 is a durability bet, not a guarantee.</text>
+<rect x="910" y="130" width="870" height="540" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="158" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">2. The only in-sync replica dies (min.insync.replicas=1)</text>
+<text x="940" y="256" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">broker 0</text>
+<text x="1024" y="255" font-size="15" fill="#4b5563" xml:space="preserve">leader</text>
+<rect x="1120" y="230" width="54" height="40" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1147" y="255.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">a</text>
+<rect x="1180" y="230" width="54" height="40" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1207" y="255.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">b</text>
+<rect x="1240" y="230" width="54" height="40" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1267" y="255.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">c</text>
+<rect x="1300" y="230" width="54" height="40" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1327" y="255.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">d</text>
+<rect x="1360" y="230" width="54" height="40" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1387" y="255.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">e</text>
+<text x="940" y="308" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">broker 1</text>
+<text x="1024" y="307" font-size="15" fill="#4b5563" xml:space="preserve">out of sync</text>
+<rect x="1120" y="282" width="54" height="40" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1147" y="307.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">a</text>
+<rect x="1180" y="282" width="54" height="40" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1207" y="307.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">b</text>
+<rect x="1240" y="282" width="54" height="40" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1267" y="307.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">c</text>
+<text x="940" y="360" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">broker 2</text>
+<text x="1024" y="359" font-size="15" fill="#4b5563" xml:space="preserve">down</text>
+<rect x="1120" y="334" width="54" height="40" rx="7" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1147" y="359.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">a</text>
+<rect x="1180" y="334" width="54" height="40" rx="7" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1207" y="359.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">b</text>
+<rect x="1240" y="334" width="54" height="40" rx="7" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1267" y="359.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">c</text>
+<polyline points="1417,218 1417,382" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="1417" y="211.5" font-size="16" fill="#2563eb" font-weight="bold" text-anchor="middle" xml:space="preserve">HW 5</text>
+<text x="940" y="407" font-size="16" fill="#4b5563" xml:space="preserve">Brokers 1 and 2 had crashed, so the ISR shrank to {0} and acks=all still accepted d, e.</text>
+<text x="940" y="431" font-size="16" fill="#4b5563" xml:space="preserve">Broker 1 is back but has only a b c when broker 0 crashes.</text>
+<rect x="940" y="442" width="410" height="154" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1145" y="477.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">unclean election off</text>
+<text x="1145" y="502.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">partition offline: f refused</text>
+<text x="1145" y="526.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">broker 0 returns and leads</text>
+<text x="1145" y="550.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">lost: nothing</text>
+<text x="1145" y="574.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">final: a b c d e</text>
+<rect x="1365" y="442" width="395" height="154" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1562.5" y="477.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">unclean election on</text>
+<text x="1562.5" y="502.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">out-of-sync broker 1 leads</text>
+<text x="1562.5" y="526.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">available at once, but</text>
+<text x="1562.5" y="550.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">lost: d, e</text>
+<text x="1562.5" y="574.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">final: a b c f</text>
+<text x="940" y="625" font-size="16" fill="#059669" font-weight="bold" xml:space="preserve">min.insync.replicas=2 instead: d, e refused with NOT_ENOUGH_REPLICAS while the ISR</text>
+<text x="940" y="649" font-size="16" fill="#059669" font-weight="bold" xml:space="preserve">was {0}: never acknowledged, so never lost (Kafka's usual RF=3, min.insync=2).</text>
+<rect x="20" y="690" width="1760" height="500" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="718" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">3. Load test on a virtual clock: 5,000 records/s, 6 partitions, broker 1 crashes at 4 s, empty replacement at 7 s</text>
+<text x="50" y="754" font-size="17" fill="#0d9488" font-weight="bold" xml:space="preserve">configuration</text>
+<text x="420" y="754" font-size="17" fill="#0d9488" font-weight="bold" xml:space="preserve">records/s</text>
+<text x="560" y="754" font-size="17" fill="#0d9488" font-weight="bold" xml:space="preserve">errors</text>
+<text x="670" y="754" font-size="17" fill="#0d9488" font-weight="bold" xml:space="preserve">lost</text>
+<text x="760" y="754" font-size="17" fill="#0d9488" font-weight="bold" xml:space="preserve">p50</text>
+<text x="860" y="754" font-size="17" fill="#0d9488" font-weight="bold" xml:space="preserve">p95</text>
+<text x="970" y="754" font-size="17" fill="#0d9488" font-weight="bold" xml:space="preserve">p99</text>
+<text x="1110" y="754" font-size="17" fill="#0d9488" font-weight="bold" xml:space="preserve">produce latency, log scale (0.1 ms to 10 s)</text>
+<text x="50" y="798" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">RF=1, acks=1</text>
+<text x="420" y="798" font-size="17" fill="#1f2937" xml:space="preserve">4,769</text>
+<text x="560" y="798" font-size="17" fill="#1f2937" xml:space="preserve">4.34%</text>
+<text x="670" y="798" font-size="17" fill="#dc2626" xml:space="preserve">8,004</text>
+<text x="760" y="798" font-size="17" fill="#1f2937" xml:space="preserve">0.7 ms</text>
+<text x="860" y="798" font-size="17" fill="#1f2937" xml:space="preserve">829 ms</text>
+<text x="970" y="798" font-size="17" fill="#1f2937" xml:space="preserve">1774 ms</text>
+<polyline points="1120,793 1740,793" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1120,787 1120,799" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1244,787 1244,799" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1368,787 1368,799" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1492,787 1492,799" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1616,787 1616,799" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1740,787 1740,799" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1225.5" cy="793" r="8" fill="#059669"/>
+<circle cx="1605.9" cy="793" r="8" fill="#d97706"/>
+<circle cx="1646.9" cy="793" r="8" fill="#dc2626"/>
+<text x="50" y="868" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">RF=3, acks=1</text>
+<text x="420" y="868" font-size="17" fill="#1f2937" xml:space="preserve">4,986</text>
+<text x="560" y="868" font-size="17" fill="#1f2937" xml:space="preserve">0.00%</text>
+<text x="670" y="868" font-size="17" fill="#dc2626" xml:space="preserve">3</text>
+<text x="760" y="868" font-size="17" fill="#1f2937" xml:space="preserve">0.7 ms</text>
+<text x="860" y="868" font-size="17" fill="#1f2937" xml:space="preserve">9 ms</text>
+<text x="970" y="868" font-size="17" fill="#1f2937" xml:space="preserve">125 ms</text>
+<polyline points="1120,863 1740,863" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1120,857 1120,869" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1244,857 1244,869" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1368,857 1368,869" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1492,857 1492,869" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1616,857 1616,869" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1740,857 1740,869" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1225" cy="863" r="8" fill="#059669"/>
+<circle cx="1359.9" cy="863" r="8" fill="#d97706"/>
+<circle cx="1504" cy="863" r="8" fill="#dc2626"/>
+<text x="50" y="938" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">RF=3, acks=all, min.insync=2</text>
+<text x="420" y="938" font-size="17" fill="#1f2937" xml:space="preserve">4,986</text>
+<text x="560" y="938" font-size="17" fill="#1f2937" xml:space="preserve">0.00%</text>
+<text x="670" y="938" font-size="17" fill="#1f2937" xml:space="preserve">0</text>
+<text x="760" y="938" font-size="17" fill="#1f2937" xml:space="preserve">3.0 ms</text>
+<text x="860" y="938" font-size="17" fill="#1f2937" xml:space="preserve">55 ms</text>
+<text x="970" y="938" font-size="17" fill="#1f2937" xml:space="preserve">128 ms</text>
+<polyline points="1120,933 1740,933" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1120,927 1120,939" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1244,927 1244,939" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1368,927 1368,939" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1492,927 1492,939" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1616,927 1616,939" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1740,927 1740,939" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1304" cy="933" r="8" fill="#059669"/>
+<circle cx="1460" cy="933" r="8" fill="#d97706"/>
+<circle cx="1505.2" cy="933" r="8" fill="#dc2626"/>
+<text x="1120" y="1005" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">0.1 ms</text>
+<text x="1244" y="1005" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">1 ms</text>
+<text x="1368" y="1005" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 ms</text>
+<text x="1492" y="1005" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">100 ms</text>
+<text x="1616" y="1005" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">1 s</text>
+<text x="1740" y="1005" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
+<text x="50" y="1047" font-size="16" fill="#4b5563" xml:space="preserve">RF=1: broker 1's disk was the only copy of its partitions: 8,004 acknowledged records lost, and writes failed until the replacement started.</text>
+<text x="50" y="1073" font-size="16" fill="#4b5563" xml:space="preserve">RF=3, acks=1: 3 records acknowledged by broker 1 but not yet copied were lost. acks=all lost 0 and failed 0.</text>
+<text x="50" y="1099" font-size="16" fill="#4b5563" xml:space="preserve">acks=all costs a follower round trip (p50 3.0 ms vs 0.7 ms) and waits out GC-paused followers until they leave the ISR (100 ms): p99 128 ms.</text>
+<text x="50" y="1125" font-size="16" fill="#4b5563" xml:space="preserve">Zipf key skew put 33% of records on the busiest of 6 partitions (an even spread would be 17%).</text>
+<text x="50" y="1151" font-size="16" fill="#4b5563" xml:space="preserve">Markers: green p50, amber p95, red p99.</text>
+<rect x="20" y="1206" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1236" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1219" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">committed (below the HW)</text>
+<rect x="455.4" y="1219" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="497.4" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">acknowledged, not committed</text>
+<rect x="801.5" y="1219" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="843.5" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">lost</text>
+<rect x="906" y="1219" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="948" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">broker down</text>
+<polyline points="1090,1230 1130,1230" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1142" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">high watermark (HW)</text>
+</svg>

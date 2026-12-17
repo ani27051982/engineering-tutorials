@@ -9,6 +9,7 @@ import com.tutorials.messagequeue.group.IllegalGenerationException;
 import com.tutorials.messagequeue.group.MemberAssignment;
 import com.tutorials.messagequeue.group.OffsetReset;
 import com.tutorials.messagequeue.group.UnknownMemberException;
+import com.tutorials.messagequeue.log.IndexLookup;
 import com.tutorials.messagequeue.log.OffsetOutOfRangeException;
 import com.tutorials.messagequeue.log.PartitionLog;
 import com.tutorials.messagequeue.log.Record;
@@ -18,7 +19,15 @@ import com.tutorials.messagequeue.log.Topic;
 import com.tutorials.messagequeue.log.TopicPartition;
 import com.tutorials.messagequeue.queue.QueueStats;
 import com.tutorials.messagequeue.queue.ReceivedMessage;
+import com.tutorials.messagequeue.metrics.Counter;
+import com.tutorials.messagequeue.metrics.Metrics;
 import com.tutorials.messagequeue.queue.VisibilityQueue;
+import com.tutorials.messagequeue.replication.Acks;
+import com.tutorials.messagequeue.replication.LogEntry;
+import com.tutorials.messagequeue.replication.PartitionUnavailableException;
+import com.tutorials.messagequeue.replication.ProduceResult;
+import com.tutorials.messagequeue.replication.ReplicatedPartition;
+import com.tutorials.messagequeue.replication.ReplicationCluster;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -26,6 +35,8 @@ import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -33,6 +44,8 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Consumer;
 
 /**
  * HTTP API for the broker (the service around the five examples).
@@ -67,30 +80,120 @@ import java.util.concurrent.Executors;
  *   <li>{@code POST /queues/{q}/visibility} {@code {"receiptHandle":"...","visibilityTimeoutMs":0}}</li>
  * </ul>
  *
+ * <p>Going deeper (segment indexes, replication, observability):
+ * <ul>
+ *   <li>{@code GET /topics/{t}/partitions/{p}/offsets?timestamp=ms} - first offset at or after a time</li>
+ *   <li>{@code GET /topics/{t}/partitions/{p}/index?offset=n} - segment file, index entry, records scanned</li>
+ *   <li>{@code GET /cluster} - brokers, leaders per broker, under-replicated and offline partitions</li>
+ *   <li>{@code POST /cluster/topics} {@code {"name":"payments","partitions":3,"replicationFactor":3,
+ *       "minInsyncReplicas":2,"uncleanLeaderElection":false}} -> 201</li>
+ *   <li>{@code GET /cluster/topics/{t}} - leader, epoch, ISR, high watermark, log end offsets</li>
+ *   <li>{@code POST /cluster/topics/{t}/records} {@code {"key":"k","value":"v","acks":"all"}}
+ *       (optional {@code producerId}, {@code producerEpoch}, {@code sequence})</li>
+ *   <li>{@code GET /cluster/topics/{t}/partitions/{p}/records?offset=0&max=10} - committed records only</li>
+ *   <li>{@code POST /cluster/producers} - a new idempotent producer id</li>
+ *   <li>{@code POST /cluster/replicate} - one follower fetch round plus ISR maintenance</li>
+ *   <li>{@code POST /cluster/brokers/{id}/crash}, {@code POST /cluster/brokers/{id}/restart}
+ *       {@code {"diskLost":false}}, {@code POST /cluster/preferred-leaders}</li>
+ *   <li>{@code GET /metrics} - Prometheus text format</li>
+ * </ul>
+ * Every response carries an {@code X-Request-Id} header (the caller's, or a new one) and
+ * every request is logged as one JSON line with that id.
+ *
  * <p>Status codes: 400 bad input, 404 unknown topic/group/member/queue, 409 already
- * exists or stale generation (body has {@code currentGeneration}), 416 offset out of range.
+ * exists or stale generation (body has {@code currentGeneration}) or a rejected producer
+ * sequence or epoch, 416 offset out of range, 503 partition offline or not enough in-sync
+ * replicas, 504 {@code acks=all} not confirmed by the followers.
  *
  * @author Animesh Kumar Dubey
  */
 public final class MessageQueueHttpServer {
 
+    static {
+        // The JDK server sends headers and body in two writes; with Nagle's algorithm on,
+        // the second waits for the client's delayed ACK (about 40 ms per request).
+        if (System.getProperty("sun.net.httpserver.nodelay") == null) {
+            System.setProperty("sun.net.httpserver.nodelay", "true");
+        }
+    }
+
     private final HttpServer server;
     private final ExecutorService executor;
     private final Broker broker;
+    private final Metrics metrics = new Metrics();
+    private final Consumer<String> log;
+    private final AtomicLong requestIds = new AtomicLong();
+    private final Counter recordsFetched;
 
     /**
-     * Creates and binds (but does not start) the server.
+     * Creates and binds (but does not start) a server that writes no log lines.
      *
      * @param port   TCP port on 127.0.0.1; 0 picks a free one
      * @param broker the broker to serve
      * @throws IOException if the port cannot be bound
      */
     public MessageQueueHttpServer(int port, Broker broker) throws IOException {
+        this(port, broker, line -> { });
+    }
+
+    /**
+     * Creates and binds (but does not start) the server.
+     *
+     * @param port   TCP port on 127.0.0.1; 0 picks a free one
+     * @param broker the broker to serve
+     * @param log    receives one structured JSON line per request
+     * @throws IOException if the port cannot be bound
+     */
+    public MessageQueueHttpServer(int port, Broker broker, Consumer<String> log) throws IOException {
         this.broker = broker;
+        this.log = log;
         this.server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
         this.executor = Executors.newFixedThreadPool(8);
         server.setExecutor(executor);
         server.createContext("/", this::route);
+        this.recordsFetched = metrics.counter("mq_records_fetched_total", "Records returned to consumers");
+        registerGauges();
+    }
+
+    private void registerGauges() {
+        ReplicationCluster cluster = broker.cluster();
+        metrics.gauge("mq_under_replicated_partitions",
+                "Replicated partitions whose ISR is smaller than the replica set", cluster::underReplicatedPartitions);
+        metrics.gauge("mq_offline_partitions", "Replicated partitions with no leader", cluster::offlinePartitions);
+        metrics.gauge("mq_consumer_lag", "Records not yet committed by a consumer group, per partition", () -> {
+            List<Metrics.Sample> out = new ArrayList<>();
+            for (ConsumerGroup g : broker.groups().values()) {
+                for (String t : g.topics()) {
+                    for (PartitionLog p : broker.topic(t).partitions()) {
+                        out.add(new Metrics.Sample(labels("group", g.groupId(), "partition", p.id().toString()),
+                                g.lag(p.id())));
+                    }
+                }
+            }
+            return out;
+        });
+        metrics.gauge("mq_log_end_offset", "Next offset of each unreplicated partition", () -> {
+            List<Metrics.Sample> out = new ArrayList<>();
+            for (Topic t : broker.topics().values()) {
+                for (PartitionLog p : t.partitions()) {
+                    out.add(new Metrics.Sample(labels("partition", p.id().toString()), p.logEndOffset()));
+                }
+            }
+            return out;
+        });
+    }
+
+    private static Map<String, String> labels(String... pairs) {
+        Map<String, String> m = new LinkedHashMap<>();
+        for (int i = 0; i < pairs.length; i += 2) {
+            m.put(pairs[i], pairs[i + 1]);
+        }
+        return m;
+    }
+
+    /** @return the registry behind {@code GET /metrics} */
+    public Metrics metrics() {
+        return metrics;
     }
 
     /** Starts accepting requests on a background thread pool. */
@@ -109,44 +212,132 @@ public final class MessageQueueHttpServer {
         return server.getAddress().getPort();
     }
 
+    /**
+     * Per-request state. HttpExchange attributes are NOT per request on JDK 21: they
+     * live in the shared HttpContext, so two concurrent requests overwrite each
+     * other's start time (that produced negative latencies under load). Each request
+     * is handled start to finish on one executor thread, so a ThreadLocal is safe.
+     */
+    private static final class RequestState {
+        final long started = System.nanoTime();
+        String requestId;
+        Integer status;
+    }
+
+    private final ThreadLocal<RequestState> current = new ThreadLocal<>();
+
     private void route(HttpExchange exchange) throws IOException {
+        RequestState state = new RequestState();
+        current.set(state);
+        String requestId = exchange.getRequestHeaders().getFirst("X-Request-Id");
+        if (requestId == null || !requestId.matches("[A-Za-z0-9._-]{1,64}")) {
+            requestId = String.format("req-%06d", requestIds.incrementAndGet());
+        }
+        state.requestId = requestId;
+        exchange.getResponseHeaders().set("X-Request-Id", requestId);
         try (exchange) {
-            String[] p = exchange.getRequestURI().getPath().replaceAll("/+$", "").split("/");
-            String method = exchange.getRequestMethod();
-            try {
-                if (p.length < 2) {
-                    send(exchange, 404, error("unknown route"));
-                    return;
-                }
-                switch (p[1]) {
-                    case "topics" -> topics(exchange, method, p);
-                    case "groups" -> groups(exchange, method, p);
-                    case "queues" -> queues(exchange, method, p);
-                    case "admin" -> {
-                        if (p.length == 3 && p[2].equals("retention") && method.equals("POST")) {
-                            send(exchange, 200, Map.of("segmentsDeleted", broker.applyRetention()));
-                        } else {
-                            send(exchange, 404, error("unknown route"));
-                        }
-                    }
-                    default -> send(exchange, 404, error("unknown route"));
-                }
-            } catch (IllegalGenerationException stale) {
-                Map<String, Object> body = error(stale.getMessage());
-                body.put("currentGeneration", stale.currentGeneration());
-                send(exchange, 409, body);
-            } catch (UnknownMemberException | NoSuchElementException missing) {
-                send(exchange, 404, error(missing.getMessage()));
-            } catch (OffsetOutOfRangeException range) {
-                Map<String, Object> body = error(range.getMessage());
-                body.put("logStartOffset", range.logStartOffset());
-                body.put("logEndOffset", range.logEndOffset());
-                send(exchange, 416, body);
-            } catch (IllegalStateException conflict) {
-                send(exchange, 409, error(conflict.getMessage()));
-            } catch (IllegalArgumentException | ClassCastException badInput) {
-                send(exchange, 400, error(badInput.getMessage()));
+            handle(exchange, exchange.getRequestMethod(), exchange.getRequestURI().getPath());
+        } finally {
+            if (state.status == null) {
+                observe(exchange, 500); // an unexpected exception: no response was written
             }
+            current.remove();
+        }
+    }
+
+    /**
+     * Records metrics and writes the log line for a request. Called just before the
+     * response goes out, so a client that reads {@code /metrics} right after its own
+     * request always sees that request counted.
+     */
+    private void observe(HttpExchange exchange, int status) {
+        RequestState state = current.get();
+        state.status = status;
+        long micros = (System.nanoTime() - state.started) / 1000;
+        String method = exchange.getRequestMethod();
+        String path = exchange.getRequestURI().getPath();
+        String op = operation(method, path);
+        metrics.histogram("mq_request_latency_seconds", "HTTP request latency by operation", "op", op)
+                .record(micros);
+        String result = status < 400 ? "ok" : "error";
+        if (op.equals("produce")) {
+            metrics.counter("mq_produce_requests_total", "Produce requests by result", "result", result).inc();
+        } else if (op.equals("fetch")) {
+            metrics.counter("mq_fetch_requests_total", "Fetch and poll requests by result", "result", result).inc();
+        }
+        Map<String, Object> line = new LinkedHashMap<>();
+        line.put("ts", Instant.ofEpochMilli(broker.clock().millis()).toString());
+        line.put("level", status >= 500 ? "ERROR" : status >= 400 ? "WARN" : "INFO");
+        line.put("msg", "request");
+        line.put("requestId", state.requestId);
+        line.put("method", method);
+        line.put("path", path);
+        line.put("op", op);
+        line.put("status", status);
+        line.put("latencyMs", micros / 1000.0);
+        log.accept(Json.write(line));
+    }
+
+    /** produce, fetch or admin: the label of the latency histogram and the request counters. */
+    static String operation(String method, String path) {
+        String[] p = path.replaceAll("/+$", "").split("/");
+        if (method.equals("POST") && p.length >= 4 && p[p.length - 1].equals("records")) {
+            return "produce";
+        }
+        if (method.equals("GET") && p.length >= 6 && p[p.length - 1].equals("records")) {
+            return "fetch";
+        }
+        if (method.equals("POST") && p.length == 6 && p[1].equals("groups") && p[5].equals("poll")) {
+            return "fetch";
+        }
+        return "admin";
+    }
+
+    private void handle(HttpExchange exchange, String method, String path) throws IOException {
+        String[] p = path.replaceAll("/+$", "").split("/");
+        try {
+            if (p.length < 2) {
+                send(exchange, 404, error("unknown route"));
+                return;
+            }
+            switch (p[1]) {
+                case "topics" -> topics(exchange, method, p);
+                case "groups" -> groups(exchange, method, p);
+                case "queues" -> queues(exchange, method, p);
+                case "cluster" -> cluster(exchange, method, p);
+                case "metrics" -> {
+                    if (p.length == 2 && method.equals("GET")) {
+                        sendText(exchange, 200, metrics.scrape());
+                    } else {
+                        send(exchange, 404, error("unknown route"));
+                    }
+                }
+                case "admin" -> {
+                    if (p.length == 3 && p[2].equals("retention") && method.equals("POST")) {
+                        send(exchange, 200, Map.of("segmentsDeleted", broker.applyRetention()));
+                    } else {
+                        send(exchange, 404, error("unknown route"));
+                    }
+                }
+                default -> send(exchange, 404, error("unknown route"));
+            }
+        } catch (IllegalGenerationException stale) {
+            Map<String, Object> body = error(stale.getMessage());
+            body.put("currentGeneration", stale.currentGeneration());
+            send(exchange, 409, body);
+        } catch (UnknownMemberException | NoSuchElementException missing) {
+            send(exchange, 404, error(missing.getMessage()));
+        } catch (OffsetOutOfRangeException range) {
+            Map<String, Object> body = error(range.getMessage());
+            body.put("logStartOffset", range.logStartOffset());
+            body.put("logEndOffset", range.logEndOffset());
+            send(exchange, 416, body);
+        } catch (PartitionUnavailableException offline) {
+            send(exchange, 503, error(offline.getMessage()));
+        } catch (IllegalStateException conflict) {
+            send(exchange, 409, error(conflict.getMessage()));
+        } catch (IllegalArgumentException | ClassCastException badInput) {
+            send(exchange, 400, error(badInput.getMessage()));
         }
     }
 
@@ -184,7 +375,28 @@ public final class MessageQueueHttpServer {
             long offset = parseLong(q.getOrDefault("offset", "0"), "offset");
             int max = parseInt(q.getOrDefault("max", "100"), "max");
             List<Record> records = broker.fetch(p[2], partition, offset, max);
+            recordsFetched.add(records.size());
             send(ex, 200, records.stream().map(MessageQueueHttpServer::recordJson).toList());
+        } else if (p.length == 6 && p[3].equals("partitions") && p[5].equals("offsets") && method.equals("GET")) {
+            long ts = parseLong(query(ex).getOrDefault("timestamp", ""), "timestamp");
+            PartitionLog log = broker.topic(p[2]).partition(parseInt(p[4], "partition"));
+            var found = log.offsetForTimestamp(ts);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("timestamp", ts);
+            out.put("offset", found.isPresent() ? found.getAsLong() : null);
+            out.put("logEndOffset", log.logEndOffset());
+            send(ex, 200, out);
+        } else if (p.length == 6 && p[3].equals("partitions") && p[5].equals("index") && method.equals("GET")) {
+            long offset = parseLong(query(ex).getOrDefault("offset", ""), "offset");
+            IndexLookup l = broker.topic(p[2]).partition(parseInt(p[4], "partition")).lookup(offset);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("offset", l.offset());
+            out.put("segmentFile", l.segmentFile());
+            out.put("indexedOffset", l.indexedOffset());
+            out.put("indexedPosition", l.indexedPosition());
+            out.put("position", l.position());
+            out.put("recordsScanned", l.recordsScanned());
+            send(ex, 200, out);
         } else {
             send(ex, 404, error("unknown route"));
         }
@@ -232,6 +444,7 @@ public final class MessageQueueHttpServer {
             switch (p[5]) {
                 case "poll" -> {
                     List<Delivery> batch = g.poll(p[4], generation, (int) optionalLong(body, "max", 100));
+                    recordsFetched.add(batch.size());
                     send(ex, 200, batch.stream().map(d -> {
                         Map<String, Object> m = recordJson(d.record());
                         m.put("partition", d.partition().toString());
@@ -288,6 +501,116 @@ public final class MessageQueueHttpServer {
         } else {
             send(ex, 404, error("unknown route"));
         }
+    }
+
+    // ---------------------------------------------------------------- replicated cluster
+
+    private void cluster(HttpExchange ex, String method, String[] p) throws IOException {
+        ReplicationCluster c = broker.cluster();
+        if (p.length == 2 && method.equals("GET")) {
+            Map<String, Object> out = new LinkedHashMap<>();
+            List<Object> brokers = new ArrayList<>();
+            Map<Integer, Integer> leaders = c.leadersPerBroker();
+            for (int b = 0; b < c.brokerCount(); b++) {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("id", b);
+                m.put("alive", c.isAlive(b));
+                m.put("leaderOf", leaders.get(b));
+                brokers.add(m);
+            }
+            out.put("brokers", brokers);
+            out.put("underReplicatedPartitions", c.underReplicatedPartitions());
+            out.put("offlinePartitions", c.offlinePartitions());
+            out.put("topics", c.topicNames());
+            send(ex, 200, out);
+        } else if (p.length == 3 && p[2].equals("topics") && method.equals("POST")) {
+            Map<String, Object> body = body(ex);
+            String name = requireString(body, "name");
+            c.createTopic(name, (int) requireLong(body, "partitions"),
+                    (int) optionalLong(body, "replicationFactor", 3), (int) optionalLong(body, "minInsyncReplicas", 2),
+                    Boolean.TRUE.equals(body.get("uncleanLeaderElection")),
+                    optionalLong(body, "replicaLagMs", ReplicationCluster.DEFAULT_REPLICA_LAG_MS));
+            send(ex, 201, clusterTopicJson(c, name));
+        } else if (p.length == 4 && p[2].equals("topics") && method.equals("GET")) {
+            send(ex, 200, clusterTopicJson(c, p[3]));
+        } else if (p.length == 5 && p[2].equals("topics") && p[4].equals("records") && method.equals("POST")) {
+            Map<String, Object> body = body(ex);
+            Object key = body.get("key");
+            if (key != null && !(key instanceof String)) {
+                throw new IllegalArgumentException("key must be a string or null");
+            }
+            Acks acks = Acks.parse(body.get("acks") == null ? "all" : String.valueOf(body.get("acks")));
+            ProduceResult r = c.produce(p[3], (String) key, requireString(body, "value"), acks,
+                    optionalLong(body, "producerId", -1), (short) optionalLong(body, "producerEpoch", 0),
+                    (int) optionalLong(body, "sequence", 0));
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("partition", r.partition().toString());
+            out.put("acks", acks.label());
+            out.put("error", r.ok() ? null : r.error().name());
+            out.put("offset", r.offset());
+            out.put("duplicate", r.duplicate());
+            out.put("highWatermark", r.highWatermark());
+            int status = switch (r.error()) {
+                case NONE -> 201;
+                case NOT_ENOUGH_REPLICAS, LEADER_NOT_AVAILABLE, NOT_LEADER_OR_FOLLOWER -> 503;
+                case OUT_OF_ORDER_SEQUENCE, INVALID_PRODUCER_EPOCH -> 409;
+                case REQUEST_TIMED_OUT -> 504;
+            };
+            send(ex, status, out);
+        } else if (p.length == 7 && p[2].equals("topics") && p[4].equals("partitions") && p[6].equals("records")
+                && method.equals("GET")) {
+            Map<String, String> q = query(ex);
+            List<LogEntry> records = c.partition(p[3], parseInt(p[5], "partition"))
+                    .consumerFetch(parseLong(q.getOrDefault("offset", "0"), "offset"),
+                            parseInt(q.getOrDefault("max", "100"), "max"));
+            recordsFetched.add(records.size());
+            send(ex, 200, records.stream().map(e -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("offset", e.offset());
+                m.put("leaderEpoch", e.leaderEpoch());
+                m.put("key", e.key());
+                m.put("value", e.value());
+                return m;
+            }).toList());
+        } else if (p.length == 3 && p[2].equals("producers") && method.equals("POST")) {
+            send(ex, 201, ordered("producerId", c.initProducerId(), "producerEpoch", 0));
+        } else if (p.length == 3 && p[2].equals("replicate") && method.equals("POST")) {
+            send(ex, 200, ordered("recordsCopied", c.replicate(),
+                    "underReplicatedPartitions", c.underReplicatedPartitions()));
+        } else if (p.length == 3 && p[2].equals("preferred-leaders") && method.equals("POST")) {
+            int moved = c.electPreferredLeaders();
+            send(ex, 200, ordered("leadersMoved", moved, "leadersPerBroker", List.copyOf(c.leadersPerBroker().values())));
+        } else if (p.length == 5 && p[2].equals("brokers") && method.equals("POST")) {
+            int id = parseInt(p[3], "broker");
+            switch (p[4]) {
+                case "crash" -> c.crash(id);
+                case "restart" -> c.restart(id, Boolean.TRUE.equals(body(ex).get("diskLost")));
+                default -> {
+                    send(ex, 404, error("unknown route"));
+                    return;
+                }
+            }
+            send(ex, 200, ordered("broker", id, "alive", c.isAlive(id),
+                    "underReplicatedPartitions", c.underReplicatedPartitions(),
+                    "offlinePartitions", c.offlinePartitions()));
+        } else {
+            send(ex, 404, error("unknown route"));
+        }
+    }
+
+    private static Map<String, Object> ordered(Object... pairs) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        for (int i = 0; i < pairs.length; i += 2) {
+            m.put((String) pairs[i], pairs[i + 1]);
+        }
+        return m;
+    }
+
+    private static Map<String, Object> clusterTopicJson(ReplicationCluster c, String topic) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("name", topic);
+        m.put("partitions", c.topic(topic).stream().map(ReplicatedPartition::describe).toList());
+        return m;
     }
 
     // ---------------------------------------------------------------- JSON shapes
@@ -449,8 +772,19 @@ public final class MessageQueueHttpServer {
         }
     }
 
-    private static void send(HttpExchange exchange, int status, Object body) throws IOException {
+    private void sendText(HttpExchange exchange, int status, String text) throws IOException {
+        byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+        observe(exchange, status);
+        exchange.getResponseHeaders().set("Content-Type", "text/plain; version=0.0.4; charset=utf-8");
+        exchange.sendResponseHeaders(status, bytes.length);
+        try (OutputStream out = exchange.getResponseBody()) {
+            out.write(bytes);
+        }
+    }
+
+    private void send(HttpExchange exchange, int status, Object body) throws IOException {
         byte[] bytes = Json.write(body).getBytes(StandardCharsets.UTF_8);
+        observe(exchange, status);
         exchange.getResponseHeaders().set("Content-Type", "application/json");
         exchange.sendResponseHeaders(status, bytes.length);
         try (OutputStream out = exchange.getResponseBody()) {

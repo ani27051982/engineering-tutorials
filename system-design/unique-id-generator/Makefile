@@ -1,3 +1,5 @@
+# Author: Animesh Kumar Dubey
+#
 # Same targets as every other folder in the repo (see ../../CONTRIBUTING.md).
 #
 #   make test-unit          unit tests inside each module (#[cfg(test)] mod tests)
@@ -5,14 +7,16 @@
 #   make test-regression    tests/regression/main.rs (golden JSON + named bugs)
 #   make test               all three
 #   make golden             regenerate tests/regression/golden/*.json
+#   make load-test          fleet simulation on a virtual clock (1, 4, 16 nodes)
+#                           + a short real HTTP run on 127.0.0.1:0
 #
-# Extras: make run (start the ID service on 127.0.0.1:8080), make run-all
+# Extras: make run (start the ID service on 127.0.0.1:18004), make run-all
 # (build it, check that it answers, stop it), make lint
 # (clippy with warnings as errors), make fmt, make doc, make clean.
 
 CARGO ?= cargo
 
-.PHONY: test test-unit test-integration test-regression golden run lint fmt doc clean run-all
+.PHONY: test test-unit test-integration test-regression golden load-test run lint fmt doc clean run-all
 
 test: test-unit test-integration test-regression
 
@@ -29,8 +33,13 @@ test-regression:
 golden:
 	$(CARGO) run --quiet --example golden
 
+# The deterministic simulation (its numbers are in tests/regression/golden/
+# loadtest.json) and a real HTTP run whose timings depend on the machine.
+load-test:
+	$(CARGO) run --quiet --example loadtest
+
 run:
-	$(CARGO) run --bin idserver -- --addr 127.0.0.1:8080
+	$(CARGO) run --bin idserver -- --addr 127.0.0.1:18004
 
 lint:
 	$(CARGO) clippy --all-targets -- -D warnings
@@ -46,8 +55,8 @@ clean:
 
 # idserver serves until stopped, so run-all builds it and checks that it starts and answers.
 SERVE_PREP = $(CARGO) build --quiet --bin idserver
-SERVE_CMD = "$${CARGO_TARGET_DIR:-target}/debug/idserver" --addr 127.0.0.1:8080
-SERVE_URL = http://127.0.0.1:8080/healthz
+SERVE_CMD = "$${CARGO_TARGET_DIR:-target}/debug/idserver" --addr 127.0.0.1:18004
+SERVE_URL = http://127.0.0.1:18004/healthz
 
 # Smoke check behind run-all: start the server in the background, wait up to
 # 20 s for SERVE_URL to answer 2xx on loopback, print OK, then stop it (the

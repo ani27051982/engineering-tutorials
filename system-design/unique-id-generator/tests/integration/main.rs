@@ -7,6 +7,10 @@
 //! * [`http_service`]: every endpoint of `IdService` through
 //!   `http::Server`, concurrent clients, a clock step, ticket outages and
 //!   every error status.
+//! * [`metrics_http`]: `GET /metrics` in Prometheus text, request ids and
+//!   log lines over real HTTP, and a small run of the HTTP load test.
+//! * [`scale`]: leases through a GC pause and a store outage, jittered
+//!   retries, two datacenters with failover, scaling in and out.
 //!
 //! Time is a [`idgen::clock::FakeClock`] and randomness a seeded
 //! [`idgen::rng::SplitMix64`], so nothing here sleeps or depends on timing.
@@ -17,4 +21,6 @@
 
 mod generators_together;
 mod http_service;
+mod metrics_http;
+mod scale;
 mod support;

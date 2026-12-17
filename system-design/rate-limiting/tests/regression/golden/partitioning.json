@@ -1,0 +1,53 @@
+{
+  "rebalance": {
+    "shards_before": 4,
+    "shards_after": 5,
+    "moved_slots": 3276,
+    "moved_slots_pct": 20,
+    "tenants_moved": 229,
+    "tenants": 1000,
+    "decisions_changed_after_move": 0
+  },
+  "shards": [
+    {
+      "config": "1-shard",
+      "shards": 1,
+      "store_ops": 157430,
+      "max_shard_ops": 157430,
+      "mean_shard_ops": 157430,
+      "max_over_mean": 1,
+      "hot_tenant_share_pct": 47.1,
+      "accuracy_pct": 100
+    },
+    {
+      "config": "4-shards",
+      "shards": 4,
+      "store_ops": 157430,
+      "max_shard_ops": 81905,
+      "mean_shard_ops": 39357,
+      "max_over_mean": 2.08,
+      "hot_tenant_share_pct": 47.1,
+      "accuracy_pct": 100
+    },
+    {
+      "config": "8-shards",
+      "shards": 8,
+      "store_ops": 157430,
+      "max_shard_ops": 79567,
+      "mean_shard_ops": 19678,
+      "max_over_mean": 4.04,
+      "hot_tenant_share_pct": 47.1,
+      "accuracy_pct": 100
+    },
+    {
+      "config": "8-shards-hot-keys-local",
+      "shards": 8,
+      "store_ops": 108380,
+      "max_shard_ops": 30517,
+      "mean_shard_ops": 13547,
+      "max_over_mean": 2.25,
+      "hot_tenant_share_pct": 23.2,
+      "accuracy_pct": 100
+    }
+  ]
+}

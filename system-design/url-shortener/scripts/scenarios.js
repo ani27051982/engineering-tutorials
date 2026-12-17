@@ -16,6 +16,7 @@ import { LRUCache } from '../src/lru.js';
 import { UrlShortener } from '../src/service.js';
 import { DEFAULT_EPOCH_MS, SnowflakeGenerator, decompose } from '../src/snowflake.js';
 import { CachedStore, SlowStore } from '../src/store.js';
+import { scaledAll } from './scaled-scenarios.js';
 
 /**
  * mulberry32: a tiny seeded PRNG, so "random" traffic is identical on
@@ -111,7 +112,7 @@ export async function serviceFlow() {
   return { created, redirects, stats, cache: app.store.stats() };
 }
 
-/** All golden files: name -> value. */
+/** All golden files: name -> value (the scaled ones come from scaled-scenarios.js). */
 export async function all() {
   return {
     base62: base62Cases(),
@@ -120,5 +121,6 @@ export async function all() {
     cache_aside: await cacheAsideTrace(),
     service_flow: await serviceFlow(),
     capacity: estimate(),
+    ...(await scaledAll()),
   };
 }

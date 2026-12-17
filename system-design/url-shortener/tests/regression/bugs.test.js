@@ -10,9 +10,15 @@ import { ClickAnalytics } from '../../src/analytics.js';
 import * as base62 from '../../src/base62.js';
 import { ManualClock } from '../../src/clock.js';
 import { LRUCache } from '../../src/lru.js';
-import { HttpError, UrlShortener, createHandler } from '../../src/service.js';
+import { HttpError, UrlShortener, clientIp, createHandler } from '../../src/service.js';
 import { ClockMovedBackwardsError, DEFAULT_EPOCH_MS, MAX_SEQUENCE, SnowflakeGenerator } from '../../src/snowflake.js';
 import { CachedStore, SlowStore } from '../../src/store.js';
+import { DomainBlocklist } from '../../src/abuse.js';
+import { ClickBroker, ClickConsumer, ClickProducer } from '../../src/clicks.js';
+import { DurableCounter, RangeAllocator } from '../../src/keygen.js';
+import { TieredReadCache } from '../../src/readcache.js';
+import { ShardedStore } from '../../src/sharding.js';
+import { Registry } from '../../src/metrics.js';
 
 function app() {
   const clock = new ManualClock(DEFAULT_EPOCH_MS + 5_000);
@@ -107,5 +113,108 @@ describe('bug regressions', () => {
     await createHandler(a)({ method: 'GET', url: `/${code}`, headers: {} }, res);
     assert.equal(headers.status, 302);
     assert.equal(headers['Cache-Control'], 'private, no-store');
+  });
+});
+
+describe('bug regressions at scale', () => {
+  it('negative_cache_entries_cannot_evict_hot_links_during_a_scan', async () => {
+    // With one shared LRU for found and not-found entries, a scan of random
+    // codes pushed every hot link out and sent all traffic to the database.
+    const db = new SlowStore();
+    await db.insert({ code: 'hot1', url: 'https://e.com' });
+    const cache = new TieredReadCache(db, { clock: new ManualClock(0), capacity: 10, negativeCapacity: 10 });
+    await cache.get('hot1');
+    for (let i = 0; i < 500; i++) await cache.get(`scan${i}`);
+    const reads = db.reads;
+    await cache.get('hot1');
+    assert.equal(db.reads, reads);
+  });
+
+  it('deleted_alias_cannot_be_reregistered_by_someone_else_link_hijack', async () => {
+    // Deleting the row (instead of a tombstone) let anyone claim a popular
+    // alias after its owner removed it, and old links pointed at them.
+    const store = new ShardedStore({ shards: 2, replication: 'sync' });
+    await store.insert({ code: 'docs', url: 'https://good.example' });
+    await store.delete('docs');
+    await assert.rejects(store.insert({ code: 'docs', url: 'https://evil.example' }));
+  });
+
+  it('cached_link_is_not_served_after_its_own_expiry', async () => {
+    // The cache TTL (minutes) outlived a link that expired in seconds.
+    const clock = new ManualClock(0);
+    const db = new SlowStore();
+    await db.insert({ code: 'brief', url: 'https://e.com', expiresAt: new Date(1000).toISOString() });
+    const app = new UrlShortener({ store: new TieredReadCache(db, { clock, ttlMs: 300_000 }), ids: { next: () => 1n }, analytics: new ClickAnalytics({ clock }), clock });
+    await app.resolve('brief');
+    clock.advance(1000);
+    await assert.rejects(app.resolve('brief'), (err) => err.status === 410);
+  });
+
+  it('follower_miss_is_confirmed_on_primary_so_new_links_do_not_404', async () => {
+    // Reading only followers made a link 404 for the replication lag right
+    // after it was created (the creator usually clicks it at once).
+    const store = new ShardedStore({ shards: 2, followers: 2, replication: 'manual' });
+    await store.insert({ code: 'new1', url: 'https://e.com' });
+    assert.ok(await store.get('new1'));
+  });
+
+  it('redelivered_click_events_are_deduplicated_not_double_counted', () => {
+    const clock = new ManualClock(0);
+    const broker = new ClickBroker();
+    const analytics = new ClickAnalytics({ clock });
+    const producer = new ClickProducer({ broker, clock, batchSize: 5, rand: () => 0 });
+    const consumer = new ClickConsumer({ broker, analytics });
+    broker.loseAckNext = 1;
+    for (let i = 0; i < 5; i++) producer.record('abcd');
+    producer.flush();
+    consumer.poll({ crashBeforeCommit: true });
+    consumer.poll();
+    assert.equal(analytics.summary('abcd').total, 5);
+  });
+
+  it('click_is_counted_in_its_event_time_day_not_the_processing_day', () => {
+    const clock = new ManualClock(Date.UTC(2026, 0, 1, 23, 59, 59, 900));
+    const broker = new ClickBroker();
+    const analytics = new ClickAnalytics({ clock });
+    const producer = new ClickProducer({ broker, clock, batchSize: 1 });
+    producer.record('abcd');
+    clock.advance(1000);
+    new ClickConsumer({ broker, analytics }).poll();
+    assert.deepEqual(analytics.summary('abcd').byDay, { '2026-01-01': 1 });
+  });
+
+  it('kgs_allocator_restart_never_reissues_a_range', () => {
+    // Handing out the range before persisting the new high-water mark gave
+    // the same range to two servers after an allocator crash.
+    const durable = new DurableCounter();
+    const a = new RangeAllocator({ rangeSize: 100, durable });
+    a.failAfterPersist = 1;
+    assert.throws(() => a.allocate('x'));
+    const b = new RangeAllocator({ rangeSize: 100, durable });
+    assert.equal(b.allocate('y').start, 100);
+  });
+
+  it('blocked_domain_with_trailing_dot_or_uppercase_is_still_blocked', () => {
+    const list = new DomainBlocklist(['evil.example']);
+    assert.ok(list.match('https://EVIL.example./x'));
+  });
+
+  it('x_forwarded_for_is_ignored_unless_the_proxy_is_trusted', () => {
+    // Trusting the header everywhere let any client choose its own "IP"
+    // and dodge the per-IP rate limit.
+    const req = { headers: { 'x-forwarded-for': '1.2.3.4' }, socket: { remoteAddress: '10.0.0.9' } };
+    assert.equal(clientIp(req, false), '10.0.0.9');
+    assert.equal(clientIp(req, true), '1.2.3.4');
+  });
+
+  it('metrics_route_label_is_bounded_not_the_raw_path', async () => {
+    // Using the request path as a label created one time series per short
+    // code: millions of series and an out-of-memory Prometheus.
+    const metrics = new Registry();
+    const a = new UrlShortener({ store: new CachedStore(new SlowStore()), ids: { next: () => 1n }, analytics: new ClickAnalytics(), metrics });
+    const res = { writeHead() {}, setHeader() {}, end() {} };
+    for (let i = 0; i < 50; i++) await createHandler(a)({ method: 'GET', url: `/code${i}`, headers: {} }, res);
+    const series = metrics.render().split('\n').filter((l) => l.startsWith('http_requests_total{'));
+    assert.deepEqual(series, ['http_requests_total{route="redirect",status="404"} 50']);
   });
 });

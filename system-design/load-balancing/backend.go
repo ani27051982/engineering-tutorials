@@ -40,6 +40,10 @@ type Backend struct {
 	Weight int
 	// URL is where the proxy forwards requests. Strategies never read it.
 	URL *url.URL
+	// Zone is the availability zone the backend runs in (for example
+	// "eu-west-1a"). Only zone-aware routing (zone.go) reads it; an empty
+	// zone means "unknown" and is treated like any other zone name.
+	Zone string
 
 	active atomic.Int64
 }

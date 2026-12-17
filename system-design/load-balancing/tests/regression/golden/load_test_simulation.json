@@ -1,0 +1,101 @@
+{
+  "results": [
+    {
+      "name": "round robin",
+      "requests": 20938,
+      "succeeded": 16227,
+      "failed": 4711,
+      "error_rate_pct": 22.5,
+      "goodput_rps": 540.9,
+      "p50_ms": 17.7,
+      "p95_ms": 1000,
+      "p99_ms": 1000,
+      "attempts": 20938,
+      "attempts_per_request": 1,
+      "retries": 0,
+      "retries_denied_by_budget": 0,
+      "ejections": 0,
+      "attempts_by_backend": {
+        "flaky": 3489,
+        "n1": 3490,
+        "n2": 3490,
+        "n3": 3490,
+        "n4": 3490,
+        "slow": 3489
+      }
+    },
+    {
+      "name": "least connections",
+      "requests": 20930,
+      "succeeded": 17439,
+      "failed": 3491,
+      "error_rate_pct": 16.68,
+      "goodput_rps": 581.3,
+      "p50_ms": 10.8,
+      "p95_ms": 64,
+      "p99_ms": 182.2,
+      "attempts": 20930,
+      "attempts_per_request": 1,
+      "retries": 0,
+      "retries_denied_by_budget": 0,
+      "ejections": 0,
+      "attempts_by_backend": {
+        "flaky": 6378,
+        "n1": 3540,
+        "n2": 3560,
+        "n3": 3397,
+        "n4": 3592,
+        "slow": 463
+      }
+    },
+    {
+      "name": "P2C",
+      "requests": 20878,
+      "succeeded": 18627,
+      "failed": 2251,
+      "error_rate_pct": 10.78,
+      "goodput_rps": 620.9,
+      "p50_ms": 13.2,
+      "p95_ms": 70.3,
+      "p99_ms": 262.6,
+      "attempts": 20878,
+      "attempts_per_request": 1,
+      "retries": 0,
+      "retries_denied_by_budget": 0,
+      "ejections": 0,
+      "attempts_by_backend": {
+        "flaky": 4887,
+        "n1": 3813,
+        "n2": 3830,
+        "n3": 3941,
+        "n4": 3824,
+        "slow": 583
+      }
+    },
+    {
+      "name": "P2C + outlier ejection",
+      "requests": 20990,
+      "succeeded": 20862,
+      "failed": 128,
+      "error_rate_pct": 0.61,
+      "goodput_rps": 695.4,
+      "p50_ms": 20.7,
+      "p95_ms": 165.6,
+      "p99_ms": 447.6,
+      "attempts": 20990,
+      "attempts_per_request": 1,
+      "retries": 0,
+      "retries_denied_by_budget": 0,
+      "ejections": 9,
+      "attempts_by_backend": {
+        "flaky": 1881,
+        "n1": 4740,
+        "n2": 4724,
+        "n3": 4812,
+        "n4": 4269,
+        "slow": 564
+      }
+    }
+  ],
+  "workload": "700 req/s Poisson for 30 s; n1..n4: 4 workers, 20 ms mean; slow: 200 ms mean; flaky: 6 s up then 4 s answering 503 to 90% of requests in 2 ms; 1 s timeout; no retries"
+}

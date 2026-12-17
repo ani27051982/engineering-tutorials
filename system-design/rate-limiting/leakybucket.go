@@ -52,10 +52,11 @@ func (l *LeakyBucket) Allow(key string) Decision {
 	}
 	if s.backlog+l.interval > full {
 		// Room appears when enough has leaked for one more request to fit.
-		return Decision{Limit: l.capacity, RetryAfter: s.backlog + l.interval - full}
+		return Decision{Limit: l.capacity, RetryAfter: s.backlog + l.interval - full, Reset: s.backlog}
 	}
 	// This request is processed once everything ahead of it has drained.
 	delay := s.backlog
 	s.backlog += l.interval
-	return Decision{Allowed: true, Limit: l.capacity, Remaining: int((full - s.backlog) / l.interval), Delay: delay}
+	return Decision{Allowed: true, Limit: l.capacity, Remaining: int((full - s.backlog) / l.interval), Delay: delay,
+		Reset: s.backlog}
 }

@@ -24,6 +24,15 @@ export class DuplicateKeyError extends Error {
   }
 }
 
+/** Thrown when the database cannot answer in time (overload, node down). Maps to 503. */
+export class StoreUnavailableError extends Error {
+  /** @param {string} [message] */
+  constructor(message = 'store unavailable') {
+    super(message);
+    this.name = 'StoreUnavailableError';
+  }
+}
+
 /**
  * Stand-in for the database (DynamoDB, Cassandra, Postgres...). Async like
  * a real client, with an optional artificial latency, and it counts reads
@@ -80,14 +89,32 @@ export class SlowStore {
     this.rows.set(code, { ...row, ...fields });
     return true;
   }
+
+  /**
+   * Deletes a record by replacing it with a tombstone, so the code can
+   * never be registered again by someone else.
+   * @param {string} code
+   * @param {number} [atMs] deletion time
+   * @returns {Promise<boolean>} false if there was nothing to delete
+   */
+  async delete(code, atMs = Date.now()) {
+    this.writes++;
+    await this.#pause();
+    const row = this.rows.get(code);
+    if (!row || row.deleted) return false;
+    this.rows.set(code, { code, deleted: true, deletedAt: new Date(atMs).toISOString() });
+    return true;
+  }
 }
 
 /**
  * Cache-aside wrapper around a store. Counts hits and misses.
  *
- * Only found records are cached. Caching "not found" would make a code
- * that is looked up just before it is created (or a custom alias someone
- * probed) stay invisible until it is evicted.
+ * Only found records are cached. Caching "not found" with no expiry would
+ * make a code that is looked up just before it is created (or a custom
+ * alias someone probed) stay invisible until it is evicted. The scaled
+ * read path (readcache.js) does cache "not found", but in a separate LRU,
+ * with a short TTL, and clears the entry when this instance creates the code.
  */
 export class CachedStore {
   /**
@@ -136,6 +163,17 @@ export class CachedStore {
    */
   async update(code, fields) {
     const ok = await this.store.update(code, fields);
+    this.cache.delete(code);
+    return ok;
+  }
+
+  /**
+   * Deletes in the store (tombstone), then drops the cached copy.
+   * @param {string} code
+   * @returns {Promise<boolean>}
+   */
+  async delete(code) {
+    const ok = await this.store.delete(code);
     this.cache.delete(code);
     return ok;
   }

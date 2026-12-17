@@ -1,0 +1,25 @@
+{
+  "reads": 9000,
+  "withoutReplication": {
+    "nodesServing": 1,
+    "maxNodeReads": 9000,
+    "reads": {
+      "s3/r2": 9000
+    }
+  },
+  "withReplication": {
+    "nodesServing": 9,
+    "maxNodeReads": 1444,
+    "reads": {
+      "s2/p": 945,
+      "s2/r1": 945,
+      "s2/r2": 944,
+      "s3/p": 945,
+      "s3/r1": 945,
+      "s3/r2": 1444,
+      "s5/p": 944,
+      "s5/r1": 944,
+      "s5/r2": 944
+    }
+  }
+}

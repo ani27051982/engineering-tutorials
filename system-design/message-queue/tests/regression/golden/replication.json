@@ -1,0 +1,493 @@
+{
+  "leader_crash_acks_1" : {
+    "acknowledged" : [ "a", "b", "c", "d", "e", "f" ],
+    "committedAtEnd" : [ "a", "b", "c", "f" ],
+    "lostAcknowledged" : [ "d", "e" ],
+    "refused" : [ ],
+    "steps" : [ {
+      "highWatermark" : 3,
+      "isr" : [ 0, 1, 2 ],
+      "leader" : 0,
+      "leaderEpoch" : 0,
+      "logs" : {
+        "0" : [ "a", "b", "c" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "produce a,b,c acks=all"
+    }, {
+      "highWatermark" : 3,
+      "isr" : [ 0, 1, 2 ],
+      "leader" : 0,
+      "leaderEpoch" : 0,
+      "logs" : {
+        "0" : [ "a", "b", "c", "d", "e" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "produce d,e acks=1"
+    }, {
+      "highWatermark" : 2,
+      "isr" : [ 1, 2 ],
+      "leader" : 1,
+      "leaderEpoch" : 1,
+      "logs" : {
+        "0" : [ "a", "b", "c", "d", "e" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "broker 0 (leader) crashes"
+    }, {
+      "highWatermark" : 4,
+      "isr" : [ 1, 2 ],
+      "leader" : 1,
+      "leaderEpoch" : 1,
+      "logs" : {
+        "0" : [ "a", "b", "c", "d", "e" ],
+        "1" : [ "a", "b", "c", "f" ],
+        "2" : [ "a", "b", "c", "f" ]
+      },
+      "step" : "produce f acks=all"
+    }, {
+      "highWatermark" : 4,
+      "isr" : [ 1, 2 ],
+      "leader" : 1,
+      "leaderEpoch" : 1,
+      "logs" : {
+        "0" : [ "a", "b", "c", "d", "e" ],
+        "1" : [ "a", "b", "c", "f" ],
+        "2" : [ "a", "b", "c", "f" ]
+      },
+      "step" : "broker 0 restarts with its disk"
+    }, {
+      "highWatermark" : 4,
+      "isr" : [ 1, 2 ],
+      "leader" : 1,
+      "leaderEpoch" : 1,
+      "logs" : {
+        "0" : [ "a", "b", "c", "f" ],
+        "1" : [ "a", "b", "c", "f" ],
+        "2" : [ "a", "b", "c", "f" ]
+      },
+      "step" : "replication round"
+    }, {
+      "highWatermark" : 4,
+      "isr" : [ 0, 1, 2 ],
+      "leader" : 1,
+      "leaderEpoch" : 1,
+      "logs" : {
+        "0" : [ "a", "b", "c", "f" ],
+        "1" : [ "a", "b", "c", "f" ],
+        "2" : [ "a", "b", "c", "f" ]
+      },
+      "step" : "replication round"
+    } ],
+    "uncleanElections" : 0
+  },
+  "leader_crash_acks_all" : {
+    "acknowledged" : [ "a", "b", "c", "d", "e", "f" ],
+    "committedAtEnd" : [ "a", "b", "c", "d", "e", "f" ],
+    "lostAcknowledged" : [ ],
+    "refused" : [ ],
+    "steps" : [ {
+      "highWatermark" : 3,
+      "isr" : [ 0, 1, 2 ],
+      "leader" : 0,
+      "leaderEpoch" : 0,
+      "logs" : {
+        "0" : [ "a", "b", "c" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "produce a,b,c acks=all"
+    }, {
+      "highWatermark" : 5,
+      "isr" : [ 0, 1, 2 ],
+      "leader" : 0,
+      "leaderEpoch" : 0,
+      "logs" : {
+        "0" : [ "a", "b", "c", "d", "e" ],
+        "1" : [ "a", "b", "c", "d", "e" ],
+        "2" : [ "a", "b", "c", "d", "e" ]
+      },
+      "step" : "produce d,e acks=all"
+    }, {
+      "highWatermark" : 4,
+      "isr" : [ 1, 2 ],
+      "leader" : 1,
+      "leaderEpoch" : 1,
+      "logs" : {
+        "0" : [ "a", "b", "c", "d", "e" ],
+        "1" : [ "a", "b", "c", "d", "e" ],
+        "2" : [ "a", "b", "c", "d", "e" ]
+      },
+      "step" : "broker 0 (leader) crashes"
+    }, {
+      "highWatermark" : 6,
+      "isr" : [ 1, 2 ],
+      "leader" : 1,
+      "leaderEpoch" : 1,
+      "logs" : {
+        "0" : [ "a", "b", "c", "d", "e" ],
+        "1" : [ "a", "b", "c", "d", "e", "f" ],
+        "2" : [ "a", "b", "c", "d", "e", "f" ]
+      },
+      "step" : "produce f acks=all"
+    }, {
+      "highWatermark" : 6,
+      "isr" : [ 1, 2 ],
+      "leader" : 1,
+      "leaderEpoch" : 1,
+      "logs" : {
+        "0" : [ "a", "b", "c", "d", "e" ],
+        "1" : [ "a", "b", "c", "d", "e", "f" ],
+        "2" : [ "a", "b", "c", "d", "e", "f" ]
+      },
+      "step" : "broker 0 restarts with its disk"
+    }, {
+      "highWatermark" : 6,
+      "isr" : [ 1, 2 ],
+      "leader" : 1,
+      "leaderEpoch" : 1,
+      "logs" : {
+        "0" : [ "a", "b", "c", "d", "e", "f" ],
+        "1" : [ "a", "b", "c", "d", "e", "f" ],
+        "2" : [ "a", "b", "c", "d", "e", "f" ]
+      },
+      "step" : "replication round"
+    }, {
+      "highWatermark" : 6,
+      "isr" : [ 0, 1, 2 ],
+      "leader" : 1,
+      "leaderEpoch" : 1,
+      "logs" : {
+        "0" : [ "a", "b", "c", "d", "e", "f" ],
+        "1" : [ "a", "b", "c", "d", "e", "f" ],
+        "2" : [ "a", "b", "c", "d", "e", "f" ]
+      },
+      "step" : "replication round"
+    } ],
+    "uncleanElections" : 0
+  },
+  "min_insync_1_unclean_false" : {
+    "acknowledged" : [ "a", "b", "c", "d", "e" ],
+    "committedAtEnd" : [ "a", "b", "c", "d", "e" ],
+    "lostAcknowledged" : [ ],
+    "refused" : [ "f (LEADER_NOT_AVAILABLE)" ],
+    "steps" : [ {
+      "highWatermark" : 3,
+      "isr" : [ 0, 1, 2 ],
+      "leader" : 0,
+      "leaderEpoch" : 0,
+      "logs" : {
+        "0" : [ "a", "b", "c" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "produce a,b,c acks=all"
+    }, {
+      "highWatermark" : 3,
+      "isr" : [ 0 ],
+      "leader" : 0,
+      "leaderEpoch" : 0,
+      "logs" : {
+        "0" : [ "a", "b", "c" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "brokers 1 and 2 crash (ISR shrinks to the leader)"
+    }, {
+      "highWatermark" : 5,
+      "isr" : [ 0 ],
+      "leader" : 0,
+      "leaderEpoch" : 0,
+      "logs" : {
+        "0" : [ "a", "b", "c", "d", "e" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "produce d,e acks=all"
+    }, {
+      "highWatermark" : 5,
+      "isr" : [ 0 ],
+      "leader" : 0,
+      "leaderEpoch" : 0,
+      "logs" : {
+        "0" : [ "a", "b", "c", "d", "e" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "broker 1 restarts, not yet caught up"
+    }, {
+      "highWatermark" : 0,
+      "isr" : [ 0 ],
+      "leader" : -1,
+      "leaderEpoch" : 0,
+      "logs" : {
+        "0" : [ "a", "b", "c", "d", "e" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "broker 0 (the only in-sync replica) crashes"
+    }, {
+      "highWatermark" : 0,
+      "isr" : [ 0 ],
+      "leader" : -1,
+      "leaderEpoch" : 0,
+      "logs" : {
+        "0" : [ "a", "b", "c", "d", "e" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "produce f acks=all"
+    }, {
+      "highWatermark" : 5,
+      "isr" : [ 0 ],
+      "leader" : 0,
+      "leaderEpoch" : 1,
+      "logs" : {
+        "0" : [ "a", "b", "c", "d", "e" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "broker 0 restarts with its disk"
+    }, {
+      "highWatermark" : 5,
+      "isr" : [ 0 ],
+      "leader" : 0,
+      "leaderEpoch" : 1,
+      "logs" : {
+        "0" : [ "a", "b", "c", "d", "e" ],
+        "1" : [ "a", "b", "c", "d", "e" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "replication round"
+    }, {
+      "highWatermark" : 5,
+      "isr" : [ 0, 1 ],
+      "leader" : 0,
+      "leaderEpoch" : 1,
+      "logs" : {
+        "0" : [ "a", "b", "c", "d", "e" ],
+        "1" : [ "a", "b", "c", "d", "e" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "replication round"
+    } ],
+    "uncleanElections" : 0
+  },
+  "min_insync_1_unclean_true" : {
+    "acknowledged" : [ "a", "b", "c", "d", "e", "f" ],
+    "committedAtEnd" : [ "a", "b", "c", "f" ],
+    "lostAcknowledged" : [ "d", "e" ],
+    "refused" : [ ],
+    "steps" : [ {
+      "highWatermark" : 3,
+      "isr" : [ 0, 1, 2 ],
+      "leader" : 0,
+      "leaderEpoch" : 0,
+      "logs" : {
+        "0" : [ "a", "b", "c" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "produce a,b,c acks=all"
+    }, {
+      "highWatermark" : 3,
+      "isr" : [ 0 ],
+      "leader" : 0,
+      "leaderEpoch" : 0,
+      "logs" : {
+        "0" : [ "a", "b", "c" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "brokers 1 and 2 crash (ISR shrinks to the leader)"
+    }, {
+      "highWatermark" : 5,
+      "isr" : [ 0 ],
+      "leader" : 0,
+      "leaderEpoch" : 0,
+      "logs" : {
+        "0" : [ "a", "b", "c", "d", "e" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "produce d,e acks=all"
+    }, {
+      "highWatermark" : 5,
+      "isr" : [ 0 ],
+      "leader" : 0,
+      "leaderEpoch" : 0,
+      "logs" : {
+        "0" : [ "a", "b", "c", "d", "e" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "broker 1 restarts, not yet caught up"
+    }, {
+      "highWatermark" : 3,
+      "isr" : [ 1 ],
+      "leader" : 1,
+      "leaderEpoch" : 1,
+      "logs" : {
+        "0" : [ "a", "b", "c", "d", "e" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "broker 0 (the only in-sync replica) crashes"
+    }, {
+      "highWatermark" : 4,
+      "isr" : [ 1 ],
+      "leader" : 1,
+      "leaderEpoch" : 1,
+      "logs" : {
+        "0" : [ "a", "b", "c", "d", "e" ],
+        "1" : [ "a", "b", "c", "f" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "produce f acks=all"
+    }, {
+      "highWatermark" : 4,
+      "isr" : [ 1 ],
+      "leader" : 1,
+      "leaderEpoch" : 1,
+      "logs" : {
+        "0" : [ "a", "b", "c", "d", "e" ],
+        "1" : [ "a", "b", "c", "f" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "broker 0 restarts with its disk"
+    }, {
+      "highWatermark" : 4,
+      "isr" : [ 1 ],
+      "leader" : 1,
+      "leaderEpoch" : 1,
+      "logs" : {
+        "0" : [ "a", "b", "c", "f" ],
+        "1" : [ "a", "b", "c", "f" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "replication round"
+    }, {
+      "highWatermark" : 4,
+      "isr" : [ 0, 1 ],
+      "leader" : 1,
+      "leaderEpoch" : 1,
+      "logs" : {
+        "0" : [ "a", "b", "c", "f" ],
+        "1" : [ "a", "b", "c", "f" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "replication round"
+    } ],
+    "uncleanElections" : 1
+  },
+  "min_insync_2_unclean_false" : {
+    "acknowledged" : [ "a", "b", "c" ],
+    "committedAtEnd" : [ "a", "b", "c" ],
+    "lostAcknowledged" : [ ],
+    "refused" : [ "d (NOT_ENOUGH_REPLICAS)", "e (NOT_ENOUGH_REPLICAS)", "f (LEADER_NOT_AVAILABLE)" ],
+    "steps" : [ {
+      "highWatermark" : 3,
+      "isr" : [ 0, 1, 2 ],
+      "leader" : 0,
+      "leaderEpoch" : 0,
+      "logs" : {
+        "0" : [ "a", "b", "c" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "produce a,b,c acks=all"
+    }, {
+      "highWatermark" : 3,
+      "isr" : [ 0 ],
+      "leader" : 0,
+      "leaderEpoch" : 0,
+      "logs" : {
+        "0" : [ "a", "b", "c" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "brokers 1 and 2 crash (ISR shrinks to the leader)"
+    }, {
+      "highWatermark" : 3,
+      "isr" : [ 0 ],
+      "leader" : 0,
+      "leaderEpoch" : 0,
+      "logs" : {
+        "0" : [ "a", "b", "c" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "produce d,e acks=all"
+    }, {
+      "highWatermark" : 3,
+      "isr" : [ 0 ],
+      "leader" : 0,
+      "leaderEpoch" : 0,
+      "logs" : {
+        "0" : [ "a", "b", "c" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "broker 1 restarts, not yet caught up"
+    }, {
+      "highWatermark" : 0,
+      "isr" : [ 0 ],
+      "leader" : -1,
+      "leaderEpoch" : 0,
+      "logs" : {
+        "0" : [ "a", "b", "c" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "broker 0 (the only in-sync replica) crashes"
+    }, {
+      "highWatermark" : 0,
+      "isr" : [ 0 ],
+      "leader" : -1,
+      "leaderEpoch" : 0,
+      "logs" : {
+        "0" : [ "a", "b", "c" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "produce f acks=all"
+    }, {
+      "highWatermark" : 3,
+      "isr" : [ 0 ],
+      "leader" : 0,
+      "leaderEpoch" : 1,
+      "logs" : {
+        "0" : [ "a", "b", "c" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "broker 0 restarts with its disk"
+    }, {
+      "highWatermark" : 3,
+      "isr" : [ 0, 1 ],
+      "leader" : 0,
+      "leaderEpoch" : 1,
+      "logs" : {
+        "0" : [ "a", "b", "c" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "replication round"
+    }, {
+      "highWatermark" : 3,
+      "isr" : [ 0, 1 ],
+      "leader" : 0,
+      "leaderEpoch" : 1,
+      "logs" : {
+        "0" : [ "a", "b", "c" ],
+        "1" : [ "a", "b", "c" ],
+        "2" : [ "a", "b", "c" ]
+      },
+      "step" : "replication round"
+    } ],
+    "uncleanElections" : 0
+  }
+}

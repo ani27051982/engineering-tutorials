@@ -27,6 +27,15 @@ func All() Golden {
 		"consistent_hash":      ConsistentHash(),
 		"power_of_two_choices": PowerOfTwoChoices(),
 		"passive_health":       PassiveHealth(),
+		// Advanced scenarios (advanced.go).
+		"outlier_detection":      OutlierDetection(),
+		"active_health":          ActiveHealth(),
+		"slow_start":             SlowStart(),
+		"zone_aware":             ZoneAware(),
+		"retry_budget":           RetryBudget(),
+		"bounded_load_hash":      BoundedLoadHash(),
+		"load_test_simulation":   LoadTestSimulation(),
+		"retry_storm_simulation": RetryStormSimulation(),
 	}
 }
 

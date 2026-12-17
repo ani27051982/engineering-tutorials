@@ -1,0 +1,28 @@
+{
+  "add_fifth_node": {
+    "modulo": 0.804,
+    "ring": 0.2042
+  },
+  "hottest_key": {
+    "key": "k0",
+    "node": "cache-1",
+    "request_share": 0.0908
+  },
+  "keys": 20000,
+  "lose_one_of_four": {
+    "modulo": 0.7514,
+    "ring": 0.2231
+  },
+  "ring_key_share": {
+    "cache-0": 0.2812,
+    "cache-1": 0.254,
+    "cache-2": 0.2416,
+    "cache-3": 0.2231
+  },
+  "zipf_request_share": {
+    "cache-0": 0.2289,
+    "cache-1": 0.3759,
+    "cache-2": 0.2165,
+    "cache-3": 0.1787
+  }
+}

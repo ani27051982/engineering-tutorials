@@ -40,11 +40,14 @@ func ByHeader(name string) KeyFunc {
 
 // Middleware rejects requests over the limit with 429 Too Many Requests.
 //
-// Every response carries X-RateLimit-Limit and X-RateLimit-Remaining so
-// well-behaved clients can slow down before they are rejected. Rejections
-// also carry Retry-After in whole seconds (RFC 9110), rounded UP: rounding
-// 300 ms down to "0" would tell clients to retry immediately, turning the
-// limiter into a busy-loop generator.
+// Every response carries the IETF RateLimit-Limit, RateLimit-Remaining and
+// RateLimit-Reset fields (draft-ietf-httpapi-ratelimit-headers; Reset is in
+// delta seconds, rounded up) plus the older X-RateLimit-Limit and
+// X-RateLimit-Remaining that many clients still read, so well-behaved
+// clients can slow down before they are rejected. Rejections also carry
+// Retry-After in whole seconds (RFC 9110), rounded UP: rounding 300 ms down
+// to "0" would tell clients to retry immediately, turning the limiter into
+// a busy-loop generator.
 func Middleware(l Limiter, key KeyFunc, next http.Handler) http.Handler {
 	if key == nil {
 		key = ByIP
@@ -52,8 +55,7 @@ func Middleware(l Limiter, key KeyFunc, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		d := l.Allow(key(r))
 		h := w.Header()
-		h.Set("X-RateLimit-Limit", strconv.Itoa(d.Limit))
-		h.Set("X-RateLimit-Remaining", strconv.Itoa(d.Remaining))
+		SetHeaders(h, d)
 		if !d.Allowed {
 			h.Set("Retry-After", strconv.Itoa(RetryAfterSeconds(d.RetryAfter)))
 			http.Error(w, "rate limit exceeded", http.StatusTooManyRequests)
@@ -61,6 +63,27 @@ func Middleware(l Limiter, key KeyFunc, next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// SetHeaders writes the rate-limit response headers for one decision. It is
+// shared by Middleware and the gateway in gateway/, so both speak the same
+// dialect. Retry-After is left to the caller because only rejections send it.
+func SetHeaders(h http.Header, d Decision) {
+	limit, remaining := strconv.Itoa(d.Limit), strconv.Itoa(d.Remaining)
+	h.Set("RateLimit-Limit", limit)
+	h.Set("RateLimit-Remaining", remaining)
+	h.Set("RateLimit-Reset", strconv.Itoa(ResetSeconds(d.Reset)))
+	h.Set("X-RateLimit-Limit", limit)
+	h.Set("X-RateLimit-Remaining", remaining)
+}
+
+// ResetSeconds converts Decision.Reset into the RateLimit-Reset value:
+// whole seconds, rounded up, and 0 only when the quota is already full.
+func ResetSeconds(d time.Duration) int {
+	if d <= 0 {
+		return 0
+	}
+	return int(math.Ceil(d.Seconds()))
 }
 
 // RetryAfterSeconds converts a wait into the integer seconds sent in the

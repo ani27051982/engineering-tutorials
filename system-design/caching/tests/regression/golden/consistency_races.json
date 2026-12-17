@@ -1,0 +1,145 @@
+{
+  "examples": {
+    "delete_before_commit": {
+      "schedule": [
+        "W",
+        "R",
+        "R",
+        "R",
+        "W"
+      ],
+      "stale": true,
+      "trace": [
+        "W: delete",
+        "R: miss",
+        "R: read db v1",
+        "R: done -> v1",
+        "W: done -> None"
+      ]
+    },
+    "stale_fill_delete_after_commit": {
+      "schedule": [
+        "R",
+        "R",
+        "W",
+        "W",
+        "R"
+      ],
+      "stale": true,
+      "trace": [
+        "R: miss",
+        "R: read db v1",
+        "W: commit",
+        "W: done -> None",
+        "R: done -> v1"
+      ]
+    },
+    "stale_fill_leases": {
+      "schedule": [
+        "R",
+        "R",
+        "W",
+        "W",
+        "R"
+      ],
+      "stale": false,
+      "trace": [
+        "R: miss (lease)",
+        "R: read db v1",
+        "W: commit",
+        "W: done -> None",
+        "R: done -> v1"
+      ]
+    },
+    "stale_fill_versioned_sets": {
+      "schedule": [
+        "R",
+        "R",
+        "W",
+        "W",
+        "R"
+      ],
+      "stale": false,
+      "trace": [
+        "R: miss",
+        "R: read db v1 v1",
+        "W: commit v2",
+        "W: done -> None",
+        "R: done -> v1"
+      ]
+    },
+    "update_on_write_two_writers": {
+      "schedule": [
+        "A",
+        "B",
+        "B",
+        "A"
+      ],
+      "stale": true,
+      "trace": [
+        "A: commit",
+        "B: commit",
+        "B: done -> None",
+        "A: done -> None"
+      ]
+    }
+  },
+  "interleavings": {
+    "delete_after_commit": {
+      "reader_writer_cold_interleavings": 10,
+      "reader_writer_cold_stale": 1,
+      "reader_writer_warm_interleavings": 3,
+      "reader_writer_warm_stale": 0,
+      "two_writers_interleavings": 6,
+      "two_writers_stale": 0
+    },
+    "delete_before_commit": {
+      "reader_writer_cold_interleavings": 10,
+      "reader_writer_cold_stale": 6,
+      "reader_writer_warm_interleavings": 5,
+      "reader_writer_warm_stale": 2,
+      "two_writers_interleavings": 6,
+      "two_writers_stale": 0
+    },
+    "double_delete": {
+      "reader_writer_cold_interleavings": 20,
+      "reader_writer_cold_stale": 1,
+      "reader_writer_warm_interleavings": 6,
+      "reader_writer_warm_stale": 0,
+      "two_writers_interleavings": 20,
+      "two_writers_stale": 0
+    },
+    "leases": {
+      "reader_writer_cold_interleavings": 10,
+      "reader_writer_cold_stale": 0,
+      "reader_writer_warm_interleavings": 3,
+      "reader_writer_warm_stale": 0,
+      "two_writers_interleavings": 6,
+      "two_writers_stale": 0
+    },
+    "update_on_write": {
+      "reader_writer_cold_interleavings": 10,
+      "reader_writer_cold_stale": 1,
+      "reader_writer_warm_interleavings": 3,
+      "reader_writer_warm_stale": 0,
+      "two_writers_interleavings": 6,
+      "two_writers_stale": 2
+    },
+    "versioned_sets": {
+      "reader_writer_cold_interleavings": 10,
+      "reader_writer_cold_stale": 0,
+      "reader_writer_warm_interleavings": 3,
+      "reader_writer_warm_stale": 0,
+      "two_writers_interleavings": 6,
+      "two_writers_stale": 0
+    },
+    "versioned_update_on_write": {
+      "reader_writer_cold_interleavings": 10,
+      "reader_writer_cold_stale": 0,
+      "reader_writer_warm_interleavings": 3,
+      "reader_writer_warm_stale": 0,
+      "two_writers_interleavings": 6,
+      "two_writers_stale": 0
+    }
+  }
+}

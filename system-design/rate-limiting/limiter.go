@@ -1,10 +1,12 @@
 // Package ratelimit is a teaching implementation of rate limiting.
 //
-// Five algorithms share one Limiter interface: fixed window, sliding window
-// log, sliding window counter, token bucket and leaky bucket. Every limiter
+// Six algorithms share one Limiter interface: fixed window, sliding window
+// log, sliding window counter, token bucket, leaky bucket and GCRA. Every limiter
 // keeps independent state per key (a client id, an API key, an IP), reads
 // time only through an injected Clock, and is safe for concurrent use.
-// Middleware turns any of them into HTTP 429 responses with Retry-After.
+// Middleware turns any of them into HTTP 429 responses with Retry-After and
+// the RateLimit-* headers. The distributed/ package runs the same ideas
+// across a fleet of gateway nodes that share a central store.
 //
 // Author: Animesh Kumar Dubey
 package ratelimit
@@ -64,6 +66,9 @@ type Decision struct {
 	// Delay is only set by LeakyBucket: how long an admitted request waits
 	// in the queue before it is processed. Other limiters admit at once.
 	Delay time.Duration
+	// Reset is how long until the key's full limit is available again
+	// (the RateLimit-Reset header). Zero means the quota is already full.
+	Reset time.Duration
 }
 
 // Limiter decides whether one more request for key is allowed now.

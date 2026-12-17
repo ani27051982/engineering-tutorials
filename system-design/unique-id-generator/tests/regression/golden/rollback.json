@@ -1,0 +1,71 @@
+{
+  "ids_per_request": 100,
+  "steps": [
+    {
+      "at_ms": 10,
+      "back_ms": 5
+    },
+    {
+      "at_ms": 30,
+      "back_ms": 30
+    }
+  ],
+  "strategies": [
+    {
+      "borrowed_ids": 0,
+      "distinct": 4700,
+      "final_worker": 1,
+      "ids": 4700,
+      "max_ahead_ms": 0,
+      "max_queue_delay_ms": 0,
+      "refused_requests": 33,
+      "requests": 80,
+      "rollback_events": 2,
+      "slept_ms": 0,
+      "spare_switches": 0,
+      "strategy": "refuse"
+    },
+    {
+      "borrowed_ids": 0,
+      "distinct": 6100,
+      "final_worker": 1,
+      "ids": 6100,
+      "max_ahead_ms": 0,
+      "max_queue_delay_ms": 10,
+      "refused_requests": 19,
+      "requests": 80,
+      "rollback_events": 2,
+      "slept_ms": 14,
+      "spare_switches": 0,
+      "strategy": "wait (up to 10 ms)"
+    },
+    {
+      "borrowed_ids": 3300,
+      "distinct": 8000,
+      "final_worker": 1,
+      "ids": 8000,
+      "max_ahead_ms": 29,
+      "max_queue_delay_ms": 0,
+      "refused_requests": 0,
+      "requests": 80,
+      "rollback_events": 2,
+      "slept_ms": 0,
+      "spare_switches": 0,
+      "strategy": "borrow (up to 50 ms ahead)"
+    },
+    {
+      "borrowed_ids": 0,
+      "distinct": 8000,
+      "final_worker": 31,
+      "ids": 8000,
+      "max_ahead_ms": 0,
+      "max_queue_delay_ms": 0,
+      "refused_requests": 0,
+      "requests": 80,
+      "rollback_events": 2,
+      "slept_ms": 0,
+      "spare_switches": 2,
+      "strategy": "spare worker id"
+    }
+  ]
+}

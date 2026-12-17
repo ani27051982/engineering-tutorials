@@ -18,7 +18,20 @@
 //!   range of IDs per database round trip.
 //!
 //! [`server`] puts all of them behind a small HTTP/1.1 service built on
-//! `std::net::TcpListener` (see `cmd/idserver`).
+//! `std::net::TcpListener` (see `cmd/idserver`), with `GET /metrics` in the
+//! Prometheus text format ([`metrics`]).
+//!
+//! ## Running it at scale
+//!
+//! * [`node`]: a Snowflake node with a configurable bit layout, four
+//!   clock-rollback strategies (refuse, wait, borrow, spare worker) and a
+//!   lease fence on its worker number.
+//! * [`lease`]: worker numbers leased from a coordination store, with
+//!   renewal, jittered retries, fencing tokens and timestamp fencing.
+//! * [`fleet`]: many nodes in several datacenters behind a router; scaling
+//!   in and out; k-sortedness across nodes.
+//! * [`loadsim`]: the `make load-test` simulation on a virtual clock and a
+//!   short real HTTP run.
 //!
 //! ## Determinism
 //!
@@ -31,7 +44,12 @@
 #![warn(missing_docs)]
 
 pub mod clock;
+pub mod fleet;
 pub mod http;
+pub mod lease;
+pub mod loadsim;
+pub mod metrics;
+pub mod node;
 pub mod rng;
 pub mod server;
 pub mod snowflake;
