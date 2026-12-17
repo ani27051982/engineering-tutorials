@@ -26,10 +26,13 @@ describe("What's new in React 19", () => {
 
   it('actions: useActionState saves, useFormStatus shows pending, errors come back as state', async () => {
     const user = userEvent.setup();
-    render(<ActionsDemo delayMs={20} />);
+    // 300 ms (the demo's default) leaves a pending window wide enough to see on
+    // a slow CI runner; with 20 ms the save could finish before the check ran.
+    render(<ActionsDemo delayMs={300} />);
     await user.type(screen.getByLabelText('New name'), 'Grace');
     await user.click(screen.getByRole('button', { name: 'Save name' }));
-    expect(await screen.findByRole('button', { name: 'Saving…' })).toBeDisabled();
+    // Check the label and the disabled state on the same render.
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Saving…' })).toBeDisabled());
     await waitFor(() => expect(screen.getByTestId('actions-name')).toHaveTextContent('Grace'));
     expect(screen.getByLabelText('New name')).toHaveValue(''); // React reset the form
     await user.click(screen.getByRole('button', { name: 'Save name' }));
