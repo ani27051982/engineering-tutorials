@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="990" viewBox="0 0 1800 990" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Search autocomplete: tries with top-k caches, split by prefix range">
+<title>Search autocomplete: tries with top-k caches, split by prefix range</title>
+<rect x="0" y="0" width="1800" height="990" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Search autocomplete: tries with top-k caches, split by prefix range</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">search-autocomplete/ (Python). Keystrokes read an immutable snapshot of sharded tries; searches are logged and a periodic rebuild makes the next snapshot.</text>
+<rect x="30" y="200" width="180" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="120" y="240.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Client</text>
+<text x="120" y="268.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">search box,</text>
+<text x="120" y="295.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">every keystroke</text>
+<rect x="280" y="190" width="300" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="430" y="240.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP API</text>
+<text x="430" y="268.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">http_api.py</text>
+<text x="430" y="295.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /suggest?q=wea</text>
+<rect x="650" y="190" width="310" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="805" y="240.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">AutocompleteService</text>
+<text x="805" y="268.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">service.py: read the</text>
+<text x="805" y="295.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">current snapshot</text>
+<rect x="650" y="420" width="310" height="140" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="805" y="470.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">PrefixRangeRouter</text>
+<text x="805" y="498.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">sharding.py: prefix -&gt;</text>
+<text x="805" y="525.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">overlapping ranges</text>
+<rect x="280" y="420" width="300" height="140" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="430" y="470.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">merge_ranked</text>
+<text x="430" y="498.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">suggest.py: best k by</text>
+<text x="430" y="525.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">(-score, fuzzy, query)</text>
+<rect x="1040" y="150" width="740" height="490" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="1058" y="178" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Snapshot: 4 shards by prefix range (rebuilt, then swapped)</text>
+<rect x="1240" y="195" width="520" height="96" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1500" y="225.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard-0  ["", "mi")</text>
+<text x="1500" y="250.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">34 queries: trie, top-k cache per node,</text>
+<text x="1500" y="274.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">Suggester: exact + one-edit corrections</text>
+<rect x="1240" y="305" width="520" height="96" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1500" y="335.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard-1  ["mi", "tr")</text>
+<text x="1500" y="360.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">21 queries: trie, top-k cache per node,</text>
+<text x="1500" y="384.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">Suggester: exact + one-edit corrections</text>
+<rect x="1240" y="415" width="520" height="96" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1500" y="445.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard-2  ["tr", "weather t")</text>
+<text x="1500" y="470.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">7 queries: trie, top-k cache per node,</text>
+<text x="1500" y="494.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">Suggester: exact + one-edit corrections</text>
+<rect x="1240" y="525" width="520" height="96" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1500" y="555.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard-3  ["weather t", end)</text>
+<text x="1500" y="580.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">10 queries: trie, top-k cache per node,</text>
+<text x="1500" y="604.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">Suggester: exact + one-edit corrections</text>
+<rect x="30" y="700" width="1750" height="200" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="48" y="728" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Write path (offline, periodic)</text>
+<rect x="60" y="750" width="300" height="120" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="210" y="791" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Search logged</text>
+<text x="210" y="817" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">POST /queries,</text>
+<text x="210" y="843" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">normalised</text>
+<rect x="405" y="750" width="300" height="120" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="555" y="791" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Daily rollups</text>
+<text x="555" y="817" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">aggregation.py:</text>
+<text x="555" y="843" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">count per (day, query)</text>
+<polyline points="360,810 395,810" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="405,810 390.4,816.5 390.4,803.5" fill="#646e7d"/>
+<rect x="750" y="750" width="300" height="120" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="900" y="791" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Score with decay</text>
+<text x="900" y="817" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">x 1/2 per day,</text>
+<text x="900" y="843" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">drop if &lt; 5 searches</text>
+<polyline points="705,810 740,810" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="750,810 735.4,816.5 735.4,803.5" fill="#646e7d"/>
+<rect x="1095" y="750" width="300" height="120" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1245" y="791" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Pick boundaries</text>
+<text x="1245" y="817" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">balanced by score</text>
+<text x="1245" y="843" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">(sharding.py)</text>
+<polyline points="1050,810 1085,810" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1095,810 1080.4,816.5 1080.4,803.5" fill="#646e7d"/>
+<rect x="1440" y="750" width="300" height="120" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1590" y="791" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Build tries</text>
+<text x="1590" y="817" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">trie.py: top-k</text>
+<text x="1590" y="843" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">cache on every node</text>
+<polyline points="1395,810 1430,810" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1440,810 1425.4,816.5 1425.4,803.5" fill="#646e7d"/>
+<polyline points="210,260 270,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="280,260 265.4,266.5 265.4,253.5" fill="#646e7d"/>
+<polyline points="580,260 640,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="650,260 635.4,266.5 635.4,253.5" fill="#646e7d"/>
+<polyline points="805,330 805,410" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="805,420 798.5,405.4 811.5,405.4" fill="#646e7d"/>
+<rect x="773.2" y="362" width="63.5" height="26" rx="6" fill="#ffffff"/>
+<text x="805" y="381" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">prefix</text>
+<polyline points="960,470 1100,470 1100,243 1230,243" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1240,243 1225.4,249.5 1225.4,236.5" fill="#646e7d"/>
+<polyline points="960,470 1100,470 1100,353 1230,353" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1240,353 1225.4,359.5 1225.4,346.5" fill="#646e7d"/>
+<polyline points="960,470 1100,470 1100,463 1230,463" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1240,463 1225.4,469.5 1225.4,456.5" fill="#646e7d"/>
+<polyline points="960,470 1100,470 1100,573 1230,573" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1240,573 1225.4,579.5 1225.4,566.5" fill="#646e7d"/>
+<polyline points="1240,605 430,605 430,570" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="430,560 436.5,574.6 423.5,574.6" fill="#646e7d"/>
+<rect x="636.6" y="592" width="326.9" height="26" rx="6" fill="#ffffff"/>
+<text x="800" y="611" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">ranked lists from each shard asked</text>
+<polyline points="430,420 430,380 120,380 120,330" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="120,320 126.5,334.6 113.5,334.6" fill="#646e7d"/>
+<rect x="174.4" y="367" width="171.3" height="26" rx="6" fill="#ffffff"/>
+<text x="260" y="386" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">top k suggestions</text>
+<polyline points="1590,750 1590,650" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1590,640 1596.5,654.6 1583.5,654.6" fill="#646e7d"/>
+<rect x="1516.8" y="677" width="146.4" height="26" rx="6" fill="#ffffff"/>
+<text x="1590" y="696" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">swap snapshot</text>
+<rect x="20" y="926" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="956" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="939" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="956" font-size="18" fill="#4b5563" xml:space="preserve">read path</text>
+<rect x="299.7" y="939" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="341.7" y="956" font-size="18" fill="#4b5563" xml:space="preserve">routing and ranking</text>
+<rect x="549.4" y="939" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="591.4" y="956" font-size="18" fill="#4b5563" xml:space="preserve">snapshot of shards</text>
+<rect x="792" y="939" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="834" y="956" font-size="18" fill="#4b5563" xml:space="preserve">write path (offline)</text>
+<rect x="1031.5" y="939" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1073.5" y="956" font-size="18" fill="#4b5563" xml:space="preserve">client, merge</text>
+<polyline points="1222.6,950 1258.6,950" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1268.6,950 1254,956.5 1254,943.5" fill="#646e7d"/>
+<text x="1280.6" y="956" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1341.5,950 1377.5,950" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1387.5,950 1372.9,956.5 1372.9,943.5" fill="#646e7d"/>
+<text x="1399.5" y="956" font-size="18" fill="#4b5563" xml:space="preserve">atomic swap</text>
+</svg>

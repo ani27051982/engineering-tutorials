@@ -1,0 +1,135 @@
+{
+  "keystrokes": 13950,
+  "layouts": {
+    "balanced": {
+      "boundaries": [
+        "",
+        "mi",
+        "tr",
+        "weather t"
+      ],
+      "keystroke_load": {
+        "fanned_out": 3569,
+        "max_over_mean_x100": 122,
+        "per_shard": [
+          4504,
+          3561,
+          4102,
+          5352
+        ],
+        "requests": 13950
+      },
+      "queries_per_shard": [
+        34,
+        21,
+        7,
+        10
+      ],
+      "routes": {
+        "": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "a": [
+          0
+        ],
+        "m": [
+          0,
+          1
+        ],
+        "mi": [
+          1
+        ],
+        "s": [
+          1
+        ],
+        "t": [
+          1,
+          2
+        ],
+        "w": [
+          2,
+          3
+        ],
+        "weather": [
+          2,
+          3
+        ],
+        "z": [
+          3
+        ]
+      },
+      "score_per_shard_x1000": [
+        1297,
+        1078,
+        1669,
+        701
+      ]
+    },
+    "equal_letters": {
+      "boundaries": [
+        "",
+        "g",
+        "n",
+        "t"
+      ],
+      "keystroke_load": {
+        "fanned_out": 0,
+        "max_over_mean_x100": 175,
+        "per_shard": [
+          3066,
+          1712,
+          3048,
+          6124
+        ],
+        "requests": 13950
+      },
+      "queries_per_shard": [
+        21,
+        16,
+        17,
+        18
+      ],
+      "routes": {
+        "": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "a": [
+          0
+        ],
+        "m": [
+          1
+        ],
+        "mi": [
+          1
+        ],
+        "s": [
+          2
+        ],
+        "t": [
+          3
+        ],
+        "w": [
+          3
+        ],
+        "weather": [
+          3
+        ],
+        "z": [
+          3
+        ]
+      },
+      "score_per_shard_x1000": [
+        870,
+        556,
+        933,
+        2386
+      ]
+    }
+  }
+}

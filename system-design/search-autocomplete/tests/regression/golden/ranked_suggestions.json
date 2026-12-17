@@ -1,0 +1,317 @@
+{
+  "boundaries": [
+    "",
+    "mi",
+    "tr",
+    "weather t"
+  ],
+  "queries": 72,
+  "suggest": {
+    "": {
+      "normalized": "",
+      "shards": [
+        "shard-0",
+        "shard-1",
+        "shard-2",
+        "shard-3"
+      ],
+      "suggestions": [
+        [
+          "weather",
+          794014,
+          false
+        ],
+        [
+          "weather radar",
+          687000,
+          false
+        ],
+        [
+          "youtube",
+          423592,
+          false
+        ],
+        [
+          "news",
+          280828,
+          false
+        ],
+        [
+          "amazon",
+          200390,
+          false
+        ]
+      ]
+    },
+    "Pizza  N": {
+      "normalized": "pizza n",
+      "shards": [
+        "shard-0",
+        "shard-1",
+        "shard-2",
+        "shard-3"
+      ],
+      "suggestions": [
+        [
+          "pizza near me",
+          47092,
+          false
+        ]
+      ]
+    },
+    "amzon": {
+      "normalized": "amzon",
+      "shards": [
+        "shard-0",
+        "shard-1",
+        "shard-2",
+        "shard-3"
+      ],
+      "suggestions": [
+        [
+          "amazon",
+          50097,
+          true
+        ],
+        [
+          "amazon prime",
+          4460,
+          true
+        ]
+      ]
+    },
+    "how to": {
+      "normalized": "how to",
+      "shards": [
+        "shard-0",
+        "shard-1",
+        "shard-2",
+        "shard-3"
+      ],
+      "suggestions": [
+        [
+          "how to cook rice",
+          29578,
+          false
+        ],
+        [
+          "how to tie a tie",
+          28905,
+          false
+        ]
+      ]
+    },
+    "nw": {
+      "normalized": "nw",
+      "shards": [
+        "shard-1"
+      ],
+      "suggestions": []
+    },
+    "pizz": {
+      "normalized": "pizz",
+      "shards": [
+        "shard-0",
+        "shard-1",
+        "shard-2",
+        "shard-3"
+      ],
+      "suggestions": [
+        [
+          "pizza near me",
+          47092,
+          false
+        ]
+      ]
+    },
+    "s": {
+      "normalized": "s",
+      "shards": [
+        "shard-1"
+      ],
+      "suggestions": [
+        [
+          "stock market",
+          70968,
+          false
+        ],
+        [
+          "speed test",
+          67671,
+          false
+        ],
+        [
+          "spotify",
+          31405,
+          false
+        ],
+        [
+          "sunrise time",
+          26342,
+          false
+        ],
+        [
+          "sushi near me",
+          17889,
+          false
+        ]
+      ]
+    },
+    "sp": {
+      "normalized": "sp",
+      "shards": [
+        "shard-1"
+      ],
+      "suggestions": [
+        [
+          "speed test",
+          67671,
+          false
+        ],
+        [
+          "spotify",
+          31405,
+          false
+        ],
+        [
+          "sports news",
+          6812,
+          false
+        ]
+      ]
+    },
+    "w": {
+      "normalized": "w",
+      "shards": [
+        "shard-2",
+        "shard-3"
+      ],
+      "suggestions": [
+        [
+          "weather",
+          794014,
+          false
+        ],
+        [
+          "weather radar",
+          687000,
+          false
+        ],
+        [
+          "weather tomorrow",
+          96233,
+          false
+        ],
+        [
+          "world cup final",
+          46249,
+          false
+        ],
+        [
+          "world news",
+          44920,
+          false
+        ]
+      ]
+    },
+    "we": {
+      "normalized": "we",
+      "shards": [
+        "shard-2",
+        "shard-3"
+      ],
+      "suggestions": [
+        [
+          "weather",
+          794014,
+          false
+        ],
+        [
+          "weather radar",
+          687000,
+          false
+        ],
+        [
+          "weather tomorrow",
+          96233,
+          false
+        ]
+      ]
+    },
+    "wea": {
+      "normalized": "wea",
+      "shards": [
+        "shard-0",
+        "shard-1",
+        "shard-2",
+        "shard-3"
+      ],
+      "suggestions": [
+        [
+          "weather",
+          794014,
+          false
+        ],
+        [
+          "weather radar",
+          687000,
+          false
+        ],
+        [
+          "weather tomorrow",
+          96233,
+          false
+        ],
+        [
+          "earthquake today",
+          34581,
+          true
+        ],
+        [
+          "water bottle",
+          4355,
+          true
+        ]
+      ]
+    },
+    "weather ": {
+      "normalized": "weather ",
+      "shards": [
+        "shard-0",
+        "shard-1",
+        "shard-2",
+        "shard-3"
+      ],
+      "suggestions": [
+        [
+          "weather radar",
+          687000,
+          false
+        ],
+        [
+          "weather",
+          198503,
+          true
+        ],
+        [
+          "weather tomorrow",
+          96233,
+          false
+        ]
+      ]
+    },
+    "zo": {
+      "normalized": "zo",
+      "shards": [
+        "shard-3"
+      ],
+      "suggestions": [
+        [
+          "zoom",
+          18311,
+          false
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "parameters": {
+    "affinity_weight": 60,
+    "horizon_minutes": 1440,
+    "max_affinity": 10
+  },
+  "ranked": [
+    {
+      "affinity": 1,
+      "age_minutes": 45,
+      "author": "colleague",
+      "post_id": 3,
+      "recency": 1395,
+      "score": 1455
+    },
+    {
+      "affinity": 0,
+      "age_minutes": 10,
+      "author": "news_site",
+      "post_id": 2,
+      "recency": 1430,
+      "score": 1430
+    },
+    {
+      "affinity": 4,
+      "age_minutes": 300,
+      "author": "best_friend",
+      "post_id": 1,
+      "recency": 1140,
+      "score": 1380
+    },
+    {
+      "affinity": 0,
+      "age_minutes": 120,
+      "author": "news_site",
+      "post_id": 4,
+      "recency": 1320,
+      "score": 1320
+    },
+    {
+      "affinity": 4,
+      "age_minutes": 1500,
+      "author": "best_friend",
+      "post_id": 6,
+      "recency": 0,
+      "score": 240
+    },
+    {
+      "affinity": 0,
+      "age_minutes": 2000,
+      "author": "old_friend",
+      "post_id": 5,
+      "recency": 0,
+      "score": 0
+    }
+  ]
+}

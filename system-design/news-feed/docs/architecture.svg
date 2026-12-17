@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1040" viewBox="0 0 1800 1040" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="News feed: push for most authors, pull for celebrities">
+<title>News feed: push for most authors, pull for celebrities</title>
+<rect x="0" y="0" width="1800" height="1040" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">News feed: push for most authors, pull for celebrities</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">news-feed/ (Python). A post is stored once; regular authors are fanned out to followers' caches, celebrities are merged in at read time.</text>
+<rect x="30" y="200" width="180" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="120" y="254" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Client</text>
+<text x="120" y="282" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">app / browser</text>
+<rect x="280" y="190" width="310" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="435" y="240.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP API</text>
+<text x="435" y="268.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">http_api.py</text>
+<text x="435" y="295.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">/posts /follows /feed</text>
+<rect x="670" y="190" width="320" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="830" y="254" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">NewsFeedService</text>
+<text x="830" y="282" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">service.py, one lock</text>
+<rect x="1090" y="190" width="310" height="140" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1245" y="240.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">PostStore</text>
+<text x="1245" y="268.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">model.py: every post once,</text>
+<text x="1245" y="295.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">one timeline per author</text>
+<rect x="1480" y="190" width="290" height="140" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1625" y="240.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Workload replay</text>
+<text x="1625" y="268.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">workload.py: same events,</text>
+<text x="1625" y="295.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">push vs pull vs hybrid</text>
+<rect x="280" y="420" width="310" height="140" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="435" y="470.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">FollowGraph</text>
+<text x="435" y="498.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">model.py: followers</text>
+<text x="435" y="525.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">and following</text>
+<rect x="670" y="420" width="320" height="140" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="830" y="470.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HybridFeed</text>
+<text x="830" y="498.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">hybrid.py: followers</text>
+<text x="830" y="525.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">&gt;= threshold?</text>
+<rect x="1090" y="420" width="310" height="140" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1245" y="470.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Feed caches</text>
+<text x="1245" y="498.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">fan-out on write: post ID</text>
+<text x="1245" y="525.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">into each follower's cache</text>
+<rect x="1480" y="420" width="290" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1625" y="470.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Celebrity posts</text>
+<text x="1625" y="498.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">not pushed; pulled</text>
+<text x="1625" y="525.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">from their timeline</text>
+<rect x="30" y="630" width="1750" height="320" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="48" y="658" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Read path (GET /feed)</text>
+<rect x="60" y="680" width="310" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="215" y="720.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Cursor page</text>
+<text x="215" y="748.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">pagination.py</text>
+<text x="215" y="775.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">after (as_of, score, id)</text>
+<rect x="410" y="680" width="300" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="560" y="720.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">FeedRanker</text>
+<text x="560" y="748.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">recency +</text>
+<text x="560" y="775.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">60 x affinity</text>
+<rect x="750" y="680" width="300" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="900" y="720.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">merge_newest</text>
+<text x="900" y="748.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">strategy.py: k-way</text>
+<text x="900" y="775.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">merge, drop dup IDs</text>
+<rect x="1090" y="680" width="310" height="120" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1245" y="734" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1 cache read</text>
+<text x="1245" y="762" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">pushed posts</text>
+<rect x="1480" y="680" width="290" height="120" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1625" y="720.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Pull timelines</text>
+<text x="1625" y="748.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">one per followed</text>
+<text x="1625" y="775.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">celebrity</text>
+<rect x="410" y="850" width="300" height="80" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="560" y="884" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">AffinityStore</text>
+<text x="560" y="912" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">likes: reader -&gt; author</text>
+<polyline points="210,260 270,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="280,260 265.4,266.5 265.4,253.5" fill="#646e7d"/>
+<polyline points="590,260 660,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="670,260 655.4,266.5 655.4,253.5" fill="#646e7d"/>
+<polyline points="990,230 1080,230" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1090,230 1075.4,236.5 1075.4,223.5" fill="#646e7d"/>
+<rect x="999.8" y="192" width="80.4" height="26" rx="6" fill="#ffffff"/>
+<text x="1040" y="211" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">1. store</text>
+<polyline points="830,330 830,410" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="830,420 823.5,405.4 836.5,405.4" fill="#646e7d"/>
+<rect x="764.3" y="362" width="131.3" height="26" rx="6" fill="#ffffff"/>
+<text x="830" y="381" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">2. on_publish</text>
+<polyline points="590,490 660,490" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="670,490 655.4,496.5 655.4,483.5" fill="#646e7d"/>
+<rect x="598.6" y="452" width="62.8" height="26" rx="6" fill="#ffffff"/>
+<text x="630" y="471" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">count</text>
+<polyline points="990,470 1080,470" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1090,470 1075.4,476.5 1075.4,463.5" fill="#646e7d"/>
+<rect x="1012.2" y="432" width="55.6" height="26" rx="6" fill="#ffffff"/>
+<text x="1040" y="451" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">push</text>
+<polyline points="990,530 1040,530 1040,600 1625,600 1625,570" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1625,560 1631.5,574.6 1618.5,574.6" fill="#7c3aed"/>
+<rect x="1336" y="587" width="208.1" height="26" rx="6" fill="#ffffff"/>
+<text x="1440" y="606" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">celebrity: skip fan-out</text>
+<polyline points="560,850 560,810" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="560,800 566.5,814.6 553.5,814.6" fill="#646e7d"/>
+<polyline points="1245,560 1245,670" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1245,680 1238.5,665.4 1251.5,665.4" fill="#646e7d"/>
+<polyline points="1700,560 1700,670" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1700,680 1693.5,665.4 1706.5,665.4" fill="#646e7d"/>
+<polyline points="1090,740 1060,740" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1050,740 1064.6,733.5 1064.6,746.5" fill="#646e7d"/>
+<polyline points="1625,800 1625,835 900,835 900,810" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="900,800 906.5,814.6 893.5,814.6" fill="#7c3aed"/>
+<rect x="1160.6" y="822" width="178.8" height="26" rx="6" fill="#ffffff"/>
+<text x="1250" y="841" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">celebrity timelines</text>
+<polyline points="750,740 720,740" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="710,740 724.6,733.5 724.6,746.5" fill="#646e7d"/>
+<polyline points="410,740 380,740" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="370,740 384.6,733.5 384.6,746.5" fill="#646e7d"/>
+<polyline points="340,680 340,600 120,600 120,330" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="120,320 126.5,334.6 113.5,334.6" fill="#646e7d"/>
+<rect x="73" y="587" width="194" height="26" rx="6" fill="#ffffff"/>
+<text x="170" y="606" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">items + next_cursor</text>
+<rect x="20" y="976" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1006" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="989" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">request path</text>
+<rect x="327.5" y="989" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="369.5" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">source of truth</text>
+<rect x="532.5" y="989" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="574.5" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">fan-out on write (push)</text>
+<rect x="812" y="989" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="854" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">fan-out on read (pull)</text>
+<rect x="1076.1" y="989" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1118.1" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">decision / ranking</text>
+<rect x="1307.9" y="989" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1349.9" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">graph, merge</text>
+<polyline points="1502.2,1000 1538.2,1000" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1548.2,1000 1533.6,1006.5 1533.6,993.5" fill="#646e7d"/>
+<text x="1560.2" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">skipped / side input</text>
+</svg>

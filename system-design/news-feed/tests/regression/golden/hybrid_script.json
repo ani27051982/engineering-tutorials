@@ -1,0 +1,75 @@
+{
+  "publishes": [
+    {
+      "author": "pal",
+      "celebrity": false,
+      "feed_writes": 3,
+      "followers": 2,
+      "post_id": 1
+    },
+    {
+      "author": "star",
+      "celebrity": true,
+      "feed_writes": 0,
+      "followers": 5,
+      "post_id": 2
+    },
+    {
+      "author": "bo",
+      "celebrity": false,
+      "feed_writes": 2,
+      "followers": 1,
+      "post_id": 3
+    },
+    {
+      "author": "star",
+      "celebrity": true,
+      "feed_writes": 0,
+      "followers": 5,
+      "post_id": 4
+    },
+    {
+      "author": "pal",
+      "celebrity": false,
+      "feed_writes": 3,
+      "followers": 2,
+      "post_id": 5
+    }
+  ],
+  "reads": {
+    "ana": {
+      "feed": [
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "timelines_pulled": 1
+    },
+    "bo": {
+      "feed": [
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "timelines_pulled": 1
+    },
+    "ed": {
+      "feed": [
+        4,
+        2
+      ],
+      "timelines_pulled": 1
+    }
+  },
+  "threshold": 4,
+  "totals": {
+    "cache_reads": 3,
+    "feed_writes": 8,
+    "posts_scanned": 6,
+    "timeline_reads": 3
+  }
+}

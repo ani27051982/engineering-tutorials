@@ -1,0 +1,229 @@
+{
+  "small": {
+    "k": 3,
+    "path_after": {
+      "(root)": [
+        [
+          "cart",
+          70
+        ],
+        [
+          "dog",
+          60
+        ],
+        [
+          "care",
+          55
+        ]
+      ],
+      "c": [
+        [
+          "cart",
+          70
+        ],
+        [
+          "care",
+          55
+        ],
+        [
+          "car",
+          40
+        ]
+      ],
+      "ca": [
+        [
+          "cart",
+          70
+        ],
+        [
+          "care",
+          55
+        ],
+        [
+          "car",
+          40
+        ]
+      ],
+      "car": [
+        [
+          "cart",
+          70
+        ],
+        [
+          "care",
+          55
+        ],
+        [
+          "car",
+          40
+        ]
+      ]
+    },
+    "path_before": {
+      "(root)": [
+        [
+          "cat",
+          90
+        ],
+        [
+          "cart",
+          70
+        ],
+        [
+          "dog",
+          60
+        ]
+      ],
+      "c": [
+        [
+          "cat",
+          90
+        ],
+        [
+          "cart",
+          70
+        ],
+        [
+          "care",
+          55
+        ]
+      ],
+      "ca": [
+        [
+          "cat",
+          90
+        ],
+        [
+          "cart",
+          70
+        ],
+        [
+          "care",
+          55
+        ]
+      ],
+      "car": [
+        [
+          "cart",
+          70
+        ],
+        [
+          "care",
+          55
+        ],
+        [
+          "car",
+          40
+        ]
+      ]
+    },
+    "scores": {
+      "car": 40,
+      "card": 25,
+      "care": 55,
+      "cart": 70,
+      "cat": 90,
+      "dog": 60,
+      "door": 30
+    },
+    "set_cat_to": 10,
+    "stats": {
+      "cached_entries": 23,
+      "k": 3,
+      "nodes": 13,
+      "queries": 7
+    }
+  },
+  "vocabulary": {
+    "costs": [
+      {
+        "cached_nodes": 1,
+        "prefix": "",
+        "scan_nodes": 733,
+        "top": [
+          "weather",
+          "weather radar",
+          "youtube",
+          "news",
+          "amazon"
+        ]
+      },
+      {
+        "cached_nodes": 2,
+        "prefix": "w",
+        "scan_nodes": 75,
+        "top": [
+          "weather",
+          "weather radar",
+          "weather tomorrow",
+          "world cup final",
+          "world news"
+        ]
+      },
+      {
+        "cached_nodes": 3,
+        "prefix": "we",
+        "scan_nodes": 22,
+        "top": [
+          "weather",
+          "weather radar",
+          "weather tomorrow"
+        ]
+      },
+      {
+        "cached_nodes": 4,
+        "prefix": "wea",
+        "scan_nodes": 22,
+        "top": [
+          "weather",
+          "weather radar",
+          "weather tomorrow"
+        ]
+      },
+      {
+        "cached_nodes": 2,
+        "prefix": "s",
+        "scan_nodes": 62,
+        "top": [
+          "stock market",
+          "speed test",
+          "spotify",
+          "sunrise time",
+          "sushi near me"
+        ]
+      },
+      {
+        "cached_nodes": 3,
+        "prefix": "st",
+        "scan_nodes": 18,
+        "top": [
+          "stock market",
+          "stock price"
+        ]
+      },
+      {
+        "cached_nodes": 7,
+        "prefix": "how to",
+        "scan_nodes": 26,
+        "top": [
+          "how to cook rice",
+          "how to tie a tie"
+        ]
+      },
+      {
+        "cached_nodes": 3,
+        "prefix": "zo",
+        "scan_nodes": 5,
+        "top": [
+          "zoom"
+        ]
+      }
+    ],
+    "stats": {
+      "cached_entries": 850,
+      "k": 10,
+      "nodes": 733,
+      "queries": 72
+    }
+  }
+}

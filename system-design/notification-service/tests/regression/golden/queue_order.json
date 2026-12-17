@@ -1,0 +1,54 @@
+{
+  "popped": {
+    "at_0ms": [
+      "price_alert",
+      "shipped",
+      "follower",
+      "digest"
+    ],
+    "at_5000ms": [
+      "login_code",
+      "retry_of_receipt"
+    ],
+    "at_60000ms": [
+      "after_quiet"
+    ]
+  },
+  "pushed": [
+    [
+      "digest",
+      "low",
+      0
+    ],
+    [
+      "shipped",
+      "normal",
+      0
+    ],
+    [
+      "follower",
+      "normal",
+      0
+    ],
+    [
+      "retry_of_receipt",
+      "high",
+      5000
+    ],
+    [
+      "login_code",
+      "urgent",
+      2000
+    ],
+    [
+      "price_alert",
+      "high",
+      0
+    ],
+    [
+      "after_quiet",
+      "normal",
+      60000
+    ]
+  ]
+}

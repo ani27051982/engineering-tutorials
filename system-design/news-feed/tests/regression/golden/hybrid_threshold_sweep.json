@@ -1,0 +1,52 @@
+[
+  {
+    "cache_reads": 1200,
+    "feed_writes": 0,
+    "feeds_digest": "c9987a8c54449d6e",
+    "posts_scanned": 53027,
+    "threshold": 1,
+    "timeline_reads": 8077,
+    "timelines_per_read": 6.73,
+    "work_per_post": 0.0
+  },
+  {
+    "cache_reads": 1200,
+    "feed_writes": 1687,
+    "feeds_digest": "c9987a8c54449d6e",
+    "posts_scanned": 50454,
+    "threshold": 8,
+    "timeline_reads": 6547,
+    "timelines_per_read": 5.46,
+    "work_per_post": 2.11
+  },
+  {
+    "cache_reads": 1200,
+    "feed_writes": 4862,
+    "feeds_digest": "c9987a8c54449d6e",
+    "posts_scanned": 45708,
+    "threshold": 12,
+    "timeline_reads": 3743,
+    "timelines_per_read": 3.12,
+    "work_per_post": 6.08
+  },
+  {
+    "cache_reads": 1200,
+    "feed_writes": 5938,
+    "feeds_digest": "c9987a8c54449d6e",
+    "posts_scanned": 44144,
+    "threshold": 100,
+    "timeline_reads": 2853,
+    "timelines_per_read": 2.38,
+    "work_per_post": 7.42
+  },
+  {
+    "cache_reads": 1200,
+    "feed_writes": 43800,
+    "feeds_digest": "c9987a8c54449d6e",
+    "posts_scanned": 0,
+    "threshold": 1000,
+    "timeline_reads": 0,
+    "timelines_per_read": 0.0,
+    "work_per_post": 54.75
+  }
+]

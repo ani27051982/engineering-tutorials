@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1150" viewBox="0 0 1800 1150" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="News feed: where the work goes, how posts are ranked, how pages stay stable">
+<title>News feed: where the work goes, how posts are ranked, how pages stay stable</title>
+<rect x="0" y="0" width="1800" height="1150" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">News feed: where the work goes, how posts are ranked, how pages stay stable</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is read from news-feed/tests/regression/golden/ (seeded workload, injected clock).</text>
+<rect x="20" y="140" width="860" height="470" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">1. Same feeds, different work (fanout_costs.json)</text>
+<text x="40" y="192" font-size="17" fill="#4b5563" xml:space="preserve">400 users, 800 posts, 1,200 feed reads; 4 celebrities with 238-254 followers,</text>
+<text x="40" y="216" font-size="17" fill="#4b5563" xml:space="preserve">everyone else about 8. Hybrid pulls authors with &gt;= 100 followers.</text>
+<text x="40" y="265" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Cache writes at publish time</text>
+<text x="40" y="300" font-size="17" fill="#4b5563" xml:space="preserve">Push</text>
+<rect x="140" y="282" width="520" height="26" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="670" y="299" font-size="16" fill="#4b5563" xml:space="preserve">43,800</text>
+<text x="40" y="338" font-size="17" fill="#4b5563" xml:space="preserve">Pull</text>
+<rect x="140" y="320" width="3" height="26" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="153" y="337" font-size="16" fill="#4b5563" xml:space="preserve">0</text>
+<text x="40" y="376" font-size="17" fill="#4b5563" xml:space="preserve">Hybrid</text>
+<rect x="140" y="358" width="70.5" height="26" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="220.5" y="375" font-size="16" fill="#4b5563" xml:space="preserve">5,938</text>
+<text x="40" y="435" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Timelines fetched at read time</text>
+<text x="40" y="470" font-size="17" fill="#4b5563" xml:space="preserve">Push</text>
+<rect x="140" y="452" width="3" height="26" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="153" y="469" font-size="16" fill="#4b5563" xml:space="preserve">0</text>
+<text x="40" y="508" font-size="17" fill="#4b5563" xml:space="preserve">Pull</text>
+<rect x="140" y="490" width="520" height="26" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="670" y="507" font-size="16" fill="#4b5563" xml:space="preserve">13,769</text>
+<text x="40" y="546" font-size="17" fill="#4b5563" xml:space="preserve">Hybrid</text>
+<rect x="140" y="528" width="107.7" height="26" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="257.7" y="545" font-size="16" fill="#4b5563" xml:space="preserve">2,853</text>
+<text x="40" y="594" font-size="17" fill="#059669" font-weight="bold" xml:space="preserve">All three showed identical feeds (same digest of every read).</text>
+<rect x="900" y="140" width="880" height="470" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="918" y="168" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Hybrid celebrity threshold (hybrid_threshold_sweep.json)</text>
+<text x="920" y="192" font-size="17" fill="#4b5563" xml:space="preserve">Authors with at least this many followers are pulled instead of pushed.</text>
+<polyline points="930,500 1760,500" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="956" y="497" width="58" height="3" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="985" y="488" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="1026" y="250" width="58" height="250" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1055" y="241" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">8,077</text>
+<text x="1020" y="525.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">&gt;= 1</text>
+<text x="1020" y="549" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">(pull all)</text>
+<rect x="1120" y="490.4" width="58" height="9.6" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1149" y="481.4" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1,687</text>
+<rect x="1190" y="297.4" width="58" height="202.6" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1219" y="288.4" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">6,547</text>
+<text x="1184" y="525.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">&gt;= 8</text>
+<rect x="1284" y="472.2" width="58" height="27.8" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1313" y="463.2" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4,862</text>
+<rect x="1354" y="384.1" width="58" height="115.9" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1383" y="375.1" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3,743</text>
+<text x="1348" y="525.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">&gt;= 12</text>
+<rect x="1448" y="466.1" width="58" height="33.9" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1477" y="457.1" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">5,938</text>
+<rect x="1518" y="411.7" width="58" height="88.3" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1547" y="402.7" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2,853</text>
+<text x="1512" y="525.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">&gt;= 100</text>
+<rect x="1612" y="250" width="58" height="250" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1641" y="241" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">43,800</text>
+<rect x="1682" y="497" width="58" height="3" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1711" y="488" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<text x="1676" y="525.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">&gt;= 1,000</text>
+<text x="1676" y="549" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">(push all)</text>
+<text x="920" y="587" font-size="16" fill="#4b5563" xml:space="preserve">Teal: cache writes (scale to push). Purple: timelines read (scale to pull).</text>
+<rect x="20" y="640" width="860" height="430" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="668" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Ranking one reader's candidates (ranking_example.json)</text>
+<text x="40" y="692" font-size="17" fill="#4b5563" xml:space="preserve">score = max(0, 1440 - age in minutes) + 60 x affinity (capped at 10)</text>
+<text x="40" y="734" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">colleague</text>
+<text x="40" y="756" font-size="15" fill="#4b5563" xml:space="preserve">45 min old, affinity 1</text>
+<rect x="300" y="722" width="421.9" height="26" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="721.9" y="722" width="18.1" height="26" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="752" y="739" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">1,455</text>
+<text x="40" y="786" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">news_site</text>
+<text x="40" y="808" font-size="15" fill="#4b5563" xml:space="preserve">10 min old, affinity 0</text>
+<rect x="300" y="774" width="432.4" height="26" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="744.4" y="791" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">1,430</text>
+<text x="40" y="838" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">best_friend</text>
+<text x="40" y="860" font-size="15" fill="#4b5563" xml:space="preserve">300 min old, affinity 4</text>
+<rect x="300" y="826" width="344.7" height="26" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="644.7" y="826" width="72.6" height="26" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="729.3" y="843" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">1,380</text>
+<text x="40" y="890" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">news_site</text>
+<text x="40" y="912" font-size="15" fill="#4b5563" xml:space="preserve">120 min old, affinity 0</text>
+<rect x="300" y="878" width="399.2" height="26" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="711.2" y="895" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">1,320</text>
+<text x="40" y="942" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">best_friend</text>
+<text x="40" y="964" font-size="15" fill="#4b5563" xml:space="preserve">1,500 min old, affinity 4</text>
+<rect x="300" y="930" width="72.6" height="26" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="384.6" y="947" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">240</text>
+<text x="40" y="994" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">old_friend</text>
+<text x="40" y="1016" font-size="15" fill="#4b5563" xml:space="preserve">2,000 min old, affinity 0</text>
+<text x="312" y="999" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">0</text>
+<text x="40" y="1047" font-size="16" fill="#4b5563" xml:space="preserve">Blue: recency. Purple: affinity bonus. Ties break by newer post ID.</text>
+<rect x="900" y="640" width="880" height="430" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="918" y="668" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">4. Paging by 3 while 2 posts arrive (pagination_script.json)</text>
+<text x="920" y="692" font-size="17" fill="#4b5563" xml:space="preserve">new1 and new2 are posted right after page 1 is served.</text>
+<text x="920" y="717" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Cursor</text>
+<text x="920" y="788" font-size="15" fill="#4b5563" xml:space="preserve">page 1</text>
+<rect x="920" y="730" width="45.6" height="36" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="942.8" y="753.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">p8</text>
+<rect x="973.6" y="730" width="45.6" height="36" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="996.4" y="753.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">p7</text>
+<rect x="1027.2" y="730" width="45.6" height="36" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1050" y="753.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">p6</text>
+<text x="1110.8" y="788" font-size="15" fill="#4b5563" xml:space="preserve">page 2</text>
+<rect x="1110.8" y="730" width="45.6" height="36" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1133.6" y="753.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">p5</text>
+<rect x="1164.4" y="730" width="45.6" height="36" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1187.2" y="753.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">p4</text>
+<rect x="1218" y="730" width="45.6" height="36" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1240.9" y="753.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">p3</text>
+<text x="1301.7" y="788" font-size="15" fill="#4b5563" xml:space="preserve">page 3</text>
+<rect x="1301.7" y="730" width="45.6" height="36" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1324.5" y="753.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">p2</text>
+<rect x="1355.3" y="730" width="45.6" height="36" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1378.1" y="753.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">p1</text>
+<text x="920" y="847" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Offset</text>
+<text x="920" y="918" font-size="15" fill="#4b5563" xml:space="preserve">page 1</text>
+<rect x="920" y="860" width="45.6" height="36" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="942.8" y="883.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">p8</text>
+<rect x="973.6" y="860" width="45.6" height="36" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="996.4" y="883.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">p7</text>
+<rect x="1027.2" y="860" width="45.6" height="36" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1050" y="883.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">p6</text>
+<text x="1110.8" y="918" font-size="15" fill="#4b5563" xml:space="preserve">page 2</text>
+<rect x="1110.8" y="860" width="45.6" height="36" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1133.6" y="883.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">p7</text>
+<rect x="1164.4" y="860" width="45.6" height="36" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1187.2" y="883.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">p6</text>
+<rect x="1218" y="860" width="45.6" height="36" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1240.9" y="883.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">p5</text>
+<text x="1301.7" y="918" font-size="15" fill="#4b5563" xml:space="preserve">page 3</text>
+<rect x="1301.7" y="860" width="45.6" height="36" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1324.5" y="883.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">p4</text>
+<rect x="1355.3" y="860" width="45.6" height="36" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1378.1" y="883.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">p3</text>
+<rect x="1408.9" y="860" width="45.6" height="36" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1431.7" y="883.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">p2</text>
+<text x="920" y="976" font-size="17" fill="#dc2626" font-weight="bold" xml:space="preserve">Offset repeats p6, p7 and never shows p1.</text>
+<text x="920" y="1011" font-size="16" fill="#4b5563" xml:space="preserve">Page 1's cursor holds as_of = t0, score 1,438, post_id 6: later pages score recency at t0 and skip</text>
+<text x="920" y="1030" font-size="16" fill="#4b5563" xml:space="preserve">anything newer.</text>
+<rect x="20" y="1086" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1116" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1099" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="182.5" y="1116" font-size="18" fill="#4b5563" xml:space="preserve">cache writes (push)</text>
+<rect x="389.5" y="1099" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="431.5" y="1116" font-size="18" fill="#4b5563" xml:space="preserve">timeline reads (pull) / affinity</text>
+<rect x="722.9" y="1099" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="764.9" y="1116" font-size="18" fill="#4b5563" xml:space="preserve">recency</text>
+<rect x="865.9" y="1099" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="907.9" y="1116" font-size="18" fill="#4b5563" xml:space="preserve">shown once</text>
+<rect x="1045" y="1099" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1087" y="1116" font-size="18" fill="#4b5563" xml:space="preserve">repeated or lost</text>
+</svg>

@@ -1,0 +1,11 @@
+# Only pytest configuration lives here: the tutorial has no install step and
+# no third-party runtime dependencies. Run `make test` from this folder.
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "--strict-markers -q"
+markers = [
+    "unit: one news-feed example in isolation",
+    "integration: several examples together, including a real localhost HTTP server",
+    "regression: golden files and named bug regressions",
+]

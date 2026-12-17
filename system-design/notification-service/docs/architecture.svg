@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1140" viewBox="0 0 1800 1140" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Notification service: decide and queue on request, deliver on a worker">
+<title>Notification service: decide and queue on request, deliver on a worker</title>
+<rect x="0" y="0" width="1800" height="1140" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Notification service: decide and queue on request, deliver on a worker</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">notification-service/ (Python). One send API for email, SMS and push; checks per channel, a priority queue, retries with back-off and a dead letter queue.</text>
+<rect x="30" y="200" width="180" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="120" y="254" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Client</text>
+<text x="120" y="282" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">product services</text>
+<rect x="280" y="190" width="320" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="440" y="240.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP API</text>
+<text x="440" y="268.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">http_api.py</text>
+<text x="440" y="295.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">POST /notifications -&gt; 202</text>
+<rect x="680" y="190" width="340" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="850" y="240.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">NotificationService</text>
+<text x="850" y="268.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">service.py: send()</text>
+<text x="850" y="295.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">decide, render, enqueue</text>
+<rect x="1110" y="190" width="310" height="140" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1265" y="240.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">IdempotencyStore</text>
+<text x="1265" y="268.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">dedup.py: key -&gt; id,</text>
+<text x="1265" y="295.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">fingerprint, 24 h TTL</text>
+<rect x="1490" y="190" width="280" height="140" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1630" y="240.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Notification records</text>
+<text x="1630" y="268.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">status per channel,</text>
+<text x="1630" y="295.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /notifications/&lt;id&gt;</text>
+<rect x="250" y="390" width="1530" height="200" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="268" y="418" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">Checks per channel</text>
+<rect x="280" y="440" width="340" height="130" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="450" y="485.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1. Preferences</text>
+<text x="450" y="513.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">preferences.py: opt-outs</text>
+<text x="450" y="540.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">by channel x category</text>
+<rect x="650" y="440" width="340" height="130" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="820" y="485.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2. Template</text>
+<text x="820" y="513.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">templates.py: {{var}},</text>
+<text x="820" y="540.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">one body per channel</text>
+<rect x="1020" y="440" width="370" height="130" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1205" y="485.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3. Rate limit</text>
+<text x="1205" y="513.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">throttling.py: sliding log</text>
+<text x="1205" y="540.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">per user + channel</text>
+<rect x="1420" y="440" width="340" height="130" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1590" y="485.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4. Quiet hours</text>
+<text x="1590" y="513.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">user's local time; urgent</text>
+<text x="1590" y="540.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">skips; else wait until end</text>
+<polyline points="620,505 640,505" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="650,505 635.4,511.5 635.4,498.5" fill="#646e7d"/>
+<polyline points="990,505 1010,505" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1020,505 1005.4,511.5 1005.4,498.5" fill="#646e7d"/>
+<polyline points="1390,505 1410,505" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1420,505 1405.4,511.5 1405.4,498.5" fill="#646e7d"/>
+<rect x="1150" y="650" width="630" height="210" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="1168" y="678" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Fake providers (channels.py), one interface</text>
+<rect x="1170" y="700" width="180" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1260" y="745.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Email</text>
+<text x="1260" y="773.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">subject + body</text>
+<text x="1260" y="800.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">records sends</text>
+<rect x="1375" y="700" width="180" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1465" y="745.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">SMS</text>
+<text x="1465" y="773.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">&lt;= 160 chars</text>
+<text x="1465" y="800.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">records sends</text>
+<rect x="1580" y="700" width="180" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1670" y="745.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Push</text>
+<text x="1670" y="773.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">device token</text>
+<text x="1670" y="800.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">records sends</text>
+<rect x="280" y="690" width="360" height="160" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="460" y="737" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">DeliveryQueue</text>
+<text x="460" y="765" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">delivery.py: delayed heap</text>
+<text x="460" y="792" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">by ready_at, ready heap by</text>
+<text x="460" y="819" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">(priority, ready_at, seq)</text>
+<rect x="740" y="700" width="320" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="900" y="750.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Worker</text>
+<text x="900" y="778.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">process_due(): pop ready,</text>
+<text x="900" y="805.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">re-check opt-outs, send</text>
+<rect x="740" y="940" width="320" height="110" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="900" y="975.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Dead letter queue</text>
+<text x="900" y="1003.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">max attempts reached</text>
+<text x="900" y="1030.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">or a permanent error</text>
+<polyline points="210,260 270,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="280,260 265.4,266.5 265.4,253.5" fill="#646e7d"/>
+<polyline points="600,260 670,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="680,260 665.4,266.5 665.4,253.5" fill="#646e7d"/>
+<polyline points="1020,260 1100,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1110,260 1095.4,266.5 1095.4,253.5" fill="#646e7d"/>
+<rect x="1014.1" y="217" width="101.7" height="26" rx="6" fill="#ffffff"/>
+<text x="1065" y="236" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">seen key?</text>
+<polyline points="850,330 850,430" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="850,440 843.5,425.4 856.5,425.4" fill="#646e7d"/>
+<rect x="790.6" y="349" width="118.8" height="26" rx="6" fill="#ffffff"/>
+<text x="850" y="368" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">per channel</text>
+<polyline points="1590,570 1590,620 460,620 460,680" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="460,690 453.5,675.4 466.5,675.4" fill="#646e7d"/>
+<rect x="774.9" y="607" width="450.3" height="26" rx="6" fill="#ffffff"/>
+<text x="1000" y="626" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">enqueue one job per channel (priority, ready_at)</text>
+<polyline points="640,770 730,770" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="740,770 725.4,776.5 725.4,763.5" fill="#646e7d"/>
+<rect x="667.1" y="732" width="45.9" height="26" rx="6" fill="#ffffff"/>
+<text x="690" y="751" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">pop</text>
+<polyline points="1060,765 1160,765" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1170,765 1155.4,771.5 1155.4,758.5" fill="#646e7d"/>
+<rect x="1082.4" y="727" width="55.3" height="26" rx="6" fill="#ffffff"/>
+<text x="1110" y="746" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">send</text>
+<polyline points="800,840 800,890 560,890 560,860" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="560,850 566.5,864.6 553.5,864.6" fill="#d97706"/>
+<rect x="584.5" y="877" width="191.1" height="26" rx="6" fill="#ffffff"/>
+<text x="680" y="896" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">retry: 1 s, 2 s, 4 s ...</text>
+<polyline points="980,840 980,930" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="980,940 973.5,925.4 986.5,925.4" fill="#646e7d"/>
+<rect x="940.6" y="877" width="78.7" height="26" rx="6" fill="#ffffff"/>
+<text x="980" y="896" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">give up</text>
+<polyline points="740,1000 360,1000 360,860" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="360,850 366.5,864.6 353.5,864.6" fill="#646e7d"/>
+<rect x="512.2" y="987" width="75.7" height="26" rx="6" fill="#ffffff"/>
+<text x="550" y="1006" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">redrive</text>
+<rect x="20" y="1076" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1106" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1089" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1106" font-size="18" fill="#4b5563" xml:space="preserve">request path / worker</text>
+<rect x="406.5" y="1089" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="448.5" y="1106" font-size="18" fill="#4b5563" xml:space="preserve">dedup and per-channel checks</text>
+<rect x="754.8" y="1089" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="796.8" y="1106" font-size="18" fill="#4b5563" xml:space="preserve">priority queue</text>
+<rect x="953.8" y="1089" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="995.8" y="1106" font-size="18" fill="#4b5563" xml:space="preserve">providers</text>
+<rect x="1110.2" y="1089" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1152.2" y="1106" font-size="18" fill="#4b5563" xml:space="preserve">dead letters</text>
+<polyline points="1291,1100 1327,1100" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1337,1100 1322.3,1106.5 1322.3,1093.5" fill="#646e7d"/>
+<text x="1349" y="1106" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1409.9,1100 1445.9,1100" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1455.9,1100 1441.3,1106.5 1441.3,1093.5" fill="#646e7d"/>
+<text x="1467.9" y="1106" font-size="18" fill="#4b5563" xml:space="preserve">retry / redrive</text>
+</svg>

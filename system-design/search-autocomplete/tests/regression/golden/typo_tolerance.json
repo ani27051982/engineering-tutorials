@@ -1,0 +1,189 @@
+{
+  "cases": {
+    "amzon": {
+      "exact": [],
+      "naive_variants": 296,
+      "suggestions": [
+        [
+          "amazon",
+          50097,
+          true
+        ],
+        [
+          "amazon prime",
+          4460,
+          true
+        ]
+      ],
+      "trie_nodes_visited": 74,
+      "within_one_edit": {
+        "amazon": 1
+      }
+    },
+    "calcu": {
+      "exact": [
+        "calculator"
+      ],
+      "naive_variants": 296,
+      "suggestions": [
+        [
+          "calculator",
+          117202,
+          false
+        ]
+      ],
+      "trie_nodes_visited": 77,
+      "within_one_edit": {
+        "calc": 1,
+        "calcu": 0
+      }
+    },
+    "netflx": {
+      "exact": [],
+      "naive_variants": 350,
+      "suggestions": [
+        [
+          "netflix",
+          25906,
+          true
+        ]
+      ],
+      "trie_nodes_visited": 79,
+      "within_one_edit": {
+        "netfl": 1,
+        "netfli": 1,
+        "netflix": 1
+      }
+    },
+    "nw": {
+      "exact": [],
+      "naive_variants": 134,
+      "suggestions": [],
+      "trie_nodes_visited": 62,
+      "within_one_edit": {
+        "n": 1,
+        "nb": 1,
+        "ne": 1,
+        "new": 1,
+        "nf": 1,
+        "w": 1
+      }
+    },
+    "pyhton": {
+      "exact": [],
+      "naive_variants": 350,
+      "suggestions": [
+        [
+          "python tutorial",
+          6953,
+          true
+        ]
+      ],
+      "trie_nodes_visited": 69,
+      "within_one_edit": {
+        "python": 1
+      }
+    },
+    "qqqq": {
+      "exact": [],
+      "naive_variants": 236,
+      "suggestions": [],
+      "trie_nodes_visited": 53,
+      "within_one_edit": {}
+    },
+    "veather": {
+      "exact": [],
+      "naive_variants": 404,
+      "suggestions": [
+        [
+          "weather",
+          198503,
+          true
+        ],
+        [
+          "weather radar",
+          171750,
+          true
+        ],
+        [
+          "weather tomorrow",
+          24058,
+          true
+        ]
+      ],
+      "trie_nodes_visited": 62,
+      "within_one_edit": {
+        "weather": 1
+      }
+    },
+    "weatherr": {
+      "exact": [],
+      "naive_variants": 456,
+      "suggestions": [
+        [
+          "weather",
+          198503,
+          true
+        ],
+        [
+          "weather radar",
+          171750,
+          true
+        ],
+        [
+          "weather tomorrow",
+          24058,
+          true
+        ]
+      ],
+      "trie_nodes_visited": 83,
+      "within_one_edit": {
+        "weather": 1,
+        "weather ": 1,
+        "weather r": 1
+      }
+    },
+    "wetaher": {
+      "exact": [],
+      "naive_variants": 404,
+      "suggestions": [
+        [
+          "weather",
+          198503,
+          true
+        ],
+        [
+          "weather radar",
+          171750,
+          true
+        ],
+        [
+          "weather tomorrow",
+          24058,
+          true
+        ]
+      ],
+      "trie_nodes_visited": 72,
+      "within_one_edit": {
+        "weather": 1
+      }
+    },
+    "yotube": {
+      "exact": [],
+      "naive_variants": 350,
+      "suggestions": [
+        [
+          "youtube",
+          105898,
+          true
+        ]
+      ],
+      "trie_nodes_visited": 76,
+      "within_one_edit": {
+        "youtube": 1
+      }
+    }
+  },
+  "fuzzy_penalty": 4,
+  "min_length": 3
+}

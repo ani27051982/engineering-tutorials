@@ -1,0 +1,55 @@
+{
+  "celebrity_posts": 154,
+  "graph": {
+    "celebrity_followers": {
+      "celeb0": 254,
+      "celeb1": 245,
+      "celeb2": 238,
+      "celeb3": 239
+    },
+    "edges": 4176,
+    "max_regular_followers": 16,
+    "mean_regular_followers_x100": 808
+  },
+  "hybrid_threshold": 100,
+  "strategies": {
+    "hybrid": {
+      "cache_reads": 1200,
+      "feed_writes": 5938,
+      "feeds_digest": "c9987a8c54449d6e",
+      "posts_scanned": 44144,
+      "timeline_reads": 2853,
+      "timelines_per_read": 2.38,
+      "work_per_post": 7.42
+    },
+    "pull": {
+      "cache_reads": 0,
+      "feed_writes": 0,
+      "feeds_digest": "c9987a8c54449d6e",
+      "posts_scanned": 53027,
+      "timeline_reads": 13769,
+      "timelines_per_read": 11.47,
+      "work_per_post": 0.0
+    },
+    "push": {
+      "cache_reads": 1200,
+      "feed_writes": 43800,
+      "feeds_digest": "c9987a8c54449d6e",
+      "posts_scanned": 0,
+      "timeline_reads": 0,
+      "timelines_per_read": 0.0,
+      "work_per_post": 54.75
+    }
+  },
+  "workload": {
+    "celebrities": 4,
+    "celebrity_follow_percent": 60,
+    "celebrity_post_percent": 20,
+    "feed_limit": 20,
+    "posts": 800,
+    "reads": 1200,
+    "regular_follows": 8,
+    "seed": 7,
+    "users": 400
+  }
+}

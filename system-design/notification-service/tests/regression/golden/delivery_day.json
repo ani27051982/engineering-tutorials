@@ -1,0 +1,271 @@
+{
+  "deliveries": [
+    {
+      "at": "d0 01:02:00",
+      "channel": "sms",
+      "notification_id": "n2",
+      "user": "ana"
+    },
+    {
+      "at": "d0 07:00:00",
+      "channel": "email",
+      "notification_id": "n1",
+      "user": "ana"
+    },
+    {
+      "at": "d0 07:00:00",
+      "channel": "push",
+      "notification_id": "n1",
+      "user": "ana"
+    },
+    {
+      "at": "d0 07:00:00",
+      "channel": "sms",
+      "notification_id": "n1",
+      "user": "ana"
+    },
+    {
+      "at": "d0 09:05:00",
+      "channel": "email",
+      "notification_id": "n5",
+      "user": "cy"
+    },
+    {
+      "at": "d0 09:05:00",
+      "channel": "sms",
+      "notification_id": "n5",
+      "user": "cy"
+    },
+    {
+      "at": "d0 10:00:00",
+      "channel": "push",
+      "notification_id": "n6",
+      "user": "ana"
+    },
+    {
+      "at": "d0 10:01:00",
+      "channel": "push",
+      "notification_id": "n7",
+      "user": "ana"
+    },
+    {
+      "at": "d0 10:02:00",
+      "channel": "push",
+      "notification_id": "n8",
+      "user": "ana"
+    },
+    {
+      "at": "d0 12:00:00",
+      "channel": "email",
+      "notification_id": "n3",
+      "user": "bo"
+    },
+    {
+      "at": "d0 12:00:00",
+      "channel": "push",
+      "notification_id": "n3",
+      "user": "bo"
+    },
+    {
+      "at": "d0 13:00:03",
+      "channel": "email",
+      "notification_id": "n11",
+      "user": "bo"
+    }
+  ],
+  "sends": [
+    {
+      "at": "d0 01:00:00",
+      "duplicate": false,
+      "notification_id": "n1",
+      "outcome": {
+        "email": "scheduled d0 07:00:00",
+        "push": "scheduled d0 07:00:00",
+        "sms": "scheduled d0 07:00:00"
+      },
+      "priority": "normal",
+      "template": "order_shipped",
+      "user": "ana"
+    },
+    {
+      "at": "d0 01:01:00",
+      "duplicate": true,
+      "notification_id": "n1",
+      "outcome": {
+        "email": "scheduled d0 07:00:00",
+        "push": "scheduled d0 07:00:00",
+        "sms": "scheduled d0 07:00:00"
+      },
+      "priority": "normal",
+      "template": "order_shipped",
+      "user": "ana"
+    },
+    {
+      "at": "d0 01:02:00",
+      "duplicate": false,
+      "notification_id": "n2",
+      "outcome": {
+        "sms": "queued"
+      },
+      "priority": "urgent",
+      "template": "login_code",
+      "user": "ana"
+    },
+    {
+      "at": "d0 04:00:00",
+      "duplicate": false,
+      "notification_id": "n3",
+      "outcome": {
+        "email": "scheduled d0 12:00:00",
+        "push": "scheduled d0 12:00:00"
+      },
+      "priority": "low",
+      "template": "weekly_digest",
+      "user": "bo"
+    },
+    {
+      "at": "d0 09:00:00",
+      "duplicate": false,
+      "notification_id": "n4",
+      "outcome": {
+        "email": "opted_out",
+        "push": "opted_out"
+      },
+      "priority": "low",
+      "template": "weekly_digest",
+      "user": "cy"
+    },
+    {
+      "at": "d0 09:05:00",
+      "duplicate": false,
+      "notification_id": "n5",
+      "outcome": {
+        "email": "queued",
+        "sms": "queued"
+      },
+      "priority": "urgent",
+      "template": "login_code",
+      "user": "cy"
+    },
+    {
+      "at": "d0 10:00:00",
+      "duplicate": false,
+      "notification_id": "n6",
+      "outcome": {
+        "push": "queued"
+      },
+      "priority": "normal",
+      "template": "new_follower",
+      "user": "ana"
+    },
+    {
+      "at": "d0 10:01:00",
+      "duplicate": false,
+      "notification_id": "n7",
+      "outcome": {
+        "push": "queued"
+      },
+      "priority": "normal",
+      "template": "new_follower",
+      "user": "ana"
+    },
+    {
+      "at": "d0 10:02:00",
+      "duplicate": false,
+      "notification_id": "n8",
+      "outcome": {
+        "push": "queued"
+      },
+      "priority": "normal",
+      "template": "new_follower",
+      "user": "ana"
+    },
+    {
+      "at": "d0 10:03:00",
+      "duplicate": false,
+      "notification_id": "n9",
+      "outcome": {
+        "push": "rate_limited"
+      },
+      "priority": "normal",
+      "template": "new_follower",
+      "user": "ana"
+    },
+    {
+      "at": "d0 10:04:00",
+      "duplicate": false,
+      "notification_id": "n10",
+      "outcome": {
+        "push": "rate_limited"
+      },
+      "priority": "normal",
+      "template": "new_follower",
+      "user": "ana"
+    },
+    {
+      "at": "d0 13:00:00",
+      "duplicate": false,
+      "notification_id": "n11",
+      "outcome": {
+        "email": "queued"
+      },
+      "priority": "high",
+      "template": "order_shipped",
+      "user": "bo"
+    }
+  ],
+  "stats": {
+    "dead_letters": 0,
+    "deliveries": {
+      "dead_lettered": 0,
+      "no_address": 0,
+      "opted_out": 2,
+      "queued": 0,
+      "rate_limited": 2,
+      "retrying": 0,
+      "scheduled": 0,
+      "sent": 12
+    },
+    "notifications": 11,
+    "provider_attempts": {
+      "email": 6,
+      "push": 5,
+      "sms": 3
+    },
+    "provider_sends": {
+      "email": 4,
+      "push": 5,
+      "sms": 3
+    },
+    "queued_jobs": 0
+  },
+  "users": [
+    {
+      "email": "ana@example.com",
+      "phone": "+15550100",
+      "push_token": "tok-ana",
+      "quiet_end_minute": 420,
+      "quiet_start_minute": 1320,
+      "user_id": "ana",
+      "utc_offset_minutes": 0
+    },
+    {
+      "email": "bo@example.com",
+      "phone": null,
+      "push_token": "tok-bo",
+      "quiet_end_minute": 420,
+      "quiet_start_minute": 1320,
+      "user_id": "bo",
+      "utc_offset_minutes": -300
+    },
+    {
+      "email": "cy@example.com",
+      "phone": "+15550199",
+      "push_token": null,
+      "quiet_end_minute": null,
+      "quiet_start_minute": null,
+      "user_id": "cy",
+      "utc_offset_minutes": 330
+    }
+  ]
+}

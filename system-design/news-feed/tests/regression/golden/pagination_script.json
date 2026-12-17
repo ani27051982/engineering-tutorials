@@ -1,0 +1,47 @@
+{
+  "cursor_pages": [
+    [
+      "p8",
+      "p7",
+      "p6"
+    ],
+    [
+      "p5",
+      "p4",
+      "p3"
+    ],
+    [
+      "p2",
+      "p1"
+    ]
+  ],
+  "first_cursor": {
+    "as_of": 1700000480000,
+    "post_id": 6,
+    "score": 1438
+  },
+  "offset_duplicates": [
+    "p6",
+    "p7"
+  ],
+  "offset_not_shown": [
+    "p1"
+  ],
+  "offset_pages": [
+    [
+      "p8",
+      "p7",
+      "p6"
+    ],
+    [
+      "p7",
+      "p6",
+      "p5"
+    ],
+    [
+      "p4",
+      "p3",
+      "p2"
+    ]
+  ]
+}

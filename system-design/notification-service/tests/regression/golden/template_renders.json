@@ -1,0 +1,46 @@
+{
+  "login_code": {
+    "category": "security",
+    "email": {
+      "body": "Your login code is 123456. If this was not you, reset your password.",
+      "subject": "Your login code"
+    },
+    "sms": {
+      "body": "Your login code is 123456. It expires in 10 minutes.",
+      "subject": null
+    }
+  },
+  "new_follower": {
+    "category": "social",
+    "push": {
+      "body": "bo started following you",
+      "subject": null
+    }
+  },
+  "order_shipped": {
+    "category": "orders",
+    "email": {
+      "body": "Hi Ana, order 42 left our warehouse and arrives Friday.",
+      "subject": "Order 42 has shipped"
+    },
+    "push": {
+      "body": "Your order 42 is on its way",
+      "subject": null
+    },
+    "sms": {
+      "body": "Order 42 shipped, arriving Friday.",
+      "subject": null
+    }
+  },
+  "weekly_digest": {
+    "category": "marketing",
+    "email": {
+      "body": "Hi Ana, here are 3 things you missed this week.",
+      "subject": "Your week in review"
+    },
+    "push": {
+      "body": "3 new things this week",
+      "subject": null
+    }
+  }
+}

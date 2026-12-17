@@ -1,0 +1,186 @@
+{
+  "decayed_top10": [
+    [
+      "weather",
+      794014
+    ],
+    [
+      "weather radar",
+      687000
+    ],
+    [
+      "youtube",
+      423592
+    ],
+    [
+      "news",
+      280828
+    ],
+    [
+      "amazon",
+      200390
+    ],
+    [
+      "maps",
+      166187
+    ],
+    [
+      "earthquake today",
+      138327
+    ],
+    [
+      "translate",
+      128514
+    ],
+    [
+      "calculator",
+      117202
+    ],
+    [
+      "netflix",
+      103625
+    ]
+  ],
+  "log": {
+    "days": 7,
+    "distinct_normalized": 337,
+    "distinct_raw": 477,
+    "kept_min_count_5": 72,
+    "lines": 16150
+  },
+  "one_search_weight_by_age_days": [
+    1000,
+    500,
+    250,
+    125,
+    62,
+    31,
+    15
+  ],
+  "per_day_counts": {
+    "weather": [
+      443,
+      393,
+      441,
+      388,
+      371,
+      416,
+      398
+    ],
+    "weather radar": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      687
+    ],
+    "world cup final": [
+      0,
+      886,
+      297,
+      0,
+      0,
+      0,
+      0
+    ],
+    "world news": [
+      19,
+      22,
+      27,
+      16,
+      21,
+      16,
+      27
+    ]
+  },
+  "plain_top10": [
+    [
+      "weather",
+      2850000
+    ],
+    [
+      "youtube",
+      1466000
+    ],
+    [
+      "world cup final",
+      1183000
+    ],
+    [
+      "news",
+      971000
+    ],
+    [
+      "amazon",
+      701000
+    ],
+    [
+      "weather radar",
+      687000
+    ],
+    [
+      "maps",
+      586000
+    ],
+    [
+      "translate",
+      442000
+    ],
+    [
+      "calculator",
+      417000
+    ],
+    [
+      "weather tomorrow",
+      359000
+    ]
+  ],
+  "prefix_w": {
+    "decayed": [
+      [
+        "weather",
+        794014
+      ],
+      [
+        "weather radar",
+        687000
+      ],
+      [
+        "weather tomorrow",
+        96233
+      ],
+      [
+        "world cup final",
+        46249
+      ],
+      [
+        "world news",
+        44920
+      ]
+    ],
+    "plain": [
+      [
+        "weather",
+        2850000
+      ],
+      [
+        "world cup final",
+        1183000
+      ],
+      [
+        "weather radar",
+        687000
+      ],
+      [
+        "weather tomorrow",
+        359000
+      ],
+      [
+        "world news",
+        148000
+      ]
+    ]
+  }
+}
