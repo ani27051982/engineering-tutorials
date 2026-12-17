@@ -1,0 +1,186 @@
+{
+  "cases": [
+    {
+      "name": "every call fits in the budget",
+      "budget_ms": 1000,
+      "calls": [
+        {
+          "service": "pricing",
+          "duration_ms": 200
+        },
+        {
+          "service": "inventory",
+          "duration_ms": 300
+        },
+        {
+          "service": "reviews",
+          "duration_ms": 100
+        }
+      ],
+      "expected": [
+        {
+          "result": "ok",
+          "timeout_ms": 1000,
+          "remaining_ms": 800
+        },
+        {
+          "result": "ok",
+          "timeout_ms": 800,
+          "remaining_ms": 500
+        },
+        {
+          "result": "ok",
+          "timeout_ms": 500,
+          "remaining_ms": 400
+        }
+      ]
+    },
+    {
+      "name": "a per-call timeout cuts one slow call",
+      "budget_ms": 1000,
+      "calls": [
+        {
+          "service": "pricing",
+          "duration_ms": 200,
+          "timeout_ms": 300
+        },
+        {
+          "service": "reviews",
+          "duration_ms": 900,
+          "timeout_ms": 300
+        },
+        {
+          "service": "inventory",
+          "duration_ms": 100,
+          "timeout_ms": 300
+        }
+      ],
+      "expected": [
+        {
+          "result": "ok",
+          "timeout_ms": 300,
+          "remaining_ms": 800
+        },
+        {
+          "result": "timeout",
+          "timeout_ms": 300,
+          "remaining_ms": 500
+        },
+        {
+          "result": "ok",
+          "timeout_ms": 300,
+          "remaining_ms": 400
+        }
+      ]
+    },
+    {
+      "name": "the remaining budget is passed down and the request stops early",
+      "budget_ms": 1000,
+      "calls": [
+        {
+          "service": "pricing",
+          "duration_ms": 600
+        },
+        {
+          "service": "inventory",
+          "duration_ms": 700
+        },
+        {
+          "service": "reviews",
+          "duration_ms": 50
+        }
+      ],
+      "expected": [
+        {
+          "result": "ok",
+          "timeout_ms": 1000,
+          "remaining_ms": 400
+        },
+        {
+          "result": "timeout",
+          "timeout_ms": 400,
+          "remaining_ms": 0
+        },
+        {
+          "result": "skipped",
+          "timeout_ms": 0,
+          "remaining_ms": 0
+        }
+      ]
+    },
+    {
+      "name": "a call finishing exactly at its timeout succeeds",
+      "budget_ms": 500,
+      "calls": [
+        {
+          "service": "pricing",
+          "duration_ms": 200,
+          "timeout_ms": 200
+        },
+        {
+          "service": "inventory",
+          "duration_ms": 300
+        },
+        {
+          "service": "reviews",
+          "duration_ms": 1
+        }
+      ],
+      "expected": [
+        {
+          "result": "ok",
+          "timeout_ms": 200,
+          "remaining_ms": 300
+        },
+        {
+          "result": "ok",
+          "timeout_ms": 300,
+          "remaining_ms": 0
+        },
+        {
+          "result": "skipped",
+          "timeout_ms": 0,
+          "remaining_ms": 0
+        }
+      ]
+    },
+    {
+      "name": "a per-call timeout above the remaining budget uses the budget",
+      "budget_ms": 300,
+      "calls": [
+        {
+          "service": "pricing",
+          "duration_ms": 250,
+          "timeout_ms": 1000
+        },
+        {
+          "service": "inventory",
+          "duration_ms": 100,
+          "timeout_ms": 1000
+        },
+        {
+          "service": "reviews",
+          "duration_ms": 10,
+          "timeout_ms": 1000
+        }
+      ],
+      "expected": [
+        {
+          "result": "ok",
+          "timeout_ms": 300,
+          "remaining_ms": 50
+        },
+        {
+          "result": "timeout",
+          "timeout_ms": 50,
+          "remaining_ms": 0
+        },
+        {
+          "result": "skipped",
+          "timeout_ms": 0,
+          "remaining_ms": 0
+        }
+      ]
+    }
+  ]
+}

@@ -3,6 +3,9 @@
 //! * `fixture_cases.rs` replays every case in the shared
 //!   `designpatterns/fixtures/regression/*.json` files. All six languages
 //!   must agree with the reference in `tools/generate_fixtures.py`.
+//! * `resilience_fixtures.rs` replays the resilience lessons' fixtures
+//!   (bulkhead, ratelimiter, timeout, fallback, healthcheck) and
+//!   `resilience_bugs.rs` holds their named bug regressions.
 //! * `named_bugs.rs` holds one test per easy-to-reintroduce bug; each test
 //!   name says which bug it guards against.
 //!
@@ -17,3 +20,5 @@ mod gof2_named_bugs;
 mod gof3_fixture_cases;
 mod gof3_named_bugs;
 mod named_bugs;
+mod resilience_bugs;
+mod resilience_fixtures;

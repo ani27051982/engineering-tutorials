@@ -1,0 +1,486 @@
+{
+  "cases": [
+    {
+      "name": "burst up to capacity, then retry_after counts down",
+      "args": {
+        "capacity": 3,
+        "refill_per_second": 1
+      },
+      "ops": [
+        [
+          "try_acquire",
+          0,
+          "key-a"
+        ],
+        [
+          "try_acquire",
+          0,
+          "key-a"
+        ],
+        [
+          "try_acquire",
+          0,
+          "key-a"
+        ],
+        [
+          "try_acquire",
+          0,
+          "key-a"
+        ],
+        [
+          "try_acquire",
+          250,
+          "key-a"
+        ],
+        [
+          "try_acquire",
+          1000,
+          "key-a"
+        ],
+        [
+          "try_acquire",
+          1000,
+          "key-a"
+        ]
+      ],
+      "expected": [
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 2
+        },
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 1
+        },
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 0
+        },
+        {
+          "allowed": false,
+          "retry_after_ms": 1000,
+          "remaining": 0
+        },
+        {
+          "allowed": false,
+          "retry_after_ms": 750,
+          "remaining": 0
+        },
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 0
+        },
+        {
+          "allowed": false,
+          "retry_after_ms": 1000,
+          "remaining": 0
+        }
+      ]
+    },
+    {
+      "name": "api keys are independent",
+      "args": {
+        "capacity": 2,
+        "refill_per_second": 1
+      },
+      "ops": [
+        [
+          "try_acquire",
+          0,
+          "key-a"
+        ],
+        [
+          "try_acquire",
+          0,
+          "key-a"
+        ],
+        [
+          "try_acquire",
+          0,
+          "key-a"
+        ],
+        [
+          "try_acquire",
+          0,
+          "key-b"
+        ],
+        [
+          "try_acquire",
+          500,
+          "key-a"
+        ],
+        [
+          "try_acquire",
+          500,
+          "key-b"
+        ]
+      ],
+      "expected": [
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 1
+        },
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 0
+        },
+        {
+          "allowed": false,
+          "retry_after_ms": 1000,
+          "remaining": 0
+        },
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 1
+        },
+        {
+          "allowed": false,
+          "retry_after_ms": 500,
+          "remaining": 0
+        },
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 0
+        }
+      ]
+    },
+    {
+      "name": "refill is capped at capacity",
+      "args": {
+        "capacity": 2,
+        "refill_per_second": 10
+      },
+      "ops": [
+        [
+          "try_acquire",
+          0,
+          "key-a"
+        ],
+        [
+          "try_acquire",
+          0,
+          "key-a"
+        ],
+        [
+          "try_acquire",
+          10000,
+          "key-a"
+        ],
+        [
+          "try_acquire",
+          10000,
+          "key-a"
+        ],
+        [
+          "try_acquire",
+          10000,
+          "key-a"
+        ]
+      ],
+      "expected": [
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 1
+        },
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 0
+        },
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 1
+        },
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 0
+        },
+        {
+          "allowed": false,
+          "retry_after_ms": 100,
+          "remaining": 0
+        }
+      ]
+    },
+    {
+      "name": "fractional refill is kept and retry_after rounds up",
+      "args": {
+        "capacity": 1,
+        "refill_per_second": 3
+      },
+      "ops": [
+        [
+          "try_acquire",
+          0,
+          "key-a"
+        ],
+        [
+          "try_acquire",
+          0,
+          "key-a"
+        ],
+        [
+          "try_acquire",
+          333,
+          "key-a"
+        ],
+        [
+          "try_acquire",
+          334,
+          "key-a"
+        ],
+        [
+          "try_acquire",
+          500,
+          "key-a"
+        ],
+        [
+          "try_acquire",
+          1000,
+          "key-a"
+        ]
+      ],
+      "expected": [
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 0
+        },
+        {
+          "allowed": false,
+          "retry_after_ms": 334,
+          "remaining": 0
+        },
+        {
+          "allowed": false,
+          "retry_after_ms": 1,
+          "remaining": 0
+        },
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 0
+        },
+        {
+          "allowed": false,
+          "retry_after_ms": 168,
+          "remaining": 0
+        },
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 0
+        }
+      ]
+    },
+    {
+      "name": "per-key override raises one key and clamps another",
+      "args": {
+        "capacity": 2,
+        "refill_per_second": 1
+      },
+      "ops": [
+        [
+          "set_override",
+          0,
+          "partner",
+          5,
+          5
+        ],
+        [
+          "try_acquire",
+          0,
+          "partner"
+        ],
+        [
+          "try_acquire",
+          0,
+          "partner"
+        ],
+        [
+          "try_acquire",
+          0,
+          "partner"
+        ],
+        [
+          "try_acquire",
+          0,
+          "partner"
+        ],
+        [
+          "try_acquire",
+          0,
+          "partner"
+        ],
+        [
+          "try_acquire",
+          0,
+          "partner"
+        ],
+        [
+          "try_acquire",
+          0,
+          "free"
+        ],
+        [
+          "try_acquire",
+          0,
+          "free"
+        ],
+        [
+          "try_acquire",
+          0,
+          "free"
+        ],
+        [
+          "try_acquire",
+          0,
+          "big"
+        ],
+        [
+          "set_override",
+          1000,
+          "big",
+          1,
+          1
+        ],
+        [
+          "try_acquire",
+          1000,
+          "big"
+        ],
+        [
+          "try_acquire",
+          1000,
+          "big"
+        ]
+      ],
+      "expected": [
+        null,
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 4
+        },
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 3
+        },
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 2
+        },
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 1
+        },
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 0
+        },
+        {
+          "allowed": false,
+          "retry_after_ms": 200,
+          "remaining": 0
+        },
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 1
+        },
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 0
+        },
+        {
+          "allowed": false,
+          "retry_after_ms": 1000,
+          "remaining": 0
+        },
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 1
+        },
+        null,
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 0
+        },
+        {
+          "allowed": false,
+          "retry_after_ms": 1000,
+          "remaining": 0
+        }
+      ]
+    },
+    {
+      "name": "invalid overrides and empty keys fail",
+      "args": {
+        "capacity": 1,
+        "refill_per_second": 1
+      },
+      "ops": [
+        [
+          "set_override",
+          0,
+          "k",
+          0,
+          1
+        ],
+        [
+          "set_override",
+          0,
+          "k",
+          1,
+          0
+        ],
+        [
+          "set_override",
+          0,
+          "",
+          1,
+          1
+        ],
+        [
+          "try_acquire",
+          0,
+          ""
+        ],
+        [
+          "try_acquire",
+          0,
+          "k"
+        ]
+      ],
+      "expected": [
+        "error",
+        "error",
+        "error",
+        "error",
+        {
+          "allowed": true,
+          "retry_after_ms": 0,
+          "remaining": 0
+        }
+      ]
+    }
+  ]
+}

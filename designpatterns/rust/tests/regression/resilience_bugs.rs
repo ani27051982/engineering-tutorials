@@ -1,0 +1,163 @@
+//! Named regressions for the resilience lessons. The test name is the bug;
+//! the comment says how it would creep back in.
+
+use std::cell::Cell;
+
+use designpatterns::microservices::bulkhead::{Admission, Bulkhead, BulkheadError};
+use designpatterns::microservices::fallback::{FallbackChain, FallbackSource};
+use designpatterns::microservices::healthcheck::{CheckResult, HealthChecker, HealthStatus};
+use designpatterns::microservices::ratelimiter::RateLimiter;
+use designpatterns::microservices::timeout::{
+    Clock, Deadline, ManualClock, SimulatedDownstream, TimeoutError,
+};
+
+/// Bug: popping the queue from the wrong end (LIFO) starves the first caller.
+#[test]
+fn bulkhead_release_must_hand_the_slot_to_the_oldest_queued_call() {
+    let mut b = Bulkhead::new("payments", 1, 3).unwrap();
+    for id in ["first", "second", "third"] {
+        b.acquire(id).unwrap();
+    }
+    assert_eq!(b.release("first"), Ok(Some("second".into())));
+    assert_eq!(b.release("second"), Ok(Some("third".into())));
+}
+
+/// Bug: releasing only on success leaks one slot per failure until the
+/// bulkhead rejects everything.
+#[test]
+fn bulkhead_execute_must_release_its_slot_when_the_call_fails() {
+    let mut b = Bulkhead::new("payments", 1, 0).unwrap();
+    for _ in 0..3 {
+        assert_eq!(
+            b.execute(|| Err::<(), _>("payments down")),
+            Ok(Err("payments down"))
+        );
+    }
+    assert_eq!(
+        b.execute(|| Ok::<_, ()>("still usable")),
+        Ok(Ok("still usable"))
+    );
+}
+
+/// Bug: a synchronous call grabbing a slot while others wait in the queue.
+#[test]
+fn bulkhead_execute_must_not_overtake_queued_calls() {
+    let mut b = Bulkhead::new("payments", 1, 1).unwrap();
+    b.acquire("slow").unwrap();
+    assert_eq!(b.acquire("waiting"), Ok(Admission::Queued));
+    assert!(matches!(
+        b.execute(|| Ok::<_, ()>("jump the queue")),
+        Err(BulkheadError::Full { .. })
+    ));
+    assert_eq!(b.release("slow"), Ok(Some("waiting".into())));
+}
+
+/// Bug: refilling whole tokens and moving last_refill to now drops the
+/// fraction on every request.
+#[test]
+fn ratelimiter_must_not_lose_fractional_refill_between_requests() {
+    let clock = ManualClock::new(0);
+    let mut l = RateLimiter::new(1, 1, clock.clone()).unwrap();
+    l.try_acquire("k").unwrap();
+    clock.set(600);
+    assert!(!l.try_acquire("k").unwrap().allowed);
+    clock.set(1000);
+    assert!(l.try_acquire("k").unwrap().allowed);
+}
+
+/// Bug: floor division tells the client to come back 1 ms too early.
+#[test]
+fn ratelimiter_retry_after_must_round_up() {
+    let clock = ManualClock::new(0);
+    let mut l = RateLimiter::new(1, 3, clock.clone()).unwrap();
+    l.try_acquire("k").unwrap();
+    clock.advance(l.try_acquire("k").unwrap().retry_after_ms);
+    assert!(l.try_acquire("k").unwrap().allowed);
+}
+
+/// Bug: a clock stepping back subtracting tokens (or, with unsigned maths,
+/// wrapping to a huge refill), or moving last_refill back.
+#[test]
+fn ratelimiter_clock_going_backwards_must_not_drain_or_double_refill() {
+    let clock = ManualClock::new(10_000);
+    let mut l = RateLimiter::new(2, 1, clock.clone()).unwrap();
+    l.try_acquire("k").unwrap();
+    l.try_acquire("k").unwrap();
+    clock.set(5_000);
+    assert_eq!(l.try_acquire("k").unwrap().retry_after_ms, 1000);
+    clock.set(10_500);
+    assert!(!l.try_acquire("k").unwrap().allowed);
+}
+
+/// Bug: giving every downstream call the whole request budget, so the
+/// request overruns it.
+#[test]
+fn timeout_deadline_must_pass_down_the_remaining_budget_not_the_full_budget() {
+    let clock = ManualClock::new(0);
+    let deadline = Deadline::new(clock.clone(), 1000);
+    let a = SimulatedDownstream::new(clock.clone(), 700, "a");
+    assert_eq!(deadline.call(|t| a.call(t), None), Ok("a"));
+    let b = SimulatedDownstream::new(clock.clone(), 700, "b");
+    assert_eq!(
+        deadline.call(|t| b.call(t), None),
+        Err(TimeoutError::CallTimeout { timeout_ms: 300 })
+    );
+    assert_eq!(clock.now_ms(), 1000);
+    assert_eq!(
+        deadline.call(|t| b.call(t), None),
+        Err(TimeoutError::DeadlineExceeded)
+    );
+}
+
+/// Bug: caching the default hides real data: after one miss every later
+/// failure would serve the default instead of the last good value.
+#[test]
+fn fallback_must_not_cache_the_default_value() {
+    let healthy = Cell::new(false);
+    let mut chain = FallbackChain::new(|user: &str| {
+        if healthy.get() {
+            Ok(format!("recs-{user}"))
+        } else {
+            Err("down")
+        }
+    })
+    .with_default(|| Ok::<_, &str>("bestsellers".to_string()));
+    assert_eq!(chain.get("u1").unwrap().source, FallbackSource::Default);
+    healthy.set(true);
+    chain.get("u1").unwrap();
+    healthy.set(false);
+    assert_eq!(chain.get("u1").unwrap().source, FallbackSource::Cache);
+}
+
+/// Bug: liveness running the database check, so a database outage restarts
+/// every instance in a loop.
+#[test]
+fn healthcheck_liveness_must_not_depend_on_dependencies() {
+    let mut h = HealthChecker::new(ManualClock::new(0), 0);
+    h.register("database", true, || {
+        Ok(CheckResult::down("connection refused"))
+    })
+    .unwrap();
+    assert_eq!(h.readiness().http_status, 503);
+    assert_eq!(h.liveness().http_status, 200);
+}
+
+/// Bug: an off-by-one (`<=`) serves a stale result one tick past the TTL.
+#[test]
+fn healthcheck_cache_must_expire_at_exactly_the_ttl() {
+    let clock = ManualClock::new(0);
+    let calls = Cell::new(0);
+    let mut h = HealthChecker::new(clock.clone(), 100);
+    h.register("database", true, || {
+        calls.set(calls.get() + 1);
+        Ok(if calls.get() == 1 {
+            CheckResult::up("")
+        } else {
+            CheckResult::down("x")
+        })
+    })
+    .unwrap();
+    h.readiness();
+    clock.set(100);
+    assert_eq!(h.readiness().status, HealthStatus::Down);
+}

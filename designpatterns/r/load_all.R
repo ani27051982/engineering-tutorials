@@ -38,7 +38,12 @@ DESIGN_PATTERN_FILES <- c(
   "microservices/circuitbreaker/circuitbreaker.R",
   "microservices/retry/retry.R",
   "microservices/saga/saga.R",
-  "microservices/outbox/outbox.R"
+  "microservices/outbox/outbox.R",
+  "microservices/bulkhead/bulkhead.R",
+  "microservices/ratelimiter/ratelimiter.R",
+  "microservices/timeout/timeout.R",
+  "microservices/fallback/fallback.R",
+  "microservices/healthcheck/healthcheck.R"
 )
 
 # Folder containing this file. source() keeps the file name in a local

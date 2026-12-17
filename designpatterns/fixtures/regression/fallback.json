@@ -1,0 +1,190 @@
+{
+  "cases": [
+    {
+      "name": "a healthy primary is always used",
+      "default": "bestsellers",
+      "requests": [
+        {
+          "key": "u1",
+          "primary": "ok",
+          "value": "recs-u1-v1"
+        },
+        {
+          "key": "u1",
+          "primary": "ok",
+          "value": "recs-u1-v2"
+        }
+      ],
+      "expected": [
+        {
+          "value": "recs-u1-v1",
+          "source": "primary"
+        },
+        {
+          "value": "recs-u1-v2",
+          "source": "primary"
+        }
+      ]
+    },
+    {
+      "name": "a failing primary serves the last known good value",
+      "default": "bestsellers",
+      "requests": [
+        {
+          "key": "u1",
+          "primary": "ok",
+          "value": "recs-u1-v1"
+        },
+        {
+          "key": "u1",
+          "primary": "fail"
+        },
+        {
+          "key": "u1",
+          "primary": "fail"
+        },
+        {
+          "key": "u1",
+          "primary": "ok",
+          "value": "recs-u1-v2"
+        },
+        {
+          "key": "u1",
+          "primary": "fail"
+        }
+      ],
+      "expected": [
+        {
+          "value": "recs-u1-v1",
+          "source": "primary"
+        },
+        {
+          "value": "recs-u1-v1",
+          "source": "cache"
+        },
+        {
+          "value": "recs-u1-v1",
+          "source": "cache"
+        },
+        {
+          "value": "recs-u1-v2",
+          "source": "primary"
+        },
+        {
+          "value": "recs-u1-v2",
+          "source": "cache"
+        }
+      ]
+    },
+    {
+      "name": "a cache miss moves on to the static default",
+      "default": "bestsellers",
+      "requests": [
+        {
+          "key": "u1",
+          "primary": "ok",
+          "value": "recs-u1-v1"
+        },
+        {
+          "key": "u2",
+          "primary": "fail"
+        },
+        {
+          "key": "u1",
+          "primary": "fail"
+        }
+      ],
+      "expected": [
+        {
+          "value": "recs-u1-v1",
+          "source": "primary"
+        },
+        {
+          "value": "bestsellers",
+          "source": "default"
+        },
+        {
+          "value": "recs-u1-v1",
+          "source": "cache"
+        }
+      ]
+    },
+    {
+      "name": "the cache is per key",
+      "default": "bestsellers",
+      "requests": [
+        {
+          "key": "u1",
+          "primary": "ok",
+          "value": "recs-u1-v1"
+        },
+        {
+          "key": "u2",
+          "primary": "ok",
+          "value": "recs-u2-v1"
+        },
+        {
+          "key": "u2",
+          "primary": "fail"
+        },
+        {
+          "key": "u1",
+          "primary": "fail"
+        }
+      ],
+      "expected": [
+        {
+          "value": "recs-u1-v1",
+          "source": "primary"
+        },
+        {
+          "value": "recs-u2-v1",
+          "source": "primary"
+        },
+        {
+          "value": "recs-u2-v1",
+          "source": "cache"
+        },
+        {
+          "value": "recs-u1-v1",
+          "source": "cache"
+        }
+      ]
+    },
+    {
+      "name": "no fallback left is an error",
+      "default": null,
+      "requests": [
+        {
+          "key": "u1",
+          "primary": "fail"
+        },
+        {
+          "key": "u1",
+          "primary": "ok",
+          "value": "recs-u1-v1"
+        },
+        {
+          "key": "u1",
+          "primary": "fail"
+        },
+        {
+          "key": "u2",
+          "primary": "fail"
+        }
+      ],
+      "expected": [
+        "error",
+        {
+          "value": "recs-u1-v1",
+          "source": "primary"
+        },
+        {
+          "value": "recs-u1-v1",
+          "source": "cache"
+        },
+        "error"
+      ]
+    }
+  ]
+}

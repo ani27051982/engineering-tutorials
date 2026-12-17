@@ -1,0 +1,385 @@
+{
+  "cases": [
+    {
+      "name": "everything up",
+      "ttl_ms": 0,
+      "components": [
+        [
+          "database",
+          true
+        ],
+        [
+          "payments-api",
+          true
+        ],
+        [
+          "recommendations",
+          false
+        ]
+      ],
+      "ops": [
+        [
+          "readiness",
+          0
+        ],
+        [
+          "liveness",
+          0
+        ]
+      ],
+      "expected": [
+        {
+          "status": "UP",
+          "http_status": 200,
+          "components": {
+            "database": "UP",
+            "payments-api": "UP",
+            "recommendations": "UP"
+          }
+        },
+        {
+          "status": "UP",
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "name": "a non-critical component down is degraded",
+      "ttl_ms": 0,
+      "components": [
+        [
+          "database",
+          true
+        ],
+        [
+          "payments-api",
+          true
+        ],
+        [
+          "recommendations",
+          false
+        ]
+      ],
+      "ops": [
+        [
+          "set",
+          "recommendations",
+          "DOWN"
+        ],
+        [
+          "readiness",
+          0
+        ],
+        [
+          "liveness",
+          0
+        ]
+      ],
+      "expected": [
+        null,
+        {
+          "status": "DEGRADED",
+          "http_status": 200,
+          "components": {
+            "database": "UP",
+            "payments-api": "UP",
+            "recommendations": "DOWN"
+          }
+        },
+        {
+          "status": "UP",
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "name": "a critical component down fails readiness but not liveness",
+      "ttl_ms": 0,
+      "components": [
+        [
+          "database",
+          true
+        ],
+        [
+          "payments-api",
+          true
+        ],
+        [
+          "recommendations",
+          false
+        ]
+      ],
+      "ops": [
+        [
+          "set",
+          "database",
+          "DOWN"
+        ],
+        [
+          "set",
+          "recommendations",
+          "DOWN"
+        ],
+        [
+          "readiness",
+          0
+        ],
+        [
+          "liveness",
+          0
+        ],
+        [
+          "set",
+          "database",
+          "UP"
+        ],
+        [
+          "readiness",
+          1
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        {
+          "status": "DOWN",
+          "http_status": 503,
+          "components": {
+            "database": "DOWN",
+            "payments-api": "UP",
+            "recommendations": "DOWN"
+          }
+        },
+        {
+          "status": "UP",
+          "http_status": 200
+        },
+        null,
+        {
+          "status": "DEGRADED",
+          "http_status": 200,
+          "components": {
+            "database": "UP",
+            "payments-api": "UP",
+            "recommendations": "DOWN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "results are cached for the ttl",
+      "ttl_ms": 1000,
+      "components": [
+        [
+          "database",
+          true
+        ],
+        [
+          "payments-api",
+          true
+        ],
+        [
+          "recommendations",
+          false
+        ]
+      ],
+      "ops": [
+        [
+          "readiness",
+          0
+        ],
+        [
+          "set",
+          "payments-api",
+          "DOWN"
+        ],
+        [
+          "readiness",
+          500
+        ],
+        [
+          "runs",
+          "payments-api"
+        ],
+        [
+          "readiness",
+          999
+        ],
+        [
+          "readiness",
+          1000
+        ],
+        [
+          "runs",
+          "payments-api"
+        ],
+        [
+          "set",
+          "payments-api",
+          "UP"
+        ],
+        [
+          "readiness",
+          1500
+        ],
+        [
+          "readiness",
+          2000
+        ]
+      ],
+      "expected": [
+        {
+          "status": "UP",
+          "http_status": 200,
+          "components": {
+            "database": "UP",
+            "payments-api": "UP",
+            "recommendations": "UP"
+          }
+        },
+        null,
+        {
+          "status": "UP",
+          "http_status": 200,
+          "components": {
+            "database": "UP",
+            "payments-api": "UP",
+            "recommendations": "UP"
+          }
+        },
+        1,
+        {
+          "status": "UP",
+          "http_status": 200,
+          "components": {
+            "database": "UP",
+            "payments-api": "UP",
+            "recommendations": "UP"
+          }
+        },
+        {
+          "status": "DOWN",
+          "http_status": 503,
+          "components": {
+            "database": "UP",
+            "payments-api": "DOWN",
+            "recommendations": "UP"
+          }
+        },
+        2,
+        null,
+        {
+          "status": "DOWN",
+          "http_status": 503,
+          "components": {
+            "database": "UP",
+            "payments-api": "DOWN",
+            "recommendations": "UP"
+          }
+        },
+        {
+          "status": "UP",
+          "http_status": 200,
+          "components": {
+            "database": "UP",
+            "payments-api": "UP",
+            "recommendations": "UP"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a check that throws is down and a broken process fails liveness",
+      "ttl_ms": 0,
+      "components": [
+        [
+          "database",
+          true
+        ],
+        [
+          "payments-api",
+          true
+        ],
+        [
+          "recommendations",
+          false
+        ]
+      ],
+      "ops": [
+        [
+          "set",
+          "recommendations",
+          "THROW"
+        ],
+        [
+          "readiness",
+          0
+        ],
+        [
+          "set_live",
+          false
+        ],
+        [
+          "liveness",
+          0
+        ],
+        [
+          "readiness",
+          0
+        ]
+      ],
+      "expected": [
+        null,
+        {
+          "status": "DEGRADED",
+          "http_status": 200,
+          "components": {
+            "database": "UP",
+            "payments-api": "UP",
+            "recommendations": "DOWN"
+          }
+        },
+        null,
+        {
+          "status": "DOWN",
+          "http_status": 503
+        },
+        {
+          "status": "DEGRADED",
+          "http_status": 200,
+          "components": {
+            "database": "UP",
+            "payments-api": "UP",
+            "recommendations": "DOWN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "no components is up",
+      "ttl_ms": 0,
+      "components": [],
+      "ops": [
+        [
+          "readiness",
+          0
+        ],
+        [
+          "liveness",
+          0
+        ]
+      ],
+      "expected": [
+        {
+          "status": "UP",
+          "http_status": 200,
+          "components": {}
+        },
+        {
+          "status": "UP",
+          "http_status": 200
+        }
+      ]
+    }
+  ]
+}
