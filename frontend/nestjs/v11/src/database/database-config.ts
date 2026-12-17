@@ -134,6 +134,13 @@ export function databaseOptions(read: EnvReader = fromEnv()): DataSourceOptions 
         charset: 'utf8mb4',
         // Read and write DATETIME values as UTC, not in the Node process's zone.
         timezone: 'Z',
+        // MySQL 8.4 logs in with caching_sha2_password. The first login after a
+        // server start needs the password sent safely: over TLS, or encrypted
+        // with the server's RSA key, which mysql2 refuses to fetch over plain TCP.
+        // So connect over TLS. The container makes its own self-signed
+        // certificate, hence rejectUnauthorized: false here; against a real
+        // server, pass its CA instead (ssl: { ca: ... }).
+        ssl: { rejectUnauthorized: false },
         ...common,
       };
 

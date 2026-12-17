@@ -26,6 +26,9 @@ import { createApp, demoData, tokenFor } from '../support/app';
 const read = fromEnv();
 const type = resolveDbType(read);
 const describeDb = isRealDatabase(read) ? describe : describe.skip;
+// A real server is slower than sql.js in memory: Oracle's catalogue queries in the
+// schema-builder dry run alone can take several seconds on a CI runner.
+jest.setTimeout(60_000);
 
 /** One query per database that names where the tables actually are. */
 const WHERE_AM_I: Record<string, string> = {

@@ -17,7 +17,7 @@
     "test:integration": "jest tests/integration --maxWorkers=2",
     "test:regression": "jest tests/regression --maxWorkers=2",
     "test:e2e": "jest tests/e2e --maxWorkers=2",
-    "test:db": "jest tests/database --runInBand",
+    "test:db": "jest tests/database --runInBand --testTimeout=60000",
     "test": "npm run test:unit && npm run test:integration && npm run test:regression"
   },
   "dependencies": {
