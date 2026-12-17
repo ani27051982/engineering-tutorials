@@ -1,0 +1,155 @@
+/**
+ * API Composition pattern: answer one query by calling several services and
+ * joining the results in memory.
+ *
+ * In Node the fan-out is real: {@link ApiComposer#compose} starts every part
+ * before awaiting any of them (`Promise.allSettled`), so the latency is the
+ * slowest call, not the sum. Two rules keep it predictable:
+ *
+ * - **Every part is called exactly once**, in registration order, whatever
+ *   happens to the others; failures are judged after all calls settled.
+ * - **Required vs optional.** A failed required part rejects with
+ *   {@link CompositionError} naming the first failed required part. A failed
+ *   optional part gives a partial result: it is absent from `values` and
+ *   listed in `errors`.
+ *
+ * Behaviour matches `fixtures/regression/apicomposition.json`.
+ *
+ * @module microservices/apicomposition/api-composition
+ */
+
+/** A required part failed, so the whole composition failed. */
+export class CompositionError extends Error {
+  /**
+   * @param {string} part the first failed required part
+   * @param {unknown} cause the downstream error
+   */
+  constructor(part, cause) {
+    super(`required part "${part}" failed: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
+    this.name = 'CompositionError';
+    this.part = part;
+  }
+}
+
+/**
+ * @typedef {object} PartFailure
+ * @property {string} part
+ * @property {string} message
+ */
+
+/**
+ * @typedef {object} Composition
+ * @property {Map<string, any>} values values by part name, in part order (failed optional parts absent)
+ * @property {PartFailure[]} errors failed optional parts, in part order
+ */
+
+/** Generic composer: register parts, then compose them. */
+export class ApiComposer {
+  /** @type {Array<{name: string, required: boolean, fetch: () => any}>} */
+  #parts = [];
+
+  /**
+   * Adds a part.
+   * @param {string} name unique part name
+   * @param {boolean} required whether a failure fails the whole composition
+   * @param {() => any} fetch calls one downstream service (sync or async)
+   * @returns {this}
+   * @throws {Error} for a duplicate name
+   */
+  addPart(name, required, fetch) {
+    if (this.#parts.some((p) => p.name === name)) {
+      throw new Error(`duplicate part "${name}"`);
+    }
+    this.#parts.push({ name, required, fetch });
+    return this;
+  }
+
+  /**
+   * Calls every part (concurrently), then judges the failures.
+   * @returns {Promise<Composition>}
+   * @throws {CompositionError} (as a rejection) naming the first failed required part
+   */
+  async compose() {
+    // The async wrapper turns a synchronous throw into a rejection, so one
+    // throwing fetch cannot stop the parts after it from being started.
+    const settled = await Promise.allSettled(this.#parts.map(async (p) => p.fetch()));
+    const values = new Map();
+    const errors = [];
+    for (const [i, outcome] of settled.entries()) {
+      const part = this.#parts[i];
+      if (outcome.status === 'fulfilled') {
+        values.set(part.name, outcome.value);
+      } else if (part.required) {
+        throw new CompositionError(part.name, outcome.reason);
+      } else {
+        errors.push({ part: part.name, message: outcome.reason?.message ?? String(outcome.reason) });
+      }
+    }
+    return { values, errors };
+  }
+}
+
+/**
+ * @typedef {object} OrderLine
+ * @property {string} sku
+ * @property {number} quantity
+ * @property {number} unitPriceCents
+ */
+
+/**
+ * @typedef {object} OrderDetails
+ * @property {string} orderId
+ * @property {string} userName from the user service
+ * @property {OrderLine[]} items from the order service
+ * @property {number} totalCents sum of quantity x unit price
+ * @property {number} itemCount sum of quantities
+ * @property {string[] | null} recommendations null when that optional part failed; [] is a success
+ * @property {string[]} errors names of the optional parts that failed
+ */
+
+/**
+ * The order-details endpoint: user (required) + order (required) +
+ * recommendations (optional).
+ */
+export class OrderDetailsComposer {
+  #users;
+  #orders;
+  #recommendations;
+
+  /**
+   * @param {{getUser(userId: string): any}} users returns `{id, name}` (or a promise of it)
+   * @param {{getOrder(orderId: string): any}} orders returns `{id, userId, items}`
+   * @param {{recommend(userId: string): any}} recommendations returns an array of skus
+   */
+  constructor(users, orders, recommendations) {
+    this.#users = users;
+    this.#orders = orders;
+    this.#recommendations = recommendations;
+  }
+
+  /**
+   * Composes the details of an order. The three calls are independent (each
+   * needs only the request's ids), which is what allows the parallel fan-out.
+   * @param {string} userId
+   * @param {string} orderId
+   * @returns {Promise<OrderDetails>}
+   * @throws {CompositionError} (as a rejection) when the user or the order cannot be fetched
+   */
+  async getOrderDetails(userId, orderId) {
+    const { values, errors } = await new ApiComposer()
+      .addPart('user', true, () => this.#users.getUser(userId))
+      .addPart('order', true, () => this.#orders.getOrder(orderId))
+      .addPart('recommendations', false, () => this.#recommendations.recommend(userId))
+      .compose();
+    const order = values.get('order');
+    return {
+      orderId,
+      userName: values.get('user').name,
+      items: [...order.items],
+      totalCents: order.items.reduce((sum, l) => sum + l.quantity * l.unitPriceCents, 0),
+      itemCount: order.items.reduce((sum, l) => sum + l.quantity, 0),
+      recommendations: values.has('recommendations') ? [...values.get('recommendations')] : null,
+      errors: errors.map((e) => e.part),
+    };
+  }
+}

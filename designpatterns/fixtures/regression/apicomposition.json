@@ -1,0 +1,123 @@
+{
+  "downstream": {
+    "users": {
+      "u-1": {
+        "name": "Ada"
+      },
+      "u-2": {
+        "name": "Linus"
+      }
+    },
+    "orders": {
+      "o-1": {
+        "user_id": "u-1",
+        "items": [
+          [
+            "book",
+            2,
+            1500
+          ],
+          [
+            "pen",
+            1,
+            250
+          ]
+        ]
+      },
+      "o-2": {
+        "user_id": "u-2",
+        "items": [
+          [
+            "laptop",
+            1,
+            129900
+          ]
+        ]
+      }
+    },
+    "recommendations": {
+      "u-1": [
+        "lamp",
+        "desk"
+      ],
+      "u-2": []
+    }
+  },
+  "cases": [
+    {
+      "name": "all downstreams answer",
+      "user_id": "u-1",
+      "order_id": "o-1",
+      "failing": [],
+      "expected": {
+        "order_id": "o-1",
+        "user_name": "Ada",
+        "total_cents": 3250,
+        "item_count": 3,
+        "recommendations": [
+          "lamp",
+          "desk"
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "optional recommendations fail gives a partial response",
+      "user_id": "u-1",
+      "order_id": "o-1",
+      "failing": [
+        "recommendations"
+      ],
+      "expected": {
+        "order_id": "o-1",
+        "user_name": "Ada",
+        "total_cents": 3250,
+        "item_count": 3,
+        "recommendations": null,
+        "errors": [
+          "recommendations"
+        ]
+      }
+    },
+    {
+      "name": "required order service fails the whole request",
+      "user_id": "u-1",
+      "order_id": "o-1",
+      "failing": [
+        "orders"
+      ],
+      "expected": "error"
+    },
+    {
+      "name": "unknown order fails the whole request",
+      "user_id": "u-1",
+      "order_id": "o-404",
+      "failing": [],
+      "expected": "error"
+    },
+    {
+      "name": "required failure wins over optional failure",
+      "user_id": "u-1",
+      "order_id": "o-1",
+      "failing": [
+        "users",
+        "recommendations"
+      ],
+      "expected": "error"
+    },
+    {
+      "name": "empty recommendations are not an error",
+      "user_id": "u-2",
+      "order_id": "o-2",
+      "failing": [],
+      "expected": {
+        "order_id": "o-2",
+        "user_name": "Linus",
+        "total_cents": 129900,
+        "item_count": 1,
+        "recommendations": [],
+        "errors": []
+      }
+    }
+  ]
+}

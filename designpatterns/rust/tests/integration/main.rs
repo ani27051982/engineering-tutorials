@@ -16,6 +16,7 @@
 //! | `forest_map.rs` | flyweight + composite |
 //! | `order_flow_data_patterns.rs` | database per service → event sourcing → dead letter queue → idempotent consumer → CQRS view |
 //! | `outbox_dead_letter_queue.rs` | outbox relay → work queue with dead letter queue → idempotent consumer |
+//! | `bff_discovery_composition.rs` | API gateway → mobile BFF → service discovery + API composition → pub/sub |
 //!
 //! Run with `make test-integration` (`cargo test --test integration`).
 //! There is no localhost-HTTP test in Rust: the standard library has no HTTP
@@ -23,6 +24,7 @@
 
 mod chain_iterator;
 mod chat_memento;
+mod bff_discovery_composition;
 mod command_state;
 mod forest_map;
 mod cart_report_export;

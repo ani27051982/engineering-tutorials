@@ -49,6 +49,10 @@ DESIGN_PATTERN_FILES <- c(
   "microservices/eventsourcing/eventsourcing.R",
   "microservices/idempotentconsumer/idempotentconsumer.R",
   "microservices/deadletterqueue/deadletterqueue.R"
+  "microservices/servicediscovery/servicediscovery.R",
+  "microservices/apicomposition/apicomposition.R",
+  "microservices/backendforfrontend/backendforfrontend.R",
+  "microservices/pubsub/pubsub.R"
 )
 
 # Folder containing this file. source() keeps the file name in a local

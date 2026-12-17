@@ -11,9 +11,13 @@
 //! * `microservices_data_fixtures.rs` and `microservices_data_bugs.rs` do the
 //!   same for the microservices data patterns (database per service, CQRS,
 //!   event sourcing, idempotent consumer, dead letter queue).
+//! * `communication_fixtures.rs` and `communication_bugs.rs` do the same for
+//!   service discovery, API composition, backend for frontend and pub/sub.
 //!
 //! Run with `make test-regression` (`cargo test --test regression`).
 
+mod communication_bugs;
+mod communication_fixtures;
 mod fixture_cases;
 mod fixtures;
 mod gof1_bugs;

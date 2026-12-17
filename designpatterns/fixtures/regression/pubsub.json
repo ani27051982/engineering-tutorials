@@ -1,0 +1,497 @@
+{
+  "cases": [
+    {
+      "name": "fan-out gives every subscription its own copy",
+      "visibility_timeout_ms": 1000,
+      "ops": [
+        [
+          "subscribe",
+          "billing",
+          "orders.created"
+        ],
+        [
+          "subscribe",
+          "email",
+          "orders.created"
+        ],
+        [
+          "publish",
+          "orders.created",
+          "o-1"
+        ],
+        [
+          "poll",
+          "billing",
+          10
+        ],
+        [
+          "ack",
+          "billing",
+          "m1"
+        ],
+        [
+          "pending_count",
+          "billing"
+        ],
+        [
+          "pending_count",
+          "email"
+        ],
+        [
+          "poll",
+          "email",
+          10
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        "m1",
+        [
+          {
+            "id": "m1",
+            "topic": "orders.created",
+            "payload": "o-1",
+            "attempt": 1
+          }
+        ],
+        true,
+        0,
+        1,
+        [
+          {
+            "id": "m1",
+            "topic": "orders.created",
+            "payload": "o-1",
+            "attempt": 1
+          }
+        ]
+      ]
+    },
+    {
+      "name": "wildcard matches exactly one segment",
+      "visibility_timeout_ms": 1000,
+      "ops": [
+        [
+          "subscribe",
+          "audit",
+          "orders.*"
+        ],
+        [
+          "publish",
+          "orders.created",
+          "a"
+        ],
+        [
+          "publish",
+          "orders",
+          "b"
+        ],
+        [
+          "publish",
+          "orders.created.eu",
+          "c"
+        ],
+        [
+          "publish",
+          "payments.created",
+          "d"
+        ],
+        [
+          "publish",
+          "orders.cancelled",
+          "e"
+        ],
+        [
+          "poll",
+          "audit",
+          10
+        ]
+      ],
+      "expected": [
+        null,
+        "m1",
+        "m2",
+        "m3",
+        "m4",
+        "m5",
+        [
+          {
+            "id": "m1",
+            "topic": "orders.created",
+            "payload": "a",
+            "attempt": 1
+          },
+          {
+            "id": "m5",
+            "topic": "orders.cancelled",
+            "payload": "e",
+            "attempt": 1
+          }
+        ]
+      ]
+    },
+    {
+      "name": "unacknowledged message is redelivered after the visibility timeout",
+      "visibility_timeout_ms": 1000,
+      "ops": [
+        [
+          "subscribe",
+          "ship",
+          "orders.paid"
+        ],
+        [
+          "publish",
+          "orders.paid",
+          "o-7"
+        ],
+        [
+          "poll",
+          "ship",
+          1
+        ],
+        [
+          "advance",
+          999
+        ],
+        [
+          "poll",
+          "ship",
+          1
+        ],
+        [
+          "advance",
+          1
+        ],
+        [
+          "poll",
+          "ship",
+          1
+        ],
+        [
+          "ack",
+          "ship",
+          "m1"
+        ],
+        [
+          "advance",
+          5000
+        ],
+        [
+          "poll",
+          "ship",
+          1
+        ],
+        [
+          "pending_count",
+          "ship"
+        ]
+      ],
+      "expected": [
+        null,
+        "m1",
+        [
+          {
+            "id": "m1",
+            "topic": "orders.paid",
+            "payload": "o-7",
+            "attempt": 1
+          }
+        ],
+        null,
+        [],
+        null,
+        [
+          {
+            "id": "m1",
+            "topic": "orders.paid",
+            "payload": "o-7",
+            "attempt": 2
+          }
+        ],
+        true,
+        null,
+        [],
+        0
+      ]
+    },
+    {
+      "name": "poll respects max and redelivers older messages first",
+      "visibility_timeout_ms": 100,
+      "ops": [
+        [
+          "subscribe",
+          "w",
+          "jobs.*"
+        ],
+        [
+          "publish",
+          "jobs.a",
+          "1"
+        ],
+        [
+          "publish",
+          "jobs.b",
+          "2"
+        ],
+        [
+          "publish",
+          "jobs.c",
+          "3"
+        ],
+        [
+          "poll",
+          "w",
+          2
+        ],
+        [
+          "poll",
+          "w",
+          2
+        ],
+        [
+          "advance",
+          100
+        ],
+        [
+          "poll",
+          "w",
+          5
+        ]
+      ],
+      "expected": [
+        null,
+        "m1",
+        "m2",
+        "m3",
+        [
+          {
+            "id": "m1",
+            "topic": "jobs.a",
+            "payload": "1",
+            "attempt": 1
+          },
+          {
+            "id": "m2",
+            "topic": "jobs.b",
+            "payload": "2",
+            "attempt": 1
+          }
+        ],
+        [
+          {
+            "id": "m3",
+            "topic": "jobs.c",
+            "payload": "3",
+            "attempt": 1
+          }
+        ],
+        null,
+        [
+          {
+            "id": "m1",
+            "topic": "jobs.a",
+            "payload": "1",
+            "attempt": 2
+          },
+          {
+            "id": "m2",
+            "topic": "jobs.b",
+            "payload": "2",
+            "attempt": 2
+          },
+          {
+            "id": "m3",
+            "topic": "jobs.c",
+            "payload": "3",
+            "attempt": 2
+          }
+        ]
+      ]
+    },
+    {
+      "name": "ack rules and errors",
+      "visibility_timeout_ms": 1000,
+      "ops": [
+        [
+          "subscribe",
+          "s",
+          "orders.created"
+        ],
+        [
+          "publish",
+          "orders.created",
+          "x"
+        ],
+        [
+          "ack",
+          "s",
+          "m1"
+        ],
+        [
+          "poll",
+          "s",
+          1
+        ],
+        [
+          "ack",
+          "s",
+          "m1"
+        ],
+        [
+          "ack",
+          "s",
+          "m1"
+        ],
+        [
+          "ack",
+          "s",
+          "m99"
+        ],
+        [
+          "poll",
+          "s",
+          0
+        ],
+        [
+          "poll",
+          "nobody",
+          1
+        ],
+        [
+          "ack",
+          "nobody",
+          "m1"
+        ],
+        [
+          "subscribe",
+          "s",
+          "orders.paid"
+        ],
+        [
+          "subscribe",
+          "t",
+          "orders.cr*"
+        ],
+        [
+          "subscribe",
+          "t",
+          "orders..created"
+        ],
+        [
+          "publish",
+          "orders.*",
+          "y"
+        ],
+        [
+          "publish",
+          "",
+          "y"
+        ]
+      ],
+      "expected": [
+        null,
+        "m1",
+        false,
+        [
+          {
+            "id": "m1",
+            "topic": "orders.created",
+            "payload": "x",
+            "attempt": 1
+          }
+        ],
+        true,
+        false,
+        false,
+        "error",
+        "error",
+        "error",
+        "error",
+        "error",
+        "error",
+        "error",
+        "error"
+      ]
+    },
+    {
+      "name": "late subscribers and unsubscribed queues see nothing",
+      "visibility_timeout_ms": 1000,
+      "ops": [
+        [
+          "subscribe",
+          "early",
+          "news"
+        ],
+        [
+          "publish",
+          "news",
+          "first"
+        ],
+        [
+          "subscribe",
+          "late",
+          "news"
+        ],
+        [
+          "publish",
+          "news",
+          "second"
+        ],
+        [
+          "poll",
+          "late",
+          10
+        ],
+        [
+          "unsubscribe",
+          "early"
+        ],
+        [
+          "unsubscribe",
+          "early"
+        ],
+        [
+          "publish",
+          "news",
+          "third"
+        ],
+        [
+          "pending_count",
+          "early"
+        ],
+        [
+          "poll",
+          "late",
+          10
+        ]
+      ],
+      "expected": [
+        null,
+        "m1",
+        null,
+        "m2",
+        [
+          {
+            "id": "m2",
+            "topic": "news",
+            "payload": "second",
+            "attempt": 1
+          }
+        ],
+        true,
+        false,
+        "m3",
+        "error",
+        [
+          {
+            "id": "m3",
+            "topic": "news",
+            "payload": "third",
+            "attempt": 1
+          }
+        ]
+      ]
+    }
+  ]
+}

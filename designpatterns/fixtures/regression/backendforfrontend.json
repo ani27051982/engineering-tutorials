@@ -1,0 +1,326 @@
+{
+  "products": [
+    {
+      "id": "p1",
+      "name": "Trail Shoe",
+      "description": "Light trail running shoe",
+      "price_cents": 8999,
+      "image_url": "https://img.example/p1.jpg",
+      "category": "shoes",
+      "stock": 12,
+      "weight_grams": 640
+    },
+    {
+      "id": "p2",
+      "name": "Road Shoe",
+      "description": "Cushioned road shoe",
+      "price_cents": 7999,
+      "image_url": "https://img.example/p2.jpg",
+      "category": "shoes",
+      "stock": 0,
+      "weight_grams": 580
+    },
+    {
+      "id": "p3",
+      "name": "Rain Jacket",
+      "description": "Waterproof shell",
+      "price_cents": 12900,
+      "image_url": "https://img.example/p3.jpg",
+      "category": "jackets",
+      "stock": 3,
+      "weight_grams": 410
+    },
+    {
+      "id": "p4",
+      "name": "Track Spike",
+      "description": "Spikes for the track",
+      "price_cents": 9950,
+      "image_url": "https://img.example/p4.jpg",
+      "category": "shoes",
+      "stock": 5,
+      "weight_grams": 300
+    },
+    {
+      "id": "p5",
+      "name": "Wool Socks",
+      "description": "Merino socks, 2 pairs",
+      "price_cents": 1800,
+      "image_url": "https://img.example/p5.jpg",
+      "category": "socks",
+      "stock": 40,
+      "weight_grams": 90
+    },
+    {
+      "id": "p6",
+      "name": "Hiking Boot",
+      "description": "Leather hiking boot",
+      "price_cents": 15900,
+      "image_url": "https://img.example/p6.jpg",
+      "category": "shoes",
+      "stock": 2,
+      "weight_grams": 1200
+    }
+  ],
+  "mobile_page_size": 2,
+  "web_page_size": 4,
+  "related_limit": 3,
+  "cases": [
+    {
+      "name": "mobile pages are small and lean",
+      "requests": [
+        {
+          "client": "mobile",
+          "op": "product_list",
+          "arg": 1,
+          "expected": {
+            "items": [
+              {
+                "id": "p1",
+                "name": "Trail Shoe",
+                "price_cents": 8999,
+                "thumbnail_url": "https://img.example/p1.jpg?w=200"
+              },
+              {
+                "id": "p2",
+                "name": "Road Shoe",
+                "price_cents": 7999,
+                "thumbnail_url": "https://img.example/p2.jpg?w=200"
+              }
+            ],
+            "next_page": 2
+          }
+        },
+        {
+          "client": "mobile",
+          "op": "product_list",
+          "arg": 3,
+          "expected": {
+            "items": [
+              {
+                "id": "p5",
+                "name": "Wool Socks",
+                "price_cents": 1800,
+                "thumbnail_url": "https://img.example/p5.jpg?w=200"
+              },
+              {
+                "id": "p6",
+                "name": "Hiking Boot",
+                "price_cents": 15900,
+                "thumbnail_url": "https://img.example/p6.jpg?w=200"
+              }
+            ],
+            "next_page": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "web pages are larger with full details",
+      "requests": [
+        {
+          "client": "web",
+          "op": "product_list",
+          "arg": 1,
+          "expected": {
+            "items": [
+              {
+                "id": "p1",
+                "name": "Trail Shoe",
+                "description": "Light trail running shoe",
+                "price_cents": 8999,
+                "image_url": "https://img.example/p1.jpg",
+                "category": "shoes",
+                "in_stock": true
+              },
+              {
+                "id": "p2",
+                "name": "Road Shoe",
+                "description": "Cushioned road shoe",
+                "price_cents": 7999,
+                "image_url": "https://img.example/p2.jpg",
+                "category": "shoes",
+                "in_stock": false
+              },
+              {
+                "id": "p3",
+                "name": "Rain Jacket",
+                "description": "Waterproof shell",
+                "price_cents": 12900,
+                "image_url": "https://img.example/p3.jpg",
+                "category": "jackets",
+                "in_stock": true
+              },
+              {
+                "id": "p4",
+                "name": "Track Spike",
+                "description": "Spikes for the track",
+                "price_cents": 9950,
+                "image_url": "https://img.example/p4.jpg",
+                "category": "shoes",
+                "in_stock": true
+              }
+            ],
+            "page": 1,
+            "page_size": 4,
+            "total_items": 6,
+            "total_pages": 2
+          }
+        },
+        {
+          "client": "web",
+          "op": "product_list",
+          "arg": 2,
+          "expected": {
+            "items": [
+              {
+                "id": "p5",
+                "name": "Wool Socks",
+                "description": "Merino socks, 2 pairs",
+                "price_cents": 1800,
+                "image_url": "https://img.example/p5.jpg",
+                "category": "socks",
+                "in_stock": true
+              },
+              {
+                "id": "p6",
+                "name": "Hiking Boot",
+                "description": "Leather hiking boot",
+                "price_cents": 15900,
+                "image_url": "https://img.example/p6.jpg",
+                "category": "shoes",
+                "in_stock": true
+              }
+            ],
+            "page": 2,
+            "page_size": 4,
+            "total_items": 6,
+            "total_pages": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "page past the end is empty, not an error",
+      "requests": [
+        {
+          "client": "mobile",
+          "op": "product_list",
+          "arg": 4,
+          "expected": {
+            "items": [],
+            "next_page": null
+          }
+        },
+        {
+          "client": "web",
+          "op": "product_list",
+          "arg": 3,
+          "expected": {
+            "items": [],
+            "page": 3,
+            "page_size": 4,
+            "total_items": 6,
+            "total_pages": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "page zero is an error for both clients",
+      "requests": [
+        {
+          "client": "mobile",
+          "op": "product_list",
+          "arg": 0,
+          "expected": "error"
+        },
+        {
+          "client": "web",
+          "op": "product_list",
+          "arg": 0,
+          "expected": "error"
+        }
+      ]
+    },
+    {
+      "name": "details are shaped per client",
+      "requests": [
+        {
+          "client": "mobile",
+          "op": "product_detail",
+          "arg": "p2",
+          "expected": {
+            "id": "p2",
+            "name": "Road Shoe",
+            "price_cents": 7999,
+            "thumbnail_url": "https://img.example/p2.jpg?w=200",
+            "in_stock": false
+          }
+        },
+        {
+          "client": "web",
+          "op": "product_detail",
+          "arg": "p1",
+          "expected": {
+            "id": "p1",
+            "name": "Trail Shoe",
+            "description": "Light trail running shoe",
+            "price_cents": 8999,
+            "image_url": "https://img.example/p1.jpg",
+            "category": "shoes",
+            "in_stock": true,
+            "related": [
+              {
+                "id": "p2",
+                "name": "Road Shoe",
+                "price_cents": 7999
+              },
+              {
+                "id": "p4",
+                "name": "Track Spike",
+                "price_cents": 9950
+              },
+              {
+                "id": "p6",
+                "name": "Hiking Boot",
+                "price_cents": 15900
+              }
+            ]
+          }
+        },
+        {
+          "client": "web",
+          "op": "product_detail",
+          "arg": "p5",
+          "expected": {
+            "id": "p5",
+            "name": "Wool Socks",
+            "description": "Merino socks, 2 pairs",
+            "price_cents": 1800,
+            "image_url": "https://img.example/p5.jpg",
+            "category": "socks",
+            "in_stock": true,
+            "related": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "unknown product is an error for both clients",
+      "requests": [
+        {
+          "client": "mobile",
+          "op": "product_detail",
+          "arg": "p404",
+          "expected": "error"
+        },
+        {
+          "client": "web",
+          "op": "product_detail",
+          "arg": "p404",
+          "expected": "error"
+        }
+      ]
+    }
+  ]
+}
