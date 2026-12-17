@@ -871,11 +871,28 @@ def build_dsa() -> dict:
 
 
 def build_designpatterns() -> dict:
-    return {
+    """All design-pattern fixtures, keyed by file name (without .json) in designpatterns/fixtures/regression."""
+    files = {
         "decorator": decorator_cases(), "strategy": strategy_cases(), "observer": observer_cases(),
         "command": command_cases(), "state": state_cases(), "circuitbreaker": circuit_breaker_cases(),
         "retry": retry_cases(), "saga": saga_cases(), "apigateway": api_gateway_cases(),
     }
+    # Every tools/reference/designpatterns_<group>.py module adds the fixtures of
+    # one group of patterns through extend(files). A module may only add new
+    # files, never replace one, so groups stay independent of each other.
+    import importlib
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    for path in sorted((Path(__file__).resolve().parent / "reference").glob("designpatterns_*.py")):
+        module = importlib.import_module(f"reference.{path.stem}")
+        before = set(files)
+        snapshot = {k: json.dumps(v, sort_keys=True) for k, v in files.items()}
+        module.extend(files)
+        for key in before:
+            if json.dumps(files[key], sort_keys=True) != snapshot[key]:
+                raise SystemExit(f"reference.{path.stem} changed existing fixture {key!r}")
+    return files
 
 
 def main() -> None:

@@ -6,7 +6,9 @@ Usage (from the repository root):
     python3 system-design/tools/render_diagrams.py            # write all images
     python3 system-design/tools/render_diagrams.py --check    # only lay out and validate
 
-For every pattern folder this writes two images, each as SVG and PNG:
+For every pattern folder this writes two images, each as SVG and PNG
+(the first six patterns are drawn in this file; every later case study keeps
+its two diagrams in ``tools/diagrams/<pattern>.py``, loaded by ``load_plugins``):
 
     system-design/<pattern>/docs/architecture.{svg,png}
     system-design/<pattern>/docs/algorithms.{svg,png}
@@ -1275,7 +1277,33 @@ DIAGRAMS = {
 }
 
 
+def load_plugins() -> None:
+    """Add the diagrams of every ``tools/diagrams/<pattern>.py`` module to ``DIAGRAMS``.
+
+    Each case study added after the first six keeps its two diagrams in its own
+    module, so lessons can be added without editing this file. A module imports
+    the drawing helpers from here (``from render_diagrams import Canvas, box, ...``)
+    and defines ``PATTERN`` (the folder name) and ``DIAGRAMS`` (a dict with the
+    ``architecture`` and ``algorithms`` builders).
+    """
+    import importlib.util
+
+    # Plugins import this file by name; when it runs as a script it is __main__,
+    # so register it under its own name first to share one copy of the helpers.
+    sys.modules.setdefault("render_diagrams", sys.modules[__name__])
+    for path in sorted((Path(__file__).resolve().parent / "diagrams").glob("*.py")):
+        if path.name.startswith("_"):
+            continue
+        spec = importlib.util.spec_from_file_location(f"diagrams.{path.stem}", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        if module.PATTERN in DIAGRAMS:
+            raise SystemExit(f"{path.name}: pattern {module.PATTERN!r} already has diagrams")
+        DIAGRAMS[module.PATTERN] = module.DIAGRAMS
+
+
 def main(argv=None) -> int:
+    load_plugins()
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true", help="validate layouts without writing files")
     ap.add_argument("--only", help="render only this pattern folder")
