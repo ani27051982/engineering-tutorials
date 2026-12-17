@@ -1,0 +1,255 @@
+{
+  "cases": [
+    {
+      "name": "precedence and parentheses",
+      "variables": {},
+      "inputs": [
+        "1 + 2 * 3",
+        "(1 + 2) * 3",
+        "2 * 3 + 4 * 5",
+        "((7))",
+        "42"
+      ],
+      "expected": [
+        {
+          "canonical": "(1 + (2 * 3))",
+          "value": 7
+        },
+        {
+          "canonical": "((1 + 2) * 3)",
+          "value": 9
+        },
+        {
+          "canonical": "((2 * 3) + (4 * 5))",
+          "value": 26
+        },
+        {
+          "canonical": "7",
+          "value": 7
+        },
+        {
+          "canonical": "42",
+          "value": 42
+        }
+      ]
+    },
+    {
+      "name": "left associativity",
+      "variables": {},
+      "inputs": [
+        "10 - 3 - 2",
+        "100 / 10 / 5",
+        "2 * 3 / 4",
+        "1 - 2 + 3"
+      ],
+      "expected": [
+        {
+          "canonical": "((10 - 3) - 2)",
+          "value": 5
+        },
+        {
+          "canonical": "((100 / 10) / 5)",
+          "value": 2
+        },
+        {
+          "canonical": "((2 * 3) / 4)",
+          "value": 1
+        },
+        {
+          "canonical": "((1 - 2) + 3)",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "name": "division truncates toward zero",
+      "variables": {
+        "a": -7,
+        "b": 2
+      },
+      "inputs": [
+        "7 / 2",
+        "-7 / 2",
+        "a / b",
+        "7 / -2",
+        "-7 / -2",
+        "0 / 5",
+        "a * b / 3"
+      ],
+      "expected": [
+        {
+          "canonical": "(7 / 2)",
+          "value": 3
+        },
+        {
+          "canonical": "((-7) / 2)",
+          "value": -3
+        },
+        {
+          "canonical": "(a / b)",
+          "value": -3
+        },
+        {
+          "canonical": "(7 / (-2))",
+          "value": -3
+        },
+        {
+          "canonical": "((-7) / (-2))",
+          "value": 3
+        },
+        {
+          "canonical": "(0 / 5)",
+          "value": 0
+        },
+        {
+          "canonical": "((a * b) / 3)",
+          "value": -4
+        }
+      ]
+    },
+    {
+      "name": "unary minus",
+      "variables": {
+        "x": 5
+      },
+      "inputs": [
+        "-x",
+        "--x",
+        "-(x - 8)",
+        "2 - -x",
+        "-2 * -3",
+        "x * -1 + 1"
+      ],
+      "expected": [
+        {
+          "canonical": "(-x)",
+          "value": -5
+        },
+        {
+          "canonical": "(-(-x))",
+          "value": 5
+        },
+        {
+          "canonical": "(-(x - 8))",
+          "value": 3
+        },
+        {
+          "canonical": "(2 - (-x))",
+          "value": 7
+        },
+        {
+          "canonical": "((-2) * (-3))",
+          "value": 6
+        },
+        {
+          "canonical": "((x * (-1)) + 1)",
+          "value": -4
+        }
+      ]
+    },
+    {
+      "name": "variables from the context",
+      "variables": {
+        "price": 1999,
+        "qty": 3,
+        "_tax_rate": 18
+      },
+      "inputs": [
+        "price * qty",
+        "price * qty * _tax_rate / 100",
+        "qty2 + 1",
+        "Price"
+      ],
+      "expected": [
+        {
+          "canonical": "(price * qty)",
+          "value": 5997
+        },
+        {
+          "canonical": "(((price * qty) * _tax_rate) / 100)",
+          "value": 1079
+        },
+        {
+          "canonical": "(qty2 + 1)",
+          "value": "error"
+        },
+        {
+          "canonical": "Price",
+          "value": "error"
+        }
+      ]
+    },
+    {
+      "name": "evaluation errors",
+      "variables": {
+        "zero": 0
+      },
+      "inputs": [
+        "1 / 0",
+        "5 / zero",
+        "1 / (2 - 2)",
+        "missing * 0",
+        "0 * (1 / 0)"
+      ],
+      "expected": [
+        {
+          "canonical": "(1 / 0)",
+          "value": "error"
+        },
+        {
+          "canonical": "(5 / zero)",
+          "value": "error"
+        },
+        {
+          "canonical": "(1 / (2 - 2))",
+          "value": "error"
+        },
+        {
+          "canonical": "(missing * 0)",
+          "value": "error"
+        },
+        {
+          "canonical": "(0 * (1 / 0))",
+          "value": "error"
+        }
+      ]
+    },
+    {
+      "name": "syntax errors",
+      "variables": {},
+      "inputs": [
+        "",
+        "   ",
+        "1 +",
+        "(1 + 2",
+        "1 + 2)",
+        "1 2",
+        "2 $ 3",
+        "* 3",
+        "()",
+        "3 (4)",
+        "9007199254740991",
+        "9007199254740992",
+        "1.5"
+      ],
+      "expected": [
+        "error",
+        "error",
+        "error",
+        "error",
+        "error",
+        "error",
+        "error",
+        "error",
+        "error",
+        "error",
+        {
+          "canonical": "9007199254740991",
+          "value": 9007199254740991
+        },
+        "error",
+        "error"
+      ]
+    }
+  ]
+}

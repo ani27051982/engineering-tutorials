@@ -1,0 +1,234 @@
+{
+  "tax_percent": {
+    "book": 0,
+    "electronics": 18,
+    "food": 5
+  },
+  "cases": [
+    {
+      "name": "one of each kind",
+      "items": [
+        {
+          "kind": "book",
+          "name": "Dune",
+          "price_cents": 1999,
+          "weight_grams": 400
+        },
+        {
+          "kind": "electronics",
+          "name": "Headphones",
+          "price_cents": 4999,
+          "weight_grams": 250
+        },
+        {
+          "kind": "food",
+          "name": "Coffee beans",
+          "price_cents": 1250,
+          "weight_grams": 1000
+        }
+      ],
+      "expected": {
+        "tax_cents": [
+          0,
+          900,
+          63
+        ],
+        "tax_total_cents": 963,
+        "shipping_cents": [
+          199,
+          599,
+          250
+        ],
+        "shipping_total_cents": 1048,
+        "weight_total_grams": 1650
+      }
+    },
+    {
+      "name": "tax rounds half up per item",
+      "items": [
+        {
+          "kind": "food",
+          "name": "Gum",
+          "price_cents": 10,
+          "weight_grams": 20
+        },
+        {
+          "kind": "food",
+          "name": "Mint",
+          "price_cents": 10,
+          "weight_grams": 20
+        },
+        {
+          "kind": "electronics",
+          "name": "Cable",
+          "price_cents": 250,
+          "weight_grams": 50
+        },
+        {
+          "kind": "electronics",
+          "name": "Fuse",
+          "price_cents": 25,
+          "weight_grams": 1
+        }
+      ],
+      "expected": {
+        "tax_cents": [
+          1,
+          1,
+          45,
+          5
+        ],
+        "tax_total_cents": 52,
+        "shipping_cents": [
+          150,
+          150,
+          599,
+          599
+        ],
+        "shipping_total_cents": 1498,
+        "weight_total_grams": 91
+      }
+    },
+    {
+      "name": "shipping weight boundaries",
+      "items": [
+        {
+          "kind": "book",
+          "name": "Pamphlet",
+          "price_cents": 500,
+          "weight_grams": 500
+        },
+        {
+          "kind": "book",
+          "name": "Atlas",
+          "price_cents": 4500,
+          "weight_grams": 501
+        },
+        {
+          "kind": "electronics",
+          "name": "Sensor",
+          "price_cents": 1000,
+          "weight_grams": 0
+        },
+        {
+          "kind": "electronics",
+          "name": "Router",
+          "price_cents": 8999,
+          "weight_grams": 1000
+        },
+        {
+          "kind": "electronics",
+          "name": "Monitor",
+          "price_cents": 15999,
+          "weight_grams": 1001
+        },
+        {
+          "kind": "food",
+          "name": "Tea",
+          "price_cents": 300,
+          "weight_grams": 100
+        },
+        {
+          "kind": "food",
+          "name": "Flour",
+          "price_cents": 299,
+          "weight_grams": 601
+        }
+      ],
+      "expected": {
+        "tax_cents": [
+          0,
+          0,
+          180,
+          1620,
+          2880,
+          15,
+          15
+        ],
+        "tax_total_cents": 4710,
+        "shipping_cents": [
+          199,
+          399,
+          499,
+          599,
+          699,
+          150,
+          175
+        ],
+        "shipping_total_cents": 2720,
+        "weight_total_grams": 3703
+      }
+    },
+    {
+      "name": "empty cart",
+      "items": [],
+      "expected": {
+        "tax_cents": [],
+        "tax_total_cents": 0,
+        "shipping_cents": [],
+        "shipping_total_cents": 0,
+        "weight_total_grams": 0
+      }
+    },
+    {
+      "name": "free items still ship",
+      "items": [
+        {
+          "kind": "book",
+          "name": "Free zine",
+          "price_cents": 0,
+          "weight_grams": 50
+        },
+        {
+          "kind": "food",
+          "name": "Sample",
+          "price_cents": 0,
+          "weight_grams": 0
+        }
+      ],
+      "expected": {
+        "tax_cents": [
+          0,
+          0
+        ],
+        "tax_total_cents": 0,
+        "shipping_cents": [
+          199,
+          150
+        ],
+        "shipping_total_cents": 349,
+        "weight_total_grams": 50
+      }
+    },
+    {
+      "name": "negative price is rejected",
+      "items": [
+        {
+          "kind": "book",
+          "name": "Ok",
+          "price_cents": 100,
+          "weight_grams": 100
+        },
+        {
+          "kind": "food",
+          "name": "Refund",
+          "price_cents": -1,
+          "weight_grams": 100
+        }
+      ],
+      "expected": "error"
+    },
+    {
+      "name": "unknown kind is rejected",
+      "items": [
+        {
+          "kind": "toy",
+          "name": "Ball",
+          "price_cents": 500,
+          "weight_grams": 200
+        }
+      ],
+      "expected": "error"
+    }
+  ]
+}

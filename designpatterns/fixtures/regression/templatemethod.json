@@ -1,0 +1,227 @@
+{
+  "cases": [
+    {
+      "name": "csv with header",
+      "format": "csv",
+      "columns": [
+        "sku",
+        "name",
+        "qty"
+      ],
+      "rows": [
+        [
+          "A1",
+          "Pen",
+          "3"
+        ],
+        [
+          "B2",
+          "Ink",
+          "10"
+        ]
+      ],
+      "expected": {
+        "lines": [
+          "sku,name,qty",
+          "A1,Pen,3",
+          "B2,Ink,10"
+        ],
+        "steps": [
+          "open",
+          "header",
+          "row:1",
+          "row:2",
+          "close"
+        ]
+      }
+    },
+    {
+      "name": "csv quoting of commas, quotes and line breaks",
+      "format": "csv",
+      "columns": [
+        "name",
+        "note"
+      ],
+      "rows": [
+        [
+          "Smith, Ann",
+          "said \"hi\""
+        ],
+        [
+          "plain",
+          "two\nlines"
+        ],
+        [
+          "",
+          "trailing space "
+        ]
+      ],
+      "expected": {
+        "lines": [
+          "name,note",
+          "\"Smith, Ann\",\"said \"\"hi\"\"\"",
+          "plain,\"two\nlines\"",
+          ",trailing space "
+        ],
+        "steps": [
+          "open",
+          "header",
+          "row:1",
+          "row:2",
+          "row:3",
+          "close"
+        ]
+      }
+    },
+    {
+      "name": "csv without header skips the hook",
+      "format": "csv_no_header",
+      "columns": [
+        "a",
+        "b"
+      ],
+      "rows": [
+        [
+          "1",
+          "2"
+        ]
+      ],
+      "expected": {
+        "lines": [
+          "1,2"
+        ],
+        "steps": [
+          "open",
+          "row:1",
+          "close"
+        ]
+      }
+    },
+    {
+      "name": "markdown table with footer and escaped pipe",
+      "format": "markdown",
+      "columns": [
+        "item",
+        "price"
+      ],
+      "rows": [
+        [
+          "Book",
+          "1999"
+        ],
+        [
+          "a|b",
+          "5"
+        ]
+      ],
+      "expected": {
+        "lines": [
+          "| item | price |",
+          "| --- | --- |",
+          "| Book | 1999 |",
+          "| a\\|b | 5 |",
+          "",
+          "_2 rows_"
+        ],
+        "steps": [
+          "open",
+          "header",
+          "row:1",
+          "row:2",
+          "footer",
+          "close"
+        ]
+      }
+    },
+    {
+      "name": "markdown with no rows still writes header and footer",
+      "format": "markdown",
+      "columns": [
+        "only"
+      ],
+      "rows": [],
+      "expected": {
+        "lines": [
+          "| only |",
+          "| --- |",
+          "",
+          "_0 rows_"
+        ],
+        "steps": [
+          "open",
+          "header",
+          "footer",
+          "close"
+        ]
+      }
+    },
+    {
+      "name": "markdown single row uses singular footer",
+      "format": "markdown",
+      "columns": [
+        "x",
+        "y"
+      ],
+      "rows": [
+        [
+          "1",
+          "line\nbreak"
+        ]
+      ],
+      "expected": {
+        "lines": [
+          "| x | y |",
+          "| --- | --- |",
+          "| 1 | line<br>break |",
+          "",
+          "_1 row_"
+        ],
+        "steps": [
+          "open",
+          "header",
+          "row:1",
+          "footer",
+          "close"
+        ]
+      }
+    },
+    {
+      "name": "row width mismatch fails before anything is written",
+      "format": "csv",
+      "columns": [
+        "a",
+        "b"
+      ],
+      "rows": [
+        [
+          "1",
+          "2"
+        ],
+        [
+          "3"
+        ]
+      ],
+      "expected": "error"
+    },
+    {
+      "name": "unknown format",
+      "format": "xml",
+      "columns": [
+        "a"
+      ],
+      "rows": [
+        [
+          "1"
+        ]
+      ],
+      "expected": "error"
+    },
+    {
+      "name": "no columns",
+      "format": "csv",
+      "columns": [],
+      "rows": [],
+      "expected": "error"
+    }
+  ]
+}
