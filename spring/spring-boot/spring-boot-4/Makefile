@@ -6,10 +6,19 @@
 # Each test target runs one JUnit 5 tag (-Dgroups=<tag>), so the three suites can be run alone.
 # `make golden` rewrites tests/regression/golden/*.json from the running app (review the diff!).
 # `make run` starts the demo app on http://localhost:8080 with the "demo" profile.
+#
+# Real databases (opt-in; H2 stays the default for every target above):
+#   make test-db DB=postgresql     the "database"-tagged tests with the postgresql profile
+#                                  (DB = postgresql | mysql | oracle | sqlserver)
+#   make demo-db [DB=oracle]       run databases.DatabaseDemo (JPA, JdbcClient, JdbcTemplate) and exit
+#   make run-db DB=mysql           the web app with the demo and mysql profiles
+# Start a server with: docker compose -f ../../../databases/docker-compose.yml up -d --wait <DB>
 # Maven in batch mode without download progress; override with MVN=... if needed.
 MVN ?= mvn -B --no-transfer-progress
+DB ?=
+DATABASES := postgresql mysql oracle sqlserver
 
-.PHONY: test test-unit test-integration test-regression golden run clean
+.PHONY: test test-unit test-integration test-regression golden run clean test-db demo-db run-db check-db
 
 # All three suites, each in its own Maven run.
 test: test-unit test-integration test-regression
@@ -33,6 +42,23 @@ golden:
 # Start the app with the demo profile (fake pricing endpoint enabled).
 run:
 	$(MVN) spring-boot:run -Dspring-boot.run.profiles=demo
+
+# Fails fast with a readable message when DB is missing or unknown.
+check-db:
+	@case " $(DATABASES) " in *" $(DB) "*) ;; *) echo "DB must be one of: $(DATABASES) (got '$(DB)')"; exit 2;; esac
+
+# The "database"-tagged tests; -Ddb=... picks the profile (tests/support/DatabaseProfiles).
+test-db: check-db
+	$(MVN) test -Dgroups=database -Ddb=$(DB)
+
+# The JPA / JdbcClient / JdbcTemplate demo. start-class, not spring-boot.run.main-class: the starter
+# parent already sets the plugin's mainClass to ${start-class}, and that beats a -D user property.
+demo-db:
+	$(MVN) compile spring-boot:run -Dstart-class=com.tutorials.springboot4.databases.DatabaseDemo $(if $(DB),-Dspring-boot.run.arguments=$(DB))
+
+# The web app on a real database.
+run-db: check-db
+	$(MVN) spring-boot:run -Dspring-boot.run.profiles=demo,$(DB)
 
 # Remove target/.
 clean:

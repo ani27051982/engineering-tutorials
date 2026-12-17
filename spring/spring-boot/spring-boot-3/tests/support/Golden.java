@@ -56,6 +56,29 @@ public final class Golden {
         }
     }
 
+    /**
+     * Asserts that plain text (a demo's output) equals the golden file {@code fileName}, or rewrites
+     * it in update mode. Line endings are normalised so the files compare the same on every OS.
+     *
+     * @param fileName file name including the extension, e.g. "database-demo.txt"
+     * @param text     the actual text
+     */
+    public static void assertText(String fileName, String text) {
+        Path file = DIR.resolve(fileName);
+        String actual = text.replace("\r\n", "\n");
+        try {
+            if (Boolean.getBoolean("golden.update")) {
+                Files.createDirectories(DIR);
+                Files.write(file, actual.getBytes(StandardCharsets.UTF_8));
+                return;
+            }
+            String expected = new String(Files.readAllBytes(file), StandardCharsets.UTF_8).replace("\r\n", "\n");
+            assertEquals(expected, actual, "output drifted from " + file + " (run `make golden` if intended)");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     /** Parses and re-prints JSON with a fixed indentation and a trailing newline. */
     private static String pretty(String json) {
         try {

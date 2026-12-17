@@ -1,0 +1,32 @@
+# "mysql" profile: the same application on MySQL instead of the in-memory H2.
+# Author: Animesh Kumar Dubey
+#
+# Activate it with --spring.profiles.active=mysql, `make run-db DB=mysql`, `make demo-db DB=mysql`
+# or `make test-db DB=mysql`. Start the server first:
+#   docker compose -f ../../../databases/docker-compose.yml up -d --wait mysql
+# Environment variables (MYSQL_HOST, MYSQL_PORT, MYSQL_USER, MYSQL_PASSWORD) override the defaults.
+spring:
+  datasource:
+    # No database in the URL: in MySQL a "database" is the namespace, and ours (t_springboot3)
+    # may not exist yet. The pool switches into it with hikari.catalog below.
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:tutorial}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: catalog-mysql
+      maximum-pool-size: 5
+      minimum-idle: 1
+      connection-timeout: 10000
+      # JDBC calls a MySQL database a "catalog": setCatalog("t_springboot3") is the driver's USE.
+      catalog: t_springboot3
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/mysql/schema.sql
+      # Scripts on their own connection, so they can create the database the pool switches into.
+      username: ${MYSQL_USER:root}
+      password: ${MYSQL_PASSWORD:tutorial}
+  jpa:
+    hibernate:
+      ddl-auto: validate

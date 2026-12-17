@@ -1,0 +1,14 @@
+JPA / Hibernate on h2 (JpaBookRepository)
+seeded books:
+  1 | 9780134685991 | Effective Java | Joshua Bloch | 2018 | SOFTWARE | 2024-01-10
+  2 | 9780132350884 | Clean Code: A Handbook of Agile Software Craftsmanship | Robert C. Martin | 2008 | SOFTWARE | 2024-02-05
+  3 | 9780201633610 | Design Patterns: Elements of Reusable Object-Oriented Software | Erich Gamma & Richard Helm & Ralph Johnson & John Vlissides | 1994 | SOFTWARE | 2024-03-01
+  4 | 9780141439518 | Pride and Prejudice | Jane Austen | 1813 | FICTION | 2024-04-20
+  5 | 9780060935467 | To Kill a Mockingbird | Harper Lee | 1960 | FICTION | 2024-05-02
+save new book -> id 6
+findById 6 -> 6 | 9780134757599 | Refactoring: Improving the Design of Existing Code | Martin Fowler | 2018 | SOFTWARE | 2026-06-15
+findByIsbn 9780134757599 -> Refactoring
+findById 99 -> empty
+count -> 6
+duplicate ISBN saved directly -> rejected by the UNIQUE constraint (DataIntegrityViolationException), transaction rolled back
+count -> 6

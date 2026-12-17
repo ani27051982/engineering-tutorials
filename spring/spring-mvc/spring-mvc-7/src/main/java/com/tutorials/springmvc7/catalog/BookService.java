@@ -17,16 +17,16 @@ import org.jspecify.annotations.Nullable;
  */
 public class BookService {
 
-    private final BookRepository repository;
+    private final BookStore repository;
 
     /** Source of "today" for {@code addedOn}; injected so tests can fix the date. */
     private final Clock clock;
 
     /**
-     * @param repository where books are stored
+     * @param repository where books are stored: in memory, JDBC or JPA
      * @param clock      the clock used to stamp new books
      */
-    public BookService(BookRepository repository, Clock clock) {
+    public BookService(BookStore repository, Clock clock) {
         this.repository = repository;
         this.clock = clock;
     }

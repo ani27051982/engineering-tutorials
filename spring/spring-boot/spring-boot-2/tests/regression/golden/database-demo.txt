@@ -1,0 +1,11 @@
+database: H2
+hibernate dialect: H2Dialect
+jpa:  saved "Refactoring", id generated: true
+jdbc: inserted "Domain-Driven Design", id generated: true
+jdbc: reads Refactoring by Martin Fowler (2018, 2 copies)
+jpa:  reads Domain-Driven Design by Eric Evans
+jdbc: copies of Refactoring set to 5, jpa reads 5
+both: total copies agree: true
+jdbc: duplicate isbn -> DuplicateKeyException
+jpa:  duplicate isbn -> DataIntegrityViolationException
+left for you to inspect: [Domain-Driven Design, Refactoring]

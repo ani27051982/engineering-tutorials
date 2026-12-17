@@ -4,13 +4,19 @@ Author: Animesh Kumar Dubey
 
 Three versions of the same book-catalogue application (REST API, JPA on in-memory H2, Actuator, a
 priced-book call to a remote pricing service), one per Spring Boot major. Each folder has unit,
-integration and regression (golden-file) suites and needs no Docker or network at test time.
+integration and regression (golden-file) suites and needs no Docker or network for `make test`.
+
+H2 stays the default. Each folder also has `application-postgresql.yml`, `application-mysql.yml`,
+`application-oracle.yml` and `application-sqlserver.yml` profiles, a `databases` package that uses
+Spring Data JPA next to JdbcTemplate (Boot 2) or JdbcClient and JdbcTemplate (Boot 3 and 4) on one
+table, and `make test-db DB=<db>` to run the same tests on that database (see each folder's
+"Databases" section).
 
 | Folder | Spring Boot | Spring Framework | Java | Notable stack | Tests (unit / integration / regression) |
 |---|---|---|---|---|---|
-| [`spring-boot-2`](spring-boot-2/README.md) | 2.7.18 | 5.3 | 11 | `javax.*`, Hibernate 5, Tomcat 9, Jackson 2 | 41 / 23 / 13 |
-| [`spring-boot-3`](spring-boot-3/README.md) | 3.5.16 | 6.2 | 21 | `jakarta.*`, Hibernate 6.6, Tomcat 10.1, Micrometer | 33 / 23 / 18 |
-| [`spring-boot-4`](spring-boot-4/README.md) | 4.2.0 | 7.1 | 21 | Jakarta EE 11, Hibernate 7, Tomcat 11, Jackson 3, JUnit 6 | 22 / 24 / 19 |
+| [`spring-boot-2`](spring-boot-2/README.md) | 2.7.18 | 5.3 | 11 | `javax.*`, Hibernate 5, Tomcat 9, Jackson 2 | 41 / 36 / 14 |
+| [`spring-boot-3`](spring-boot-3/README.md) | 3.5.16 | 6.2 | 21 | `jakarta.*`, Hibernate 6.6, Tomcat 10.1, Micrometer | 33 / 36 / 19 |
+| [`spring-boot-4`](spring-boot-4/README.md) | 4.2.0 | 7.1 | 21 | Jakarta EE 11, Hibernate 7, Tomcat 11, Jackson 3, JUnit 6 | 22 / 37 / 20 |
 
 Run any of them with its own JDK, for example
 `JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 make -C spring-boot-4 test`.

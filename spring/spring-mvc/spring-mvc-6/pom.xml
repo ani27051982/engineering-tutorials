@@ -15,8 +15,14 @@
   Library versions follow what Spring Boot 3.5.16 manages for Spring Framework 6.2.19, a
   combination the Spring team tests together.
 
-  Tests live in tests/ and are tagged "unit", "integration" or "regression"; the Makefile picks
-  one tag with -Dgroups=<tag>.
+  * Databases (package database): the same book store three ways, chosen by Spring profile: in
+    memory (default), Spring JDBC (JdbcTemplate) and JPA with Hibernate 6.6 (jakarta.persistence),
+    on H2 or on a real PostgreSQL, MySQL, Oracle or SQL Server picked with DB=... . Versions are
+    the ones Spring Boot 3.5.16 manages.
+
+  Tests live in tests/ and are tagged "unit", "integration", "regression" or "database"; the
+  Makefile picks one tag with -Dgroups=<tag>. "database" tests (make test-db DB=...) are the only
+  ones that need a database server.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -46,6 +52,19 @@
     <mockito.version>5.17.0</mockito.version>
     <assertj.version>3.27.7</assertj.version>
     <json-path.version>2.9.0</json-path.version>
+
+    <!-- ===== databases (package database), as managed by Spring Boot 3.5.16 ===== -->
+    <!-- Hibernate 6.6: JPA 3.1 (jakarta.persistence), the line Spring 6.2 is tested with. -->
+    <hibernate.version>6.6.53.Final</hibernate.version>
+    <hikaricp.version>6.3.3</hikaricp.version>
+    <h2.version>2.3.232</h2.version>
+    <!-- JDBC drivers: ojdbc11 and mssql-jdbc .jre11 are the builds for Java 11+. -->
+    <postgresql.version>42.7.11</postgresql.version>
+    <mysql.version>9.7.0</mysql.version>
+    <ojdbc.version>23.7.0.25.01</ojdbc.version>
+    <mssql-jdbc.version>12.10.2.jre11</mssql-jdbc.version>
+    <!-- HikariCP logs through SLF4J 2; this provider sends it to java.util.logging like Spring. -->
+    <slf4j.version>2.0.18</slf4j.version>
   </properties>
 
   <dependencyManagement>
@@ -95,6 +114,67 @@
       <artifactId>micrometer-observation</artifactId>
       <version>${micrometer.version}</version>
     </dependency>
+    <!-- ===================== databases ===================== -->
+    <!-- JdbcTemplate, NamedParameterJdbcTemplate, DataSourceTransactionManager (version from the BOM). -->
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-jdbc</artifactId>
+    </dependency>
+    <!-- LocalContainerEntityManagerFactoryBean, JpaTransactionManager, HibernateJpaVendorAdapter. -->
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-orm</artifactId>
+    </dependency>
+    <!-- The JPA provider. Note the group id: org.hibernate.orm since Hibernate 6. It brings the
+         jakarta.persistence 3.1 API with it. -->
+    <dependency>
+      <groupId>org.hibernate.orm</groupId>
+      <artifactId>hibernate-core</artifactId>
+      <version>${hibernate.version}</version>
+    </dependency>
+    <!-- The connection pool, configured by hand in DataSourceConfig. -->
+    <dependency>
+      <groupId>com.zaxxer</groupId>
+      <artifactId>HikariCP</artifactId>
+      <version>${hikaricp.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-jdk14</artifactId>
+      <version>${slf4j.version}</version>
+    </dependency>
+    <!-- Drivers are runtime-only: the code talks to JDBC interfaces, never to a driver class. -->
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <version>${h2.version}</version>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <version>${postgresql.version}</version>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.mysql</groupId>
+      <artifactId>mysql-connector-j</artifactId>
+      <version>${mysql.version}</version>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.oracle.database.jdbc</groupId>
+      <artifactId>ojdbc11</artifactId>
+      <version>${ojdbc.version}</version>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.microsoft.sqlserver</groupId>
+      <artifactId>mssql-jdbc</artifactId>
+      <version>${mssql-jdbc.version}</version>
+      <scope>runtime</scope>
+    </dependency>
+
     <!-- Servlet 6.0 API, provided by the container at runtime. -->
     <dependency>
       <groupId>jakarta.servlet</groupId>
@@ -208,6 +288,25 @@
             <argument>support.DevServer</argument>
           </arguments>
         </configuration>
+        <executions>
+          <!-- `make run-main MAIN=<class>`: runs one example's main (exec:exec@main -Dmain=...),
+               with the tests' quiet logging so only the example's own output is printed. -->
+          <execution>
+            <id>main</id>
+            <phase>none</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <arguments>
+                <argument>-Djava.util.logging.config.file=${project.basedir}/tests/logging.properties</argument>
+                <argument>-classpath</argument>
+                <classpath/>
+                <argument>${main}</argument>
+              </arguments>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>

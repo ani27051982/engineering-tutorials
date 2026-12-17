@@ -10,12 +10,12 @@ the upgrade changes.
 
 | Product | Folder | Version | Java | Tests (unit / integration / regression) |
 |---|---|---|---|---|
-| [Spring MVC](spring-mvc/README.md) | [`spring-mvc-5`](spring-mvc/spring-mvc-5/README.md) | Spring Framework 5.3.39 | 8 | 34 / 15 / 14 |
-| | [`spring-mvc-6`](spring-mvc/spring-mvc-6/README.md) | Spring Framework 6.2.19 | 17 | 35 / 12 / 17 |
-| | [`spring-mvc-7`](spring-mvc/spring-mvc-7/README.md) | Spring Framework 7.1.1 | 21 | 44 / 22 / 20 |
-| [Spring Boot](spring-boot/README.md) | [`spring-boot-2`](spring-boot/spring-boot-2/README.md) | Spring Boot 2.7.18 | 11 | 32 / 23 / 13 |
-| | [`spring-boot-3`](spring-boot/spring-boot-3/README.md) | Spring Boot 3.5.16 | 21 | 26 / 23 / 18 |
-| | [`spring-boot-4`](spring-boot/spring-boot-4/README.md) | Spring Boot 4.2.0 | 21 | 22 / 24 / 19 |
+| [Spring MVC](spring-mvc/README.md) | [`spring-mvc-5`](spring-mvc/spring-mvc-5/README.md) | Spring Framework 5.3.39 | 8 | 40 / 23 / 19 |
+| | [`spring-mvc-6`](spring-mvc/spring-mvc-6/README.md) | Spring Framework 6.2.19 | 17 | 41 / 20 / 22 |
+| | [`spring-mvc-7`](spring-mvc/spring-mvc-7/README.md) | Spring Framework 7.1.1 | 21 | 51 / 31 / 25 |
+| [Spring Boot](spring-boot/README.md) | [`spring-boot-2`](spring-boot/spring-boot-2/README.md) | Spring Boot 2.7.18 | 11 | 32 / 36 / 14 |
+| | [`spring-boot-3`](spring-boot/spring-boot-3/README.md) | Spring Boot 3.5.16 | 21 | 26 / 36 / 19 |
+| | [`spring-boot-4`](spring-boot/spring-boot-4/README.md) | Spring Boot 4.2.0 | 21 | 22 / 37 / 20 |
 | [Spring AI](spring-ai/README.md) | [`spring-ai-1`](spring-ai/spring-ai-1/README.md) | Spring AI 1.1.8 on Boot 3.5.16 | 21 | 54 / 11 / 22 |
 | | [`spring-ai-2`](spring-ai/spring-ai-2/README.md) | Spring AI 2.1.0 on Boot 4.2.0 | 21 | 56 / 11 / 24 |
 
@@ -53,8 +53,25 @@ so a few of their numbers are higher.
     └── support/         golden-file helper, local fake servers
 ```
 
-No test needs Docker, a database server or the internet; the only TLS key in the repo
+`make test` needs no Docker, database server or internet; the only TLS key in the repo
 (`spring-boot-3`, SSL bundles) is a self-signed localhost certificate made for the tests.
+
+## Databases
+
+Spring MVC and Spring Boot keep their in-memory default, and also store the books in
+PostgreSQL, MySQL, Oracle or SQL Server:
+
+| Product | Data access | How you pick the database |
+|---|---|---|
+| Spring MVC 5, 6, 7 | `JdbcTemplate` and JPA/Hibernate, both wired by hand (DataSource, EntityManagerFactory, transaction managers) | profiles `memory` (default), `jdbc`, `jpa`, plus `DB=h2|postgresql|mysql|oracle|sqlserver` |
+| Spring Boot 2, 3, 4 | Spring Data JPA (Hibernate) and `JdbcTemplate` (2) or `JdbcClient` and `JdbcTemplate` (3, 4), all auto-configured | a profile per database: `application-postgresql.yml` and so on |
+
+`make test-db DB=postgresql|mysql|oracle|sqlserver` in any of those six folders runs the same
+data-access tests on that database, started from `databases/docker-compose.yml`. CI:
+[`spring-mvc-databases.yml`](../.github/workflows/spring-mvc-databases.yml) and
+[`spring-boot-databases.yml`](../.github/workflows/spring-boot-databases.yml). Plain JDBC and
+plain Hibernate without Spring are in [`../java/jdbc`](../java/jdbc/README.md) and
+[`../java/hibernate`](../java/hibernate/README.md).
 
 ## Running
 

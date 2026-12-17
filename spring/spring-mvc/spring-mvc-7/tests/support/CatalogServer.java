@@ -1,6 +1,7 @@
 package support;
 
 import com.tutorials.springmvc7.bootstrap.BookCatalogInitializer;
+import com.tutorials.springmvc7.database.Database;
 import com.tutorials.springmvc7.jackson3.CatalogJson;
 import com.tutorials.springmvc7.resilience.WarehouseClient;
 
@@ -45,6 +46,39 @@ public final class CatalogServer implements AutoCloseable {
         // Read by CatalogConfig's clock bean: system properties win over catalog.properties.
         System.setProperty("catalog.today", TODAY);
         return new CatalogServer(EmbeddedTomcat.start(BookCatalogInitializer.class));
+    }
+
+    /**
+     * Starts the same application with a storage profile, the way
+     * {@code SPRING_PROFILES_ACTIVE=jpa DB=mysql make run} would.
+     *
+     * <p>Spring reads {@code spring.profiles.active} and {@code db} while the contexts start, so
+     * those two system properties are set just for the start and restored afterwards: other test
+     * classes in the same JVM keep seeing the default (in-memory) setup.
+     *
+     * @param profile  memory, jdbc or jpa
+     * @param database the database for jdbc / jpa
+     * @return the running server; close it in {@code @AfterAll} / try-with-resources
+     */
+    public static CatalogServer start(String profile, Database database) {
+        String oldProfiles = System.getProperty("spring.profiles.active");
+        String oldDb = System.getProperty("db");
+        System.setProperty("spring.profiles.active", profile);
+        System.setProperty("db", database.key());
+        try {
+            return start();
+        } finally {
+            restore("spring.profiles.active", oldProfiles);
+            restore("db", oldDb);
+        }
+    }
+
+    private static void restore(String key, String value) {
+        if (value == null) {
+            System.clearProperty(key);
+        } else {
+            System.setProperty(key, value);
+        }
     }
 
     /** @return a client sending real HTTP requests to this server */

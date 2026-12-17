@@ -1,0 +1,13 @@
+JPA / Hibernate on h2 (JpaBookRepository)
+seeded books:
+  1 | Effective Java | Joshua Bloch | 9780134685991 | 2018
+  2 | Java Concurrency in Practice | Brian Goetz | 9780321349606 | 2006
+  3 | Spring in Action | Craig Walls | 9781617297571 | 2022
+save new book -> id 4
+findByIsbn 978-0-201-63361-0 -> Design Patterns
+update year to 1995 -> 4 | Design Patterns | Erich Gamma | 9780201633610 | 1995
+deleteById 4 -> true
+deleteById 4 again -> false
+findById 4 -> empty
+duplicate ISBN saved directly -> rejected by the UNIQUE constraint (DataIntegrityViolationException), transaction rolled back
+books now: 3

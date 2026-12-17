@@ -4,12 +4,16 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 
+import com.tutorials.springmvc7.database.StorageProfiles;
+import com.tutorials.springmvc7.database.jdbc.JdbcConfig;
+import com.tutorials.springmvc7.database.jpa.JpaConfig;
 import com.tutorials.springmvc7.registrar.ExportersRegistrar;
 import com.tutorials.springmvc7.resilience.ResilienceConfig;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Profile;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
 
@@ -28,13 +32,15 @@ import org.springframework.core.env.Environment;
  *       in the annotation model (declaring it as a {@code @Bean} or {@code @Component} would
  *       not call its {@code register} method).</li>
  *   <li>{@link ResilienceConfig} switches on {@code @Retryable} / {@code @ConcurrencyLimit}.</li>
+ *   <li>{@link JdbcConfig} and {@link JpaConfig} replace the in-memory store with a database
+ *       when their profile is active (see {@link StorageProfiles}); otherwise they add nothing.</li>
  * </ul>
  *
  * @author Animesh Kumar Dubey
  */
 @Configuration(proxyBeanMethods = false)
 @PropertySource("classpath:catalog.properties")
-@Import({ResilienceConfig.class, ExportersRegistrar.class})
+@Import({ResilienceConfig.class, ExportersRegistrar.class, JdbcConfig.class, JpaConfig.class})
 public class CatalogConfig {
 
     /**
@@ -55,11 +61,13 @@ public class CatalogConfig {
     }
 
     /**
-     * The store, pre-filled with a handful of books so the API has something to show.
+     * The store, pre-filled with a handful of books so the API has something to show. Only when
+     * neither the {@code jdbc} nor the {@code jpa} profile is active, which makes it the default.
      *
      * @return the seeded repository
      */
     @Bean
+    @Profile(StorageProfiles.MEMORY_IS_DEFAULT)
     public BookRepository bookRepository() {
         BookRepository repository = new BookRepository();
         seed(repository);
@@ -67,21 +75,21 @@ public class CatalogConfig {
     }
 
     /**
-     * @param repository the store
+     * @param repository the store of the active profile (in memory, JDBC or JPA)
      * @param catalogClock the clock for new books
      * @return the service
      */
     @Bean
-    public BookService bookService(BookRepository repository, Clock catalogClock) {
+    public BookService bookService(BookStore repository, Clock catalogClock) {
         return new BookService(repository, catalogClock);
     }
 
     /**
      * Adds the demo books with fixed dates (so ids 1..5 and their JSON never change).
      *
-     * @param repository the store to fill
+     * @param repository the store to fill (any {@link BookStore}: the database ones are seeded too)
      */
-    public static void seed(BookRepository repository) {
+    public static void seed(BookStore repository) {
         repository.save(new Book(0, "9780134685991", "Effective Java", null, "Joshua Bloch", 2018,
                 Genre.SOFTWARE, LocalDate.of(2024, 1, 10)));
         repository.save(new Book(0, "9780132350884", "Clean Code", "A Handbook of Agile Software Craftsmanship",

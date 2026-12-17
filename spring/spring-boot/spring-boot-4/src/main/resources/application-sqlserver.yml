@@ -1,0 +1,36 @@
+# "sqlserver" profile: the same application on Microsoft SQL Server 2022 instead of the in-memory H2.
+# Author: Animesh Kumar Dubey
+#
+# Activate it with --spring.profiles.active=sqlserver, `make run-db DB=sqlserver`,
+# `make demo-db DB=sqlserver` or `make test-db DB=sqlserver`. Start the server first:
+#   docker compose -f ../../../databases/docker-compose.yml up -d --wait sqlserver
+# Environment variables (MSSQL_HOST, MSSQL_PORT, MSSQL_USER, MSSQL_PASSWORD) override the defaults.
+spring:
+  datasource:
+    # encrypt=true is the driver default since mssql-jdbc 10; the container's certificate is
+    # self-signed, hence trustServerCertificate=true (never in production).
+    # sendStringParametersAsUnicode=false: our columns are VARCHAR. With the default (true) every
+    # String parameter is sent as NVARCHAR and SQL Server converts the column for each row,
+    # which turns an index seek on isbn into a scan.
+    url: jdbc:sqlserver://${MSSQL_HOST:localhost}:${MSSQL_PORT:1433};encrypt=true;trustServerCertificate=true;sendStringParametersAsUnicode=false
+    username: ${MSSQL_USER:sa}
+    password: ${MSSQL_PASSWORD:Tutorial_Pass1}
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    hikari:
+      pool-name: catalog-sqlserver
+      maximum-pool-size: 5
+      minimum-idle: 1
+      connection-timeout: 10000
+      # JDBC's "catalog" is a SQL Server database: setCatalog("t_springboot4") is USE t_springboot4.
+      # The tables are in its default schema, dbo.
+      catalog: t_springboot4
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/sqlserver/schema.sql
+      # Scripts on their own connection (to master), so they can create the database first.
+      username: ${MSSQL_USER:sa}
+      password: ${MSSQL_PASSWORD:Tutorial_Pass1}
+  jpa:
+    hibernate:
+      ddl-auto: validate

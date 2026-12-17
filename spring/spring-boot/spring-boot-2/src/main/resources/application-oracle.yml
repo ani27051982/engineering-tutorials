@@ -1,0 +1,44 @@
+# "oracle" profile: the same application on Oracle Database 23ai Free instead of the in-memory H2.
+# Author: Animesh Kumar Dubey
+#
+# Activate it with --spring.profiles.active=oracle, `make run-db DB=oracle`, `make demo-db DB=oracle`
+# or `make test-db DB=oracle`. Start the server first (the first start takes a minute or two):
+#   docker compose -f ../../../databases/docker-compose.yml up -d --wait oracle
+# Environment variables (ORACLE_HOST, ORACLE_PORT, ORACLE_SERVICE, ORACLE_USER, ORACLE_PASSWORD)
+# override the defaults.
+spring:
+  datasource:
+    # Thin driver, service name syntax (//host:port/service). FREEPDB1 is the pluggable database
+    # of Oracle Free; connect to it, not to the container database FREE.
+    url: jdbc:oracle:thin:@//${ORACLE_HOST:localhost}:${ORACLE_PORT:1521}/${ORACLE_SERVICE:FREEPDB1}
+    username: ${ORACLE_USER:system}
+    password: ${ORACLE_PASSWORD:tutorial}
+    driver-class-name: oracle.jdbc.OracleDriver
+    hikari:
+      pool-name: catalog-oracle
+      maximum-pool-size: 5
+      minimum-idle: 1
+      connection-timeout: 10000
+      # In Oracle a schema is a user. The script creates the user T_SPRINGBOOT2 (without a
+      # password: it only owns tables) and setSchema runs ALTER SESSION SET CURRENT_SCHEMA, so
+      # unqualified names resolve there while we stay logged in as SYSTEM.
+      schema: T_SPRINGBOOT2
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/oracle/schema.sql
+      # Scripts on their own connection, so they can create the user the pool switches into.
+      username: ${ORACLE_USER:system}
+      password: ${ORACLE_PASSWORD:tutorial}
+  jdbc:
+    template:
+      # The Oracle driver fetches 10 rows per round trip by default, where the PostgreSQL and
+      # MySQL drivers read the whole result at once. 100 cuts the round trips tenfold on big lists.
+      # JdbcClient uses the same JdbcTemplate underneath, so the setting covers both.
+      fetch-size: 100
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      # The same fetch size for Hibernate's queries (Hibernate 7 warns about Oracle's low default).
+      hibernate.jdbc.fetch_size: 100

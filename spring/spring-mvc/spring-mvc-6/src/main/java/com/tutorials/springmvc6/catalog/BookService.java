@@ -19,12 +19,12 @@ public class BookService {
     /** How search results can be ordered. */
     public enum SortOrder { ID, TITLE, YEAR }
 
-    private final BookRepository repository;
+    private final BookStore repository;
 
     /**
-     * @param repository where books are stored
+     * @param repository where books are stored: in memory, JDBC or JPA
      */
-    public BookService(BookRepository repository) {
+    public BookService(BookStore repository) {
         this.repository = repository;
     }
 

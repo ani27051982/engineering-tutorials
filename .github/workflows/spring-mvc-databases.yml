@@ -1,0 +1,59 @@
+# Spring MVC 5, 6 and 7 against real databases: JdbcTemplate and JPA/Hibernate repositories.
+# Author: Animesh Kumar Dubey
+#
+# The ordinary Spring workflow (spring.yml) runs every folder on H2 in memory. This one starts one
+# database from databases/docker-compose.yml per job and runs the folder's "database" tests with
+# `make test-db DB=<db>`, on the JDK named by the folder's .java-version (8, 17 or 21).
+# Each folder only touches its own schema or database (t_springmvc5, t_springmvc6, t_springmvc7).
+name: Spring MVC databases
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "spring/spring-mvc/spring-mvc-5/**"
+      - "spring/spring-mvc/spring-mvc-6/**"
+      - "spring/spring-mvc/spring-mvc-7/**"
+      - ".github/workflows/spring-mvc-databases.yml"
+      - "databases/docker-compose.yml"
+  pull_request:
+    paths:
+      - "spring/spring-mvc/spring-mvc-5/**"
+      - "spring/spring-mvc/spring-mvc-6/**"
+      - "spring/spring-mvc/spring-mvc-7/**"
+      - ".github/workflows/spring-mvc-databases.yml"
+      - "databases/docker-compose.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-db:
+    name: ${{ matrix.folder }} on ${{ matrix.db }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        folder:
+          - spring-mvc/spring-mvc-5
+          - spring-mvc/spring-mvc-6
+          - spring-mvc/spring-mvc-7
+        db: [postgresql, mysql, oracle, sqlserver]
+    defaults:
+      run:
+        working-directory: spring/${{ matrix.folder }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start ${{ matrix.db }}
+        working-directory: .
+        # --wait returns once the container's health check passes (Oracle takes a few minutes).
+        run: docker compose -f databases/docker-compose.yml up -d --wait ${{ matrix.db }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version-file: spring/${{ matrix.folder }}/.java-version
+          cache: maven
+          cache-dependency-path: spring/${{ matrix.folder }}/pom.xml
+      - name: Database tests
+        run: make test-db DB=${{ matrix.db }}

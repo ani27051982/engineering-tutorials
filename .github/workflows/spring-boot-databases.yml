@@ -1,0 +1,59 @@
+# Spring Boot 2, 3 and 4 against real databases: Spring Data JPA (Hibernate) next to JdbcTemplate
+# (Boot 2) or JdbcClient and JdbcTemplate (Boot 3 and 4), on one table.
+# Author: Animesh Kumar Dubey
+#
+# The ordinary Spring workflow (spring.yml) runs every folder on H2 in memory. This one starts one
+# database from databases/docker-compose.yml per job and runs the folder's "database" tests with
+# `make test-db DB=<db>`, which activates the matching application-<db>.yml profile. The JDK comes
+# from the folder's .java-version (11 for Boot 2, 21 for Boot 3 and 4).
+# Each folder only touches its own schema or database (t_springboot2, t_springboot3, t_springboot4).
+name: Spring Boot databases
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "spring/spring-boot/spring-boot-2/**"
+      - "spring/spring-boot/spring-boot-3/**"
+      - "spring/spring-boot/spring-boot-4/**"
+      - ".github/workflows/spring-boot-databases.yml"
+      - "databases/docker-compose.yml"
+  pull_request:
+    paths:
+      - "spring/spring-boot/spring-boot-2/**"
+      - "spring/spring-boot/spring-boot-3/**"
+      - "spring/spring-boot/spring-boot-4/**"
+      - ".github/workflows/spring-boot-databases.yml"
+      - "databases/docker-compose.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-db:
+    name: ${{ matrix.folder }} on ${{ matrix.db }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        folder: [spring-boot-2, spring-boot-3, spring-boot-4]
+        db: [postgresql, mysql, oracle, sqlserver]
+    defaults:
+      run:
+        working-directory: spring/spring-boot/${{ matrix.folder }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start ${{ matrix.db }}
+        working-directory: .
+        # --wait returns once the container's health check passes (Oracle takes a few minutes).
+        run: docker compose -f databases/docker-compose.yml up -d --wait ${{ matrix.db }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version-file: spring/spring-boot/${{ matrix.folder }}/.java-version
+          cache: maven
+          cache-dependency-path: spring/spring-boot/${{ matrix.folder }}/pom.xml
+      - name: Database tests
+        # The defaults in application-<db>.yml match databases/docker-compose.yml, so no env is needed.
+        run: make test-db DB=${{ matrix.db }}

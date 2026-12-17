@@ -1,0 +1,92 @@
+package com.tutorials.springmvc7.database.jpa;
+
+import com.tutorials.springmvc7.catalog.BookStore;
+import com.tutorials.springmvc7.database.DataSourceConfig;
+import com.tutorials.springmvc7.database.StorageProfiles;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Profile;
+import org.springframework.dao.annotation.PersistenceExceptionTranslationPostProcessor;
+import org.springframework.orm.jpa.JpaTransactionManager;
+import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
+import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
+
+import jakarta.persistence.EntityManagerFactory;
+import javax.sql.DataSource;
+import java.util.Properties;
+
+/**
+ * Profile {@code jpa}: JPA with Hibernate 7.4, wired by hand (what Spring Boot's
+ * {@code HibernateJpaConfiguration} does for you).
+ *
+ * <ol>
+ *   <li>{@link LocalContainerEntityManagerFactoryBean}: builds the JPA
+ *       {@link EntityManagerFactory} from OUR pooled DataSource, scanning a package for
+ *       {@code @Entity} classes, so no {@code persistence.xml} is needed.</li>
+ *   <li>{@link HibernateJpaVendorAdapter}: tells Spring the JPA provider is Hibernate and fills in
+ *       Hibernate-specific defaults.</li>
+ *   <li>{@link JpaTransactionManager}: begins and commits transactions on the EntityManager AND
+ *       its JDBC connection. Do not use a {@code DataSourceTransactionManager} with JPA.</li>
+ *   <li>{@code @EnableTransactionManagement}: makes {@code @Transactional} work.</li>
+ * </ol>
+ *
+ * @author Animesh Kumar Dubey
+ */
+@Configuration
+@Profile(StorageProfiles.JPA)
+@EnableTransactionManagement
+@Import(DataSourceConfig.class)
+public class JpaConfig {
+
+    /**
+     * @param dataSource the HikariCP pool
+     * @return the factory bean; Spring exposes the {@link EntityManagerFactory} it creates
+     */
+    @Bean
+    public LocalContainerEntityManagerFactoryBean entityManagerFactory(DataSource dataSource) {
+        LocalContainerEntityManagerFactoryBean factory = new LocalContainerEntityManagerFactoryBean();
+        factory.setDataSource(dataSource);
+        factory.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
+        factory.setPackagesToScan(BookEntity.class.getPackage().getName());
+        Properties jpa = new Properties();
+        // No hibernate.dialect: Hibernate 7 detects it from the connection (see Database).
+        // Standard JPA property: drop and recreate the tables of the scanned entities at start-up,
+        // from the mapping. Fine for a tutorial and tests; production uses "none" or "validate"
+        // and a migration tool (Flyway, Liquibase). Same as hibernate.hbm2ddl.auto=create.
+        jpa.setProperty("jakarta.persistence.schema-generation.database.action", "drop-and-create");
+        factory.setJpaProperties(jpa);
+        return factory;
+    }
+
+    /**
+     * @param entityManagerFactory the JPA factory
+     * @return transactions for {@code @Transactional}
+     */
+    @Bean
+    public PlatformTransactionManager transactionManager(EntityManagerFactory entityManagerFactory) {
+        return new JpaTransactionManager(entityManagerFactory);
+    }
+
+    /**
+     * Translates provider exceptions thrown by {@code @Repository} beans into Spring's
+     * {@code DataAccessException}s (Boot registers it automatically). {@code static}: it is a
+     * bean post-processor and must exist before the other beans of this class are created.
+     *
+     * @return the post-processor
+     */
+    @Bean
+    public static PersistenceExceptionTranslationPostProcessor exceptionTranslation() {
+        return new PersistenceExceptionTranslationPostProcessor();
+    }
+
+    /**
+     * @return the JPA repository; its {@code @PersistenceContext} field is filled in by Spring
+     */
+    @Bean
+    public BookStore bookRepository() {
+        return new JpaBookRepository();
+    }
+}

@@ -1,0 +1,41 @@
+# "postgresql" profile: the same application on PostgreSQL instead of the in-memory H2.
+# Author: Animesh Kumar Dubey
+#
+# Activate it with --spring.profiles.active=postgresql, `make run-db DB=postgresql`,
+# `make demo-db DB=postgresql` or `make test-db DB=postgresql`. Start the server first:
+#   docker compose -f ../../../databases/docker-compose.yml up -d --wait postgresql
+# ${PG_HOST:localhost} reads the environment variable PG_HOST and falls back to localhost, so CI can
+# point the profile at a service container without editing this file.
+spring:
+  datasource:
+    # The server's database "tutorial". Our tables live in their own schema, t_springboot3,
+    # so this tutorial never collides with the others sharing the server.
+    url: jdbc:postgresql://${PG_HOST:localhost}:${PG_PORT:5432}/${PG_DATABASE:tutorial}
+    username: ${PG_USER:tutorial}
+    password: ${PG_PASSWORD:tutorial}
+    # Optional (Boot derives it from the URL); written out so the four profiles read the same.
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: catalog-postgresql
+      maximum-pool-size: 5        # a tutorial needs few connections; the default is 10
+      minimum-idle: 1
+      connection-timeout: 10000   # ms to wait for a free connection before failing
+      # Every pooled connection runs Connection.setSchema("t_springboot3"), which in PostgreSQL
+      # sets the search_path: unqualified names ("books") resolve inside our schema.
+      schema: t_springboot3
+  sql:
+    init:
+      # Run db/postgresql/schema.sql at startup (the default "embedded" only runs it for H2).
+      mode: always
+      schema-locations: classpath:db/postgresql/schema.sql
+      # A username here makes Boot run the script on its own connection instead of the pool,
+      # so the script can create the schema before any pooled connection tries to enter it.
+      username: ${PG_USER:tutorial}
+      password: ${PG_PASSWORD:tutorial}
+  jpa:
+    hibernate:
+      # The script owns the DDL; Hibernate only checks that the entities match the table and
+      # fails at startup if they don't. No create-drop on a real database: data survives restarts.
+      ddl-auto: validate
+    # No database-platform / hibernate.dialect: Hibernate reads the JDBC metadata and picks
+    # the PostgreSQL dialect itself.

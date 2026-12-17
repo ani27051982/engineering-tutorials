@@ -30,8 +30,10 @@ package, with a runnable example and unit, integration and regression tests.
 | Content negotiation (Accept header + `?format=`) and a custom generic `HttpMessageConverter` (CSV) | 5.x (path extensions off by default in 5.3) | `negotiation` | `CsvAndPathPatternTest`, `WebContextIntegrationTest`, golden `books.csv` |
 | CORS: global `allowedOriginPatterns` and `@CrossOrigin` | 5.3 (`allowedOriginPatterns`) | `cors` | `WebContextIntegrationTest` |
 | `PathPatternParser` for Spring MVC (opt-in) and the `{*path}` capture pattern | 5.3 | `pathpattern` | `CsvAndPathPatternTest`, golden `shelf.json` |
+| Databases: `NamedParameterJdbcTemplate` and JPA with Hibernate 5.6, chosen by profile, on H2, PostgreSQL, MySQL, Oracle or SQL Server | Spring JDBC / ORM | `database` | `RepositoryContractIntegrationTest`, `DatabaseSettingsTest`, `DatabaseRegressionTest`, `RealDatabaseTest` |
 
-Test counts: 39 unit, 15 integration, 14 regression (68 in total).
+Test counts: 45 unit, 49 integration, 22 regression (116 in total), plus 31 `database` tests that
+run only with `make test-db DB=...`.
 
 ## The demo application
 
@@ -59,8 +61,11 @@ src/main/java/com/tutorials/springmvc5/
   negotiation/  BookCsvHttpMessageConverter, ContentNegotiationSettings
   cors/         CorsPolicy, StatsController
   pathpattern/  PathMatchingSettings, ShelfController
+  database/     StorageProfiles, Database (the per-database settings), DataSourceConfig (HikariCP), RepositoryDemo
+    jdbc/       JdbcConfig, JdbcBookRepository
+    jpa/        JpaConfig, BookEntity, JpaBookRepository
 tests/
-  unit/ integration/ regression/ (+ regression/golden/) support/
+  unit/ integration/ regression/ (+ regression/golden/) database/ support/
 ```
 
 ## Bootstrapping without web.xml (`bootstrap`)
@@ -245,6 +250,115 @@ for mappings.
 7.0 additionally allows a leading `/**/`); assuming trailing-slash matching stays (still on in 5.3, off from 6.0: pinned by
 `trailingSlashStillMatchesInSpring5`).
 
+## Databases (`database`, `database.jdbc`, `database.jpa`)
+
+The catalogue can keep its books in three places, picked with a Spring profile. The in-memory
+map is still the default, so `make test` and `make run` need no database at all. The `jdbc` and
+`jpa` profiles store the books in a real database, through Spring JDBC or through Hibernate, both
+wired by hand in Java config (no Spring Boot, no `application.properties`).
+
+| | Version |
+|---|---|
+| Spring JDBC / Spring ORM | 5.3.39 (same release as Spring MVC) |
+| Hibernate ORM | 5.6.15.Final (`javax.persistence`, JPA 2.2; the last line before Jakarta) |
+| Connection pool | HikariCP 4.0.3 (the last line that runs on Java 8) |
+| JDBC drivers | H2 2.2.224, PostgreSQL 42.7.11, MySQL Connector/J 9.7.0, Oracle `ojdbc8` 23.7.0.25.01, SQL Server `mssql-jdbc` 12.10.2.jre8 |
+
+### Three repository styles side by side
+
+All three implement the same `BookRepository` interface, so `BookService` and the controllers do
+not change. One shared test contract (`tests/support/BookRepositoryContract`) runs against all
+three.
+
+| | In memory (default) | JdbcTemplate (`jdbc`) | JPA / Hibernate (`jpa`) |
+|---|---|---|---|
+| Class | `catalog.InMemoryBookRepository` | `database.jdbc.JdbcBookRepository` | `database.jpa.JpaBookRepository` + `BookEntity` |
+| Wiring | `CatalogConfig` | `JdbcConfig`: `NamedParameterJdbcTemplate`, `DataSourceTransactionManager` | `JpaConfig`: `LocalContainerEntityManagerFactoryBean`, `HibernateJpaVendorAdapter`, `JpaTransactionManager` |
+| You write | Java collections code | every SQL statement and a `RowMapper` | an `@Entity` and JPQL; Hibernate writes the SQL |
+| Schema | none | `DROP` + `CREATE TABLE` per database (`Database.schemaStatements()`) | generated from the entity (`drop-and-create`) |
+| New id | `AtomicLong` | identity column, read back with a `KeyHolder` | identity column, set on the entity by `persist` |
+| Update | `Map.put` | `UPDATE ... WHERE id = :id` | load, change fields, commit (dirty checking) |
+| Duplicate ISBN | accepted (a map has no constraint) | `DataIntegrityViolationException` (`DuplicateKeyException`) | `DataIntegrityViolationException` |
+| Transactions | none | `@Transactional` | `@Transactional` |
+
+The same query in each style:
+
+```java
+// In memory
+return books.values().stream().filter(b -> b.getIsbn().equals(wanted)).findFirst();
+
+// JdbcTemplate: plain SQL, named parameters, a RowMapper turns each row into a Book
+return jdbc.query(SELECT + " WHERE isbn = :isbn",
+        new MapSqlParameterSource("isbn", wanted), ROW_MAPPER).stream().findFirst();
+
+// JPA: JPQL over the entity, mapped back to the immutable Book
+return entityManager.createQuery("SELECT b FROM BookEntity b WHERE b.isbn = :isbn", BookEntity.class)
+        .setParameter("isbn", wanted).getResultStream().findFirst().map(BookEntity::toBook);
+```
+
+### Profiles and databases
+
+| Setting | Values | Default |
+|---|---|---|
+| Spring profile (`SPRING_PROFILES_ACTIVE` or `-Dspring.profiles.active`) | `memory`, `jdbc`, `jpa` | none, which means in memory |
+| `DB` (environment) or `-Ddb` | `h2`, `postgresql`, `mysql`, `oracle`, `sqlserver` | `h2` (in memory, no server) |
+
+The in-memory bean carries `@Profile("!jdbc & !jpa")`, so it is active when no profile is set.
+Everything that differs between the five databases is in one enum, `database.Database`.
+`make run-main MAIN=com.tutorials.springmvc5.database.Database` prints its table:
+
+| | H2 | PostgreSQL | MySQL | Oracle | SQL Server |
+|---|---|---|---|---|---|
+| Our namespace `t_springmvc5` is | a private in-memory database | a schema (`?currentSchema=`) | a database (`/t_springmvc5`) | a user without password, chosen per connection with `ALTER SESSION SET CURRENT_SCHEMA` | a database (`;databaseName=`) |
+| Created with | nothing | `CREATE SCHEMA IF NOT EXISTS` | `CREATE DATABASE IF NOT EXISTS` | `CREATE USER IF NOT EXISTS ... NO AUTHENTICATION` | `IF DB_ID(...) IS NULL CREATE DATABASE` |
+| Identity column | `GENERATED BY DEFAULT AS IDENTITY` | `GENERATED BY DEFAULT AS IDENTITY` | `AUTO_INCREMENT` | `NUMBER(19) GENERATED BY DEFAULT AS IDENTITY` | `IDENTITY(1,1)` |
+| Text type | `VARCHAR` | `VARCHAR` | `VARCHAR` | `VARCHAR2` | `VARCHAR` |
+| Hibernate 5.6 dialect (set explicitly) | `H2Dialect` | `PostgreSQL10Dialect` | `MySQL8Dialect` | `Oracle12cDialect` | `SQLServer2012Dialect` |
+| Connection settings (environment, with defaults) | none | `PG_HOST`, `PG_PORT`, `PG_DATABASE`, `PG_USER`, `PG_PASSWORD` (`localhost:5432/tutorial`, tutorial/tutorial) | `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD` (`localhost:3306`, root/tutorial) | `ORACLE_HOST`, `ORACLE_PORT`, `ORACLE_SERVICE`, `ORACLE_USER`, `ORACLE_PASSWORD` (`localhost:1521/FREEPDB1`, system/tutorial) | `MSSQL_HOST`, `MSSQL_PORT`, `MSSQL_USER`, `MSSQL_PASSWORD` (`localhost:1433`, sa/Tutorial_Pass1) |
+
+The table is dropped and created again on every start, and the three seed books are inserted,
+so ids always start at 1 and tests can run again and again. Only `t_springmvc5` is touched.
+
+### Running on a database
+
+Start a database from the repository root (`docker compose -f databases/docker-compose.yml up -d --wait postgresql`), then:
+
+```bash
+make run-main                                    # the three styles one after the other, on H2
+make run-main DB=postgresql                      # the same on PostgreSQL
+make run-main MAIN=com.tutorials.springmvc5.database.jdbc.JdbcBookRepository DB=mysql
+make run-main MAIN=com.tutorials.springmvc5.database.jpa.JpaBookRepository DB=oracle
+SPRING_PROFILES_ACTIVE=jdbc DB=sqlserver make run   # the whole web app on SQL Server
+make test-db DB=postgresql                       # the "database" tests (also mysql, oracle, sqlserver, h2)
+```
+
+Each demo lists the seed books, saves a new one (id 4), reads it back, updates and deletes it,
+then saves a duplicate ISBN on purpose: the database refuses it and the transaction rolls back,
+while the in-memory map simply accepts it.
+
+### JdbcTemplate or JPA?
+
+| | JdbcTemplate | JPA / Hibernate |
+|---|---|---|
+| Control over SQL | complete: you see and tune every statement | Hibernate generates it; you can still write native SQL |
+| Code to write | SQL, `RowMapper`, key handling | entity mapping; queries are short |
+| Moving between databases | your DDL and some SQL differ per database | the dialect hides most differences |
+| Updates | explicit `UPDATE` | change the object, commit (dirty checking) |
+| Surprises | few: what you wrote is what runs | lazy loading, flush timing, the session cache |
+| Good fit | reports, bulk work, tuned queries, simple tables | rich domain models with relations |
+
+### Gotchas shown in the code
+
+* `YEAR` is a reserved word in H2 2.x, so the column is `published_year` (and `@Column(name = "published_year")` on the entity).
+* `KeyHolder`: pass the key column name (`new String[] {"id"}`). Without it PostgreSQL returns every column of the new row and Oracle its `ROWID`. Read the key as `Number`: Oracle returns a `BigDecimal`.
+* `queryForObject` throws when no row matches; `query(...).stream().findFirst()` gives an `Optional`.
+* `@Transactional` only works through the Spring proxy, so calls from inside the same class are not transactional.
+* Spring translates vendor errors (23505, ORA-00001, 1062, 2627) to `DataIntegrityViolationException`. For the JPA repository this needs `@Repository` plus a `PersistenceExceptionTranslationPostProcessor`.
+* Hibernate 5.6 needs the dialect set explicitly; Hibernate 6 and later detect it.
+* `IDENTITY` ids make Hibernate insert at once and disable insert batching; a `SEQUENCE` would batch.
+* Stopping the embedded Tomcat can warn that the Oracle driver left threads running. The driver is in the web application here; in a real server put JDBC drivers in Tomcat's `lib` folder.
+* Oracle stores an empty string as `NULL`.
+
 ## Tests
 
 * **unit** (`tests/unit`): repository, service with Mockito, validator, controller with
@@ -256,6 +370,14 @@ for mappings.
 * **regression** (`tests/regression`): `GoldenResponsesTest` compares real HTTP bodies with
   `tests/regression/golden/*`; `BehaviourPinsTest` pins trailing-slash matching, no suffix
   matching, JSON as default, limit boundaries, ignored client ids and functional error handling.
+  `DatabaseRegressionTest` pins the demo output of the three styles, replays the HTTP golden
+  files with the `jdbc` and `jpa` profiles on H2 (the bytes must not change), and checks that both
+  create the same columns.
+* **database** (`tests/database`, tag `database`): `RealDatabaseTest` runs the repository
+  contract, the demo goldens, the HTTP goldens and a dialect check on the database named by `DB`.
+  `make test` never runs it; `make test-db DB=postgresql` (or mysql, oracle, sqlserver, h2) does.
+  The repository contract itself runs on all three stores (H2 for the database ones) in the
+  integration suite.
 
 ## How to run
 
@@ -268,6 +390,8 @@ make test               # unit, then integration, then regression
 make test-unit          # one suite (also test-integration, test-regression)
 make golden             # rewrite tests/regression/golden/* after an intended change
 make run                # embedded Tomcat on http://localhost:8080 (Ctrl+C to stop)
+make test-db DB=mysql   # the database tests on a real server (see Databases)
+make run-main           # the repository demo (MAIN=... picks another class with a main)
 curl localhost:8080/api/books
 curl 'localhost:8080/api/books?format=csv'
 mvn package             # target/spring-mvc-5-1.0.0.war for any Servlet 4.0 container
