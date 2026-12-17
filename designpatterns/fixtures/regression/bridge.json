@@ -1,0 +1,299 @@
+{
+  "devices": {
+    "tv": {
+      "name": "Tv",
+      "volume": 30,
+      "channels": 99
+    },
+    "radio": {
+      "name": "Radio",
+      "volume": 20,
+      "channels": 5
+    }
+  },
+  "volume_step": 10,
+  "cases": [
+    {
+      "name": "basic remote drives a tv",
+      "device": "tv",
+      "remote": "basic",
+      "ops": [
+        [
+          "power"
+        ],
+        [
+          "volume_up"
+        ],
+        [
+          "volume_up"
+        ],
+        [
+          "channel_up"
+        ],
+        [
+          "channel_up"
+        ],
+        [
+          "channel_down"
+        ],
+        [
+          "volume_down"
+        ],
+        [
+          "power"
+        ]
+      ],
+      "expected": [
+        "Tv: on, volume 30, channel 1",
+        "Tv: on, volume 40, channel 1",
+        "Tv: on, volume 50, channel 1",
+        "Tv: on, volume 50, channel 2",
+        "Tv: on, volume 50, channel 3",
+        "Tv: on, volume 50, channel 2",
+        "Tv: on, volume 40, channel 2",
+        "Tv: off, volume 40, channel 2"
+      ]
+    },
+    {
+      "name": "same basic remote drives a radio",
+      "device": "radio",
+      "remote": "basic",
+      "ops": [
+        [
+          "power"
+        ],
+        [
+          "volume_up"
+        ],
+        [
+          "channel_up"
+        ],
+        [
+          "channel_down"
+        ],
+        [
+          "channel_down"
+        ],
+        [
+          "power"
+        ]
+      ],
+      "expected": [
+        "Radio: on, volume 20, channel 1",
+        "Radio: on, volume 30, channel 1",
+        "Radio: on, volume 30, channel 2",
+        "Radio: on, volume 30, channel 1",
+        "Radio: on, volume 30, channel 5",
+        "Radio: off, volume 30, channel 5"
+      ]
+    },
+    {
+      "name": "buttons are ignored while the device is off",
+      "device": "tv",
+      "remote": "advanced",
+      "ops": [
+        [
+          "volume_up"
+        ],
+        [
+          "channel_up"
+        ],
+        [
+          "mute"
+        ],
+        [
+          "tune",
+          500
+        ],
+        [
+          "power"
+        ],
+        [
+          "channel_up"
+        ]
+      ],
+      "expected": [
+        "Tv: off, volume 30, channel 1",
+        "Tv: off, volume 30, channel 1",
+        "Tv: off, volume 30, channel 1",
+        "Tv: off, volume 30, channel 1",
+        "Tv: on, volume 30, channel 1",
+        "Tv: on, volume 30, channel 2"
+      ]
+    },
+    {
+      "name": "volume is clamped to 0..100",
+      "device": "radio",
+      "remote": "advanced",
+      "ops": [
+        [
+          "power"
+        ],
+        [
+          "volume_down"
+        ],
+        [
+          "volume_down"
+        ],
+        [
+          "volume_down"
+        ],
+        [
+          "volume_up"
+        ],
+        [
+          "volume_up"
+        ],
+        [
+          "volume_up"
+        ],
+        [
+          "volume_up"
+        ],
+        [
+          "volume_up"
+        ],
+        [
+          "volume_up"
+        ],
+        [
+          "volume_up"
+        ],
+        [
+          "volume_up"
+        ],
+        [
+          "volume_up"
+        ],
+        [
+          "volume_up"
+        ],
+        [
+          "volume_up"
+        ]
+      ],
+      "expected": [
+        "Radio: on, volume 20, channel 1",
+        "Radio: on, volume 10, channel 1",
+        "Radio: on, volume 0, channel 1",
+        "Radio: on, volume 0, channel 1",
+        "Radio: on, volume 10, channel 1",
+        "Radio: on, volume 20, channel 1",
+        "Radio: on, volume 30, channel 1",
+        "Radio: on, volume 40, channel 1",
+        "Radio: on, volume 50, channel 1",
+        "Radio: on, volume 60, channel 1",
+        "Radio: on, volume 70, channel 1",
+        "Radio: on, volume 80, channel 1",
+        "Radio: on, volume 90, channel 1",
+        "Radio: on, volume 100, channel 1",
+        "Radio: on, volume 100, channel 1"
+      ]
+    },
+    {
+      "name": "channels wrap around at both ends",
+      "device": "radio",
+      "remote": "advanced",
+      "ops": [
+        [
+          "power"
+        ],
+        [
+          "channel_down"
+        ],
+        [
+          "channel_up"
+        ],
+        [
+          "tune",
+          4
+        ],
+        [
+          "channel_up"
+        ],
+        [
+          "channel_up"
+        ]
+      ],
+      "expected": [
+        "Radio: on, volume 20, channel 1",
+        "Radio: on, volume 20, channel 5",
+        "Radio: on, volume 20, channel 1",
+        "Radio: on, volume 20, channel 4",
+        "Radio: on, volume 20, channel 5",
+        "Radio: on, volume 20, channel 1"
+      ]
+    },
+    {
+      "name": "advanced remote mutes and tunes to a valid channel",
+      "device": "tv",
+      "remote": "advanced",
+      "ops": [
+        [
+          "power"
+        ],
+        [
+          "mute"
+        ],
+        [
+          "tune",
+          42
+        ],
+        [
+          "tune",
+          0
+        ],
+        [
+          "tune",
+          100
+        ],
+        [
+          "tune",
+          99
+        ],
+        [
+          "channel_up"
+        ],
+        [
+          "volume_up"
+        ]
+      ],
+      "expected": [
+        "Tv: on, volume 30, channel 1",
+        "Tv: on, volume 0, channel 1",
+        "Tv: on, volume 0, channel 42",
+        "error",
+        "error",
+        "Tv: on, volume 0, channel 99",
+        "Tv: on, volume 0, channel 1",
+        "Tv: on, volume 10, channel 1"
+      ]
+    },
+    {
+      "name": "basic remote has no mute or tune button",
+      "device": "tv",
+      "remote": "basic",
+      "ops": [
+        [
+          "power"
+        ],
+        [
+          "mute"
+        ],
+        [
+          "tune",
+          5
+        ],
+        [
+          "volume_up"
+        ]
+      ],
+      "expected": [
+        "Tv: on, volume 30, channel 1",
+        "error",
+        "error",
+        "Tv: on, volume 40, channel 1"
+      ]
+    }
+  ]
+}

@@ -10,4 +10,6 @@
 
 mod fixture_cases;
 mod fixtures;
+mod gof1_bugs;
+mod gof1_fixtures;
 mod named_bugs;

@@ -9,13 +9,19 @@
 //! | `outbox_observer.rs` | outbox relay → observer event bus → idempotent consumer |
 //! | `command_state.rs` | command objects (with undo) driving the order state machine |
 //! | `order_flow.rs` | factory method + decorator + strategy + builder in one flow |
+//! | `themed_file_browser.rs` | composite + abstract factory + observer |
+//! | `remote_events.rs` | bridge + observer |
+//! | `forest_map.rs` | flyweight + composite |
 //!
 //! Run with `make test-integration` (`cargo test --test integration`).
 //! There is no localhost-HTTP test in Rust: the standard library has no HTTP
 //! server and the crate keeps zero runtime dependencies.
 
 mod command_state;
+mod forest_map;
 mod gateway_resilience;
 mod order_flow;
 mod outbox_observer;
+mod remote_events;
 mod saga_facade;
+mod themed_file_browser;

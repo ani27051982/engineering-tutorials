@@ -1,0 +1,179 @@
+{
+  "themes": [
+    "dark",
+    "light"
+  ],
+  "cases": [
+    {
+      "name": "light family",
+      "ops": [
+        [
+          "factory",
+          "light"
+        ],
+        [
+          "button",
+          "light",
+          "OK"
+        ],
+        [
+          "checkbox",
+          "light",
+          "Remember me",
+          true
+        ],
+        [
+          "checkbox",
+          "light",
+          "Subscribe",
+          false
+        ]
+      ],
+      "expected": [
+        "light",
+        "[Light Button: OK]",
+        "[Light Checkbox: x Remember me]",
+        "[Light Checkbox: _ Subscribe]"
+      ]
+    },
+    {
+      "name": "dark family",
+      "ops": [
+        [
+          "factory",
+          "dark"
+        ],
+        [
+          "button",
+          "dark",
+          "OK"
+        ],
+        [
+          "checkbox",
+          "dark",
+          "Remember me",
+          true
+        ],
+        [
+          "checkbox",
+          "dark",
+          "Subscribe",
+          false
+        ]
+      ],
+      "expected": [
+        "dark",
+        "[Dark Button: OK]",
+        "[Dark Checkbox: x Remember me]",
+        "[Dark Checkbox: _ Subscribe]"
+      ]
+    },
+    {
+      "name": "theme names are trimmed and case-insensitive",
+      "ops": [
+        [
+          "factory",
+          "Dark"
+        ],
+        [
+          "factory",
+          "  light "
+        ],
+        [
+          "button",
+          "LIGHT",
+          "Save"
+        ]
+      ],
+      "expected": [
+        "dark",
+        "light",
+        "[Light Button: Save]"
+      ]
+    },
+    {
+      "name": "unknown or blank theme is an error",
+      "ops": [
+        [
+          "factory",
+          "blue"
+        ],
+        [
+          "factory",
+          ""
+        ],
+        [
+          "factory",
+          "   "
+        ],
+        [
+          "button",
+          "neon",
+          "OK"
+        ],
+        [
+          "dialog",
+          "sepia"
+        ]
+      ],
+      "expected": [
+        "error",
+        "error",
+        "error",
+        "error",
+        "error"
+      ]
+    },
+    {
+      "name": "blank labels are errors",
+      "ops": [
+        [
+          "button",
+          "light",
+          ""
+        ],
+        [
+          "checkbox",
+          "dark",
+          "   ",
+          true
+        ],
+        [
+          "button",
+          "dark",
+          " Go "
+        ]
+      ],
+      "expected": [
+        "error",
+        "error",
+        "[Dark Button:  Go ]"
+      ]
+    },
+    {
+      "name": "login dialog never mixes themes",
+      "ops": [
+        [
+          "dialog",
+          "light"
+        ],
+        [
+          "dialog",
+          "dark"
+        ]
+      ],
+      "expected": [
+        [
+          "[Light Checkbox: _ Remember me]",
+          "[Light Button: Log in]",
+          "[Light Button: Cancel]"
+        ],
+        [
+          "[Dark Checkbox: _ Remember me]",
+          "[Dark Button: Log in]",
+          "[Dark Button: Cancel]"
+        ]
+      ]
+    }
+  ]
+}

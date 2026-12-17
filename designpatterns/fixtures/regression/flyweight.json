@@ -1,0 +1,327 @@
+{
+  "coordinate_bytes": 16,
+  "reference_bytes": 8,
+  "cases": [
+    {
+      "name": "one type shared by many trees",
+      "ops": [
+        [
+          "plant",
+          1,
+          2,
+          "Oak",
+          "green",
+          "rough"
+        ],
+        [
+          "plant",
+          5,
+          5,
+          "Oak",
+          "green",
+          "rough"
+        ],
+        [
+          "plant",
+          -3,
+          0,
+          "Oak",
+          "green",
+          "rough"
+        ],
+        [
+          "tree_count"
+        ],
+        [
+          "type_count"
+        ],
+        [
+          "draw"
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        3,
+        1,
+        [
+          "Oak [green, rough] at (1, 2)",
+          "Oak [green, rough] at (5, 5)",
+          "Oak [green, rough] at (-3, 0)"
+        ]
+      ]
+    },
+    {
+      "name": "every intrinsic field is part of the key",
+      "ops": [
+        [
+          "plant",
+          0,
+          0,
+          "Oak",
+          "green",
+          "rough"
+        ],
+        [
+          "plant",
+          1,
+          0,
+          "Oak",
+          "green",
+          "smooth"
+        ],
+        [
+          "plant",
+          2,
+          0,
+          "Oak",
+          "red",
+          "rough"
+        ],
+        [
+          "plant",
+          3,
+          0,
+          "Pine",
+          "green",
+          "rough"
+        ],
+        [
+          "plant",
+          4,
+          0,
+          "Oak",
+          "green",
+          "rough"
+        ],
+        [
+          "type_count"
+        ],
+        [
+          "tree_count"
+        ],
+        [
+          "draw"
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        4,
+        5,
+        [
+          "Oak [green, rough] at (0, 0)",
+          "Oak [green, smooth] at (1, 0)",
+          "Oak [red, rough] at (2, 0)",
+          "Pine [green, rough] at (3, 0)",
+          "Oak [green, rough] at (4, 0)"
+        ]
+      ]
+    },
+    {
+      "name": "fields are never run together into one key",
+      "ops": [
+        [
+          "plant",
+          0,
+          0,
+          "ab",
+          "c",
+          "d"
+        ],
+        [
+          "plant",
+          0,
+          1,
+          "a",
+          "bc",
+          "d"
+        ],
+        [
+          "plant",
+          0,
+          2,
+          "a",
+          "b",
+          "cd"
+        ],
+        [
+          "type_count"
+        ],
+        [
+          "draw"
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        3,
+        [
+          "ab [c, d] at (0, 0)",
+          "a [bc, d] at (0, 1)",
+          "a [b, cd] at (0, 2)"
+        ]
+      ]
+    },
+    {
+      "name": "blank fields are rejected and nothing is planted",
+      "ops": [
+        [
+          "plant",
+          0,
+          0,
+          "",
+          "green",
+          "rough"
+        ],
+        [
+          "plant",
+          0,
+          0,
+          "Oak",
+          "  ",
+          "rough"
+        ],
+        [
+          "plant",
+          0,
+          0,
+          "Oak",
+          "green",
+          ""
+        ],
+        [
+          "tree_count"
+        ],
+        [
+          "type_count"
+        ],
+        [
+          "draw"
+        ],
+        [
+          "memory"
+        ]
+      ],
+      "expected": [
+        "error",
+        "error",
+        "error",
+        0,
+        0,
+        [],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "sharing pays off only once trees share a type",
+      "ops": [
+        [
+          "plant",
+          0,
+          0,
+          "Oak",
+          "green",
+          "rough"
+        ],
+        [
+          "memory"
+        ],
+        [
+          "plant",
+          1,
+          1,
+          "Oak",
+          "green",
+          "rough"
+        ],
+        [
+          "memory"
+        ],
+        [
+          "plant",
+          2,
+          2,
+          "Oak",
+          "green",
+          "rough"
+        ],
+        [
+          "plant",
+          3,
+          3,
+          "Oak",
+          "green",
+          "rough"
+        ],
+        [
+          "plant",
+          4,
+          4,
+          "Oak",
+          "green",
+          "rough"
+        ],
+        [
+          "memory"
+        ],
+        [
+          "plant",
+          9,
+          9,
+          "Birch",
+          "white",
+          "papery"
+        ],
+        [
+          "memory"
+        ],
+        [
+          "tree_count"
+        ],
+        [
+          "type_count"
+        ]
+      ],
+      "expected": [
+        null,
+        [
+          37,
+          29,
+          -8
+        ],
+        null,
+        [
+          61,
+          58,
+          -3
+        ],
+        null,
+        null,
+        null,
+        [
+          133,
+          145,
+          12
+        ],
+        null,
+        [
+          173,
+          177,
+          4
+        ],
+        6,
+        2
+      ]
+    }
+  ]
+}
