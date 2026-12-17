@@ -1,0 +1,122 @@
+{
+  "geo": [
+    {
+      "country": "US",
+      "status": 302,
+      "location": "/en/",
+      "locale": "en"
+    },
+    {
+      "country": "FR",
+      "status": 302,
+      "location": "/fr/",
+      "locale": "fr"
+    },
+    {
+      "country": "BE",
+      "status": 302,
+      "location": "/fr/",
+      "locale": "fr"
+    },
+    {
+      "country": "DE",
+      "status": 302,
+      "location": "/de/",
+      "locale": "de"
+    },
+    {
+      "country": "CH",
+      "status": 302,
+      "location": "/de/",
+      "locale": "de"
+    },
+    {
+      "country": "JP",
+      "status": 302,
+      "location": "/en/",
+      "locale": "en"
+    },
+    {
+      "country": "(none)",
+      "status": 302,
+      "location": "/en/",
+      "locale": "en"
+    }
+  ],
+  "originRequestsForRedirects": 0,
+  "ab": {
+    "users": 2000,
+    "visitsEach": 3,
+    "variantB": 1036,
+    "variantBPct": 51.8,
+    "stickyUsers": 2000,
+    "originRequests": 2,
+    "edgeHits": 5998,
+    "cachedVariants": 2,
+    "bucketOfU1": 58
+  },
+  "signedUrls": {
+    "example": "/private/report-7.pdf?expires=1800000300&sig=...",
+    "cases": [
+      {
+        "case": "valid link (user A)",
+        "status": 200,
+        "cache": "miss"
+      },
+      {
+        "case": "another valid link (user B): same cached copy",
+        "status": 200,
+        "cache": "hit"
+      },
+      {
+        "case": "expired link",
+        "status": 403,
+        "cache": "synthetic"
+      },
+      {
+        "case": "tampered signature",
+        "status": 403,
+        "cache": "synthetic"
+      },
+      {
+        "case": "signature of another file",
+        "status": 403,
+        "cache": "synthetic"
+      },
+      {
+        "case": "no signature",
+        "status": 403,
+        "cache": "synthetic"
+      }
+    ],
+    "originWithoutCdnSecret": 403,
+    "cacheKey": "news.example/private/report-7.pdf"
+  },
+  "poison": [
+    {
+      "setup": "forward an allowlist (this lesson)",
+      "attackerSent": "X-Forwarded-Host: evil.example",
+      "victimGot": "<a href=\"https://news.example/landing\">promo</a> v1",
+      "victimCache": "hit",
+      "poisoned": false
+    },
+    {
+      "setup": "forward every header (the bug)",
+      "attackerSent": "X-Forwarded-Host: evil.example",
+      "victimGot": "<a href=\"https://evil.example/landing\">promo</a> v1",
+      "victimCache": "hit",
+      "poisoned": true
+    }
+  ],
+  "functionCounts": {
+    "geoRedirects": 7,
+    "variantA": 2892,
+    "variantB": 3108,
+    "signedOk": 2,
+    "signedRejected": {
+      "missing": 1,
+      "expired": 1,
+      "bad-signature": 2
+    }
+  }
+}

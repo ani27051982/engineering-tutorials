@@ -1,0 +1,66 @@
+{
+  "slowReaderVsWriter" : {
+    "cache-aside" : {
+      "cachedAfterRace" : "value v0",
+      "fillsRefused" : 0,
+      "nextReadVersion" : 0,
+      "staleUntilTtl" : true,
+      "timeline" : [ "reader: cache miss", "reader: reads the database, gets v0 (the response is slow)", "writer: commits v1 (version 1), then deletes the key", "reader: puts v0 into the cache (accepted)", "next reader gets version 0 from cache" ]
+    },
+    "cache-aside-leases" : {
+      "cachedAfterRace" : "nothing",
+      "fillsRefused" : 1,
+      "nextReadVersion" : 1,
+      "staleUntilTtl" : false,
+      "timeline" : [ "reader: cache miss", "reader: reads the database, gets v0 (the response is slow)", "writer: commits v1 (version 1), then deletes the key (cancels the reader's lease)", "reader: tries to put v0 into the cache (refused)", "next reader gets version 1 from db" ]
+    },
+    "cache-aside-versioned" : {
+      "cachedAfterRace" : "tombstone v1",
+      "fillsRefused" : 1,
+      "nextReadVersion" : 1,
+      "staleUntilTtl" : false,
+      "timeline" : [ "reader: cache miss", "reader: reads the database, gets v0 (the response is slow)", "writer: commits v1 (version 1), then leaves a tombstone with version 1", "reader: tries to put v0 into the cache (refused)", "next reader gets version 1 from db" ]
+    },
+    "read-through" : {
+      "cachedAfterRace" : "tombstone v1",
+      "fillsRefused" : 1,
+      "nextReadVersion" : 1,
+      "staleUntilTtl" : false,
+      "timeline" : [ "reader: cache miss", "reader: reads the database, gets v0 (the response is slow)", "writer: commits v1 (version 1), then leaves a tombstone with version 1", "reader: tries to put v0 into the cache (refused)", "next reader gets version 1 from db" ]
+    }
+  },
+  "twentyReadersOfAColdKey" : {
+    "cache-aside" : {
+      "databaseReads" : 20,
+      "servedByWaitingForTheFirst" : 0,
+      "slowestReaderMs" : 2.5,
+      "waits" : 0
+    },
+    "cache-aside-leases" : {
+      "databaseReads" : 1,
+      "servedByWaitingForTheFirst" : 19,
+      "slowestReaderMs" : 2.75,
+      "waits" : 28
+    },
+    "read-through" : {
+      "databaseReads" : 1,
+      "servedByWaitingForTheFirst" : 19,
+      "slowestReaderMs" : 2.25,
+      "waits" : 28
+    }
+  },
+  "twoWriters" : {
+    "cache-aside" : {
+      "cacheAfterBothWrites" : "v2",
+      "database" : "v2",
+      "nextReadVersion" : 2,
+      "stale" : false
+    },
+    "cache-aside-set" : {
+      "cacheAfterBothWrites" : "v1",
+      "database" : "v2",
+      "nextReadVersion" : 1,
+      "stale" : true
+    }
+  }
+}

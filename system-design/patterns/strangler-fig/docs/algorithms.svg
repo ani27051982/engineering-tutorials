@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1180" viewBox="0 0 1800 1180" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="How traffic and data move from the monolith">
+<title>How traffic and data move from the monolith</title>
+<rect x="0" y="0" width="1800" height="1180" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">How traffic and data move from the monolith</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Sticky routing with instant rollback, shadow traffic without side effects, backfill plus CDC with idempotent applies, and a cutover that loses no write.</text>
+<rect x="20" y="130" width="870" height="470" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Routing: sticky buckets and skew (routing.json)</text>
+<text x="40" y="190" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Users kept on new when the canary grows (10,000 users)</text>
+<text x="40" y="227" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">10%</text>
+<rect x="100" y="210" width="300" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="408" y="225.5" font-size="14" fill="#4b5563" xml:space="preserve">same salt 100%</text>
+<rect x="100" y="236" width="19" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="127" y="251.5" font-size="14" fill="#4b5563" xml:space="preserve">new salt per stage 6.32%</text>
+<text x="40" y="293" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">50%</text>
+<rect x="100" y="276" width="300" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="408" y="291.5" font-size="14" fill="#4b5563" xml:space="preserve">same salt 100%</text>
+<rect x="100" y="302" width="148.5" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="256.5" y="317.5" font-size="14" fill="#4b5563" xml:space="preserve">new salt per stage 49.51%</text>
+<rect x="100" y="342" width="196" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="304" y="357.5" font-size="14" fill="#4b5563" xml:space="preserve">Math.random per request: 65.35% saw both backends</text>
+<text x="40" y="403" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">1% of users is not 1% of requests (Zipf activity):</text>
+<rect x="40" y="420" width="174.7" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="127.4" y="438.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">1%: 0.77% of requests</text>
+<rect x="226.7" y="420" width="192.5" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="323" y="438.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">10%: 12.04% of requests</text>
+<rect x="431.3" y="420" width="192.5" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="527.6" y="438.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">50%: 49.09% of requests</text>
+<text x="40" y="478" font-size="15" fill="#4b5563" xml:space="preserve">One tenant (acme) places 40.25% of orders, so a tenant pin is a big step. Rollback at 52 ms: 11 requests</text>
+<text x="40" y="499" font-size="15" fill="#4b5563" xml:space="preserve">already on new finish there, the next 9 go to legacy (rules v1 to v2).</text>
+<rect x="910" y="130" width="870" height="470" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="158" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">2. Shadow traffic on 2,000 orders (shadow.json)</text>
+<text x="930" y="190" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Mismatch rate reported by the diff engine</text>
+<text x="930" y="226" font-size="14" fill="#1f2937" xml:space="preserve">byte for byte</text>
+<rect x="1110" y="210" width="400" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1518" y="225.5" font-size="14" fill="#4b5563" xml:space="preserve">100%</text>
+<text x="930" y="258" font-size="14" fill="#1f2937" xml:space="preserve">with ignore rules</text>
+<rect x="1110" y="242" width="60.6" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1178.6" y="257.5" font-size="14" fill="#4b5563" xml:space="preserve">15.15%</text>
+<text x="930" y="290" font-size="14" fill="#1f2937" xml:space="preserve">after fixing the ACL</text>
+<rect x="1110" y="274" width="3" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1121" y="289.5" font-size="14" fill="#4b5563" xml:space="preserve">0%</text>
+<text x="930" y="324" font-size="15" fill="#4b5563" xml:space="preserve">What was left was real: lines.2.priceCents 13395 against 13394, a float money parser in the first ACL.</text>
+<text x="930" y="345" font-size="15" fill="#4b5563" xml:space="preserve">Checksums through the fixed ACL found 303 damaged orders (through the buggy one: 0).</text>
+<text x="930" y="373" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">100 changes CDC has not applied yet:</text>
+<rect x="930" y="388" width="254" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1057" y="406.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">lag-aware: 100 lag, 0 mismatches</text>
+<rect x="1290" y="388" width="202.2" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1391.1" y="406.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">lag-blind: 100 mismatches</text>
+<text x="930" y="447" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Shadowed POST /orders, 100 orders placed:</text>
+<rect x="930" y="462" width="110.1" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="985" y="480.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">writes unsafe</text>
+<text x="1080" y="479" font-size="14" fill="#4b5563" xml:space="preserve">200 charges, 100 double, 100 phantom orders, 100 compared</text>
+<rect x="930" y="496" width="114.2" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="987.1" y="514.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">writes dry-run</text>
+<text x="1080" y="513" font-size="14" fill="#4b5563" xml:space="preserve">100 charges, 0 double, 0 phantom orders, 100 compared</text>
+<rect x="930" y="530" width="81.1" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="970.6" y="548.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">writes off</text>
+<text x="1080" y="547" font-size="14" fill="#4b5563" xml:space="preserve">100 charges, 0 double, 0 phantom orders, 0 compared</text>
+<rect x="20" y="630" width="870" height="460" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="658" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">3. Moving the data (migration.json)</text>
+<text x="40" y="690" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Backfill racing 300 live updates</text>
+<text x="40" y="724" font-size="14" fill="#1f2937" xml:space="preserve">blind write</text>
+<rect x="190" y="708" width="240" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="438" y="723.5" font-size="14" fill="#4b5563" xml:space="preserve">8 keys left stale, 0 skipped as stale</text>
+<text x="40" y="756" font-size="14" fill="#1f2937" xml:space="preserve">upsertIfNewer</text>
+<rect x="190" y="740" width="3" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="201" y="755.5" font-size="14" fill="#4b5563" xml:space="preserve">0 keys left stale, 9 skipped as stale</text>
+<text x="40" y="795" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">CDC crash after 450 of 1,000 changes, checkpoint at 400</text>
+<rect x="40" y="812" width="240" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="280" y="812" width="30" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<rect x="310" y="812" width="330" height="24" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="650" y="828" font-size="14" fill="#4b5563" xml:space="preserve">50 re-read, all duplicates</text>
+<text x="40" y="861" font-size="14" fill="#4b5563" xml:space="preserve">drift after the restart: 0 keys (at-least-once plus idempotent apply)</text>
+<text x="40" y="903" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Dual writes against CDC, 1,000 updates by 20 writers</text>
+<rect x="40" y="920" width="86.5" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="83.2" y="938.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">dual-write</text>
+<text x="160" y="937" font-size="14" fill="#4b5563" xml:space="preserve">18 second writes lost, 6 keys differ, 2 of 16 ranges flagged</text>
+<rect x="40" y="956" width="40.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="60.1" y="974.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">cdc</text>
+<text x="160" y="973" font-size="14" fill="#4b5563" xml:space="preserve">0 second writes lost, 0 keys differ, 0 of 16 ranges flagged</text>
+<text x="40" y="1010" font-size="15" fill="#4b5563" xml:space="preserve">Checksums hashed 5,998 rows and compared only 45 one by one (bisection), then repair left 0 keys different.</text>
+<rect x="910" y="630" width="870" height="460" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="658" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">4. Cutover and consistency (cutover.json, consistency.json)</text>
+<text x="930" y="690" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">300 orders over 3 s; the cutover starts at 1 s</text>
+<text x="930" y="724" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">read-only</text>
+<rect x="1080" y="708" width="380" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1468" y="723.5" font-size="14" fill="#4b5563" xml:space="preserve">window 800 ms</text>
+<text x="1080" y="749" font-size="14" fill="#4b5563" xml:space="preserve">80 writes got 503, slowest write 15 ms, 119 went to new</text>
+<text x="930" y="790" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">zero-downtime</text>
+<rect x="1080" y="774" width="26.1" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1114.1" y="789.5" font-size="14" fill="#4b5563" xml:space="preserve">window 55 ms</text>
+<text x="1080" y="815" font-size="14" fill="#4b5563" xml:space="preserve">0 writes got 503, slowest write 51 ms, 199 went to new</text>
+<text x="930" y="855" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Rollback after the cutover: new orders found on legacy</text>
+<rect x="930" y="870" width="194.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1027.1" y="888.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">reverse sync on: 50 of 50</text>
+<rect x="1138.3" y="870" width="186.1" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1231.4" y="888.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">reverse sync off: 0 of 50</text>
+<text x="930" y="931" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Read-your-writes (customer c-00042)</text>
+<rect x="930" y="946" width="40.9" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="950.4" y="963.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">new</text>
+<text x="1010" y="962" font-size="14" fill="#4b5563" xml:space="preserve">31 ms, reads at once, no token: lea.tan42@initech.example</text>
+<rect x="930" y="978" width="56.7" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="958.3" y="995.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">legacy</text>
+<text x="1010" y="994" font-size="14" fill="#4b5563" xml:space="preserve">46 ms, reads at once, sends X-Min-Lsn: ana.new@initech.example</text>
+<rect x="930" y="1010" width="40.9" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="950.4" y="1027.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">new</text>
+<text x="1010" y="1026" font-size="14" fill="#4b5563" xml:space="preserve">652 ms, reads after CDC applied it, sends the token: ana.new@initech.example</text>
+<text x="930" y="1059" font-size="14" fill="#dc2626" xml:space="preserve">Per-user write routing: legacy billing@initech.example, new finance@initech.example (diverged)</text>
+<rect x="20" y="1116" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1146" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1129" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">correct or safe</text>
+<rect x="343.2" y="1129" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="385.2" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">costly but correct</text>
+<rect x="572.6" y="1129" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="614.6" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">bug or anomaly</text>
+<rect x="786.4" y="1129" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="828.4" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">routing</text>
+<rect x="922.7" y="1129" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="964.7" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">shadow</text>
+</svg>

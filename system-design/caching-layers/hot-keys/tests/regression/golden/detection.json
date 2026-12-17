@@ -1,0 +1,136 @@
+{
+  "accuracy": {
+    "count_min": {
+      "bound_e_over_width_times_n": 531,
+      "depth": 4,
+      "max_overcount": 290,
+      "mean_overcount": 76.9,
+      "memory_bytes": 16384,
+      "width": 1024
+    },
+    "distinct_keys": 19264,
+    "exact_memory_bytes": 1232896,
+    "requests": 200000,
+    "space_saving": [
+      {
+        "all_above_monitored": true,
+        "guarantee_above": 6250,
+        "k": 32,
+        "keys_above": 1,
+        "memory_bytes": 2048,
+        "true_top10_monitored": 2
+      },
+      {
+        "all_above_monitored": true,
+        "guarantee_above": 781,
+        "k": 256,
+        "keys_above": 5,
+        "memory_bytes": 16384,
+        "true_top10_monitored": 10
+      }
+    ],
+    "top": [
+      {
+        "count_min": 59780,
+        "exact": 59703,
+        "key": "celebrity",
+        "space_saving_256": 59703,
+        "space_saving_error": 0
+      },
+      {
+        "count_min": 2331,
+        "exact": 2260,
+        "key": "item-00000",
+        "space_saving_256": 2260,
+        "space_saving_error": 0
+      },
+      {
+        "count_min": 1463,
+        "exact": 1377,
+        "key": "item-00001",
+        "space_saving_256": 1378,
+        "space_saving_error": 1
+      },
+      {
+        "count_min": 1096,
+        "exact": 1032,
+        "key": "item-00002",
+        "space_saving_256": 1032,
+        "space_saving_error": 0
+      },
+      {
+        "count_min": 999,
+        "exact": 914,
+        "key": "item-00003",
+        "space_saving_256": 917,
+        "space_saving_error": 13
+      }
+    ]
+  },
+  "latency": [
+    {
+      "detected_after_ms": 42.2,
+      "false_alarms": 0,
+      "key_rate_per_s": 4800,
+      "memory_bytes": 92160,
+      "sample_rate": 1.0,
+      "top_normal_key_per_s": 23.5,
+      "window_ms": 1000
+    },
+    {
+      "detected_after_ms": 42.2,
+      "false_alarms": 0,
+      "key_rate_per_s": 4800,
+      "memory_bytes": 92160,
+      "sample_rate": 0.1,
+      "top_normal_key_per_s": 23.5,
+      "window_ms": 1000
+    },
+    {
+      "detected_after_ms": 72.6,
+      "false_alarms": 2,
+      "key_rate_per_s": 4800,
+      "memory_bytes": 92160,
+      "sample_rate": 0.01,
+      "top_normal_key_per_s": 23.5,
+      "window_ms": 1000
+    },
+    {
+      "detected_after_ms": 11.8,
+      "false_alarms": 1,
+      "key_rate_per_s": 4800,
+      "memory_bytes": 92160,
+      "sample_rate": 0.1,
+      "top_normal_key_per_s": 23.5,
+      "window_ms": 200
+    },
+    {
+      "detected_after_ms": 501.5,
+      "false_alarms": 0,
+      "key_rate_per_s": 400,
+      "memory_bytes": 92160,
+      "sample_rate": 0.1,
+      "top_normal_key_per_s": 23.5,
+      "window_ms": 1000
+    },
+    {
+      "detected_after_ms": 833.5,
+      "false_alarms": 3,
+      "key_rate_per_s": 400,
+      "memory_bytes": 92160,
+      "sample_rate": 0.01,
+      "top_normal_key_per_s": 23.5,
+      "window_ms": 1000
+    },
+    {
+      "detected_after_ms": 823.0,
+      "false_alarms": 51,
+      "key_rate_per_s": 400,
+      "memory_bytes": 92160,
+      "sample_rate": 0.01,
+      "top_normal_key_per_s": 23.5,
+      "window_ms": 200
+    }
+  ],
+  "threshold_per_s": 200.0
+}

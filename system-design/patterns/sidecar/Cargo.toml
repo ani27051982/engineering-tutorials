@@ -1,0 +1,57 @@
+# Author: Animesh Kumar Dubey
+[package]
+name = "sidecar"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.82"
+description = "Teaching implementation of the sidecar pattern at production scale: a service-mesh proxy with identity, xDS-like config push, retries with a budget, outlier detection, tracing, and a measured cost"
+publish = false
+
+# A self-contained crate (no Cargo workspace), one folder deeper than the
+# first lessons. The library lives at the folder root (not in src/), like
+# the other Rust lessons, so the code sits next to this lesson's README.
+[lib]
+name = "sidecar"
+path = "lib.rs"
+
+# The demo mesh: `cargo run --bin mesh -- --addr 127.0.0.1:18109`.
+[[bin]]
+name = "mesh"
+path = "cmd/mesh/main.rs"
+
+# The golden-file generator (`make golden`). It is an example rather than a
+# binary so that it may use the serde_json dev-dependency.
+[[example]]
+name = "golden"
+path = "cmd/golden/main.rs"
+
+# Prints every worked example (`make run-all` runs it before the smoke check).
+[[example]]
+name = "scenarios"
+path = "cmd/scenarios/main.rs"
+
+# The load test (`make load-test`): the mesh simulation and a real HTTP run.
+[[example]]
+name = "loadtest"
+path = "cmd/loadtest/main.rs"
+
+[[test]]
+name = "integration"
+path = "tests/integration/main.rs"
+
+[[test]]
+name = "regression"
+path = "tests/regression/main.rs"
+
+[dependencies]
+# None: the library and the sidecar use only the standard library.
+
+[dev-dependencies]
+# Used only by the tests and the golden generator to read and write JSON.
+serde_json = "1"
+
+# The simulations replay about a million events; a little optimisation keeps
+# the debug-built tests fast without changing any result (the numbers are
+# integer and exactly specified floating-point arithmetic).
+[profile.dev]
+opt-level = 1

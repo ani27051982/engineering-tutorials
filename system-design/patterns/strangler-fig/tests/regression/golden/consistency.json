@@ -1,0 +1,51 @@
+{
+  "readYourWrites": [
+    {
+      "step": "ana changes their email (served by legacy)",
+      "atMs": 25,
+      "backend": "legacy",
+      "email": "ana.new@initech.example",
+      "token": "2401"
+    },
+    {
+      "step": "reads at once, no token (anomaly: stale read)",
+      "atMs": 31,
+      "backend": "new",
+      "email": "lea.tan42@initech.example"
+    },
+    {
+      "step": "reads at once, sends X-Min-Lsn (read-your-writes)",
+      "atMs": 46,
+      "backend": "legacy",
+      "email": "ana.new@initech.example"
+    },
+    {
+      "step": "reads after CDC applied it, sends the token",
+      "atMs": 652,
+      "backend": "new",
+      "email": "ana.new@initech.example"
+    }
+  ],
+  "twoWriters": [
+    {
+      "routing": "per-user (they land on different systems)",
+      "servedBy": [
+        "new",
+        "legacy"
+      ],
+      "legacyHas": "billing@initech.example",
+      "newHas": "finance@initech.example",
+      "diverged": true
+    },
+    {
+      "routing": "per-tenant (both on the same system)",
+      "servedBy": [
+        "legacy",
+        "legacy"
+      ],
+      "legacyHas": "finance@initech.example",
+      "newHas": "finance@initech.example",
+      "diverged": false
+    }
+  ]
+}

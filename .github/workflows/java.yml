@@ -15,6 +15,7 @@ on:
       - "system-design/payment-system/**"
       - "system-design/patterns/saga/**"
       - "system-design/patterns/transactional-outbox/**"
+      - "system-design/caching-layers/write-policies/**"
   pull_request:
     paths:
       - "dsa/java/**"
@@ -28,6 +29,7 @@ on:
       - "system-design/payment-system/**"
       - "system-design/patterns/saga/**"
       - "system-design/patterns/transactional-outbox/**"
+      - "system-design/caching-layers/write-policies/**"
   workflow_dispatch:
 
 permissions:
@@ -49,6 +51,7 @@ jobs:
           - system-design/payment-system
           - system-design/patterns/saga
           - system-design/patterns/transactional-outbox
+          - system-design/caching-layers/write-policies
     defaults:
       run:
         working-directory: ${{ matrix.project }}

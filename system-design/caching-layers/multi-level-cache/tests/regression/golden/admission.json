@@ -1,0 +1,81 @@
+{
+  "by_size": [
+    {
+      "lru_pct": 34.27,
+      "mattson_equals_lru": true,
+      "mattson_lru_pct": 34.27,
+      "size": 250,
+      "slru_pct": 44.41,
+      "w_tinylfu_pct": 44.98,
+      "w_tinylfu_rejected_admissions": 102825
+    },
+    {
+      "lru_pct": 40.37,
+      "mattson_equals_lru": true,
+      "mattson_lru_pct": 40.37,
+      "size": 500,
+      "slru_pct": 49.61,
+      "w_tinylfu_pct": 50.43,
+      "w_tinylfu_rejected_admissions": 92081
+    },
+    {
+      "lru_pct": 46.48,
+      "mattson_equals_lru": true,
+      "mattson_lru_pct": 46.48,
+      "size": 1000,
+      "slru_pct": 54.54,
+      "w_tinylfu_pct": 55.61,
+      "w_tinylfu_rejected_admissions": 81759
+    },
+    {
+      "lru_pct": 52.73,
+      "mattson_equals_lru": true,
+      "mattson_lru_pct": 52.73,
+      "size": 2000,
+      "slru_pct": 59.2,
+      "w_tinylfu_pct": 60.48,
+      "w_tinylfu_rejected_admissions": 70427
+    },
+    {
+      "lru_pct": 59.19,
+      "mattson_equals_lru": true,
+      "mattson_lru_pct": 59.19,
+      "size": 4000,
+      "slru_pct": 63.83,
+      "w_tinylfu_pct": 65.09,
+      "w_tinylfu_rejected_admissions": 59015
+    }
+  ],
+  "scan_resistance_at_1000": [
+    {
+      "crawler_share_pct": 0,
+      "lru_pct": 49.72,
+      "slru_pct": 57.68,
+      "w_tinylfu_pct": 58.62
+    },
+    {
+      "crawler_share_pct": 5,
+      "lru_pct": 46.48,
+      "slru_pct": 54.54,
+      "w_tinylfu_pct": 55.61
+    },
+    {
+      "crawler_share_pct": 20,
+      "lru_pct": 37.37,
+      "slru_pct": 45.33,
+      "w_tinylfu_pct": 46.43
+    },
+    {
+      "crawler_share_pct": 50,
+      "lru_pct": 20.94,
+      "slru_pct": 26.95,
+      "w_tinylfu_pct": 28.03
+    }
+  ],
+  "trace": {
+    "best_possible_pct": 78.28,
+    "distinct": 43549,
+    "mix": "Zipf s = 1.0 over 100,000 items, 5% crawler (uniform), 1% missing ids",
+    "reads": 200507
+  }
+}

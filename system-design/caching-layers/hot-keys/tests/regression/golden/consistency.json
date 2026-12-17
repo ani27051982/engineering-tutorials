@@ -1,0 +1,174 @@
+{
+  "coalescing": {
+    "off": {
+      "coalesced": 0,
+      "ok": 51,
+      "shard_operations": 100,
+      "shed": 49
+    },
+    "on": {
+      "coalesced": 99,
+      "ok": 100,
+      "shard_operations": 1,
+      "shed": 0
+    }
+  },
+  "near_cache": {
+    "max_stale_ms": 300,
+    "near_ttl_ms": 500,
+    "reads": [
+      {
+        "ms_after_write": 100,
+        "source": "near_cache",
+        "stale_ms": 100,
+        "version": 1
+      },
+      {
+        "ms_after_write": 200,
+        "source": "near_cache",
+        "stale_ms": 200,
+        "version": 1
+      },
+      {
+        "ms_after_write": 300,
+        "source": "near_cache",
+        "stale_ms": 300,
+        "version": 1
+      },
+      {
+        "ms_after_write": 400,
+        "source": "shard",
+        "stale_ms": 0,
+        "version": 2
+      },
+      {
+        "ms_after_write": 500,
+        "source": "near_cache",
+        "stale_ms": 0,
+        "version": 2
+      },
+      {
+        "ms_after_write": 600,
+        "source": "near_cache",
+        "stale_ms": 0,
+        "version": 2
+      },
+      {
+        "ms_after_write": 700,
+        "source": "near_cache",
+        "stale_ms": 0,
+        "version": 2
+      },
+      {
+        "ms_after_write": 800,
+        "source": "near_cache",
+        "stale_ms": 0,
+        "version": 2
+      }
+    ]
+  },
+  "replica_lag": {
+    "lag_ms": 20,
+    "reads": [
+      {
+        "ms_after_write": 1,
+        "nodes_with_old_version": [
+          "shard-07-r1",
+          "shard-07-r2",
+          "shard-07-r3"
+        ]
+      },
+      {
+        "ms_after_write": 10,
+        "nodes_with_old_version": [
+          "shard-07-r1",
+          "shard-07-r2",
+          "shard-07-r3"
+        ]
+      },
+      {
+        "ms_after_write": 19,
+        "nodes_with_old_version": [
+          "shard-07-r1",
+          "shard-07-r2",
+          "shard-07-r3"
+        ]
+      },
+      {
+        "ms_after_write": 21,
+        "nodes_with_old_version": []
+      },
+      {
+        "ms_after_write": 40,
+        "nodes_with_old_version": []
+      }
+    ],
+    "replicas": 3
+  },
+  "split_copies": [
+    {
+      "copies": 4,
+      "session_min_version": false,
+      "update_failed_on": [
+        "celebrity#2"
+      ],
+      "versions_seen": [
+        2,
+        2,
+        2,
+        2,
+        1,
+        2,
+        1,
+        2,
+        2,
+        1,
+        2,
+        2,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        1,
+        2
+      ],
+      "went_back_in_time": 7
+    },
+    {
+      "copies": 4,
+      "session_min_version": true,
+      "update_failed_on": [
+        "celebrity#2"
+      ],
+      "versions_seen": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "went_back_in_time": 0
+    }
+  ],
+  "version_guard": {
+    "plain_set": 2,
+    "set_if_newer": 3
+  }
+}

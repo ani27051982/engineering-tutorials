@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1130" viewBox="0 0 1800 1130" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Multi-level cache: L1 in every instance, a shared L2 cluster, the database">
+<title>Multi-level cache: L1 in every instance, a shared L2 cluster, the database</title>
+<rect x="0" y="0" width="1800" height="1130" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Multi-level cache: L1 in every instance, a shared L2 cluster, the database</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">caching-layers/multi-level-cache/ (Rust, standard library). Reads stop at the first level that has the key; writes go to the database and L2, then invalidate every L1.</text>
+<rect x="20" y="190" width="620" height="810" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="218" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">50 app instances (fleet.rs, server.rs)</text>
+<rect x="40" y="235" width="580" height="225" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="58" y="260" font-size="16" fill="#6b7280" font-weight="bold" xml:space="preserve">instance 0 (the writer)</text>
+<rect x="60" y="275" width="180" height="165" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="150" y="329" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP</text>
+<text x="150" y="353" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET, PUT</text>
+<text x="150" y="376" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">/items/{id}</text>
+<text x="150" y="399" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">request id</text>
+<rect x="265" y="275" width="335" height="90" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="432.5" y="302.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">L1 near cache (l1.rs)</text>
+<text x="432.5" y="326.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">W-TinyLFU, 1,000 entries</text>
+<text x="432.5" y="349.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">TTL 10 s +-10%, versions</text>
+<rect x="265" y="380" width="335" height="60" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="432.5" y="415.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">single-flight (coalesce.rs)</text>
+<polyline points="240,320 255,320" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="265,320 250.4,326.5 250.4,313.5" fill="#646e7d"/>
+<polyline points="432.5,365 432.5,370" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="432.5,380 426,365.4 439,365.4" fill="#646e7d"/>
+<rect x="40" y="485" width="580" height="225" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="58" y="510" font-size="16" fill="#6b7280" font-weight="bold" xml:space="preserve">instance 1</text>
+<rect x="60" y="525" width="180" height="165" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="150" y="579" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP</text>
+<text x="150" y="603" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET, PUT</text>
+<text x="150" y="626" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">/items/{id}</text>
+<text x="150" y="649" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">request id</text>
+<rect x="265" y="525" width="335" height="90" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="432.5" y="552.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">L1 near cache (l1.rs)</text>
+<text x="432.5" y="576.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">W-TinyLFU, 1,000 entries</text>
+<text x="432.5" y="599.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">TTL 10 s +-10%, versions</text>
+<rect x="265" y="630" width="335" height="60" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="432.5" y="665.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">single-flight (coalesce.rs)</text>
+<polyline points="240,570 255,570" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="265,570 250.4,576.5 250.4,563.5" fill="#646e7d"/>
+<polyline points="432.5,615 432.5,620" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="432.5,630 426,615.4 439,615.4" fill="#646e7d"/>
+<rect x="40" y="735" width="580" height="225" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="58" y="760" font-size="16" fill="#6b7280" font-weight="bold" xml:space="preserve">instance 49</text>
+<rect x="60" y="775" width="180" height="165" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="150" y="829" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP</text>
+<text x="150" y="853" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET, PUT</text>
+<text x="150" y="876" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">/items/{id}</text>
+<text x="150" y="899" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">request id</text>
+<rect x="265" y="775" width="335" height="90" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="432.5" y="802.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">L1 near cache (l1.rs)</text>
+<text x="432.5" y="826.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">W-TinyLFU, 1,000 entries</text>
+<text x="432.5" y="849.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">TTL 10 s +-10%, versions</text>
+<rect x="265" y="880" width="335" height="60" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="432.5" y="915.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">single-flight (coalesce.rs)</text>
+<polyline points="240,820 255,820" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="265,820 250.4,826.5 250.4,813.5" fill="#646e7d"/>
+<polyline points="432.5,865 432.5,870" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="432.5,880 426,865.4 439,865.4" fill="#646e7d"/>
+<text x="330" y="982" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">... 47 more, each with its own L1</text>
+<rect x="690" y="190" width="600" height="510" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="708" y="218" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">L2: shared cluster (l2.rs)</text>
+<text x="710" y="242" font-size="15" fill="#4b5563" xml:space="preserve">Consistent hashing, 128 virtual nodes each, every key on 2 distinct</text>
+<text x="710" y="262" font-size="15" fill="#4b5563" xml:space="preserve">nodes. Writes and fills are set-if-newer.</text>
+<rect x="715" y="300" width="170" height="95" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="800" y="342" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node 0</text>
+<text x="800" y="365" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">15,000 entries</text>
+<rect x="905" y="300" width="170" height="95" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="990" y="342" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node 1</text>
+<text x="990" y="365" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">15,000 entries</text>
+<rect x="1095" y="300" width="170" height="95" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1180" y="342" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node 2</text>
+<text x="1180" y="365" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">15,000 entries</text>
+<rect x="715" y="420" width="170" height="95" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="800" y="462" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node 3</text>
+<text x="800" y="485" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">15,000 entries</text>
+<rect x="905" y="420" width="170" height="95" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="990" y="462" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node 4</text>
+<text x="990" y="485" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">15,000 entries</text>
+<rect x="1095" y="420" width="170" height="95" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1180" y="451" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node 5</text>
+<text x="1180" y="474" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">15,000 entries</text>
+<text x="1180" y="496" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">holds key 1</text>
+<text x="710" y="562" font-size="15" fill="#4b5563" xml:space="preserve">Failure detector: a dead node costs one timeout per request for 0.5 s,</text>
+<text x="710" y="582" font-size="15" fill="#4b5563" xml:space="preserve">then the client skips it and reads the other copy. It rejoins empty.</text>
+<rect x="715" y="620" width="550" height="65" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="990" y="658" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">TTL 5 min +-10%, negative entries 30 s</text>
+<rect x="1350" y="260" width="420" height="180" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1560" y="322" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Database (db.rs)</text>
+<text x="1560" y="346" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">rows with a version each</text>
+<text x="1560" y="369" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">24 connections, 1.5 to 2.5 ms</text>
+<text x="1560" y="392" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">write = new version</text>
+<rect x="1350" y="500" width="420" height="180" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1560" y="562" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Simulation (sim.rs)</text>
+<text x="1560" y="586" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">virtual clock, 50 instances,</text>
+<text x="1560" y="609" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">Zipf keys, stale-read check,</text>
+<text x="1560" y="632" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">Mattson curves (mattson.rs)</text>
+<rect x="690" y="760" width="600" height="100" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="990" y="793.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Invalidation bus (bus.rs)</text>
+<text x="990" y="817.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">(key, version) to every instance but the writer</text>
+<text x="990" y="840.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1 ms + exp(4 ms); a message can be lost</text>
+<rect x="1350" y="760" width="420" height="140" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1560" y="801.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /metrics (metrics.rs)</text>
+<text x="1560" y="825.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">reads by level, lookups, DB queries,</text>
+<text x="1560" y="848.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">L2 requests per node, invalidations,</text>
+<text x="1560" y="871.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">stale fills refused</text>
+<polyline points="620,300 650,300 650,155 1560,155 1560,250" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1560,260 1553.5,245.4 1566.5,245.4" fill="#646e7d"/>
+<rect x="889.2" y="142" width="441.6" height="26" rx="6" fill="#ffffff"/>
+<text x="1110" y="161" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">PUT: database write, version + 1, then set in L2</text>
+<polyline points="1350,420 1320,420 1320,790 1300,790" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1290,790 1304.6,783.5 1304.6,796.5" fill="#646e7d"/>
+<rect x="1281.5" y="707" width="77" height="26" rx="6" fill="#ffffff"/>
+<text x="1320" y="726" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">publish</text>
+<text x="269" y="515" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">1</text>
+<polyline points="600,545 668,545 668,347 705,347" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="715,347 700.4,353.5 700.4,340.5" fill="#646e7d"/>
+<rect x="656.3" y="437" width="23.5" height="26" rx="6" fill="#ffffff"/>
+<text x="668" y="456" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">2</text>
+<polyline points="1290,300 1340,300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1350,300 1335.4,306.5 1335.4,293.5" fill="#646e7d"/>
+<rect x="1308.3" y="287" width="23.5" height="26" rx="6" fill="#ffffff"/>
+<text x="1320" y="306" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">3</text>
+<polyline points="1350,380 1300,380" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1290,380 1304.6,373.5 1304.6,386.5" fill="#646e7d"/>
+<rect x="1308.3" y="367" width="23.5" height="26" rx="6" fill="#ffffff"/>
+<text x="1320" y="386" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">4</text>
+<polyline points="690,820 610,820" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="600,820 614.6,813.5 614.6,826.5" fill="#646e7d"/>
+<polyline points="690,780 648,780 648,595 610,595" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="600,595 614.6,588.5 614.6,601.5" fill="#646e7d"/>
+<text x="700" y="894" font-size="15" fill="#4b5563" xml:space="preserve">Read: 1 L1 lookup; 2 one fetch per key per instance goes to L2; 3 on an L2</text>
+<text x="700" y="915" font-size="15" fill="#4b5563" xml:space="preserve">miss, the database; 4 fill L2 (only if newer), then L1. Write: database, L2, then</text>
+<text x="700" y="936" font-size="15" fill="#4b5563" xml:space="preserve">the bus; each L1 drops older versions and keeps a floor.</text>
+<rect x="20" y="1066" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1096" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1079" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">request path</text>
+<rect x="327.5" y="1079" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="369.5" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">L1</text>
+<rect x="421" y="1079" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="463" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">L2</text>
+<rect x="514.5" y="1079" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="556.5" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">database</text>
+<rect x="670" y="1079" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="712" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">coalescing and invalidation</text>
+<rect x="987.4" y="1079" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1029.4" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">the node that fails</text>
+<polyline points="1224.3,1090 1260.3,1090" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1270.3,1090 1255.7,1096.5 1255.7,1083.5" fill="#646e7d"/>
+<text x="1282.3" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1343.3,1090 1379.3,1090" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1389.3,1090 1374.7,1096.5 1374.7,1083.5" fill="#646e7d"/>
+<text x="1401.3" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">fill or message</text>
+</svg>

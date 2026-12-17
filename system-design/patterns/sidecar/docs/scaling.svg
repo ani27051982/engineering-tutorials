@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1250" viewBox="0 0 1800 1250" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Sidecar at scale: 1,000 sidecars, a config rollout, one bad endpoint">
+<title>Sidecar at scale: 1,000 sidecars, a config rollout, one bad endpoint</title>
+<rect x="0" y="0" width="1800" height="1250" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Sidecar at scale: 1,000 sidecars, a config rollout, one bad endpoint</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Virtual clock, seed 42. Numbers from patterns/sidecar/tests/regression/golden/ (make load-test prints the same tables).</text>
+<rect x="20" y="140" width="870" height="500" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">1. Config rollout to 1,000 sidecars (loadtest.json)</text>
+<text x="40" y="190" font-size="15" fill="#4b5563" xml:space="preserve">1,000 sidecars, 100 services; a rolling deploy replaces the busiest service's endpoints, 10 changes 500 ms</text>
+<text x="40" y="211" font-size="15" fill="#4b5563" xml:space="preserve">apart. Time from a change to an affected sidecar running it:</text>
+<text x="40" y="276" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">full push, whole mesh</text>
+<rect x="40" y="286" width="302.3" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="350.3" y="298.5" font-size="13" fill="#4b5563" xml:space="preserve">p50 1008 ms</text>
+<rect x="40" y="305" width="446.8" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="494.8" y="317.5" font-size="13" fill="#4b5563" xml:space="preserve">p99 1489 ms; 436.52 MB sent; 1000 affected</text>
+<text x="40" y="352" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">incremental, whole mesh</text>
+<rect x="40" y="362" width="39.1" height="16" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="87.1" y="374.5" font-size="13" fill="#4b5563" xml:space="preserve">p50 130 ms</text>
+<rect x="40" y="381" width="47.5" height="16" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="95.5" y="393.5" font-size="13" fill="#4b5563" xml:space="preserve">p99 158 ms; 4.98 MB sent; 1000 affected</text>
+<text x="40" y="428" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">full push, scoped</text>
+<rect x="40" y="438" width="39.2" height="16" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="87.2" y="450.5" font-size="13" fill="#4b5563" xml:space="preserve">p50 130 ms</text>
+<rect x="40" y="457" width="47.5" height="16" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="95.5" y="469.5" font-size="13" fill="#4b5563" xml:space="preserve">p99 158 ms; 17.46 MB sent; 680 affected</text>
+<text x="40" y="504" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">incremental, scoped</text>
+<rect x="40" y="514" width="36.5" height="16" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="84.5" y="526.5" font-size="13" fill="#4b5563" xml:space="preserve">p50 122 ms</text>
+<rect x="40" y="533" width="42.1" height="16" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="90.1" y="545.5" font-size="13" fill="#4b5563" xml:space="preserve">p99 140 ms; 3.39 MB sent; 680 affected</text>
+<text x="40" y="586" font-size="15" fill="#4b5563" xml:space="preserve">A full push resends the whole 51.6 KB config to every sidecar for each change and queues on the control</text>
+<text x="40" y="607" font-size="15" fill="#4b5563" xml:space="preserve">plane's link; a delta is about 500 B. Scoped config cuts what each holds (2.6 KB) and who gets the change.</text>
+<rect x="910" y="140" width="870" height="500" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">2. One endpoint of 10 stops answering at 5 s (loadtest.json)</text>
+<text x="930" y="190" font-size="15" fill="#4b5563" xml:space="preserve">1,000 client sidecars x 10 req/s; each sidecar detects the bad endpoint on its own. Success per second:</text>
+<polyline points="990,450 1750,450" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="982" y="454.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">88%</text>
+<polyline points="990,380 1750,380" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="982" y="384.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">92%</text>
+<polyline points="990,310 1750,310" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="982" y="314.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">96%</text>
+<polyline points="990,240 1750,240" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="982" y="244.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">100%</text>
+<text x="990" y="473" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">0 s</text>
+<text x="1116.7" y="473" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">5 s</text>
+<text x="1243.3" y="473" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
+<text x="1370" y="473" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">15 s</text>
+<text x="1496.7" y="473" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">20 s</text>
+<text x="1623.3" y="473" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">25 s</text>
+<text x="1750" y="473" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">30 s</text>
+<polyline points="990,240 990,450 1750,450" fill="none" stroke="#646e7d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1002.7,240 1028,240 1053.3,240 1078.7,240 1104,240 1129.3,240 1154.7,240 1180,240 1205.3,240 1230.7,240 1256,240 1281.3,240 1306.7,240 1332,240 1357.3,240 1382.7,240 1408,240 1433.3,240 1458.7,240 1484,240 1509.3,240 1534.7,240 1560,240 1585.3,240 1610.7,240 1636,240 1661.3,240 1686.7,240 1712,240 1737.3,240" fill="none" stroke="#059669" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1002.7,240.9 1028,241.2 1053.3,241.1 1078.7,241.2 1104,240.3 1129.3,413.1 1154.7,416.6 1180,419.6 1205.3,413.8 1230.7,414.5 1256,418.7 1281.3,411.2 1306.7,417.1 1332,416.2 1357.3,418.3 1382.7,417.1 1408,411.8 1433.3,416.9 1458.7,414.3 1484,418.2 1509.3,415.3 1534.7,417.3 1560,416.6 1585.3,412.4 1610.7,418.7 1636,417.1 1661.3,415 1686.7,414.7 1712,417.1 1737.3,414.5" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1002.7,240.9 1028,241.2 1053.3,241.1 1078.7,241.2 1104,240.3 1129.3,413.1 1154.7,416.6 1180,419.4 1205.3,410.8 1230.7,370.7 1256,283.8 1281.3,247 1306.7,242.5 1332,240.5 1357.3,241.4 1382.7,240.5 1408,240.3 1433.3,241.1 1458.7,241.2 1484,241.4 1509.3,241.1 1534.7,241.4 1560,240.3 1585.3,241.6 1610.7,241.2 1636,240.9 1661.3,240.7 1686.7,241.2 1712,240.9 1737.3,241.1" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1002.7,240 1028,240 1053.3,240 1078.7,240 1104,240 1129.3,240 1154.7,240 1180,240 1205.3,240 1230.7,240 1256,240 1281.3,240 1306.7,240 1332,240 1357.3,240 1382.7,240 1408,240 1433.3,240 1458.7,240 1484,240 1509.3,240 1534.7,240 1560,240 1585.3,240 1610.7,240 1636,240 1661.3,240 1686.7,240 1712,240 1737.3,240" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="930,495 956,495" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="964" y="499" font-size="13" fill="#1f2937" xml:space="preserve">no retries, no outlier detection</text>
+<text x="1420" y="499" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">91.64%</text>
+<text x="1560" y="499" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">p95 169.9 ms</text>
+<text x="1750" y="499" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">1.000 tries</text>
+<polyline points="930,517 956,517" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="964" y="521" font-size="13" fill="#1f2937" xml:space="preserve">retries (2, budget 20%)</text>
+<text x="1420" y="521" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">100.00%</text>
+<text x="1560" y="521" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">p95 222.9 ms</text>
+<text x="1750" y="521" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">1.093 tries</text>
+<polyline points="930,539 956,539" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="964" y="543" font-size="13" fill="#1f2937" xml:space="preserve">outlier detection</text>
+<text x="1420" y="543" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">98.28%</text>
+<text x="1560" y="543" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">p95 7.8 ms</text>
+<text x="1750" y="543" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">1.000 tries</text>
+<polyline points="930,561 956,561" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="964" y="565" font-size="13" fill="#1f2937" xml:space="preserve">retries + outlier detection</text>
+<text x="1420" y="565" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">100.00%</text>
+<text x="1560" y="565" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">p95 7.9 ms</text>
+<text x="1750" y="565" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">1.017 tries</text>
+<polyline points="930,583 956,583" fill="none" stroke="#6b7280" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="964" y="587" font-size="13" fill="#1f2937" xml:space="preserve">+ removed, control plane up</text>
+<text x="1420" y="587" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">100.00%</text>
+<text x="1560" y="587" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">p95 7.9 ms</text>
+<text x="1750" y="587" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">1.018 tries</text>
+<polyline points="930,605 956,605" fill="none" stroke="#6b7280" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="964" y="609" font-size="13" fill="#1f2937" xml:space="preserve">+ removed, control plane down</text>
+<text x="1420" y="609" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">100.00%</text>
+<text x="1560" y="609" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">p95 9.0 ms</text>
+<text x="1750" y="609" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">1.034 tries</text>
+<rect x="20" y="660" width="870" height="510" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="688" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">3. Retry storm: 3 of 10 endpoints fail (loadtest.json)</text>
+<text x="40" y="710" font-size="15" fill="#4b5563" xml:space="preserve">Each endpoint serves at most 1,500 tries/s (50% headroom); above that it times out everything for the next</text>
+<text x="40" y="731" font-size="15" fill="#4b5563" xml:space="preserve">100 ms.</text>
+<text x="40" y="774" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">no retries</text>
+<rect x="40" y="784" width="379.8" height="18" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="427.8" y="797.5" font-size="13" fill="#4b5563" xml:space="preserve">76.0% succeed</text>
+<rect x="40" y="805" width="120" height="14" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="168" y="816.5" font-size="13" fill="#4b5563" xml:space="preserve">1.00 tries per request</text>
+<text x="40" y="850" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">3 retries, no budget</text>
+<rect x="40" y="860" width="19.4" height="18" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="67.4" y="873.5" font-size="13" fill="#4b5563" xml:space="preserve">3.9% succeed</text>
+<rect x="40" y="881" width="469.4" height="14" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="517.4" y="892.5" font-size="13" fill="#4b5563" xml:space="preserve">3.91 tries per request</text>
+<text x="40" y="926" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">3 retries, budget 20%</text>
+<rect x="40" y="936" width="355.4" height="18" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="403.4" y="949.5" font-size="13" fill="#4b5563" xml:space="preserve">71.1% succeed</text>
+<rect x="40" y="957" width="154.8" height="14" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="202.8" y="968.5" font-size="13" fill="#4b5563" xml:space="preserve">1.29 tries per request</text>
+<text x="40" y="1002" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">3 retries, budget 20%, outlier detection</text>
+<rect x="40" y="1012" width="247.5" height="18" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="295.5" y="1025.5" font-size="13" fill="#4b5563" xml:space="preserve">49.5% succeed</text>
+<rect x="40" y="1033" width="156.2" height="14" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="204.2" y="1044.5" font-size="13" fill="#4b5563" xml:space="preserve">1.30 tries per request</text>
+<text x="40" y="1082" font-size="15" fill="#4b5563" xml:space="preserve">Unbounded retries multiply load until healthy endpoints tip over too. Ejection makes it worse here: 10,000</text>
+<text x="40" y="1103" font-size="15" fill="#4b5563" xml:space="preserve">req/s on 7 endpoints is 1,429/s each, too close to 1,500.</text>
+<rect x="910" y="660" width="870" height="510" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="688" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">4. What the proxies cost (topology.json)</text>
+<text x="930" y="714" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Added latency, 1 and 3 hops (p50 / p99):</text>
+<text x="930" y="745" font-size="14" fill="#1f2937" xml:space="preserve">per-pod sidecar (L7), 1 hop</text>
+<rect x="1250" y="732" width="28.2" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<rect x="1282.2" y="732" width="41" height="16" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1331.2" y="744.5" font-size="12" fill="#4b5563" xml:space="preserve">0.47 / 1.15 ms</text>
+<text x="930" y="771" font-size="14" fill="#1f2937" xml:space="preserve">per-pod sidecar (L7), 3 hops</text>
+<rect x="1250" y="758" width="88.4" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<rect x="1342.4" y="758" width="220.7" height="16" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1571.1" y="770.5" font-size="12" fill="#4b5563" xml:space="preserve">1.47 / 5.15 ms</text>
+<text x="930" y="797" font-size="14" fill="#1f2937" xml:space="preserve">node proxy (L4 only), 1 hop</text>
+<rect x="1250" y="784" width="6.8" height="16" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="1260.8" y="784" width="7.3" height="16" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1276.2" y="796.5" font-size="12" fill="#4b5563" xml:space="preserve">0.11 / 0.24 ms</text>
+<text x="930" y="823" font-size="14" fill="#1f2937" xml:space="preserve">node proxy (L4 only), 3 hops</text>
+<rect x="1250" y="810" width="21.5" height="16" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="1275.5" y="810" width="14.3" height="16" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1297.8" y="822.5" font-size="12" fill="#4b5563" xml:space="preserve">0.36 / 0.60 ms</text>
+<text x="930" y="849" font-size="14" fill="#1f2937" xml:space="preserve">node proxy + waypoint (L7), 1 hop</text>
+<rect x="1250" y="836" width="27.1" height="16" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<rect x="1281.1" y="836" width="31.4" height="16" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1320.6" y="848.5" font-size="12" fill="#4b5563" xml:space="preserve">0.45 / 0.98 ms</text>
+<text x="930" y="875" font-size="14" fill="#1f2937" xml:space="preserve">node proxy + waypoint (L7), 3 hops</text>
+<rect x="1250" y="862" width="83.9" height="16" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<rect x="1337.9" y="862" width="124.7" height="16" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1470.6" y="874.5" font-size="12" fill="#4b5563" xml:space="preserve">1.40 / 3.48 ms</text>
+<text x="930" y="916" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1,000 pods on 50 nodes:</text>
+<text x="930" y="943" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">topology</text>
+<text x="1430" y="943" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">MB/pod</text>
+<text x="1560" y="943" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">push KB</text>
+<text x="1750" y="943" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">blast radius</text>
+<text x="930" y="965" font-size="13" fill="#1f2937" xml:space="preserve">per-pod sidecar, whole mesh config</text>
+<text x="1430" y="965" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">40.8</text>
+<text x="1560" y="965" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">498.0</text>
+<text x="1750" y="965" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">1 pod</text>
+<text x="930" y="987" font-size="13" fill="#1f2937" xml:space="preserve">per-pod sidecar, scoped config</text>
+<text x="1430" y="987" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">40.5</text>
+<text x="1560" y="987" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">338.6</text>
+<text x="1750" y="987" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">1 pod</text>
+<text x="930" y="1009" font-size="13" fill="#1f2937" xml:space="preserve">node proxy (L4 only)</text>
+<text x="1430" y="1009" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">1.3</text>
+<text x="1560" y="1009" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">24.9</text>
+<text x="1750" y="1009" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">20 pods</text>
+<text x="930" y="1031" font-size="13" fill="#1f2937" xml:space="preserve">node proxy + waypoints for L7 services</text>
+<text x="1430" y="1031" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">2.1</text>
+<text x="1560" y="1031" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">34.9</text>
+<text x="1750" y="1031" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">20 pods</text>
+<text x="930" y="1065" font-size="14" fill="#4b5563" xml:space="preserve">Control plane 4 -&gt; 5 replicas: rendezvous hashing moves 184 of 1000 sidecar streams, hash mod n would move 786.</text>
+<rect x="20" y="1186" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1216" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1199" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1216" font-size="18" fill="#4b5563" xml:space="preserve">best</text>
+<rect x="251.4" y="1199" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="293.4" y="1216" font-size="18" fill="#4b5563" xml:space="preserve">middle</text>
+<rect x="384.9" y="1199" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="426.9" y="1216" font-size="18" fill="#4b5563" xml:space="preserve">worst / collapse</text>
+<rect x="597.8" y="1199" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="639.8" y="1216" font-size="18" fill="#4b5563" xml:space="preserve">outlier detection only</text>
+<rect x="862.2" y="1199" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="904.2" y="1216" font-size="18" fill="#4b5563" xml:space="preserve">control plane</text>
+<rect x="1052.3" y="1199" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1094.3" y="1216" font-size="18" fill="#4b5563" xml:space="preserve">load</text>
+</svg>

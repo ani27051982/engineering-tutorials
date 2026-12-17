@@ -1,0 +1,604 @@
+{
+  "workload": {
+    "requests": 24024,
+    "durationSec": 1200,
+    "requestsPerSec": 20,
+    "users": 5000,
+    "mix": {
+      "orders_get": 0.55,
+      "customers_get": 0.25,
+      "orders_create": 0.12,
+      "customers_update": 0.08
+    },
+    "stages": [
+      1,
+      10,
+      50,
+      100
+    ],
+    "stageSec": 300,
+    "shadowPercent": 10,
+    "bugAtSec": 390,
+    "slo": 0.999,
+    "burnRateThreshold": 14.4,
+    "windowsSec": {
+      "long": 300,
+      "short": 25
+    },
+    "latency": {
+      "legacy": {
+        "baseMs": 18,
+        "tailMs": 6,
+        "slowShare": 0.01,
+        "slowMs": 120,
+        "failRate": 0.0002
+      },
+      "new": {
+        "baseMs": 7,
+        "tailMs": 3,
+        "slowShare": 0.002,
+        "slowMs": 60,
+        "failRate": 0.0002
+      },
+      "facade": {
+        "baseMs": 0.25,
+        "tailMs": 0.12,
+        "pauseShare": 0.01,
+        "pauseMs": 8
+      }
+    },
+    "cdc": {
+      "pollMs": 250,
+      "applyMs": 0.2,
+      "checkpointEvery": 50
+    }
+  },
+  "results": [
+    {
+      "config": "no-guard",
+      "stages": [
+        {
+          "stage": "1%",
+          "minutes": "0-5",
+          "requests": 3236,
+          "toNew": 39,
+          "toNewPct": 1.21,
+          "newErrors": 0,
+          "newErrorPct": 0,
+          "userErrorPct": 0,
+          "action": "promote"
+        },
+        {
+          "stage": "10%",
+          "minutes": "5-10",
+          "requests": 3336,
+          "toNew": 357,
+          "toNewPct": 10.7,
+          "newErrors": 105,
+          "newErrorPct": 29.41,
+          "userErrorPct": 3.15,
+          "action": "promote"
+        },
+        {
+          "stage": "50%",
+          "minutes": "10-15",
+          "requests": 3306,
+          "toNew": 1505,
+          "toNewPct": 45.52,
+          "newErrors": 350,
+          "newErrorPct": 23.26,
+          "userErrorPct": 10.59,
+          "action": "promote"
+        },
+        {
+          "stage": "100%",
+          "minutes": "15-20",
+          "requests": 3251,
+          "toNew": 894,
+          "toNewPct": 27.5,
+          "newErrors": 213,
+          "newErrorPct": 23.83,
+          "userErrorPct": 6.55,
+          "action": "rollback at 16:30 (manual)"
+        }
+      ],
+      "totals": {
+        "requests": 24024,
+        "userErrors5xx": 669,
+        "bugErrors": 668,
+        "rollbackAt": "16:30",
+        "bugToRollbackSec": 600,
+        "ordersFinal": "legacy",
+        "customersFinal": "100% on new",
+        "candidate": null
+      },
+      "shadow": {
+        "compared": 1362,
+        "mismatches": 155,
+        "lag": 5,
+        "dropped": 0,
+        "mismatchPct": 11.38
+      },
+      "data": {
+        "cdcApplied": 4783,
+        "cdcDuplicatesAfterCrash": 12,
+        "maxDriftKeys": 101,
+        "meanDriftKeys": 1.95,
+        "maxLagMs": 32713,
+        "p50LagMs": 0,
+        "finalDriftKeys": 1,
+        "staleReadsPrevented": 499
+      },
+      "facadeAddedMs": {
+        "p50": 0.33,
+        "p95": 0.64,
+        "p99": 5.18,
+        "max": 12.35
+      },
+      "charges": {
+        "real": 2917,
+        "doubleCharges": 0
+      },
+      "events": [
+        {
+          "at": "0:00",
+          "action": "stage",
+          "percent": 1,
+          "stage": 1,
+          "scope": "orders_get"
+        },
+        {
+          "at": "5:00",
+          "action": "stage",
+          "percent": 10,
+          "stage": 2,
+          "scope": "orders_get"
+        },
+        {
+          "at": "6:30",
+          "action": "deploy v2 to new"
+        },
+        {
+          "at": "10:00",
+          "action": "stage",
+          "percent": 50,
+          "stage": 3,
+          "scope": "orders_get"
+        },
+        {
+          "at": "12:00",
+          "action": "CDC consumer crashed"
+        },
+        {
+          "at": "12:30",
+          "action": "CDC consumer restarted from checkpoint"
+        },
+        {
+          "at": "15:00",
+          "action": "stage",
+          "percent": 100,
+          "stage": 4,
+          "scope": "orders_get"
+        },
+        {
+          "at": "16:30",
+          "action": "rollback",
+          "percent": 100,
+          "reason": "manual",
+          "scope": "orders_get"
+        }
+      ]
+    },
+    {
+      "config": "burn-rate",
+      "stages": [
+        {
+          "stage": "1%",
+          "minutes": "0-5",
+          "requests": 3236,
+          "toNew": 39,
+          "toNewPct": 1.21,
+          "newErrors": 0,
+          "newErrorPct": 0,
+          "userErrorPct": 0,
+          "action": "promote"
+        },
+        {
+          "stage": "10%",
+          "minutes": "5-10",
+          "requests": 3336,
+          "toNew": 123,
+          "toNewPct": 3.69,
+          "newErrors": 4,
+          "newErrorPct": 3.25,
+          "userErrorPct": 0.12,
+          "action": "rollback at 6:35 (burn_rate)"
+        },
+        {
+          "stage": "50%",
+          "minutes": "10-15",
+          "requests": 3306,
+          "toNew": 0,
+          "toNewPct": 0,
+          "newErrors": 0,
+          "newErrorPct": 0,
+          "userErrorPct": 0,
+          "action": "held on legacy"
+        },
+        {
+          "stage": "100%",
+          "minutes": "15-20",
+          "requests": 3251,
+          "toNew": 0,
+          "toNewPct": 0,
+          "newErrors": 0,
+          "newErrorPct": 0,
+          "userErrorPct": 0.03,
+          "action": "held on legacy"
+        }
+      ],
+      "totals": {
+        "requests": 24024,
+        "userErrors5xx": 6,
+        "bugErrors": 4,
+        "rollbackAt": "6:35",
+        "bugToRollbackSec": 5,
+        "ordersFinal": "legacy",
+        "customersFinal": "100% on new",
+        "candidate": null
+      },
+      "shadow": {
+        "compared": 1687,
+        "mismatches": 246,
+        "lag": 6,
+        "dropped": 0,
+        "mismatchPct": 14.58
+      },
+      "data": {
+        "cdcApplied": 4783,
+        "cdcDuplicatesAfterCrash": 12,
+        "maxDriftKeys": 101,
+        "meanDriftKeys": 1.95,
+        "maxLagMs": 32713,
+        "p50LagMs": 0,
+        "finalDriftKeys": 1,
+        "staleReadsPrevented": 276
+      },
+      "facadeAddedMs": {
+        "p50": 0.33,
+        "p95": 0.64,
+        "p99": 5.18,
+        "max": 12.35
+      },
+      "charges": {
+        "real": 2917,
+        "doubleCharges": 0
+      },
+      "events": [
+        {
+          "at": "0:00",
+          "action": "stage",
+          "percent": 1,
+          "stage": 1,
+          "scope": "orders_get"
+        },
+        {
+          "at": "5:00",
+          "action": "stage",
+          "percent": 10,
+          "stage": 2,
+          "scope": "orders_get"
+        },
+        {
+          "at": "6:30",
+          "action": "deploy v2 to new"
+        },
+        {
+          "at": "6:35",
+          "action": "rollback",
+          "percent": 10,
+          "reason": "burn_rate",
+          "longBurn": 26,
+          "shortBurn": 111.1,
+          "scope": "orders_get"
+        },
+        {
+          "at": "12:00",
+          "action": "CDC consumer crashed"
+        },
+        {
+          "at": "12:30",
+          "action": "CDC consumer restarted from checkpoint"
+        }
+      ]
+    },
+    {
+      "config": "shadow-gate",
+      "stages": [
+        {
+          "stage": "1%",
+          "minutes": "0-5",
+          "requests": 3236,
+          "toNew": 39,
+          "toNewPct": 1.21,
+          "newErrors": 0,
+          "newErrorPct": 0,
+          "userErrorPct": 0,
+          "action": "promote"
+        },
+        {
+          "stage": "10%",
+          "minutes": "5-10",
+          "requests": 3336,
+          "toNew": 357,
+          "toNewPct": 10.7,
+          "newErrors": 0,
+          "newErrorPct": 0,
+          "userErrorPct": 0,
+          "action": "promote"
+        },
+        {
+          "stage": "50%",
+          "minutes": "10-15",
+          "requests": 3306,
+          "toNew": 1505,
+          "toNewPct": 45.52,
+          "newErrors": 0,
+          "newErrorPct": 0,
+          "userErrorPct": 0,
+          "action": "promote"
+        },
+        {
+          "stage": "100%",
+          "minutes": "15-20",
+          "requests": 3251,
+          "toNew": 2996,
+          "toNewPct": 92.16,
+          "newErrors": 0,
+          "newErrorPct": 0,
+          "userErrorPct": 0,
+          "action": "promote"
+        }
+      ],
+      "totals": {
+        "requests": 24024,
+        "userErrors5xx": 1,
+        "bugErrors": 0,
+        "rollbackAt": "none",
+        "bugToRollbackSec": null,
+        "ordersFinal": "100% on new",
+        "customersFinal": "100% on new",
+        "candidate": {
+          "compared": 535,
+          "mismatches": 107,
+          "mismatchPct": 20,
+          "verdict": "rejected"
+        }
+      },
+      "shadow": {
+        "compared": 1561,
+        "mismatches": 107,
+        "lag": 3,
+        "dropped": 0,
+        "mismatchPct": 6.85
+      },
+      "data": {
+        "cdcApplied": 4783,
+        "cdcDuplicatesAfterCrash": 12,
+        "maxDriftKeys": 101,
+        "meanDriftKeys": 1.95,
+        "maxLagMs": 32713,
+        "p50LagMs": 0,
+        "finalDriftKeys": 1,
+        "staleReadsPrevented": 695
+      },
+      "facadeAddedMs": {
+        "p50": 0.33,
+        "p95": 0.64,
+        "p99": 5.18,
+        "max": 12.35
+      },
+      "charges": {
+        "real": 2917,
+        "doubleCharges": 0
+      },
+      "events": [
+        {
+          "at": "0:00",
+          "action": "stage",
+          "percent": 1,
+          "stage": 1,
+          "scope": "orders_get"
+        },
+        {
+          "at": "5:00",
+          "action": "stage",
+          "percent": 10,
+          "stage": 2,
+          "scope": "orders_get"
+        },
+        {
+          "at": "6:30",
+          "action": "deploy v2 to shadow"
+        },
+        {
+          "at": "8:30",
+          "action": "v2 rejected",
+          "mismatchPct": 20
+        },
+        {
+          "at": "10:00",
+          "action": "stage",
+          "percent": 50,
+          "stage": 3,
+          "scope": "orders_get"
+        },
+        {
+          "at": "12:00",
+          "action": "CDC consumer crashed"
+        },
+        {
+          "at": "12:30",
+          "action": "CDC consumer restarted from checkpoint"
+        },
+        {
+          "at": "15:00",
+          "action": "stage",
+          "percent": 100,
+          "stage": 4,
+          "scope": "orders_get"
+        },
+        {
+          "at": "20:00",
+          "action": "done",
+          "percent": 100,
+          "scope": "orders_get"
+        }
+      ]
+    },
+    {
+      "config": "shadow-sync",
+      "stages": [
+        {
+          "stage": "1%",
+          "minutes": "0-5",
+          "requests": 3236,
+          "toNew": 39,
+          "toNewPct": 1.21,
+          "newErrors": 0,
+          "newErrorPct": 0,
+          "userErrorPct": 0,
+          "action": "promote"
+        },
+        {
+          "stage": "10%",
+          "minutes": "5-10",
+          "requests": 3336,
+          "toNew": 357,
+          "toNewPct": 10.7,
+          "newErrors": 0,
+          "newErrorPct": 0,
+          "userErrorPct": 0,
+          "action": "promote"
+        },
+        {
+          "stage": "50%",
+          "minutes": "10-15",
+          "requests": 3306,
+          "toNew": 1505,
+          "toNewPct": 45.52,
+          "newErrors": 0,
+          "newErrorPct": 0,
+          "userErrorPct": 0,
+          "action": "promote"
+        },
+        {
+          "stage": "100%",
+          "minutes": "15-20",
+          "requests": 3251,
+          "toNew": 2996,
+          "toNewPct": 92.16,
+          "newErrors": 0,
+          "newErrorPct": 0,
+          "userErrorPct": 0,
+          "action": "promote"
+        }
+      ],
+      "totals": {
+        "requests": 24024,
+        "userErrors5xx": 1,
+        "bugErrors": 0,
+        "rollbackAt": "none",
+        "bugToRollbackSec": null,
+        "ordersFinal": "100% on new",
+        "customersFinal": "100% on new",
+        "candidate": {
+          "compared": 535,
+          "mismatches": 107,
+          "mismatchPct": 20,
+          "verdict": "rejected"
+        }
+      },
+      "shadow": {
+        "compared": 1561,
+        "mismatches": 107,
+        "lag": 3,
+        "dropped": 0,
+        "mismatchPct": 6.85
+      },
+      "data": {
+        "cdcApplied": 4783,
+        "cdcDuplicatesAfterCrash": 12,
+        "maxDriftKeys": 101,
+        "meanDriftKeys": 1.95,
+        "maxLagMs": 32713,
+        "p50LagMs": 0,
+        "finalDriftKeys": 1,
+        "staleReadsPrevented": 695
+      },
+      "facadeAddedMs": {
+        "p50": 0.34,
+        "p95": 8.53,
+        "p99": 12.96,
+        "max": 82.35
+      },
+      "charges": {
+        "real": 2917,
+        "doubleCharges": 0
+      },
+      "events": [
+        {
+          "at": "0:00",
+          "action": "stage",
+          "percent": 1,
+          "stage": 1,
+          "scope": "orders_get"
+        },
+        {
+          "at": "5:00",
+          "action": "stage",
+          "percent": 10,
+          "stage": 2,
+          "scope": "orders_get"
+        },
+        {
+          "at": "6:30",
+          "action": "deploy v2 to shadow"
+        },
+        {
+          "at": "8:30",
+          "action": "v2 rejected",
+          "mismatchPct": 20
+        },
+        {
+          "at": "10:00",
+          "action": "stage",
+          "percent": 50,
+          "stage": 3,
+          "scope": "orders_get"
+        },
+        {
+          "at": "12:00",
+          "action": "CDC consumer crashed"
+        },
+        {
+          "at": "12:30",
+          "action": "CDC consumer restarted from checkpoint"
+        },
+        {
+          "at": "15:00",
+          "action": "stage",
+          "percent": 100,
+          "stage": 4,
+          "scope": "orders_get"
+        },
+        {
+          "at": "20:00",
+          "action": "done",
+          "percent": 100,
+          "scope": "orders_get"
+        }
+      ]
+    }
+  ]
+}

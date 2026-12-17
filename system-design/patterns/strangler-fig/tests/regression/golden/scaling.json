@@ -1,0 +1,110 @@
+{
+  "stream": {
+    "events": 20000,
+    "ratePerSec": 2000,
+    "hotCustomerShare": 0.3,
+    "applyMs": 1.5
+  },
+  "cdcPartitions": [
+    {
+      "partitions": 1,
+      "keyBy": "order",
+      "events": 20000,
+      "maxLagMs": 20046,
+      "p99LagMs": 19855,
+      "busiestPartitionPct": 100,
+      "reordered": 0,
+      "wrongFinal": 0
+    },
+    {
+      "partitions": 4,
+      "keyBy": "order",
+      "events": 20000,
+      "maxLagMs": 32,
+      "p99LagMs": 17,
+      "busiestPartitionPct": 27.89,
+      "reordered": 0,
+      "wrongFinal": 0
+    },
+    {
+      "partitions": 16,
+      "keyBy": "order",
+      "events": 20000,
+      "maxLagMs": 7,
+      "p99LagMs": 4,
+      "busiestPartitionPct": 10.36,
+      "reordered": 0,
+      "wrongFinal": 0
+    },
+    {
+      "partitions": 4,
+      "keyBy": "customer",
+      "events": 20000,
+      "maxLagMs": 4494,
+      "p99LagMs": 4408,
+      "busiestPartitionPct": 48.16,
+      "reordered": 0,
+      "wrongFinal": 0
+    },
+    {
+      "partitions": 16,
+      "keyBy": "customer",
+      "events": 20000,
+      "maxLagMs": 484,
+      "p99LagMs": 465,
+      "busiestPartitionPct": 34.78,
+      "reordered": 0,
+      "wrongFinal": 0
+    }
+  ],
+  "repartition": [
+    {
+      "barrier": false,
+      "guarded": false,
+      "reordered": 362,
+      "wrongFinal": 20,
+      "barrierPauseMs": 0,
+      "maxLagMs": 1815
+    },
+    {
+      "barrier": false,
+      "guarded": true,
+      "reordered": 362,
+      "wrongFinal": 0,
+      "barrierPauseMs": 0,
+      "maxLagMs": 1815
+    },
+    {
+      "barrier": true,
+      "guarded": false,
+      "reordered": 0,
+      "wrongFinal": 0,
+      "barrierPauseMs": 1813,
+      "maxLagMs": 1826
+    }
+  ],
+  "backfillWorkers": {
+    "perWorkerRowsPerSec": 2000,
+    "legacyPaceRowsPerSec": 5000,
+    "runs": [
+      {
+        "workers": 1,
+        "rows": 20000,
+        "seconds": 10,
+        "rowsPerSec": 2000
+      },
+      {
+        "workers": 4,
+        "rows": 20000,
+        "seconds": 4.03,
+        "rowsPerSec": 4963
+      },
+      {
+        "workers": 16,
+        "rows": 20000,
+        "seconds": 4.04,
+        "rowsPerSec": 4950
+      }
+    ]
+  }
+}

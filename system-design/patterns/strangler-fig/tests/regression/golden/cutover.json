@@ -1,0 +1,104 @@
+{
+  "acl": {
+    "legacy": {
+      "ORD_NO": "0000007",
+      "CUST_NO": "00122",
+      "TENANT_CD": "ACME",
+      "ORD_STAT": "H",
+      "CURR_CD": "USD",
+      "TOT_AMT": "530.54",
+      "LINES": "SKU-412*3@158.49;SKU-380*2@17.49;SKU-407*1@20.09",
+      "CRT_TS": "20261211145645"
+    },
+    "domain": {
+      "id": "o-0000007",
+      "customerId": "c-00122",
+      "tenant": "acme",
+      "status": "on_hold",
+      "currency": "USD",
+      "totalCents": 53054,
+      "lines": [
+        {
+          "sku": "SKU-412",
+          "qty": 3,
+          "priceCents": 15849
+        },
+        {
+          "sku": "SKU-380",
+          "qty": 2,
+          "priceCents": 1749
+        },
+        {
+          "sku": "SKU-407",
+          "qty": 1,
+          "priceCents": 2009
+        }
+      ],
+      "createdAt": "2026-12-11T20:56:45Z"
+    },
+    "roundTripEqual": true
+  },
+  "deadLetter": {
+    "deadLettered": 1,
+    "entry": {
+      "lsn": 2401,
+      "table": "ORD_HDR",
+      "key": "0000010",
+      "error": "unknown ORD_STAT \"Q\" on order 0000010"
+    },
+    "nextChangeApplied": true
+  },
+  "strategies": [
+    {
+      "strategy": "read-only",
+      "windowMs": 800,
+      "writes": 300,
+      "writesOk": 220,
+      "writesRejected503": 80,
+      "writesToNewAfterCutover": 119,
+      "writeP50Ms": 15,
+      "writeMaxMs": 15,
+      "verifiedKeysDiffering": 0,
+      "aborted": false,
+      "rollbackAfterCutover": {
+        "ordersCreatedOnNew": 50,
+        "foundOnLegacy": 50,
+        "withReverseSync": true
+      }
+    },
+    {
+      "strategy": "zero-downtime",
+      "windowMs": 55,
+      "writes": 300,
+      "writesOk": 300,
+      "writesRejected503": 0,
+      "writesToNewAfterCutover": 199,
+      "writeP50Ms": 6,
+      "writeMaxMs": 51,
+      "verifiedKeysDiffering": null,
+      "aborted": false,
+      "rollbackAfterCutover": {
+        "ordersCreatedOnNew": 50,
+        "foundOnLegacy": 50,
+        "withReverseSync": true
+      }
+    },
+    {
+      "strategy": "zero-downtime",
+      "windowMs": 55,
+      "writes": 300,
+      "writesOk": 300,
+      "writesRejected503": 0,
+      "writesToNewAfterCutover": 199,
+      "writeP50Ms": 6,
+      "writeMaxMs": 51,
+      "verifiedKeysDiffering": null,
+      "aborted": false,
+      "rollbackAfterCutover": {
+        "ordersCreatedOnNew": 50,
+        "foundOnLegacy": 0,
+        "withReverseSync": false
+      }
+    }
+  ]
+}

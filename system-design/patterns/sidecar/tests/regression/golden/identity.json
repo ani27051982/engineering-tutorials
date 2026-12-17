@@ -1,0 +1,91 @@
+{
+  "authz": [
+    {
+      "caller": "spiffe://mesh.local/ns/shop/sa/orders",
+      "path": "/inventory/items/42",
+      "result": "allowed by /inventory/"
+    },
+    {
+      "caller": "spiffe://mesh.local/ns/shop/sa/orders",
+      "path": "/inventory/admin/reindex",
+      "result": "denied (403) by /inventory/admin/"
+    },
+    {
+      "caller": "spiffe://mesh.local/ns/ops/sa/admin",
+      "path": "/inventory/admin/reindex",
+      "result": "allowed by /inventory/admin/"
+    },
+    {
+      "caller": "spiffe://mesh.local/ns/shop/sa/frontend",
+      "path": "/inventory/items/42",
+      "result": "denied (403) by /inventory/"
+    },
+    {
+      "caller": "spiffe://mesh.local/ns/shop/sa/orders",
+      "path": "/metrics-of-the-app",
+      "result": "denied (403) by none"
+    }
+  ],
+  "checks": [
+    {
+      "case": "valid token at t=2 s",
+      "result": "ok: spiffe://mesh.local/ns/shop/sa/orders (key k1)"
+    },
+    {
+      "case": "identity edited to payments",
+      "result": "refused: bad_signature"
+    },
+    {
+      "case": "signed by another mesh's key",
+      "result": "refused: unknown_key"
+    },
+    {
+      "case": "at t=62.5 s (expired at 61 s, 2 s skew allowed)",
+      "result": "ok: spiffe://mesh.local/ns/shop/sa/orders (key k1)"
+    },
+    {
+      "case": "at t=63.5 s",
+      "result": "refused: expired"
+    },
+    {
+      "case": "caller clock 5 s ahead (issued at 7 s, checked at 2 s)",
+      "result": "refused: not_yet_valid"
+    },
+    {
+      "case": "no header",
+      "result": "refused: missing (401 before the app sees it)"
+    }
+  ],
+  "rotation": [
+    {
+      "by_reason": [
+        {
+          "count": 16,
+          "reason": "unknown_key"
+        }
+      ],
+      "plan": "one step",
+      "refused": 16,
+      "requests": 120,
+      "steps": [
+        "0 ms: orders: rotate to k2",
+        "400 ms: inventory: rotate to k2"
+      ]
+    },
+    {
+      "by_reason": [],
+      "plan": "staged",
+      "refused": 0,
+      "requests": 120,
+      "steps": [
+        "0 ms: orders: trust k2",
+        "400 ms: inventory: trust k2",
+        "1000 ms: orders: sign with k2",
+        "1400 ms: inventory: sign with k2",
+        "2500 ms: orders: retire k1",
+        "2900 ms: inventory: retire k1"
+      ]
+    }
+  ],
+  "token": "v1;id=spiffe://mesh.local/ns/shop/sa/orders;iat=1000;exp=61000;kid=k1;sig=204e8c075aabd0aaa0e9781f875b7e1fd978b26c6622f466a44bf6e845c6dfc2"
+}

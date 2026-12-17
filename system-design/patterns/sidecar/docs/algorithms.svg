@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1420" viewBox="0 0 1800 1420" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Sidecar: identity, config protocol, request path, lifecycle">
+<title>Sidecar: identity, config protocol, request path, lifecycle</title>
+<rect x="0" y="0" width="1800" height="1420" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Sidecar: identity, config protocol, request path, lifecycle</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is read from patterns/sidecar/tests/regression/golden/ (scripted clocks and seeds, the lesson's real code).</text>
+<rect x="20" y="140" width="870" height="580" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">1. Identity header, the mTLS stand-in (identity.json)</text>
+<text x="40" y="193" font-size="13" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">v1;id=spiffe://mesh.local/ns/shop/sa/orders;iat=1000;exp=61000;kid=k1</text>
+<text x="40" y="215" font-size="13" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">sig=204e8c075aabd0aaa0e9781f875b7e1fd978b26c...</text>
+<text x="40" y="246" font-size="15" fill="#4b5563" xml:space="preserve">HMAC-SHA-256 over the fields with the mesh key. Checked in order: format, key known, key not retired,</text>
+<text x="40" y="267" font-size="15" fill="#4b5563" xml:space="preserve">signature, then issue and expiry times (2 s skew).</text>
+<text x="40" y="297" font-size="14" fill="#1f2937" xml:space="preserve">valid token at t=2 s</text>
+<rect x="560" y="280" width="138.4" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="629.2" y="296.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">ok: orders (key k1)</text>
+<text x="40" y="327" font-size="14" fill="#1f2937" xml:space="preserve">identity edited to payments</text>
+<rect x="560" y="310" width="165.6" height="24" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="642.8" y="326.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">refused: bad_signature</text>
+<text x="40" y="357" font-size="14" fill="#1f2937" xml:space="preserve">signed by another mesh's key</text>
+<rect x="560" y="340" width="161.7" height="24" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="640.8" y="356.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">refused: unknown_key</text>
+<text x="40" y="387" font-size="14" fill="#1f2937" xml:space="preserve">at t=62.5 s (within the 2 s skew)</text>
+<rect x="560" y="370" width="138.4" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="629.2" y="386.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">ok: orders (key k1)</text>
+<text x="40" y="417" font-size="14" fill="#1f2937" xml:space="preserve">at t=63.5 s</text>
+<rect x="560" y="400" width="122" height="24" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="621" y="416.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">refused: expired</text>
+<text x="40" y="447" font-size="14" fill="#1f2937" xml:space="preserve">caller clock 5 s ahead (issued at 7 s, checked at 2 s)</text>
+<rect x="560" y="430" width="159.6" height="24" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="639.8" y="446.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">refused: not_yet_valid</text>
+<text x="40" y="477" font-size="14" fill="#1f2937" xml:space="preserve">no header</text>
+<rect x="560" y="460" width="123.3" height="24" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="621.6" y="476.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">refused: missing</text>
+<text x="40" y="512" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Rotating the mesh key while two sidecars talk (120 requests, push 400 ms late):</text>
+<rect x="40" y="528" width="312" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="360" y="543.5" font-size="14" fill="#4b5563" xml:space="preserve">one step: 16 refused</text>
+<text x="56" y="571" font-size="13" fill="#4b5563" xml:space="preserve">0 ms: orders: rotate to k2; 400 ms: inv: rotate to k2</text>
+<rect x="40" y="582" width="120" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="168" y="597.5" font-size="14" fill="#4b5563" xml:space="preserve">staged: 0 refused</text>
+<text x="56" y="625" font-size="13" fill="#4b5563" xml:space="preserve">0 ms: orders: trust k2; 400 ms: inv: trust k2; 1000 ms: orders: sign with k2; 1400 ms: inv: sign with k2; 2500 ms: orders:</text>
+<text x="56" y="643" font-size="13" fill="#4b5563" xml:space="preserve">retire k1; 2900 ms: inv: retire k1</text>
+<rect x="910" y="140" width="870" height="580" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">2. Config pushes: ACK, NACK, stale (config.json)</text>
+<text x="930" y="197" font-size="14" fill="#1f2937" xml:space="preserve">full v1</text>
+<text x="1500" y="197" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">571 B</text>
+<rect x="1520" y="180" width="54.7" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1547.3" y="196.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">ACK 1</text>
+<text x="930" y="229" font-size="14" fill="#1f2937" xml:space="preserve">delta v1 -&gt; v2</text>
+<text x="1500" y="229" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">289 B</text>
+<rect x="1520" y="212" width="54.7" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1547.3" y="228.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">ACK 2</text>
+<text x="930" y="261" font-size="14" fill="#1f2937" xml:space="preserve">full v3: route to a missing cluster</text>
+<text x="1500" y="261" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">593 B</text>
+<rect x="1520" y="244" width="129.1" height="24" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1584.6" y="260.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">NACK 3 (keeps 2)</text>
+<text x="930" y="293" font-size="14" fill="#1f2937" xml:space="preserve">full v1 again (late replay)</text>
+<text x="1500" y="293" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">571 B</text>
+<rect x="1520" y="276" width="178.1" height="24" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1609" y="292.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">stale 1 ignored (keeps 2)</text>
+<text x="930" y="325" font-size="14" fill="#1f2937" xml:space="preserve">delta v1 -&gt; v4 (wrong base)</text>
+<text x="1500" y="325" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">289 B</text>
+<rect x="1520" y="308" width="129.1" height="24" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1584.6" y="324.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">NACK 4 (keeps 2)</text>
+<text x="930" y="357" font-size="14" fill="#1f2937" xml:space="preserve">full v4 (answer to the NACK)</text>
+<text x="1500" y="357" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">571 B</text>
+<rect x="1520" y="340" width="54.7" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1547.3" y="356.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">ACK 4</text>
+<text x="930" y="390" font-size="15" fill="#4b5563" xml:space="preserve">The sidecar runs exactly one version at a time and only moves forward: acks 3, nacks 2, stale 1. A NACK</text>
+<text x="930" y="411" font-size="15" fill="#4b5563" xml:space="preserve">keeps the last good config; a wrong-base delta is answered with a full snapshot.</text>
+<text x="930" y="442" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">One endpoint change, three sidecars (one scoped to pricing):</text>
+<rect x="930" y="458" width="285.5" height="22" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="1223.5" y="473.5" font-size="14" fill="#4b5563" xml:space="preserve">full: 1142 B for the change (2553 B with the first sync)</text>
+<rect x="930" y="490" width="144.5" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1082.5" y="505.5" font-size="14" fill="#4b5563" xml:space="preserve">incremental: 578 B for the change (1989 B with the first sync)</text>
+<text x="930" y="540" font-size="15" fill="#4b5563" xml:space="preserve">The scoped sidecar gets nothing: the change is outside what it calls.</text>
+<rect x="20" y="740" width="1080" height="580" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="768" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">3. One outbound request at a time (routing.json, scripted clock)</text>
+<text x="40" y="791" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">t ms</text>
+<text x="110" y="791" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">request</text>
+<text x="470" y="791" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">tries</text>
+<text x="900" y="791" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">status</text>
+<text x="980" y="791" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">flag</text>
+<text x="1040" y="791" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">ms</text>
+<text x="40" y="818" font-size="13" fill="#1f2937" xml:space="preserve">0</text>
+<text x="110" y="818" font-size="13" fill="#1f2937" xml:space="preserve">GET /inventory/items/1 (traced)</text>
+<rect x="470" y="802" width="41.6" height="22" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="490.8" y="817.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">.0 ok</text>
+<text x="900" y="818" font-size="13" fill="#1f2937" xml:space="preserve">200</text>
+<text x="980" y="818" font-size="13" fill="#1f2937" xml:space="preserve">-</text>
+<text x="1040" y="818" font-size="13" fill="#1f2937" xml:space="preserve">3</text>
+<text x="40" y="845" font-size="13" fill="#1f2937" xml:space="preserve">100</text>
+<text x="110" y="845" font-size="13" fill="#1f2937" xml:space="preserve">GET /inventory/items/2</text>
+<rect x="470" y="829" width="41.6" height="22" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="490.8" y="844.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">.1 ok</text>
+<text x="900" y="845" font-size="13" fill="#1f2937" xml:space="preserve">200</text>
+<text x="980" y="845" font-size="13" fill="#1f2937" xml:space="preserve">-</text>
+<text x="1040" y="845" font-size="13" fill="#1f2937" xml:space="preserve">3</text>
+<text x="40" y="872" font-size="13" fill="#1f2937" xml:space="preserve">200</text>
+<text x="110" y="872" font-size="13" fill="#1f2937" xml:space="preserve">GET /inventory/items/3</text>
+<rect x="470" y="856" width="74" height="22" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="507" y="871.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">.2 timeout</text>
+<rect x="550" y="856" width="41.6" height="22" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="570.8" y="871.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">.0 ok</text>
+<text x="900" y="872" font-size="13" fill="#1f2937" xml:space="preserve">200</text>
+<text x="980" y="872" font-size="13" fill="#1f2937" xml:space="preserve">-</text>
+<text x="1040" y="872" font-size="13" fill="#1f2937" xml:space="preserve">263</text>
+<text x="40" y="899" font-size="13" fill="#1f2937" xml:space="preserve">300</text>
+<text x="110" y="899" font-size="13" fill="#1f2937" xml:space="preserve">GET /inventory/items/4</text>
+<rect x="470" y="883" width="41.6" height="22" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="490.8" y="898.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">.1 ok</text>
+<text x="900" y="899" font-size="13" fill="#1f2937" xml:space="preserve">200</text>
+<text x="980" y="899" font-size="13" fill="#1f2937" xml:space="preserve">-</text>
+<text x="1040" y="899" font-size="13" fill="#1f2937" xml:space="preserve">3</text>
+<text x="40" y="926" font-size="13" fill="#1f2937" xml:space="preserve">400</text>
+<text x="110" y="926" font-size="13" fill="#1f2937" xml:space="preserve">GET /inventory/items/5</text>
+<rect x="470" y="910" width="74" height="22" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="507" y="925.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">.2 timeout</text>
+<rect x="550" y="910" width="41.6" height="22" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="570.8" y="925.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">.0 ok</text>
+<text x="900" y="926" font-size="13" fill="#1f2937" xml:space="preserve">200</text>
+<text x="980" y="926" font-size="13" fill="#1f2937" xml:space="preserve">-</text>
+<text x="1040" y="926" font-size="13" fill="#1f2937" xml:space="preserve">253</text>
+<text x="40" y="953" font-size="13" fill="#1f2937" xml:space="preserve">500</text>
+<text x="110" y="953" font-size="13" fill="#1f2937" xml:space="preserve">GET /inventory/items/6</text>
+<rect x="470" y="937" width="41.6" height="22" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="490.8" y="952.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">.1 ok</text>
+<text x="900" y="953" font-size="13" fill="#1f2937" xml:space="preserve">200</text>
+<text x="980" y="953" font-size="13" fill="#1f2937" xml:space="preserve">-</text>
+<text x="1040" y="953" font-size="13" fill="#1f2937" xml:space="preserve">3</text>
+<text x="40" y="980" font-size="13" fill="#1f2937" xml:space="preserve">600</text>
+<text x="110" y="980" font-size="13" fill="#1f2937" xml:space="preserve">GET /inventory/items/7</text>
+<rect x="470" y="964" width="131.6" height="22" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="535.8" y="979.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">.2 timeout (ejected)</text>
+<rect x="607.6" y="964" width="41.6" height="22" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="628.4" y="979.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">.0 ok</text>
+<text x="900" y="980" font-size="13" fill="#1f2937" xml:space="preserve">200</text>
+<text x="980" y="980" font-size="13" fill="#1f2937" xml:space="preserve">-</text>
+<text x="1040" y="980" font-size="13" fill="#1f2937" xml:space="preserve">276</text>
+<text x="40" y="1007" font-size="13" fill="#1f2937" xml:space="preserve">700</text>
+<text x="110" y="1007" font-size="13" fill="#1f2937" xml:space="preserve">GET /inventory/items/8</text>
+<rect x="470" y="991" width="41.6" height="22" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="490.8" y="1006.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">.1 ok</text>
+<text x="900" y="1007" font-size="13" fill="#1f2937" xml:space="preserve">200</text>
+<text x="980" y="1007" font-size="13" fill="#1f2937" xml:space="preserve">-</text>
+<text x="1040" y="1007" font-size="13" fill="#1f2937" xml:space="preserve">3</text>
+<text x="40" y="1034" font-size="13" fill="#1f2937" xml:space="preserve">2000</text>
+<text x="110" y="1034" font-size="13" fill="#1f2937" xml:space="preserve">POST /inventory/reserve (hangs)</text>
+<rect x="470" y="1018" width="74" height="22" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="507" y="1033.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">.0 timeout</text>
+<text x="900" y="1034" font-size="13" fill="#1f2937" xml:space="preserve">504</text>
+<text x="980" y="1034" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">UT</text>
+<text x="1040" y="1034" font-size="13" fill="#1f2937" xml:space="preserve">250</text>
+<text x="40" y="1061" font-size="13" fill="#1f2937" xml:space="preserve">12000</text>
+<text x="110" y="1061" font-size="13" fill="#1f2937" xml:space="preserve">GET /inventory/items/20 (.2 back)</text>
+<rect x="470" y="1045" width="41.6" height="22" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="490.8" y="1060.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">.1 ok</text>
+<text x="900" y="1061" font-size="13" fill="#1f2937" xml:space="preserve">200</text>
+<text x="980" y="1061" font-size="13" fill="#1f2937" xml:space="preserve">-</text>
+<text x="1040" y="1061" font-size="13" fill="#1f2937" xml:space="preserve">3</text>
+<text x="40" y="1088" font-size="13" fill="#1f2937" xml:space="preserve">12100</text>
+<text x="110" y="1088" font-size="13" fill="#1f2937" xml:space="preserve">GET /inventory/items/21 (.2 back)</text>
+<rect x="470" y="1072" width="41.6" height="22" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="490.8" y="1087.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">.2 ok</text>
+<text x="900" y="1088" font-size="13" fill="#1f2937" xml:space="preserve">200</text>
+<text x="980" y="1088" font-size="13" fill="#1f2937" xml:space="preserve">-</text>
+<text x="1040" y="1088" font-size="13" fill="#1f2937" xml:space="preserve">3</text>
+<text x="40" y="1115" font-size="13" fill="#1f2937" xml:space="preserve">12200</text>
+<text x="110" y="1115" font-size="13" fill="#1f2937" xml:space="preserve">GET /inventory/items/22 (.2 back)</text>
+<rect x="470" y="1099" width="41.6" height="22" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="490.8" y="1114.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">.0 ok</text>
+<text x="900" y="1115" font-size="13" fill="#1f2937" xml:space="preserve">200</text>
+<text x="980" y="1115" font-size="13" fill="#1f2937" xml:space="preserve">-</text>
+<text x="1040" y="1115" font-size="13" fill="#1f2937" xml:space="preserve">3</text>
+<text x="40" y="1156" font-size="15" fill="#4b5563" xml:space="preserve">Then 30 requests while every endpoint answers 503: the first 5 use all retries (flag URX), the next 25 are refused by the retry budget</text>
+<text x="40" y="1177" font-size="15" fill="#4b5563" xml:space="preserve">(flag UO), 46 tries in all instead of 90.</text>
+<text x="40" y="1202" font-size="15" fill="#4b5563" xml:space="preserve">Three consecutive failures eject .2 for 10 s; a POST that timed out is not retried (the server may have done it); the first request continues</text>
+<text x="40" y="1223" font-size="15" fill="#4b5563" xml:space="preserve">the caller's trace id.</text>
+<rect x="1120" y="740" width="660" height="580" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="1138" y="768" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">4. Start and stop order (lifecycle.json)</text>
+<text x="1140" y="792" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Startup: sidecar config arrives at 1.5 s</text>
+<rect x="1140" y="812" width="409.9" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="1140" y="851" font-size="14" fill="#4b5563" xml:space="preserve">concurrent: serving at 11.2 s, 3 failed calls, 1 app restart</text>
+<rect x="1140" y="872" width="69.5" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1140" y="911" font-size="14" fill="#4b5563" xml:space="preserve">hold app until sidecar ready: serving at 1.9 s, 0 failed calls, 0 app restarts</text>
+<text x="1140" y="952" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Shutdown: one 7 s request in the app at SIGTERM</text>
+<rect x="1140" y="970" width="137.9" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1208.9" y="988.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">exit immediately</text>
+<text x="1160" y="1017" font-size="13" fill="#4b5563" xml:space="preserve">failed 6, refused at connect 20, completed 15, sidecar exits 0.0 s</text>
+<rect x="1140" y="1036" width="119.7" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1199.9" y="1054.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">fixed drain 5 s</text>
+<text x="1160" y="1083" font-size="13" fill="#4b5563" xml:space="preserve">failed 1, refused at connect 0, completed 40, sidecar exits 5.0 s</text>
+<rect x="1140" y="1102" width="204.7" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1242.4" y="1120.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">drain until the app is done</text>
+<text x="1160" y="1149" font-size="13" fill="#4b5563" xml:space="preserve">failed 0, refused at connect 0, completed 41, sidecar exits 6.5 s</text>
+<text x="1140" y="1186" font-size="15" fill="#4b5563" xml:space="preserve">Hold the app until /ready; let the sidecar exit only after the app.</text>
+<rect x="20" y="1356" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1386" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1369" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">accepted / ok</text>
+<rect x="334.3" y="1369" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="376.3" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">refused / failed</text>
+<rect x="541.4" y="1369" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="583.4" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">stale / partial</text>
+<rect x="732.4" y="1369" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="774.4" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">identity</text>
+<rect x="873.1" y="1369" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="915.1" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">config</text>
+<rect x="1000.1" y="1369" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1042.1" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">requests</text>
+</svg>

@@ -14,6 +14,8 @@ on:
       - "system-design/video-streaming/**"
       - "system-design/file-storage/**"
       - "system-design/patterns/backend-for-frontend/**"
+      - "system-design/patterns/strangler-fig/**"
+      - "system-design/caching-layers/cdn-edge-cache/**"
   pull_request:
     paths:
       - "dsa/nodejs/**"
@@ -26,6 +28,8 @@ on:
       - "system-design/video-streaming/**"
       - "system-design/file-storage/**"
       - "system-design/patterns/backend-for-frontend/**"
+      - "system-design/patterns/strangler-fig/**"
+      - "system-design/caching-layers/cdn-edge-cache/**"
   workflow_dispatch:
 
 permissions:
@@ -46,6 +50,8 @@ jobs:
           - system-design/video-streaming
           - system-design/file-storage
           - system-design/patterns/backend-for-frontend
+          - system-design/patterns/strangler-fig
+          - system-design/caching-layers/cdn-edge-cache
     defaults:
       run:
         working-directory: ${{ matrix.project }}

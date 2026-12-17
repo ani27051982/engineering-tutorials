@@ -1,0 +1,102 @@
+{
+  "examples": [
+    {
+      "host": "news.example",
+      "target": "/articles/7?b=2&a=1",
+      "key": "news.example/articles/7?a=1&b=2"
+    },
+    {
+      "host": "News.Example:80",
+      "target": "/articles/7?a=1&b=2",
+      "key": "news.example/articles/7?a=1&b=2"
+    },
+    {
+      "host": "news.example",
+      "target": "/articles/7?utm_source=x&a=1&b=2&fbclid=abc",
+      "key": "news.example/articles/7?a=1&b=2"
+    },
+    {
+      "host": "news.example",
+      "target": "/articles/7?a=1&b=2#comments",
+      "key": "news.example/articles/7?a=1&b=2"
+    },
+    {
+      "host": "news.example",
+      "target": "/%7Eeditor/notes",
+      "key": "news.example/~editor/notes"
+    },
+    {
+      "host": "news.example",
+      "target": "/~editor/notes",
+      "key": "news.example/~editor/notes"
+    },
+    {
+      "host": "news.example",
+      "target": "/a%2fb",
+      "key": "news.example/a%2Fb"
+    },
+    {
+      "host": "news.example",
+      "target": "/a/b",
+      "key": "news.example/a/b"
+    },
+    {
+      "host": "news.example",
+      "target": "/static/app.js?v=2",
+      "key": "news.example/static/app.js?v=2"
+    },
+    {
+      "host": "news.example",
+      "target": "/static/app.js?v=3",
+      "key": "news.example/static/app.js?v=3"
+    },
+    {
+      "host": "news.example",
+      "target": "/private/report-7.pdf?expires=1800000000&sig=AbC",
+      "key": "news.example/private/report-7.pdf"
+    }
+  ],
+  "requests": 3000,
+  "hitRatio": [
+    {
+      "key": "raw URL as key",
+      "distinctKeys": 964,
+      "hits": 2036,
+      "hitPct": 67.9,
+      "originRequests": 964
+    },
+    {
+      "key": "normalised key",
+      "distinctKeys": 60,
+      "hits": 2940,
+      "hitPct": 98,
+      "originRequests": 60
+    }
+  ],
+  "lru": {
+    "maxBytes": 1000000,
+    "maxObjectBytes": 256000,
+    "afterThumbs": {
+      "objects": 400,
+      "bytes": 800000,
+      "evictions": 0
+    },
+    "afterHero": {
+      "objects": 376,
+      "bytes": 1000000,
+      "evictions": 25,
+      "thumb0Kept": true,
+      "thumb1Kept": false
+    },
+    "afterVideo": {
+      "stored": false,
+      "objects": 376,
+      "bytes": 1000000,
+      "refused": 1
+    },
+    "entryCountLimit": {
+      "entries": 400,
+      "bytesIfAllAreHeroImages": 100000000
+    }
+  }
+}

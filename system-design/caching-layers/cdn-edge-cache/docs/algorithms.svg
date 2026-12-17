@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1125" viewBox="0 0 1800 1125" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="How the edge decides: freshness, collapsing, keys, purges">
+<title>How the edge decides: freshness, collapsing, keys, purges</title>
+<rect x="0" y="0" width="1800" height="1125" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">How the edge decides: freshness, collapsing, keys, purges</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Each panel is a worked example from the lesson's golden files.</text>
+<rect x="20" y="130" width="870" height="510" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">1. One article through time (http_semantics.json)</text>
+<text x="40" y="185" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">public, max-age=5, s-maxage=10, stale-while-revalidate=5, stale-if-error=300</text>
+<rect x="40" y="205" width="260" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="48" y="223" font-size="14" fill="#1f2937" xml:space="preserve">fresh 10 s (s-maxage)</text>
+<rect x="300" y="205" width="130" height="30" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="308" y="223" font-size="14" fill="#1f2937" xml:space="preserve">+5 s s-w-r</text>
+<rect x="430" y="205" width="442" height="30" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="438" y="223" font-size="14" fill="#1f2937" xml:space="preserve">stale-if-error to 310 s</text>
+<text x="40" y="254" font-size="13" fill="#4b5563" xml:space="preserve">0 s</text>
+<text x="170" y="254" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">5 s</text>
+<text x="300" y="254" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
+<text x="430" y="254" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">15 s</text>
+<text x="560" y="254" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">20 s</text>
+<text x="690" y="254" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">25 s</text>
+<text x="820" y="254" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">30 s</text>
+<rect x="40" y="277" width="33.2" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="56.6" y="294.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">0 s</text>
+<rect x="110" y="277" width="43.8" height="26" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="131.9" y="294.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">miss</text>
+<text x="225" y="294" font-size="13" fill="#4b5563" xml:space="preserve">first request: miss, fetched from the origin</text>
+<rect x="40" y="310" width="33.2" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="56.6" y="327.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">4 s</text>
+<rect x="110" y="310" width="30.9" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="125.5" y="327.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">hit</text>
+<text x="225" y="327" font-size="13" fill="#4b5563" xml:space="preserve">fresh for 10 s (s-maxage): hit</text>
+<rect x="40" y="343" width="41.4" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="60.7" y="360.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">12 s</text>
+<rect x="110" y="343" width="45.4" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="132.7" y="360.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">stale</text>
+<text x="225" y="360" font-size="13" fill="#4b5563" xml:space="preserve">stale for 2 s, inside stale-while-revalidate=5: served at once, refreshed in the background (304)</text>
+<rect x="40" y="376" width="41.4" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="60.7" y="393.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">13 s</text>
+<rect x="110" y="376" width="30.9" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="125.5" y="393.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">hit</text>
+<text x="225" y="393" font-size="13" fill="#4b5563" xml:space="preserve">the background refresh made it fresh again</text>
+<rect x="40" y="409" width="41.4" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="60.7" y="426.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">20 s</text>
+<rect x="110" y="409" width="30.9" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="125.5" y="426.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">hit</text>
+<text x="225" y="426" font-size="13" fill="#4b5563" xml:space="preserve">the newsroom edits the article (version 2) but the copy is still fresh: a stale read</text>
+<rect x="40" y="442" width="41.4" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="60.7" y="459.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">29 s</text>
+<rect x="110" y="442" width="43.8" height="26" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="131.9" y="459.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">miss</text>
+<text x="225" y="459" font-size="13" fill="#4b5563" xml:space="preserve">stale for 6 s, past stale-while-revalidate: the client waits for the refetch (new version)</text>
+<rect x="40" y="475" width="41.4" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="60.7" y="492.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">45 s</text>
+<rect x="110" y="475" width="45.4" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="132.7" y="492.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">stale</text>
+<text x="225" y="492" font-size="13" fill="#4b5563" xml:space="preserve">origin down, copy stale for 6 s: stale-if-error=300 serves it</text>
+<rect x="40" y="508" width="41.4" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="60.7" y="525.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">46 s</text>
+<rect x="110" y="508" width="45.4" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="132.7" y="525.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">stale</text>
+<text x="225" y="525" font-size="13" fill="#4b5563" xml:space="preserve">still down: served stale without asking the origin again (error backoff)</text>
+<rect x="40" y="541" width="49.7" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="64.8" y="558.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">400 s</text>
+<rect x="110" y="541" width="45.5" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="132.7" y="558.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">error</text>
+<text x="225" y="558" font-size="13" fill="#4b5563" xml:space="preserve">down for 6 minutes, copy stale for about 360 s, past stale-if-error=300: error</text>
+<rect x="40" y="574" width="49.7" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="64.8" y="591.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">401 s</text>
+<rect x="110" y="574" width="87.5" height="26" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="153.8" y="591.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">revalidated</text>
+<text x="225" y="591" font-size="13" fill="#4b5563" xml:space="preserve">origin back</text>
+<text x="40" y="624" font-size="14" fill="#4b5563" xml:space="preserve">Version 1 was still served at 20 s after the edit: TTL caching is a bounded stale read.</text>
+<rect x="910" y="130" width="870" height="510" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="928" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">2. Flash crowd: 600 requests for one new story (tiers.json)</text>
+<text x="930" y="192" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">no shield, no collapsing</text>
+<rect x="1250" y="175" width="300" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1558" y="191.5" font-size="13" fill="#4b5563" xml:space="preserve">593 at origin, p99 303.8 ms</text>
+<text x="930" y="228" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">collapsing only</text>
+<rect x="1250" y="211" width="6.1" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1264.1" y="227.5" font-size="13" fill="#4b5563" xml:space="preserve">12 at origin, p99 300.3 ms</text>
+<text x="930" y="264" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">regional shields, no collapsing</text>
+<rect x="1250" y="247" width="244.9" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1502.9" y="263.5" font-size="13" fill="#4b5563" xml:space="preserve">484 at origin, p99 303.9 ms</text>
+<text x="930" y="300" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">regional shields + collapsing</text>
+<rect x="1250" y="283" width="3" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1261" y="299.5" font-size="13" fill="#4b5563" xml:space="preserve">3 at origin, p99 248.4 ms</text>
+<text x="930" y="336" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">one origin shield + collapsing</text>
+<rect x="1250" y="319" width="3" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1261" y="335.5" font-size="13" fill="#4b5563" xml:space="preserve">1 at origin, p99 280.3 ms</text>
+<text x="930" y="377" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Age stacks across tiers: X-Cache, X-Served-By, Age</text>
+<rect x="930" y="393" width="55.2" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="957.6" y="410.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">0 s fra</text>
+<text x="1040" y="410" font-size="13" fill="#4b5563" xml:space="preserve">MISS, MISS by shield-eu, fra-4, Age 0</text>
+<rect x="930" y="425" width="64.7" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="962.3" y="442.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">7 s ams</text>
+<text x="1040" y="442" font-size="13" fill="#4b5563" xml:space="preserve">HIT, MISS by shield-eu, ams-4, Age 6</text>
+<rect x="930" y="457" width="64.7" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="962.3" y="474.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">9 s ams</text>
+<text x="1040" y="474" font-size="13" fill="#4b5563" xml:space="preserve">HIT by ams-4, Age 7</text>
+<rect x="930" y="489" width="72.9" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="966.5" y="506.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">12 s ams</text>
+<text x="1040" y="506" font-size="13" fill="#4b5563" xml:space="preserve">STALE by ams-4, Age 10</text>
+<text x="930" y="543" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Edge functions (edge_compute.json)</text>
+<text x="930" y="570" font-size="13" fill="#4b5563" xml:space="preserve">A/B: 2000 users, 51.8% in B, 2000 sticky, 2 origin requests for 6000 visits</text>
+<text x="930" y="589" font-size="13" fill="#4b5563" xml:space="preserve">signed URLs: 2 valid links share one copy, 4 bad ones get 403 before the cache</text>
+<text x="930" y="608" font-size="13" fill="#4b5563" xml:space="preserve">forwarding every header: one request with X-Forwarded-Host poisons the copy (hit)</text>
+<rect x="20" y="670" width="870" height="375" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="698" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Cache keys and the byte LRU (cache_keys.json)</text>
+<text x="40" y="725" font-size="13" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">/articles/7?utm_source=x&amp;a=1&amp;b=2&amp;fbclid=abc</text>
+<text x="40" y="745" font-size="13" fill="#7c3aed" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">-&gt; news.example/articles/7?a=1&amp;b=2</text>
+<text x="40" y="773" font-size="13" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">/%7Eeditor/notes</text>
+<text x="40" y="793" font-size="13" fill="#7c3aed" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">-&gt; news.example/~editor/notes</text>
+<text x="40" y="821" font-size="13" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">/private/report-7.pdf?expires=1800000000&amp;sig=AbC</text>
+<text x="40" y="841" font-size="13" fill="#7c3aed" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">-&gt; news.example/private/report-7.pdf</text>
+<text x="40" y="874" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">3000 requests, same 60 pages:</text>
+<text x="40" y="907" font-size="14" fill="#1f2937" xml:space="preserve">raw URL as key</text>
+<rect x="220" y="890" width="271.6" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="499.6" y="906.5" font-size="13" fill="#4b5563" xml:space="preserve">67.9% hit, 964 keys</text>
+<text x="40" y="941" font-size="14" fill="#1f2937" xml:space="preserve">normalised key</text>
+<rect x="220" y="924" width="392" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="620" y="940.5" font-size="13" fill="#4b5563" xml:space="preserve">98% hit, 60 keys</text>
+<text x="40" y="977" font-size="14" fill="#4b5563" xml:space="preserve">LRU bounded by bytes (1000 KB): 400 thumbnails fit; one hero image evicts 25 of them; an object over 256 KB is</text>
+<text x="40" y="997" font-size="14" fill="#4b5563" xml:space="preserve">refused (1) instead of flushing the cache. A count limit of 400 entries could hold 100 MB.</text>
+<rect x="910" y="670" width="870" height="375" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="698" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">4. Purge propagation and stale reads (invalidation.json)</text>
+<text x="930" y="729" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">no purge (TTL 10 s + s-w-r 5 s)</text>
+<rect x="1290" y="712" width="246" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1544" y="727.5" font-size="13" fill="#4b5563" xml:space="preserve">492 of 492 stale</text>
+<text x="930" y="761" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">purge, shields first then edges</text>
+<rect x="1290" y="744" width="57.5" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1355.5" y="759.5" font-size="13" fill="#4b5563" xml:space="preserve">115 of 492 stale</text>
+<text x="930" y="793" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">purge, all tiers in parallel</text>
+<rect x="1290" y="776" width="184" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1482" y="791.5" font-size="13" fill="#4b5563" xml:space="preserve">368 of 492 stale</text>
+<text x="930" y="825" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">purge, 30% of messages lost (retry 500 ms)</text>
+<rect x="1290" y="808" width="97.5" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1395.5" y="823.5" font-size="13" fill="#4b5563" xml:space="preserve">195 of 492 stale</text>
+<text x="930" y="863" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">When each PoP got the purge (shields first, ms after the edit):</text>
+<polyline points="940,894 1696,894" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="940" y="978" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">0</text>
+<text x="1150" y="978" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">500</text>
+<text x="1360" y="978" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">1000</text>
+<text x="1570" y="978" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">1500</text>
+<circle cx="1158.4" cy="894" r="5" fill="#d97706"/>
+<circle cx="1177.3" cy="894" r="5" fill="#d97706"/>
+<circle cx="1196.2" cy="894" r="5" fill="#d97706"/>
+<circle cx="1593.1" cy="894" r="5" fill="#d97706"/>
+<text x="1589.1" y="914" font-size="12" fill="#4b5563" xml:space="preserve">sjc</text>
+<circle cx="1192" cy="894" r="5" fill="#d97706"/>
+<circle cx="1210.9" cy="894" r="5" fill="#d97706"/>
+<circle cx="1229.8" cy="894" r="5" fill="#d97706"/>
+<circle cx="1626.7" cy="894" r="5" fill="#d97706"/>
+<text x="1622.7" y="934" font-size="12" fill="#4b5563" xml:space="preserve">cdg</text>
+<circle cx="1242.4" cy="894" r="5" fill="#d97706"/>
+<circle cx="1261.3" cy="894" r="5" fill="#d97706"/>
+<circle cx="1280.2" cy="894" r="5" fill="#d97706"/>
+<circle cx="1677.1" cy="894" r="5" fill="#d97706"/>
+<text x="1673.1" y="954" font-size="12" fill="#4b5563" xml:space="preserve">hkg</text>
+<text x="1158.4" y="922" font-size="12" fill="#4b5563" xml:space="preserve">first 520 ms</text>
+<text x="930" y="1005" font-size="14" fill="#4b5563" xml:space="preserve">Slowest PoP hkg at 1755 ms. Deploys: versioned assets broke 0 pages, in place + purge broke 3. Soft purge refetched</text>
+<text x="930" y="1025" font-size="14" fill="#4b5563" xml:space="preserve">0 bytes (304s), hard purge 25,731 bytes.</text>
+<rect x="20" y="1061" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1091" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1074" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1091" font-size="18" fill="#4b5563" xml:space="preserve">hit, fresh, good</text>
+<rect x="348.9" y="1074" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="390.9" y="1091" font-size="18" fill="#4b5563" xml:space="preserve">stale, bounded</text>
+<rect x="555.1" y="1074" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="597.1" y="1091" font-size="18" fill="#4b5563" xml:space="preserve">miss</text>
+<rect x="668.3" y="1074" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="710.3" y="1091" font-size="18" fill="#4b5563" xml:space="preserve">revalidated (304)</text>
+<rect x="896.2" y="1074" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="938.2" y="1091" font-size="18" fill="#4b5563" xml:space="preserve">error or waste</text>
+<rect x="1095" y="1074" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1137" y="1091" font-size="18" fill="#4b5563" xml:space="preserve">time, baseline</text>
+</svg>

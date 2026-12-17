@@ -1,0 +1,94 @@
+{
+  "burst": [
+    {
+      "config": "no shield, no collapsing",
+      "requests": 600,
+      "originRequests": 593,
+      "edge": {
+        "hit": 7,
+        "collapsed": 0,
+        "miss": 593
+      },
+      "p50Ms": 126.8,
+      "p99Ms": 303.8
+    },
+    {
+      "config": "collapsing only",
+      "requests": 600,
+      "originRequests": 12,
+      "edge": {
+        "hit": 7,
+        "collapsed": 581,
+        "miss": 12
+      },
+      "p50Ms": 103.8,
+      "p99Ms": 300.3
+    },
+    {
+      "config": "regional shields, no collapsing",
+      "requests": 600,
+      "originRequests": 484,
+      "edge": {
+        "hit": 16,
+        "collapsed": 0,
+        "miss": 584
+      },
+      "p50Ms": 126.9,
+      "p99Ms": 303.9
+    },
+    {
+      "config": "regional shields + collapsing",
+      "requests": 600,
+      "originRequests": 3,
+      "edge": {
+        "hit": 17,
+        "collapsed": 571,
+        "miss": 12
+      },
+      "p50Ms": 99.9,
+      "p99Ms": 248.4
+    },
+    {
+      "config": "one origin shield + collapsing",
+      "requests": 600,
+      "originRequests": 1,
+      "edge": {
+        "hit": 17,
+        "collapsed": 571,
+        "miss": 12
+      },
+      "p50Ms": 83.8,
+      "p99Ms": 280.3
+    }
+  ],
+  "ages": [
+    {
+      "atSec": 0,
+      "pop": "fra",
+      "xCache": "MISS, MISS",
+      "servedBy": "shield-eu, fra-4",
+      "age": 0
+    },
+    {
+      "atSec": 7,
+      "pop": "ams",
+      "xCache": "HIT, MISS",
+      "servedBy": "shield-eu, ams-4",
+      "age": 6
+    },
+    {
+      "atSec": 9,
+      "pop": "ams",
+      "xCache": "HIT",
+      "servedBy": "ams-4",
+      "age": 7
+    },
+    {
+      "atSec": 12,
+      "pop": "ams",
+      "xCache": "STALE",
+      "servedBy": "ams-4",
+      "age": 10
+    }
+  ]
+}

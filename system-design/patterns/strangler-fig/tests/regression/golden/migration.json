@@ -1,0 +1,61 @@
+{
+  "backfillRace": [
+    {
+      "guarded": false,
+      "durationMs": 250,
+      "applied": 2000,
+      "skippedAsStale": 0,
+      "cdcApplied": 300,
+      "driftKeys": 8,
+      "checksumKeysDiffering": 8
+    },
+    {
+      "guarded": true,
+      "durationMs": 250,
+      "applied": 1927,
+      "skippedAsStale": 9,
+      "cdcApplied": 300,
+      "driftKeys": 0,
+      "checksumKeysDiffering": 0
+    }
+  ],
+  "cdcReplay": {
+    "changes": 1000,
+    "readBeforeCrash": 450,
+    "checkpointAtCrash": 400,
+    "readAgainAfterRestart": 50,
+    "replayedAsDuplicates": 50,
+    "applied": 1000,
+    "driftKeys": 0
+  },
+  "dualWriteVsCdc": {
+    "dual-write": {
+      "updates": 1000,
+      "secondWritesLost": 18,
+      "keysDiffering": 6,
+      "checksum": {
+        "ranges": 16,
+        "mismatchedRanges": 2,
+        "rowsHashed": 5998,
+        "rowsComparedOneByOne": 45,
+        "rows": 2000
+      },
+      "repaired": 6,
+      "keysDifferingAfterRepair": 0
+    },
+    "cdc": {
+      "updates": 1000,
+      "secondWritesLost": 0,
+      "keysDiffering": 0,
+      "checksum": {
+        "ranges": 16,
+        "mismatchedRanges": 0,
+        "rowsHashed": 4000,
+        "rowsComparedOneByOne": 0,
+        "rows": 2000
+      },
+      "repaired": 0,
+      "keysDifferingAfterRepair": 0
+    }
+  }
+}

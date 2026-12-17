@@ -1,0 +1,60 @@
+{
+  "aggregation": [
+    {
+      "aggregate_every_ms": 50.0,
+      "aggregation_reads_per_s": 320,
+      "max_behind": 240,
+      "mean_behind": 120.0
+    },
+    {
+      "aggregate_every_ms": 200.0,
+      "aggregation_reads_per_s": 80,
+      "max_behind": 990,
+      "mean_behind": 495.0
+    },
+    {
+      "aggregate_every_ms": 1000.0,
+      "aggregation_reads_per_s": 16,
+      "max_behind": 4990,
+      "mean_behind": 2495.0
+    }
+  ],
+  "lost_updates": {
+    "atomic_incr": {
+      "counted": 2000,
+      "likes_sent": 2000,
+      "lost": 0
+    },
+    "overlapping_pairs": 281,
+    "read_modify_write": {
+      "counted": 1719,
+      "likes_sent": 2000,
+      "lost": 281
+    }
+  },
+  "sharded": {
+    "likes": 10000,
+    "max_sub_counter_per_s": 336,
+    "nodes_used": 16,
+    "per_sub_counter": [
+      647,
+      605,
+      582,
+      651,
+      624,
+      618,
+      647,
+      592,
+      626,
+      648,
+      581,
+      631,
+      579,
+      626,
+      672,
+      671
+    ],
+    "sub_counters": 16,
+    "sum": 10000
+  }
+}

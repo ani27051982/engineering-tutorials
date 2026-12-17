@@ -1,0 +1,68 @@
+{
+  "modes": [
+    {
+      "mode": "none",
+      "db_queries": 50,
+      "waited_for_recompute": 0,
+      "stale_answers": 0,
+      "answers": {
+        "recomputed": 50
+      },
+      "p50_ms": 201,
+      "max_ms": 201,
+      "lock_calls": 0
+    },
+    {
+      "mode": "singleflight",
+      "db_queries": 5,
+      "waited_for_recompute": 45,
+      "stale_answers": 0,
+      "answers": {
+        "joined": 45,
+        "recomputed": 5
+      },
+      "p50_ms": 101,
+      "max_ms": 201,
+      "lock_calls": 0
+    },
+    {
+      "mode": "lease",
+      "db_queries": 1,
+      "waited_for_recompute": 49,
+      "stale_answers": 0,
+      "answers": {
+        "joined": 45,
+        "lease_waited": 4,
+        "recomputed": 1
+      },
+      "p50_ms": 110,
+      "max_ms": 211,
+      "lock_calls": 40
+    },
+    {
+      "mode": "stale",
+      "db_queries": 5,
+      "waited_for_recompute": 0,
+      "stale_answers": 50,
+      "answers": {
+        "stale": 50
+      },
+      "p50_ms": 1,
+      "max_ms": 1,
+      "lock_calls": 0
+    },
+    {
+      "mode": "all",
+      "db_queries": 1,
+      "waited_for_recompute": 0,
+      "stale_answers": 50,
+      "answers": {
+        "stale": 50
+      },
+      "p50_ms": 1,
+      "max_ms": 1,
+      "lock_calls": 40
+    }
+  ],
+  "setup": "one key, TTL 1 s, written at t = 0; 5 app instances; 50 requests from t = 1.000 s, one every 4 ms, round robin over the instances; a recompute takes 200 ms"
+}

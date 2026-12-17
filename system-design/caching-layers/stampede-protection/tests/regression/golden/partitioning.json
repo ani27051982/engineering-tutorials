@@ -1,0 +1,29 @@
+{
+  "hot_key_skew": {
+    "near_cache_top10_1s": {
+      "busiest_shard_reads_ps": 2224,
+      "busiest_shard_share": 0.17,
+      "hottest_key_shard": "shard-3",
+      "quietest_shard_share": 0.107,
+      "store_reads": 130857
+    },
+    "no_near_cache": {
+      "busiest_shard_reads_ps": 4656,
+      "busiest_shard_share": 0.232,
+      "hottest_key_shard": "shard-3",
+      "quietest_shard_share": 0.072,
+      "store_reads": 200959
+    },
+    "setup": "20,000 req/s for 10 s, 1,000 keys (Zipf s = 1), 100 instances, 8 shards (ideal share 0.125)"
+  },
+  "ring": {
+    "cached_entries_dropped_on_add": 1337,
+    "keys": 10000,
+    "max_keys_per_shard": 1413,
+    "min_keys_per_shard": 1012,
+    "moved_adding_9th_shard_mod_pct": 88.7,
+    "moved_adding_9th_shard_ring_pct": 13.4,
+    "shards": 8,
+    "vnodes_per_shard": 64
+  }
+}

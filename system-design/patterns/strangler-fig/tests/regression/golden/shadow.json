@@ -1,0 +1,122 @@
+{
+  "rows": 2000,
+  "naiveDiff": {
+    "mirrored": 2000,
+    "match": 0,
+    "mismatch": 2000,
+    "lag": 0,
+    "mismatchPct": 100,
+    "byPath": {
+      "lines.*.sku": 1053,
+      "createdAt": 790,
+      "totalCents": 102,
+      "lines.*.priceCents": 55
+    },
+    "sample": [
+      {
+        "path": "createdAt",
+        "legacy": "2026-11-30T01:49:44.000Z",
+        "new": "2026-11-30T01:49:44Z"
+      },
+      {
+        "path": "servedBy",
+        "legacy": "legacy",
+        "new": "orders-svc"
+      },
+      {
+        "path": "generatedAt",
+        "legacy": "2026-12-17T00:00:05.940Z",
+        "new": "2026-12-17T00:00:05.943Z"
+      }
+    ]
+  },
+  "withRules": {
+    "mirrored": 2000,
+    "match": 1697,
+    "mismatch": 303,
+    "lag": 0,
+    "mismatchPct": 15.15,
+    "byPath": {
+      "lines.*.priceCents": 201,
+      "totalCents": 102
+    },
+    "sample": [
+      {
+        "path": "lines.2.priceCents",
+        "legacy": 13395,
+        "new": 13394
+      }
+    ]
+  },
+  "aclFix": {
+    "damagedKeysFoundByChecksum": 303,
+    "foundWithTheSameBuggyAcl": 0,
+    "repaired": 303
+  },
+  "afterFix": {
+    "mirrored": 2000,
+    "match": 2000,
+    "mismatch": 0,
+    "lag": 0,
+    "mismatchPct": 0,
+    "byPath": {},
+    "sample": []
+  },
+  "lag": {
+    "changesNotYetApplied": 100,
+    "lagAware": {
+      "lag": 100,
+      "mismatch": 0
+    },
+    "lagBlind": {
+      "lag": 0,
+      "mismatch": 100
+    },
+    "afterCdcCaughtUp": {
+      "match": 100,
+      "mismatch": 0
+    }
+  },
+  "sideEffects": [
+    {
+      "writes": "unsafe",
+      "ordersPlaced": 100,
+      "realCharges": 200,
+      "doubleCharges": 100,
+      "phantomOrdersInNewStore": 100,
+      "compared": 100,
+      "mismatches": 0,
+      "skipped": 0
+    },
+    {
+      "writes": "dry-run",
+      "ordersPlaced": 100,
+      "realCharges": 100,
+      "doubleCharges": 0,
+      "phantomOrdersInNewStore": 0,
+      "compared": 100,
+      "mismatches": 0,
+      "skipped": 0
+    },
+    {
+      "writes": "off",
+      "ordersPlaced": 100,
+      "realCharges": 100,
+      "doubleCharges": 0,
+      "phantomOrdersInNewStore": 0,
+      "compared": 0,
+      "mismatches": 0,
+      "skipped": 100
+    }
+  ],
+  "overload": {
+    "requests": 200,
+    "everyMs": 10,
+    "newServiceMs": 500,
+    "maxInFlight": 8,
+    "mirrored": 32,
+    "dropped": 168,
+    "userP99Ms": 15,
+    "userMaxMs": 15
+  }
+}

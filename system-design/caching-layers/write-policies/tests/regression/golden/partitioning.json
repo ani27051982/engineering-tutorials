@@ -1,0 +1,106 @@
+{
+  "balance10000Keys4Nodes" : {
+    "1 vnodes" : {
+      "keysPerNode" : {
+        "cache-1" : 150,
+        "cache-2" : 1875,
+        "cache-3" : 1569,
+        "cache-4" : 6406
+      },
+      "largestOverAverage" : 2.56
+    },
+    "10 vnodes" : {
+      "keysPerNode" : {
+        "cache-1" : 2799,
+        "cache-2" : 2395,
+        "cache-3" : 2850,
+        "cache-4" : 1956
+      },
+      "largestOverAverage" : 1.14
+    },
+    "100 vnodes" : {
+      "keysPerNode" : {
+        "cache-1" : 2398,
+        "cache-2" : 2548,
+        "cache-3" : 2592,
+        "cache-4" : 2462
+      },
+      "largestOverAverage" : 1.04
+    }
+  },
+  "hotKeysZipf11" : {
+    "busiestNodeShare" : 0.304,
+    "item1Owner" : "cache-2",
+    "item1Requests" : 15090,
+    "requests" : 100000,
+    "requestsPerNode" : {
+      "cache-1" : 20425,
+      "cache-2" : 30386,
+      "cache-3" : 23884,
+      "cache-4" : 25305
+    }
+  },
+  "loseCache2" : {
+    "keysMovedByHashModN" : 7503,
+    "keysMovedByTheRing" : 2548,
+    "keysOnTheLostNode" : 2548
+  },
+  "nodeLossPerPolicy" : {
+    "cache-aside" : {
+      "databaseReadsFor600Reads" : 176,
+      "keysOnTheNode" : 88,
+      "lostWrites" : 0,
+      "staleReadsAfterDetection" : 0,
+      "staleReadsBeforeDetection" : 0
+    },
+    "read-through" : {
+      "databaseReadsFor600Reads" : 176,
+      "keysOnTheNode" : 88,
+      "lostWrites" : 0,
+      "staleReadsAfterDetection" : 0,
+      "staleReadsBeforeDetection" : 0
+    },
+    "write-back" : {
+      "databaseReadsFor600Reads" : 176,
+      "keysOnTheNode" : 88,
+      "lostWrites" : 88,
+      "staleReadsAfterDetection" : 88,
+      "staleReadsBeforeDetection" : 88
+    },
+    "write-back-replicated" : {
+      "databaseReadsFor600Reads" : 176,
+      "keysOnTheNode" : 88,
+      "lostWrites" : 0,
+      "staleReadsAfterDetection" : 0,
+      "staleReadsBeforeDetection" : 88
+    },
+    "write-back-wal" : {
+      "databaseReadsFor600Reads" : 176,
+      "keysOnTheNode" : 88,
+      "lostWrites" : 0,
+      "staleReadsAfterDetection" : 88,
+      "staleReadsBeforeDetection" : 88
+    },
+    "write-through" : {
+      "databaseReadsFor600Reads" : 176,
+      "keysOnTheNode" : 88,
+      "lostWrites" : 0,
+      "staleReadsAfterDetection" : 0,
+      "staleReadsBeforeDetection" : 0
+    }
+  },
+  "nodeRejoins" : {
+    "rejoinEmpty" : {
+      "key" : "item-3",
+      "readAfterRejoin" : "v1",
+      "source" : "db",
+      "stale" : false
+    },
+    "rejoinWithOldEntries" : {
+      "key" : "item-3",
+      "readAfterRejoin" : "v0",
+      "source" : "cache",
+      "stale" : true
+    }
+  }
+}

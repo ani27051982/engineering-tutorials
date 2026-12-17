@@ -1,0 +1,107 @@
+{
+  "cache_at_end": {
+    "cached": false,
+    "note": "nothing cached: the next read loads v3"
+  },
+  "cache_at_end_without_guards": {
+    "cached": true,
+    "value": "v2",
+    "version": 2
+  },
+  "lease_service_counts": {
+    "busy": 45,
+    "expired": 2,
+    "granted": 5,
+    "invalidated": 1,
+    "release_ignored": 1,
+    "released": 2
+  },
+  "setup": "one key, lease TTL 1 s, poll every 20 ms, recompute 200 ms; four app instances",
+  "steps": [
+    {
+      "at_s": 0,
+      "who": "app-0",
+      "action": "miss; acquires the lease",
+      "result": "granted, token 1, expires at 1.0 s"
+    },
+    {
+      "at_s": 0,
+      "who": "app-0",
+      "action": "crashes before storing anything",
+      "result": "the lease is still held"
+    },
+    {
+      "at_s": 0.1,
+      "who": "app-1",
+      "action": "miss; asks for the lease",
+      "result": "busy: held by app-0 for 900 ms more"
+    },
+    {
+      "at_s": 1,
+      "who": "app-1",
+      "action": "polls every 20 ms: cache, then lease (46 lease calls in all)",
+      "result": "app-0's lease expired: granted, token 2"
+    },
+    {
+      "at_s": 1.2,
+      "who": "app-1",
+      "action": "reads v1, stores it, releases",
+      "result": "stored; released"
+    },
+    {
+      "at_s": 2,
+      "who": "app-2",
+      "action": "expired; acquires the lease, reads v1",
+      "result": "token 3; then pauses for 1.5 s"
+    },
+    {
+      "at_s": 2.3,
+      "who": "writer",
+      "action": "updates the row (no invalidation)",
+      "result": "the database has v2"
+    },
+    {
+      "at_s": 3.1,
+      "who": "app-3",
+      "action": "miss on the expired entry",
+      "result": "app-2's lease expired: granted, token 4"
+    },
+    {
+      "at_s": 3.3,
+      "who": "app-3",
+      "action": "reads v2, stores it, releases",
+      "result": "stored; released"
+    },
+    {
+      "at_s": 3.5,
+      "who": "app-2",
+      "action": "wakes up, stores v1 with token 3",
+      "result": "fenced"
+    },
+    {
+      "at_s": 3.5,
+      "who": "app-2",
+      "action": "releases token 3",
+      "result": "ignored: not the current lease"
+    },
+    {
+      "at_s": 4.5,
+      "who": "app-1",
+      "action": "expired; acquires the lease, reads v2",
+      "result": "token 5"
+    },
+    {
+      "at_s": 4.6,
+      "who": "writer",
+      "action": "updates the row to v3 and invalidates the key",
+      "result": "entry deleted, lease dropped, fence raised to 6"
+    },
+    {
+      "at_s": 4.7,
+      "who": "app-1",
+      "action": "stores v2 with token 5",
+      "result": "fenced"
+    }
+  ],
+  "without_guards_note": "with the fence and version checks off, the paused app-2 puts v1 back over v2, and app-1 puts v2 back after the v3 invalidation: the cache serves an old version until the TTL ends"
+}

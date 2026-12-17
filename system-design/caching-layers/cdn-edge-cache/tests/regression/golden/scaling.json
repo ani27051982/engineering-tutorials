@@ -1,0 +1,66 @@
+{
+  "hashing": {
+    "keys": 20000,
+    "perServer": {
+      "fra-4": 5190,
+      "fra-2": 4739,
+      "fra-3": 5075,
+      "fra-1": 4996
+    },
+    "addServer": {
+      "ringMovedPct": 20.3,
+      "idealPct": 20,
+      "moduloMovedPct": 80
+    },
+    "serverCrash": {
+      "movedPct": 23.7,
+      "onlyItsKeys": true
+    }
+  },
+  "routing": [
+    {
+      "routing": "random server",
+      "hitPct": 55.2,
+      "originRequests": 8966,
+      "busiestServerPct": 25.4,
+      "objectsCached": 1449,
+      "copiesPerObject": 1.5
+    },
+    {
+      "routing": "consistent hash",
+      "hitPct": 80.3,
+      "originRequests": 3946,
+      "busiestServerPct": 29.5,
+      "objectsCached": 2149,
+      "copiesPerObject": 1
+    }
+  ],
+  "hot": [
+    {
+      "config": "hash, hot key on one server",
+      "hitPct": 77.3,
+      "originRequests": 1818,
+      "busiestServerPct": 50.9,
+      "objectsCached": 1765,
+      "copiesPerObject": 1
+    },
+    {
+      "config": "hash + hot key spread over 2 servers",
+      "hitPct": 76.5,
+      "originRequests": 1881,
+      "busiestServerPct": 37.7,
+      "objectsCached": 1765,
+      "copiesPerObject": 1
+    }
+  ],
+  "crash": {
+    "at": "request 10,000 of 20,000: server fra-2 stops answering",
+    "hitPct": 76.7,
+    "originRequests": 4655,
+    "busiestServerPct": 31.6,
+    "objectsCached": 1866,
+    "copiesPerObject": 1.1,
+    "hitPctAfterCrash": 77.8,
+    "failovers": 1
+  }
+}

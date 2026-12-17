@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1660" viewBox="0 0 1800 1660" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Stampede protection at scale: 100 instances, 20,000 req/s, 1,000 hot keys">
+<title>Stampede protection at scale: 100 instances, 20,000 req/s, 1,000 hot keys</title>
+<rect x="0" y="0" width="1800" height="1660" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Stampede protection at scale: 100 instances, 20,000 req/s, 1,000 hot keys</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Virtual-clock simulations that drive the real engine, store and lease service; numbers read from caching-layers/stampede-protection/tests/regression/golden/.</text>
+<rect x="20" y="140" width="1760" height="460" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Every protection on the same fleet (load_test_simulation.json)</text>
+<text x="40" y="191" font-size="16" fill="#4b5563" xml:space="preserve">100 instances, 20,000 req/s, 1,000 hot keys (Zipf), all written at t = 0 with TTL 10 s, recompute 200 ms, 500 DB connections (2,500 recomputes/s at most), 22 s: two expiry waves.</text>
+<text x="40" y="251" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">configuration</text>
+<text x="380" y="251" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">peak DB queries/s (busiest 100 ms)</text>
+<text x="900" y="251" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 latency</text>
+<text x="1290" y="251" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">stale answers</text>
+<text x="1470" y="251" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">recomputes per expiry</text>
+<text x="40" y="286" font-size="15" fill="#1f2937" xml:space="preserve">none</text>
+<rect x="380" y="270" width="400" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="788" y="285.5" font-size="14" fill="#4b5563" xml:space="preserve">20,920</text>
+<rect x="900" y="270" width="290" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1198" y="285.5" font-size="14" fill="#4b5563" xml:space="preserve">1603.2 ms</text>
+<text x="1290" y="286" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="1470" y="286" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">9.76 (max 548)</text>
+<text x="40" y="324" font-size="15" fill="#1f2937" xml:space="preserve">singleflight</text>
+<rect x="380" y="308" width="312.8" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="700.8" y="323.5" font-size="14" fill="#4b5563" xml:space="preserve">16,360</text>
+<rect x="900" y="308" width="167.6" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1075.6" y="323.5" font-size="14" fill="#4b5563" xml:space="preserve">926.8 ms</text>
+<text x="1290" y="324" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="1470" y="324" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">6.96 (max 100)</text>
+<text x="40" y="362" font-size="15" fill="#1f2937" xml:space="preserve">lease</text>
+<rect x="380" y="346" width="93.1" height="22" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="481.1" y="361.5" font-size="14" fill="#4b5563" xml:space="preserve">4,870</text>
+<rect x="900" y="346" width="26.8" height="22" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="934.8" y="361.5" font-size="14" fill="#4b5563" xml:space="preserve">148 ms</text>
+<text x="1290" y="362" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="1470" y="362" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1.00 (max 1)</text>
+<text x="40" y="400" font-size="15" fill="#1f2937" xml:space="preserve">xfetch (beta 1)</text>
+<rect x="380" y="384" width="53.7" height="22" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="441.7" y="399.5" font-size="14" fill="#4b5563" xml:space="preserve">2,810</text>
+<rect x="900" y="384" width="3" height="22" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="911" y="399.5" font-size="14" fill="#4b5563" xml:space="preserve">1 ms</text>
+<text x="1290" y="400" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="1470" y="400" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1.88 (max 9)</text>
+<text x="40" y="438" font-size="15" fill="#1f2937" xml:space="preserve">stale-while-revalidate</text>
+<rect x="380" y="422" width="312.8" height="22" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="700.8" y="437.5" font-size="14" fill="#4b5563" xml:space="preserve">16,360</text>
+<rect x="900" y="422" width="3" height="22" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="911" y="437.5" font-size="14" fill="#4b5563" xml:space="preserve">1 ms</text>
+<text x="1290" y="438" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">12,238</text>
+<text x="1470" y="438" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">6.96 (max 100)</text>
+<text x="40" y="476" font-size="15" fill="#1f2937" xml:space="preserve">lease + refresh-ahead (top 100)</text>
+<rect x="380" y="460" width="56.2" height="22" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="444.2" y="475.5" font-size="14" fill="#4b5563" xml:space="preserve">2,940</text>
+<rect x="900" y="460" width="3" height="22" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="911" y="475.5" font-size="14" fill="#4b5563" xml:space="preserve">1 ms</text>
+<text x="1290" y="476" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="1470" y="476" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1.00 (max 1)</text>
+<text x="40" y="514" font-size="15" fill="#1f2937" xml:space="preserve">all + jitter</text>
+<rect x="380" y="498" width="10.5" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="398.5" y="513.5" font-size="14" fill="#4b5563" xml:space="preserve">550</text>
+<rect x="900" y="498" width="3" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="911" y="513.5" font-size="14" fill="#4b5563" xml:space="preserve">1 ms</text>
+<text x="1290" y="514" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1,487</text>
+<text x="1470" y="514" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1.00 (max 1)</text>
+<text x="40" y="562" font-size="15" fill="#4b5563" xml:space="preserve">The lease makes it one recompute per expiry for the whole fleet; serving stale takes the wait off the request path; refresh-ahead and jitter take the synchronized expiry away. All together: the lowest peak and a flat tail.</text>
+<rect x="20" y="620" width="1760" height="460" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="648" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">2. Database queries sent per second over time (0.5 s buckets, log scale)</text>
+<polyline points="140,1030 1460,1030" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="140,680 140,1030" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="140,951.8 1460,951.8" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="128" y="955.8" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">10</text>
+<polyline points="140,873.6 1460,873.6" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="128" y="877.6" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">100</text>
+<polyline points="140,795.5 1460,795.5" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="128" y="799.5" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">1,000</text>
+<polyline points="140,717.3 1460,717.3" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="128" y="721.3" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">10,000</text>
+<text x="140" y="1050.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">0 s</text>
+<text x="447" y="1050.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">5 s</text>
+<text x="754" y="1050.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
+<text x="1060.9" y="1050.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">15 s</text>
+<text x="1367.9" y="1050.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">20 s</text>
+<polyline points="140,764.4 1460,764.4" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<rect x="144" y="738.4" width="372.1" height="21" rx="6" fill="#ffffff"/>
+<text x="150" y="753.4" font-size="14" fill="#dc2626" xml:space="preserve">database capacity 2,500/s: above it, queries queue</text>
+<polyline points="140,1030 170.7,1030 201.4,1030 232.1,1030 262.8,1030 293.5,1030 324.2,1030 354.9,1030 385.6,1030 416.3,1030 447,1030 477.7,1030 508.4,1030 539.1,1030 569.8,1030 600.5,1030 631.2,1030 661.9,1030 692.6,1030 723.3,1030 754,713 784.7,756.8 815.3,772.1 846,786.7 876.7,821.7 907.4,861.3 938.1,916.9 968.8,1006.5 999.5,1030 1030.2,1030 1060.9,1030 1091.6,1030 1122.3,1030 1153,1030 1183.7,1030 1214.4,1030 1245.1,1030 1275.8,1030 1306.5,1030 1337.2,1030 1367.9,868.6 1398.6,860.8 1429.3,829.6 1460,737.1" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="140,1030 170.7,1030 201.4,1030 232.1,1030 262.8,1030 293.5,1030 324.2,1030 354.9,1030 385.6,1030 416.3,1030 447,1030 477.7,1030 508.4,1030 539.1,1030 569.8,1030 600.5,1030 631.2,1030 661.9,1030 692.6,1030 723.3,1030 754,720.5 784.7,762.6 815.3,784.9 846,816.8 876.7,859.9 907.4,919.4 938.1,1030 968.8,1030 999.5,1030 1030.2,1030 1060.9,1030 1091.6,1030 1122.3,1030 1153,1030 1183.7,1030 1214.4,1030 1245.1,1030 1275.8,1030 1306.5,1030 1337.2,1030 1367.9,860.8 1398.6,849.1 1429.3,756.5 1460,768.8" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="140,1030 170.7,1030 201.4,1030 232.1,1030 262.8,1030 293.5,1030 324.2,1030 354.9,1030 385.6,1030 416.3,1030 447,1030 477.7,1030 508.4,1030 539.1,1030 569.8,1030 600.5,1030 631.2,1030 661.9,1030 692.6,1030 723.3,1030 754,775.1 784.7,863.2 815.3,912.3 846,959.4 876.7,1006.5 907.4,1030 938.1,1030 968.8,1030 999.5,1030 1030.2,1030 1060.9,1030 1091.6,1030 1122.3,1030 1153,1030 1183.7,1030 1214.4,1030 1245.1,1030 1275.8,1030 1306.5,1030 1337.2,1030 1367.9,794.2 1398.6,806.3 1429.3,853.3 1460,908.3" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="140,1030 170.7,1030 201.4,1030 232.1,1030 262.8,1030 293.5,1030 324.2,1030 354.9,1030 385.6,1030 416.3,1030 447,1030 477.7,1030 508.4,1030 539.1,1030 569.8,1030 600.5,1030 631.2,1030 661.9,897.2 692.6,833.9 723.3,775 754,782.5 784.7,866.3 815.3,919.4 846,1006.5 876.7,982.9 907.4,1030 938.1,1030 968.8,1030 999.5,1030 1030.2,1030 1060.9,1030 1091.6,1030 1122.3,1030 1153,1030 1183.7,1030 1214.4,919.4 1245.1,888.8 1275.8,863.7 1306.5,823.5 1337.2,792.3 1367.9,786.5 1398.6,820.1 1429.3,864.7 1460,916.9" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="140,1030 170.7,1030 201.4,1030 232.1,1030 262.8,1030 293.5,1030 324.2,1030 354.9,1030 385.6,1030 416.3,1030 447,1030 477.7,1030 508.4,1030 539.1,982.9 569.8,903.1 600.5,850.8 631.2,826.4 661.9,819.4 692.6,823.5 723.3,832.7 754,878.8 784.7,1006.5 815.3,1006.5 846,1030 876.7,1030 907.4,1030 938.1,1030 968.8,1030 999.5,1006.5 1030.2,1006.5 1060.9,931.9 1091.6,892.1 1122.3,870.4 1153,850.1 1183.7,832.3 1214.4,830.9 1245.1,832.7 1275.8,837.7 1306.5,851.5 1337.2,887.8 1367.9,916.9 1398.6,959.4 1429.3,969.2 1460,1006.5" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1500,700 1545,700" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1555" y="704" font-size="15" fill="#1f2937" xml:space="preserve">none</text>
+<polyline points="1500,730 1545,730" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1555" y="734" font-size="15" fill="#1f2937" xml:space="preserve">singleflight</text>
+<polyline points="1500,760 1545,760" fill="none" stroke="#7c3aed" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1555" y="764" font-size="15" fill="#1f2937" xml:space="preserve">lease</text>
+<polyline points="1500,790 1545,790" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1555" y="794" font-size="15" fill="#1f2937" xml:space="preserve">xfetch (beta 1)</text>
+<polyline points="1500,820 1545,820" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1555" y="824" font-size="15" fill="#1f2937" xml:space="preserve">all + jitter</text>
+<text x="1500" y="863" font-size="14" fill="#4b5563" xml:space="preserve">Without jitter every key expires at</text>
+<text x="1500" y="882" font-size="14" fill="#4b5563" xml:space="preserve">10 s and 20 s; with it (and XFetch)</text>
+<text x="1500" y="901" font-size="14" fill="#4b5563" xml:space="preserve">the recomputes spread over</text>
+<text x="1500" y="920" font-size="14" fill="#4b5563" xml:space="preserve">seconds.</text>
+<rect x="20" y="1100" width="870" height="480" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="1128" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Fleet size and a slow lock service (instances_simulation.json)</text>
+<text x="40" y="1150" font-size="15" fill="#4b5563" xml:space="preserve">First expiry wave only. Bars: the most recomputes of one key in one expiry.</text>
+<text x="40" y="1188" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">singleflight, 1 instance</text>
+<rect x="40" y="1198" width="3" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="51" y="1213.5" font-size="14" fill="#4b5563" xml:space="preserve">max 1, mean 1.00, p99 115.5 ms</text>
+<text x="40" y="1252" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">singleflight, 10 instances</text>
+<rect x="40" y="1262" width="30" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="78" y="1277.5" font-size="14" fill="#4b5563" xml:space="preserve">max 10, mean 3.60, p99 450.9 ms</text>
+<text x="40" y="1316" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">singleflight, 100 instances</text>
+<rect x="40" y="1326" width="297" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="345" y="1341.5" font-size="14" fill="#4b5563" xml:space="preserve">max 99, mean 6.90, p99 1284.3 ms</text>
+<text x="40" y="1380" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">lease, 100 instances</text>
+<rect x="40" y="1390" width="3" height="22" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="51" y="1405.5" font-size="14" fill="#4b5563" xml:space="preserve">max 1, mean 1.00, p99 127 ms</text>
+<text x="40" y="1444" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">lease, lock service 250 ms</text>
+<rect x="40" y="1454" width="3" height="22" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="51" y="1469.5" font-size="14" fill="#4b5563" xml:space="preserve">max 1, mean 1.00, p99 541 ms</text>
+<text x="40" y="1508" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">lease, lock 250 ms, 50 ms timeout</text>
+<rect x="40" y="1518" width="300" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="348" y="1533.5" font-size="14" fill="#4b5563" xml:space="preserve">max 100, mean 7.68, p99 1528.6 ms, fail-open 7,676</text>
+<rect x="910" y="1100" width="870" height="480" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="1128" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">4. Flush, deploy, warm-up (flush_simulation.json)</text>
+<text x="930" y="1150" font-size="15" fill="#4b5563" xml:space="preserve">The whole cache is emptied at 3 s, or traffic moves to a new empty cluster.</text>
+<text x="930" y="1188" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">flush, none</text>
+<rect x="930" y="1198" width="300" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1238" y="1213.5" font-size="14" fill="#4b5563" xml:space="preserve">peak 20,230/s, p99 1969.6 ms, recovered in 3.9 s</text>
+<text x="930" y="1252" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">flush, singleflight</text>
+<rect x="930" y="1262" width="243.8" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1181.8" y="1277.5" font-size="14" fill="#4b5563" xml:space="preserve">peak 16,440/s, p99 1388.6 ms, recovered in 3.1 s</text>
+<text x="930" y="1316" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">flush, lease</text>
+<rect x="930" y="1326" width="73" height="22" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1011" y="1341.5" font-size="14" fill="#4b5563" xml:space="preserve">peak 4,920/s, p99 148 ms, recovered in 1 s</text>
+<text x="930" y="1380" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">flush, all + jitter</text>
+<rect x="930" y="1390" width="73" height="22" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1011" y="1405.5" font-size="14" fill="#4b5563" xml:space="preserve">peak 4,920/s, p99 148 ms, recovered in 1 s</text>
+<text x="930" y="1444" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">deploy: no warm-up, all traffic at once (all)</text>
+<rect x="930" y="1454" width="75.8" height="22" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1013.8" y="1469.5" font-size="14" fill="#4b5563" xml:space="preserve">peak 5,110/s, p99 148 ms, recovered in 1 s</text>
+<text x="930" y="1508" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">deploy: warm-up 500 keys/s, then 5 s ramp (all)</text>
+<rect x="930" y="1518" width="7.4" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="945.4" y="1533.5" font-size="14" fill="#4b5563" xml:space="preserve">peak 500/s, p99 1 ms, recovered in 0 s</text>
+<rect x="20" y="1596" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1626" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1609" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="182.5" y="1626" font-size="18" fill="#4b5563" xml:space="preserve">none / fail open</text>
+<rect x="352.9" y="1609" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="394.9" y="1626" font-size="18" fill="#4b5563" xml:space="preserve">singleflight</text>
+<rect x="524.4" y="1609" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="566.4" y="1626" font-size="18" fill="#4b5563" xml:space="preserve">lease</text>
+<rect x="644" y="1609" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="686" y="1626" font-size="18" fill="#4b5563" xml:space="preserve">XFetch</text>
+<rect x="777.1" y="1609" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="819.1" y="1626" font-size="18" fill="#4b5563" xml:space="preserve">stale</text>
+<rect x="892.7" y="1609" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="934.7" y="1626" font-size="18" fill="#4b5563" xml:space="preserve">refresh-ahead</text>
+<rect x="1090.4" y="1609" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1132.4" y="1626" font-size="18" fill="#4b5563" xml:space="preserve">all + jitter / warm-up</text>
+</svg>

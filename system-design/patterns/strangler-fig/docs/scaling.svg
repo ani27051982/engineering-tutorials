@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1110" viewBox="0 0 1800 1110" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Running the migration at scale">
+<title>Running the migration at scale</title>
+<rect x="0" y="0" width="1800" height="1110" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Running the migration at scale</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Roll out with an SLO guard and a shadow gate, partition CDC by a key that spreads, repartition behind a barrier, pace the backfill, and size the fleet.</text>
+<rect x="20" y="130" width="1760" height="390" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">1. Staged rollout on a virtual clock (load_test.json)</text>
+<text x="40" y="186" font-size="15" fill="#4b5563" xml:space="preserve">24,024 requests in 1200 s from 5,000 users; orders reads go 1%, 10%, 50%, 100% at 300 s a stage; a bad deploy of orders-svc at 6:30 answers 500 for EUR orders; SLO 99.9%, rollback when burn rate &gt; 14.4 over 300 s and</text>
+<text x="40" y="207" font-size="15" fill="#4b5563" xml:space="preserve">25 s.</text>
+<text x="40" y="244" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">config</text>
+<text x="210" y="244" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">user 5xx</text>
+<text x="330" y="244" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">rollback at</text>
+<text x="470" y="244" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">orders reads end on</text>
+<text x="680" y="244" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">shadow mismatch</text>
+<text x="850" y="244" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">max CDC lag</text>
+<text x="990" y="244" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">added p50</text>
+<text x="1110" y="244" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">added p99</text>
+<text x="1230" y="244" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">user errors from the bug</text>
+<rect x="40" y="262" width="79.5" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="79.7" y="280.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">no-guard</text>
+<text x="210" y="280" font-size="15" fill="#1f2937" xml:space="preserve">669</text>
+<text x="330" y="280" font-size="15" fill="#1f2937" xml:space="preserve">16:30</text>
+<text x="470" y="280" font-size="15" fill="#1f2937" xml:space="preserve">legacy</text>
+<text x="680" y="280" font-size="15" fill="#1f2937" xml:space="preserve">11.38%</text>
+<text x="850" y="280" font-size="15" fill="#1f2937" xml:space="preserve">32.7 s</text>
+<text x="990" y="280" font-size="15" fill="#1f2937" xml:space="preserve">0.33 ms</text>
+<text x="1110" y="280" font-size="15" fill="#1f2937" xml:space="preserve">5.18 ms</text>
+<rect x="1230" y="264" width="379.4" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1617.4" y="279.5" font-size="14" fill="#4b5563" xml:space="preserve">668</text>
+<rect x="40" y="298" width="81.6" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="80.8" y="316.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">burn-rate</text>
+<text x="210" y="316" font-size="15" fill="#1f2937" xml:space="preserve">6</text>
+<text x="330" y="316" font-size="15" fill="#1f2937" xml:space="preserve">6:35</text>
+<text x="470" y="316" font-size="15" fill="#1f2937" xml:space="preserve">legacy</text>
+<text x="680" y="316" font-size="15" fill="#1f2937" xml:space="preserve">14.58%</text>
+<text x="850" y="316" font-size="15" fill="#1f2937" xml:space="preserve">32.7 s</text>
+<text x="990" y="316" font-size="15" fill="#1f2937" xml:space="preserve">0.33 ms</text>
+<text x="1110" y="316" font-size="15" fill="#1f2937" xml:space="preserve">5.18 ms</text>
+<rect x="1230" y="300" width="3" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1241" y="315.5" font-size="14" fill="#4b5563" xml:space="preserve">4</text>
+<rect x="40" y="334" width="106.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="93.1" y="352.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">shadow-gate</text>
+<text x="210" y="352" font-size="15" fill="#1f2937" xml:space="preserve">1</text>
+<text x="330" y="352" font-size="15" fill="#1f2937" xml:space="preserve">none</text>
+<text x="470" y="352" font-size="15" fill="#1f2937" xml:space="preserve">100% on new</text>
+<text x="680" y="352" font-size="15" fill="#1f2937" xml:space="preserve">6.85%</text>
+<text x="850" y="352" font-size="15" fill="#1f2937" xml:space="preserve">32.7 s</text>
+<text x="990" y="352" font-size="15" fill="#1f2937" xml:space="preserve">0.33 ms</text>
+<text x="1110" y="352" font-size="15" fill="#1f2937" xml:space="preserve">5.18 ms</text>
+<rect x="1230" y="336" width="3" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1241" y="351.5" font-size="14" fill="#4b5563" xml:space="preserve">0</text>
+<rect x="40" y="370" width="106.9" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="93.4" y="388.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">shadow-sync</text>
+<text x="210" y="388" font-size="15" fill="#1f2937" xml:space="preserve">1</text>
+<text x="330" y="388" font-size="15" fill="#1f2937" xml:space="preserve">none</text>
+<text x="470" y="388" font-size="15" fill="#1f2937" xml:space="preserve">100% on new</text>
+<text x="680" y="388" font-size="15" fill="#1f2937" xml:space="preserve">6.85%</text>
+<text x="850" y="388" font-size="15" fill="#1f2937" xml:space="preserve">32.7 s</text>
+<text x="990" y="388" font-size="15" fill="#1f2937" xml:space="preserve">0.34 ms</text>
+<text x="1110" y="388" font-size="15" fill="#1f2937" xml:space="preserve">12.96 ms</text>
+<rect x="1230" y="372" width="3" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1241" y="387.5" font-size="14" fill="#4b5563" xml:space="preserve">0</text>
+<text x="40" y="438" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">no-guard, errors among requests on new per stage:</text>
+<rect x="540" y="420" width="109.8" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="594.9" y="438.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">1%: 0% of 39</text>
+<rect x="661.8" y="420" width="158.8" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="741.2" y="438.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">10%: 29.41% of 357</text>
+<rect x="832.5" y="420" width="172.1" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="918.6" y="438.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">50%: 23.26% of 1,505</text>
+<rect x="1016.7" y="420" width="167.7" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1100.5" y="438.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">100%: 23.83% of 894</text>
+<text x="40" y="478" font-size="15" fill="#4b5563" xml:space="preserve">The burn-rate rule rolls back seconds after the bad deploy; the shadow gate rejects the candidate before any user sees it; awaiting the mirror (shadow-sync) puts the new service's latency on every shadowed request. The</text>
+<text x="40" y="499" font-size="15" fill="#4b5563" xml:space="preserve">CDC lag peak is the crash at 12:00.</text>
+<rect x="20" y="550" width="870" height="470" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="578" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">2. Partitioned CDC (scaling.json)</text>
+<text x="40" y="606" font-size="15" fill="#4b5563" xml:space="preserve">20,000 changes at 2,000/s, 1.5 ms each, 30% from one customer</text>
+<text x="40" y="637" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">max CDC lag (log scale)</text>
+<text x="40" y="672" font-size="14" fill="#1f2937" xml:space="preserve">1 by order</text>
+<rect x="200" y="656" width="387.2" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="595.2" y="671.5" font-size="14" fill="#4b5563" xml:space="preserve">20,046 ms, busiest 100%</text>
+<text x="40" y="704" font-size="14" fill="#1f2937" xml:space="preserve">4 by order</text>
+<rect x="200" y="688" width="135.5" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="343.5" y="703.5" font-size="14" fill="#4b5563" xml:space="preserve">32 ms, busiest 27.89%</text>
+<text x="40" y="736" font-size="14" fill="#1f2937" xml:space="preserve">16 by order</text>
+<rect x="200" y="720" width="90" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="298" y="735.5" font-size="14" fill="#4b5563" xml:space="preserve">7 ms, busiest 10.36%</text>
+<text x="40" y="768" font-size="14" fill="#1f2937" xml:space="preserve">4 by customer</text>
+<rect x="200" y="752" width="328.7" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="536.7" y="767.5" font-size="14" fill="#4b5563" xml:space="preserve">4,494 ms, busiest 48.16%</text>
+<text x="40" y="800" font-size="14" fill="#1f2937" xml:space="preserve">16 by customer</text>
+<rect x="200" y="784" width="241.6" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="449.6" y="799.5" font-size="14" fill="#4b5563" xml:space="preserve">484 ms, busiest 34.78%</text>
+<text x="40" y="843" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Going from 4 to 8 partitions mid-stream</text>
+<rect x="40" y="858" width="128.2" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="104.1" y="876.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">no barrier, blind</text>
+<text x="270" y="875" font-size="14" fill="#4b5563" xml:space="preserve">362 reordered, 20 keys wrong</text>
+<rect x="40" y="894" width="162.5" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="121.3" y="912.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">no barrier, versioned</text>
+<text x="270" y="911" font-size="14" fill="#4b5563" xml:space="preserve">362 reordered, 0 keys wrong</text>
+<rect x="40" y="930" width="106.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="93.2" y="948.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">barrier, blind</text>
+<text x="270" y="947" font-size="14" fill="#4b5563" xml:space="preserve">0 reordered, 0 keys wrong, paused 1,813 ms</text>
+<rect x="910" y="550" width="390" height="470" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="928" y="578" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">3. Backfill workers</text>
+<text x="930" y="606" font-size="15" fill="#4b5563" xml:space="preserve">legacy paced at 5,000 rows/s</text>
+<text x="930" y="644" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1 worker</text>
+<rect x="930" y="656" width="200" height="22" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1138" y="671.5" font-size="14" fill="#4b5563" xml:space="preserve">10 s</text>
+<text x="930" y="714" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4 workers</text>
+<rect x="930" y="726" width="80.6" height="22" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1018.6" y="741.5" font-size="14" fill="#4b5563" xml:space="preserve">4.03 s</text>
+<text x="930" y="784" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">16 workers</text>
+<rect x="930" y="796" width="80.8" height="22" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1018.8" y="811.5" font-size="14" fill="#4b5563" xml:space="preserve">4.04 s</text>
+<text x="930" y="854" font-size="15" fill="#4b5563" xml:space="preserve">Past the pace, more workers only queue: 16</text>
+<text x="930" y="875" font-size="15" fill="#4b5563" xml:space="preserve">workers take as long as 4.</text>
+<rect x="1320" y="550" width="460" height="470" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1338" y="578" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">4. Capacity (capacity.json)</text>
+<text x="1340" y="606" font-size="15" fill="#4b5563" xml:space="preserve">3,000 req/s average, peak x3, 5 billion legacy rows,</text>
+<text x="1340" y="627" font-size="15" fill="#4b5563" xml:space="preserve">backfill 20,000 rows/s.</text>
+<text x="1340" y="656" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1x: 9,000 req/s at peak</text>
+<text x="1340" y="680" font-size="14" fill="#4b5563" xml:space="preserve">3 facade instances, 3 CDC partitions</text>
+<text x="1340" y="702" font-size="14" fill="#4b5563" xml:space="preserve">backfill 69.4 h at one pace</text>
+<text x="1340" y="742" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">10x: 90,000 req/s at peak</text>
+<text x="1340" y="766" font-size="14" fill="#4b5563" xml:space="preserve">20 facade instances, 27 CDC partitions</text>
+<text x="1340" y="788" font-size="14" fill="#4b5563" xml:space="preserve">backfill 694.4 h at one pace</text>
+<text x="1340" y="828" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">100x: 900,000 req/s at peak</text>
+<text x="1340" y="852" font-size="14" fill="#4b5563" xml:space="preserve">198 facade instances, 270 CDC partitions</text>
+<text x="1340" y="874" font-size="14" fill="#4b5563" xml:space="preserve">backfill 6944.4 h at one pace</text>
+<rect x="20" y="1046" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1076" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1059" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">safe or fast</text>
+<rect x="314" y="1059" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="356" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">works with a cost</text>
+<rect x="542.6" y="1059" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="584.6" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">bug, outage or hot spot</text>
+<rect x="827.3" y="1059" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="869.3" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">backfill</text>
+<rect x="963.4" y="1059" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1005.4" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">rollout</text>
+<rect x="1092.9" y="1059" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1134.9" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">capacity</text>
+</svg>

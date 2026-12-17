@@ -1,0 +1,44 @@
+{
+  "per_client_key_limit_per_s": 50.0,
+  "per_key_limit_per_s": 500.0,
+  "runs": [
+    {
+      "abuser_sent": 9110,
+      "abuser_served": 9110,
+      "celebrity_sent": 7173,
+      "celebrity_served": 7173,
+      "copies_of_abused_key": 11,
+      "hot_keys": [
+        "celebrity",
+        "item-00042"
+      ],
+      "limit": "none",
+      "rate_limited": 0
+    },
+    {
+      "abuser_sent": 9110,
+      "abuser_served": 1519,
+      "celebrity_sent": 7173,
+      "celebrity_served": 1520,
+      "copies_of_abused_key": 2,
+      "hot_keys": [
+        "celebrity",
+        "item-00042"
+      ],
+      "limit": "per_key",
+      "rate_limited": 13245
+    },
+    {
+      "abuser_sent": 9110,
+      "abuser_served": 169,
+      "celebrity_sent": 7173,
+      "celebrity_served": 7173,
+      "copies_of_abused_key": 1,
+      "hot_keys": [
+        "celebrity"
+      ],
+      "limit": "per_client_key",
+      "rate_limited": 8941
+    }
+  ]
+}

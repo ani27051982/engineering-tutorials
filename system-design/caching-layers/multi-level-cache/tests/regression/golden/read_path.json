@@ -1,0 +1,152 @@
+{
+  "fleet": {
+    "catalog": 100,
+    "instances": 3,
+    "l1": "w-tinylfu, 1,000 entries, TTL 10 s",
+    "l2": "3 nodes, 2 copies"
+  },
+  "l2_owners": {
+    "42": [
+      1,
+      2
+    ],
+    "500": [
+      2,
+      1
+    ]
+  },
+  "reads": [
+    {
+      "db_reads_so_far": 1,
+      "instance": 0,
+      "key": 42,
+      "l2_requests": 4,
+      "modelled_latency_us": 3302,
+      "op": "GET",
+      "source": "db",
+      "t_ms": 0,
+      "value": "item-42 v1",
+      "version": 1
+    },
+    {
+      "db_reads_so_far": 1,
+      "instance": 0,
+      "key": 42,
+      "l2_requests": 0,
+      "modelled_latency_us": 2,
+      "op": "GET",
+      "source": "l1",
+      "t_ms": 1,
+      "value": "item-42 v1",
+      "version": 1
+    },
+    {
+      "db_reads_so_far": 1,
+      "instance": 1,
+      "key": 42,
+      "l2_requests": 1,
+      "modelled_latency_us": 402,
+      "op": "GET",
+      "source": "l2",
+      "t_ms": 2,
+      "value": "item-42 v1",
+      "version": 1
+    },
+    {
+      "db_reads_so_far": 2,
+      "instance": 0,
+      "key": 500,
+      "l2_requests": 4,
+      "modelled_latency_us": 3302,
+      "op": "GET",
+      "source": "db",
+      "t_ms": 3,
+      "value": "(not found)",
+      "version": 0
+    },
+    {
+      "db_reads_so_far": 2,
+      "instance": 0,
+      "key": 500,
+      "l2_requests": 0,
+      "modelled_latency_us": 2,
+      "op": "GET",
+      "source": "l1",
+      "t_ms": 4,
+      "value": "(not found)",
+      "version": 0
+    },
+    {
+      "db_reads_so_far": 2,
+      "instance": 2,
+      "key": 500,
+      "l2_requests": 1,
+      "modelled_latency_us": 402,
+      "op": "GET",
+      "source": "l2",
+      "t_ms": 5,
+      "value": "(not found)",
+      "version": 0
+    },
+    {
+      "db_reads_so_far": 2,
+      "instance": 1,
+      "key": 42,
+      "l2_requests": 1,
+      "modelled_latency_us": 402,
+      "op": "GET",
+      "source": "l2",
+      "t_ms": 7,
+      "value": "item-42 v2",
+      "version": 2
+    },
+    {
+      "db_reads_so_far": 2,
+      "instance": 0,
+      "key": 42,
+      "l2_requests": 0,
+      "modelled_latency_us": 2,
+      "op": "GET",
+      "source": "l1",
+      "t_ms": 8,
+      "value": "item-42 v2",
+      "version": 2
+    },
+    {
+      "db_reads_so_far": 2,
+      "instance": 0,
+      "key": 500,
+      "l2_requests": 1,
+      "modelled_latency_us": 402,
+      "op": "GET",
+      "source": "l2",
+      "t_ms": 10,
+      "value": "item-500 created",
+      "version": 1
+    }
+  ],
+  "totals": {
+    "db_reads": 2,
+    "from_db": 2,
+    "from_l1": 3,
+    "from_l2": 4,
+    "l2_requests": 16
+  },
+  "writes": [
+    {
+      "instance": 0,
+      "invalidations_lost": 0,
+      "key": 42,
+      "op": "PUT",
+      "t_ms": 6,
+      "version": 2
+    },
+    {
+      "instance": 2,
+      "key": 500,
+      "op": "PUT",
+      "t_ms": 9,
+      "version": 1
+    }
+  ]
+}

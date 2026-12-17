@@ -1,0 +1,348 @@
+{
+  "counter": [
+    {
+      "aggregate_every_ms": 200.0,
+      "aggregations": 15,
+      "busiest_utilisation": 4.93,
+      "count_behind": {
+        "max": 232,
+        "mean": 97.3
+      },
+      "count_reads": 592,
+      "counter_shards": 1,
+      "like_latency_ms": {
+        "p50": 51.854,
+        "p95": 51.989,
+        "p99": 51.997
+      },
+      "likes_counted": 3046,
+      "likes_lost": 11736,
+      "likes_sent": 14782,
+      "loss_rate": 0.79394,
+      "name": "one counter",
+      "nodes_used": 1
+    },
+    {
+      "aggregate_every_ms": 200.0,
+      "aggregations": 15,
+      "busiest_utilisation": 1.27,
+      "count_behind": {
+        "max": 971,
+        "mean": 387.6
+      },
+      "count_reads": 592,
+      "counter_shards": 4,
+      "like_latency_ms": {
+        "p50": 50.325,
+        "p95": 51.879,
+        "p99": 51.976
+      },
+      "likes_counted": 12139,
+      "likes_lost": 2643,
+      "likes_sent": 14782,
+      "loss_rate": 0.1788,
+      "name": "sharded counter, 4 sub-counters",
+      "nodes_used": 4
+    },
+    {
+      "aggregate_every_ms": 200.0,
+      "aggregations": 15,
+      "busiest_utilisation": 0.34,
+      "count_behind": {
+        "max": 1017,
+        "mean": 476.0
+      },
+      "count_reads": 592,
+      "counter_shards": 16,
+      "like_latency_ms": {
+        "p50": 2.0,
+        "p95": 3.127,
+        "p99": 3.942
+      },
+      "likes_counted": 14782,
+      "likes_lost": 0,
+      "likes_sent": 14782,
+      "loss_rate": 0.0,
+      "name": "sharded counter, 16 sub-counters",
+      "nodes_used": 16
+    }
+  ],
+  "reads": [
+    {
+      "busiest_utilisation": 5.27,
+      "celebrity_errors": 15510,
+      "celebrity_latency_ms": {
+        "p50": 51.862,
+        "p95": 51.99,
+        "p99": 51.998
+      },
+      "celebrity_reads": 19181,
+      "celebrity_writes": 10,
+      "coalesced": 0,
+      "config": {
+        "coalescing": false,
+        "near_cache": false,
+        "splitting": false
+      },
+      "copies": 1,
+      "copy_update_failures": 19,
+      "detected_after_ms": 104.0,
+      "error_rate": 0.39505,
+      "errors": 16995,
+      "latency_ms": {
+        "p50": 2.0,
+        "p95": 51.923,
+        "p99": 51.987
+      },
+      "name": "no mitigation",
+      "near_hits": 0,
+      "node_load_per_s": {
+        "max": 5274.5,
+        "max_over_mean": 7.8,
+        "mean": 676.5
+      },
+      "origin_reads": 16,
+      "reads": 43020,
+      "stale_ms": {
+        "max": 1645.0,
+        "p99": 1230.9
+      },
+      "stale_reads": 504,
+      "stale_share": 0.01937,
+      "throughput_per_s": 6506.2
+    },
+    {
+      "busiest_utilisation": 1.09,
+      "celebrity_errors": 172,
+      "celebrity_latency_ms": {
+        "p50": 27.108,
+        "p95": 49.642,
+        "p99": 51.465
+      },
+      "celebrity_reads": 19181,
+      "celebrity_writes": 10,
+      "coalesced": 16699,
+      "config": {
+        "coalescing": true,
+        "near_cache": false,
+        "splitting": false
+      },
+      "copies": 1,
+      "copy_update_failures": 2,
+      "detected_after_ms": 104.0,
+      "error_rate": 0.00723,
+      "errors": 311,
+      "latency_ms": {
+        "p50": 3.145,
+        "p95": 48.672,
+        "p99": 51.328
+      },
+      "name": "request coalescing only",
+      "near_hits": 0,
+      "node_load_per_s": {
+        "max": 1089.8,
+        "max_over_mean": 2.63,
+        "mean": 415.0
+      },
+      "origin_reads": 3,
+      "reads": 43020,
+      "stale_ms": {
+        "max": 55.7,
+        "p99": 44.6
+      },
+      "stale_reads": 958,
+      "stale_share": 0.02243,
+      "throughput_per_s": 10677.2
+    },
+    {
+      "busiest_utilisation": 0.55,
+      "celebrity_errors": 5,
+      "celebrity_latency_ms": {
+        "p50": 0.02,
+        "p95": 0.02,
+        "p99": 31.602
+      },
+      "celebrity_reads": 19181,
+      "celebrity_writes": 10,
+      "coalesced": 417,
+      "config": {
+        "coalescing": true,
+        "near_cache": true,
+        "splitting": false
+      },
+      "copies": 1,
+      "copy_update_failures": 0,
+      "detected_after_ms": 104.0,
+      "error_rate": 0.00021,
+      "errors": 9,
+      "latency_ms": {
+        "p50": 2.0,
+        "p95": 3.435,
+        "p99": 17.949
+      },
+      "name": "near cache (500 ms TTL)",
+      "near_hits": 18441,
+      "node_load_per_s": {
+        "max": 549.5,
+        "max_over_mean": 1.44,
+        "mean": 381.2
+      },
+      "origin_reads": 1,
+      "reads": 43020,
+      "stale_ms": {
+        "max": 519.2,
+        "p99": 473.0
+      },
+      "stale_reads": 9659,
+      "stale_share": 0.22457,
+      "throughput_per_s": 10752.8
+    },
+    {
+      "busiest_utilisation": 0.83,
+      "celebrity_errors": 35,
+      "celebrity_latency_ms": {
+        "p50": 2.925,
+        "p95": 19.789,
+        "p99": 42.088
+      },
+      "celebrity_reads": 19181,
+      "celebrity_writes": 10,
+      "coalesced": 1825,
+      "config": {
+        "coalescing": true,
+        "near_cache": false,
+        "splitting": true
+      },
+      "copies": 15,
+      "copy_update_failures": 0,
+      "detected_after_ms": 104.0,
+      "error_rate": 0.00119,
+      "errors": 51,
+      "latency_ms": {
+        "p50": 2.772,
+        "p95": 14.182,
+        "p99": 37.046
+      },
+      "name": "key splitting (adaptive copies)",
+      "near_hits": 0,
+      "node_load_per_s": {
+        "max": 834.2,
+        "max_over_mean": 1.28,
+        "mean": 649.3
+      },
+      "origin_reads": 16,
+      "reads": 43020,
+      "stale_ms": {
+        "max": 27.6,
+        "p99": 27.6
+      },
+      "stale_reads": 55,
+      "stale_share": 0.00128,
+      "throughput_per_s": 10742.2
+    },
+    {
+      "busiest_utilisation": 0.5,
+      "celebrity_errors": 15,
+      "celebrity_latency_ms": {
+        "p50": 0.02,
+        "p95": 0.02,
+        "p99": 30.8
+      },
+      "celebrity_reads": 19181,
+      "celebrity_writes": 10,
+      "coalesced": 394,
+      "config": {
+        "coalescing": true,
+        "near_cache": true,
+        "splitting": true
+      },
+      "copies": 15,
+      "copy_update_failures": 0,
+      "detected_after_ms": 104.0,
+      "error_rate": 0.00051,
+      "errors": 22,
+      "latency_ms": {
+        "p50": 2.0,
+        "p95": 3.382,
+        "p99": 16.561
+      },
+      "name": "near cache + key splitting",
+      "near_hits": 18431,
+      "node_load_per_s": {
+        "max": 504.5,
+        "max_over_mean": 1.32,
+        "mean": 383.6
+      },
+      "origin_reads": 13,
+      "reads": 43020,
+      "stale_ms": {
+        "max": 460.8,
+        "p99": 422.5
+      },
+      "stale_reads": 9403,
+      "stale_share": 0.21868,
+      "throughput_per_s": 10749.5
+    },
+    {
+      "busiest_utilisation": 0.52,
+      "celebrity_errors": 4,
+      "celebrity_latency_ms": {
+        "p50": 2.0,
+        "p95": 4.418,
+        "p99": 33.119
+      },
+      "celebrity_reads": 19181,
+      "celebrity_writes": 10,
+      "coalesced": 5500,
+      "config": {
+        "coalescing": true,
+        "hot_replicas": 7,
+        "near_cache": false,
+        "splitting": false
+      },
+      "copies": 1,
+      "copy_update_failures": 0,
+      "detected_after_ms": 104.0,
+      "error_rate": 0.00016,
+      "errors": 7,
+      "latency_ms": {
+        "p50": 2.0,
+        "p95": 3.844,
+        "p99": 19.951
+      },
+      "name": "read replicas for the hot shard (7)",
+      "near_hits": 0,
+      "node_load_per_s": {
+        "max": 522.8,
+        "max_over_mean": 1.38,
+        "mean": 379.5
+      },
+      "origin_reads": 1,
+      "reads": 43020,
+      "stale_ms": {
+        "max": 38.9,
+        "p99": 30.9
+      },
+      "stale_reads": 831,
+      "stale_share": 0.01932,
+      "throughput_per_s": 10753.2
+    }
+  ],
+  "workload": {
+    "app_nodes": 32,
+    "background_rate_per_s": 6000.0,
+    "background_write_share": 0.01,
+    "celebrity_factor": 50.0,
+    "celebrity_rate_per_s": 4818.3,
+    "celebrity_start_ms": 2000.0,
+    "celebrity_writes_per_s": 2.0,
+    "duration_ms": 6000.0,
+    "hot_threshold_per_s": 200.0,
+    "keys": 20000,
+    "node_capacity_per_s": 1000.0,
+    "nodes": 16,
+    "seed": 11,
+    "top_key_rate_per_s": 96.4,
+    "zipf_s": 0.7
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "assumptions": {
+    "avgRequestsPerSec": 3000,
+    "peakFactor": 3,
+    "writeShare": 0.1,
+    "readShadowShare": 0.1,
+    "facadeCpuMsPerRequest": 0.5,
+    "facadeCpuMsPerMirror": 0.3,
+    "coresPerInstance": 4,
+    "targetUtilisation": 0.6,
+    "minInstances": 3,
+    "requestBytes": 600,
+    "responseBytes": 1800,
+    "legacyRows": 5000000000,
+    "legacyRowBytes": 1200,
+    "newRowBytes": 900,
+    "backfillRowsPerSec": 20000,
+    "checksumRowsPerSec": 200000,
+    "cdcEventsPerSecPerPartition": 1000,
+    "cdcCatchUpMinutes": 15,
+    "cdcOutageMinutes": 30,
+    "cdcEventBytes": 1500,
+    "cdcRetentionDays": 7,
+    "logBytesPerRequest": 400
+  },
+  "at": [
+    {
+      "multiplier": 1,
+      "requestsPerSecPeak": 9000,
+      "mirrorsPerSecPeak": 810,
+      "facadeInstances": 3,
+      "facadeInstancesWithoutShadow": 3,
+      "egressMBps": 16.2,
+      "shadowExtraMBps": 1.9,
+      "writesPerSecPeak": 900,
+      "cdcPartitions": {
+        "steady": 1,
+        "forCatchUp": 3
+      },
+      "cdcLogGBPerDay": 38.9,
+      "cdcRetainedTB": 0.3,
+      "backfill": {
+        "rows": 5000000000,
+        "legacyTB": 6,
+        "newTB": 4.5,
+        "hoursAtOnePace": 69.4,
+        "checksumHours": 6.9
+      },
+      "ordersPerDay": 15552000,
+      "newStoreGBPerDay": 14,
+      "logsGBPerDay": 103.7
+    },
+    {
+      "multiplier": 10,
+      "requestsPerSecPeak": 90000,
+      "mirrorsPerSecPeak": 8100,
+      "facadeInstances": 20,
+      "facadeInstancesWithoutShadow": 19,
+      "egressMBps": 162,
+      "shadowExtraMBps": 19.4,
+      "writesPerSecPeak": 9000,
+      "cdcPartitions": {
+        "steady": 9,
+        "forCatchUp": 27
+      },
+      "cdcLogGBPerDay": 388.8,
+      "cdcRetainedTB": 2.7,
+      "backfill": {
+        "rows": 50000000000,
+        "legacyTB": 60,
+        "newTB": 45,
+        "hoursAtOnePace": 694.4,
+        "checksumHours": 69.4
+      },
+      "ordersPerDay": 155520000,
+      "newStoreGBPerDay": 140,
+      "logsGBPerDay": 1036.8
+    },
+    {
+      "multiplier": 100,
+      "requestsPerSecPeak": 900000,
+      "mirrorsPerSecPeak": 81000,
+      "facadeInstances": 198,
+      "facadeInstancesWithoutShadow": 188,
+      "egressMBps": 1620,
+      "shadowExtraMBps": 194.4,
+      "writesPerSecPeak": 90000,
+      "cdcPartitions": {
+        "steady": 90,
+        "forCatchUp": 270
+      },
+      "cdcLogGBPerDay": 3888,
+      "cdcRetainedTB": 27.2,
+      "backfill": {
+        "rows": 500000000000,
+        "legacyTB": 600,
+        "newTB": 450,
+        "hoursAtOnePace": 6944.4,
+        "checksumHours": 694.4
+      },
+      "ordersPerDay": 1555200000,
+      "newStoreGBPerDay": 1399.7,
+      "logsGBPerDay": 10368
+    }
+  ]
+}

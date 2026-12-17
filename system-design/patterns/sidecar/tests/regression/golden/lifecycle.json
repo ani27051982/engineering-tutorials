@@ -1,0 +1,59 @@
+{
+  "shutdown": [
+    {
+      "app_exit_ms": 6500,
+      "completed": 15,
+      "failed": 6,
+      "policy": "exit immediately",
+      "refused_at_connect": 20,
+      "sidecar_exit_ms": 0
+    },
+    {
+      "app_exit_ms": 6500,
+      "completed": 40,
+      "failed": 1,
+      "policy": "fixed drain 5 s",
+      "refused_at_connect": 0,
+      "sidecar_exit_ms": 5000
+    },
+    {
+      "app_exit_ms": 6500,
+      "completed": 41,
+      "failed": 0,
+      "policy": "drain until the app is done (max 30 s)",
+      "refused_at_connect": 0,
+      "sidecar_exit_ms": 6500
+    }
+  ],
+  "startup": [
+    {
+      "app_restarts": 1,
+      "events": [
+        "0 ms: pod scheduled; sidecar starts",
+        "0 ms: app container starts",
+        "400 ms: app fetch: 503 NC (sidecar has no config)",
+        "600 ms: app fetch: 503 NC (sidecar has no config)",
+        "800 ms: app fetch: 503 NC (sidecar has no config)",
+        "800 ms: app exits: cannot load settings",
+        "1500 ms: sidecar ready (first config ACKed)",
+        "10800 ms: app container starts",
+        "11200 ms: app fetch of its settings: 200, serving"
+      ],
+      "failed_calls": 3,
+      "order": "concurrent",
+      "serving_at_ms": 11200
+    },
+    {
+      "app_restarts": 0,
+      "events": [
+        "0 ms: pod scheduled; sidecar starts",
+        "1500 ms: app container starts",
+        "1500 ms: sidecar ready (first config ACKed)",
+        "1900 ms: app fetch of its settings: 200, serving"
+      ],
+      "failed_calls": 0,
+      "order": "hold app until sidecar ready",
+      "serving_at_ms": 1900
+    }
+  ]
+}

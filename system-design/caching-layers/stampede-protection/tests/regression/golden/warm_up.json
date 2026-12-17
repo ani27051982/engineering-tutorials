@@ -1,0 +1,80 @@
+{
+  "ramp_share_every_2s": [
+    0,
+    0,
+    0,
+    0.5,
+    1,
+    1,
+    1
+  ],
+  "runs": [
+    {
+      "name": "cold, no protection: all traffic moves at 2 s",
+      "db_qps_per_second": [
+        0,
+        0,
+        940,
+        338,
+        151,
+        50,
+        13,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "db_queries": 1492,
+      "peak_db_qps": 2200,
+      "max_db_queue": 779,
+      "p99_ms": 3128.1,
+      "max_ms": 3287.4
+    },
+    {
+      "name": "cold, all protections: all traffic moves at 2 s",
+      "db_qps_per_second": [
+        0,
+        0,
+        188,
+        11,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "db_queries": 200,
+      "peak_db_qps": 690,
+      "max_db_queue": 61,
+      "p99_ms": 202,
+      "max_ms": 452.1
+    },
+    {
+      "name": "warm-up 100 keys/s from 2 s, then ramp 4 s to 8 s (all)",
+      "db_qps_per_second": [
+        0,
+        0,
+        100,
+        99,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "db_queries": 200,
+      "peak_db_qps": 100,
+      "max_db_queue": 0,
+      "p99_ms": 1,
+      "max_ms": 1
+    }
+  ],
+  "setup": "10 instances, 2,000 req/s, 200 keys (Zipf s = 1), recompute 200 ms, 50 database connections (250 recomputes/s); the old cluster is warm, the new one empty"
+}

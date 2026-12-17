@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1150" viewBox="0 0 1800 1150" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Hot keys at scale: a celebrity, a hot counter, an abuser">
+<title>Hot keys at scale: a celebrity, a hot counter, an abuser</title>
+<rect x="0" y="0" width="1800" height="1150" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Hot keys at scale: a celebrity, a hot counter, an abuser</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">caching-layers/hot-keys/ (Python 3.12). Numbers from load_simulation.json, counters.json and rate_limiting.json (virtual clock, deterministic).</text>
+<rect x="20" y="140" width="1760" height="500" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">1. Load test on a virtual clock: 6,000 reads/s Zipf + a celebrity at 4,818/s from t = 2 s, 16 nodes x 1,000 ops/s</text>
+<text x="40" y="200" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">configuration</text>
+<text x="420" y="200" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">errors</text>
+<text x="520" y="200" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">detect</text>
+<text x="620" y="200" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">copies</text>
+<text x="720" y="200" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">stale</text>
+<text x="840" y="200" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">busiest node (line = full)</text>
+<text x="1300" y="200" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">read latency, log scale</text>
+<text x="40" y="236" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">no mitigation</text>
+<text x="420" y="236" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">39.51%</text>
+<text x="520" y="236" font-size="15" fill="#1f2937" xml:space="preserve">104 ms</text>
+<text x="620" y="236" font-size="15" fill="#1f2937" xml:space="preserve">1</text>
+<text x="720" y="236" font-size="15" fill="#1f2937" xml:space="preserve">1.9%</text>
+<rect x="840" y="222" width="421.6" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1269.6" y="237" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">5.27</text>
+<polyline points="1300,233 1740,233" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1553.1" cy="233" r="7" fill="#059669"/>
+<circle cx="1708.7" cy="233" r="7" fill="#d97706"/>
+<circle cx="1708.7" cy="233" r="7" fill="#dc2626"/>
+<text x="40" y="292" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">request coalescing only</text>
+<text x="420" y="292" font-size="15" fill="#1f2937" xml:space="preserve">0.72%</text>
+<text x="520" y="292" font-size="15" fill="#1f2937" xml:space="preserve">104 ms</text>
+<text x="620" y="292" font-size="15" fill="#1f2937" xml:space="preserve">1</text>
+<text x="720" y="292" font-size="15" fill="#1f2937" xml:space="preserve">2.2%</text>
+<rect x="840" y="278" width="87.2" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="935.2" y="293" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">1.09</text>
+<polyline points="1300,289 1740,289" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1574.7" cy="289" r="7" fill="#059669"/>
+<circle cx="1705.6" cy="289" r="7" fill="#d97706"/>
+<circle cx="1708.1" cy="289" r="7" fill="#dc2626"/>
+<text x="40" y="348" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">near cache (500 ms TTL)</text>
+<text x="420" y="348" font-size="15" fill="#1f2937" xml:space="preserve">0.02%</text>
+<text x="520" y="348" font-size="15" fill="#1f2937" xml:space="preserve">104 ms</text>
+<text x="620" y="348" font-size="15" fill="#1f2937" xml:space="preserve">1</text>
+<text x="720" y="348" font-size="15" fill="#1f2937" xml:space="preserve">22.5%</text>
+<rect x="840" y="334" width="44" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="932" y="349" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">0.55</text>
+<polyline points="1300,345 1740,345" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1553.1" cy="345" r="7" fill="#059669"/>
+<circle cx="1579" cy="345" r="7" fill="#d97706"/>
+<circle cx="1657.9" cy="345" r="7" fill="#dc2626"/>
+<text x="40" y="404" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">key splitting (adaptive copies)</text>
+<text x="420" y="404" font-size="15" fill="#1f2937" xml:space="preserve">0.12%</text>
+<text x="520" y="404" font-size="15" fill="#1f2937" xml:space="preserve">104 ms</text>
+<text x="620" y="404" font-size="15" fill="#1f2937" xml:space="preserve">15</text>
+<text x="720" y="404" font-size="15" fill="#1f2937" xml:space="preserve">0.1%</text>
+<rect x="840" y="390" width="66.4" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="932" y="405" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">0.83</text>
+<polyline points="1300,401 1740,401" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1568.7" cy="401" r="7" fill="#059669"/>
+<circle cx="1646.7" cy="401" r="7" fill="#d97706"/>
+<circle cx="1692.6" cy="401" r="7" fill="#dc2626"/>
+<text x="40" y="460" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">near cache + key splitting</text>
+<text x="420" y="460" font-size="15" fill="#1f2937" xml:space="preserve">0.05%</text>
+<text x="520" y="460" font-size="15" fill="#1f2937" xml:space="preserve">104 ms</text>
+<text x="620" y="460" font-size="15" fill="#1f2937" xml:space="preserve">15</text>
+<text x="720" y="460" font-size="15" fill="#1f2937" xml:space="preserve">21.9%</text>
+<rect x="840" y="446" width="40" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="932" y="461" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">0.50</text>
+<polyline points="1300,457 1740,457" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1553.1" cy="457" r="7" fill="#059669"/>
+<circle cx="1578.2" cy="457" r="7" fill="#d97706"/>
+<circle cx="1654.1" cy="457" r="7" fill="#dc2626"/>
+<text x="40" y="516" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">read replicas for the hot shard (7)</text>
+<text x="420" y="516" font-size="15" fill="#1f2937" xml:space="preserve">0.02%</text>
+<text x="520" y="516" font-size="15" fill="#1f2937" xml:space="preserve">104 ms</text>
+<text x="620" y="516" font-size="15" fill="#1f2937" xml:space="preserve">1</text>
+<text x="720" y="516" font-size="15" fill="#1f2937" xml:space="preserve">1.9%</text>
+<rect x="840" y="502" width="41.6" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="932" y="517" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">0.52</text>
+<polyline points="1300,513 1740,513" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1553.1" cy="513" r="7" fill="#059669"/>
+<circle cx="1584.3" cy="513" r="7" fill="#d97706"/>
+<circle cx="1663" cy="513" r="7" fill="#dc2626"/>
+<polyline points="920,212 920,538" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1300" y="552.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">0.01</text>
+<text x="1410" y="552.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">0.1</text>
+<text x="1520" y="552.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">1 ms</text>
+<text x="1630" y="552.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">10</text>
+<text x="1740" y="552.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">100 ms</text>
+<text x="40" y="592" font-size="15" fill="#4b5563" xml:space="preserve">No mitigation: 40% of reads shed, node load max/mean 7.8. Near cache + splitting: 0.05% after 104 ms of detection, max/mean 1.32; the near cache's price is stale reads up to its TTL. Markers: green p50, amber p95, red</text>
+<text x="40" y="614" font-size="15" fill="#4b5563" xml:space="preserve">p99.</text>
+<rect x="20" y="660" width="1040" height="400" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="688" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. A hot write key: 5,000 likes/s on one counter</text>
+<text x="40" y="718" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">configuration</text>
+<text x="420" y="718" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">lost</text>
+<text x="530" y="718" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">busiest node</text>
+<text x="800" y="718" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">like p99</text>
+<text x="930" y="718" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">likes behind</text>
+<text x="40" y="754" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">one counter</text>
+<text x="420" y="754" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">79.4%</text>
+<rect x="530" y="740" width="197.2" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="735.2" y="755" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">4.93</text>
+<text x="800" y="754" font-size="15" fill="#1f2937" xml:space="preserve">52.0 ms</text>
+<text x="930" y="754" font-size="15" fill="#1f2937" xml:space="preserve">97</text>
+<text x="40" y="800" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">sharded, 4 sub-counters</text>
+<text x="420" y="800" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">17.9%</text>
+<rect x="530" y="786" width="50.8" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="588.8" y="801" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">1.27</text>
+<text x="800" y="800" font-size="15" fill="#1f2937" xml:space="preserve">52.0 ms</text>
+<text x="930" y="800" font-size="15" fill="#1f2937" xml:space="preserve">388</text>
+<text x="40" y="846" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">sharded, 16 sub-counters</text>
+<text x="420" y="846" font-size="15" fill="#059669" xml:space="preserve">0.0%</text>
+<rect x="530" y="832" width="13.6" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="551.6" y="847" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">0.34</text>
+<text x="800" y="846" font-size="15" fill="#1f2937" xml:space="preserve">3.9 ms</text>
+<text x="930" y="846" font-size="15" fill="#1f2937" xml:space="preserve">476</text>
+<text x="40" y="904" font-size="15" fill="#4b5563" xml:space="preserve">Read-modify-write from two servers lost 281 of 2,000 likes; an atomic INCR lost 0.</text>
+<text x="40" y="926" font-size="15" fill="#4b5563" xml:space="preserve">Aggregate every 50 ms: 120 behind, 320 reads/s, 200 ms: 495 behind, 80 reads/s, 1,000 ms: 2,495 behind, 16 reads/s.</text>
+<rect x="1080" y="660" width="700" height="400" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1098" y="688" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">3. One client, one key, 3,000 reads/s</text>
+<text x="1100" y="718" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">share served: abuser vs celebrity fans</text>
+<text x="1100" y="759" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">no limit</text>
+<text x="1100" y="785" font-size="14" fill="#4b5563" xml:space="preserve">abuser</text>
+<rect x="1170" y="772" width="360" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="1538" y="786" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">100%</text>
+<text x="1100" y="811" font-size="14" fill="#4b5563" xml:space="preserve">fans</text>
+<rect x="1170" y="798" width="360" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1538" y="812" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">100%</text>
+<text x="1100" y="851" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">per key 500/s</text>
+<text x="1100" y="877" font-size="14" fill="#4b5563" xml:space="preserve">abuser</text>
+<rect x="1170" y="864" width="60" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1238" y="878" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">17%</text>
+<text x="1100" y="903" font-size="14" fill="#4b5563" xml:space="preserve">fans</text>
+<rect x="1170" y="890" width="76.3" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="1254.3" y="904" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">21%</text>
+<text x="1100" y="943" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">per (client, key) 50/s</text>
+<text x="1100" y="969" font-size="14" fill="#4b5563" xml:space="preserve">abuser</text>
+<rect x="1170" y="956" width="6.7" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1184.7" y="970" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">2%</text>
+<text x="1100" y="995" font-size="14" fill="#4b5563" xml:space="preserve">fans</text>
+<rect x="1170" y="982" width="360" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1538" y="996" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">100%</text>
+<text x="1100" y="1033" font-size="14" fill="#4b5563" xml:space="preserve">A per-key limit also refuses legitimate heat; limit the pair.</text>
+<rect x="20" y="1086" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1116" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1099" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1116" font-size="18" fill="#4b5563" xml:space="preserve">within capacity, fresh, served</text>
+<rect x="477.9" y="1099" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="519.9" y="1116" font-size="18" fill="#4b5563" xml:space="preserve">busy</text>
+<rect x="592.7" y="1099" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="634.7" y="1116" font-size="18" fill="#4b5563" xml:space="preserve">overloaded, lost or refused</text>
+<rect x="907.3" y="1099" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="949.3" y="1116" font-size="18" fill="#4b5563" xml:space="preserve">load test</text>
+</svg>

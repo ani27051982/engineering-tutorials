@@ -1,0 +1,163 @@
+{
+  "cycles": [
+    {
+      "rate_per_s": 10,
+      "beta": 0.5,
+      "cycles": 50,
+      "recomputes_per_cycle": 2.78,
+      "refreshed_before_expiry_pct": 72,
+      "mean_lead_ms": 67,
+      "requests_that_found_it_expired": 83
+    },
+    {
+      "rate_per_s": 10,
+      "beta": 1,
+      "cycles": 50,
+      "recomputes_per_cycle": 2.06,
+      "refreshed_before_expiry_pct": 88,
+      "mean_lead_ms": 275,
+      "requests_that_found_it_expired": 33
+    },
+    {
+      "rate_per_s": 10,
+      "beta": 2,
+      "cycles": 50,
+      "recomputes_per_cycle": 1.7,
+      "refreshed_before_expiry_pct": 100,
+      "mean_lead_ms": 761,
+      "requests_that_found_it_expired": 2
+    },
+    {
+      "rate_per_s": 100,
+      "beta": 0.5,
+      "cycles": 50,
+      "recomputes_per_cycle": 6.74,
+      "refreshed_before_expiry_pct": 100,
+      "mean_lead_ms": 120,
+      "requests_that_found_it_expired": 52
+    },
+    {
+      "rate_per_s": 100,
+      "beta": 1,
+      "cycles": 50,
+      "recomputes_per_cycle": 2.58,
+      "refreshed_before_expiry_pct": 100,
+      "mean_lead_ms": 639,
+      "requests_that_found_it_expired": 0
+    },
+    {
+      "rate_per_s": 100,
+      "beta": 2,
+      "cycles": 50,
+      "recomputes_per_cycle": 1.7,
+      "refreshed_before_expiry_pct": 100,
+      "mean_lead_ms": 1692,
+      "requests_that_found_it_expired": 0
+    },
+    {
+      "rate_per_s": 1000,
+      "beta": 0.5,
+      "cycles": 50,
+      "recomputes_per_cycle": 7.58,
+      "refreshed_before_expiry_pct": 100,
+      "mean_lead_ms": 367,
+      "requests_that_found_it_expired": 0
+    },
+    {
+      "rate_per_s": 1000,
+      "beta": 1,
+      "cycles": 50,
+      "recomputes_per_cycle": 3.06,
+      "refreshed_before_expiry_pct": 100,
+      "mean_lead_ms": 1126,
+      "requests_that_found_it_expired": 0
+    },
+    {
+      "rate_per_s": 1000,
+      "beta": 2,
+      "cycles": 50,
+      "recomputes_per_cycle": 1.68,
+      "refreshed_before_expiry_pct": 100,
+      "mean_lead_ms": 2620,
+      "requests_that_found_it_expired": 0
+    }
+  ],
+  "probability": [
+    {
+      "time_left_ms": 1000,
+      "beta": 0.5,
+      "chance_pct": 0
+    },
+    {
+      "time_left_ms": 500,
+      "beta": 0.5,
+      "chance_pct": 0.6
+    },
+    {
+      "time_left_ms": 200,
+      "beta": 0.5,
+      "chance_pct": 13
+    },
+    {
+      "time_left_ms": 100,
+      "beta": 0.5,
+      "chance_pct": 37
+    },
+    {
+      "time_left_ms": 20,
+      "beta": 0.5,
+      "chance_pct": 82.3
+    },
+    {
+      "time_left_ms": 1000,
+      "beta": 1,
+      "chance_pct": 0.7
+    },
+    {
+      "time_left_ms": 500,
+      "beta": 1,
+      "chance_pct": 8.2
+    },
+    {
+      "time_left_ms": 200,
+      "beta": 1,
+      "chance_pct": 36.5
+    },
+    {
+      "time_left_ms": 100,
+      "beta": 1,
+      "chance_pct": 61
+    },
+    {
+      "time_left_ms": 20,
+      "beta": 1,
+      "chance_pct": 90.6
+    },
+    {
+      "time_left_ms": 1000,
+      "beta": 2,
+      "chance_pct": 8.2
+    },
+    {
+      "time_left_ms": 500,
+      "beta": 2,
+      "chance_pct": 28.9
+    },
+    {
+      "time_left_ms": 200,
+      "beta": 2,
+      "chance_pct": 60.7
+    },
+    {
+      "time_left_ms": 100,
+      "beta": 2,
+      "chance_pct": 77.9
+    },
+    {
+      "time_left_ms": 20,
+      "beta": 2,
+      "chance_pct": 94.6
+    }
+  ],
+  "setup": "one key, TTL 10 s, recompute 200 ms (delta), XFetch without any lock, one instance, Poisson requests, 50 expiry cycles"
+}

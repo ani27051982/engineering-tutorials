@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1000" viewBox="0 0 1800 1000" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Cache stampede protection: one app instance, the shared cache, the lease service">
+<title>Cache stampede protection: one app instance, the shared cache, the lease service</title>
+<rect x="0" y="0" width="1800" height="1000" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Cache stampede protection: one app instance, the shared cache, the lease service</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">caching-layers/stampede-protection/ (Go, standard library). 100 app instances share one sharded cache, one lease service and one database.</text>
+<rect x="30" y="330" width="220" height="140" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="140" y="380.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Clients</text>
+<text x="140" y="408.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">20,000 req/s,</text>
+<text x="140" y="435.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">1,000 hot keys</text>
+<rect x="290" y="140" width="770" height="770" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="308" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">App instance (service.go), one of 100</text>
+<rect x="320" y="190" width="710" height="100" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="675" y="223" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP handler</text>
+<text x="675" y="248" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /items/{key}?mode=none|singleflight|lease|xfetch|stale|all</text>
+<text x="675" y="272" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">request id, one JSON log line</text>
+<rect x="320" y="330" width="710" height="230" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="675" y="392" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Engine (engine.go): one state machine per instance</text>
+<text x="675" y="417" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">1. fresh: hit; XFetch may recompute early (beta, delta)</text>
+<text x="675" y="441" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">2. past soft TTL, inside stale window: answer stale, refresh in background</text>
+<text x="675" y="465" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">3. miss: join this instance's flight for the key (singleflight)</text>
+<text x="675" y="489" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">4. the flight's leader asks for the lease; busy: poll the cache</text>
+<text x="675" y="513" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">5. store with a jittered TTL and the lease's fencing token</text>
+<rect x="320" y="600" width="340" height="120" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="490" y="642.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Near cache (L1)</text>
+<text x="490" y="667.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">hottest keys only, 1 s,</text>
+<text x="490" y="691.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">spares their one shard</text>
+<rect x="690" y="600" width="340" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="860" y="642.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Hot keys (hotkeys.go)</text>
+<text x="860" y="667.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">top-K tracker feeds</text>
+<text x="860" y="691.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the refresh-ahead job</text>
+<rect x="320" y="760" width="340" height="110" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="490" y="797.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /metrics</text>
+<text x="490" y="822.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">recomputes, waiters,</text>
+<text x="490" y="846.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">lease calls, DB in flight</text>
+<rect x="690" y="760" width="340" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="860" y="797.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Warmer + ramp</text>
+<text x="860" y="822.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">after a deploy or flush:</text>
+<text x="860" y="846.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">load hottest first, then shift</text>
+<rect x="1120" y="190" width="640" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1440" y="243" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Lease service (lease.go)</text>
+<text x="1440" y="268" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one holder per key, lease TTL 1 s,</text>
+<text x="1440" y="292" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">token grows on every grant (fencing)</text>
+<rect x="1110" y="380" width="660" height="260" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1128" y="407" font-size="18" fill="#0d9488" font-weight="bold" xml:space="preserve">Shared cache (store.go): 8 shards on a hash ring</text>
+<rect x="1135" y="440" width="190" height="170" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1230" y="508" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard-0</text>
+<text x="1230" y="532" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">soft + hard TTL</text>
+<text x="1230" y="555" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">fence, version</text>
+<rect x="1345" y="440" width="190" height="170" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1440" y="508" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard-1</text>
+<text x="1440" y="532" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">soft + hard TTL</text>
+<text x="1440" y="555" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">fence, version</text>
+<rect x="1555" y="440" width="190" height="170" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1650" y="508" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard-7</text>
+<text x="1650" y="532" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">64 vnodes each</text>
+<text x="1650" y="555" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">(ring.go)</text>
+<text x="1555" y="532.5" font-size="22" fill="#4b5563" text-anchor="middle" xml:space="preserve">...</text>
+<rect x="1120" y="690" width="640" height="110" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1440" y="740" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Database (db.go fake)</text>
+<text x="1440" y="765" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">500 connections x 200 ms = 2,500 recomputes/s at most</text>
+<rect x="1120" y="830" width="640" height="80" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1440" y="864.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Writer: update the row, then invalidate the key</text>
+<text x="1440" y="888.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">entry deleted, lease dropped, fence raised</text>
+<polyline points="250,400 316,249.2" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="320,240 320.1,256 308.2,250.8" fill="#646e7d"/>
+<rect x="241" y="287" width="58.1" height="26" rx="6" fill="#ffffff"/>
+<text x="270" y="306" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">HTTP</text>
+<polyline points="675,290 675,320" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="675,330 668.5,315.4 681.5,315.4" fill="#646e7d"/>
+<polyline points="1030,360 1075,360 1075,260 1110,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1120,260 1105.4,266.5 1105.4,253.5" fill="#646e7d"/>
+<rect x="1049.2" y="294" width="51.6" height="22" rx="6" fill="#ffffff"/>
+<text x="1075" y="310" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">lease</text>
+<polyline points="1040,470 1100,470" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1110,470 1095.4,476.5 1095.4,463.5" fill="#646e7d"/>
+<polygon points="1030,470 1044.6,463.5 1044.6,476.5" fill="#646e7d"/>
+<rect x="1036.1" y="441.5" width="71.9" height="21" rx="6" fill="#ffffff"/>
+<text x="1072" y="456.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">get / put</text>
+<polyline points="1030,530 1080,530 1080,745 1110,745" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1120,745 1105.4,751.5 1105.4,738.5" fill="#646e7d"/>
+<rect x="1058" y="669" width="44" height="22" rx="6" fill="#ffffff"/>
+<text x="1080" y="685" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">load</text>
+<polyline points="490,590 490,570" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="490,560 496.5,574.6 483.5,574.6" fill="#646e7d"/>
+<polygon points="490,600 483.5,585.4 496.5,585.4" fill="#646e7d"/>
+<polyline points="860,600 860,570" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="860,560 866.5,574.6 853.5,574.6" fill="#646e7d"/>
+<rect x="885.4" y="569.5" width="109.2" height="21" rx="6" fill="#ffffff"/>
+<text x="940" y="584.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">refresh ahead</text>
+<polyline points="1030,815 1095,815 1095,625 1100,625" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1110,625 1095.4,631.5 1095.4,618.5" fill="#646e7d"/>
+<polyline points="1440,830 1440,810" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1440,800 1446.5,814.6 1433.5,814.6" fill="#646e7d"/>
+<polyline points="1760,870 1785,870 1785,510 1780,510" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1770,510 1784.6,503.5 1784.6,516.5" fill="#646e7d"/>
+<rect x="20" y="936" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="966" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="949" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="966" font-size="18" fill="#4b5563" xml:space="preserve">request path</text>
+<rect x="327.5" y="949" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="369.5" y="966" font-size="18" fill="#4b5563" xml:space="preserve">lease</text>
+<rect x="447.1" y="949" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="489.1" y="966" font-size="18" fill="#4b5563" xml:space="preserve">cache</text>
+<rect x="572.4" y="949" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="614.4" y="966" font-size="18" fill="#4b5563" xml:space="preserve">database</text>
+<rect x="727.9" y="949" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="769.9" y="966" font-size="18" fill="#4b5563" xml:space="preserve">hot keys / warm-up</text>
+<rect x="973.2" y="949" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1015.2" y="966" font-size="18" fill="#4b5563" xml:space="preserve">metrics</text>
+<polyline points="1112.5,960 1148.5,960" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1158.5,960 1143.9,966.5 1143.9,953.5" fill="#646e7d"/>
+<text x="1170.5" y="966" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1231.4,960 1267.4,960" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1277.4,960 1262.8,966.5 1262.8,953.5" fill="#646e7d"/>
+<text x="1289.4" y="966" font-size="18" fill="#4b5563" xml:space="preserve">background</text>
+</svg>

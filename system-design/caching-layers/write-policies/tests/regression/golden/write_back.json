@@ -1,0 +1,101 @@
+{
+  "backPressure" : {
+    "FLUSH_INLINE" : {
+      "accepted" : 150,
+      "dirtyAfter" : 100,
+      "inlineFlushes" : 1,
+      "refusedWith503" : 0,
+      "slowestWriteMs" : 9.5
+    },
+    "REJECT" : {
+      "accepted" : 100,
+      "dirtyAfter" : 100,
+      "inlineFlushes" : 0,
+      "refusedWith503" : 50,
+      "slowestWriteMs" : 0.25
+    }
+  },
+  "coalescingAndBatching" : {
+    "write-back" : {
+      "coalesced" : 950,
+      "dbRowsWritten" : 50,
+      "dbWriteCalls" : 1,
+      "lostWrites" : 0,
+      "rowsSavedPercent" : 95.0,
+      "writeP50Ms" : 0.25,
+      "writes" : 1000
+    },
+    "write-through" : {
+      "coalesced" : 0,
+      "dbRowsWritten" : 1000,
+      "dbWriteCalls" : 1000,
+      "lostWrites" : 0,
+      "rowsSavedPercent" : 0.0,
+      "writeP50Ms" : 4.25,
+      "writes" : 1000
+    }
+  },
+  "eviction" : {
+    "dropOnEviction" : {
+      "dbRowsWritten" : 0,
+      "dirtyEntriesEvicted" : 5,
+      "lostWrites" : 15,
+      "readsThatSawTheirWrite" : 0
+    },
+    "flushOnEviction" : {
+      "dbRowsWritten" : 15,
+      "dirtyEntriesEvicted" : 5,
+      "lostWrites" : 0,
+      "readsThatSawTheirWrite" : 15
+    }
+  },
+  "nodeCrash" : {
+    "write-back" : {
+      "dirtyOnTheCrashedNode" : 88,
+      "lostWrites" : 88,
+      "replicaRowsWrittenAtDetection" : 0,
+      "staleReadsAfterDetection" : 88,
+      "staleReadsAfterRestart" : 88,
+      "staleReadsBeforeDetection" : 88,
+      "walRecordsReplayedAtRestart" : 0
+    },
+    "write-back-replicated" : {
+      "dirtyOnTheCrashedNode" : 88,
+      "lostWrites" : 0,
+      "replicaRowsWrittenAtDetection" : 88,
+      "staleReadsAfterDetection" : 0,
+      "staleReadsAfterRestart" : 0,
+      "staleReadsBeforeDetection" : 88,
+      "walRecordsReplayedAtRestart" : 0
+    },
+    "write-back-wal" : {
+      "dirtyOnTheCrashedNode" : 88,
+      "lostWrites" : 0,
+      "replicaRowsWrittenAtDetection" : 0,
+      "staleReadsAfterDetection" : 88,
+      "staleReadsAfterRestart" : 0,
+      "staleReadsBeforeDetection" : 88,
+      "walRecordsReplayedAtRestart" : 88
+    }
+  },
+  "orderingPerKey" : {
+    "one flush per key in flight" : {
+      "databaseEndsAt" : "v2",
+      "lostWrites" : 0,
+      "secondFlushTookTheKey" : false,
+      "versionRegressions" : 0
+    },
+    "unordered, conditional DB" : {
+      "databaseEndsAt" : "v2",
+      "lostWrites" : 0,
+      "secondFlushTookTheKey" : true,
+      "versionRegressions" : 0
+    },
+    "unordered, unconditional DB" : {
+      "databaseEndsAt" : "v1",
+      "lostWrites" : 1,
+      "secondFlushTookTheKey" : true,
+      "versionRegressions" : 1
+    }
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "broadcast": {
+    "bus": {
+      "base_delay_ms": 1,
+      "lost_to_instance": 17,
+      "mean_extra_delay_ms": 4
+    },
+    "delivered_window_ms": {
+      "max": 12,
+      "median": 5,
+      "min": 2,
+      "p99": 12
+    },
+    "instance_17_entry_expired_at_ms": 9586,
+    "instances": 50,
+    "lost_message_bound_ms": 11000,
+    "lost_message_window_ms": 8587,
+    "reads": 600050,
+    "stale_reads": 8834,
+    "within_bound": true,
+    "write_at_ms": 1000,
+    "writer_window_ms": 0
+  },
+  "l2_fill_race": [
+    {
+      "l2_serves_version": 2,
+      "late_fill_v1_at_3_ms": {
+        "rejected_older": 2,
+        "stored": 0
+      },
+      "reader_missed_at_0_ms": true,
+      "stale_for_every_instance_until_ms": 0,
+      "versioned": true,
+      "writer_set_v2_at_1_ms_on_owners": 2
+    },
+    {
+      "l2_serves_version": 1,
+      "late_fill_v1_at_3_ms": {
+        "rejected_older": 0,
+        "stored": 2
+      },
+      "reader_missed_at_0_ms": true,
+      "stale_for_every_instance_until_ms": 300000,
+      "versioned": false,
+      "writer_set_v2_at_1_ms_on_owners": 2
+    }
+  ],
+  "read_your_writes": [
+    {
+      "after_ttl_reads_version": 2,
+      "local_write_through": true,
+      "source": "l1",
+      "writer_reads_version": 2
+    },
+    {
+      "after_ttl_reads_version": 2,
+      "local_write_through": false,
+      "source": "l1",
+      "writer_reads_version": 1
+    }
+  ],
+  "reordered_messages": {
+    "events": [
+      {
+        "held_before": 1,
+        "message_version": 3,
+        "removed": true,
+        "t_ms": 1
+      },
+      {
+        "held_before": 3,
+        "message_version": 2,
+        "removed": false,
+        "t_ms": 2
+      },
+      {
+        "held_before": 3,
+        "message_version": 3,
+        "removed": false,
+        "t_ms": 3
+      }
+    ],
+    "held_at_end": 3,
+    "ignored": 2
+  },
+  "slow_fill_race": [
+    {
+      "fresh_from_ms": 13,
+      "stale_until_ms": 0,
+      "trace": [
+        {
+          "event": "read misses; fetch of version 1 from L2 starts (2 ms)",
+          "t_ms": 0
+        },
+        {
+          "event": "invalidation for version 2 arrives",
+          "floor_kept": true,
+          "removed_an_entry": false,
+          "t_ms": 1
+        },
+        {
+          "event": "fetch returns version 1",
+          "outcome": "rejected (older than the floor)",
+          "t_ms": 2
+        }
+      ],
+      "versioned": true
+    },
+    {
+      "fresh_from_ms": 10013,
+      "stale_until_ms": 9993,
+      "trace": [
+        {
+          "event": "read misses; fetch of version 1 from L2 starts (2 ms)",
+          "t_ms": 0
+        },
+        {
+          "event": "invalidation for version 2 arrives",
+          "floor_kept": false,
+          "removed_an_entry": false,
+          "t_ms": 1
+        },
+        {
+          "event": "fetch returns version 1",
+          "outcome": "stored",
+          "t_ms": 2
+        }
+      ],
+      "versioned": false
+    }
+  ]
+}

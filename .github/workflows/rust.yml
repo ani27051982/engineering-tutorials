@@ -12,6 +12,8 @@ on:
       - "system-design/unique-id-generator/**"
       - "system-design/distributed-kv-store/**"
       - "system-design/patterns/bulkhead/**"
+      - "system-design/patterns/sidecar/**"
+      - "system-design/caching-layers/multi-level-cache/**"
   pull_request:
     paths:
       - "dsa/rust/**"
@@ -22,6 +24,8 @@ on:
       - "system-design/unique-id-generator/**"
       - "system-design/distributed-kv-store/**"
       - "system-design/patterns/bulkhead/**"
+      - "system-design/patterns/sidecar/**"
+      - "system-design/caching-layers/multi-level-cache/**"
   workflow_dispatch:
 
 permissions:
@@ -40,6 +44,8 @@ jobs:
           - system-design/unique-id-generator
           - system-design/distributed-kv-store
           - system-design/patterns/bulkhead
+          - system-design/patterns/sidecar
+          - system-design/caching-layers/multi-level-cache
     defaults:
       run:
         working-directory: ${{ matrix.project }}

@@ -1,0 +1,179 @@
+{
+  "decisions": [
+    {
+      "route": "orders_get",
+      "userId": "u1",
+      "tenant": "acme",
+      "bucket": 178,
+      "backend": "new",
+      "reason": "percent",
+      "shadow": null,
+      "ruleVersion": 1
+    },
+    {
+      "route": "orders_get",
+      "userId": "u0",
+      "tenant": "acme",
+      "bucket": 9491,
+      "backend": "legacy",
+      "reason": "not_in_canary",
+      "shadow": "new",
+      "ruleVersion": 1
+    },
+    {
+      "route": "orders_get",
+      "userId": "u1",
+      "tenant": "globex",
+      "bucket": 178,
+      "backend": "legacy",
+      "reason": "tenant",
+      "shadow": null,
+      "ruleVersion": 1
+    },
+    {
+      "route": "orders_get",
+      "userId": "u0",
+      "tenant": "stark",
+      "bucket": 9491,
+      "backend": "new",
+      "reason": "tenant",
+      "shadow": null,
+      "ruleVersion": 1
+    },
+    {
+      "route": "orders_create",
+      "userId": "u1",
+      "tenant": "acme",
+      "bucket": 178,
+      "backend": "legacy",
+      "reason": "mode_legacy",
+      "shadow": null,
+      "ruleVersion": 1
+    },
+    {
+      "route": "customers_get",
+      "userId": "u0",
+      "tenant": "acme",
+      "bucket": 9491,
+      "backend": "legacy",
+      "reason": "mode_shadow",
+      "shadow": "new",
+      "ruleVersion": 1
+    },
+    {
+      "route": "orders_get",
+      "userId": "u1",
+      "tenant": "stark",
+      "bucket": 178,
+      "backend": "legacy",
+      "reason": "kill_switch",
+      "shadow": null,
+      "ruleVersion": 1,
+      "note": "kill switch on"
+    }
+  ],
+  "stickiness": {
+    "users": 10000,
+    "salt": "orders:m1",
+    "stages": [
+      {
+        "percent": 1,
+        "usersOnNewPct": 1.15,
+        "keptFromPreviousStagePct": null,
+        "keptIfResaltedPct": null
+      },
+      {
+        "percent": 10,
+        "usersOnNewPct": 10.12,
+        "keptFromPreviousStagePct": 100,
+        "keptIfResaltedPct": 6.32
+      },
+      {
+        "percent": 50,
+        "usersOnNewPct": 50.34,
+        "keptFromPreviousStagePct": 100,
+        "keptIfResaltedPct": 49.51
+      },
+      {
+        "percent": 100,
+        "usersOnNewPct": 100,
+        "keptFromPreviousStagePct": 100,
+        "keptIfResaltedPct": 100
+      }
+    ],
+    "randomPerRequest": {
+      "percent": 10,
+      "requestsPerUser": 10,
+      "usersWhoSawBothBackendsPct": 65.35
+    }
+  },
+  "trafficShare": [
+    {
+      "percent": 1,
+      "usersPct": 1.08,
+      "requestsPct": 0.77
+    },
+    {
+      "percent": 10,
+      "usersPct": 10.6,
+      "requestsPct": 12.04
+    },
+    {
+      "percent": 50,
+      "usersPct": 50.56,
+      "requestsPct": 49.09
+    }
+  ],
+  "tenantShare": [
+    {
+      "tenant": "acme",
+      "currency": "USD",
+      "ordersPct": 40.25
+    },
+    {
+      "tenant": "initech",
+      "currency": "USD",
+      "ordersPct": 20.05
+    },
+    {
+      "tenant": "globex",
+      "currency": "EUR",
+      "ordersPct": 10.4
+    },
+    {
+      "tenant": "umbrella",
+      "currency": "USD",
+      "ordersPct": 9.85
+    },
+    {
+      "tenant": "hooli",
+      "currency": "EUR",
+      "ordersPct": 7.15
+    },
+    {
+      "tenant": "stark",
+      "currency": "USD",
+      "ordersPct": 4.05
+    },
+    {
+      "tenant": "wayne",
+      "currency": "USD",
+      "ordersPct": 6.05
+    },
+    {
+      "tenant": "tyrell",
+      "currency": "EUR",
+      "ordersPct": 2.2
+    }
+  ],
+  "rollback": {
+    "atMs": 52,
+    "ruleVersionBefore": 1,
+    "ruleVersionAfter": 2,
+    "sentBefore": 11,
+    "sentBeforeAnsweredByNew": 11,
+    "sentAfter": 9,
+    "sentAfterAnsweredByLegacy": 9,
+    "lastNewAnswerAtMs": 90
+  }
+}

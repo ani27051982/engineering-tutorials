@@ -1,0 +1,415 @@
+{
+  "workload": {
+    "durationSec": 30,
+    "ratePerSec": 1500,
+    "seed": 7,
+    "articles": 2000,
+    "images": 4000,
+    "articleZipf": 1,
+    "imageZipf": 0.9,
+    "mix": {
+      "article": 0.55,
+      "image": 0.28,
+      "static": 0.07,
+      "live": 0.1
+    },
+    "breaking": {
+      "atMs": 5000,
+      "share": 0.2,
+      "id": 1999
+    },
+    "gzipShare": 0.85,
+    "trackingShare": 0.1,
+    "origin": {
+      "workers": 48,
+      "queueLimit": 400,
+      "baseMs": 15,
+      "msPer20KB": 1
+    },
+    "serversPerPop": 4,
+    "edgeServerMB": 256,
+    "shieldMB": 4000
+  },
+  "results": [
+    {
+      "config": "no shield",
+      "requests": 45181,
+      "edgeHitPct": 66.7,
+      "shieldHitPct": null,
+      "originRequests": 16394,
+      "originReqPerSec": 546.5,
+      "originPeakPerSec": 1037,
+      "offloadPct": 63.7,
+      "p50Ms": 17.5,
+      "p95Ms": 243.66,
+      "p99Ms": 303.85,
+      "errorPct": 0,
+      "staleServed": 1501,
+      "staleIfError": 0,
+      "collapsed": 0,
+      "breakingStoryOriginRequests": 105,
+      "bytesToClientsGB": 2.16,
+      "originBytesGB": 0.75,
+      "bytesSavedPct": 65.4,
+      "editedServedAfterEdit": null,
+      "staleAfterEdit": null,
+      "staleAfterEditMaxMs": null,
+      "purge": null,
+      "originPeakQueue": 0,
+      "originOverloaded": 0,
+      "tiers": {
+        "edge": {
+          "requests": 45181,
+          "hit": 28655,
+          "stale": 1501,
+          "collapsed": 0,
+          "revalidated": 697,
+          "miss": 14328,
+          "pass": 0,
+          "error": 0
+        },
+        "shield": null,
+        "origin": {
+          "requests": 16394,
+          "ok": 14328,
+          "notModified": 2066,
+          "unavailable": 0
+        }
+      }
+    },
+    {
+      "config": "shield",
+      "requests": 45181,
+      "edgeHitPct": 66.2,
+      "shieldHitPct": 44.3,
+      "originRequests": 10800,
+      "originReqPerSec": 360,
+      "originPeakPerSec": 831,
+      "offloadPct": 76.1,
+      "p50Ms": 17.45,
+      "p95Ms": 197.59,
+      "p99Ms": 301.45,
+      "errorPct": 0,
+      "staleServed": 1910,
+      "staleIfError": 0,
+      "collapsed": 0,
+      "breakingStoryOriginRequests": 41,
+      "bytesToClientsGB": 2.16,
+      "originBytesGB": 0.5,
+      "bytesSavedPct": 76.6,
+      "editedServedAfterEdit": null,
+      "staleAfterEdit": null,
+      "staleAfterEditMaxMs": null,
+      "purge": null,
+      "originPeakQueue": 0,
+      "originOverloaded": 0,
+      "tiers": {
+        "edge": {
+          "requests": 45181,
+          "hit": 28019,
+          "stale": 1910,
+          "collapsed": 0,
+          "revalidated": 1065,
+          "miss": 14187,
+          "pass": 0,
+          "error": 0
+        },
+        "shield": {
+          "requests": 17103,
+          "hit": 6236,
+          "stale": 1349,
+          "collapsed": 0,
+          "revalidated": 636,
+          "miss": 8882,
+          "pass": 0,
+          "error": 0
+        },
+        "origin": {
+          "requests": 10800,
+          "ok": 8882,
+          "notModified": 1918,
+          "unavailable": 0
+        }
+      }
+    },
+    {
+      "config": "shield + collapsing",
+      "requests": 45181,
+      "edgeHitPct": 66.9,
+      "shieldHitPct": 45,
+      "originRequests": 10532,
+      "originReqPerSec": 351.1,
+      "originPeakPerSec": 761,
+      "offloadPct": 76.7,
+      "p50Ms": 17.39,
+      "p95Ms": 196.75,
+      "p99Ms": 301.39,
+      "errorPct": 0,
+      "staleServed": 1914,
+      "staleIfError": 0,
+      "collapsed": 447,
+      "breakingStoryOriginRequests": 18,
+      "bytesToClientsGB": 2.16,
+      "originBytesGB": 0.5,
+      "bytesSavedPct": 76.9,
+      "editedServedAfterEdit": null,
+      "staleAfterEdit": null,
+      "staleAfterEditMaxMs": null,
+      "purge": null,
+      "originPeakQueue": 0,
+      "originOverloaded": 0,
+      "tiers": {
+        "edge": {
+          "requests": 45181,
+          "hit": 28017,
+          "stale": 1914,
+          "collapsed": 296,
+          "revalidated": 1045,
+          "miss": 13909,
+          "pass": 0,
+          "error": 0
+        },
+        "shield": {
+          "requests": 16810,
+          "hit": 6054,
+          "stale": 1355,
+          "collapsed": 151,
+          "revalidated": 633,
+          "miss": 8617,
+          "pass": 0,
+          "error": 0
+        },
+        "origin": {
+          "requests": 10532,
+          "ok": 8617,
+          "notModified": 1915,
+          "unavailable": 0
+        }
+      }
+    },
+    {
+      "config": "origin down 10-22 s, stale-if-error",
+      "requests": 45181,
+      "edgeHitPct": 56.2,
+      "shieldHitPct": 49.1,
+      "originRequests": 13274,
+      "originReqPerSec": 442.5,
+      "originPeakPerSec": 761,
+      "offloadPct": 70.6,
+      "p50Ms": 27.78,
+      "p95Ms": 224,
+      "p99Ms": 299.17,
+      "errorPct": 10.2,
+      "staleServed": 3769,
+      "staleIfError": 3442,
+      "collapsed": 764,
+      "breakingStoryOriginRequests": 50,
+      "bytesToClientsGB": 1.96,
+      "originBytesGB": 0.36,
+      "bytesSavedPct": 81.6,
+      "editedServedAfterEdit": null,
+      "staleAfterEdit": null,
+      "staleAfterEditMaxMs": null,
+      "purge": null,
+      "originPeakQueue": 0,
+      "originOverloaded": 0,
+      "tiers": {
+        "edge": {
+          "requests": 45181,
+          "hit": 21020,
+          "stale": 3769,
+          "collapsed": 617,
+          "revalidated": 4278,
+          "miss": 10894,
+          "pass": 0,
+          "error": 4603
+        },
+        "shield": {
+          "requests": 22440,
+          "hit": 3987,
+          "stale": 6882,
+          "collapsed": 147,
+          "revalidated": 960,
+          "miss": 6395,
+          "pass": 0,
+          "error": 4069
+        },
+        "origin": {
+          "requests": 13274,
+          "ok": 6395,
+          "notModified": 990,
+          "unavailable": 5889
+        }
+      }
+    },
+    {
+      "config": "origin down 10-22 s, no stale-if-error",
+      "requests": 45181,
+      "edgeHitPct": 56.9,
+      "shieldHitPct": 34.9,
+      "originRequests": 14578,
+      "originReqPerSec": 485.9,
+      "originPeakPerSec": 809,
+      "offloadPct": 67.7,
+      "p50Ms": 28,
+      "p95Ms": 224,
+      "p99Ms": 299.17,
+      "errorPct": 16.7,
+      "staleServed": 4125,
+      "staleIfError": 0,
+      "collapsed": 421,
+      "breakingStoryOriginRequests": 124,
+      "bytesToClientsGB": 1.94,
+      "originBytesGB": 0.36,
+      "bytesSavedPct": 81.4,
+      "editedServedAfterEdit": null,
+      "staleAfterEdit": null,
+      "staleAfterEditMaxMs": null,
+      "purge": null,
+      "originPeakQueue": 0,
+      "originOverloaded": 0,
+      "tiers": {
+        "edge": {
+          "requests": 45181,
+          "hit": 21332,
+          "stale": 4125,
+          "collapsed": 263,
+          "revalidated": 1192,
+          "miss": 10727,
+          "pass": 0,
+          "error": 7542
+        },
+        "shield": {
+          "requests": 21733,
+          "hit": 3987,
+          "stale": 3440,
+          "collapsed": 158,
+          "revalidated": 961,
+          "miss": 6395,
+          "pass": 0,
+          "error": 6792
+        },
+        "origin": {
+          "requests": 14578,
+          "ok": 6395,
+          "notModified": 991,
+          "unavailable": 7192
+        }
+      }
+    },
+    {
+      "config": "edit top 20 at 15 s, no purge",
+      "requests": 45181,
+      "edgeHitPct": 66.9,
+      "shieldHitPct": 45,
+      "originRequests": 10532,
+      "originReqPerSec": 351.1,
+      "originPeakPerSec": 761,
+      "offloadPct": 76.7,
+      "p50Ms": 17.39,
+      "p95Ms": 196.75,
+      "p99Ms": 301.39,
+      "errorPct": 0,
+      "staleServed": 1914,
+      "staleIfError": 0,
+      "collapsed": 447,
+      "breakingStoryOriginRequests": 18,
+      "bytesToClientsGB": 2.16,
+      "originBytesGB": 0.5,
+      "bytesSavedPct": 76.9,
+      "editedServedAfterEdit": 4393,
+      "staleAfterEdit": 2192,
+      "staleAfterEditMaxMs": 14516.4,
+      "purge": null,
+      "originPeakQueue": 0,
+      "originOverloaded": 0,
+      "tiers": {
+        "edge": {
+          "requests": 45181,
+          "hit": 28017,
+          "stale": 1914,
+          "collapsed": 296,
+          "revalidated": 968,
+          "miss": 13986,
+          "pass": 0,
+          "error": 0
+        },
+        "shield": {
+          "requests": 16810,
+          "hit": 6054,
+          "stale": 1355,
+          "collapsed": 151,
+          "revalidated": 620,
+          "miss": 8630,
+          "pass": 0,
+          "error": 0
+        },
+        "origin": {
+          "requests": 10532,
+          "ok": 8733,
+          "notModified": 1799,
+          "unavailable": 0
+        }
+      }
+    },
+    {
+      "config": "edit top 20 at 15 s, purge by tag",
+      "requests": 45181,
+      "edgeHitPct": 66.4,
+      "shieldHitPct": 44.9,
+      "originRequests": 10623,
+      "originReqPerSec": 354.1,
+      "originPeakPerSec": 761,
+      "offloadPct": 76.5,
+      "p50Ms": 17.61,
+      "p95Ms": 197.09,
+      "p99Ms": 301.51,
+      "errorPct": 0,
+      "staleServed": 1835,
+      "staleIfError": 0,
+      "collapsed": 470,
+      "breakingStoryOriginRequests": 18,
+      "bytesToClientsGB": 2.16,
+      "originBytesGB": 0.5,
+      "bytesSavedPct": 76.9,
+      "editedServedAfterEdit": 4393,
+      "staleAfterEdit": 262,
+      "staleAfterEditMaxMs": 1755.4,
+      "purge": {
+        "issuedAtMs": 15000,
+        "completedAtMs": 16755,
+        "objectsRemoved": 565
+      },
+      "originPeakQueue": 0,
+      "originOverloaded": 0,
+      "tiers": {
+        "edge": {
+          "requests": 45181,
+          "hit": 27843,
+          "stale": 1835,
+          "collapsed": 314,
+          "revalidated": 884,
+          "miss": 14305,
+          "pass": 0,
+          "error": 0
+        },
+        "shield": {
+          "requests": 16970,
+          "hit": 6114,
+          "stale": 1343,
+          "collapsed": 156,
+          "revalidated": 620,
+          "miss": 8737,
+          "pass": 0,
+          "error": 0
+        },
+        "origin": {
+          "requests": 10623,
+          "ok": 8740,
+          "notModified": 1883,
+          "unavailable": 0
+        }
+      }
+    }
+  ]
+}

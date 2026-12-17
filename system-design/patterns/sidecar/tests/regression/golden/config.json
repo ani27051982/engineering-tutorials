@@ -1,0 +1,155 @@
+{
+  "acks": 3,
+  "client": [
+    {
+      "bytes": 571,
+      "push": "full v1",
+      "result": "ACK 1",
+      "running": 1
+    },
+    {
+      "bytes": 289,
+      "push": "delta v1 -> v2 (endpoint .3 replaced by .4)",
+      "result": "ACK 2",
+      "running": 2
+    },
+    {
+      "bytes": 593,
+      "push": "full v3 with a route to a cluster that does not exist",
+      "result": "NACK 3 (keeps 2): route /search/ -> unknown cluster search",
+      "running": 2
+    },
+    {
+      "bytes": 571,
+      "push": "full v1 again (a late, reordered push)",
+      "result": "stale 1 ignored (keeps 2)",
+      "running": 2
+    },
+    {
+      "bytes": 289,
+      "push": "delta v1 -> v4 (built on a base this sidecar no longer has)",
+      "result": "NACK 4 (keeps 2): delta base mismatch: have 2, delta is for 1",
+      "running": 2
+    },
+    {
+      "bytes": 571,
+      "push": "full v4 (the control plane's answer to that NACK)",
+      "result": "ACK 4",
+      "running": 4
+    }
+  ],
+  "control_plane_down": {
+    "control_plane": "down after version 4 was ACKed: the sidecar keeps version 4 and keeps routing with it",
+    "endpoints": [
+      "10.0.1.1:8080",
+      "10.0.1.2:8080",
+      "10.0.1.4:8080"
+    ],
+    "parse_check": true,
+    "route_/inventory/items/1": "inventory"
+  },
+  "delta_text": "delta 2 base 1\ncluster inventory timeout_ms=1000 retries=2 per_try_timeout_ms=250 budget_pct=20 min_retries_per_s=10 backoff_ms=25 consecutive_errors=5 ejection_ms=30000 max_ejection_pct=50\nendpoint inventory 10.0.1.1:8080\nendpoint inventory 10.0.1.2:8080\nendpoint inventory 10.0.1.4:8080\n",
+  "fan_out": [
+    {
+      "bytes_total": 2553,
+      "converged": 3,
+      "mode": "full",
+      "pushes": [
+        {
+          "bytes": 571,
+          "pod": "orders-0",
+          "push": "full",
+          "result": "ACK 1",
+          "version": 1
+        },
+        {
+          "bytes": 571,
+          "pod": "orders-1",
+          "push": "full",
+          "result": "ACK 1",
+          "version": 1
+        },
+        {
+          "bytes": 269,
+          "pod": "checkout-0",
+          "push": "full",
+          "result": "ACK 1",
+          "version": 1
+        },
+        {
+          "bytes": 571,
+          "pod": "orders-0",
+          "push": "full",
+          "result": "ACK 2",
+          "version": 2
+        },
+        {
+          "bytes": 571,
+          "pod": "orders-1",
+          "push": "full",
+          "result": "ACK 2",
+          "version": 2
+        },
+        {
+          "bytes": 0,
+          "pod": "checkout-0",
+          "push": "none (scope unaffected)",
+          "result": "still on 1",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "bytes_total": 1989,
+      "converged": 3,
+      "mode": "incremental",
+      "pushes": [
+        {
+          "bytes": 571,
+          "pod": "orders-0",
+          "push": "full",
+          "result": "ACK 1",
+          "version": 1
+        },
+        {
+          "bytes": 571,
+          "pod": "orders-1",
+          "push": "full",
+          "result": "ACK 1",
+          "version": 1
+        },
+        {
+          "bytes": 269,
+          "pod": "checkout-0",
+          "push": "full",
+          "result": "ACK 1",
+          "version": 1
+        },
+        {
+          "bytes": 289,
+          "pod": "orders-0",
+          "push": "delta",
+          "result": "ACK 2",
+          "version": 2
+        },
+        {
+          "bytes": 289,
+          "pod": "orders-1",
+          "push": "delta",
+          "result": "ACK 2",
+          "version": 2
+        },
+        {
+          "bytes": 0,
+          "pod": "checkout-0",
+          "push": "none (scope unaffected)",
+          "result": "still on 1",
+          "version": 2
+        }
+      ]
+    }
+  ],
+  "full_text_bytes": 571,
+  "nacks": 2,
+  "stale": 1
+}

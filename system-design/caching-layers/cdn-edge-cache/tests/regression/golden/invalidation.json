@@ -1,0 +1,182 @@
+{
+  "removed": {
+    "byUrl": {
+      "what": "URL /articles/7 (both encodings, any query noise)",
+      "objects": 10,
+      "ms": 1755
+    },
+    "byTag": {
+      "what": "tag \"articles\" (every article)",
+      "objects": 5,
+      "ms": 1755
+    }
+  },
+  "strategies": [
+    {
+      "strategy": "no purge (TTL 10 s + s-w-r 5 s)",
+      "reads": 492,
+      "staleReads": 492,
+      "lastStaleMs": 4000,
+      "completedMs": null,
+      "removed": 0,
+      "worstPop": "iad"
+    },
+    {
+      "strategy": "purge, shields first then edges",
+      "reads": 492,
+      "staleReads": 115,
+      "lastStaleMs": 1700,
+      "completedMs": 1755,
+      "removed": 15,
+      "worstPop": "hkg"
+    },
+    {
+      "strategy": "purge, all tiers in parallel",
+      "reads": 492,
+      "staleReads": 368,
+      "lastStaleMs": 4000,
+      "completedMs": 1295,
+      "removed": 15,
+      "worstPop": "iad"
+    },
+    {
+      "strategy": "purge, 30% of messages lost (retry 500 ms)",
+      "reads": 492,
+      "staleReads": 195,
+      "lastStaleMs": 2200,
+      "completedMs": 2255,
+      "removed": 15,
+      "worstPop": "hkg"
+    }
+  ],
+  "timeline": [
+    {
+      "pop": "iad",
+      "region": "na",
+      "purgedAtMs": 520,
+      "attempts": 1,
+      "staleReads": 6,
+      "lastStaleMs": 500
+    },
+    {
+      "pop": "ord",
+      "region": "na",
+      "purgedAtMs": 565,
+      "attempts": 1,
+      "staleReads": 6,
+      "lastStaleMs": 500
+    },
+    {
+      "pop": "dfw",
+      "region": "na",
+      "purgedAtMs": 610,
+      "attempts": 1,
+      "staleReads": 7,
+      "lastStaleMs": 600
+    },
+    {
+      "pop": "sjc",
+      "region": "na",
+      "purgedAtMs": 1555,
+      "attempts": 1,
+      "staleReads": 16,
+      "lastStaleMs": 1500
+    },
+    {
+      "pop": "fra",
+      "region": "eu",
+      "purgedAtMs": 600,
+      "attempts": 1,
+      "staleReads": 6,
+      "lastStaleMs": 500
+    },
+    {
+      "pop": "ams",
+      "region": "eu",
+      "purgedAtMs": 645,
+      "attempts": 1,
+      "staleReads": 7,
+      "lastStaleMs": 600
+    },
+    {
+      "pop": "lhr",
+      "region": "eu",
+      "purgedAtMs": 690,
+      "attempts": 1,
+      "staleReads": 7,
+      "lastStaleMs": 600
+    },
+    {
+      "pop": "cdg",
+      "region": "eu",
+      "purgedAtMs": 1635,
+      "attempts": 1,
+      "staleReads": 17,
+      "lastStaleMs": 1600
+    },
+    {
+      "pop": "nrt",
+      "region": "ap",
+      "purgedAtMs": 720,
+      "attempts": 1,
+      "staleReads": 8,
+      "lastStaleMs": 700
+    },
+    {
+      "pop": "sin",
+      "region": "ap",
+      "purgedAtMs": 765,
+      "attempts": 1,
+      "staleReads": 8,
+      "lastStaleMs": 700
+    },
+    {
+      "pop": "syd",
+      "region": "ap",
+      "purgedAtMs": 810,
+      "attempts": 1,
+      "staleReads": 9,
+      "lastStaleMs": 800
+    },
+    {
+      "pop": "hkg",
+      "region": "ap",
+      "purgedAtMs": 1755,
+      "attempts": 1,
+      "staleReads": 18,
+      "lastStaleMs": 1700
+    }
+  ],
+  "deploys": [
+    {
+      "mode": "versioned",
+      "pages": 492,
+      "oldRelease": 115,
+      "broken": 0,
+      "originRequests": 12
+    },
+    {
+      "mode": "in place + purge",
+      "pages": 492,
+      "oldRelease": 115,
+      "broken": 3,
+      "originRequests": 12
+    }
+  ],
+  "softPurge": [
+    {
+      "mode": "hard",
+      "originRequests": 3,
+      "originBytes": 25731,
+      "origin304": 0,
+      "staleServed": 0
+    },
+    {
+      "mode": "soft",
+      "originRequests": 3,
+      "originBytes": 0,
+      "origin304": 3,
+      "staleServed": 12
+    }
+  ]
+}

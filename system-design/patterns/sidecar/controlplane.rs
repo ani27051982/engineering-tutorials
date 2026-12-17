@@ -1,0 +1,515 @@
+//! The control plane's side of config distribution: who needs which push,
+//! full or incremental, scoped or not, and how sidecars are spread over
+//! control-plane replicas.
+//!
+//! A control plane (istiod, the Linkerd destination service, Consul) watches
+//! the cluster and turns it into proxy config. Every change has to reach
+//! every sidecar it affects, and with 1,000 pods that fan-out is the
+//! control plane's main cost:
+//!
+//! * **Full (state of the world) push:** every affected sidecar gets its
+//!   whole config again. Bytes per change = sidecars x config size.
+//! * **Incremental (delta) push:** only the changed resources. Bytes per
+//!   change = sidecars x change size. A sidecar that missed a version (or
+//!   refused a delta) gets a full push instead.
+//! * **Scoping:** a sidecar gets only the clusters its service calls
+//!   (Istio's `Sidecar` resource, Linkerd's per-destination subscriptions).
+//!   It shrinks every config, and a change to a cluster reaches only the
+//!   sidecars that call it.
+//! * **Subsetting:** for a very large service (a hot key: hundreds of
+//!   endpoints that every pod calls), each client gets a deterministic
+//!   subset of the endpoints, so one endpoint change reaches k/n of the
+//!   clients ([`deterministic_subset`]).
+//! * **Sharding the control plane:** sidecars are spread over replicas by
+//!   rendezvous hashing ([`rendezvous`]): adding a replica moves about 1/n
+//!   of the sidecars (each move is a reconnect and a full push), where
+//!   `hash mod n` would move most of them.
+//!
+//! Author: Animesh Kumar Dubey
+
+use crate::config::{diff, encode, encode_delta, Applied, Delta, Snapshot, BASE_MISMATCH};
+use crate::rng::{hash_str, SplitMix64};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::sync::Arc;
+
+/// How changes are sent.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PushMode {
+    /// State of the world: the whole (scoped) config every time.
+    Full,
+    /// Delta xDS: only what changed since the version the sidecar ACKed.
+    Incremental,
+}
+
+/// What is sent.
+#[derive(Debug, Clone)]
+pub enum Payload {
+    /// A whole snapshot.
+    Full(Arc<Snapshot>),
+    /// A delta.
+    Delta(Arc<Delta>),
+}
+
+/// One push to one sidecar.
+#[derive(Debug, Clone)]
+pub struct Push {
+    /// The version it brings the sidecar to.
+    pub version: u64,
+    /// The config.
+    pub payload: Payload,
+    /// Encoded size on the wire.
+    pub bytes: usize,
+}
+
+impl Push {
+    /// The encoded text (what the mesh demo POSTs to `/admin/config`).
+    pub fn text(&self) -> String {
+        match &self.payload {
+            Payload::Full(s) => encode(s),
+            Payload::Delta(d) => encode_delta(d),
+        }
+    }
+
+    /// True for a full push.
+    pub fn is_full(&self) -> bool {
+        matches!(self.payload, Payload::Full(_))
+    }
+}
+
+#[derive(Debug, Clone)]
+struct Sub {
+    acked: u64,
+    scope: Option<usize>,
+    force_full: bool,
+    /// The newest version this sidecar refused as invalid: not resent.
+    refused: u64,
+}
+
+/// Totals since the control plane started.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PushStats {
+    /// Full pushes sent.
+    pub full: u64,
+    /// Delta pushes sent.
+    pub delta: u64,
+    /// Bytes sent.
+    pub bytes: u64,
+    /// Sidecars brought to a new version without a push (the change was
+    /// outside their scope).
+    pub skipped: u64,
+    /// NACKs received.
+    pub nacks: u64,
+}
+
+type PushKey = (Option<usize>, u64, u64, bool);
+
+/// Versions, subscribers and what each one has acknowledged.
+#[derive(Debug)]
+pub struct ControlPlane {
+    /// Full or incremental.
+    pub mode: PushMode,
+    history: BTreeMap<u64, Arc<Snapshot>>,
+    latest: u64,
+    scopes: Vec<Arc<BTreeSet<String>>>,
+    scope_ids: HashMap<Vec<String>, usize>,
+    subs: BTreeMap<String, Sub>,
+    scoped_cache: HashMap<(usize, u64), Arc<Snapshot>>,
+    push_cache: HashMap<PushKey, (Payload, usize)>,
+    /// Totals.
+    pub stats: PushStats,
+}
+
+impl ControlPlane {
+    /// An empty control plane.
+    pub fn new(mode: PushMode) -> Self {
+        ControlPlane {
+            mode,
+            history: BTreeMap::new(),
+            latest: 0,
+            scopes: Vec::new(),
+            scope_ids: HashMap::new(),
+            subs: BTreeMap::new(),
+            scoped_cache: HashMap::new(),
+            push_cache: HashMap::new(),
+            stats: PushStats::default(),
+        }
+    }
+
+    /// A sidecar connects. `scope` is the clusters its service calls
+    /// (`None`: the whole mesh). It has no config yet.
+    pub fn subscribe(&mut self, pod: &str, scope: Option<&[String]>) {
+        let scope = scope.map(|deps| {
+            let mut key: Vec<String> = deps.to_vec();
+            key.sort();
+            key.dedup();
+            match self.scope_ids.get(&key) {
+                Some(&id) => id,
+                None => {
+                    let id = self.scopes.len();
+                    self.scopes.push(Arc::new(key.iter().cloned().collect()));
+                    self.scope_ids.insert(key, id);
+                    id
+                }
+            }
+        });
+        self.subs.insert(
+            pod.to_string(),
+            Sub {
+                acked: 0,
+                scope,
+                force_full: false,
+                refused: 0,
+            },
+        );
+    }
+
+    /// Publish a new snapshot; it gets the next version, which is returned.
+    pub fn publish(&mut self, mut s: Snapshot) -> u64 {
+        self.latest += 1;
+        s.version = self.latest;
+        self.history.insert(self.latest, Arc::new(s));
+        self.latest
+    }
+
+    /// The newest version.
+    pub fn latest(&self) -> u64 {
+        self.latest
+    }
+
+    /// The newest snapshot.
+    pub fn snapshot(&self) -> Option<&Arc<Snapshot>> {
+        self.history.get(&self.latest)
+    }
+
+    /// The version `pod` has acknowledged (0: none).
+    pub fn acked(&self, pod: &str) -> u64 {
+        self.subs.get(pod).map_or(0, |s| s.acked)
+    }
+
+    /// Subscribers running the newest version.
+    pub fn converged(&self) -> usize {
+        self.subs
+            .values()
+            .filter(|s| s.acked == self.latest)
+            .count()
+    }
+
+    /// Subscribers.
+    pub fn subscribers(&self) -> usize {
+        self.subs.len()
+    }
+
+    fn view(&mut self, scope: Option<usize>, version: u64) -> Arc<Snapshot> {
+        let full = self.history[&version].clone();
+        match scope {
+            None => full,
+            Some(id) => self
+                .scoped_cache
+                .entry((id, version))
+                .or_insert_with(|| Arc::new(full.scoped(&self.scopes[id])))
+                .clone(),
+        }
+    }
+
+    /// What to send `pod` now: `None` if it is up to date, or if the newest
+    /// change is outside its scope (then it is counted as converged without
+    /// a push).
+    pub fn push_for(&mut self, pod: &str) -> Option<Push> {
+        let sub = self.subs.get(pod)?.clone();
+        if sub.acked >= self.latest || sub.refused >= self.latest || self.latest == 0 {
+            return None;
+        }
+        let latest = self.latest;
+        let have_base = sub.acked > 0 && self.history.contains_key(&sub.acked);
+        if sub.scope.is_some() && have_base {
+            let old = self.view(sub.scope, sub.acked);
+            let new = self.view(sub.scope, latest);
+            if old.clusters == new.clusters && old.routes == new.routes {
+                self.subs.get_mut(pod).unwrap().acked = latest;
+                self.stats.skipped += 1;
+                return None;
+            }
+        }
+        let full = self.mode == PushMode::Full || !have_base || sub.force_full;
+        let key = (sub.scope, if full { 0 } else { sub.acked }, latest, full);
+        let (payload, bytes) = match self.push_cache.get(&key) {
+            Some(hit) => hit.clone(),
+            None => {
+                let new = self.view(sub.scope, latest);
+                let made = if full {
+                    let b = encode(&new).len();
+                    (Payload::Full(new), b)
+                } else {
+                    let old = self.view(sub.scope, sub.acked);
+                    let d = diff(&old, &new);
+                    let b = encode_delta(&d).len();
+                    (Payload::Delta(Arc::new(d)), b)
+                };
+                self.push_cache.insert(key, made.clone());
+                made
+            }
+        };
+        if full {
+            self.stats.full += 1;
+        } else {
+            self.stats.delta += 1;
+        }
+        self.stats.bytes += bytes as u64;
+        Some(Push {
+            version: latest,
+            payload,
+            bytes,
+        })
+    }
+
+    /// Record a sidecar's ACK or NACK.
+    pub fn on_reply(&mut self, pod: &str, reply: &Applied) {
+        let Some(sub) = self.subs.get_mut(pod) else {
+            return;
+        };
+        match reply {
+            Applied::Ack(v) => {
+                sub.acked = *v;
+                sub.force_full = false;
+            }
+            Applied::Nack { kept, error, .. } => {
+                self.stats.nacks += 1;
+                sub.acked = *kept;
+                // A delta on the wrong base: resync with a full snapshot.
+                // Any other NACK is a bad config: sending it again would be
+                // refused again, so nothing is resent until a new version.
+                if error.starts_with(BASE_MISMATCH) {
+                    sub.force_full = true;
+                } else {
+                    sub.refused = self.latest;
+                }
+            }
+            Applied::Stale { kept, .. } => sub.acked = *kept,
+        }
+    }
+}
+
+/// The replica (index into `replicas`) that serves `key`: the one with the
+/// highest hash of (key, replica), so adding a replica moves only the keys
+/// it wins.
+pub fn rendezvous(key: &str, replicas: &[String]) -> usize {
+    (0..replicas.len())
+        .max_by_key(|&i| hash_str(&format!("{key}|{}", replicas[i])))
+        .expect("at least one replica")
+}
+
+/// How many keys change replica between two replica sets, with rendezvous
+/// hashing and with `hash mod n`.
+pub fn reassignments(keys: &[String], before: &[String], after: &[String]) -> (usize, usize) {
+    let rv = keys
+        .iter()
+        .filter(|k| before[rendezvous(k, before)] != after[rendezvous(k, after)])
+        .count();
+    let md = keys
+        .iter()
+        .filter(|k| {
+            let h = hash_str(k);
+            before[(h % before.len() as u64) as usize] != after[(h % after.len() as u64) as usize]
+        })
+        .count();
+    (rv, md)
+}
+
+/// Deterministic subsetting (Google SRE book, "Load Balancing in the
+/// Datacenter"): client `client` gets `k` of the `backends`. Clients are
+/// grouped in rounds of `n / k`; each round shuffles the backends with its
+/// own seed and hands out disjoint slices, so every backend gets the same
+/// number of clients and a client's subset never changes.
+pub fn deterministic_subset(backends: &[String], client: u64, k: usize) -> Vec<String> {
+    let k = k.clamp(1, backends.len().max(1));
+    let subsets = (backends.len() / k).max(1) as u64;
+    let round = client / subsets;
+    let mut order: Vec<String> = backends.to_vec();
+    let mut rng = SplitMix64::new(round.wrapping_mul(0x9E37_79B9) ^ 0x5eed);
+    for i in (1..order.len()).rev() {
+        let j = rng.below(i as u64 + 1) as usize;
+        order.swap(i, j);
+    }
+    let id = (client % subsets) as usize;
+    order[id * k..(id * k + k).min(order.len())].to_vec()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::config::{Cluster, ConfigClient};
+
+    fn mesh(endpoints_of_a: usize) -> Snapshot {
+        let eps: Vec<String> = (0..endpoints_of_a)
+            .map(|i| format!("10.0.0.{i}:80"))
+            .collect();
+        let refs: Vec<&str> = eps.iter().map(String::as_str).collect();
+        let mut s = Snapshot::new(0)
+            .with("/a/", Cluster::new("a", &refs))
+            .with("/b/", Cluster::new("b", &["10.0.1.1:80", "10.0.1.2:80"]));
+        // Eight more clusters that never change, so a full push is mostly
+        // things the sidecar already has.
+        for k in 0..8 {
+            let eps: Vec<String> = (0..10).map(|i| format!("10.0.{}.{i}:80", k + 2)).collect();
+            let refs: Vec<&str> = eps.iter().map(String::as_str).collect();
+            s = s.with(&format!("/c{k}/"), Cluster::new(&format!("c{k}"), &refs));
+        }
+        s
+    }
+
+    fn drive(cp: &mut ControlPlane, pods: &[&str], clients: &mut [ConfigClient]) -> (u64, u64) {
+        let (mut full, mut delta) = (0, 0);
+        for (p, c) in pods.iter().zip(clients.iter_mut()) {
+            while let Some(push) = cp.push_for(p) {
+                let r = match &push.payload {
+                    Payload::Full(s) => {
+                        full += 1;
+                        c.apply_full(s.clone())
+                    }
+                    Payload::Delta(d) => {
+                        delta += 1;
+                        c.apply_delta(d)
+                    }
+                };
+                cp.on_reply(p, &r);
+            }
+        }
+        (full, delta)
+    }
+
+    #[test]
+    fn incremental_sends_only_the_change_and_full_sends_everything() {
+        for mode in [PushMode::Full, PushMode::Incremental] {
+            let mut cp = ControlPlane::new(mode);
+            let pods = ["p1", "p2", "p3"];
+            let mut clients: Vec<ConfigClient> = pods.iter().map(|_| ConfigClient::new()).collect();
+            for p in pods {
+                cp.subscribe(p, None);
+            }
+            cp.publish(mesh(10));
+            assert_eq!(
+                drive(&mut cp, &pods, &mut clients),
+                (3, 0),
+                "first push is full"
+            );
+            let first_bytes = cp.stats.bytes;
+            cp.publish(mesh(11));
+            let (full, delta) = drive(&mut cp, &pods, &mut clients);
+            let second = cp.stats.bytes - first_bytes;
+            assert_eq!(cp.converged(), 3);
+            assert!(clients
+                .iter()
+                .all(|c| c.current().unwrap().clusters["a"].endpoints.len() == 11));
+            match mode {
+                PushMode::Full => {
+                    assert_eq!((full, delta), (3, 0));
+                    assert!(second > first_bytes, "the full config again, now bigger");
+                }
+                PushMode::Incremental => {
+                    assert_eq!((full, delta), (0, 3));
+                    assert!(
+                        second * 3 < first_bytes,
+                        "only cluster a: {second} vs {first_bytes}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn scoped_sidecars_skip_changes_they_do_not_use() {
+        let mut cp = ControlPlane::new(PushMode::Incremental);
+        cp.subscribe("calls-a", Some(&["a".to_string()]));
+        cp.subscribe("calls-b", Some(&["b".to_string()]));
+        let pods = ["calls-a", "calls-b"];
+        let mut clients = vec![ConfigClient::new(), ConfigClient::new()];
+        cp.publish(mesh(10));
+        drive(&mut cp, &pods, &mut clients);
+        assert_eq!(clients[1].current().unwrap().clusters.len(), 1, "only b");
+        cp.publish(mesh(12));
+        assert_eq!(drive(&mut cp, &pods, &mut clients), (0, 1));
+        assert_eq!((cp.stats.skipped, cp.converged()), (1, 2));
+        assert_eq!(clients[1].version(), 1, "calls-b was never sent version 2");
+    }
+
+    #[test]
+    fn a_missed_base_gets_a_full_resync_and_a_bad_config_is_not_resent() {
+        let mut cp = ControlPlane::new(PushMode::Incremental);
+        cp.subscribe("p", None);
+        let mut c = ConfigClient::new();
+        cp.publish(mesh(3));
+        drive(&mut cp, &["p"], std::slice::from_mut(&mut c));
+        cp.publish(mesh(4));
+        let push = cp.push_for("p").unwrap();
+        assert!(!push.is_full());
+        // The sidecar restarted and lost its config: the delta is refused.
+        let mut fresh = ConfigClient::new();
+        let Payload::Delta(d) = &push.payload else {
+            panic!()
+        };
+        let r = fresh.apply_delta(d);
+        cp.on_reply("p", &r);
+        let again = cp.push_for("p").unwrap();
+        assert!(again.is_full() && again.text().starts_with("version 2\n"));
+        cp.on_reply(
+            "p",
+            &fresh.apply_full(match again.payload {
+                Payload::Full(s) => s,
+                _ => unreachable!(),
+            }),
+        );
+        assert_eq!(cp.acked("p"), 2);
+        // A config the sidecar refuses as invalid is not pushed again.
+        let mut bad = mesh(4);
+        bad.routes[0].cluster = "missing".into();
+        cp.publish(bad);
+        let p = cp.push_for("p").unwrap();
+        let Payload::Delta(d) = &p.payload else {
+            panic!()
+        };
+        cp.on_reply("p", &fresh.apply_delta(d));
+        assert!(cp.push_for("p").is_none());
+        assert_eq!((fresh.version(), cp.acked("p"), cp.converged()), (2, 2, 0));
+        assert_eq!(cp.stats.nacks, 2);
+        // The fixed config (version 4) is a delta from the last good one.
+        cp.publish(mesh(5));
+        let p = cp.push_for("p").unwrap();
+        let Payload::Delta(d) = &p.payload else {
+            panic!()
+        };
+        assert_eq!((d.base, d.version), (2, 4));
+        cp.on_reply("p", &fresh.apply_delta(d));
+        assert_eq!(cp.converged(), 1);
+    }
+
+    #[test]
+    fn rendezvous_moves_a_quarter_and_mod_moves_most() {
+        let keys: Vec<String> = (0..1_000).map(|i| format!("pod-{i}")).collect();
+        let three: Vec<String> = (0..3).map(|i| format!("cp-{i}")).collect();
+        let four: Vec<String> = (0..4).map(|i| format!("cp-{i}")).collect();
+        let (rv, md) = reassignments(&keys, &three, &four);
+        assert!((200..300).contains(&rv), "{rv}");
+        assert!(md > 600, "{md}");
+        let mut load = [0; 4];
+        for k in &keys {
+            load[rendezvous(k, &four)] += 1;
+        }
+        assert!(load.iter().all(|&l| (200..300).contains(&l)), "{load:?}");
+    }
+
+    #[test]
+    fn subsets_are_stable_and_balanced() {
+        let backends: Vec<String> = (0..20).map(|i| format!("b{i}")).collect();
+        let mut uses: BTreeMap<String, usize> = BTreeMap::new();
+        for client in 0..100 {
+            let s = deterministic_subset(&backends, client, 5);
+            assert_eq!(s, deterministic_subset(&backends, client, 5));
+            assert_eq!(s.iter().collect::<BTreeSet<_>>().len(), 5);
+            for b in s {
+                *uses.entry(b).or_default() += 1;
+            }
+        }
+        // 100 clients x 5 / 20 backends = 25 each, exactly.
+        assert!(uses.values().all(|&u| u == 25), "{uses:?}");
+    }
+}

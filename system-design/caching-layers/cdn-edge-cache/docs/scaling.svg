@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1100" viewBox="0 0 1800 1100" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Running the CDN at scale">
+<title>Running the CDN at scale</title>
+<rect x="0" y="0" width="1800" height="1100" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Running the CDN at scale</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Consistent hashing inside each PoP, hot keys, stale-if-error during an outage, the virtual-clock load test and the capacity plan.</text>
+<rect x="20" y="130" width="570" height="390" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Hash ring inside a PoP (scaling.json)</text>
+<text x="40" y="186" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">20,000 keys on 4 servers, 160 vnodes each:</text>
+<text x="40" y="221" font-size="14" fill="#1f2937" xml:space="preserve">fra-1</text>
+<rect x="110" y="205" width="288.8" height="22" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="406.8" y="220.5" font-size="13" fill="#4b5563" xml:space="preserve">4,996 keys</text>
+<text x="40" y="251" font-size="14" fill="#1f2937" xml:space="preserve">fra-2</text>
+<rect x="110" y="235" width="273.9" height="22" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="391.9" y="250.5" font-size="13" fill="#4b5563" xml:space="preserve">4,739 keys</text>
+<text x="40" y="281" font-size="14" fill="#1f2937" xml:space="preserve">fra-3</text>
+<rect x="110" y="265" width="293.4" height="22" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="411.4" y="280.5" font-size="13" fill="#4b5563" xml:space="preserve">5,075 keys</text>
+<text x="40" y="311" font-size="14" fill="#1f2937" xml:space="preserve">fra-4</text>
+<rect x="110" y="295" width="300" height="22" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="418" y="310.5" font-size="13" fill="#4b5563" xml:space="preserve">5,190 keys</text>
+<text x="40" y="349" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">A fifth server is added: keys that move</text>
+<rect x="40" y="365" width="81.2" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="129.2" y="380.5" font-size="13" fill="#4b5563" xml:space="preserve">hash ring 20.3% (ideal 20%)</text>
+<rect x="40" y="395" width="320" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="368" y="410.5" font-size="13" fill="#4b5563" xml:space="preserve">hash mod N 80%</text>
+<text x="40" y="450" font-size="14" fill="#4b5563" xml:space="preserve">A server crashes: 23.7% of keys move, and only its own keys. Every other</text>
+<text x="40" y="470" font-size="14" fill="#4b5563" xml:space="preserve">server keeps its warm cache.</text>
+<rect x="610" y="130" width="580" height="390" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="628" y="158" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">2. Routing, hot keys, a crash</text>
+<text x="630" y="186" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">How the PoP picks a server (same 20,000 requests):</text>
+<text x="630" y="217" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">random server</text>
+<rect x="630" y="228" width="165.6" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="803.6" y="242.5" font-size="13" fill="#4b5563" xml:space="preserve">55.2% hit</text>
+<text x="990" y="243" font-size="13" fill="#4b5563" xml:space="preserve">busiest 25.4%</text>
+<text x="630" y="273" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">consistent hash</text>
+<rect x="630" y="284" width="240.9" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="878.9" y="298.5" font-size="13" fill="#4b5563" xml:space="preserve">80.3% hit</text>
+<text x="990" y="299" font-size="13" fill="#4b5563" xml:space="preserve">busiest 29.5%</text>
+<text x="630" y="329" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">hash, hot key on one server</text>
+<rect x="630" y="340" width="231.9" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="869.9" y="354.5" font-size="13" fill="#4b5563" xml:space="preserve">77.3% hit</text>
+<text x="990" y="355" font-size="13" fill="#4b5563" xml:space="preserve">busiest 50.9%</text>
+<text x="630" y="385" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">hash + hot key spread over 2 servers</text>
+<rect x="630" y="396" width="229.5" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="867.5" y="410.5" font-size="13" fill="#4b5563" xml:space="preserve">76.5% hit</text>
+<text x="990" y="411" font-size="13" fill="#4b5563" xml:space="preserve">busiest 37.7%</text>
+<text x="630" y="445" font-size="14" fill="#4b5563" xml:space="preserve">Random routing keeps 1.5 copies of each object, so the hit ratio falls from</text>
+<text x="630" y="465" font-size="14" fill="#4b5563" xml:space="preserve">80.3% to 55.2%. Crash at request 10,000: 1 failover, 77.8% hit after it.</text>
+<rect x="1210" y="130" width="570" height="390" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1228" y="158" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">3. Origin down from 10 s to 22 s</text>
+<text x="1230" y="189" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Errors seen by clients (whole 30 s run):</text>
+<rect x="1230" y="205" width="250.5" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1488.5" y="221.5" font-size="13" fill="#4b5563" xml:space="preserve">16.7% without stale-if-error</text>
+<rect x="1230" y="239" width="153" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1391" y="255.5" font-size="13" fill="#4b5563" xml:space="preserve">10.2% with stale-if-error</text>
+<text x="1230" y="303" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Origin requests for the breaking story:</text>
+<rect x="1230" y="319" width="248" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1486" y="335.5" font-size="13" fill="#4b5563" xml:space="preserve">124 without</text>
+<rect x="1230" y="353" width="100" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1338" y="369.5" font-size="13" fill="#4b5563" xml:space="preserve">50 with (plus 1 s error backoff)</text>
+<text x="1230" y="416" font-size="14" fill="#4b5563" xml:space="preserve">3,442 answers were stale copies served because the origin failed. Errors</text>
+<text x="1230" y="436" font-size="14" fill="#4b5563" xml:space="preserve">that remain are objects no tier had cached yet.</text>
+<rect x="20" y="550" width="1170" height="470" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="578" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. Load test on a virtual clock (load_test.json)</text>
+<text x="40" y="603" font-size="14" fill="#4b5563" xml:space="preserve">45,181 requests in 30 s, Zipf, 3 regions, 12 PoPs; same seed, same numbers on every machine</text>
+<text x="40" y="641" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">config</text>
+<text x="430" y="641" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">edge hit %</text>
+<text x="530" y="641" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">shield hit %</text>
+<text x="640" y="641" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">origin req/s</text>
+<text x="750" y="641" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 ms</text>
+<text x="840" y="641" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">errors %</text>
+<text x="930" y="641" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">bytes saved %</text>
+<text x="1060" y="641" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">stale after edit</text>
+<rect x="40" y="671" width="72.8" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="76.4" y="689.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">no shield</text>
+<text x="430" y="689" font-size="14" fill="#1f2937" xml:space="preserve">66.7</text>
+<text x="530" y="689" font-size="14" fill="#1f2937" xml:space="preserve">-</text>
+<text x="640" y="689" font-size="14" fill="#1f2937" xml:space="preserve">546.5</text>
+<text x="750" y="689" font-size="14" fill="#1f2937" xml:space="preserve">303.85</text>
+<text x="840" y="689" font-size="14" fill="#1f2937" xml:space="preserve">0</text>
+<text x="930" y="689" font-size="14" fill="#1f2937" xml:space="preserve">65.4</text>
+<text x="1060" y="689" font-size="14" fill="#1f2937" xml:space="preserve">-</text>
+<rect x="40" y="719" width="52.5" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="66.2" y="737.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">shield</text>
+<text x="430" y="737" font-size="14" fill="#1f2937" xml:space="preserve">66.2</text>
+<text x="530" y="737" font-size="14" fill="#1f2937" xml:space="preserve">44.3</text>
+<text x="640" y="737" font-size="14" fill="#1f2937" xml:space="preserve">360</text>
+<text x="750" y="737" font-size="14" fill="#1f2937" xml:space="preserve">301.45</text>
+<text x="840" y="737" font-size="14" fill="#1f2937" xml:space="preserve">0</text>
+<text x="930" y="737" font-size="14" fill="#1f2937" xml:space="preserve">76.6</text>
+<text x="1060" y="737" font-size="14" fill="#1f2937" xml:space="preserve">-</text>
+<rect x="40" y="767" width="137" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="108.5" y="785.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">shield + collapsing</text>
+<text x="430" y="785" font-size="14" fill="#1f2937" xml:space="preserve">66.9</text>
+<text x="530" y="785" font-size="14" fill="#1f2937" xml:space="preserve">45</text>
+<text x="640" y="785" font-size="14" fill="#1f2937" xml:space="preserve">351.1</text>
+<text x="750" y="785" font-size="14" fill="#1f2937" xml:space="preserve">301.39</text>
+<text x="840" y="785" font-size="14" fill="#1f2937" xml:space="preserve">0</text>
+<text x="930" y="785" font-size="14" fill="#1f2937" xml:space="preserve">76.9</text>
+<text x="1060" y="785" font-size="14" fill="#1f2937" xml:space="preserve">-</text>
+<rect x="40" y="815" width="231" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="155.5" y="833.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">origin down 10-22 s, stale-if-error</text>
+<text x="430" y="833" font-size="14" fill="#1f2937" xml:space="preserve">56.2</text>
+<text x="530" y="833" font-size="14" fill="#1f2937" xml:space="preserve">49.1</text>
+<text x="640" y="833" font-size="14" fill="#1f2937" xml:space="preserve">442.5</text>
+<text x="750" y="833" font-size="14" fill="#1f2937" xml:space="preserve">299.17</text>
+<text x="840" y="833" font-size="14" fill="#1f2937" xml:space="preserve">10.2</text>
+<text x="930" y="833" font-size="14" fill="#1f2937" xml:space="preserve">81.6</text>
+<text x="1060" y="833" font-size="14" fill="#1f2937" xml:space="preserve">-</text>
+<rect x="40" y="863" width="251.3" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="165.6" y="881.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">origin down 10-22 s, no stale-if-error</text>
+<text x="430" y="881" font-size="14" fill="#1f2937" xml:space="preserve">56.9</text>
+<text x="530" y="881" font-size="14" fill="#1f2937" xml:space="preserve">34.9</text>
+<text x="640" y="881" font-size="14" fill="#1f2937" xml:space="preserve">485.9</text>
+<text x="750" y="881" font-size="14" fill="#1f2937" xml:space="preserve">299.17</text>
+<text x="840" y="881" font-size="14" fill="#1f2937" xml:space="preserve">16.7</text>
+<text x="930" y="881" font-size="14" fill="#1f2937" xml:space="preserve">81.4</text>
+<text x="1060" y="881" font-size="14" fill="#1f2937" xml:space="preserve">-</text>
+<rect x="40" y="911" width="200.2" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="140.1" y="929.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">edit top 20 at 15 s, no purge</text>
+<text x="430" y="929" font-size="14" fill="#1f2937" xml:space="preserve">66.9</text>
+<text x="530" y="929" font-size="14" fill="#1f2937" xml:space="preserve">45</text>
+<text x="640" y="929" font-size="14" fill="#1f2937" xml:space="preserve">351.1</text>
+<text x="750" y="929" font-size="14" fill="#1f2937" xml:space="preserve">301.39</text>
+<text x="840" y="929" font-size="14" fill="#1f2937" xml:space="preserve">0</text>
+<text x="930" y="929" font-size="14" fill="#1f2937" xml:space="preserve">76.9</text>
+<text x="1060" y="929" font-size="14" fill="#1f2937" xml:space="preserve">2,192</text>
+<rect x="40" y="959" width="225.4" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="152.7" y="977.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">edit top 20 at 15 s, purge by tag</text>
+<text x="430" y="977" font-size="14" fill="#1f2937" xml:space="preserve">66.4</text>
+<text x="530" y="977" font-size="14" fill="#1f2937" xml:space="preserve">44.9</text>
+<text x="640" y="977" font-size="14" fill="#1f2937" xml:space="preserve">354.1</text>
+<text x="750" y="977" font-size="14" fill="#1f2937" xml:space="preserve">301.51</text>
+<text x="840" y="977" font-size="14" fill="#1f2937" xml:space="preserve">0</text>
+<text x="930" y="977" font-size="14" fill="#1f2937" xml:space="preserve">76.9</text>
+<text x="1060" y="977" font-size="14" fill="#1f2937" xml:space="preserve">262</text>
+<rect x="1210" y="550" width="570" height="470" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1228" y="578" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">5. Capacity (capacity.json)</text>
+<text x="1230" y="603" font-size="14" fill="#4b5563" xml:space="preserve">50M daily users x 150 requests, peak x3, 48 KB average; warm hit 90%</text>
+<text x="1230" y="623" font-size="14" fill="#4b5563" xml:space="preserve">edge, 60% shield.</text>
+<text x="1230" y="654" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1x: 260,417 req/s, 100 Gbit/s</text>
+<text x="1230" y="679" font-size="14" fill="#4b5563" xml:space="preserve">12 PoPs x 4 = 48 edge servers</text>
+<text x="1230" y="701" font-size="14" fill="#4b5563" xml:space="preserve">origin 10,417 req/s warm, 49,932 cold</text>
+<text x="1230" y="744" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">10x: 2,604,167 req/s, 1,000 Gbit/s</text>
+<text x="1230" y="769" font-size="14" fill="#4b5563" xml:space="preserve">40 PoPs x 8 = 320 edge servers</text>
+<text x="1230" y="791" font-size="14" fill="#4b5563" xml:space="preserve">origin 104,167 req/s warm, 499,315 cold</text>
+<text x="1230" y="834" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">100x: 26,041,667 req/s, 10,000 Gbit/s</text>
+<text x="1230" y="859" font-size="14" fill="#4b5563" xml:space="preserve">120 PoPs x 27 = 3,240 edge servers</text>
+<text x="1230" y="881" font-size="14" fill="#4b5563" xml:space="preserve">origin 1,041,667 req/s warm, 4,993,151 cold</text>
+<rect x="20" y="1036" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1066" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1049" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1066" font-size="18" fill="#4b5563" xml:space="preserve">good outcome</text>
+<rect x="342.1" y="1049" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="384.1" y="1066" font-size="18" fill="#4b5563" xml:space="preserve">degraded, bounded</text>
+<rect x="591" y="1049" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="633" y="1066" font-size="18" fill="#4b5563" xml:space="preserve">errors or baseline cost</text>
+<rect x="864.2" y="1049" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="906.2" y="1066" font-size="18" fill="#4b5563" xml:space="preserve">server share</text>
+<rect x="1048.9" y="1049" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1090.9" y="1066" font-size="18" fill="#4b5563" xml:space="preserve">simulation</text>
+<rect x="1214.7" y="1049" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1256.7" y="1066" font-size="18" fill="#4b5563" xml:space="preserve">capacity</text>
+</svg>

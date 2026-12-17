@@ -1,0 +1,122 @@
+{
+  "cacheOkDatabaseFails" : {
+    "write-through" : {
+      "database" : "v0",
+      "reads" : [ {
+        "source" : "cache",
+        "value" : "v0",
+        "when" : "right after the failed write"
+      }, {
+        "source" : "db",
+        "value" : "v0",
+        "when" : "after the TTL"
+      } ],
+      "write" : {
+        "ms" : 4.0,
+        "ok" : false,
+        "op" : "write v1",
+        "source" : "injected write failure (write item-1)",
+        "version" : 0
+      }
+    },
+    "write-through-cache-first" : {
+      "database" : "v0",
+      "reads" : [ {
+        "source" : "cache",
+        "value" : "v1",
+        "when" : "right after the failed write"
+      }, {
+        "source" : "db",
+        "value" : "v0",
+        "when" : "after the TTL"
+      } ],
+      "write" : {
+        "ms" : 4.25,
+        "ok" : false,
+        "op" : "write v1",
+        "source" : "injected write failure (write item-1)",
+        "version" : 0
+      }
+    }
+  },
+  "databaseOkCacheFails" : {
+    "ignoreTheCacheError" : {
+      "database" : "v1",
+      "invalidationsQueued" : 0,
+      "invalidationsRepaired" : 0,
+      "reads" : [ {
+        "source" : "cache",
+        "value" : "v0",
+        "when" : "right after the write"
+      }, {
+        "source" : "cache",
+        "value" : "v0",
+        "when" : "1 s later"
+      }, {
+        "source" : "db",
+        "value" : "v1",
+        "when" : "after the 30 s TTL"
+      } ],
+      "staleReads" : 2,
+      "write" : {
+        "ms" : 4.25,
+        "ok" : true,
+        "op" : "write v1",
+        "source" : "db, cache failed",
+        "version" : 1
+      }
+    },
+    "withInvalidationRetry" : {
+      "database" : "v1",
+      "invalidationsQueued" : 1,
+      "invalidationsRepaired" : 1,
+      "reads" : [ {
+        "source" : "cache",
+        "value" : "v0",
+        "when" : "right after the write"
+      }, {
+        "source" : "db",
+        "value" : "v1",
+        "when" : "1 s later"
+      }, {
+        "source" : "db",
+        "value" : "v1",
+        "when" : "after the 30 s TTL"
+      } ],
+      "staleReads" : 1,
+      "write" : {
+        "ms" : 4.25,
+        "ok" : true,
+        "op" : "write v1",
+        "source" : "db, cache failed",
+        "version" : 1
+      }
+    }
+  },
+  "writeAround" : {
+    "read-through" : {
+      "reads" : [ {
+        "source" : "db",
+        "value" : "v1",
+        "when" : "right after the write"
+      }, {
+        "source" : "db",
+        "value" : "v1",
+        "when" : "after the 5 s TTL"
+      } ],
+      "staleReads" : 0
+    },
+    "write-around-ttl-only" : {
+      "reads" : [ {
+        "source" : "cache",
+        "value" : "v0",
+        "when" : "right after the write"
+      }, {
+        "source" : "db",
+        "value" : "v1",
+        "when" : "after the 5 s TTL"
+      } ],
+      "staleReads" : 1
+    }
+  }
+}

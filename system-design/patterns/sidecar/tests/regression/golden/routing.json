@@ -1,0 +1,264 @@
+{
+  "burst_first_and_last": [
+    {
+      "duration_ms": 44,
+      "ejected_now": 0,
+      "flag": "URX",
+      "method": "GET",
+      "request": "GET /inventory/items/100 (all 503)",
+      "status": 503,
+      "stop": "MaxRetries",
+      "t_ms": 20000,
+      "trace": "started here",
+      "trace_id": "a3351c7fc9a4c25561492dc04af06e43",
+      "tries": [
+        "10.0.1.1:8080 5xx",
+        "10.0.1.2:8080 5xx",
+        "10.0.1.0:8080 5xx"
+      ]
+    },
+    {
+      "duration_ms": 35,
+      "ejected_now": 0,
+      "flag": "URX",
+      "method": "GET",
+      "request": "GET /inventory/items/101 (all 503)",
+      "status": 503,
+      "stop": "MaxRetries",
+      "t_ms": 20010,
+      "trace": "started here",
+      "trace_id": "441c09c50b29db41c2de56b8961d5f40",
+      "tries": [
+        "10.0.1.1:8080 5xx",
+        "10.0.1.2:8080 5xx",
+        "10.0.1.0:8080 5xx"
+      ]
+    },
+    {
+      "duration_ms": 2,
+      "ejected_now": 1,
+      "flag": "UO",
+      "method": "GET",
+      "request": "GET /inventory/items/128 (all 503)",
+      "status": 503,
+      "stop": "Budget",
+      "t_ms": 20280,
+      "trace": "started here",
+      "trace_id": "7f7ca3c903f27879fe5ac50ca8250a63",
+      "tries": [
+        "10.0.1.0:8080 5xx"
+      ]
+    },
+    {
+      "duration_ms": 2,
+      "ejected_now": 1,
+      "flag": "UO",
+      "method": "GET",
+      "request": "GET /inventory/items/129 (all 503)",
+      "status": 503,
+      "stop": "Budget",
+      "t_ms": 20290,
+      "trace": "started here",
+      "trace_id": "d601c24cbf496cf65bb34ae5f9335636",
+      "tries": [
+        "10.0.1.2:8080 5xx"
+      ]
+    }
+  ],
+  "burst_summary": {
+    "budget_refused": 25,
+    "burst_flags": {
+      "UO": 25,
+      "URX": 5
+    },
+    "burst_requests": 30,
+    "burst_tries": 46,
+    "ejections": 2
+  },
+  "cluster": "version 1\ncluster inventory timeout_ms=1000 retries=2 per_try_timeout_ms=250 budget_pct=20 min_retries_per_s=1 backoff_ms=25 consecutive_errors=3 ejection_ms=10000 max_ejection_pct=50\nendpoint inventory 10.0.1.0:8080\nendpoint inventory 10.0.1.1:8080\nendpoint inventory 10.0.1.2:8080\nroute /inventory/ inventory\n",
+  "requests": [
+    {
+      "duration_ms": 3,
+      "ejected_now": 0,
+      "flag": "-",
+      "method": "GET",
+      "request": "GET /inventory/items/1 (from a traced client)",
+      "status": 200,
+      "stop": null,
+      "t_ms": 0,
+      "trace": "continued",
+      "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+      "tries": [
+        "10.0.1.0:8080 ok"
+      ]
+    },
+    {
+      "duration_ms": 3,
+      "ejected_now": 0,
+      "flag": "-",
+      "method": "GET",
+      "request": "GET /inventory/items/2",
+      "status": 200,
+      "stop": null,
+      "t_ms": 100,
+      "trace": "started here",
+      "trace_id": "28efe333b266f10347526757130f9f52",
+      "tries": [
+        "10.0.1.1:8080 ok"
+      ]
+    },
+    {
+      "duration_ms": 263,
+      "ejected_now": 0,
+      "flag": "-",
+      "method": "GET",
+      "request": "GET /inventory/items/3",
+      "status": 200,
+      "stop": null,
+      "t_ms": 200,
+      "trace": "started here",
+      "trace_id": "09bc585a244823f2de4431fa3c80db06",
+      "tries": [
+        "10.0.1.2:8080 timeout",
+        "10.0.1.0:8080 ok"
+      ]
+    },
+    {
+      "duration_ms": 3,
+      "ejected_now": 0,
+      "flag": "-",
+      "method": "GET",
+      "request": "GET /inventory/items/4",
+      "status": 200,
+      "stop": null,
+      "t_ms": 300,
+      "trace": "started here",
+      "trace_id": "ccf635ee9e9e2fa45705b8770b3d7dd5",
+      "tries": [
+        "10.0.1.1:8080 ok"
+      ]
+    },
+    {
+      "duration_ms": 253,
+      "ejected_now": 0,
+      "flag": "-",
+      "method": "GET",
+      "request": "GET /inventory/items/5",
+      "status": 200,
+      "stop": null,
+      "t_ms": 400,
+      "trace": "started here",
+      "trace_id": "3474724a775b19bf7e348a0e451650be",
+      "tries": [
+        "10.0.1.2:8080 timeout",
+        "10.0.1.0:8080 ok"
+      ]
+    },
+    {
+      "duration_ms": 3,
+      "ejected_now": 0,
+      "flag": "-",
+      "method": "GET",
+      "request": "GET /inventory/items/6",
+      "status": 200,
+      "stop": null,
+      "t_ms": 500,
+      "trace": "started here",
+      "trace_id": "851f977347ed6db7aa47e31c02e78edc",
+      "tries": [
+        "10.0.1.1:8080 ok"
+      ]
+    },
+    {
+      "duration_ms": 276,
+      "ejected_now": 1,
+      "flag": "-",
+      "method": "GET",
+      "request": "GET /inventory/items/7",
+      "status": 200,
+      "stop": null,
+      "t_ms": 600,
+      "trace": "started here",
+      "trace_id": "1a83d752f35eba757ed90003f67f9e1d",
+      "tries": [
+        "10.0.1.2:8080 timeout (ejected)",
+        "10.0.1.0:8080 ok"
+      ]
+    },
+    {
+      "duration_ms": 3,
+      "ejected_now": 1,
+      "flag": "-",
+      "method": "GET",
+      "request": "GET /inventory/items/8",
+      "status": 200,
+      "stop": null,
+      "t_ms": 700,
+      "trace": "started here",
+      "trace_id": "b05eca1a2972b860f513444b6455a3e8",
+      "tries": [
+        "10.0.1.1:8080 ok"
+      ]
+    },
+    {
+      "duration_ms": 250,
+      "ejected_now": 1,
+      "flag": "UT",
+      "method": "POST",
+      "request": "POST /inventory/reserve (not idempotent; every endpoint hangs)",
+      "status": 504,
+      "stop": "NotRetriable",
+      "t_ms": 2000,
+      "trace": "started here",
+      "trace_id": "998d8fb100ca15d59eac75d45474c891",
+      "tries": [
+        "10.0.1.0:8080 timeout"
+      ]
+    },
+    {
+      "duration_ms": 3,
+      "ejected_now": 0,
+      "flag": "-",
+      "method": "GET",
+      "request": "GET /inventory/items/20 (.2 healthy again, ejection over)",
+      "status": 200,
+      "stop": null,
+      "t_ms": 12000,
+      "trace": "started here",
+      "trace_id": "470ea7e37990e511bdf25b150620a835",
+      "tries": [
+        "10.0.1.1:8080 ok"
+      ]
+    },
+    {
+      "duration_ms": 3,
+      "ejected_now": 0,
+      "flag": "-",
+      "method": "GET",
+      "request": "GET /inventory/items/21 (.2 healthy again, ejection over)",
+      "status": 200,
+      "stop": null,
+      "t_ms": 12100,
+      "trace": "started here",
+      "trace_id": "f1222631cdc86d07b1b59f1b53585e43",
+      "tries": [
+        "10.0.1.2:8080 ok"
+      ]
+    },
+    {
+      "duration_ms": 3,
+      "ejected_now": 0,
+      "flag": "-",
+      "method": "GET",
+      "request": "GET /inventory/items/22 (.2 healthy again, ejection over)",
+      "status": 200,
+      "stop": null,
+      "t_ms": 12200,
+      "trace": "started here",
+      "trace_id": "d72c1692509d2c5ea5a7fe4e63a4f49d",
+      "tries": [
+        "10.0.1.0:8080 ok"
+      ]
+    }
+  ]
+}

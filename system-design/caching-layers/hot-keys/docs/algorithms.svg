@@ -1,0 +1,250 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1190" viewBox="0 0 1800 1190" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Hot keys: detect, partition, re-split, and the freshness bill">
+<title>Hot keys: detect, partition, re-split, and the freshness bill</title>
+<rect x="0" y="0" width="1800" height="1190" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Hot keys: detect, partition, re-split, and the freshness bill</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is a worked example from caching-layers/hot-keys/tests/regression/golden/ (make golden).</text>
+<rect x="20" y="140" width="870" height="500" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">1. Detection: estimate counts, keep candidates, slide a window</text>
+<text x="40" y="194" font-size="15" fill="#4b5563" xml:space="preserve">200,000 requests, 19,264 keys, 30% to one key</text>
+<text x="40" y="224" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">key</text>
+<text x="220" y="224" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">exact</text>
+<text x="330" y="224" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">count-min</text>
+<text x="470" y="224" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">space-saving</text>
+<text x="40" y="254" font-size="15" fill="#1f2937" xml:space="preserve">celebrity</text>
+<text x="220" y="254" font-size="15" fill="#1f2937" xml:space="preserve">59,703</text>
+<text x="330" y="254" font-size="15" fill="#1f2937" xml:space="preserve">59,780</text>
+<text x="470" y="254" font-size="15" fill="#1f2937" xml:space="preserve">59,703 (+0)</text>
+<text x="40" y="282" font-size="15" fill="#1f2937" xml:space="preserve">item-00000</text>
+<text x="220" y="282" font-size="15" fill="#1f2937" xml:space="preserve">2,260</text>
+<text x="330" y="282" font-size="15" fill="#1f2937" xml:space="preserve">2,331</text>
+<text x="470" y="282" font-size="15" fill="#1f2937" xml:space="preserve">2,260 (+0)</text>
+<text x="40" y="310" font-size="15" fill="#1f2937" xml:space="preserve">item-00001</text>
+<text x="220" y="310" font-size="15" fill="#1f2937" xml:space="preserve">1,377</text>
+<text x="330" y="310" font-size="15" fill="#1f2937" xml:space="preserve">1,463</text>
+<text x="470" y="310" font-size="15" fill="#1f2937" xml:space="preserve">1,378 (+1)</text>
+<text x="40" y="338" font-size="15" fill="#1f2937" xml:space="preserve">item-00002</text>
+<text x="220" y="338" font-size="15" fill="#1f2937" xml:space="preserve">1,032</text>
+<text x="330" y="338" font-size="15" fill="#1f2937" xml:space="preserve">1,096</text>
+<text x="470" y="338" font-size="15" fill="#1f2937" xml:space="preserve">1,032 (+0)</text>
+<text x="640" y="223" font-size="14" fill="#4b5563" xml:space="preserve">Count-min 4 x 1024: 16 KB,</text>
+<text x="640" y="243" font-size="14" fill="#4b5563" xml:space="preserve">never under, mean +77.</text>
+<text x="640" y="263" font-size="14" fill="#4b5563" xml:space="preserve">Exact counters: 1.2 MB.</text>
+<text x="40" y="386" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">key rate</text>
+<text x="160" y="386" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">sample</text>
+<text x="260" y="386" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">window</text>
+<text x="380" y="386" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">detected after</text>
+<text x="560" y="386" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">false alarms</text>
+<text x="40" y="416" font-size="15" fill="#1f2937" xml:space="preserve">4,800/s</text>
+<text x="160" y="416" font-size="15" fill="#1f2937" xml:space="preserve">100%</text>
+<text x="260" y="416" font-size="15" fill="#1f2937" xml:space="preserve">1,000 ms</text>
+<text x="380" y="416" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">42 ms</text>
+<text x="560" y="416" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="40" y="446" font-size="15" fill="#1f2937" xml:space="preserve">4,800/s</text>
+<text x="160" y="446" font-size="15" fill="#1f2937" xml:space="preserve">10%</text>
+<text x="260" y="446" font-size="15" fill="#1f2937" xml:space="preserve">1,000 ms</text>
+<text x="380" y="446" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">42 ms</text>
+<text x="560" y="446" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="40" y="476" font-size="15" fill="#1f2937" xml:space="preserve">4,800/s</text>
+<text x="160" y="476" font-size="15" fill="#1f2937" xml:space="preserve">1%</text>
+<text x="260" y="476" font-size="15" fill="#1f2937" xml:space="preserve">1,000 ms</text>
+<text x="380" y="476" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">73 ms</text>
+<text x="560" y="476" font-size="15" fill="#1f2937" xml:space="preserve">2</text>
+<text x="40" y="506" font-size="15" fill="#1f2937" xml:space="preserve">4,800/s</text>
+<text x="160" y="506" font-size="15" fill="#1f2937" xml:space="preserve">10%</text>
+<text x="260" y="506" font-size="15" fill="#1f2937" xml:space="preserve">200 ms</text>
+<text x="380" y="506" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">12 ms</text>
+<text x="560" y="506" font-size="15" fill="#1f2937" xml:space="preserve">1</text>
+<text x="40" y="536" font-size="15" fill="#1f2937" xml:space="preserve">400/s</text>
+<text x="160" y="536" font-size="15" fill="#1f2937" xml:space="preserve">10%</text>
+<text x="260" y="536" font-size="15" fill="#1f2937" xml:space="preserve">1,000 ms</text>
+<text x="380" y="536" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">502 ms</text>
+<text x="560" y="536" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="40" y="566" font-size="15" fill="#1f2937" xml:space="preserve">400/s</text>
+<text x="160" y="566" font-size="15" fill="#1f2937" xml:space="preserve">1%</text>
+<text x="260" y="566" font-size="15" fill="#1f2937" xml:space="preserve">1,000 ms</text>
+<text x="380" y="566" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">834 ms</text>
+<text x="560" y="566" font-size="15" fill="#1f2937" xml:space="preserve">3</text>
+<text x="40" y="596" font-size="15" fill="#1f2937" xml:space="preserve">400/s</text>
+<text x="160" y="596" font-size="15" fill="#1f2937" xml:space="preserve">1%</text>
+<text x="260" y="596" font-size="15" fill="#1f2937" xml:space="preserve">200 ms</text>
+<text x="380" y="596" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">823 ms</text>
+<text x="560" y="596" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">51</text>
+<text x="40" y="627" font-size="14" fill="#4b5563" xml:space="preserve">Hot = above 200/s (20% of a node). Low sampling plus a short window = false alarms.</text>
+<rect x="910" y="140" width="870" height="500" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">2. Partitioning one key: vnodes, bounded load, copies</text>
+<text x="930" y="194" font-size="15" fill="#4b5563" xml:space="preserve">Celebrity 4,818/s on 16 nodes of 1,000 ops/s (bar: busiest node, line = full)</text>
+<text x="930" y="231" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">vnodes 1</text>
+<rect x="1240" y="214" width="300.6" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1548.6" y="231" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">5.01</text>
+<text x="1700" y="230" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">keys 2.69</text>
+<text x="930" y="271" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">vnodes 16</text>
+<rect x="1240" y="254" width="312.6" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1560.6" y="271" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">5.21</text>
+<text x="1700" y="270" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">keys 1.67</text>
+<text x="930" y="311" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">vnodes 256</text>
+<rect x="1240" y="294" width="309.6" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1557.6" y="311" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">5.16</text>
+<text x="1700" y="310" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">keys 1.14</text>
+<text x="930" y="351" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">one key, one node</text>
+<rect x="1240" y="334" width="317.4" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1565.4" y="351" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">5.29</text>
+<text x="1700" y="350" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">1 node</text>
+<text x="930" y="391" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">bounded load, factor 1.25</text>
+<rect x="1240" y="374" width="289.2" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1537.2" y="391" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">4.82</text>
+<text x="1700" y="390" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">1 node</text>
+<text x="930" y="431" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4 copies by hash</text>
+<rect x="1240" y="414" width="94.8" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1342.8" y="431" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1.58</text>
+<text x="1700" y="430" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">4 nodes</text>
+<text x="930" y="471" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4 copies by successors</text>
+<rect x="1240" y="454" width="100.8" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1348.8" y="471" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1.68</text>
+<text x="1700" y="470" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">4 nodes</text>
+<text x="930" y="511" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">16 copies by hash</text>
+<rect x="1240" y="494" width="100.8" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1348.8" y="511" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1.68</text>
+<text x="1700" y="510" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">11 nodes</text>
+<text x="930" y="551" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">16 copies by successors</text>
+<rect x="1240" y="534" width="46.2" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="1312" y="551" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">0.77</text>
+<text x="1700" y="550" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">16 nodes</text>
+<polyline points="1300,206 1300,574" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="930" y="593" font-size="14" fill="#4b5563" xml:space="preserve">More vnodes balance keys, never one key. Adding a node moves 6.1% of keys; the celebrity moves whole.</text>
+<rect x="20" y="660" width="870" height="440" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="688" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">3. Adaptive re-splitting as the heat changes</text>
+<text x="40" y="714" font-size="15" fill="#4b5563" xml:space="preserve">Copies every 100 ms (rate: 0, then 4,800/s, 1,500/s with 15% noise, 150/s)</text>
+<polyline points="120,967 123.6,967 123.6,967 127.2,967 127.2,967 130.8,967 130.8,967 134.4,967 134.4,967 138,967 138,967 141.6,967 141.6,967 145.2,967 145.2,967 148.8,967 148.8,967 152.4,967 152.4,967 156,967 156,967 159.6,967 159.6,967 163.2,967 163.2,967 166.8,967 166.8,967 170.4,967 170.4,967 174,967 174,967 177.6,967 177.6,967 181.2,967 181.2,967 184.8,967 184.8,967 188.4,967 188.4,967 192,967 192,772 195.6,772 195.6,772 199.2,772 199.2,772 202.8,772 202.8,772 206.4,772 206.4,772 210,772 210,772 213.6,772 213.6,772 217.2,772 217.2,772 220.8,772 220.8,772 224.4,772 224.4,772 228,772 228,772 231.6,772 231.6,772 235.2,772 235.2,772 238.8,772 238.8,772 242.4,772 242.4,772 246,772 246,772 249.6,772 249.6,772 253.2,772 253.2,772 256.8,772 256.8,772 260.4,772 260.4,772 264,772 264,772 267.6,772 267.6,772 271.2,772 271.2,772 274.8,772 274.8,772 278.4,772 278.4,772 282,772 282,772 285.6,772 285.6,772 289.2,772 289.2,772 292.8,772 292.8,772 296.4,772 296.4,772 300,772 300,772 303.6,772 303.6,772 307.2,772 307.2,772 310.8,772 310.8,772 314.4,772 314.4,772 318,772 318,772 321.6,772 321.6,772 325.2,772 325.2,772 328.8,772 328.8,772 332.4,772 332.4,772 336,772 336,915 339.6,915 339.6,902 343.2,902 343.2,902 346.8,902 346.8,902 350.4,902 350.4,902 354,902 354,902 357.6,902 357.6,902 361.2,902 361.2,902 364.8,902 364.8,902 368.4,902 368.4,902 372,902 372,902 375.6,902 375.6,902 379.2,902 379.2,902 382.8,902 382.8,902 386.4,902 386.4,902 390,902 390,902 393.6,902 393.6,902 397.2,902 397.2,902 400.8,902 400.8,902 404.4,902 404.4,902 408,902 408,902 411.6,902 411.6,902 415.2,902 415.2,902 418.8,902 418.8,902 422.4,902 422.4,902 426,902 426,902 429.6,902 429.6,902 433.2,902 433.2,902 436.8,902 436.8,902 440.4,902 440.4,902 444,902 444,902 447.6,902 447.6,902 451.2,902 451.2,902 454.8,902 454.8,902 458.4,902 458.4,902 462,902 462,902 465.6,902 465.6,902 469.2,902 469.2,902 472.8,902 472.8,902 476.4,902 476.4,902 480,902 480,902 483.6,902 483.6,902 487.2,902 487.2,902 490.8,902 490.8,902 494.4,902 494.4,902 498,902 498,902 501.6,902 501.6,902 505.2,902 505.2,902 508.8,902 508.8,902 512.4,902 512.4,902 516,902 516,902 519.6,902 519.6,902 523.2,902 523.2,902 526.8,902 526.8,902 530.4,902 530.4,902 534,902 534,902 537.6,902 537.6,902 541.2,902 541.2,902 544.8,902 544.8,902 548.4,902 548.4,902 552,902 552,902 555.6,902 555.6,902 559.2,902 559.2,902 562.8,902 562.8,902 566.4,902 566.4,902 570,902 570,902 573.6,902 573.6,902 577.2,902 577.2,902 580.8,902 580.8,902 584.4,902 584.4,902 588,902 588,902 591.6,902 591.6,902 595.2,902 595.2,902 598.8,902 598.8,902 602.4,902 602.4,902 606,902 606,902 609.6,902 609.6,902 613.2,902 613.2,902 616.8,902 616.8,902 620.4,902 620.4,902 624,902 624,967 627.6,967 627.6,967 631.2,967 631.2,967 634.8,967 634.8,967 638.4,967 638.4,967 642,967 642,967 645.6,967 645.6,967 649.2,967 649.2,967 652.8,967 652.8,967 656.4,967 656.4,967 660,967 660,967 663.6,967 663.6,967 667.2,967 667.2,967 670.8,967 670.8,967 674.4,967 674.4,967 678,967 678,967 681.6,967 681.6,967 685.2,967 685.2,967 688.8,967 688.8,967 692.4,967 692.4,967 696,967 696,967 699.6,967 699.6,967 703.2,967 703.2,967 706.8,967 706.8,967 710.4,967 710.4,967 714,967 714,967 717.6,967 717.6,967 721.2,967 721.2,967 724.8,967 724.8,967 728.4,967 728.4,967 732,967 732,967 735.6,967 735.6,967 739.2,967 739.2,967 742.8,967 742.8,967 746.4,967 746.4,967 750,967 750,967 753.6,967 753.6,967 757.2,967 757.2,967 760.8,967 760.8,967 764.4,967 764.4,967 768,967 768,967 771.6,967 771.6,967 775.2,967 775.2,967 778.8,967 778.8,967 782.4,967 782.4,967 786,967 786,967 789.6,967 789.6,967 793.2,967 793.2,967 796.8,967 796.8,967 800.4,967 800.4,967 804,967 804,967 807.6,967 807.6,967 811.2,967 811.2,967 814.8,967 814.8,967 818.4,967 818.4,967 822,967 822,967 825.6,967 825.6,967 829.2,967 829.2,967 832.8,967 832.8,967 836.4,967 836.4,967 840,967" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="560" y="754" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">with hysteresis: 4 changes</text>
+<polyline points="120,964 123.6,964 123.6,964 127.2,964 127.2,964 130.8,964 130.8,964 134.4,964 134.4,964 138,964 138,964 141.6,964 141.6,964 145.2,964 145.2,964 148.8,964 148.8,964 152.4,964 152.4,964 156,964 156,964 159.6,964 159.6,964 163.2,964 163.2,964 166.8,964 166.8,964 170.4,964 170.4,964 174,964 174,964 177.6,964 177.6,964 181.2,964 181.2,964 184.8,964 184.8,964 188.4,964 188.4,964 192,964 192,769 195.6,769 195.6,769 199.2,769 199.2,769 202.8,769 202.8,769 206.4,769 206.4,769 210,769 210,782 213.6,782 213.6,769 217.2,769 217.2,769 220.8,769 220.8,769 224.4,769 224.4,782 228,782 228,769 231.6,769 231.6,782 235.2,782 235.2,769 238.8,769 238.8,769 242.4,769 242.4,769 246,769 246,769 249.6,769 249.6,769 253.2,769 253.2,769 256.8,769 256.8,769 260.4,769 260.4,769 264,769 264,769 267.6,769 267.6,769 271.2,769 271.2,769 274.8,769 274.8,769 278.4,769 278.4,782 282,782 282,769 285.6,769 285.6,769 289.2,769 289.2,795 292.8,795 292.8,795 296.4,795 296.4,769 300,769 300,782 303.6,782 303.6,769 307.2,769 307.2,769 310.8,769 310.8,769 314.4,769 314.4,769 318,769 318,782 321.6,782 321.6,769 325.2,769 325.2,782 328.8,782 328.8,769 332.4,769 332.4,782 336,782 336,912 339.6,912 339.6,899 343.2,899 343.2,912 346.8,912 346.8,899 350.4,899 350.4,899 354,899 354,912 357.6,912 357.6,912 361.2,912 361.2,912 364.8,912 364.8,899 368.4,899 368.4,899 372,899 372,912 375.6,912 375.6,912 379.2,912 379.2,912 382.8,912 382.8,912 386.4,912 386.4,912 390,912 390,899 393.6,899 393.6,899 397.2,899 397.2,899 400.8,899 400.8,899 404.4,899 404.4,899 408,899 408,912 411.6,912 411.6,912 415.2,912 415.2,899 418.8,899 418.8,899 422.4,899 422.4,912 426,912 426,899 429.6,899 429.6,899 433.2,899 433.2,899 436.8,899 436.8,912 440.4,912 440.4,912 444,912 444,912 447.6,912 447.6,912 451.2,912 451.2,912 454.8,912 454.8,899 458.4,899 458.4,912 462,912 462,912 465.6,912 465.6,912 469.2,912 469.2,912 472.8,912 472.8,899 476.4,899 476.4,912 480,912 480,912 483.6,912 483.6,912 487.2,912 487.2,899 490.8,899 490.8,912 494.4,912 494.4,912 498,912 498,912 501.6,912 501.6,912 505.2,912 505.2,912 508.8,912 508.8,899 512.4,899 512.4,912 516,912 516,912 519.6,912 519.6,912 523.2,912 523.2,912 526.8,912 526.8,899 530.4,899 530.4,912 534,912 534,899 537.6,899 537.6,899 541.2,899 541.2,912 544.8,912 544.8,899 548.4,899 548.4,912 552,912 552,912 555.6,912 555.6,912 559.2,912 559.2,912 562.8,912 562.8,912 566.4,912 566.4,912 570,912 570,899 573.6,899 573.6,899 577.2,899 577.2,912 580.8,912 580.8,912 584.4,912 584.4,912 588,912 588,912 591.6,912 591.6,912 595.2,912 595.2,912 598.8,912 598.8,899 602.4,899 602.4,912 606,912 606,912 609.6,912 609.6,899 613.2,899 613.2,899 616.8,899 616.8,899 620.4,899 620.4,912 624,912 624,964 627.6,964 627.6,964 631.2,964 631.2,964 634.8,964 634.8,964 638.4,964 638.4,964 642,964 642,964 645.6,964 645.6,964 649.2,964 649.2,964 652.8,964 652.8,964 656.4,964 656.4,964 660,964 660,964 663.6,964 663.6,964 667.2,964 667.2,964 670.8,964 670.8,964 674.4,964 674.4,964 678,964 678,964 681.6,964 681.6,964 685.2,964 685.2,964 688.8,964 688.8,964 692.4,964 692.4,964 696,964 696,964 699.6,964 699.6,964 703.2,964 703.2,964 706.8,964 706.8,964 710.4,964 710.4,964 714,964 714,964 717.6,964 717.6,964 721.2,964 721.2,964 724.8,964 724.8,964 728.4,964 728.4,964 732,964 732,964 735.6,964 735.6,964 739.2,964 739.2,964 742.8,964 742.8,964 746.4,964 746.4,964 750,964 750,964 753.6,964 753.6,964 757.2,964 757.2,964 760.8,964 760.8,964 764.4,964 764.4,964 768,964 768,964 771.6,964 771.6,964 775.2,964 775.2,964 778.8,964 778.8,964 782.4,964 782.4,964 786,964 786,964 789.6,964 789.6,964 793.2,964 793.2,964 796.8,964 796.8,964 800.4,964 800.4,964 804,964 804,964 807.6,964 807.6,964 811.2,964 811.2,964 814.8,964 814.8,964 818.4,964 818.4,964 822,964 822,964 825.6,964 825.6,964 829.2,964 829.2,964 832.8,964 832.8,964 836.4,964 836.4,964 840,964" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="560" y="784" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">without hysteresis: 52 changes</text>
+<polyline points="120,980 840,980" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="110" y="971" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">1</text>
+<text x="110" y="880" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">8</text>
+<text x="110" y="776" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">16</text>
+<text x="120" y="1000.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">0 s</text>
+<text x="300" y="1000.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">5 s</text>
+<text x="480" y="1000.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
+<text x="660" y="1000.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">15 s</text>
+<text x="840" y="1000.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">20 s</text>
+<text x="40" y="1033" font-size="14" fill="#4b5563" xml:space="preserve">Grow at once; shrink only below half the copies and after 2 s. Each merge drops warm copies, so flapping costs origin</text>
+<text x="40" y="1053" font-size="14" fill="#4b5563" xml:space="preserve">reads.</text>
+<rect x="910" y="660" width="870" height="440" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="688" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. What each read mitigation costs in freshness</text>
+<text x="930" y="714" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Near cache (TTL 500 ms), reads after a write:</text>
+<rect x="930" y="730" width="67.8" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="963.9" y="748.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">+100 v1</text>
+<rect x="1003.8" y="730" width="67.8" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1037.6" y="748.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">+200 v1</text>
+<rect x="1077.5" y="730" width="67.8" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1111.4" y="748.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">+300 v1</text>
+<rect x="1151.3" y="730" width="67.8" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1185.2" y="748.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">+400 v2</text>
+<rect x="1225.1" y="730" width="67.8" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1258.9" y="748.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">+500 v2</text>
+<rect x="1298.8" y="730" width="67.8" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1332.7" y="748.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">+600 v2</text>
+<rect x="1372.6" y="730" width="67.8" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1406.5" y="748.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">+700 v2</text>
+<rect x="1446.4" y="730" width="67.8" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1480.2" y="748.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">+800 v2</text>
+<text x="930" y="804" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">4 copies, random copy: went back 7 times</text>
+<rect x="930" y="818" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="945" y="834.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="964" y="818" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="979" y="834.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="998" y="818" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1013" y="834.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1032" y="818" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1047" y="834.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1066" y="818" width="30" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="1081" y="834.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1</text>
+<rect x="1100" y="818" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1115" y="834.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1134" y="818" width="30" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="1149" y="834.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1</text>
+<rect x="1168" y="818" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1183" y="834.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1202" y="818" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1217" y="834.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1236" y="818" width="30" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="1251" y="834.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1</text>
+<rect x="1270" y="818" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1285" y="834.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1304" y="818" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1319" y="834.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1338" y="818" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1353" y="834.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1372" y="818" width="30" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="1387" y="834.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1</text>
+<rect x="1406" y="818" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1421" y="834.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1440" y="818" width="30" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="1455" y="834.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1</text>
+<rect x="1474" y="818" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1489" y="834.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1508" y="818" width="30" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="1523" y="834.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1</text>
+<rect x="1542" y="818" width="30" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="1557" y="834.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1</text>
+<rect x="1576" y="818" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1591" y="834.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<text x="930" y="874" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">4 copies, session version: went back 0 times</text>
+<rect x="930" y="888" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="945" y="904.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="964" y="888" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="979" y="904.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="998" y="888" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1013" y="904.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1032" y="888" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1047" y="904.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1066" y="888" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1081" y="904.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1100" y="888" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1115" y="904.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1134" y="888" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1149" y="904.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1168" y="888" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1183" y="904.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1202" y="888" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1217" y="904.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1236" y="888" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1251" y="904.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1270" y="888" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1285" y="904.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1304" y="888" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1319" y="904.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1338" y="888" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1353" y="904.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1372" y="888" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1387" y="904.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1406" y="888" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1421" y="904.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1440" y="888" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1455" y="904.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1474" y="888" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1489" y="904.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1508" y="888" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1523" y="904.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1542" y="888" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1557" y="904.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<rect x="1576" y="888" width="30" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1591" y="904.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2</text>
+<text x="930" y="954" font-size="15" fill="#4b5563" xml:space="preserve">Late v2 after v3 on a copy: plain SET keeps v2, set-if-newer keeps v3.</text>
+<text x="930" y="978" font-size="15" fill="#4b5563" xml:space="preserve">3 replicas, 20 ms lag: old value until +20 ms after the write.</text>
+<text x="930" y="1002" font-size="15" fill="#4b5563" xml:space="preserve">100 simultaneous misses: 100 node operations (49 shed) without coalescing, 1 with it.</text>
+<rect x="20" y="1126" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1156" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1139" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">fresh or within capacity</text>
+<rect x="423.8" y="1139" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="465.8" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">busy</text>
+<rect x="538.7" y="1139" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="580.7" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">stale, flapping or overloaded</text>
+<rect x="869.7" y="1139" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="911.7" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">copies</text>
+<rect x="999.5" y="1139" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1041.5" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">consistency</text>
+<rect x="1177.7" y="1139" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1219.7" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">partitioning</text>
+</svg>

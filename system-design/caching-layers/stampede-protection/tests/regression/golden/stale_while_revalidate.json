@@ -1,0 +1,66 @@
+{
+  "queries": 2,
+  "rows": [
+    {
+      "at_s": 0,
+      "answer": "recomputed",
+      "value": "v1",
+      "age_s": 0,
+      "refresh": "caller waited 200 ms",
+      "note": "cold: the first request pays for the recompute"
+    },
+    {
+      "at_s": 5,
+      "answer": "hit",
+      "value": "v1",
+      "age_s": 4.8,
+      "note": "fresh"
+    },
+    {
+      "at_s": 9,
+      "answer": "hit",
+      "value": "v1",
+      "age_s": 8.8,
+      "note": "the database has v2 now: a stale read within the TTL"
+    },
+    {
+      "at_s": 12,
+      "answer": "stale",
+      "value": "v1",
+      "age_s": 11.8,
+      "refresh": "background refresh started",
+      "note": "past the soft TTL (10.2 s): served stale at once"
+    },
+    {
+      "at_s": 12.1,
+      "answer": "stale",
+      "value": "v1",
+      "age_s": 11.9,
+      "refresh": "refresh already running: none started",
+      "note": "one refresh per instance"
+    },
+    {
+      "at_s": 12.3,
+      "answer": "hit",
+      "value": "v2",
+      "age_s": 0.1,
+      "note": "the refresh finished at 12.2 s"
+    },
+    {
+      "at_s": 23,
+      "answer": "stale",
+      "value": "v2",
+      "age_s": 10.8,
+      "refresh": "background refresh failed (database down); stale value kept",
+      "note": "past the soft TTL, database down: stale-if-error"
+    },
+    {
+      "at_s": 32.3,
+      "answer": "error",
+      "value": "database down and no stale value: 503",
+      "age_s": 0,
+      "note": "past the hard TTL (22.2 + 10 s), database down: nothing left to serve"
+    }
+  ],
+  "setup": "one key, soft TTL 10 s, stale window 10 s (hard TTL 20 s), recompute 200 ms, one instance"
+}

@@ -1,0 +1,344 @@
+{
+  "policies": [
+    {
+      "path": "/articles/7",
+      "status": 200,
+      "cacheControl": "public, max-age=5, s-maxage=10, stale-while-revalidate=5, stale-if-error=300",
+      "storable": true,
+      "reason": "ok",
+      "edgeTtlSec": 10,
+      "browserTtlSec": 5,
+      "swrSec": 5,
+      "sieSec": 300,
+      "vary": "Accept-Encoding",
+      "tags": "article-7 articles"
+    },
+    {
+      "path": "/images/7.jpg",
+      "status": 200,
+      "cacheControl": "public, max-age=86400",
+      "storable": true,
+      "reason": "ok",
+      "edgeTtlSec": 86400,
+      "browserTtlSec": 86400,
+      "swrSec": 0,
+      "sieSec": 0,
+      "vary": "",
+      "tags": "image-7 images"
+    },
+    {
+      "path": "/static/app.r1a2b3.js",
+      "status": 200,
+      "cacheControl": "public, max-age=31536000, immutable",
+      "storable": true,
+      "reason": "ok",
+      "edgeTtlSec": 31536000,
+      "browserTtlSec": 31536000,
+      "swrSec": 0,
+      "sieSec": 0,
+      "vary": "",
+      "tags": "static release-r1a2b3"
+    },
+    {
+      "path": "/static/app.js",
+      "status": 200,
+      "cacheControl": "public, max-age=300",
+      "storable": true,
+      "reason": "ok",
+      "edgeTtlSec": 300,
+      "browserTtlSec": 300,
+      "swrSec": 0,
+      "sieSec": 0,
+      "vary": "",
+      "tags": "static app-js"
+    },
+    {
+      "path": "/live/manifest.m3u8",
+      "status": 200,
+      "cacheControl": "public, max-age=1",
+      "storable": true,
+      "reason": "ok",
+      "edgeTtlSec": 1,
+      "browserTtlSec": 1,
+      "swrSec": 0,
+      "sieSec": 0,
+      "vary": "",
+      "tags": "live"
+    },
+    {
+      "path": "/en/",
+      "status": 200,
+      "cacheControl": "public, max-age=30, s-maxage=60, stale-while-revalidate=30",
+      "storable": true,
+      "reason": "ok",
+      "edgeTtlSec": 60,
+      "browserTtlSec": 30,
+      "swrSec": 30,
+      "sieSec": 0,
+      "vary": "",
+      "tags": "home"
+    },
+    {
+      "path": "/landing",
+      "status": 200,
+      "cacheControl": "public, max-age=0, s-maxage=60",
+      "storable": true,
+      "reason": "ok",
+      "edgeTtlSec": 60,
+      "browserTtlSec": 0,
+      "swrSec": 0,
+      "sieSec": 0,
+      "vary": "X-Variant",
+      "tags": "landing"
+    },
+    {
+      "path": "/private/report-7.pdf",
+      "status": 200,
+      "cacheControl": "public, max-age=3600",
+      "storable": true,
+      "reason": "ok",
+      "edgeTtlSec": 3600,
+      "browserTtlSec": 3600,
+      "swrSec": 0,
+      "sieSec": 0,
+      "vary": "",
+      "tags": "private"
+    },
+    {
+      "path": "/api/me",
+      "status": 200,
+      "cacheControl": "private, no-store",
+      "storable": false,
+      "reason": "no-store",
+      "edgeTtlSec": 0,
+      "browserTtlSec": 0,
+      "swrSec": 0,
+      "sieSec": 0,
+      "vary": "",
+      "tags": ""
+    },
+    {
+      "path": "/nope",
+      "status": 404,
+      "cacheControl": "public, max-age=30",
+      "storable": true,
+      "reason": "ok",
+      "edgeTtlSec": 30,
+      "browserTtlSec": 30,
+      "swrSec": 0,
+      "sieSec": 0,
+      "vary": "",
+      "tags": ""
+    }
+  ],
+  "odd": [
+    {
+      "cacheControl": "private, max-age=60",
+      "extra": {},
+      "storable": false,
+      "reason": "private"
+    },
+    {
+      "cacheControl": "no-store",
+      "extra": {},
+      "storable": false,
+      "reason": "no-store"
+    },
+    {
+      "cacheControl": "public, max-age=60",
+      "extra": {
+        "set-cookie": "sid=1"
+      },
+      "storable": false,
+      "reason": "set-cookie"
+    },
+    {
+      "cacheControl": "no-cache",
+      "extra": {
+        "etag": "\"a\""
+      },
+      "storable": true,
+      "reason": "ok"
+    },
+    {
+      "cacheControl": "public, max-age=60",
+      "extra": {
+        "vary": "*"
+      },
+      "storable": false,
+      "reason": "vary *"
+    },
+    {
+      "cacheControl": "max-age=60",
+      "extra": {
+        "authorization": "Bearer x"
+      },
+      "storable": false,
+      "reason": "authorization"
+    }
+  ],
+  "vary": [
+    {
+      "acceptEncoding": "gzip",
+      "normalised": "gzip",
+      "cache": "miss",
+      "bytes": 8577,
+      "encoding": "gzip"
+    },
+    {
+      "acceptEncoding": "gzip, deflate, br",
+      "normalised": "gzip",
+      "cache": "hit",
+      "bytes": 8577,
+      "encoding": "gzip"
+    },
+    {
+      "acceptEncoding": "br",
+      "normalised": "identity",
+      "cache": "miss",
+      "bytes": 34308,
+      "encoding": "identity"
+    },
+    {
+      "acceptEncoding": "identity",
+      "normalised": "identity",
+      "cache": "hit",
+      "bytes": 34308,
+      "encoding": "identity"
+    },
+    {
+      "acceptEncoding": "gzip;q=0, identity",
+      "normalised": "identity",
+      "cache": "hit",
+      "bytes": 34308,
+      "encoding": "identity"
+    },
+    {
+      "acceptEncoding": "*",
+      "normalised": "gzip",
+      "cache": "hit",
+      "bytes": 8577,
+      "encoding": "gzip"
+    }
+  ],
+  "life": [
+    {
+      "atSec": 0,
+      "note": "first request: miss, fetched from the origin",
+      "cache": "miss",
+      "status": 200,
+      "age": 0,
+      "version": 1,
+      "ms": 40.2,
+      "originRequests": 1,
+      "origin304": 0
+    },
+    {
+      "atSec": 4,
+      "note": "fresh for 10 s (s-maxage): hit",
+      "cache": "hit",
+      "status": 200,
+      "age": 3,
+      "version": 1,
+      "ms": 0,
+      "originRequests": 1,
+      "origin304": 0
+    },
+    {
+      "atSec": 12,
+      "note": "stale for 2 s, inside stale-while-revalidate=5: served at once, refreshed in the background (304)",
+      "cache": "stale",
+      "status": 200,
+      "age": 11,
+      "version": 1,
+      "ms": 0,
+      "originRequests": 2,
+      "origin304": 1
+    },
+    {
+      "atSec": 13,
+      "note": "the background refresh made it fresh again",
+      "cache": "hit",
+      "status": 200,
+      "age": 0,
+      "version": 1,
+      "ms": 0,
+      "originRequests": 2,
+      "origin304": 1
+    },
+    {
+      "atSec": 20,
+      "note": "the newsroom edits the article (version 2) but the copy is still fresh: a stale read",
+      "cache": "hit",
+      "status": 200,
+      "age": 7,
+      "version": 1,
+      "ms": 0,
+      "originRequests": 2,
+      "origin304": 1
+    },
+    {
+      "atSec": 29,
+      "note": "stale for 6 s, past stale-while-revalidate: the client waits for the refetch (new version)",
+      "cache": "miss",
+      "status": 200,
+      "age": 0,
+      "version": 2,
+      "ms": 40.2,
+      "originRequests": 3,
+      "origin304": 1
+    },
+    {
+      "atSec": 45,
+      "note": "origin down, copy stale for 6 s: stale-if-error=300 serves it",
+      "cache": "stale",
+      "status": 200,
+      "age": 15,
+      "version": 2,
+      "ms": 40,
+      "originRequests": 4,
+      "origin304": 1
+    },
+    {
+      "atSec": 46,
+      "note": "still down: served stale without asking the origin again (error backoff)",
+      "cache": "stale",
+      "status": 200,
+      "age": 16,
+      "version": 2,
+      "ms": 0,
+      "originRequests": 4,
+      "origin304": 1
+    },
+    {
+      "atSec": 400,
+      "note": "down for 6 minutes, copy stale for about 360 s, past stale-if-error=300: error",
+      "cache": "error",
+      "status": 503,
+      "age": null,
+      "version": null,
+      "ms": 40,
+      "originRequests": 5,
+      "origin304": 1
+    },
+    {
+      "atSec": 401,
+      "note": "origin back",
+      "cache": "revalidated",
+      "status": 200,
+      "age": 0,
+      "version": 2,
+      "ms": 40,
+      "originRequests": 6,
+      "origin304": 2
+    }
+  ],
+  "clientRevalidation": {
+    "firstStatus": 200,
+    "firstBytes": 21829,
+    "etag": "\"14b19ce3b4-v1\"",
+    "secondStatus": 304,
+    "secondBytes": 0,
+    "originRequests": 1
+  }
+}

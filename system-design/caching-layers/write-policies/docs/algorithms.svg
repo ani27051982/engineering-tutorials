@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1190" viewBox="0 0 1800 1190" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Cache write policies: races, write-back mechanics, crashes, partial failures">
+<title>Cache write policies: races, write-back mechanics, crashes, partial failures</title>
+<rect x="0" y="0" width="1800" height="1190" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Cache write policies: races, write-back mechanics, crashes, partial failures</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every line is a worked example from caching-layers/write-policies/tests/regression/golden/ (make golden); v0, v1, v2 are versions.</text>
+<rect x="20" y="140" width="870" height="540" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">1. Cache-aside race and its fixes (cache_aside_race.json)</text>
+<rect x="40" y="182" width="166.7" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="123.3" y="200.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">1. reader: cache miss</text>
+<rect x="40" y="218" width="442.7" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="261.4" y="236.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">2. reader: reads the database, gets v0 (the response is slow)</text>
+<rect x="40" y="254" width="398.5" height="28" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="239.3" y="272.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">3. writer: commits v1 (version 1), then deletes the key</text>
+<rect x="40" y="290" width="325.3" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="202.6" y="308.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">4. reader: puts v0 into the cache (accepted)</text>
+<text x="40" y="346" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Same race, next read returns:</text>
+<text x="60" y="374" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">cache-aside</text>
+<text x="290" y="374" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">v0</text>
+<text x="340" y="374" font-size="15" fill="#dc2626" xml:space="preserve">stale until the TTL</text>
+<text x="60" y="400" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">cache-aside-versioned</text>
+<text x="290" y="400" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">v1</text>
+<text x="340" y="400" font-size="15" fill="#059669" xml:space="preserve">fill refused; cache holds tombstone v1</text>
+<text x="60" y="426" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">cache-aside-leases</text>
+<text x="290" y="426" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">v1</text>
+<text x="340" y="426" font-size="15" fill="#059669" xml:space="preserve">fill refused; cache holds nothing</text>
+<text x="60" y="452" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">read-through</text>
+<text x="290" y="452" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">v1</text>
+<text x="340" y="452" font-size="15" fill="#059669" xml:space="preserve">fill refused; cache holds tombstone v1</text>
+<text x="40" y="490" font-size="15" fill="#1f2937" xml:space="preserve">Two writers, the first pauses before its cache call. Set-after-write: database v2, cache v1 (stale).</text>
+<text x="40" y="512" font-size="15" fill="#1f2937" xml:space="preserve">Delete-after-write: cache v2.</text>
+<text x="40" y="542" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">20 readers of one cold key: database reads</text>
+<text x="60" y="575" font-size="15" fill="#1f2937" xml:space="preserve">cache-aside</text>
+<rect x="290" y="558" width="520" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="820" y="575" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">20</text>
+<text x="60" y="607" font-size="15" fill="#1f2937" xml:space="preserve">cache-aside-leases</text>
+<rect x="290" y="590" width="26" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="326" y="607" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">1 (19 waited, slowest 2.75 ms)</text>
+<text x="60" y="639" font-size="15" fill="#1f2937" xml:space="preserve">read-through</text>
+<rect x="290" y="622" width="26" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="326" y="639" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">1 (19 waited, slowest 2.25 ms)</text>
+<rect x="910" y="140" width="870" height="540" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Write-back: coalesce, batch, evict, order, push back (write_back.json)</text>
+<text x="930" y="196" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1,000 writes to 50 hot keys in 1 s:</text>
+<text x="950" y="229" font-size="15" fill="#1f2937" xml:space="preserve">write-through: DB calls</text>
+<rect x="1180" y="212" width="400" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1588" y="229" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">1,000</text>
+<text x="950" y="261" font-size="15" fill="#1f2937" xml:space="preserve">write-back: DB calls</text>
+<rect x="1180" y="244" width="4" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="1192" y="261" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">1</text>
+<text x="950" y="293" font-size="15" fill="#1f2937" xml:space="preserve">write-through: rows</text>
+<rect x="1180" y="276" width="400" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1588" y="293" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">1,000</text>
+<text x="950" y="325" font-size="15" fill="#1f2937" xml:space="preserve">write-back: rows</text>
+<rect x="1180" y="308" width="20" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="1208" y="325" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">50</text>
+<text x="950" y="356" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">95% of row writes saved; write p50 4.25 ms vs 0.25 ms.</text>
+<text x="930" y="394" font-size="15" fill="#1f2937" xml:space="preserve">Eviction (10 slots, 15 dirty writes): flush first, 0 lost; drop the evicted record, 15 lost (each miss fill evicts</text>
+<text x="930" y="416" font-size="15" fill="#1f2937" xml:space="preserve">another).</text>
+<text x="930" y="450" font-size="15" fill="#1f2937" xml:space="preserve">Two flushes of one key in flight, the older lands last: unordered with an unconditional database ends at v1 (1</text>
+<text x="930" y="472" font-size="15" fill="#1f2937" xml:space="preserve">regression). One flush per key in flight: v2. Conditional database: v2.</text>
+<text x="930" y="506" font-size="15" fill="#1f2937" xml:space="preserve">Buffer full (100), 150 writes: REJECT accepts 100 and answers 50 with 503; FLUSH_INLINE accepts 150, the</text>
+<text x="930" y="528" font-size="15" fill="#1f2937" xml:space="preserve">writer that hit the limit waits 9.5 ms for a flush.</text>
+<rect x="20" y="700" width="870" height="400" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="728" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. A node with dirty records crashes (write_back.json)</text>
+<text x="40" y="756" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">3 nodes, 300 writes; cache-1 holds 88 dirty records when it dies.</text>
+<text x="40" y="789" font-size="14" fill="#7c3aed" font-weight="bold" xml:space="preserve">durability</text>
+<text x="260" y="789" font-size="14" fill="#7c3aed" font-weight="bold" xml:space="preserve">stale before</text>
+<text x="400" y="789" font-size="14" fill="#7c3aed" font-weight="bold" xml:space="preserve">rows saved at</text>
+<text x="620" y="789" font-size="14" fill="#7c3aed" font-weight="bold" xml:space="preserve">stale after</text>
+<text x="760" y="789" font-size="14" fill="#7c3aed" font-weight="bold" xml:space="preserve">lost</text>
+<text x="260" y="809" font-size="14" fill="#7c3aed" font-weight="bold" xml:space="preserve">detection</text>
+<text x="620" y="809" font-size="14" fill="#7c3aed" font-weight="bold" xml:space="preserve">detection</text>
+<text x="40" y="844" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">none</text>
+<text x="260" y="844" font-size="15" fill="#d97706" xml:space="preserve">88</text>
+<text x="400" y="844" font-size="15" fill="#1f2937" xml:space="preserve">-</text>
+<text x="620" y="844" font-size="15" fill="#d97706" xml:space="preserve">88</text>
+<text x="760" y="844" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">88</text>
+<text x="40" y="876" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">write-ahead log</text>
+<text x="260" y="876" font-size="15" fill="#d97706" xml:space="preserve">88</text>
+<text x="400" y="876" font-size="15" fill="#1f2937" xml:space="preserve">restart: 88 replayed</text>
+<text x="620" y="876" font-size="15" fill="#d97706" xml:space="preserve">88</text>
+<text x="760" y="876" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="40" y="908" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">replica on next node</text>
+<text x="260" y="908" font-size="15" fill="#d97706" xml:space="preserve">88</text>
+<text x="400" y="908" font-size="15" fill="#1f2937" xml:space="preserve">detection: 88 written</text>
+<text x="620" y="908" font-size="15" fill="#059669" xml:space="preserve">0</text>
+<text x="760" y="908" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="40" y="954" font-size="15" fill="#4b5563" xml:space="preserve">Until the failure detector removes the node, its keys are read from the database, which does not have the</text>
+<text x="40" y="976" font-size="15" fill="#4b5563" xml:space="preserve">dirty records yet: every policy pays that window.</text>
+<text x="40" y="1008" font-size="15" fill="#4b5563" xml:space="preserve">The log saves the data but keeps it out of reach until the node restarts; the replica writes it to the database</text>
+<text x="40" y="1030" font-size="15" fill="#4b5563" xml:space="preserve">as soon as the failure is detected.</text>
+<rect x="910" y="700" width="870" height="400" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="928" y="728" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">4. Write-through partial failures, write-around (write_through_failures.json)</text>
+<text x="930" y="756" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Database written, cache update fails (TTL 30 s). Reads right after, 1 s later, after the TTL:</text>
+<text x="930" y="782" font-size="15" fill="#dc2626" xml:space="preserve">ignore the error: v0, v0, v1 (2 stale reads)</text>
+<text x="930" y="808" font-size="15" fill="#059669" xml:space="preserve">queue the invalidation and retry: v0, v1, v1 (1 repaired)</text>
+<text x="930" y="834" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Cache written, database write fails (the client gets an error). Reads right after, after the TTL:</text>
+<text x="930" y="860" font-size="15" fill="#dc2626" xml:space="preserve">cache first: v1, v0: the cache serves a value the database never stored</text>
+<text x="930" y="886" font-size="15" fill="#059669" xml:space="preserve">database first: v0, v0: nothing to undo</text>
+<text x="930" y="912" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Write-around (TTL 5 s). Reads right after the write, after the TTL:</text>
+<text x="930" y="938" font-size="15" fill="#dc2626" xml:space="preserve">rely on the TTL: v0, v1</text>
+<text x="930" y="964" font-size="15" fill="#059669" xml:space="preserve">invalidate on write (read-through): v1, v1</text>
+<rect x="20" y="1126" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1156" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1139" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">correct outcome, fix</text>
+<rect x="393.7" y="1139" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="435.7" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">anomaly</text>
+<rect x="543.3" y="1139" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="585.3" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">write-back, waiting</text>
+<rect x="787" y="1139" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="829" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">writer</text>
+<rect x="911.6" y="1139" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="953.6" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">durability</text>
+<rect x="1069" y="1139" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1111" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">reader step</text>
+</svg>

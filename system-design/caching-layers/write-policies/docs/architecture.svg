@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1220" viewBox="0 0 1800 1220" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Cache write policies: one cache tier, six ways to read and write through it">
+<title>Cache write policies: one cache tier, six ways to read and write through it</title>
+<rect x="0" y="0" width="1800" height="1220" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Cache write policies: one cache tier, six ways to read and write through it</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">caching-layers/write-policies/ (Java 21). Each policy is its own deployment: a consistent-hash cache cluster in front of a slow database.</text>
+<rect x="30" y="150" width="240" height="140" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="150" y="191" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Client</text>
+<text x="150" y="216" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /items/{id}</text>
+<text x="150" y="240" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">PUT /items/{id}</text>
+<text x="150" y="264" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">?policy=...</text>
+<rect x="320" y="150" width="320" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="480" y="191" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP API</text>
+<text x="480" y="216" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Request-Id, JSON logs</text>
+<text x="480" y="240" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">503 + Retry-After</text>
+<text x="480" y="264" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /metrics</text>
+<rect x="690" y="150" width="370" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="875" y="191" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Policy (per deployment)</text>
+<text x="875" y="216" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">read path + write path</text>
+<text x="875" y="240" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">an Operation: one</text>
+<text x="875" y="264" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">round trip per step</text>
+<rect x="1110" y="150" width="310" height="140" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1265" y="191" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Version source</text>
+<text x="1265" y="216" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">strictly increasing,</text>
+<text x="1265" y="240" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">taken when a write</text>
+<text x="1265" y="264" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">starts (like an HLC)</text>
+<rect x="1470" y="150" width="300" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1620" y="191" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Consistency checker</text>
+<text x="1620" y="216" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">stale read: older than</text>
+<text x="1620" y="240" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">an acknowledged write;</text>
+<text x="1620" y="264" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">lost write</text>
+<polyline points="270,220 310,220" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="320,220 305.4,226.5 305.4,213.5" fill="#646e7d"/>
+<polyline points="640,220 680,220" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="690,220 675.4,226.5 675.4,213.5" fill="#646e7d"/>
+<polyline points="1110,220 1070,220" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1060,220 1074.6,213.5 1074.6,226.5" fill="#646e7d"/>
+<rect x="30" y="330" width="1070" height="400" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="48" y="358" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Cache tier: 3 nodes on a hash ring, 100 virtual nodes each</text>
+<rect x="60" y="380" width="320" height="220" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="220" y="427.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">cache-1</text>
+<text x="220" y="451.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">entries: value + version,</text>
+<text x="220" y="474.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">LRU, TTL</text>
+<text x="220" y="497.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">tombstones + leases</text>
+<text x="220" y="520.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">dirty buffer (write-back)</text>
+<text x="220" y="543.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">write-ahead log on disk</text>
+<text x="220" y="566.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">replica copies of a peer</text>
+<rect x="405" y="380" width="320" height="220" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="565" y="427.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">cache-2</text>
+<text x="565" y="451.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">entries: value + version,</text>
+<text x="565" y="474.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">LRU, TTL</text>
+<text x="565" y="497.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">tombstones + leases</text>
+<text x="565" y="520.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">dirty buffer (write-back)</text>
+<text x="565" y="543.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">write-ahead log on disk</text>
+<text x="565" y="566.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">replica copies of a peer</text>
+<rect x="750" y="380" width="320" height="220" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="910" y="427.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">cache-3</text>
+<text x="910" y="451.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">entries: value + version,</text>
+<text x="910" y="474.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">LRU, TTL</text>
+<text x="910" y="497.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">tombstones + leases</text>
+<text x="910" y="520.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">dirty buffer (write-back)</text>
+<text x="910" y="543.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">write-ahead log on disk</text>
+<text x="910" y="566.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">replica copies of a peer</text>
+<text x="60" y="634" font-size="15" fill="#1f2937" xml:space="preserve">owner(key) = first virtual node clockwise of hash(key); the next distinct node holds the replica.</text>
+<text x="60" y="656" font-size="15" fill="#4b5563" xml:space="preserve">A node lost: its keys move to the next nodes; the rest stay put (about 1/N of the keys move).</text>
+<text x="60" y="678" font-size="15" fill="#4b5563" xml:space="preserve">Round trip 0.25 ms; log append 0.5 ms.</text>
+<polyline points="815,290 815,320" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="815,330 808.5,315.4 821.5,315.4" fill="#646e7d"/>
+<text x="615" y="314" font-size="15" fill="#4b5563" xml:space="preserve">read, fill, set, delete</text>
+<rect x="1150" y="330" width="620" height="400" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="1168" y="358" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Database and background work</text>
+<rect x="1180" y="380" width="560" height="140" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1460" y="422" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Database (in memory, slow)</text>
+<text x="1460" y="446" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">read 2 ms, write 4 ms (+-25%)</text>
+<text x="1460" y="469" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">2% of calls 10x slower; failures injectable</text>
+<text x="1460" y="492" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">last writer wins by version</text>
+<rect x="1180" y="550" width="260" height="160" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1310" y="590" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Flusher</text>
+<text x="1310" y="614" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">write-back: batch</text>
+<text x="1310" y="637" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">the dirty buffer every</text>
+<text x="1310" y="660" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">interval or batch;</text>
+<text x="1310" y="683" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">evicted first</text>
+<rect x="1470" y="550" width="270" height="160" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1605" y="590" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Repairers</text>
+<text x="1605" y="614" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">invalidation retries</text>
+<text x="1605" y="637" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">(jittered back-off);</text>
+<text x="1605" y="660" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">refresh-ahead</text>
+<text x="1605" y="683" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">reloads</text>
+<polyline points="935,290 935,310 1460,310 1460,370" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1460,380 1453.5,365.4 1466.5,365.4" fill="#646e7d"/>
+<rect x="1253.5" y="299" width="93" height="22" rx="6" fill="#ffffff"/>
+<text x="1300" y="315" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">read, write</text>
+<polyline points="1110,630 1170,630" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1180,630 1165.4,636.5 1165.4,623.5" fill="#646e7d"/>
+<polygon points="1100,630 1114.6,623.5 1114.6,636.5" fill="#646e7d"/>
+<rect x="30" y="760" width="1740" height="380" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="48" y="788" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">What each policy does (policies_side_by_side.json: one write, then reads)</text>
+<text x="50" y="814" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">policy</text>
+<text x="330" y="814" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">read path</text>
+<text x="800" y="814" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">write path</text>
+<text x="1250" y="814" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">write ms</text>
+<text x="1390" y="814" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">DB has it at ack</text>
+<text x="1600" y="814" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">after 1 s</text>
+<text x="50" y="846" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">cache-aside</text>
+<text x="330" y="846" font-size="15" fill="#1f2937" xml:space="preserve">app reads cache, on a miss DB, then fills</text>
+<text x="800" y="846" font-size="15" fill="#1f2937" xml:space="preserve">DB, then delete the key</text>
+<text x="1250" y="846" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">4.25</text>
+<text x="1390" y="846" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">yes</text>
+<text x="1600" y="846" font-size="15" fill="#1f2937" xml:space="preserve">yes</text>
+<text x="50" y="879" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">cache-aside-leases</text>
+<text x="330" y="879" font-size="15" fill="#1f2937" xml:space="preserve">a miss takes a lease; others wait</text>
+<text x="800" y="879" font-size="15" fill="#1f2937" xml:space="preserve">DB, then delete (cancels leases)</text>
+<text x="1250" y="879" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">4.25</text>
+<text x="1390" y="879" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">yes</text>
+<text x="1600" y="879" font-size="15" fill="#1f2937" xml:space="preserve">yes</text>
+<text x="50" y="912" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">read-through</text>
+<text x="330" y="912" font-size="15" fill="#1f2937" xml:space="preserve">the cache loads a miss (single-flight)</text>
+<text x="800" y="912" font-size="15" fill="#1f2937" xml:space="preserve">write-around: DB, then tombstone</text>
+<text x="1250" y="912" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">4.25</text>
+<text x="1390" y="912" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">yes</text>
+<text x="1600" y="912" font-size="15" fill="#1f2937" xml:space="preserve">yes</text>
+<text x="50" y="945" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">write-through</text>
+<text x="330" y="945" font-size="15" fill="#1f2937" xml:space="preserve">read-through</text>
+<text x="800" y="945" font-size="15" fill="#1f2937" xml:space="preserve">DB, then update the cache</text>
+<text x="1250" y="945" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">4.25</text>
+<text x="1390" y="945" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">yes</text>
+<text x="1600" y="945" font-size="15" fill="#1f2937" xml:space="preserve">yes</text>
+<text x="50" y="978" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">refresh-ahead</text>
+<text x="330" y="978" font-size="15" fill="#1f2937" xml:space="preserve">read-through + reload hot keys early</text>
+<text x="800" y="978" font-size="15" fill="#1f2937" xml:space="preserve">write-through</text>
+<text x="1250" y="978" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">4.25</text>
+<text x="1390" y="978" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">yes</text>
+<text x="1600" y="978" font-size="15" fill="#1f2937" xml:space="preserve">yes</text>
+<text x="50" y="1011" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">write-back</text>
+<text x="330" y="1011" font-size="15" fill="#1f2937" xml:space="preserve">cache (dirty buffer wins)</text>
+<text x="800" y="1011" font-size="15" fill="#1f2937" xml:space="preserve">cache only; flushed later</text>
+<text x="1250" y="1011" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">0.25</text>
+<text x="1390" y="1011" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">no</text>
+<text x="1600" y="1011" font-size="15" fill="#1f2937" xml:space="preserve">yes</text>
+<text x="50" y="1044" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">write-back-wal</text>
+<text x="330" y="1044" font-size="15" fill="#1f2937" xml:space="preserve">same</text>
+<text x="800" y="1044" font-size="15" fill="#1f2937" xml:space="preserve">cache + local log append</text>
+<text x="1250" y="1044" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">0.75</text>
+<text x="1390" y="1044" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">no</text>
+<text x="1600" y="1044" font-size="15" fill="#1f2937" xml:space="preserve">yes</text>
+<text x="50" y="1077" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">write-back-replicated</text>
+<text x="330" y="1077" font-size="15" fill="#1f2937" xml:space="preserve">same</text>
+<text x="800" y="1077" font-size="15" fill="#1f2937" xml:space="preserve">cache + copy on the next node</text>
+<text x="1250" y="1077" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">0.5</text>
+<text x="1390" y="1077" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">no</text>
+<text x="1600" y="1077" font-size="15" fill="#1f2937" xml:space="preserve">yes</text>
+<text x="50" y="1117" font-size="14" fill="#4b5563" xml:space="preserve">cache-aside-versioned (versioned fills + tombstones) behaves like cache-aside here; the bug variants (set-after-write, cache-first, TTL-only) are in the tests.</text>
+<rect x="20" y="1156" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1186" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1169" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">request path, cache</text>
+<rect x="392.3" y="1169" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="434.3" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">database</text>
+<rect x="547.7" y="1169" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="589.7" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">write-back, background</text>
+<rect x="832.2" y="1169" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="874.2" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">versions</text>
+<rect x="979.5" y="1169" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1021.5" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">checks</text>
+<rect x="1113.5" y="1169" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1155.5" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">outside</text>
+<polyline points="1251.9,1180 1287.9,1180" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1297.9,1180 1283.3,1186.5 1283.3,1173.5" fill="#646e7d"/>
+<text x="1309.9" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1370.8,1180 1406.8,1180" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1416.8,1180 1402.2,1186.5 1402.2,1173.5" fill="#646e7d"/>
+<text x="1428.8" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">background</text>
+</svg>

@@ -15,6 +15,7 @@ on:
       - "system-design/notification-service/**"
       - "system-design/search-autocomplete/**"
       - "system-design/patterns/idempotency-keys/**"
+      - "system-design/caching-layers/hot-keys/**"
   pull_request:
     paths:
       - "dsa/python/**"
@@ -28,6 +29,7 @@ on:
       - "system-design/notification-service/**"
       - "system-design/search-autocomplete/**"
       - "system-design/patterns/idempotency-keys/**"
+      - "system-design/caching-layers/hot-keys/**"
   workflow_dispatch:
 
 permissions:
@@ -49,6 +51,7 @@ jobs:
           - system-design/notification-service
           - system-design/search-autocomplete
           - system-design/patterns/idempotency-keys
+          - system-design/caching-layers/hot-keys
     defaults:
       run:
         working-directory: ${{ matrix.project }}

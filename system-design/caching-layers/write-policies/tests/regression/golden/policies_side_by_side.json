@@ -1,0 +1,407 @@
+{
+  "cache-aside" : {
+    "databaseHasTheWriteAfter1s" : true,
+    "databaseHasTheWriteWhenAcked" : true,
+    "dbReads" : 3,
+    "dbWriteCalls" : 1,
+    "ops" : [ {
+      "ms" : 2.5,
+      "ok" : true,
+      "op" : "read (cold)",
+      "source" : "db",
+      "version" : 0
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "read again",
+      "source" : "cache",
+      "version" : 0
+    }, {
+      "ms" : 4.25,
+      "ok" : true,
+      "op" : "write v1",
+      "source" : "db+delete",
+      "version" : 1
+    }, {
+      "ms" : 2.5,
+      "ok" : true,
+      "op" : "read after the write",
+      "source" : "db",
+      "version" : 1
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "read at 8.5 s (85% of the TTL)",
+      "source" : "cache",
+      "version" : 1
+    }, {
+      "ms" : 2.5,
+      "ok" : true,
+      "op" : "read at 10.5 s (past the TTL)",
+      "source" : "db",
+      "version" : 1
+    } ],
+    "refreshes" : 0,
+    "staleReads" : 0
+  },
+  "cache-aside-leases" : {
+    "databaseHasTheWriteAfter1s" : true,
+    "databaseHasTheWriteWhenAcked" : true,
+    "dbReads" : 3,
+    "dbWriteCalls" : 1,
+    "ops" : [ {
+      "ms" : 2.5,
+      "ok" : true,
+      "op" : "read (cold)",
+      "source" : "db",
+      "version" : 0
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "read again",
+      "source" : "cache",
+      "version" : 0
+    }, {
+      "ms" : 4.25,
+      "ok" : true,
+      "op" : "write v1",
+      "source" : "db+delete",
+      "version" : 1
+    }, {
+      "ms" : 2.5,
+      "ok" : true,
+      "op" : "read after the write",
+      "source" : "db",
+      "version" : 1
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "read at 8.5 s (85% of the TTL)",
+      "source" : "cache",
+      "version" : 1
+    }, {
+      "ms" : 2.5,
+      "ok" : true,
+      "op" : "read at 10.5 s (past the TTL)",
+      "source" : "db",
+      "version" : 1
+    } ],
+    "refreshes" : 0,
+    "staleReads" : 0
+  },
+  "cache-aside-versioned" : {
+    "databaseHasTheWriteAfter1s" : true,
+    "databaseHasTheWriteWhenAcked" : true,
+    "dbReads" : 3,
+    "dbWriteCalls" : 1,
+    "ops" : [ {
+      "ms" : 2.5,
+      "ok" : true,
+      "op" : "read (cold)",
+      "source" : "db",
+      "version" : 0
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "read again",
+      "source" : "cache",
+      "version" : 0
+    }, {
+      "ms" : 4.25,
+      "ok" : true,
+      "op" : "write v1",
+      "source" : "db+tombstone",
+      "version" : 1
+    }, {
+      "ms" : 2.5,
+      "ok" : true,
+      "op" : "read after the write",
+      "source" : "db",
+      "version" : 1
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "read at 8.5 s (85% of the TTL)",
+      "source" : "cache",
+      "version" : 1
+    }, {
+      "ms" : 2.5,
+      "ok" : true,
+      "op" : "read at 10.5 s (past the TTL)",
+      "source" : "db",
+      "version" : 1
+    } ],
+    "refreshes" : 0,
+    "staleReads" : 0
+  },
+  "read-through" : {
+    "databaseHasTheWriteAfter1s" : true,
+    "databaseHasTheWriteWhenAcked" : true,
+    "dbReads" : 3,
+    "dbWriteCalls" : 1,
+    "ops" : [ {
+      "ms" : 2.25,
+      "ok" : true,
+      "op" : "read (cold)",
+      "source" : "db",
+      "version" : 0
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "read again",
+      "source" : "cache",
+      "version" : 0
+    }, {
+      "ms" : 4.25,
+      "ok" : true,
+      "op" : "write v1",
+      "source" : "db+tombstone",
+      "version" : 1
+    }, {
+      "ms" : 2.25,
+      "ok" : true,
+      "op" : "read after the write",
+      "source" : "db",
+      "version" : 1
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "read at 8.5 s (85% of the TTL)",
+      "source" : "cache",
+      "version" : 1
+    }, {
+      "ms" : 2.25,
+      "ok" : true,
+      "op" : "read at 10.5 s (past the TTL)",
+      "source" : "db",
+      "version" : 1
+    } ],
+    "refreshes" : 0,
+    "staleReads" : 0
+  },
+  "refresh-ahead" : {
+    "databaseHasTheWriteAfter1s" : true,
+    "databaseHasTheWriteWhenAcked" : true,
+    "dbReads" : 2,
+    "dbWriteCalls" : 1,
+    "ops" : [ {
+      "ms" : 2.25,
+      "ok" : true,
+      "op" : "read (cold)",
+      "source" : "db",
+      "version" : 0
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "read again",
+      "source" : "cache",
+      "version" : 0
+    }, {
+      "ms" : 4.25,
+      "ok" : true,
+      "op" : "write v1",
+      "source" : "db+cache",
+      "version" : 1
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "read after the write",
+      "source" : "cache",
+      "version" : 1
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "read at 8.5 s (85% of the TTL)",
+      "source" : "cache",
+      "version" : 1
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "read at 10.5 s (past the TTL)",
+      "source" : "cache",
+      "version" : 1
+    } ],
+    "refreshes" : 1,
+    "staleReads" : 0
+  },
+  "write-back" : {
+    "databaseHasTheWriteAfter1s" : true,
+    "databaseHasTheWriteWhenAcked" : false,
+    "dbReads" : 2,
+    "dbWriteCalls" : 1,
+    "ops" : [ {
+      "ms" : 2.25,
+      "ok" : true,
+      "op" : "read (cold)",
+      "source" : "db",
+      "version" : 0
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "read again",
+      "source" : "cache",
+      "version" : 0
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "write v1",
+      "source" : "cache-dirty",
+      "version" : 1
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "read after the write",
+      "source" : "cache",
+      "version" : 1
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "read at 8.5 s (85% of the TTL)",
+      "source" : "cache",
+      "version" : 1
+    }, {
+      "ms" : 2.25,
+      "ok" : true,
+      "op" : "read at 10.5 s (past the TTL)",
+      "source" : "db",
+      "version" : 1
+    } ],
+    "refreshes" : 0,
+    "staleReads" : 0
+  },
+  "write-back-replicated" : {
+    "databaseHasTheWriteAfter1s" : true,
+    "databaseHasTheWriteWhenAcked" : false,
+    "dbReads" : 2,
+    "dbWriteCalls" : 1,
+    "ops" : [ {
+      "ms" : 2.25,
+      "ok" : true,
+      "op" : "read (cold)",
+      "source" : "db",
+      "version" : 0
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "read again",
+      "source" : "cache",
+      "version" : 0
+    }, {
+      "ms" : 0.5,
+      "ok" : true,
+      "op" : "write v1",
+      "source" : "cache-dirty",
+      "version" : 1
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "read after the write",
+      "source" : "cache",
+      "version" : 1
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "read at 8.5 s (85% of the TTL)",
+      "source" : "cache",
+      "version" : 1
+    }, {
+      "ms" : 2.25,
+      "ok" : true,
+      "op" : "read at 10.5 s (past the TTL)",
+      "source" : "db",
+      "version" : 1
+    } ],
+    "refreshes" : 0,
+    "staleReads" : 0
+  },
+  "write-back-wal" : {
+    "databaseHasTheWriteAfter1s" : true,
+    "databaseHasTheWriteWhenAcked" : false,
+    "dbReads" : 2,
+    "dbWriteCalls" : 1,
+    "ops" : [ {
+      "ms" : 2.25,
+      "ok" : true,
+      "op" : "read (cold)",
+      "source" : "db",
+      "version" : 0
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "read again",
+      "source" : "cache",
+      "version" : 0
+    }, {
+      "ms" : 0.75,
+      "ok" : true,
+      "op" : "write v1",
+      "source" : "cache-dirty",
+      "version" : 1
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "read after the write",
+      "source" : "cache",
+      "version" : 1
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "read at 8.5 s (85% of the TTL)",
+      "source" : "cache",
+      "version" : 1
+    }, {
+      "ms" : 2.25,
+      "ok" : true,
+      "op" : "read at 10.5 s (past the TTL)",
+      "source" : "db",
+      "version" : 1
+    } ],
+    "refreshes" : 0,
+    "staleReads" : 0
+  },
+  "write-through" : {
+    "databaseHasTheWriteAfter1s" : true,
+    "databaseHasTheWriteWhenAcked" : true,
+    "dbReads" : 2,
+    "dbWriteCalls" : 1,
+    "ops" : [ {
+      "ms" : 2.25,
+      "ok" : true,
+      "op" : "read (cold)",
+      "source" : "db",
+      "version" : 0
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "read again",
+      "source" : "cache",
+      "version" : 0
+    }, {
+      "ms" : 4.25,
+      "ok" : true,
+      "op" : "write v1",
+      "source" : "db+cache",
+      "version" : 1
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "read after the write",
+      "source" : "cache",
+      "version" : 1
+    }, {
+      "ms" : 0.25,
+      "ok" : true,
+      "op" : "read at 8.5 s (85% of the TTL)",
+      "source" : "cache",
+      "version" : 1
+    }, {
+      "ms" : 2.25,
+      "ok" : true,
+      "op" : "read at 10.5 s (past the TTL)",
+      "source" : "db",
+      "version" : 1
+    } ],
+    "refreshes" : 0,
+    "staleReads" : 0
+  }
+}

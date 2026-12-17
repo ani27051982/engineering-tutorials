@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1080" viewBox="0 0 1800 1080" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Sidecar: a proxy in every pod, configured by a control plane">
+<title>Sidecar: a proxy in every pod, configured by a control plane</title>
+<rect x="0" y="0" width="1800" height="1080" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Sidecar: a proxy in every pod, configured by a control plane</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">patterns/sidecar/ (Rust, standard library). The apps know nothing about keys, endpoints, retries or metrics; their sidecars do it for them.</text>
+<rect x="560" y="140" width="680" height="110" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="900" y="178" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Control plane (controlplane.rs, config.rs)</text>
+<text x="900" y="203" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">versioned snapshots; incremental (delta) or full push</text>
+<text x="900" y="227" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">scoped: each sidecar gets only what it calls</text>
+<rect x="30" y="420" width="220" height="140" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="140" y="473" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Caller</text>
+<text x="140" y="498" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">frontend identity</text>
+<text x="140" y="522" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">traceparent</text>
+<rect x="290" y="300" width="770" height="600" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="308" y="328" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Pod orders-0</text>
+<rect x="320" y="350" width="710" height="70" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="675" y="391.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">orders sidecar (proxy.rs), port 18109 in make run</text>
+<rect x="320" y="440" width="340" height="180" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="490" y="490.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Inbound</text>
+<text x="490" y="514.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1. verify identity (identity.rs)</text>
+<text x="490" y="537.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">2. authz: path + caller</text>
+<text x="490" y="560.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">3. strip x-mesh-peer from</text>
+<text x="490" y="583.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">the caller, set the real one</text>
+<rect x="690" y="440" width="340" height="180" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="860" y="490.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Outbound (outbound.rs)</text>
+<text x="860" y="514.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">route, round robin, sign</text>
+<text x="860" y="537.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">per-try timeout, retries</text>
+<text x="860" y="560.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">retry budget 20%</text>
+<text x="860" y="583.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">outlier ejection</text>
+<rect x="320" y="680" width="710" height="100" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="675" y="712.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">orders app (app.rs)</text>
+<text x="675" y="737.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /orders/{id}: calls inventory at</text>
+<text x="675" y="761.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">its own sidecar /outbound/inventory/...</text>
+<rect x="320" y="800" width="710" height="80" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="675" y="834.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Admin: /ready  /metrics  /admin/config  /admin/logs</text>
+<text x="675" y="856.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">config replies: ACK 200, NACK 400, stale 409</text>
+<rect x="1100" y="300" width="680" height="600" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1118" y="328" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Pods inventory-0..2 (each its own sidecar)</text>
+<rect x="1130" y="350" width="320" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1290" y="402.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">inventory-0 sidecar</text>
+<text x="1290" y="426.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">verify, authz,</text>
+<text x="1290" y="449.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">set x-mesh-peer</text>
+<rect x="1490" y="350" width="260" height="140" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1620" y="414" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">inventory-0 app</text>
+<text x="1620" y="438" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">healthy</text>
+<polyline points="1450,420 1480,420" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1490,420 1475.4,426.5 1475.4,413.5" fill="#646e7d"/>
+<rect x="1130" y="530" width="320" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1290" y="582.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">inventory-1 sidecar</text>
+<text x="1290" y="606.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">verify, authz,</text>
+<text x="1290" y="629.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">set x-mesh-peer</text>
+<rect x="1490" y="530" width="260" height="140" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1620" y="594" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">inventory-1 app</text>
+<text x="1620" y="618" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">failing: ejected for 10 s</text>
+<polyline points="1450,600 1480,600" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1490,600 1475.4,606.5 1475.4,593.5" fill="#646e7d"/>
+<rect x="1130" y="710" width="320" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1290" y="762.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">inventory-2 sidecar</text>
+<text x="1290" y="786.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">verify, authz,</text>
+<text x="1290" y="809.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">set x-mesh-peer</text>
+<rect x="1490" y="710" width="260" height="140" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1620" y="774" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">inventory-2 app</text>
+<text x="1620" y="798" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">healthy</text>
+<polyline points="1450,780 1480,780" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1490,780 1475.4,786.5 1475.4,773.5" fill="#646e7d"/>
+<polyline points="250,490 310,490" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="320,490 305.4,496.5 305.4,483.5" fill="#646e7d"/>
+<rect x="243" y="459" width="53.9" height="22" rx="6" fill="#ffffff"/>
+<text x="270" y="475" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">token</text>
+<polyline points="490,620 490,670" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="490,680 483.5,665.4 496.5,665.4" fill="#646e7d"/>
+<rect x="436.5" y="639" width="107" height="22" rx="6" fill="#ffffff"/>
+<text x="490" y="655" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">x-mesh-peer</text>
+<polyline points="860,680 860,630" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="860,620 866.5,634.6 853.5,634.6" fill="#646e7d"/>
+<rect x="805.9" y="639" width="108.1" height="22" rx="6" fill="#ffffff"/>
+<text x="860" y="655" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">/outbound/...</text>
+<polyline points="1030,530 1080,530 1080,420 1120,420" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1130,420 1115.4,426.5 1115.4,413.5" fill="#646e7d"/>
+<polyline points="1030,530 1080,530 1080,600 1120,600" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1130,600 1115.4,606.5 1115.4,593.5" fill="#646e7d"/>
+<polyline points="1030,530 1080,530 1080,780 1120,780" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1130,780 1115.4,786.5 1115.4,773.5" fill="#646e7d"/>
+<text x="1130" y="876" font-size="15" fill="#4b5563" xml:space="preserve">Every try carries a fresh signed token and the traceparent.</text>
+<polyline points="700,250 700,340" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="700,350 693.5,335.4 706.5,335.4" fill="#646e7d"/>
+<polyline points="1240,195 1615,195 1615,290" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1615,300 1608.5,285.4 1621.5,285.4" fill="#646e7d"/>
+<text x="714" y="282" font-size="15" fill="#4b5563" xml:space="preserve">POST /admin/config, reply ACK or NACK</text>
+<text x="30" y="955" font-size="16" fill="#4b5563" xml:space="preserve">If the control plane is down, every sidecar keeps routing with its last good config. A bad config is NACKed and never replaces it. Per hop the mesh adds two proxies; the measured cost is in docs/scaling.png.</text>
+<rect x="20" y="1016" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1046" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1029" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">sidecar</text>
+<rect x="277.7" y="1029" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="319.7" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">its two paths</text>
+<rect x="465.6" y="1029" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="507.6" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">app</text>
+<rect x="571.5" y="1029" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="613.5" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">control plane</text>
+<rect x="761.6" y="1029" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="803.6" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">ejected</text>
+<polyline points="900.2,1040 936.2,1040" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="946.2,1040 931.6,1046.5 931.6,1033.5" fill="#646e7d"/>
+<text x="958.2" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">request</text>
+<polyline points="1056.6,1040 1092.6,1040" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1102.6,1040 1088,1046.5 1088,1033.5" fill="#646e7d"/>
+<text x="1114.6" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">config push</text>
+</svg>

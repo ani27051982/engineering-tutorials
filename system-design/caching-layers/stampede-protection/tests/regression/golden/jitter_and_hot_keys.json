@@ -1,0 +1,60 @@
+{
+  "hot_keys": {
+    "hottest_key_share": 0.13,
+    "requests_to_top_100": 0.694,
+    "setup": "20,000 requests over 1,000 keys (Zipf s = 1), top-K tracker with 100 slots",
+    "top5": [
+      {
+        "key": "item-0000",
+        "estimated": 2617,
+        "true": 2617
+      },
+      {
+        "key": "item-0001",
+        "estimated": 1362,
+        "true": 1362
+      },
+      {
+        "key": "item-0002",
+        "estimated": 888,
+        "true": 888
+      },
+      {
+        "key": "item-0003",
+        "estimated": 677,
+        "true": 677
+      },
+      {
+        "key": "item-0004",
+        "estimated": 541,
+        "true": 541
+      }
+    ],
+    "true_top10_found": 9,
+    "true_top50_found": 34
+  },
+  "jitter": [
+    {
+      "jitter_pct": 0,
+      "first_expiry_s": 60,
+      "last_expiry_s": 60,
+      "keys_expiring_in_busiest_second": 1000,
+      "keys_expiring_in_busiest_100ms": 1000
+    },
+    {
+      "jitter_pct": 10,
+      "first_expiry_s": 54.004,
+      "last_expiry_s": 59.993,
+      "keys_expiring_in_busiest_second": 189,
+      "keys_expiring_in_busiest_100ms": 25
+    },
+    {
+      "jitter_pct": 20,
+      "first_expiry_s": 48.008,
+      "last_expiry_s": 59.986,
+      "keys_expiring_in_busiest_second": 104,
+      "keys_expiring_in_busiest_100ms": 16
+    }
+  ],
+  "jitter_setup": "1,000 keys written at t = 0 with TTL 60 s"
+}

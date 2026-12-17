@@ -1,0 +1,123 @@
+{
+  "assumptions": {
+    "dailyUsers": 50000000,
+    "requestsPerUserPerDay": 150,
+    "peakFactor": 3,
+    "avgResponseBytes": 48000,
+    "warm": {
+      "edgeHit": 0.9,
+      "shieldHit": 0.6
+    },
+    "cold": {
+      "edgeHit": 0.657,
+      "shieldHit": 0.441
+    },
+    "edgeServerReqPerSec": 25000,
+    "edgeServerBytesPerSec": 3000000000,
+    "minServersPerPop": 4,
+    "pops": {
+      "1": 12,
+      "10": 40,
+      "100": 120
+    },
+    "originReqPerSecPerServer": 400,
+    "logBytesPerRequest": 400,
+    "edgeServerCacheTB": 4,
+    "editsPerDay": 20000
+  },
+  "at": [
+    {
+      "multiplier": 1,
+      "requestsPerDay": 7500000000,
+      "avgReqPerSec": 86806,
+      "peakReqPerSec": 260417,
+      "peakEgressGbps": 100,
+      "edgeServersNeeded": {
+        "byRequests": 11,
+        "byBandwidth": 5
+      },
+      "pops": 12,
+      "serversPerPop": 4,
+      "edgeServers": 48,
+      "edgeCacheTB": 192,
+      "shieldRequestsPerSec": 26042,
+      "originReqPerSec": {
+        "warm": 10417,
+        "cold": 49932
+      },
+      "originServers": {
+        "warm": 27,
+        "cold": 125
+      },
+      "originEgressGbps": {
+        "warm": 4,
+        "cold": 19.17
+      },
+      "bytesSavedPctWarm": 96,
+      "logsTBPerDay": 3,
+      "purgeMessagesPerSec": 3.5
+    },
+    {
+      "multiplier": 10,
+      "requestsPerDay": 75000000000,
+      "avgReqPerSec": 868056,
+      "peakReqPerSec": 2604167,
+      "peakEgressGbps": 1000,
+      "edgeServersNeeded": {
+        "byRequests": 105,
+        "byBandwidth": 42
+      },
+      "pops": 40,
+      "serversPerPop": 8,
+      "edgeServers": 320,
+      "edgeCacheTB": 1280,
+      "shieldRequestsPerSec": 260417,
+      "originReqPerSec": {
+        "warm": 104167,
+        "cold": 499315
+      },
+      "originServers": {
+        "warm": 261,
+        "cold": 1249
+      },
+      "originEgressGbps": {
+        "warm": 40,
+        "cold": 191.74
+      },
+      "bytesSavedPctWarm": 96,
+      "logsTBPerDay": 30,
+      "purgeMessagesPerSec": 99.5
+    },
+    {
+      "multiplier": 100,
+      "requestsPerDay": 750000000000,
+      "avgReqPerSec": 8680556,
+      "peakReqPerSec": 26041667,
+      "peakEgressGbps": 10000,
+      "edgeServersNeeded": {
+        "byRequests": 1042,
+        "byBandwidth": 417
+      },
+      "pops": 120,
+      "serversPerPop": 27,
+      "edgeServers": 3240,
+      "edgeCacheTB": 12960,
+      "shieldRequestsPerSec": 2604167,
+      "originReqPerSec": {
+        "warm": 1041667,
+        "cold": 4993151
+      },
+      "originServers": {
+        "warm": 2605,
+        "cold": 12483
+      },
+      "originEgressGbps": {
+        "warm": 400,
+        "cold": 1917.37
+      },
+      "bytesSavedPctWarm": 96,
+      "logsTBPerDay": 300,
+      "purgeMessagesPerSec": 2847.2
+    }
+  ]
+}

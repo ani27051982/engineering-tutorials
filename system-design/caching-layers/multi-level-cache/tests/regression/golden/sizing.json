@@ -1,0 +1,169 @@
+{
+  "cold_start_l2_curve_same_sizes": [
+    {
+      "hit_pct": 28.97,
+      "size": 5000
+    },
+    {
+      "hit_pct": 41.9,
+      "size": 10000
+    },
+    {
+      "hit_pct": 55.61,
+      "size": 20000
+    },
+    {
+      "hit_pct": 64.29,
+      "size": 30000
+    },
+    {
+      "hit_pct": 73.08,
+      "size": 45000
+    },
+    {
+      "hit_pct": 78.82,
+      "size": 60000
+    },
+    {
+      "hit_pct": 83.58,
+      "size": 90000
+    }
+  ],
+  "db_budget_per_s": 5000,
+  "db_reads_per_s": 4191,
+  "l1_best_possible_pct": 58.23,
+  "l1_curve_instance_0": [
+    {
+      "gain_from_doubling_pts": 5.77,
+      "hit_pct": 27.75,
+      "l2_reads_saved_per_s": 13863,
+      "mb_per_instance": 0.14,
+      "size": 125
+    },
+    {
+      "gain_from_doubling_pts": 6.03,
+      "hit_pct": 33.52,
+      "l2_reads_saved_per_s": 16745,
+      "mb_per_instance": 0.28,
+      "size": 250
+    },
+    {
+      "gain_from_doubling_pts": 5.9,
+      "hit_pct": 39.54,
+      "l2_reads_saved_per_s": 19756,
+      "mb_per_instance": 0.56,
+      "size": 500
+    },
+    {
+      "gain_from_doubling_pts": 5.59,
+      "hit_pct": 45.44,
+      "l2_reads_saved_per_s": 22703,
+      "mb_per_instance": 1.12,
+      "size": 1000
+    },
+    {
+      "gain_from_doubling_pts": 4.72,
+      "hit_pct": 51.03,
+      "l2_reads_saved_per_s": 25494,
+      "mb_per_instance": 2.24,
+      "size": 2000
+    },
+    {
+      "gain_from_doubling_pts": 2.46,
+      "hit_pct": 55.75,
+      "l2_reads_saved_per_s": 27853,
+      "mb_per_instance": 4.48,
+      "size": 4000
+    },
+    {
+      "gain_from_doubling_pts": 0.02,
+      "hit_pct": 58.21,
+      "l2_reads_saved_per_s": 29083,
+      "mb_per_instance": 8.96,
+      "size": 8000
+    }
+  ],
+  "l1_hit_pct_fleet": 46.04,
+  "l1_rule": "largest size that fits 1.2 MB per instance",
+  "l1_size": 1000,
+  "l2_curve_on_l1_misses": [
+    {
+      "db_reads_per_s": 19068,
+      "hit_pct": 29.27,
+      "size": 5000,
+      "within_budget": false
+    },
+    {
+      "db_reads_per_s": 15490,
+      "hit_pct": 42.54,
+      "size": 10000,
+      "within_budget": false
+    },
+    {
+      "db_reads_per_s": 11568,
+      "hit_pct": 57.09,
+      "size": 20000,
+      "within_budget": false
+    },
+    {
+      "db_reads_per_s": 8962,
+      "hit_pct": 66.76,
+      "size": 30000,
+      "within_budget": false
+    },
+    {
+      "db_reads_per_s": 6122,
+      "hit_pct": 77.29,
+      "size": 45000,
+      "within_budget": false
+    },
+    {
+      "db_reads_per_s": 4191,
+      "hit_pct": 84.45,
+      "size": 60000,
+      "within_budget": true
+    },
+    {
+      "db_reads_per_s": 2476,
+      "hit_pct": 90.81,
+      "size": 90000,
+      "within_budget": true
+    }
+  ],
+  "l2_hit_pct": 84.45,
+  "l2_reads_per_s": 26959,
+  "l2_rule": "smallest size that keeps database reads under the budget",
+  "l2_size": 60000,
+  "l2_warm_start": "40,000 hottest items preloaded",
+  "mattson_vs_lru_exact": [
+    {
+      "lru": 6630,
+      "mattson": 6630,
+      "size": 250
+    },
+    {
+      "lru": 8989,
+      "mattson": 8989,
+      "size": 1000
+    },
+    {
+      "lru": 11028,
+      "mattson": 11028,
+      "size": 4000
+    }
+  ],
+  "memory": {
+    "l1_mb_fleet": 56.0,
+    "l1_mb_per_instance": 1.12,
+    "l2_entries_with_2_copies": 120000,
+    "l2_mb_cluster": 134.4,
+    "l2_mb_per_node_6_nodes": 22.4
+  },
+  "workload": {
+    "entry_bytes": 1120,
+    "instance_0_reads": 19781,
+    "instances": 50,
+    "reads": 999198,
+    "reads_per_s": 49960
+  }
+}
