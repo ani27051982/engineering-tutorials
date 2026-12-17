@@ -110,6 +110,8 @@ also stores Java objects created at start-up. Until Java 25 they were stored as 
 and could not be used with ZGC. Java 26 adds a GC-neutral "streamable" format that a background
 thread loads object by object into any heap. The JVM picks the format automatically: training
 with ZGC, with `-XX:-UseCompressedOops`, or with a heap over 32 GB writes the streamable form.
+The cache still records the compressed-oops setting, and a run with a different one refuses it.
+ZGC never uses compressed oops, so a G1 training run for a ZGC service adds `-XX:-UseCompressedOops`.
 
 ```bash
 java -XX:+UseZGC -XX:AOTCacheOutput=app.aot -cp app.jar App   # train (one step)

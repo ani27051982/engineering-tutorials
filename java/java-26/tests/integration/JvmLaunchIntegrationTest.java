@@ -70,7 +70,11 @@ class JvmLaunchIntegrationTest {
     @Test
     void streamableCacheTrainedWithG1IsUsedByZgc(@TempDir Path dir) {
         assumeZgc();
-        trainAndRun(dir, AotCacheAnyGcExample.forceStreamable(), List.of("-XX:+UseZGC"));
+        // The objects are GC-neutral, but the cache also records the compressed-oops setting and
+        // ZGC never uses compressed oops. So G1 trains with them off, the way ZGC will run.
+        List<String> training = new ArrayList<>(AotCacheAnyGcExample.forceStreamable());
+        training.add("-XX:-UseCompressedOops");
+        trainAndRun(dir, training, List.of("-XX:+UseZGC"));
     }
 
     @Test

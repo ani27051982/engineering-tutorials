@@ -100,6 +100,8 @@ public final class AotCacheAnyGcExample {
 
     /**
      * Options that force the streamable format while training with the default collector (G1).
+     * A cache is only used when the compressed-oops setting matches, so to run the result with
+     * ZGC (which has no compressed oops) train with {@code -XX:-UseCompressedOops} too.
      *
      * @return the diagnostic options
      */
