@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -45,7 +46,10 @@ class JvmFeaturesIntegrationTest {
         // 1. Training run: the app runs normally and the archive appears when it exits.
         JavaProcess.Result training = JavaProcess.run(work, JvmFeaturesExample.archiveAtExitArgs(jar, archive));
         assertEquals(0, training.exitCode(), training.stderr());
-        assertEquals("DYNAMIC CDS ARCHIVE", training.stdout().strip());
+        // While dumping, the JVM may log "[warning][cds] Skipping ..." lines to stdout (it cannot
+        // archive lambda proxy classes on JDK 13), so compare only the program's own lines.
+        assertEquals(List.of("DYNAMIC CDS ARCHIVE"), training.stdout().lines()
+                .filter(line -> !line.startsWith("[")).collect(Collectors.toList()));
         assertTrue(Files.isRegularFile(archive), "archive written at exit");
 
         // 2. Production run: same output, and the class-load log names the shared archive.

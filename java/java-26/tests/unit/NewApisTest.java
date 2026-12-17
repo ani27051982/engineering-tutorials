@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.java26.newapis.NewApisExample;
 import java.nio.ByteOrder;
-import java.time.DateTimeException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -44,7 +43,7 @@ class NewApisTest {
 
     @Test
     void plusSaturatingClampsInsteadOfThrowing() {
-        assertThrows(DateTimeException.class, () -> START.plus(Duration.MAX)); // the old way fails
+        assertThrows(ArithmeticException.class, () -> START.plus(Duration.MAX)); // the old way overflows
         assertEquals(Instant.MAX, NewApisExample.deadline(START, Duration.MAX));
         assertEquals(Instant.MIN, NewApisExample.deadline(START, Duration.MIN));
     }

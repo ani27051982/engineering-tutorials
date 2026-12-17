@@ -55,7 +55,13 @@
         <version>3.13.0</version>
         <configuration>
           <compilerArgs>
-            <arg>-Xlint:all</arg>
+            <!-- Every lint check except "preview": each use of a preview feature would otherwise
+                 print a warning, and javac stops listing after 100 messages, which can hide a real error. -->
+            <arg>-Xlint:all,-preview</arg>
+            <arg>-Xmaxerrs</arg>
+            <arg>1000</arg>
+            <arg>-Xmaxwarns</arg>
+            <arg>1000</arg>
             <!-- Java 20 previews used here: record patterns, pattern matching for switch,
                  virtual threads and the FFM API. This also pins the build to exactly JDK 20. -->
             <arg>--enable-preview</arg>

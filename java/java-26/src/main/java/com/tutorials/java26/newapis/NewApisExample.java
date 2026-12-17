@@ -39,7 +39,7 @@ public final class NewApisExample {
 
     /**
      * A deadline that never overflows: with {@code plus} a huge timeout would throw
-     * {@link java.time.DateTimeException}; {@code plusSaturating} clamps instead.
+     * {@link ArithmeticException} (the seconds overflow); {@code plusSaturating} clamps instead.
      *
      * @param start the start instant
      * @param timeout how long to wait; may be {@link Duration#MAX}
