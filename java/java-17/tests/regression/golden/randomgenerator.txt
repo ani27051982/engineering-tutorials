@@ -1,0 +1,12 @@
+== Enhanced pseudo-random generators (JEP 356, Java 17) ==
+algorithms: [L128X1024MixRandom (LXM), L128X128MixRandom (LXM), L128X256MixRandom (LXM), L32X64MixRandom (LXM), L64X1024MixRandom (LXM), L64X128MixRandom (LXM), L64X128StarStarRandom (LXM), L64X256MixRandom (LXM), Random (Legacy), SecureRandom (Legacy), SplittableRandom (Legacy), Xoroshiro128PlusPlus (Xoroshiro), Xoshiro256PlusPlus (Xoshiro)]
+default algorithm: L32X64MixRandom
+L64X128MixRandom: stateBits=192, splittable=true, jumpable=false
+L64X128MixRandom(seed 42) dice: [1, 2, 1, 1, 4, 4, 6, 2, 3, 3]
+same seed again           dice: [1, 2, 1, 1, 4, 4, 6, 2, 3, 3]
+legacy new Random(42)     dice: [3, 4, 1, 3, 1, 2, 6, 3, 2, 6]  (Random implements RandomGenerator now)
+SplittableRandom(42)      dice: [6, 1, 4, 1, 6, 6, 3, 6, 1, 1]
+shuffled(A..F, seed 7) = [C, B, D, F, A, E]
+split into 3 children (seed 1): [25, 51, 231]
+Xoshiro256PlusPlus(seed 5): original 466, jumped copy 89, jumpDistance 2^128
+nextInt(10, 20) = 10, nextLong(1000) = 867, nextBoolean = false

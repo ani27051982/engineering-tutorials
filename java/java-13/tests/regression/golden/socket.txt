@@ -1,0 +1,4 @@
+[JVM / implementation in Java 13, JEP 353] same java.net.Socket API, new NioSocketImpl underneath
+echo replies: [HELLO, JAVA 13]
+read from a silent server with soTimeout=200ms -> SocketTimeoutException
+old implementation (Java 13 only): -Djdk.net.usePlainSocketImpl=true

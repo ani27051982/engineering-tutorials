@@ -1,0 +1,12 @@
+== Concurrency updates (JEP 155, Standard in Java 8) ==
+LongAdder 4 threads x 10000 = 40000
+LongAccumulator max(3, 42, 7) = 42
+StampedLock optimistic read distance = 5.0
+StampedLock valid before write=true, after write=false
+CHM merge: a=3
+CHM merge: b=2
+CHM merge: c=1
+CHM merge: total=6, mappingCount=3
+newKeySet: [x, y, z]
+updateAndGet(x*2)=10, accumulateAndGet(7,+)=17, cap at 12=12
+ThreadLocal.withInitial: per-thread

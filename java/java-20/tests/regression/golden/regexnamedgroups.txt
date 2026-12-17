@@ -1,0 +1,8 @@
+[STANDARD in Java 20, API] named groups on MatchResult: group/start/end(String), namedGroups(), hasMatch()
+DATE.namedGroups() = {day=3, month=2, year=1}
+snapshot.group("year") = 2023
+describe(snapshot) = 2023/03/21 at [19,29)
+describe(no match) = no date
+pairs("a=1, b=2, c=3") = [a -> 1, b -> 2, c -> 3]
+group("hour") -> IllegalArgumentException
+matcher.hasMatch() before find = false, after find = true

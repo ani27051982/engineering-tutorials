@@ -1,0 +1,10 @@
+== Unnamed variables and patterns (standard in Java 22, JEP 456) ==
+unitsPerProduct = {ink=1, pen=7}
+describe(Click(-1, 5)) = click outside the window
+describe(Click(1, 5)) = click
+describe(Scroll(3)) = keyboard or wheel
+countNumbers([1, x, 22, 3.5]) = 2
+copies("ab", 3) = [ab, ab, ab]
+keysOf({b=1, a=2}) = a,b
+firstOnly().apply("java", 22) = JAVA
+lengths: 1 2 3

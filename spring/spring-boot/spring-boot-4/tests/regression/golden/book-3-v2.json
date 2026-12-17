@@ -1,0 +1,9 @@
+{
+  "id" : 3,
+  "isbn" : "9780201633610",
+  "title" : "Design Patterns",
+  "subtitle" : "Elements of Reusable Object-Oriented Software",
+  "authors" : [ "Erich Gamma", "Richard Helm", "Ralph Johnson", "John Vlissides" ],
+  "year" : 1994,
+  "genre" : "software"
+}

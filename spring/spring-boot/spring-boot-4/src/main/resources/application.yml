@@ -1,0 +1,63 @@
+# Spring Boot 4.2 tutorial: main configuration.
+# Author: Animesh Kumar Dubey
+#
+# Profile files (application-demo.yml), environment variables and command-line arguments override
+# these values, exactly as in Boot 2 and 3.
+
+spring:
+  application:
+    name: spring-boot-4-tutorial
+  jpa:
+    hibernate:
+      ddl-auto: create-drop   # schema from the entities; fine for an in-memory tutorial database
+    open-in-view: false       # no lazy loading during view rendering (Boot warns when it is on)
+  mvc:
+    problemdetails:
+      # RFC 9457 problem+json for Spring MVC's own exceptions and for ErrorResponseException.
+      enabled: true
+    apiversion:
+      # Boot 4 / Framework 7 API versioning, configured entirely from properties.
+      use:
+        header: API-Version   # where the version is read from (alternatives: query-parameter, path-segment)
+      default: "1.0"          # requests without the header are version 1.0
+      supported: ["1.0", "2.0"]
+  jackson:
+    json:
+      read:
+        # Boot 4 moved JSON-specific features under spring.jackson.json.* (Boot 3: spring.jackson.parser.*).
+        allow-trailing-comma: true
+  http:
+    serviceclient:
+      # One block per HTTP service group (the group name comes from @ImportHttpServices).
+      pricing:
+        base-url: http://localhost:8080/fake-pricing
+        read-timeout: 2s
+        apiversion:
+          # Every request of this group carries "API-Version: 2.0".
+          default: "2.0"          # note: "default", not "default-version" (the field is @Name("default"))
+          insert:
+            header: API-Version
+
+catalog:
+  name: City Library
+  featured-authors:
+    - Joshua Bloch
+    - Jane Austen
+  price-cache-ttl: 10m
+  # "motto" is deliberately absent: it binds to Optional.empty() (Boot 4.1+).
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+      # Liveness/readiness probes are ON by default in Boot 4 (/actuator/health/liveness, /readiness).
+  info:
+    # Boot 4.1: process facts such as uptime, pid and working directory in /actuator/info.
+    process:
+      enabled: true
+    java:
+      enabled: true

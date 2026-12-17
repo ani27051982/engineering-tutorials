@@ -1,0 +1,6 @@
+== Foreign Function & Memory API (standard in Java 22, JEP 454) ==
+strlen("Java 22") via C = 7
+qsort([5, 3, 9, 1]) with a Java comparator upcall = [1, 3, 5, 9]
+struct point (7, -2), 8 bytes
+sumOfPoints(4) = 66
+heap segment over int[3] = 12 bytes

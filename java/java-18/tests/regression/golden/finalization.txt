@@ -1,0 +1,7 @@
+[STANDARD in Java 18, JEP 421] finalization deprecated for removal -> use Cleaner
+Object.finalize() @Deprecated(forRemoval=true) = true
+data from buffer-A
+data from buffer-B
+released after try-with-resources: [buffer-B, buffer-A]
+closing buffer-C twice runs the action 1 time(s)
+read after close -> IllegalStateException: buffer-C is closed

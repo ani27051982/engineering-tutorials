@@ -1,0 +1,6 @@
+[STANDARD in Java 20, API] URL constructors deprecated: URI.toURL() and URL.of(URI, handler)
+protocol=https host=openjdk.org port=443 path=/projects/jdk/20/ query=tab=jeps
+URL.of(uri, null) = http://localhost:8080/health
+resolve("https://example.org/a/b/c.html", "../d.html") = https://example.org/a/d.html
+"http://example.org/a b": new URL accepts it: /a b; URI.create rejects it (IllegalArgumentException)
+relative URI toURL() -> IllegalArgumentException

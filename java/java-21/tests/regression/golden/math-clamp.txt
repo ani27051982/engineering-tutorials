@@ -1,0 +1,6 @@
+== Math.clamp (Java 21) ==
+toPercent(-5) = 0, toPercent(42) = 42, toPercent(250) = 100
+(int) 3_000_000_000L = -1294967296 (wraps around)
+saturatingToInt(3_000_000_000L) = 2147483647
+opacity(1.7) = 1.0, opacity(-0.2) = 0.0
+Math.clamp(5, 10, 1) -> IllegalArgumentException (min > max)

@@ -1,0 +1,8 @@
+{
+  "name" : "City Library",
+  "welcome" : "Welcome to City Library.",
+  "maxPageSize" : 50,
+  "loanPeriod" : "PT336H",
+  "featuredAuthors" : [ "Joshua Bloch", "Brian Goetz" ],
+  "activeProfiles" : [ ]
+}

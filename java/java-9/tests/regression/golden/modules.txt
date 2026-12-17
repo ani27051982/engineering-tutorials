@@ -1,0 +1,8 @@
+== Module system (JEP 261 / JEP 200, Standard in Java 9) ==
+String lives in module: java.base
+java.sql.Connection lives in module: java.sql
+this tutorial class lives in module: (unnamed)
+java.base exports java.lang: true, exports jdk.internal.misc: false
+java.sql requires java.logging: true, java.xml: true
+built descriptor: com.shop.orders requires [java.base, java.sql], exports [com.shop.orders.api], opens [com.shop.orders.model], uses [com.shop.orders.spi.PricingService], packages [com.shop.orders.api, com.shop.orders.internal, com.shop.orders.model]
+boot layer: [java.base=present, java.sql=present, no.such.module=absent]

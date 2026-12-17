@@ -1,0 +1,7 @@
+[STANDARD in Java 12] Collectors.teeing
+average([2, 4, 9]) = 5.0
+average([]) = 0.0
+range(5, 1, 9, 3) = Range[1..9]
+range(empty) = Optional.empty
+3 of 5 passed: [a, c, e]
+orderSummary([10, 250, 40, 900], 100) = total=1200 big=[250,900]

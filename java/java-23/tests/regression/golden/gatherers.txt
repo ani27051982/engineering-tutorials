@@ -1,0 +1,9 @@
+== Stream gatherers [PREVIEW in Java 23 (second preview), JEP 473] ==
+windowFixed(3) = [[1, 2, 3], [4, 5, 6], [7]]
+scan(+) = [1, 3, 6, 10]
+movingAverage(2) = [3.0, 5.0, 7.0]
+distinctBy(length) = [a, bb, eee]
+takeUntilIncluding(>3) on an infinite stream = [1, 2, 3, 4]
+batchByLength(8) = [[alpha], [beta, gam], [delta], [epsilon-long], [z]]
+composed = [[apple, banana], [cherry, date]]
+mapConcurrent(4) keeps encounter order = [task3, task1, task2]

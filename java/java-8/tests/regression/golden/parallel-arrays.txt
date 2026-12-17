@@ -1,0 +1,7 @@
+== Parallel array operations (JEP 103, Standard in Java 8) ==
+parallelSort(100000 ints, seed 7) equals sort: true
+parallelSort range [1,5) of [9, 4, 7, 1, 8, 2] = [9, 1, 4, 7, 8, 2]
+parallelPrefix(+)   = [9, 13, 20, 21, 29, 31]
+parallelPrefix(max) of [3, 1, 4, 1, 5, 9, 2, 6] = [3, 3, 4, 4, 5, 9, 9, 9]
+parallelSetAll(i*i) = [0, 1, 4, 9, 16, 25]
+Arrays.stream(v, 2, 5).sum() = 16

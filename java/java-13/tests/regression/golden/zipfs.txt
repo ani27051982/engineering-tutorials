@@ -1,0 +1,5 @@
+[STANDARD in Java 13] FileSystems.newFileSystem(Path) for zip files
+created site.zip: [/docs/readme.txt (16 bytes), /index.html (16 bytes)]
+after put: [/docs/readme.txt (16 bytes), /index.html (16 bytes)]
+read docs/readme.txt = updated in place
+read missing.txt -> NoSuchFileException

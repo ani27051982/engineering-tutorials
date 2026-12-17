@@ -1,0 +1,4 @@
+== JVM features of Java 24: compact headers (JEP 450), ZGC (JEP 490) ==
+UseCompactObjectHeaders default          = false
+UseCompactObjectHeaders with the flag    = true  [EXPERIMENTAL in Java 24, JEP 450]
+-XX:+UseZGC -XX:-ZGenerational -> exit 0, warning 'Ignoring option ZGenerational': true

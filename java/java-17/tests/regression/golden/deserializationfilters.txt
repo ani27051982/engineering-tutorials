@@ -1,0 +1,11 @@
+== Context-specific deserialization filters (JEP 415, Java 17) ==
+no filter, Note             -> ok: Note
+no filter, Date             -> ok: Date
+allowListFilter, Note       -> ok: Note
+allowListFilter, Date       -> rejected
+limits(), int[5000]         -> rejected
+combine(null, limits), Note -> ok: Note
+combine(null, limits), Date -> rejected
+combine(null, limits), int[5000] -> rejected
+classes checked for a Note: [Note]
+JVM-wide factory: see FilterFactoryMain (run in a child JVM by the integration tests)

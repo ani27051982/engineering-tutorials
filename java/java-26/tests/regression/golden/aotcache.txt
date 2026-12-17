@@ -1,0 +1,4 @@
+== AOT object caching with any GC (JEP 516, Java 26) ==
+train with ZGC (streamable) : java -XX:+UseZGC -XX:AOTCacheOutput=app.aot -cp app.jar com.tutorials.java26.aotcache.AotCacheAnyGcExample$TrainingApp
+run with ZGC                : java -XX:+UseZGC -XX:AOTCache=app.aot -XX:AOTMode=on -cp app.jar com.tutorials.java26.aotcache.AotCacheAnyGcExample$TrainingApp
+train with G1, force stream : java -XX:+UnlockDiagnosticVMOptions -XX:+AOTStreamableObjects -XX:AOTCacheOutput=app.aot -cp app.jar com.tutorials.java26.aotcache.AotCacheAnyGcExample$TrainingApp

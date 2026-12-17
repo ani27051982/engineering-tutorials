@@ -1,0 +1,7 @@
+[STANDARD in Java 19, API] Objects.toIdentityString, Random.from, HttpClient.Builder.localAddress
+a.toString() = Point[x=1, y=2], b.toString() = Point[x=1, y=2], equal = true
+identity strings differ = true
+identity string starts with = com.tutorials.java19.smallapis.SmallApiAdditions$Point@
+Random.from(L64X128MixRandom seed 42).nextInt(100) x5 = [98, 1, 80, 2, 55]
+server saw client from = 127.0.0.1
+Random.from(...).setSeed -> UnsupportedOperationException

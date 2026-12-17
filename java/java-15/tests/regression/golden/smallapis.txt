@@ -1,0 +1,11 @@
+== Smaller Java 15 APIs ==
+Math.abs(Integer.MIN_VALUE)  = -2147483648  (silent overflow)
+safeAbs(-42)                 = 42
+safeAbs(Integer.MIN_VALUE)   -> ArithmeticException: Overflow to represent absolute value of Integer.MIN_VALUE
+countWords                   = {a=1, b=3, c=1}
+strictIterator.next()        = only
+strictIterator.next() again  -> no element at position 1, cause = IndexOutOfBoundsException
+monetary grouping en-US      = ','
+monetary grouping de-DE      = '.'
+block of U+1FB00             = SYMBOLS_FOR_LEGACY_COMPUTING  (Unicode 13, new in Java 15)
+ensureInitialized -> loaded  = true

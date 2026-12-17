@@ -1,0 +1,5 @@
+[REMOVED in Java 14] Pack200 (JEP 367) and the CMS collector (JEP 363)
+java.util.jar.Pack200 removed: true
+module jdk.pack present: false
+tool bin/pack200 present: false, bin/unpack200 present: false
+java -XX:+UseConcMarkSweepGC -version -> warning: Ignoring option UseConcMarkSweepGC; support was removed in 14.0

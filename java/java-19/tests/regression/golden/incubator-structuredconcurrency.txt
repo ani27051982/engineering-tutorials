@@ -1,0 +1,4 @@
+[INCUBATOR in Java 19, JEP 428] structured concurrency (jdk.incubator.concurrent)
+dashboard(21) = Dashboard[user=user-21, openOrders=42]
+dashboard(-1) -> ExecutionException caused by IllegalArgumentException: no user -1
+fastestMirror() = fast mirror

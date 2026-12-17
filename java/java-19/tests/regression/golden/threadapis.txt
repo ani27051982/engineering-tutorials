@@ -1,0 +1,8 @@
+[STANDARD in Java 19, API] Thread.join(Duration), Thread.sleep(Duration), threadId()
+work 10 ms, wait 10 s  -> finished = true
+work 10 s,  wait 50 ms -> finished = false
+join(Duration) of an unstarted thread -> IllegalThreadStateException
+threadId() == getId() -> true
+threadId() > 0 -> true
+sleep(negative Duration) returns at once
+join((Duration) null) -> NullPointerException

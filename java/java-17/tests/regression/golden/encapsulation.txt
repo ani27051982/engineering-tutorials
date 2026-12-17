@@ -1,0 +1,7 @@
+== Strongly encapsulate JDK internals (JEP 403, Java 17) ==
+java.base exports java.lang          = true
+java.base opens java.lang to us      = false
+String.value setAccessible(true)     -> InaccessibleObjectException
+java.base exports sun.nio.ch         = false
+jdk.unsupported opens sun.misc to us = true
+--illegal-access=permit              : ignored since 17 (see JvmFlagsIntegrationTest)

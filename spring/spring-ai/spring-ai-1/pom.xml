@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Spring AI 1.x tutorial (spring/spring-ai/spring-ai-1): the Spring AI 1.1 programming model on
+  Spring Boot 3.5, shown through one small app, a "library assistant" for a book catalogue.
+
+  Author: Animesh Kumar Dubey
+
+  Build notes:
+  * Java 21 (see .java-version). Spring AI 1.1 needs Java 17+, Boot 3.5 is the line it is built on.
+  * NO model provider is on the classpath. The app ships its own deterministic fake ChatModel and
+    EmbeddingModel (package com.tutorials.springai1.fake), so every demo and every test runs offline,
+    without API keys and always gives the same answer. To try a real model, add a provider starter
+    (for example spring-ai-starter-model-openai) and run without the "offline" profile; see README.
+  * Tests live under tests/ and are tagged "unit", "integration" or "regression". The Makefile picks
+    one tag with -Dgroups=<tag>, exactly like every other module in this repo.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- Boot's parent gives us dependency management (Spring Framework 6.2, Jackson 2, JUnit 5)
+       and sensible plugin defaults (surefire, spring-boot-maven-plugin). -->
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.5.16</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>com.tutorials</groupId>
+  <artifactId>spring-ai-1</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+  <name>Spring AI 1.1: ChatClient, advisors, tools, RAG and evaluation (offline)</name>
+
+  <properties>
+    <!-- java.version is read by spring-boot-starter-parent and turned into maven.compiler.release. -->
+    <java.version>21</java.version>
+    <!-- Latest 1.1.x patch on Maven Central when this tutorial was written. -->
+    <spring-ai.version>1.1.8</spring-ai.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!-- The Spring AI BOM pins every spring-ai-* module to the same version, so the
+           dependencies below never repeat a version number. -->
+      <dependency>
+        <groupId>org.springframework.ai</groupId>
+        <artifactId>spring-ai-bom</artifactId>
+        <version>${spring-ai.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <!-- REST endpoints of the demo app (Spring MVC on embedded Tomcat). -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <!-- Bean Validation for the request records of the REST layer. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+
+    <!-- ChatClient fluent API, advisors (memory, logging, safeguard) and evaluators. -->
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-client-chat</artifactId>
+    </dependency>
+    <!-- Auto-configures a prototype ChatClient.Builder bean from whatever ChatModel bean exists
+         (here: our fake one). This is what a provider starter would normally pull in for you. -->
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-autoconfigure-model-chat-client</artifactId>
+    </dependency>
+    <!-- Auto-configures ChatMemory (MessageWindowChatMemory over an in-memory repository). -->
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-autoconfigure-model-chat-memory</artifactId>
+    </dependency>
+    <!-- Auto-configures the ToolCallingManager used to run @Tool methods. -->
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-autoconfigure-model-tool</artifactId>
+    </dependency>
+    <!-- VectorStore API and SimpleVectorStore (an in-memory store, perfect for tutorials). -->
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-vector-store</artifactId>
+    </dependency>
+    <!-- QuestionAnswerAdvisor: the "classic" one-advisor RAG. -->
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-advisors-vector-store</artifactId>
+    </dependency>
+    <!-- Modular RAG: RetrievalAugmentationAdvisor, query transformers, document retrievers. -->
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-rag</artifactId>
+    </dependency>
+
+    <!-- Tests: JUnit 5, AssertJ, Mockito, MockMvc, TestRestTemplate. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <!-- Repo convention: tests live in tests/ next to src/, not in src/test/java. -->
+    <testSourceDirectory>tests</testSourceDirectory>
+    <testResources>
+      <!-- Golden files are read from disk (see support.Golden), so there are no test resources;
+           this empty element stops Maven from looking for src/test/resources. -->
+    </testResources>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <!-- -parameters keeps method parameter names in the bytecode. Spring AI needs them to
+               build the JSON schema of @Tool methods, Spring MVC to bind @PathVariable by name. -->
+          <parameters>true</parameters>
+          <compilerArgs>
+            <arg>-Xlint:all,-processing,-serial</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <includes>
+            <include>**/*Test.java</include>
+          </includes>
+          <!-- Golden files are read relative to the module folder. -->
+          <workingDirectory>${project.basedir}</workingDirectory>
+          <trimStackTrace>false</trimStackTrace>
+          <!-- Mockito attaches itself as an agent; say so explicitly to silence the JDK 21 warning. -->
+          <argLine>-XX:+EnableDynamicAgentLoading -Xshare:off</argLine>
+        </configuration>
+      </plugin>
+      <!-- `mvn spring-boot:run` starts the demo app with the offline profile (see application.yml). -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>

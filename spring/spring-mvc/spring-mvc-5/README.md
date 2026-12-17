@@ -1,0 +1,284 @@
+# Spring MVC 5: Web MVC on the Java 8 baseline
+
+Author: Animesh Kumar Dubey
+
+A small book-catalogue REST API written with **plain Spring Framework 5.3 Web MVC** (no Spring
+Boot). Each feature that Spring 5.x brought to (or made standard in) Web MVC lives in its own
+package, with a runnable example and unit, integration and regression tests.
+
+| | Version |
+|---|---|
+| Spring Framework | 5.3.39 (the last 5.x release) |
+| Spring Boot | not used: the app boots through a `WebApplicationInitializer`, like a classic WAR |
+| Java | 8 (Spring 5's minimum; see `.java-version`) |
+| Servlet API / container | Servlet 4.0, `javax.servlet` namespace; embedded Tomcat 9.0.125 for tests and `make run` only |
+| JSON | Jackson 2.17.3 (+ `jackson-datatype-jsr310`) |
+| Bean Validation | Bean Validation 2.0 (`javax.validation`) with Hibernate Validator 6.2.5.Final |
+| Tests | JUnit 5.11, Mockito 4.11 (last line for Java 8), AssertJ, Spring TestContext + MockMvc |
+
+## Features
+
+| Feature | Since | Package | Tests |
+|---|---|---|---|
+| Java config + `WebApplicationInitializer` (no `web.xml`), `WebMvcConfigurer` default methods | 3.1 / 5.0 | `bootstrap` | `CatalogHttpIntegrationTest`, `WebContextIntegrationTest` |
+| Java 8 idioms in the model: immutable values, `Optional`, streams | 5.0 (Java 8 baseline) | `catalog` | `BookAndRepositoryTest`, `BookServiceTest` |
+| `@RestController`, composed mappings, `@PathVariable` / `@RequestParam` (incl. `Optional`) / `@RequestBody`, `ResponseEntity` | 4.3 / 5.0 | `rest` | `BookControllerTest`, `CatalogHttpIntegrationTest` |
+| `ResponseStatusException` | 5.0 | `rest`, `errors` | `BookControllerTest`, `BehaviourPinsTest` |
+| Bean Validation 2.0 (`@NotBlank`, custom `@ValidIsbn`) with `@Valid` | 5.0 (BV 2.0) | `validation`, `rest` | `IsbnValidatorTest`, `BookControllerTest`, golden `error-validation.json` |
+| `@RestControllerAdvice` with `@ExceptionHandler` | 4.3 | `errors` | `BookControllerTest`, golden `error-not-found.json` |
+| Functional endpoints for Web MVC: `RouterFunction`, `HandlerFilterFunction`, `onError` | 5.2 | `functional` | `FunctionalEndpointTest`, `CatalogHttpIntegrationTest`, `BehaviourPinsTest` |
+| Content negotiation (Accept header + `?format=`) and a custom generic `HttpMessageConverter` (CSV) | 5.x (path extensions off by default in 5.3) | `negotiation` | `CsvAndPathPatternTest`, `WebContextIntegrationTest`, golden `books.csv` |
+| CORS: global `allowedOriginPatterns` and `@CrossOrigin` | 5.3 (`allowedOriginPatterns`) | `cors` | `WebContextIntegrationTest` |
+| `PathPatternParser` for Spring MVC (opt-in) and the `{*path}` capture pattern | 5.3 | `pathpattern` | `CsvAndPathPatternTest`, golden `shelf.json` |
+
+Test counts: 39 unit, 15 integration, 14 regression (68 in total).
+
+## The demo application
+
+```
+GET    /api/books?author=&limit=   list (JSON, or CSV with Accept: text/csv or ?format=csv)
+GET    /api/books/{id}             one book (Cache-Control: max-age=60)
+POST   /api/books                  create (validated), 201 + Location
+PUT    /api/books/{id}             replace (validated)
+DELETE /api/books/{id}             204
+GET    /api/stats                  counts, open to every origin (@CrossOrigin)
+GET    /api/shelves/{*path}        PathPattern capture-all demo
+GET    /fn/books, /fn/books/{id}   the same reads as functional endpoints
+```
+
+Source layout:
+
+```
+src/main/java/com/tutorials/springmvc5/
+  bootstrap/    BookCatalogInitializer (replaces web.xml), WebConfig (@EnableWebMvc + WebMvcConfigurer)
+  catalog/      Book, BookRepository, InMemoryBookRepository, BookService, CatalogConfig (root context)
+  rest/         BookController, BookRequest
+  validation/   @ValidIsbn + IsbnValidator
+  errors/       ApiError, GlobalExceptionHandler
+  functional/   BookHandler, LimitGuard, BookRouterConfig
+  negotiation/  BookCsvHttpMessageConverter, ContentNegotiationSettings
+  cors/         CorsPolicy, StatsController
+  pathpattern/  PathMatchingSettings, ShelfController
+tests/
+  unit/ integration/ regression/ (+ regression/golden/) support/
+```
+
+## Bootstrapping without web.xml (`bootstrap`)
+
+**What.** `BookCatalogInitializer extends AbstractAnnotationConfigDispatcherServletInitializer`.
+The servlet container finds Spring's `SpringServletContainerInitializer` (Servlet 3.0
+`ServletContainerInitializer` SPI), which calls our initializer. It creates a **root context**
+(`CatalogConfig`: repository and service) and a **DispatcherServlet context** (`WebConfig`:
+controllers, advice, routes, MVC settings).
+
+```java
+public class BookCatalogInitializer extends AbstractAnnotationConfigDispatcherServletInitializer {
+    protected Class<?>[] getRootConfigClasses()    { return new Class<?>[] {CatalogConfig.class}; }
+    protected Class<?>[] getServletConfigClasses() { return new Class<?>[] {WebConfig.class}; }
+    protected String[] getServletMappings()        { return new String[] {"/"}; }
+}
+
+@Configuration @EnableWebMvc @ComponentScan(basePackageClasses = {BookController.class, ...})
+public class WebConfig implements WebMvcConfigurer {   // default methods: override only what you need
+    public void addCorsMappings(CorsRegistry registry) { CorsPolicy.apply(registry); }
+}
+```
+
+**Why.** Type-safe, refactorable configuration; no XML. Since 5.0 `WebMvcConfigurer` has Java 8
+default methods, so `WebMvcConfigurerAdapter` is deprecated.
+
+**When to use.** Any Boot-less Spring MVC application deployed as a WAR. (Spring Boot does all of
+this for you.)
+
+**Common mistakes.** Putting `@EnableWebMvc` on a class scanned by *both* contexts (two MVC
+setups); scanning controllers in the root context (they then miss the MVC infrastructure);
+forgetting that the root context cannot see web beans; using `extends WebMvcConfigurerAdapter`
+in new code.
+
+## Java 8 idioms in the model (`catalog`)
+
+**What.** `Book` is immutable (final fields, `withId` returns a copy, `@JsonCreator` constructor);
+`BookRepository.findById` returns `Optional<Book>`; the service filters with streams and
+`orElseThrow(() -> new BookNotFoundException(id))`.
+
+**Why.** Spring 5 made Java 8 the minimum, and its own APIs started to accept and return
+`Optional`, `java.time`, functional interfaces and streams. Immutable objects are safe to share
+between the request threads of a servlet container.
+
+**When to use.** Everywhere. On Java 16+ use records instead of hand-written value classes (see
+spring-mvc-6).
+
+**Common mistakes.** `Optional` fields or `Optional` method parameters in domain classes (use it
+for return values and, in Spring MVC, for optional request parameters); `optional.get()` without
+a check; mutable singletons shared between requests.
+
+## Annotated REST controllers and `ResponseEntity` (`rest`)
+
+**What.** `@RestController` + `@GetMapping`/`@PostMapping`/...; `@PathVariable long id` (string
+to number conversion), `@RequestParam Optional<String> author` (optional without
+`required = false`), `@Valid @RequestBody BookRequest`; `ResponseEntity` for status + headers.
+
+```java
+@PostMapping
+public ResponseEntity<Book> create(@Valid @RequestBody BookRequest request) {
+    Book saved = service.create(request.toBook());
+    URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(saved.getId()).toUri();
+    return ResponseEntity.created(location).body(saved);
+}
+
+@GetMapping
+public List<Book> list(@RequestParam Optional<String> author, @RequestParam(defaultValue = "20") int limit) {
+    if (limit < 1 || limit > BookService.MAX_LIMIT)
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "limit must be between 1 and 100");
+    return service.list(author, limit);
+}
+```
+
+**Why.** `ResponseStatusException` (5.0) fails with a status and reason without inventing an
+exception class; `ResponseEntity` makes `201 Created` + `Location` and caching headers explicit.
+
+**Common mistakes.** Returning `200` for a creation; building the `Location` from a hard-coded
+host; compiling without `-parameters` and then omitting the names in `@PathVariable` /
+`@RequestParam` (the pom enables `-parameters`).
+
+## Validation with a custom constraint (`validation`)
+
+**What.** `BookRequest` carries Bean Validation 2.0 annotations (`@NotBlank`, `@Size`, `@Min`,
+`@Max`, `@NotNull`) and the custom `@ValidIsbn`, backed by `IsbnValidator` (ISBN-13 checksum).
+`@Valid` on the controller parameter runs them; failures become `MethodArgumentNotValidException`.
+
+```java
+@Constraint(validatedBy = IsbnValidator.class)
+@Target({ElementType.FIELD, ElementType.PARAMETER}) @Retention(RetentionPolicy.RUNTIME)
+public @interface ValidIsbn { String message() default "must be a valid ISBN-13"; ... }
+```
+
+**Why.** Declarative rules next to the data; the same validator works in MVC, in services and in
+plain unit tests (`Validation.buildDefaultValidatorFactory()`).
+
+**Common mistakes.** Forgetting `@Valid` (nothing is validated); returning `false` for `null` in a
+custom validator (use `@NotNull`/`@NotBlank` for "required"); relying on the order of violations
+(it is unspecified: `GlobalExceptionHandler` sorts and joins messages per field); running tests
+in a non-English locale (messages are localised: surefire pins `-Duser.language=en`).
+
+## Central error handling (`errors`)
+
+**What.** `@RestControllerAdvice GlobalExceptionHandler` maps domain exceptions and Spring's own
+(`MethodArgumentNotValidException`, `HttpMessageNotReadableException`,
+`MethodArgumentTypeMismatchException`, `ResponseStatusException`) to one `ApiError` JSON shape.
+
+```json
+{ "status": 404, "error": "Not Found", "message": "No book with id 99", "path": "/api/books/99" }
+```
+
+**Why.** Spring 5 has no standard error body for REST, so every team defines one. (Spring 6 adds
+RFC 7807 `ProblemDetail`, see spring-mvc-6.)
+
+**Common mistakes.** Leaking exception messages from parsers to clients; forgetting that the
+advice does **not** cover functional endpoints (pinned by
+`controllerAdviceDoesNotApplyToFunctionalRoutes`).
+
+## Functional endpoints for Web MVC (`functional`, Spring 5.2)
+
+**What.** Handlers are functions `ServerRequest -> ServerResponse`; routes are a
+`RouterFunction` bean that `@EnableWebMvc` detects automatically.
+
+```java
+@Bean
+public RouterFunction<ServerResponse> bookRoutes(BookHandler handler) {
+    return RouterFunctions.route()
+            .path("/fn/books", b -> b.GET("/{id}", handler::get).GET(handler::list))
+            .filter(new LimitGuard())                       // HandlerFilterFunction around the routes
+            .onError(BookNotFoundException.class, (ex, req) -> ServerResponse.status(HttpStatus.NOT_FOUND)
+                    .contentType(MediaType.APPLICATION_JSON).body(ApiError.of(HttpStatus.NOT_FOUND, ex.getMessage(), req.path())))
+            .build();
+}
+```
+
+**Why.** Routing as plain code: explicit, composable, no reflection, easy to unit-test (handlers
+and filters are just objects, see `FunctionalEndpointTest`). Same model as WebFlux (5.0).
+
+**When to use.** Small or dynamic APIs, teams that prefer code over annotations. Both models can
+coexist (this app has both).
+
+**Common mistakes.** Expecting `@ExceptionHandler` advice to apply (use `onError`); trying to
+change headers of a built `ServerResponse` (they are read-only, build the response with them);
+forgetting that filters apply only to routes declared before them in the builder.
+
+## Content negotiation and a custom converter (`negotiation`)
+
+**What.** `BookCsvHttpMessageConverter` (a generic converter, so it can tell `List<Book>` from
+other lists) writes `text/csv`. `ContentNegotiationSettings` enables `?format=csv|json` plus the
+`Accept` header, with JSON as default.
+
+**Why.** One controller method, several representations; formats are added without touching
+controllers. Spring 5.2.4/5.3 switched off path-extension negotiation (`/books.csv`) because of
+reflected-file-download risks; Spring 6 removed suffix matching and Spring 7 removed the API.
+
+**Common mistakes.** A plain `AbstractHttpMessageConverter<List>` that captures every list;
+replacing the default converters with `configureMessageConverters` when you only wanted to add
+one (use `extendMessageConverters`); relying on `.csv` URL suffixes.
+
+## CORS (`cors`)
+
+**What.** `CorsPolicy` registers global rules for `/api/**` with
+`allowedOriginPatterns("https://*.example.org:[*]")` and `allowCredentials(true)`;
+`StatsController` widens one endpoint with `@CrossOrigin(origins = "*")`.
+
+**Why.** `allowedOriginPatterns` (5.3) allows wildcard subdomains and ports, and works with
+credentials because Spring echoes the concrete origin instead of `*`.
+
+**Common mistakes.** `allowedOrigins("*")` + `allowCredentials(true)` (rejected since 5.3);
+testing CORS with a JDK HTTP client, which silently drops the `Origin` header (the tests use
+MockMvc for CORS).
+
+## PathPatternParser for Spring MVC (`pathpattern`, Spring 5.3)
+
+**What.** `configurer.setPatternParser(new PathPatternParser())` replaces `AntPathMatcher` for
+request mappings; `ShelfController` uses the PathPattern-only `{*path}` capture.
+
+**Why.** Pre-parsed patterns match faster and on decoded segments; `{*path}` captures the rest of
+the path. It was opt-in in 5.3, became the default in 6.0, and 7.0 deprecates `AntPathMatcher`
+for mappings.
+
+**Common mistakes.** Using `**` anywhere but at the end of a pattern (PathPattern rejects it;
+7.0 additionally allows a leading `/**/`); assuming trailing-slash matching stays (still on in 5.3, off from 6.0: pinned by
+`trailingSlashStillMatchesInSpring5`).
+
+## Tests
+
+* **unit** (`tests/unit`): repository, service with Mockito, validator, controller with
+  standalone MockMvc, handler and filter functions called directly, CSV converter, PathPattern.
+* **integration** (`tests/integration`): `CatalogHttpIntegrationTest` starts an embedded Tomcat on
+  port 0 with the real `BookCatalogInitializer` and calls it with `RestTemplate`;
+  `WebContextIntegrationTest` loads both configurations with `@SpringJUnitWebConfig` and drives the
+  full context with MockMvc (CORS preflights, negotiation, router detection).
+* **regression** (`tests/regression`): `GoldenResponsesTest` compares real HTTP bodies with
+  `tests/regression/golden/*`; `BehaviourPinsTest` pins trailing-slash matching, no suffix
+  matching, JSON as default, limit boundaries, ignored client ids and functional error handling.
+
+## Run it
+
+```bash
+export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64   # the JDK in .java-version
+make test               # unit, then integration, then regression
+make test-unit          # one suite (also test-integration, test-regression)
+make golden             # rewrite tests/regression/golden/* after an intended change
+make run                # embedded Tomcat on http://localhost:8080 (Ctrl+C to stop)
+curl localhost:8080/api/books
+curl 'localhost:8080/api/books?format=csv'
+mvn package             # target/spring-mvc-5-1.0.0.war for any Servlet 4.0 container
+```
+
+## Upgrading from the previous major (Spring 4.x to 5.x)
+
+* **Java 8 minimum** (Java 9-11 supported later in 5.x); Servlet 3.1+ and Jackson 2.9+ required.
+* `WebMvcConfigurerAdapter` deprecated: implement `WebMvcConfigurer` directly (default methods).
+* New: functional endpoints (WebFlux in 5.0, Web MVC in 5.2), `ResponseStatusException`,
+  Bean Validation 2.0, JUnit 5 support (`SpringExtension`, `@SpringJUnitWebConfig`), Kotlin
+  extensions, `@Nullable`/`@NonNull` annotations in `org.springframework.lang`.
+* 5.3: `PathPatternParser` for MVC, `allowedOriginPatterns`, path-extension content negotiation
+  and suffix pattern matching off by default.
+* Removed: Portlet MVC, Velocity, JasperReports, Tiles 2, Guava cache support.
+
+What changes next, in Spring 6, is listed in the README of `../spring-mvc-6`.

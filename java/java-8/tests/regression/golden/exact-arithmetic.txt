@@ -1,0 +1,9 @@
+== Exact and unsigned arithmetic (Standard in Java 8) ==
+Integer.MAX_VALUE + 1 wrapping = -2147483648
+Math.addExact(MAX_VALUE, 1) -> ArithmeticException: integer overflow
+toIntExact(42L) = 42
+toIntExact(2^40) -> ArithmeticException: integer overflow
+Monday(0) - 1 day = 6 (Sunday), Sunday(6) + 3 = 2
+-7 / 2 = -3, floorDiv(-7, 2) = -4; -7 % 2 = -1, floorMod(-7, 2) = 1
+toUnsignedString(-1) = 4294967295, toUnsignedLong(-1) = 4294967295, parseUnsignedInt("4294967295") = -1, compareUnsigned(-1, 1) > 0: true, divideUnsigned(-1, 2) = 2147483647
+Integer::sum as reducer: 6, Integer.max(3, 9) = 9, Boolean.logicalXor(true, false) = true

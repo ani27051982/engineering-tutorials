@@ -1,0 +1,7 @@
+{
+  "name" : "City Library",
+  "welcome" : "Welcome to the catalogue. Ask for a book by ISBN, title or author.",
+  "featuredAuthors" : [ "Joshua Bloch", "Brian Goetz" ],
+  "pricingBaseUrl" : "http://127.0.0.1:<port>",
+  "pricingTimeout" : "PT2S"
+}

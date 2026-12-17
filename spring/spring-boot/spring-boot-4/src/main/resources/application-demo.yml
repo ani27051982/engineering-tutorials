@@ -1,0 +1,10 @@
+# "demo" profile, used by `make run`.
+# Author: Animesh Kumar Dubey
+#
+# Turns on the in-app FakePricingController so /api/books/{id}/price works without another server.
+catalog:
+  motto: Read more, worry less
+logging:
+  level:
+    # Show the HTTP service client requests going out.
+    org.springframework.web.client: debug

@@ -1,0 +1,9 @@
+== Deprecations, removals and incubators in Java 17 ==
+JEP 411 System.getSecurityManager()   : forRemoval=true, since=17
+JEP 411 java.lang.SecurityManager     : forRemoval=true, since=17
+JEP 398 java.applet.Applet            : forRemoval=true, since=9
+JEP 407 java.rmi.activation.Activatable: removed
+JEP 407 java.rmi.Remote (RMI itself)  : not deprecated
+[INCUBATOR in Java 17, JEP 412] jdk.incubator.foreign present = true
+[INCUBATOR in Java 17, JEP 414] jdk.incubator.vector present  = true
+JEP 410 jdk.aot module present        : false

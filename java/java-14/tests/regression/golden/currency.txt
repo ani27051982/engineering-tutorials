@@ -1,0 +1,5 @@
+[STANDARD in Java 14] accounting currency format via the locale extension u-cf-account
+locale tag: en-US-u-cf-account, keyword cf = account
+1234.5: standard=$1,234.50 accounting=$1,234.50
+-3.5: standard=-$3.50 accounting=($3.50)
+0: standard=$0.00 accounting=$0.00

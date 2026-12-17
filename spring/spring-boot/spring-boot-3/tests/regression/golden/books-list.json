@@ -1,0 +1,29 @@
+[ {
+  "id" : 4,
+  "isbn" : "9780132350884",
+  "title" : "Clean Code",
+  "author" : "Robert C. Martin",
+  "publishedYear" : 2008,
+  "copies" : 4
+}, {
+  "id" : 1,
+  "isbn" : "9780134685991",
+  "title" : "Effective Java",
+  "author" : "Joshua Bloch",
+  "publishedYear" : 2018,
+  "copies" : 3
+}, {
+  "id" : 2,
+  "isbn" : "9780321349606",
+  "title" : "Java Concurrency in Practice",
+  "author" : "Brian Goetz",
+  "publishedYear" : 2006,
+  "copies" : 2
+}, {
+  "id" : 3,
+  "isbn" : "9781617295454",
+  "title" : "Spring Boot in Action",
+  "author" : "Craig Walls",
+  "publishedYear" : 2015,
+  "copies" : 1
+} ]

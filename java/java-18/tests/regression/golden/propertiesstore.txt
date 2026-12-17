@@ -1,0 +1,8 @@
+[STANDARD in Java 18, API behaviour] Properties.store: sorted keys + java.properties.date
+#tutorial settings
+app.name=tutorial
+cache.size=128
+db.url=jdbc\:h2\:mem\:test
+server.port=8080
+(date comment = the current date; start the JVM with -Djava.properties.date=... to pin it)
+keys are sorted although inserted as server.port, app.name, db.url, cache.size

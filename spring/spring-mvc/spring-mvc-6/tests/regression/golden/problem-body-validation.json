@@ -1,0 +1,13 @@
+{
+  "type" : "https://catalog.example.org/problems/validation",
+  "title" : "Bad Request",
+  "status" : 400,
+  "detail" : "Invalid request content.",
+  "instance" : "/api/books",
+  "errors" : {
+    "author" : "must not be blank",
+    "isbn" : "must be a valid ISBN-13; must not be blank",
+    "title" : "must not be blank",
+    "year" : "must be less than or equal to 2100"
+  }
+}

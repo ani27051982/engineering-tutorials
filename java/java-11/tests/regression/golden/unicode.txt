@@ -1,0 +1,5 @@
+[STANDARD in Java 11, JEP 327] Unicode 10
+U+20BF defined=true name=BITCOIN SIGN type=26 utf16Length=1
+  is a currency symbol (\p{Sc}): true, regex agrees: true
+U+1F9D0 defined=true name=FACE WITH MONOCLE type=28 utf16Length=2
+  block: SUPPLEMENTAL_SYMBOLS_AND_PICTOGRAPHS

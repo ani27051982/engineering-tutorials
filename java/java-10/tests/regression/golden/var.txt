@@ -1,0 +1,8 @@
+== Local-variable type inference: var (JEP 286, Standard in Java 10) ==
+totalsPerCustomer: {ann=8, bob=7}
+numberLines: [1: alpha, 2: beta]
+var list: ArrayList (trimToSize available), declared: List
+new HashMap<>() with var holds 2 mixed entries; typed map holds 1
+literal types (int, long, double, float, char, byte, byte+byte): [Integer, Long, Double, Float, Character, Byte, Integer]
+var as a variable name: a variable called var
+not allowed: fields, parameters, return types, no initializer, null, {1, 2}, lambdas without target

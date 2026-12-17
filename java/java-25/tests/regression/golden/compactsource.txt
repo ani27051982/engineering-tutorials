@@ -1,0 +1,9 @@
+== Compact source files and instance main methods (JEP 512, standard in Java 25) ==
+implicit class for Greeting.java: Greeting
+java samples/compact/Greeting.java  (exit 0)
+  | Hello, compact source file!
+  | LTS releases: Java 21, Java 25
+  | implicit class: Greeting
+java -cp target/classes com.tutorials.java25.compactsource.InstanceMainProgram  (exit 0)
+  | Hello from an instance main method
+  | launched as an instance of InstanceMainProgram

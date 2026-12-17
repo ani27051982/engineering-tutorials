@@ -1,0 +1,5 @@
+== Deflater / Inflater are AutoCloseable (Java 25) ==
+compressed 200 bytes of repeated text
+smaller after compression: true
+round trip equal: true
+deflate after close -> IllegalStateException

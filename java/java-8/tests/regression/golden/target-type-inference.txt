@@ -1,0 +1,5 @@
+== Generalized target-type inference (JEP 101, Standard in Java 8) ==
+countNames(Collections.emptyList()) = 0
+nested listOf(listOf("x")) sizes added = 2
+lambda typed from target: apply(s -> s.length(), "inference") = 9
+explicit lambda type before reversed(): [aaa, aa, a]

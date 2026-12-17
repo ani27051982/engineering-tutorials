@@ -1,0 +1,8 @@
+== Method and constructor references (JEP 126, Standard in Java 8) ==
+static     Integer::parseInt      -> [1, 22, 333]
+bound      "pre-"::concat         -> [pre-view, pre-fix]
+unbound    String::toUpperCase    -> [MAP, FILTER]
+unbound 2-arg compareToIgnoreCase("JAVA","java") -> 0
+constructors -> set=[a, b, c], point=(3,4), array length=3
+toArray(String[]::new) -> [x, y]
+length::apply and out::add -> [3, 5]

@@ -1,0 +1,9 @@
+[STANDARD in Java 18, JEP 408] Simple Web Server (jwebserver / SimpleFileServer)
+GET /           -> 200 text/html <h1>Java 18 site</h1>
+GET /notes.txt  -> 200 text/plain served by SimpleFileServer
+GET /docs/guide.txt -> 200 nested file
+GET /missing.txt -> 404
+HEAD /notes.txt -> 200 body length 0, Content-Length 26
+POST /notes.txt -> 405 (the server is read-only)
+HttpHandlers.of + handleOrElse + Filter.adaptRequest: GET /hello -> 200 Hello from Java 18
+GET /other -> 404

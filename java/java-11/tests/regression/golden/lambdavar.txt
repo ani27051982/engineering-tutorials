@@ -1,0 +1,5 @@
+[STANDARD in Java 11, JEP 323] var in lambda parameters
+(var a, var b) -> a + b applied to 2, 3 = 5
+(@NotNull final var word) -> ... on [java, eleven] = [JAVA!, ELEVEN!]
+map((var w) -> w + "=" + w.length()) = var=3, lambda=6
+Not allowed: (var a, b), (var a, String b), var s -> s (parentheses required)

@@ -1,0 +1,12 @@
+[STANDARD in Java 19, API] Integer.compress/expand, Math.TAU, PRECISION, parallelMultiply, BigDecimal.TWO
+compress(0b10110110, 0b11110000) = 0b1011
+expand(0b1011, 0b11110000)       = 0b10110000
+round trip expand(compress(v, m), m) == v & m : true
+packRgb565(31, 0, 1) = 0xf801
+Long.compress(-1L, 0xFF00L) = 255
+Math.TAU = 6.283185307179586 (== 2 * Math.PI: true)
+circumference(1.0) = 6.283185307179586
+Double.PRECISION = 53, Float.PRECISION = 24
+30! with parallelMultiply = 265252859812191058636308480000000
+same as multiply: true
+BigDecimal.TWO.pow(10) = 1024

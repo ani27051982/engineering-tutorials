@@ -1,0 +1,10 @@
+[STANDARD in Java 12] NumberFormat.getCompactNumberInstance (Locale.US)
+999 -> SHORT 999, LONG 999
+1,000 -> SHORT 1K, LONG 1 thousand
+1,250,000 -> SHORT 1M, LONG 1 million
+1,750,000 -> SHORT 2M, LONG 2 million
+1,000,000,000 -> SHORT 1B, LONG 1 billion
+3,000,000,000,000 -> SHORT 3T, LONG 3 trillion
+1,750,000 with 1 fraction digit -> 1.8M
+parse("5K") = 5000, parse("2M") = 2000000
+parse("lots") -> ParseException

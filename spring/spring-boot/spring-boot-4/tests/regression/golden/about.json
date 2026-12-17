@@ -1,0 +1,8 @@
+{
+  "name" : "City Library",
+  "motto" : "none",
+  "featuredAuthors" : [ "Joshua Bloch", "Jane Austen" ],
+  "priceCacheTtl" : "PT10M",
+  "springBoot" : "4.2.0",
+  "springFramework" : "7.1.0"
+}

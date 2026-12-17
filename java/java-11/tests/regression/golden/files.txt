@@ -1,0 +1,6 @@
+[STANDARD in Java 11] Files.readString / Files.writeString / Path.of
+Path.of("a", "b", "c.txt") equals Paths.get(...): true
+readString(notes.txt) = first line\nsecond line, café\n
+file size in bytes = 30 (é takes 2 bytes in UTF-8)
+readString(broken.txt) threw MalformedInputException
+same bytes as ISO-8859-1 = 3 chars

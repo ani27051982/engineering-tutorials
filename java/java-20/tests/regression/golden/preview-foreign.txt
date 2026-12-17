@@ -1,0 +1,9 @@
+[PREVIEW in Java 20, JEP 434 (2nd preview)] Foreign Function & Memory API (Arena, SegmentScope)
+strlen("Hello, Panama") = 13
+qsort([5, 3, 9, 1, 7]) with a Java comparator = [1, 3, 5, 7, 9]
+struct point = 3,4 (struct size 8 bytes)
+utf8 round trip = café (6 bytes incl. NUL)
+use after close -> IllegalStateException (scope alive = false)
+read past the end -> IndexOutOfBoundsException
+other thread -> WrongThreadException
+other scopes: auto=7 alive=true, global=9 alive=true

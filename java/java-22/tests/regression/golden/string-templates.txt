@@ -1,0 +1,8 @@
+== String templates [PREVIEW in Java 22 (second preview), JEP 459; withdrawn in Java 23] ==
+2 + 3 = 5
+apple   |    1.50|  3
+melon   |   12.25| 10
+SELECT * FROM users WHERE name = 'O''Brien'
+fragments=[Hi , !] values=[Duke] interpolate()=Hi Duke!
+Dear Duke,
+  your total is 21 EUR.

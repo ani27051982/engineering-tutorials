@@ -1,0 +1,8 @@
+{
+  "detail" : "Invalid request",
+  "errors" : {
+    "question" : "must not be blank"
+  },
+  "status" : 400,
+  "title" : "Bad Request"
+}

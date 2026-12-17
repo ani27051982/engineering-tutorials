@@ -1,0 +1,13 @@
+[STANDARD in Java 12, JEP 334] JVM Constants API (java.lang.constant)
+ClassDesc.of("java.util.List"): descriptor Ljava/util/List;, displayName List, package java.util
+arrayType(): [Ljava/util/List;, isArray true, componentType List
+ConstantDescs.CD_int: I, isPrimitive true
+int (String) method type: (Ljava/lang/String;)I = (String)int
+never-loaded class: Lcom/example/DoesNotExist;
+String.length() via resolved handle on "constants": 9
+resolve(ClassDesc java.util.List) == List.class: true
+"hi".describeConstable() = hi
+Integer.valueOf(42).describeConstable() = 42
+String.class.describeConstable() descriptor = Ljava/lang/String;
+MethodType (String)int describeConstable descriptor = (Ljava/lang/String;)I
+Class.arrayType: String[], componentType: int, descriptorString: [[I

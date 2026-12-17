@@ -1,0 +1,9 @@
+[STANDARD in Java 11, JEP 181] nest-based access control
+Inner.getNestHost() = NestmatesExample
+NestmatesExample.getNestHost() = NestmatesExample
+getNestMembers() (sorted) = [Inner, Listener, NestmatesExample]
+Inner.isNestmateOf(Listener) = true
+Inner.isNestmateOf(String) = false
+reflective call of private secret() from Inner = secret #42
+reflective read of private counter from Inner = 41
+synthetic access$ bridges in the host = []

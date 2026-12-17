@@ -1,0 +1,4 @@
+[STANDARD in Java 12] InputStream.skipNBytes
+payloadAfterHeader("HDR:payload") = payload
+legacy skip(10) on 3 bytes returned 3 (no error)
+skipNBytes(4) on 2 bytes -> EOFException

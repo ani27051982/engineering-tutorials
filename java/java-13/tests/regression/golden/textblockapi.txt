@@ -1,0 +1,6 @@
+[Java 13 API, deprecated for removal until 15] String.stripIndent / translateEscapes / formatted
+stripIndent: <ul>\n  <li>one</li>\n</ul>\n
+raw text:         col1\tcol2\nnext line, octal \101 is A
+translateEscapes: col1<TAB>col2\nnext line, octal A is A
+formatted: Java 13 has 2 previews (100% language features)
+translateEscapes("\q") -> IllegalArgumentException

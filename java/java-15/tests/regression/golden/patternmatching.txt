@@ -1,0 +1,13 @@
+== Pattern matching for instanceof [PREVIEW in Java 15, JEP 375, second preview] ==
+describe(7) = integer 7
+describe(1000) = large integer 1000
+describe("hello") = string of length 5
+describe("") = something else: 
+describe([1, 2]) = list with 2 element(s)
+describe(null) = something else: null
+describe(2.5) = something else: 2.5
+initial("java") = J
+initial(42)     = ?
+new Temperature(20, "C").equals(new Temperature(20, "C")) = true
+new Temperature(20, "C").equals("20C")                   = false
+total([1, "2", 3L, "x", 4.9]) = 10

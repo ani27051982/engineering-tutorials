@@ -1,0 +1,8 @@
+[STANDARD in Java 18, JEP 418] Internet-address resolution SPI
+provider name: tutorial-table-resolver
+app.tutorial.test -> 10.0.0.7
+DB.Tutorial.Test -> 10.0.0.8
+nope.tutorial.test -> UnknownHostException
+localhost -> 127.0.0.1   (delegated to the built-in resolver)
+reverse 10.0.0.8 -> db.tutorial.test
+IPv6-only look-up -> UnknownHostException

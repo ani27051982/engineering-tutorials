@@ -1,0 +1,12 @@
+{
+  "status" : 400,
+  "error" : "Bad Request",
+  "message" : "Validation failed",
+  "path" : "/api/books",
+  "fieldErrors" : {
+    "author" : "must not be blank",
+    "isbn" : "must be a valid ISBN-13; must not be blank",
+    "title" : "must not be blank",
+    "year" : "must be less than or equal to 2100"
+  }
+}

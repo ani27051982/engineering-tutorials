@@ -1,0 +1,7 @@
+== Flexible constructor bodies [PREVIEW in Java 23 (second preview), JEP 482] ==
+new PositiveBigInteger(42) = 42
+new PositiveBigInteger(-1) -> not positive: -1 (rejected before BigInteger ran)
+field assigned after super():  [button null]
+field assigned before super(): [button OK]
+new Range("3-9") = Range[low=3, high=9]
+new Range("9") -> expected low-high: 9

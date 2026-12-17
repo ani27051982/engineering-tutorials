@@ -1,0 +1,6 @@
+{
+  "title" : "Book not found",
+  "status" : 404,
+  "detail" : "Book 999 does not exist",
+  "bookId" : 999
+}

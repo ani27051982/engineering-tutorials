@@ -1,0 +1,7 @@
+== JVM changes in Java 15 ==
+UseBiasedLocking (JEP 374, now off by default)       = false
+ShowCodeDetailsInExceptionMessages (now on)          = true
+script engine "nashorn" available (JEP 372 removed) = false
+module jdk.scripting.nashorn present               = false
+incubator module jdk.incubator.foreign present     = true
+ZGC without UnlockExperimentalVMOptions: see `java -XX:+UseZGC -version` (checked by the integration tests)

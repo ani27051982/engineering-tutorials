@@ -1,0 +1,4 @@
+== Repeating annotations (JEP 120, Standard in Java 8) ==
+WeeklyReport schedules: [MON@9, FRI@17]
+Backup schedules: [SUN@3]
+WeeklyReport.getAnnotation(Schedule)=null, WeeklyReport.getAnnotation(Schedules).value().length=2, Backup.getAnnotation(Schedule)=found

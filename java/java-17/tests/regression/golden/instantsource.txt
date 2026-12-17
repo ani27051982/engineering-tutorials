@@ -1,0 +1,11 @@
+== InstantSource (Java 17) ==
+fixed.instant()           = 2021-09-14T10:00:00Z
+fixed.millis()            = 1631613600000
+offset(+90s).instant()    = 2021-09-14T10:01:30Z
+tick(odd, 5 min).instant()= 2021-09-14T10:05:00Z
+withZone(+02:00) -> Clock = +02:00, local time 12:00
+Clock is an InstantSource = true
+session active at start   = true, remaining PT30M
+after 29 min              = true, remaining PT1M
+after 31 min              = false, remaining PT0S
+lambda source             = 2021-09-14T10:00:00Z

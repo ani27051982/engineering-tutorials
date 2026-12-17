@@ -1,0 +1,7 @@
+{
+  "type" : "https://tutorials.example/problems/invalid-isbn",
+  "title" : "Invalid ISBN",
+  "status" : 400,
+  "detail" : "ISBN 978-0-13-475759-0 has a wrong check digit",
+  "instance" : "/api/books"
+}

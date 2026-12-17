@@ -1,0 +1,5 @@
+== Security Manager permanently disabled (JEP 486, Java 24) ==
+System.getSecurityManager() = null
+System.setSecurityManager(...) -> UnsupportedOperationException: Setting a Security Manager is not supported
+java -Djava.security.manager=allow -version -> exit 1
+  says: Enabling a Security Manager is not supported.

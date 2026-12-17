@@ -1,0 +1,6 @@
+== Module import declarations [PREVIEW in Java 23, JEP 476] ==
+import module java.base; import module java.sql; import java.sql.Date;
+groupByInitial = {a=[apple, avocado], b=[banana], c=[cherry]}
+mixedPackages = file=app.log timeout=PT1M30S
+sqlDate = java.sql.Date 2024-09-17
+java.sql exports [java.sql, javax.sql]

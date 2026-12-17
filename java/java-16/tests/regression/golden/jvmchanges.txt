@@ -1,0 +1,5 @@
+== JVM, tooling and incubator changes in Java 16 ==
+module jdk.jpackage present           = true
+[INCUBATOR in Java 16, JEP 338] module jdk.incubator.vector present  = true
+[INCUBATOR in Java 16, JEP 389/393] module jdk.incubator.foreign present = true
+ToolProvider "javac" available        = true

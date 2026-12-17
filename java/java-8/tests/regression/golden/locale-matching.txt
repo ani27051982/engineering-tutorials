@@ -1,0 +1,7 @@
+== BCP 47 locale matching (JEP 128, Standard in Java 8) ==
+supported: [en-US, en-GB, fr-FR, de-DE]
+parse("fr-CH,fr;q=0.9,en;q=0.8") = [fr-ch;q=1.0, fr;q=0.9, en;q=0.8]
+filter = [fr-FR, en-US, en-GB]
+filter("en") = [en-US, en-GB]
+lookup("en-GB,en;q=0.5") = en-GB
+lookup("ja,ko;q=0.5") = none

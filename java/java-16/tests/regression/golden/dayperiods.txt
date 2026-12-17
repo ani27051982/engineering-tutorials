@@ -1,0 +1,8 @@
+== Day periods, pattern letter B (Java 16) ==
+08:30 -> 8:30 in the morning      (with a: 8:30 AM)
+10:30 -> 10:30 in the morning     (with a: 10:30 AM)
+15:30 -> 3:30 in the afternoon    (with a: 3:30 PM)
+19:30 -> 7:30 in the evening      (with a: 7:30 PM)
+23:30 -> 11:30 at night           (with a: 11:30 PM)
+FULL  style at 09:00 = in the morning
+SHORT style at 21:30 = at night

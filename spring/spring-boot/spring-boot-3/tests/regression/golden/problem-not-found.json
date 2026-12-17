@@ -1,0 +1,8 @@
+{
+  "type" : "https://tutorials.example/problems/book-not-found",
+  "title" : "Book not found",
+  "status" : 404,
+  "detail" : "Book 404 does not exist",
+  "instance" : "/api/books/404",
+  "bookId" : 404
+}

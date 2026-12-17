@@ -1,0 +1,10 @@
+[STANDARD in Java 12] String.indent and String.transform
+"a\nb".indent(2)       = "  a\n  b\n"
+"    a\n  b".indent(-2) = "  a\nb\n"
+"a\r\nb".indent(0)     = "a\nb\n" (endings normalised, final \n added)
+server:
+  host: localhost
+  port: 8080
+url("  Java 12: What's New?  ") = /posts/java-12-what-s-new
+wordCount(" one two  three ") = 3
+pipeline = HELLO!

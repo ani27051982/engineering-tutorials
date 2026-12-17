@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Spring Boot 3.5 tutorial (spring/spring-boot/spring-boot-3).
+
+  Author: Animesh Kumar Dubey
+
+  The same book catalogue as the Boot 2 module, rebuilt on Boot 3 to show what the 3.x line added:
+  Java 17+ and the jakarta.* namespace, RFC 9457 ProblemDetail errors, RestClient and declarative
+  HTTP interfaces, JdbcClient, the Micrometer Observation API, virtual threads, AOT runtime hints,
+  structured logging, SSL bundles and graceful shutdown.
+
+  Build notes:
+  * Spring Boot 3.5.16 (latest 3.5 patch at the time of writing), Spring Framework 6.2, Java 21
+    (Boot 3 needs at least Java 17; virtual threads need 21).
+  * No Docker: Testcontainers / @ServiceConnection and docker-compose support are described in the
+    README but not used, so every test runs offline.
+  * Tests live under tests/ and are tagged "unit", "integration" or "regression".
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.5.16</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>com.tutorials</groupId>
+  <artifactId>spring-boot-3</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+  <name>Spring Boot 3.5: Jakarta, ProblemDetail, RestClient, observability, virtual threads</name>
+
+  <properties>
+    <!-- Read by the parent; becomes maven.compiler.release. -->
+    <java.version>21</java.version>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+
+  <dependencies>
+    <!-- Spring MVC 6.2 + Tomcat 10.1 + Jackson 2.19, all on jakarta.servlet. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <!-- jakarta.validation (Hibernate Validator 8). -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+    <!-- Spring Data JPA + Hibernate 6.6 (jakarta.persistence). Also brings spring-jdbc for JdbcClient. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+    <!-- Actuator + Micrometer: health, info, metrics and the Observation API. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-configuration-processor</artifactId>
+      <optional>true</optional>
+    </dependency>
+
+    <!-- JUnit 5, AssertJ, Mockito, MockMvc/MockMvcTester, @MockitoBean (Framework 6.2). -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- TestObservationRegistry and its AssertJ assertions; version managed by Boot. -->
+    <dependency>
+      <groupId>io.micrometer</groupId>
+      <artifactId>micrometer-observation-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <testSourceDirectory>tests</testSourceDirectory>
+    <plugins>
+      <!-- spring-boot:run, repackaging, and `mvn -Pnative native:compile` / process-aot for AOT. -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <includes>
+            <include>**/*Test.java</include>
+          </includes>
+          <workingDirectory>${project.basedir}</workingDirectory>
+          <trimStackTrace>false</trimStackTrace>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

@@ -1,0 +1,5 @@
+== Strong encapsulation of JDK internals by default (JEP 396, Java 16) ==
+String.value trySetAccessible()  = false
+String.value setAccessible(true) -> InaccessibleObjectException
+public reflection (length)       = 4
+sun.misc.Unsafe.theUnsafe usable = true (jdk.unsupported stays open)

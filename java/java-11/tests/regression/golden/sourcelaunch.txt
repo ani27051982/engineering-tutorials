@@ -1,0 +1,9 @@
+[STANDARD in Java 11, JEP 330] launch single-file source-code programs
+command: java samples/sourcelaunch/Hello.java Ada Linus
+command: java --source 11 samples/sourcelaunch/greet Grace
+Hello.java printed:
+Hello, Ada! (launched from source)
+Hello, Linus! (launched from source)
+greet script printed:
+HI GRACE FROM A SHEBANG SCRIPT
+no Hello.class was written: true

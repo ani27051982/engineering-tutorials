@@ -1,0 +1,12 @@
+[PREVIEW in Java 13, JEP 354] switch expressions with yield (2nd preview)
+S: price=1500 member=1500 | size S is small
+M: price=1500 member=1500 | size M is medium
+L: price=1700 member=1700 | size L is large
+XL: price=1900 member=1700 | size XL is large
+200 -> OK
+301 -> Redirect
+302 -> Redirect
+404 -> Not Found
+503 -> Server Error
+418 -> Other
+int yield = 3; yield * 2 = 6

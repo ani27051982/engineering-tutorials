@@ -1,0 +1,13 @@
+[STANDARD in Java 20, API] Float.floatToFloat16 / Float.float16ToFloat (IEEE 754 binary16)
+1.0 -> bits 3c00 -> back 1.0
+-2.0 -> bits c000 -> back -2.0
+0.5 -> bits 3800 -> back 0.5
+65504.0 -> bits 7bff -> back 65504.0
+0.1 -> bits 2e66 -> back 0.099975586
+3.14159 -> bits 4248 -> back 3.140625
+70000 overflows to Infinity
+1e-8 underflows to 0.0
+NaN stays NaN: true
+-0.0 keeps its sign: bits 8000
+2049 rounds to even -> 2048.0, 2051 -> 2052.0
+packed 3 weights into 6 bytes instead of 12; unpacked = [0.25, -1.5, 100.0]

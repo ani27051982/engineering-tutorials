@@ -1,0 +1,6 @@
+== Private interface methods (JEP 213, Standard in Java 9) ==
+[INFO] user logged in
+[WARN] disk almost full
+[INFO] (null)
+static clean(" a\nb ") = 'a b'
+declared methods: [clean:public static, format:private, info:public default, into:public static, sanitize:private static, warn:public default, write:public abstract]

@@ -1,0 +1,8 @@
+[STANDARD in Java 19, API] Locale.of(...) + DateTimeFormatter.ofLocalizedPattern(skeleton)
+Locale.of("en", "US") = en_US, language tag en-US
+equals new Locale("en", "US") = true
+Locale.of("de") = de, Locale.of("ja", "JP", "JP") = ja_JP_JP_#u-ca-japanese
+case is normalised: Locale.of("EN", "gb") = en_GB
+skeleton yMd for en-US = 9/20/2022
+skeleton yMd for de-DE = 20.9.2022
+invalid skeleton -> IllegalArgumentException

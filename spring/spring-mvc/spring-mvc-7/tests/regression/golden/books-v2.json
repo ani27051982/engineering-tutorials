@@ -1,0 +1,46 @@
+[ {
+  "id" : 1,
+  "isbn" : "9780134685991",
+  "title" : "Effective Java",
+  "subtitle" : null,
+  "authors" : [ "Joshua Bloch" ],
+  "year" : 2018,
+  "genre" : "software",
+  "addedOn" : "2024-01-10"
+}, {
+  "id" : 2,
+  "isbn" : "9780132350884",
+  "title" : "Clean Code",
+  "subtitle" : "A Handbook of Agile Software Craftsmanship",
+  "authors" : [ "Robert C. Martin" ],
+  "year" : 2008,
+  "genre" : "software",
+  "addedOn" : "2024-02-05"
+}, {
+  "id" : 3,
+  "isbn" : "9780201633610",
+  "title" : "Design Patterns",
+  "subtitle" : "Elements of Reusable Object-Oriented Software",
+  "authors" : [ "Erich Gamma", "Richard Helm", "Ralph Johnson", "John Vlissides" ],
+  "year" : 1994,
+  "genre" : "software",
+  "addedOn" : "2024-03-01"
+}, {
+  "id" : 4,
+  "isbn" : "9780141439518",
+  "title" : "Pride and Prejudice",
+  "subtitle" : null,
+  "authors" : [ "Jane Austen" ],
+  "year" : 1813,
+  "genre" : "fiction",
+  "addedOn" : "2024-04-20"
+}, {
+  "id" : 5,
+  "isbn" : "9780060935467",
+  "title" : "To Kill a Mockingbird",
+  "subtitle" : null,
+  "authors" : [ "Harper Lee" ],
+  "year" : 1960,
+  "genre" : "fiction",
+  "addedOn" : "2024-05-02"
+} ]

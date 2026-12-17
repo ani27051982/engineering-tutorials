@@ -1,0 +1,6 @@
+[JVM internals in Java 18, JEP 416] core reflection on method handles; the API is unchanged
+Constructor.newInstance(100) -> balance 100
+Method.invoke(deposit, 50)   -> 150
+Field.getLong(private balance) -> 150
+Method.invoke(deposit, -5)   -> InvocationTargetException caused by IllegalArgumentException: amount must be positive: -5
+1000 reflective calls        -> balance 1000

@@ -1,0 +1,7 @@
+== Scoped values [PREVIEW in Java 21, JEP 446] ==
+outside any binding: hello anonymous
+handleRequest("bob") -> hello bob
+after the call: hello anonymous (binding ended)
+rebind: outer=alice inner=admin back=alice
+structured subtasks: child A sees carol, child B sees carol
+unbound: isBound=false get() -> NoSuchElementException

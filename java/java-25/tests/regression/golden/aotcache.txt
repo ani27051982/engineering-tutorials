@@ -1,0 +1,5 @@
+== AOT cache: one-step training (JEP 514) with method profiles (JEP 515) ==
+Java 25 one step : java -XX:AOTCacheOutput=app.aot -cp app.jar com.tutorials.java25.aotcache.AotCacheExample$TrainingApp
+Java 24 step 1   : java -XX:AOTMode=record -XX:AOTConfiguration=app.aotconf -cp app.jar com.tutorials.java25.aotcache.AotCacheExample$TrainingApp
+Java 24 step 2   : java -XX:AOTMode=create -XX:AOTConfiguration=app.aotconf -XX:AOTCache=app.aot -cp app.jar
+production       : java -XX:AOTCache=app.aot -XX:AOTMode=on -cp app.jar com.tutorials.java25.aotcache.AotCacheExample$TrainingApp

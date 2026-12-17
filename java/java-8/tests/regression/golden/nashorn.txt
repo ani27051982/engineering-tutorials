@@ -1,0 +1,4 @@
+== Nashorn JavaScript engine (JEP 174, Java 8; deprecated 11, removed 15) ==
+eval("6 * 7") = 42
+Hello, DUKE from JavaScript
+JavaScript implementing java.util.function.Function: apply(21) = 42

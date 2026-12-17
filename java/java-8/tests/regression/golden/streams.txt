@@ -1,0 +1,21 @@
+== Stream API (JEP 107, Standard in Java 8) ==
+pipeline: [FILTER, FOLD, LAMBDA, STREAM]
+loop:     [FILTER, FOLD, LAMBDA, STREAM]
+sum via reduce: 10
+longest word: stream, of empty list: (none)
+flatMap distinct words: [be, not, or, to]
+-- laziness --
+  pipeline built, nothing ran yet: true
+  source a
+  filter a
+  map a
+  source bb
+  filter bb
+  source ccc
+  filter ccc
+  map ccc
+  result [A, CCC] ('dddd' and 'eeeee' were never pulled)
+powers=[1, 2, 4, 8, 16], dice(seed 42)=[3, 4, 1, 3, 1], generate=---
+anyNegative=false, allSmall=true, noneZero=true, firstEven=8
+reuse: IllegalStateException: stream has already been operated upon or closed
+page 1 (size 2) of [a..e]: [c, d]

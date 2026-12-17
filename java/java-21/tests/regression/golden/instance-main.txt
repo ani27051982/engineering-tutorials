@@ -1,0 +1,7 @@
+== Unnamed classes and instance main methods [PREVIEW in Java 21, JEP 445] ==
+run: java --enable-preview --source 21 samples/instancemain/HelloUnnamed.java
+main method lookup order:
+  1. static void main(String[] args)
+  2. static void main()
+  3. void main(String[] args)  (instance; needs a non-private no-arg constructor)
+  4. void main()               (instance)

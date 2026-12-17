@@ -1,0 +1,4 @@
+== Restricted JNI: loadLibrary warns unless native access is enabled (JEP 472, Java 24) ==
+(default warn mode): nativeAccessEnabled=false, UnsatisfiedLinkError, warning=true
+--enable-native-access=ALL-UNNAMED: nativeAccessEnabled=true, UnsatisfiedLinkError, warning=false
+--illegal-native-access=deny: nativeAccessEnabled=false, IllegalCallerException, warning=false

@@ -1,0 +1,9 @@
+== Markdown documentation comments (standard in Java 23, JEP 467) ==
+/// Returns the area of this circle, **π r²**.
+///
+/// - uses [Math#PI]
+/// - never negative
+///
+/// @return the area
+javadoc -quiet -d target/markdown-docs -sourcepath samples/markdowndoc -author com.example.geometry
+block tags still work: @param @return @throws @author @see

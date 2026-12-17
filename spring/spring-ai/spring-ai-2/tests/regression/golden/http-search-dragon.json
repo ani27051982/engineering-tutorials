@@ -1,0 +1,13 @@
+[ {
+  "id" : "the-hobbit",
+  "score" : 0.48,
+  "title" : "The Hobbit"
+}, {
+  "id" : "pride-and-prejudice",
+  "score" : 0.204,
+  "title" : "Pride and Prejudice"
+}, {
+  "id" : "dune",
+  "score" : 0.0,
+  "title" : "Dune"
+} ]

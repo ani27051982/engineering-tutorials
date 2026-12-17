@@ -1,0 +1,4 @@
+== InputStream additions (Standard in Java 9) ==
+transferTo: 9 / stream me
+readAllBytes with 2-byte reads: trickle
+read=3, readNBytes=8, then 2, then 0

@@ -1,0 +1,8 @@
+== Lazy constants [PREVIEW in Java 26, JEP 526] ==
+new service: loaded=false, orElse(null)=null
+first config(): Config[environment=production, poolSize=8]
+second config() same object: true, loads=1
+List.ofLazy(1000): get(12)=144, get(12) again=144, elements computed=1
+Map.ofLazy: fr=Bonjour, values computed=1, containsKey("it")=false
+failing supplier: IllegalStateException(config server not ready), initialized=false; then loaded on attempt 2
+supplier returning null: NullPointerException

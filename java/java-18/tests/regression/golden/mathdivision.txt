@@ -1,0 +1,12 @@
+[STANDARD in Java 18, API] Math.ceilDiv / ceilMod / *DivExact / unsignedMultiplyHigh
+  7 /  2: truncate   3, floorDiv   3, ceilDiv   4, ceilMod  -1
+ -7 /  2: truncate  -3, floorDiv  -4, ceilDiv  -3, ceilMod  -1
+  7 / -2: truncate  -3, floorDiv  -4, ceilDiv  -3, ceilMod   1
+pages for 31 rows of 10            = 4
+pages for MAX_VALUE rows of 10     = 214748365
+old idiom for MAX_VALUE rows of 10 = -214748364 (overflowed)
+Integer.MIN_VALUE / -1 with '/'    = -2147483648 (silent overflow)
+Math.divideExact(MIN_VALUE, -1)    -> ArithmeticException
+StrictMath.ceilDiv(10L, 3L)        = 4
+unsignedMultiplyHigh(-1L, -1L)     = -2 (0xFFFF...FFFF squared, high half = 2^64 - 2 as unsigned = -2 signed)
+unsignedMultiplyHigh(1L << 63, 4L) = 2

@@ -1,0 +1,9 @@
+== Smaller Java 16 APIs ==
+checkedOffset(4 GiB, 5 GiB)        = 4294967296
+checkedOffset(5 GiB, 5 GiB)        -> Index 5368709120 out of bounds for length 5368709120
+checkedRange(10, 20, 100)          = 10
+new IndexOutOfBoundsException(7L)  = Index out of range: 7
+weak reference: refersTo(cached)=true, refersTo(other)=false, after clear refersTo(null)=true
+absolute put(3, src, 1, 4)         = ...bcde... (positions: 0, 0)
+hidden class with class data       = config=v16
+same template as ordinary class    = no class data

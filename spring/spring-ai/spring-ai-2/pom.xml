@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Spring AI 2.x tutorial (spring/spring-ai/spring-ai-2): the Spring AI 2.1 programming model on
+  Spring Boot 4.2 / Spring Framework 7.1 / Jackson 3, shown through the same "library assistant"
+  app as spring-ai-1, so the two folders can be diffed feature by feature.
+
+  Author: Animesh Kumar Dubey
+
+  Build notes:
+  * Java 21 (see .java-version). Spring Boot 4 needs Java 17+.
+  * Spring AI 2.1.0 is compiled against Spring Boot 4.2.0, so that is the Boot version used here.
+  * NO model provider is on the classpath. The app ships deterministic fake ChatModel and
+    EmbeddingModel beans (package com.tutorials.springai2.fake): every demo and test is offline.
+  * Tests live under tests/ and are tagged "unit", "integration" or "regression"; the Makefile picks
+    one tag with -Dgroups=<tag>.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- Boot 4's parent: Spring Framework 7.1, Jackson 3 (tools.jackson), JUnit 6, JSpecify. -->
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.0</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>com.tutorials</groupId>
+  <artifactId>spring-ai-2</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+  <name>Spring AI 2.1: ToolCallingAdvisor, immutable options, Jackson 3, sessions (offline)</name>
+
+  <properties>
+    <!-- Read by spring-boot-starter-parent and turned into maven.compiler.release. -->
+    <java.version>21</java.version>
+    <!-- Latest Spring AI GA on Maven Central when this tutorial was written. -->
+    <spring-ai.version>2.1.0</spring-ai.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!-- Pins every spring-ai-* module to the same version. -->
+      <dependency>
+        <groupId>org.springframework.ai</groupId>
+        <artifactId>spring-ai-bom</artifactId>
+        <version>${spring-ai.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <!-- Boot 4 splits starters by technology: "webmvc" replaces the old "web" starter. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+
+    <!-- ChatClient, advisors (incl. ToolCallingAdvisor, StructuredOutputValidationAdvisor), evaluators. -->
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-client-chat</artifactId>
+    </dependency>
+    <!-- ChatClient.Builder bean (and, new in 2.0, the auto-registered ToolCallingAdvisor). -->
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-autoconfigure-model-chat-client</artifactId>
+    </dependency>
+    <!-- No spring-ai-autoconfigure-model-chat-memory here on purpose: ChatMemory and
+         MessageChatMemoryAdvisor are deprecated for removal in 2.1. The app uses session memory
+         (spring-ai-session-advisor + spring-ai-autoconfigure-model-session, further down). -->
+    <!-- ToolCallingManager bean. -->
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-autoconfigure-model-tool</artifactId>
+    </dependency>
+    <!-- VectorStore API and SimpleVectorStore. -->
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-vector-store</artifactId>
+    </dependency>
+    <!-- QuestionAnswerAdvisor; artifact renamed in 2.0 (was spring-ai-advisors-vector-store). -->
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-vector-store-advisor</artifactId>
+    </dependency>
+    <!-- Modular RAG. -->
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-rag</artifactId>
+    </dependency>
+    <!-- New in 2.1: event-sourced session memory, its advisor and its auto-configuration. -->
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-session-advisor</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-autoconfigure-model-session</artifactId>
+    </dependency>
+
+    <!-- Tests: JUnit 6 (Jupiter API), AssertJ, Mockito, MockMvc. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <!-- Repo convention: tests live in tests/, not src/test/java. -->
+    <testSourceDirectory>tests</testSourceDirectory>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <!-- Parameter names in bytecode: needed for @Tool schemas and @PathVariable binding. -->
+          <parameters>true</parameters>
+          <compilerArgs>
+            <arg>-Xlint:all,-processing,-serial</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <includes>
+            <include>**/*Test.java</include>
+          </includes>
+          <!-- Golden files are read relative to the module folder. -->
+          <workingDirectory>${project.basedir}</workingDirectory>
+          <trimStackTrace>false</trimStackTrace>
+          <!-- Mockito attaches itself as an agent; allow it explicitly on JDK 21+. -->
+          <argLine>-XX:+EnableDynamicAgentLoading -Xshare:off</argLine>
+        </configuration>
+      </plugin>
+      <!-- `mvn spring-boot:run` starts the demo app with the offline profile. -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>

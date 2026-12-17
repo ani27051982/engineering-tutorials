@@ -1,0 +1,9 @@
+[STANDARD in Java 11] TimeUnit.convert(Duration)
+SECONDS.convert(PT1M30S) = 90
+MINUTES.convert(PT1M30S) = 1 (truncated)
+SECONDS.convert(PT1.999S) = 1
+NANOSECONDS.convert(PT240000H) = 864000000000000000
+NANOSECONDS.convert(PT24000000H) = 9223372036854775807 (saturated to Long.MAX_VALUE)
+SECONDS.convert(PT-1.5S) = -1
+awaitTermination(2000, TimeUnit.MILLISECONDS)
+MINUTES.toChronoUnit() = Minutes, TimeUnit.of(ChronoUnit.HOURS) = HOURS

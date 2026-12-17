@@ -1,0 +1,8 @@
+== HttpClient additions (Java 16) ==
+original headers : {Authorization=[Bearer secret-token], Content-Type=[text/plain], X-Trace=[abc-123]}
+copy URI         : https://mirror.example.org/orders
+copy method      : POST
+copy headers     : {Content-Type=[text/plain], X-Trace=[abc-123]}
+copy keeps body  : true (7 bytes)
+concat length    : 25
+concat content   : --start--\npayload\n--end--

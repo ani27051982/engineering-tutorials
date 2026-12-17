@@ -1,0 +1,5 @@
+[JVM / tooling] Java 13: dynamic CDS archives (JEP 350), ZGC uncommit (JEP 351)
+1. training run:   java -XX:ArchiveClassesAtExit=app.jsa -cp app.jar CdsApp
+2. later runs:     java -XX:SharedArchiveFile=app.jsa -Xlog:class+load=info -cp app.jar CdsApp
+   class+load log then says: CdsApp source: shared objects file
+ZGC returning idle memory after 60s: java -XX:+UnlockExperimentalVMOptions -XX:+UseZGC -XX:ZUncommitDelay=60 ...

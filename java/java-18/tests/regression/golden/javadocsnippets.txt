@@ -1,0 +1,7 @@
+[STANDARD in Java 18, JEP 413] @snippet in Javadoc (javadoc tool feature)
+demo/Greeter.html generated           = true
+inline snippet code shown             = true
+external snippet region shown         = true
+code outside the region left out      = true
+markup comments (@highlight) removed  = true
+@highlight rendered as bold           = true

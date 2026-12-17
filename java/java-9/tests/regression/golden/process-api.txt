@@ -1,0 +1,6 @@
+== Process API (JEP 102, Standard in Java 9) ==
+pid > 0: true, isAlive: true, same as ProcessHandle.of(pid): true, command looks like java: true
+start instant not in the future: true
+child pid != our pid: true, exit code via onExit: 0, alive after exit: false
+sleeping child: listed in children(): true, parent() is us: true, ended after destroy(): true
+also available: [allProcesses(), descendants(), info().arguments(), destroyForcibly()]

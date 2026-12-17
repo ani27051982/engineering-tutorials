@@ -1,0 +1,7 @@
+[STANDARD in Java 12] Files.mismatch
+original.txt and copy.txt are identical
+original.txt and changed.txt differ at byte 6 ('w' vs 'W')
+original.txt and prefix.txt differ at byte 5 (prefix: the shorter file's size)
+original.txt and crlf.txt differ at byte 11 (\n vs \r\n)
+original.txt and original.txt are identical (same path)
+missing file -> NoSuchFileException

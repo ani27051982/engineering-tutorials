@@ -1,0 +1,8 @@
+== Structured concurrency [PREVIEW in Java 24, JEP 499] ==
+dashboard = Dashboard[user=alice, orders=3]
+ShutdownOnFailure.throwIfFailed -> ExecutionException, cause: orders service down
+all -> [1, 2, 3]
+ShutdownOnSuccess race -> fast replica
+joinUntil(now + 50 ms) on a 5 s task -> timed out
+custom scope collected failures: [bad input, bad state]
+scoped value inherited by subtasks: a:trace-42 b:trace-42

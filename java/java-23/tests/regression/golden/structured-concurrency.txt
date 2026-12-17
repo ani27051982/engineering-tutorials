@@ -1,0 +1,6 @@
+== Structured concurrency [PREVIEW in Java 23 (third preview), JEP 480] ==
+loadDashboard(7) = Dashboard[user=user-7, orders=14]
+loadDashboard(-1) -> ExecutionException caused by IllegalArgumentException: no user -1
+fastestReplica(300, 10, 200) = replica answered after 10 ms
+states after failure: failing=FAILED slow=UNAVAILABLE exception=boom
+custom CollectingScope, pingAll(3, -1, 1, 2) = [server-1 ok, server-2 ok, server-3 ok]

@@ -1,0 +1,6 @@
+[JVM / tooling] Epsilon (JEP 318) and ZGC (JEP 333), experimental in Java 11
+Epsilon flags: -XX:+UnlockExperimentalVMOptions -XX:+UseEpsilonGC
+ZGC flags:     -XX:+UnlockExperimentalVMOptions -XX:+UseZGC
+256 MB of garbage, -Xmx64m, default GC (G1): finished: allocated 256 MB, checksum 256
+256 MB of garbage, -Xmx64m, Epsilon:         died with OutOfMemoryError
+Epsilon never reclaims memory, so the same program runs out of heap.

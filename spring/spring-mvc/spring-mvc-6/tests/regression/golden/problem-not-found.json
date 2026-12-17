@@ -1,0 +1,8 @@
+{
+  "type" : "https://catalog.example.org/problems/book-not-found",
+  "title" : "Book not found",
+  "status" : 404,
+  "detail" : "No book with id 99",
+  "instance" : "/api/books/99",
+  "bookId" : 99
+}

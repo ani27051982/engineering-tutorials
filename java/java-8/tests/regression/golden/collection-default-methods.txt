@@ -1,0 +1,21 @@
+== Map / Collection default methods (JEP 109, Standard in Java 8) ==
+getOrDefault pen=2, ink=0
+computeIfAbsent multimap: {a=[apple, avocado], b=[banana, blueberry], c=[cherry]}
+merge word count: {be=2, not=1, or=1, to=2}
+merge take pen: {pen=1}
+merge take pen again (reaches 0, removed): {}
+computeIfPresent: {a=11}
+compute twice on b: {a=11, b=2}
+compute -> null removes a: {b=2}
+putIfAbsent new -> null {k=v1}
+putIfAbsent again -> v1 {k=v1}
+replace(k, wrong, x) -> false {k=v1}
+replace(k, v1, v3) -> true {k=v3}
+remove(k, v1) -> false {k=v3}
+remove(k, v3) -> true {}
+replaceAll +10%: [book=1100, pen=165]
+removeIf(even): [5, 3, 1]
+replaceAll(square): [25, 9, 1]
+sort(natural): [1, 9, 25]
+forEachRemaining after first: 9 25
+removeIf on Arrays.asList: UnsupportedOperationException

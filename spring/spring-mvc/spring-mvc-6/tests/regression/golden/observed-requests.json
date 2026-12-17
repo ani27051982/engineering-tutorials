@@ -1,0 +1,16 @@
+[ {
+  "method" : "GET",
+  "uri" : "/api/books/{id}",
+  "status" : "200",
+  "outcome" : "SUCCESS"
+}, {
+  "method" : "GET",
+  "uri" : "/api/books/search",
+  "status" : "200",
+  "outcome" : "SUCCESS"
+}, {
+  "method" : "POST",
+  "uri" : "/api/books",
+  "status" : "400",
+  "outcome" : "CLIENT_ERROR"
+} ]

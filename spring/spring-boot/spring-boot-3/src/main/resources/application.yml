@@ -1,0 +1,69 @@
+# Spring Boot 3.5 tutorial: main configuration.
+# Author: Animesh Kumar Dubey
+#
+# Same priority rules as Boot 2: profile files, environment variables and command-line
+# arguments override these values.
+
+spring:
+  application:
+    name: spring-boot-3-tutorial
+  jpa:
+    hibernate:
+      ddl-auto: create-drop   # schema from the entities; fine for an in-memory tutorial database
+    open-in-view: false
+  threads:
+    virtual:
+      # Java 21 virtual threads for Tomcat request handling, @Async, @Scheduled and more (Boot 3.2+).
+      enabled: true
+  mvc:
+    problemdetails:
+      # Boot's own ProblemDetail advice. Our CatalogProblemHandler extends the same base class, so
+      # Boot backs off; the flag is kept to show where the feature is switched on in apps without one.
+      enabled: true
+  lifecycle:
+    # How long graceful shutdown waits for in-flight requests (per lifecycle phase).
+    timeout-per-shutdown-phase: 20s
+  ssl:
+    bundle:
+      pem:
+        # SSL bundles (Boot 3.1): named key material, reusable by servers and clients.
+        catalog-server:
+          keystore:
+            certificate: classpath:ssl/catalog-server.crt
+            private-key: classpath:ssl/catalog-server.key
+        catalog-client:
+          truststore:
+            certificate: classpath:ssl/catalog-server.crt
+
+server:
+  # Graceful is the default since Boot 3.4; written out because it is the point of the lifecycle example.
+  shutdown: graceful
+
+catalog:
+  name: City Library
+  featured-authors:
+    - Joshua Bloch
+    - Brian Goetz
+  pricing:
+    # The external pricing service. The demo profile serves a fake one from this very app.
+    base-url: http://localhost:8080/fake-pricing
+    timeout: 2s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  info:
+    # Boot 3.4+: /actuator/info can describe the configured SSL bundles and certificate validity.
+    ssl:
+      enabled: true
+    java:
+      enabled: true
+  observations:
+    key-values:
+      # Low-cardinality tag added to every observation (and so to every metric).
+      application: ${spring.application.name}

@@ -1,0 +1,9 @@
+[PREVIEW in Java 14, JEP 368] text blocks (2nd preview): new escapes \<newline> and \s
+longLine() = Text blocks in Java 14 can wrap a long line without adding a newline to the value.
+longLine() contains a newline: false
+fixedWidth() = red    <SP>\ngreen  <SP>\nblue   <SP>\n
+  [red     ] width 8
+  [green   ] width 8
+  [blue    ] width 8
+json("Java 14") = {"name": "Java 14"}
+\s in an ordinary literal: [a b]

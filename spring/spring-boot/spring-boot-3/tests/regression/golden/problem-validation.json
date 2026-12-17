@@ -1,0 +1,8 @@
+{
+  "type" : "https://tutorials.example/problems/validation-failed",
+  "title" : "Validation failed",
+  "status" : 400,
+  "detail" : "Invalid request content.",
+  "instance" : "/api/books",
+  "errors" : [ "isbn: must be an ISBN-13", "publishedYear: must be less than or equal to 2100", "title: must not be blank" ]
+}

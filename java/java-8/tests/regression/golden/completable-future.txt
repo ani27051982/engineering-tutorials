@@ -1,0 +1,8 @@
+== CompletableFuture (JEP 155, Standard in Java 8) ==
+grossPrice(book, DE) = 1428
+lookupThenPrice(p-pen) = pen=150
+priceOrFallback(lamp) = -1
+describeOutcome(pen) = ok:150, describeOutcome(lamp) = failed:unknown product lamp
+priceAll(book, pen, book) = [1200, 150, 1200]
+join -> CompletionException(cause=IllegalStateException), get -> ExecutionException(cause=IllegalStateException)
+dependent stage saw [delivered], isDone=true

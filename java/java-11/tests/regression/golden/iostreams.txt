@@ -1,0 +1,9 @@
+[STANDARD in Java 11] null streams, readNBytes(int), writeBytes(byte[])
+copy(nullInputStream, buffer) moved 0 bytes
+copy(data, nullOutputStream) moved 7 bytes (and kept none)
+writeReport(nullWriter, 3 lines) = 3 lines written, nothing stored
+readAll(nullReader) = ""
+readNBytes(4) of "payload" = payl
+readNBytes(99) of "payload" = 7 bytes (stream ended first)
+writeBytes + writeBytes = java11
+nullReader().read() after close() throws IOException

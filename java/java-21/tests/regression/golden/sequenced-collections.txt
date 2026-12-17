@@ -1,0 +1,16 @@
+== Sequenced collections (standard in Java 21, JEP 431) ==
+List: a..c
+Deque: d1..d3
+LinkedHashSet: x..z
+TreeSet: 1..5
+List.of(1,2,3).reversed() = [3, 2, 1]
+write through reversed view -> [a, b, c, z]
+LinkedHashSet addFirst/addLast -> [c, a, b, x]
+map = {a=1, c=3, b=20}
+firstEntry = a=1, lastEntry = b=20
+reversed = {b=20, c=3, a=1}
+sequencedKeySet().reversed() = [b, c, a]
+pollFirstEntry = a=1, now {c=3, b=20}
+TreeMap firstEntry = k1=1, reversed = {k2=2, k1=1}
+TreeSet.addFirst -> UnsupportedOperationException (order comes from the comparator)
+unmodifiableSequencedCollection -> unmodifiable, last=y

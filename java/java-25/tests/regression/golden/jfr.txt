@@ -1,0 +1,4 @@
+== JFR method timing and tracing (JEP 520), CPU-time sampling (JEP 509) ==
+event types present: jdk.MethodTiming=true jdk.MethodTrace=true jdk.CPUTimeSample=true
+5 calls of fib(3) -> jdk.MethodTiming invocations = 25
+1 call of fib(4)  -> jdk.MethodTrace events       = 9

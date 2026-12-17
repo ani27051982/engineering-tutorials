@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Spring MVC 6 tutorial (spring/spring-mvc/spring-mvc-6).
+
+  Author: Animesh Kumar Dubey
+
+  What this module is:
+  * Plain Spring Framework 6.2 Web MVC (no Spring Boot) on Java 17, the baseline Spring 6 set.
+    The book catalogue API from spring-mvc-5, rebuilt with what 6.0, 6.1 and 6.2 added: one
+    feature per package under src/main/java/com/tutorials/springmvc6.
+  * Jakarta EE 10: every javax.* import became jakarta.* (Servlet 6.0, Bean Validation 3.0).
+  * Still a classic WAR booted by a WebApplicationInitializer. An embedded Tomcat 10.1 is a TEST
+    dependency only (integration tests and `make run`).
+
+  Library versions follow what Spring Boot 3.5.16 manages for Spring Framework 6.2.19, a
+  combination the Spring team tests together.
+
+  Tests live in tests/ and are tagged "unit", "integration" or "regression"; the Makefile picks
+  one tag with -Dgroups=<tag>.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.tutorials</groupId>
+  <artifactId>spring-mvc-6</artifactId>
+  <version>1.0.0</version>
+  <packaging>war</packaging>
+  <name>Spring MVC 6: what Spring Framework 6.x added to Web MVC</name>
+
+  <properties>
+    <!-- Spring 6 requires Java 17; release=17 also stops javac from accepting newer APIs. -->
+    <maven.compiler.release>17</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+    <!-- Latest 6.2.x patch (6.2 is the last 6.x feature line). -->
+    <spring.version>6.2.19</spring.version>
+    <!-- Tomcat 10.1 = Servlet 6.0, jakarta.* namespace. -->
+    <tomcat.version>10.1.55</tomcat.version>
+    <jackson.version>2.21.4</jackson.version>
+    <!-- Hibernate Validator 8 implements Jakarta Validation 3.0. -->
+    <hibernate-validator.version>8.0.3.Final</hibernate-validator.version>
+    <micrometer.version>1.15.12</micrometer.version>
+    <junit.version>5.12.2</junit.version>
+    <mockito.version>5.17.0</mockito.version>
+    <assertj.version>3.27.7</assertj.version>
+    <json-path.version>2.9.0</json-path.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!-- Keeps every spring-* artifact on the same version. -->
+      <dependency>
+        <groupId>org.springframework</groupId>
+        <artifactId>spring-framework-bom</artifactId>
+        <version>${spring.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>com.fasterxml.jackson</groupId>
+        <artifactId>jackson-bom</artifactId>
+        <version>${jackson.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-webmvc</artifactId>
+    </dependency>
+    <!-- JSON via Jackson 2 (Jackson 3 is the Spring 7 default, see spring-mvc-7). -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+    </dependency>
+    <!-- Jakarta Bean Validation (jakarta.validation) + the EL implementation for messages. -->
+    <dependency>
+      <groupId>org.hibernate.validator</groupId>
+      <artifactId>hibernate-validator</artifactId>
+      <version>${hibernate-validator.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.glassfish.expressly</groupId>
+      <artifactId>expressly</artifactId>
+      <version>5.0.0</version>
+    </dependency>
+    <!-- Micrometer Observation API: spring-web's observability hooks are built on it. -->
+    <dependency>
+      <groupId>io.micrometer</groupId>
+      <artifactId>micrometer-observation</artifactId>
+      <version>${micrometer.version}</version>
+    </dependency>
+    <!-- Servlet 6.0 API, provided by the container at runtime. -->
+    <dependency>
+      <groupId>jakarta.servlet</groupId>
+      <artifactId>jakarta.servlet-api</artifactId>
+      <version>6.0.0</version>
+      <scope>provided</scope>
+    </dependency>
+
+    <!-- ===================== test-only ===================== -->
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.tomcat.embed</groupId>
+      <artifactId>tomcat-embed-core</artifactId>
+      <version>${tomcat.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- Mockito: also required by Spring 6.2's @MockitoBean. -->
+    <dependency>
+      <groupId>org.mockito</groupId>
+      <artifactId>mockito-junit-jupiter</artifactId>
+      <version>${mockito.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- AssertJ: required by MockMvcTester (6.2), Spring's AssertJ flavour of MockMvc. -->
+    <dependency>
+      <groupId>org.assertj</groupId>
+      <artifactId>assertj-core</artifactId>
+      <version>${assertj.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.hamcrest</groupId>
+      <artifactId>hamcrest</artifactId>
+      <version>2.2</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- bodyJson().isEqualTo(...) compares JSON leniently with JSONassert. -->
+    <dependency>
+      <groupId>org.skyscreamer</groupId>
+      <artifactId>jsonassert</artifactId>
+      <version>1.5.3</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.jayway.jsonpath</groupId>
+      <artifactId>json-path</artifactId>
+      <version>${json-path.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <testSourceDirectory>tests</testSourceDirectory>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+        <configuration>
+          <compilerArgs>
+            <arg>-Xlint:all,-processing,-serial</arg>
+            <!-- Spring 6.1 no longer guesses parameter names from debug info: -parameters is required
+                 when @PathVariable/@RequestParam omit the name. -->
+            <arg>-parameters</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-war-plugin</artifactId>
+        <version>3.4.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.2</version>
+        <configuration>
+          <includes>
+            <include>**/*Test.java</include>
+          </includes>
+          <workingDirectory>${project.basedir}</workingDirectory>
+          <trimStackTrace>false</trimStackTrace>
+          <!-- English validation messages on every machine (golden files depend on them). -->
+          <argLine>-Duser.language=en -Duser.country=US</argLine>
+          <systemPropertyVariables>
+            <java.util.logging.config.file>${project.basedir}/tests/logging.properties</java.util.logging.config.file>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+      <plugin>
+        <!-- `make run`: forks a JVM running tests/support/DevServer (embedded Tomcat on :8080). -->
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.0</version>
+        <configuration>
+          <executable>${java.home}/bin/java</executable>
+          <classpathScope>test</classpathScope>
+          <arguments>
+            <argument>-classpath</argument>
+            <classpath/>
+            <argument>support.DevServer</argument>
+          </arguments>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

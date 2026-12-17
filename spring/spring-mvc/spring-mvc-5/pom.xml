@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Spring MVC 5 tutorial (spring/spring-mvc/spring-mvc-5).
+
+  Author: Animesh Kumar Dubey
+
+  What this module is:
+  * Plain Spring Framework 5.3 Web MVC (no Spring Boot) on the Java 8 baseline that Spring 5
+    introduced. One small "book catalogue" REST API shows the headline 5.x additions, one feature
+    per package under src/main/java/com/tutorials/springmvc5.
+  * The application is a classic WAR: BookCatalogInitializer (a WebApplicationInitializer) boots
+    the DispatcherServlet in any Servlet 3.1+ / 4.0 container (javax.servlet namespace).
+  * An embedded Tomcat 9 is a TEST dependency only: the integration tests start it on a random
+    port with the same initializer a real container would call, and `make run` starts it for a demo.
+
+  Tests live in tests/ (see testSourceDirectory) and are tagged "unit", "integration" or
+  "regression"; the Makefile picks one tag with -Dgroups=<tag>.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.tutorials</groupId>
+  <artifactId>spring-mvc-5</artifactId>
+  <version>1.0.0</version>
+  <!-- A WAR because that is how a Boot-less Spring MVC app is deployed. -->
+  <packaging>war</packaging>
+  <name>Spring MVC 5: what Spring Framework 5.x added to Web MVC</name>
+
+  <properties>
+    <!-- Java 8 has no release flag, so source/target 1.8 is used (Spring 5 needs Java 8+). -->
+    <maven.compiler.source>1.8</maven.compiler.source>
+    <maven.compiler.target>1.8</maven.compiler.target>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+    <!-- The last Spring Framework 5 release (5.3.x is the final 5.x line). -->
+    <spring.version>5.3.39</spring.version>
+    <!-- Tomcat 9 = Servlet 4.0 with javax.* packages, the right container for Spring 5. -->
+    <tomcat.version>9.0.125</tomcat.version>
+    <!-- Jackson 2.x still runs on Java 8; Spring 5.3 auto-detects it for JSON. -->
+    <jackson.version>2.17.3</jackson.version>
+    <!-- Hibernate Validator 6.2 implements Bean Validation 2.0 (javax.validation). -->
+    <hibernate-validator.version>6.2.5.Final</hibernate-validator.version>
+    <!-- Test libraries that still support Java 8. -->
+    <junit.version>5.11.4</junit.version>
+    <mockito.version>4.11.0</mockito.version>
+    <assertj.version>3.27.7</assertj.version>
+    <json-path.version>2.9.0</json-path.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!-- The BOM keeps every spring-* artifact on exactly the same version. -->
+      <dependency>
+        <groupId>org.springframework</groupId>
+        <artifactId>spring-framework-bom</artifactId>
+        <version>${spring.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <!-- Spring MVC itself (pulls in spring-web, spring-context, spring-core ...). -->
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-webmvc</artifactId>
+    </dependency>
+    <!-- JSON (de)serialisation; jsr310 so java.time types are written as ISO strings. -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>${jackson.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.datatype</groupId>
+      <artifactId>jackson-datatype-jsr310</artifactId>
+      <version>${jackson.version}</version>
+    </dependency>
+    <!-- Bean Validation for @Valid request bodies, plus the EL implementation it needs for messages. -->
+    <dependency>
+      <groupId>org.hibernate.validator</groupId>
+      <artifactId>hibernate-validator</artifactId>
+      <version>${hibernate-validator.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.glassfish</groupId>
+      <artifactId>jakarta.el</artifactId>
+      <version>3.0.4</version>
+    </dependency>
+    <!-- The Servlet API is provided by whatever container runs the WAR. -->
+    <dependency>
+      <groupId>javax.servlet</groupId>
+      <artifactId>javax.servlet-api</artifactId>
+      <version>4.0.1</version>
+      <scope>provided</scope>
+    </dependency>
+
+    <!-- ===================== test-only ===================== -->
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- Embedded Tomcat: integration tests (and `make run`) boot the real WAR initializer on it. -->
+    <dependency>
+      <groupId>org.apache.tomcat.embed</groupId>
+      <artifactId>tomcat-embed-core</artifactId>
+      <version>${tomcat.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.mockito</groupId>
+      <artifactId>mockito-junit-jupiter</artifactId>
+      <version>${mockito.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.assertj</groupId>
+      <artifactId>assertj-core</artifactId>
+      <version>${assertj.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- MockMvc result matchers (header().string, jsonPath ...) are built on Hamcrest. -->
+    <dependency>
+      <groupId>org.hamcrest</groupId>
+      <artifactId>hamcrest</artifactId>
+      <version>2.2</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- jsonPath(...) matchers in MockMvc need this. -->
+    <dependency>
+      <groupId>com.jayway.jsonpath</groupId>
+      <artifactId>json-path</artifactId>
+      <version>${json-path.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <testSourceDirectory>tests</testSourceDirectory>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+        <configuration>
+          <compilerArgs>
+            <arg>-Xlint:all,-processing,-serial,-options</arg>
+            <!-- Keep parameter names so @PathVariable/@RequestParam can omit the name. -->
+            <arg>-parameters</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-war-plugin</artifactId>
+        <version>3.4.0</version>
+        <configuration>
+          <!-- No web.xml: BookCatalogInitializer replaces it (Servlet 3.0+ style). -->
+          <failOnMissingWebXml>false</failOnMissingWebXml>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.2</version>
+        <configuration>
+          <includes>
+            <include>**/*Test.java</include>
+          </includes>
+          <!-- Golden files are read relative to the module folder. -->
+          <workingDirectory>${project.basedir}</workingDirectory>
+          <trimStackTrace>false</trimStackTrace>
+          <!-- Validation messages are localised: pin English so tests and golden files match on any machine. -->
+          <argLine>-Duser.language=en -Duser.country=US</argLine>
+          <systemPropertyVariables>
+            <!-- Quieter Tomcat/Spring logging during tests (java.util.logging config). -->
+            <java.util.logging.config.file>${project.basedir}/tests/logging.properties</java.util.logging.config.file>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+      <plugin>
+        <!-- `make run`: forks a JVM that runs tests/support/DevServer (embedded Tomcat) for a manual
+             demo. exec:exec (a separate JVM) rather than exec:java, because Spring's classpath
+             scanning needs a normal application class loader, not Maven's plugin class loader. -->
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.0</version>
+        <configuration>
+          <executable>${java.home}/bin/java</executable>
+          <classpathScope>test</classpathScope>
+          <arguments>
+            <argument>-classpath</argument>
+            <classpath/>
+            <argument>support.DevServer</argument>
+          </arguments>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

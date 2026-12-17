@@ -1,0 +1,13 @@
+== JShell API (JEP 222, Standard in Java 9) ==
+int x = 6 * 7; => 42 [VALID]
+x + 1 => 43 [VALID]
+String twice(String s) { return s + s; } => null [VALID]
+twice("ab") => "abab" [VALID]
+List.of(3, 1, 2).stream().sorted().collect(Collectors.toList()) => null [REJECTED]
+import java.util.*; => null [VALID]
+import java.util.stream.*; => null [VALID]
+List.of(3, 1, 2).stream().sorted().collect(Collectors.toList()) => [1, 2, 3] [VALID]
+Integer.parseInt("oops") => threw EvalException [VALID]
+completeness of 'int y = ' : DEFINITELY_INCOMPLETE
+completeness of 'int y = 1;' : COMPLETE
+/vars: [int width = 6, int height = 7, String label = "area"]

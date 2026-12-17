@@ -1,0 +1,5 @@
+== HTTP/3 for the HTTP Client API (JEP 517, Java 26) ==
+client preferred version: HTTP_3
+request version: HTTP_3, H3_DISCOVERY option: ALT_SVC
+http:// request answered with: HTTP_1_1 hello  (HTTP/3 needs TLS + QUIC, so the client fell back)
+ofFileChannel(offset 7, length 13): received 13 bytes: payload-chunk

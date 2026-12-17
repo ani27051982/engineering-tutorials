@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Java 8 tutorial (java/java-8): the language and API features that Java 8 introduced,
+  one package per feature under src/main/java/com/tutorials/java8, each with a runnable demo.
+
+  Author: Animesh Kumar Dubey
+
+  Build notes:
+  * Compile and test with the JDK named in .java-version (CI does exactly that). javac 8 has no
+    release flag, so source/target 1.8 plus a real JDK 8 keep the examples honest Java 8.
+  * Production code uses only the JDK. Tests use JUnit 5 and live under tests/, tagged
+    "unit", "integration" or "regression"; the Makefile picks one tag with -Dgroups=<tag>.
+  * Java 8 has no preview features. The compiler runs with -parameters (JEP 118) so the
+    parameternames lesson can read real method parameter names through reflection.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.tutorials</groupId>
+  <artifactId>java-8</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+  <name>Java 8: what this release added</name>
+
+  <properties>
+    <!-- javac 8 has no release flag, so Java 8 pins the language level with source/target 1.8.
+         Build with a real JDK 8 (see .java-version) so the class library is the Java 8 one too. -->
+    <maven.compiler.source>1.8</maven.compiler.source>
+    <maven.compiler.target>1.8</maven.compiler.target>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <junit.version>5.11.4</junit.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <testSourceDirectory>tests</testSourceDirectory>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+        <configuration>
+          <compilerArgs>
+            <arg>-Xlint:all</arg>
+            <!-- JEP 118: store parameter names in the class files so Parameter.getName()
+                 returns "price" instead of "arg0" (see com.tutorials.java8.parameternames). -->
+            <arg>-parameters</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.2</version>
+        <configuration>
+          <includes>
+            <include>**/*Test.java</include>
+          </includes>
+          <!-- Golden files and helper sources are read relative to the module folder. -->
+          <workingDirectory>${project.basedir}</workingDirectory>
+          <trimStackTrace>false</trimStackTrace>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

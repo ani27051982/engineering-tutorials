@@ -1,0 +1,7 @@
+== Warnings for value-based classes (JEP 390, Java 16) ==
+new Integer(int)   : forRemoval=true, since=9
+new Double(double) : forRemoval=true, since=9
+new Boolean(bool)  : forRemoval=true, since=9
+Integer.valueOf(1000).equals(Integer.valueOf(1000)) = true
+Counter with a private lock object -> 2
+value-based examples: [Integer, Optional, LocalDate, List.of(...) results]

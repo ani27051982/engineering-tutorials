@@ -1,0 +1,4 @@
+[JVM / tooling in Java 11, JEP 328] Flight Recorder with a custom event
+recorded OrderPlaced events: [A-1=1000, A-2=1250, A-3=1500]
+event name: com.tutorials.java11.OrderPlaced (set by @Name)
+command line alternative: java -XX:StartFlightRecording=filename=app.jfr -cp ... Main

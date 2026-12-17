@@ -1,0 +1,17 @@
+[ {
+  "author" : "Robert C. Martin",
+  "titles" : 1,
+  "copies" : 4
+}, {
+  "author" : "Joshua Bloch",
+  "titles" : 1,
+  "copies" : 3
+}, {
+  "author" : "Brian Goetz",
+  "titles" : 1,
+  "copies" : 2
+}, {
+  "author" : "Craig Walls",
+  "titles" : 1,
+  "copies" : 1
+} ]

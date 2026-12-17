@@ -1,0 +1,4 @@
+== Metaspace replaces PermGen (JEP 122, JVM change in Java 8) ==
+class metadata pools: [Metaspace]
+Metaspace pool present: true
+PermGen pool present: false

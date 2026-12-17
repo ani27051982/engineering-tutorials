@@ -1,0 +1,13 @@
+== Flow API / SubmissionPublisher (JEP 266, Standard in Java 9) ==
+-- subscriber requesting 2 at a time --
+  subscribed, request(2)
+  item a
+  item b
+  request(2)
+  item c
+  item d
+  request(2)
+  item e
+  complete
+processor pipeline (upper-case): [FLOW, IS, REACTIVE]
+closeExceptionally: [subscribed, request(10), error upstream broke]

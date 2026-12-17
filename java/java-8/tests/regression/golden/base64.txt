@@ -1,0 +1,9 @@
+== java.util.Base64 (JEP 135, Standard in Java 8) ==
+encode("Java 8 ☕") = SmF2YSA4IOKYlQ==
+decode back = Java 8 ☕
+padding: a -> YQ==, ab -> YWI=, abc -> YWJj
+basic=+/+/, url=-_-_
+url-safe without padding of {1,2,3,4} = AQIDBA
+MIME lines for 100 bytes = 2
+invalid input -> IllegalArgumentException
+MIME decoder ignores junk: Java

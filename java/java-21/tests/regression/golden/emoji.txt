@@ -1,0 +1,10 @@
+== Emoji properties (Java 21) ==
+U+1F600 emoji=true presentation=true modifier=false base=false component=false pictographic=true
+U+1F44D emoji=true presentation=true modifier=false base=true component=false pictographic=true
+U+1F3FB emoji=true presentation=true modifier=true base=false component=true pictographic=false
+U+2764 emoji=true presentation=false modifier=false base=false component=false pictographic=true
+U+0037 emoji=true presentation=false modifier=false base=false component=true pictographic=false
+U+0041 emoji=false presentation=false modifier=false base=false component=false pictographic=false
+countPictureEmoji("Ship it <rocket> now <thumbs up>") = 2
+maskEmoji(...) = Ship it [emoji] now [emoji]
+emojiCodePoints("Room 7") = [U+0037]  <- the digit 7 is an emoji!

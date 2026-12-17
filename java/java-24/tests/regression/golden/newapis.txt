@@ -1,0 +1,4 @@
+== Reader.of(CharSequence) and Process.waitFor(Duration) (Java 24) ==
+Reader.of(new StringBuilder("gatherers")) read 9 chars
+read after close -> IOException
+java -version, waitFor(Duration.ofMinutes(2)) -> exited 0

@@ -1,0 +1,5 @@
+{
+  "instance" : "/api/ops/boom",
+  "status" : 500,
+  "title" : "Internal Server Error"
+}

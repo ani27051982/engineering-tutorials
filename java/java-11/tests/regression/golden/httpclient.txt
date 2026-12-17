@@ -1,0 +1,7 @@
+[STANDARD in Java 11, JEP 321] java.net.http.HttpClient
+sync GET /hello -> 200 Hello, Ada (version HTTP_1_1)
+Content-Type header: text/plain; charset=utf-8
+async GET /hello -> Hello, Async
+3 requests in parallel -> [Hello, one, Hello, two, Hello, three]
+POST /echo -> 200 JAVA 11 X-Length=7
+GET /missing -> 404 no route for GET /missing

@@ -1,0 +1,9 @@
+Borrowing. Members can borrow up to five books at the same time. The standard loan period is 21 days. A loan can be renewed twice if nobody else has reserved the book.
+
+Late returns. Late returns cost 0.25 euros per day and per book. The fee is capped at 10 euros per book. Members with unpaid fees above 5 euros cannot borrow new books.
+
+Opening hours. The library is open from 9 am to 6 pm Monday to Friday. On Saturday the library is open from 10 am to 2 pm. The library is closed on Sunday and on public holidays.
+
+Reservations. Members can reserve a book that is on loan. A reserved book is kept at the front desk for 3 days after it comes back.
+
+E-books. E-books are lent for 14 days and return themselves automatically. There are no late fees for e-books.

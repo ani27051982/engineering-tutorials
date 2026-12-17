@@ -1,0 +1,14 @@
+[PREVIEW in Java 20, JEP 433 (4th preview)] pattern matching for switch
+render(doc) = {"active":true,"age":28,"manager":null,"name":"Duke","score":9.5,"tags":["java","20"]}
+strings(doc) = [Duke, java, 20]
+describe(null) = Java null (not JSON null)
+describe(JString[value=]) = an empty JSON string
+describe(JArray[items=[]]) = an empty JSON array
+describe(JArray[items=[JNumber[value=1.0], JNumber[value=2.0]]]) = a JSON array of 2
+describe(JBool[value=false]) = JSON JBool false
+describe({}) = a Java string, not JSON yet
+describe(42) = not JSON: Integer
+unwrap(Ok("saved")) = ok: saved
+unwrap(Err("disk full")) = error: disk full
+next(RED) = GREEN, next(GREEN) = AMBER, next(AMBER) = RED
+render(null) without case null -> NullPointerException

@@ -1,0 +1,17 @@
+== Pattern matching for switch (standard in Java 21, JEP 441) ==
+area(Circle(1)) = 3.1416
+area(Rectangle(2,3)) = 6.0
+area(Triangle(4,5)) = 10.0
+classify(null) = no shape
+classify(Rectangle(2,2)) = square 2.0
+classify(Rectangle(2,3)) = rectangle 2.0x3.0
+classify(Circle(0)) = degenerate circle
+describe(-5) = negative int -5
+describe(5L) = long 5
+describe("  ") = blank string
+describe("java") = string of length 4
+describe(new int[3]) = int array of length 3
+describe(null) = something else: null
+axis(Compass.EAST) = east-west
+axis(Vertical.UP) = vertical
+switch without case null on null -> NullPointerException

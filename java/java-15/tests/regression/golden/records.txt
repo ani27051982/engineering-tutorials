@@ -1,0 +1,17 @@
+== Records [PREVIEW in Java 15, JEP 384, second preview] ==
+new Point(3, 4)            -> Point[x=3, y=4]
+p.x() + p.y()              -> 7
+p.equals(new Point(3, 4))  -> true
+hashCode equal too         -> true
+Point.ORIGIN.distanceTo(p) -> 7
+Point.diagonal(7)          -> Point[x=7, y=7]
+new Range(1, 10).length()  -> 10
+new Range(5, 1)            -> IllegalArgumentException: low (5) must not exceed high (1)
+new Money(250, "eur")      -> Money[amount=250, currency=EUR]
+sorted wallet              -> [Money[amount=1, currency=EUR], Money[amount=2, currency=USD], Money[amount=5, currency=USD]]
+Scores after caller change -> [1, 2, 3]
+equal Scores with arrays?  -> false
+longestWords               -> [preview:7, record:6, class:5, java:4]
+Point components           -> [x:int, y:int]
+Money components           -> [amount:long, currency:String]
+Point is a java.lang.Record -> true

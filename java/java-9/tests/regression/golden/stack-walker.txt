@@ -1,0 +1,4 @@
+== Stack-Walking API (JEP 259, Standard in Java 9) ==
+frames of this class from level3: [ownFrames, level3, level2, level1, demo]
+getCallerClass() called from Helper: Helper
+demo frame found lazily: true, no such frame: false

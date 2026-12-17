@@ -1,0 +1,8 @@
+== New version-string scheme (JEP 223, Standard in Java 9) ==
+9 -> major=9 minor=0 security=0 pre=- build=- optional=- version=[9]
+9.0.4+11 -> major=9 minor=0 security=4 pre=- build=11 optional=- version=[9, 0, 4]
+9-ea+19 -> major=9 minor=0 security=0 pre=ea build=19 optional=- version=[9]
+9.0.1+11-LTS -> major=9 minor=0 security=1 pre=- build=11 optional=LTS version=[9, 0, 1]
+sorted: [9-ea, 9, 9.0.1+11, 9.0.2, 9.0.10]
+old style 1.8.0_151: IllegalArgumentException
+running on Java 9 or later: true

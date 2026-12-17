@@ -1,0 +1,10 @@
+== Type annotations (JEP 104, Standard in Java 8) ==
+field Map<@NonNull K, @NonEmpty String> names:
+  K -> [@NonNull]
+  java.lang.String -> [@NonEmpty]
+method withPrefix:
+  return java.util.List<java.lang.String> -> [@NonNull]
+    element java.lang.String -> [@NonEmpty]
+  param java.lang.String -> [@NonNull]
+type parameter: K -> [@Key]
+cast annotation compiles and runs: castLength("four") = 4

@@ -1,0 +1,6 @@
+== Regex and Scanner additions (Standard in Java 9) ==
+results(): [66, 3, 12] spans [6-8, 17-18, 32-34]
+replaceAll(fn): Order 132 shipped 6 items to bay 24
+template: Hi Ada, you owe $5 (?missing?)
+Scanner.tokens(): [JAVA, NINE, SCANNER]
+Scanner.findAll(): [ada@example.org, bob.smith@test.io]

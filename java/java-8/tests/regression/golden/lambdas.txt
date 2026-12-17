@@ -1,0 +1,12 @@
+== Lambda expressions (JEP 126, Standard in Java 8) ==
+anonymous class sort: [Bo, Ann, Dmitri, Charlotte]
+lambda sort:          [Bo, Ann, Dmitri, Charlotte]
+-- syntax forms --
+() -> "hello"                    => hello
+x -> x * 2                       => 42
+(a, b) -> a + b                  => 5
+(Integer a, Integer b) -> a * b  => 20
+s -> { ...; return ...; }        => SHOUT
+same lambda as Supplier and Callable: done/done
+'this' in a lambda:          LambdaExample-instance
+'this' in an anonymous class: anonymous Supplier object

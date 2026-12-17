@@ -1,0 +1,3 @@
+== HttpClient is AutoCloseable (Java 21) ==
+GET /hello?name=Duke -> Hello, Duke
+after shutdown(): terminated=true

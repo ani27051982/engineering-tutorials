@@ -1,0 +1,5 @@
+== HPKE, hybrid public key encryption (RFC 9180, Java 26) ==
+encapsulation: 32 bytes, ciphertext: 28 bytes for a 12-byte message (+16 tag)
+recipient reads: meet at noon
+same message sealed twice gives different encapsulations: true
+wrong info: rejected (the AEAD tag check fails)

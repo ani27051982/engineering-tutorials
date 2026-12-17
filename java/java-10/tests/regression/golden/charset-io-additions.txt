@@ -1,0 +1,7 @@
+== Charset-based I/O and Reader.transferTo (Standard in Java 10) ==
+Reader.transferTo: 16 / chars, not bytes
+PrintStream(.., UTF_8) + toString(UTF_8): Grüße (7 UTF-8 bytes)
+UTF-8 bytes of "Grün" read as ISO-8859-1: GrÃ¼n
+Scanner(in, UTF_8): [naïve, café, über]
+Formatter(out, UTF_8, ROOT): Preis: 9.50 €
+URLEncoder/Decoder with Charset: a+b%26c%3D%C3%BC -> a b&c=ü

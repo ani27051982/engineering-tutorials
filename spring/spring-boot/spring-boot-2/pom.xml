@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Spring Boot 2.7 tutorial (spring/spring-boot/spring-boot-2).
+
+  Author: Animesh Kumar Dubey
+
+  One small "book catalogue" application that shows what the Spring Boot 2.x line is known for:
+  starters and auto-configuration (including the 2.7 AutoConfiguration.imports file), constructor-bound
+  @ConfigurationProperties, profiles, Spring Data JPA on H2, bean validation, Actuator with a custom
+  HealthIndicator / InfoContributor, CommandLineRunner seeding and @Scheduled jobs.
+
+  Build notes:
+  * Spring Boot 2.7.18 is the last 2.x release. It runs on Java 8-21; this module targets Java 11
+    (see .java-version) and still uses the javax.* namespace (Jakarta EE 8).
+  * Tests live under tests/ (not src/test/java) and are tagged "unit", "integration" or
+    "regression". The Makefile selects one tag with -Dgroups=<tag>.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- The starter parent gives us dependency management (versions of every Spring/3rd-party library
+       Boot was tested with) plus sensible plugin defaults. We never write a Spring version by hand. -->
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>2.7.18</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>com.tutorials</groupId>
+  <artifactId>spring-boot-2</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+  <name>Spring Boot 2.7: starters, auto-configuration, JPA, Actuator</name>
+
+  <properties>
+    <!-- java.version is read by the starter parent and becomes maven.compiler.source/target. -->
+    <java.version>11</java.version>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+
+  <dependencies>
+    <!-- Spring MVC + embedded Tomcat + Jackson: everything a JSON REST API needs. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <!-- Bean Validation (Hibernate Validator, javax.validation.*) for @Valid request bodies.
+         Since Boot 2.3 this is no longer pulled in by the web starter, so it is listed explicitly. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+    <!-- Spring Data JPA + Hibernate 5.6 + HikariCP. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+    <!-- Production endpoints: /actuator/health, /actuator/info, metrics... -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+    <!-- In-memory database. Its presence alone makes Boot auto-configure an embedded DataSource. -->
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+    <!-- Generates META-INF/spring-configuration-metadata.json for our @ConfigurationProperties,
+         which gives IDEs auto-completion and documentation for "catalog.*" keys. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-configuration-processor</artifactId>
+      <optional>true</optional>
+    </dependency>
+
+    <!-- JUnit 5, AssertJ, Mockito, MockMvc, JSONassert, TestRestTemplate and the test slices. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <!-- Repository convention: every test lives under tests/ in unit/integration/regression packages. -->
+    <testSourceDirectory>tests</testSourceDirectory>
+    <plugins>
+      <!-- `mvn spring-boot:run` and an executable fat jar on `mvn package`. -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <compilerArgs>
+            <!-- -parameters is already set by the parent; keeps names for @PathVariable/@RequestParam. -->
+            <arg>-Xlint:unchecked</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <!-- Newer than the parent's 2.22.2, same as the rest of the repo. -->
+        <version>3.5.2</version>
+        <configuration>
+          <includes>
+            <include>**/*Test.java</include>
+          </includes>
+          <!-- Golden files are read relative to the module folder. -->
+          <workingDirectory>${project.basedir}</workingDirectory>
+          <trimStackTrace>false</trimStackTrace>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

@@ -1,0 +1,15 @@
+[PREVIEW in Java 18, JEP 420 (2nd preview)] pattern matching for switch
+Circle[radius=1.0] -> area 3.14, round
+Square[side=2.0] -> area 4.00, angular
+Rectangle[width=2.0, height=3.0] -> area 6.00, angular
+describe(null) = null (handled by case null, no NullPointerException)
+describe() = an empty string
+describe(pattern) = a string of length 7
+describe(7) = an integer 7
+describe(1000) = a big integer 1000
+describe(Square[side=3.0]) = a shape with area 9.00
+describe([1, 2]) = a list of 2 element(s)
+describe(2.5) = something else: Double
+sign(0) = zero, sign(5) = positive, sign(-5) = negative
+isShortWord("java") = true, isShortWord("preview") = false
+switch without case null on null -> NullPointerException

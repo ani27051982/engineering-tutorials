@@ -1,0 +1,7 @@
+== UTF-8 property resource bundles (JEP 226, Standard in Java 9) ==
+root greeting: Hello
+de greeting: Grüß Gott [U+0047 U+0072 U+00FC U+00DF U+0020 U+0047 U+006F U+0074 U+0074]
+de currency: Preis: 5 €
+ja greeting: こんにちは
+ja currency (falls back to the base bundle): Price: 5 EUR
+fr greeting (no fr bundle, base bundle used): Hello

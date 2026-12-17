@@ -1,0 +1,9 @@
+[PREVIEW in Java 19, JEP 424] Foreign Function & Memory API (java.lang.foreign)
+strlen("Hello, Panama") via downcall = 13
+strlen("") = 0
+squares in native memory = [0, 1, 4, 9, 16, 25]
+struct point = 3,4 (struct size 8 bytes)
+read past the end -> IndexOutOfBoundsException
+use after close -> IllegalStateException
+other thread -> WrongThreadException
+heap segment over int[] -> [1, 20, 3] native=false

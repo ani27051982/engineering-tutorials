@@ -1,0 +1,7 @@
+== InvocationHandler.invokeDefault (Java 16) ==
+greeter.greet()          = Hello, Duke!
+calls seen by handler    = [greet, name]
+greeter.greetTimes(2)    = Hello, Duke! Hello, Duke!
+calls seen by handler    = [greetTimes, greet, name]
+greeter.toString()       = GreeterProxy[Duke]
+invokeDefault on abstract name() -> IllegalArgumentException

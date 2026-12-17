@@ -1,0 +1,4 @@
+== Virtual threads blocking in synchronized no longer pin (JEP 491, Java 24) ==
+10 virtual threads x 1000 synchronized increments = 10000
+16 threads sleeping 200 ms inside synchronized, 1 carrier thread:
+  pinned would take about 3200 ms; overlapped (not pinned): true

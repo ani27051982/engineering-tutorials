@@ -1,0 +1,65 @@
+package unit;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.tutorials.java16.httpclient.HttpClientExample;
+import java.net.URI;
+import java.net.http.HttpRequest;
+import java.time.Duration;
+import java.util.List;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Unit tests for {@link HttpClientExample} that need no network: the copy builder and the
+ * concatenated body publisher.
+ *
+ * @author Animesh Kumar Dubey
+ */
+@Tag("unit")
+class HttpClientExampleTest {
+
+    private final URI target = URI.create("http://localhost/x");
+
+    @Test
+    void copyDropsOnlyAuthorization() {
+        HttpRequest copy = HttpClientExample.copyWithoutCredentials(
+                HttpClientExample.original(target, "b"), URI.create("http://other/y"));
+        assertFalse(copy.headers().firstValue("Authorization").isPresent());
+        assertEquals(List.of("abc-123"), copy.headers().allValues("X-Trace"));
+        assertEquals("http://other/y", copy.uri().toString());
+        assertEquals("POST", copy.method());
+    }
+
+    @Test
+    void copyKeepsTimeoutAndBody() {
+        HttpRequest original = HttpRequest.newBuilder(target).timeout(Duration.ofSeconds(3))
+                .PUT(HttpRequest.BodyPublishers.ofString("12345")).build();
+        HttpRequest copy = HttpRequest.newBuilder(original, (n, v) -> true).build();
+        assertEquals(original.timeout(), copy.timeout());
+        assertEquals("PUT", copy.method());
+        assertEquals(5, copy.bodyPublisher().orElseThrow().contentLength());
+    }
+
+    @Test
+    void copyFilterCanDropEverything() {
+        HttpRequest copy = HttpRequest.newBuilder(HttpClientExample.original(target, "b"), (n, v) -> false).build();
+        assertTrue(copy.headers().map().isEmpty());
+    }
+
+    @Test
+    void concatSumsLengthsAndKeepsOrder() {
+        HttpRequest.BodyPublisher body = HttpClientExample.concatenated("ab", "", "cde");
+        assertEquals(5, body.contentLength());
+        assertEquals("abcde", HttpClientExample.drain(body));
+    }
+
+    @Test
+    void concatOfNothingIsEmpty() {
+        HttpRequest.BodyPublisher body = HttpClientExample.concatenated();
+        assertEquals(0, body.contentLength());
+        assertEquals("", HttpClientExample.drain(body));
+    }
+}

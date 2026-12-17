@@ -1,0 +1,11 @@
+[PREVIEW in Java 19, JEP 427 (3rd preview)] pattern matching for switch with 'when' guards
+expr       = (3 * 1 + --(4 + 0))
+eval       = 7
+simplified = (3 + 4) (eval 7)
+x * 0      = 0
+classify(Const 5) = expression 5
+classify("  ") = blank text
+classify("hi") = text "hi"
+classify(42) = unsupported: 42
+classify(null) = unsupported: null
+switch without case null on null -> NullPointerException

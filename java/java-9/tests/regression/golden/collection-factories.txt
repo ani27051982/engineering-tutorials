@@ -1,0 +1,14 @@
+== Collection factory methods (JEP 269, Standard in Java 9) ==
+WEEKEND=[SAT, SUN] (List.of keeps insertion order)
+SAFE_METHODS sorted=[GET, HEAD, OPTIONS], PORTS sorted={http=80, https=443, ssh=22}, STATUS sorted={200=OK, 201=Created, 404=Not Found, 500=Internal Server Error}
+List.of(...).add          -> UnsupportedOperationException
+List.of(...).set          -> UnsupportedOperationException
+Map.of(...).put           -> UnsupportedOperationException
+List.of("a", null)        -> NullPointerException
+Map.of("k", null)         -> NullPointerException
+List.of(...).contains(null) -> NullPointerException
+Set.of("a", "a")          -> IllegalArgumentException
+Map.of("k",1,"k",2)       -> IllegalArgumentException
+List.of("a","a") dups ok  -> allowed
+unmodifiable view before=[x] after backing.add=[x, y]
+Map.entry("k", 1) = k=1

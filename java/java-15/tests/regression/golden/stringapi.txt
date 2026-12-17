@@ -1,0 +1,19 @@
+== String API made standard in Java 15 ==
+orderLine("book", 3)   = [book     x  3]
+orderLine("pencil", 12) = [pencil   x 12]
+unindent("    first\n      second\n    third   ") =
+  [first]
+  [  second]
+  [third]
+same text + "\n" at the end =
+  [    first]
+  [      second]
+  [    third]
+unescape("tab\\there") contains a real tab: true
+unescape("\\101\\102") = AB (octal escapes)
+unescape("line\\nbreak") has 2 lines
+unescape("bad \\q escape") -> IllegalArgumentException
+isBlankInput(new StringBuilder())       = true
+isBlankInput(new StringBuilder("x"))    = false
+isBlankInput(CharBuffer.allocate(0))    = true
+isBlankInput(CharBuffer at its limit)   = true

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Spring Boot 4.2 tutorial (spring/spring-boot/spring-boot-4).
+
+  Author: Animesh Kumar Dubey
+
+  The book catalogue once more, on the Boot 4 line: modular starters and auto-configuration,
+  Jackson 3, API versioning, HTTP service client groups (@ImportHttpServices), JSpecify null safety,
+  Spring Framework 7's @Retryable, the new spring-boot-health module, RestTestClient and JUnit 6.
+
+  Build notes:
+  * Spring Boot 4.2.0 (latest GA at the time of writing) = Spring Framework 7.1, Jackson 3.1,
+    Hibernate 7.4, JUnit Jupiter 6.1. Boot 4 keeps the Java 17 baseline; this module uses Java 21.
+  * Boot 4 split the old spring-boot-autoconfigure jar into one module per technology, and every
+    technology has a main starter and a matching "-test" starter. Below, each starter's comment
+    says what it brings.
+  * Tests live under tests/ and are tagged "unit", "integration" or "regression".
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.0</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>com.tutorials</groupId>
+  <artifactId>spring-boot-4</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+  <name>Spring Boot 4.2: modular starters, Jackson 3, API versioning, HTTP service clients</name>
+
+  <properties>
+    <java.version>21</java.version>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+
+  <dependencies>
+    <!-- Spring MVC + Tomcat 11 + Jackson 3. Replaces spring-boot-starter-web (deprecated in Boot 4). -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc</artifactId>
+    </dependency>
+    <!-- RestClient + HTTP service client support (@ImportHttpServices, spring.http.serviceclient.*).
+         In Boot 4 the HTTP clients are their own module instead of being part of "web". -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-restclient</artifactId>
+    </dependency>
+    <!-- Bean Validation 3.1 (Hibernate Validator 9) for @Valid request bodies. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+    <!-- Spring Data JPA 2026.x + Hibernate 7. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+    <!-- /actuator endpoints; health indicators now come from the spring-boot-health module. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+    <!-- In-memory database: no external service needed for the tutorial. -->
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+    <!-- Generates metadata for catalog.* so IDEs can autocomplete it in application.yml. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-configuration-processor</artifactId>
+      <optional>true</optional>
+    </dependency>
+
+    <!-- Test starters mirror the main ones; each brings spring-boot-starter-test (JUnit 6, AssertJ,
+         Mockito) plus the test support of its technology (@WebMvcTest, MockMvcTester...). -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- @DataJpaTest and TestEntityManager. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- MockRestServiceServer support for RestClient (@RestClientTest). -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-restclient-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- RestTestClient (Framework 7) auto-configuration for @SpringBootTest: @AutoConfigureRestTestClient. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-resttestclient</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <testSourceDirectory>tests</testSourceDirectory>
+    <plugins>
+      <!-- `make run` (spring-boot:run) and executable jars. -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <includes>
+            <include>**/*Test.java</include>
+          </includes>
+          <!-- Golden files are resolved relative to the module folder. -->
+          <workingDirectory>${project.basedir}</workingDirectory>
+          <trimStackTrace>false</trimStackTrace>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

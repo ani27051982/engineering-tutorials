@@ -1,0 +1,9 @@
+== CompletableFuture additions (JEP 266, Standard in Java 9) ==
+orTimeout: CompletionException caused by TimeoutException
+completeOnTimeout: cached-answer
+timeout on an already completed future: fast
+delayedExecutor(100 ms) waited at least 100 ms: true
+failedFuture: recovered from down
+copy(): copy done=true, original done=false
+minimalCompletionStage(): complete() -> UnsupportedOperationException; value via toCompletableFuture: real
+completeAsync: filled in later

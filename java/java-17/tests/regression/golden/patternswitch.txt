@@ -1,0 +1,17 @@
+== Pattern matching for switch [PREVIEW in Java 17, JEP 406] ==
+classify(null) = null
+classify(7) = integer 7
+classify(1000) = large integer 1000
+classify(5L) = long 5
+classify("  ") = blank string
+classify("hi") = string "hi"
+classify(int[3]) = int array of length 3
+classify([1, 2]) = list of 2
+classify(2.5) = other Double
+Circle[radius=1.0]: perimeter 6.28, circle
+Square[side=2.0]: perimeter 8.00, square
+Rectangle[width=1.0, height=2.0]: perimeter 6.00, rectangle
+Rectangle[width=3.0, height=3.0]: perimeter 12.00, rectangle that is really a square
+Circle[radius=11.0]: perimeter 69.12, big circle
+action("run") = starting, action(null) = ignored, action("jump") = ignored
+summarize("abc", 4.9, 'c') = [S:3, N:4, O:Character]

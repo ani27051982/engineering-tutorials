@@ -1,0 +1,10 @@
+== java.text.ListFormat (new in Java 22) ==
+String.join -> red, green, blue
+US STANDARD FULL -> red, green, and blue
+US two items -> salt and pepper
+US one item -> alone
+US OR FULL -> tea, coffee, or juice
+US UNIT NARROW -> 3 ft 7 in
+German STANDARD -> red, green und blue
+French STANDARD -> red, green et blue
+parse("a, b, and c") -> [a, b, c]

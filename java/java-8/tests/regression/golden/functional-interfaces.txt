@@ -1,0 +1,10 @@
+== java.util.function (JEP 109, Standard in Java 8) ==
+x=5: andThen=12, compose=11
+javaish names: [Java, Scala, Jython]
+chained consumers: [audit:order-42, store:order-42]
+valueOrCompute("set")  = set
+valueOrCompute(null)   = computed
+repeat=ababab, upper=JAVA, shorter=fn, identity=same
+sum of evens in 1..10: 30
+total length: 6
+custom PriceRule 10000c -> 9250c

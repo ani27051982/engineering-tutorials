@@ -1,0 +1,8 @@
+== Primitive streams (JEP 107, Standard in Java 8) ==
+range(1,5)=[1, 2, 3, 4], rangeClosed(1,5)=[1, 2, 3, 4, 5]
+total length of [java, streams]: 11
+average(2,4,9) = 5.0, average() present? false
+summaryStatistics(4,8,15,16,23,42): count=6 sum=108 min=4 max=42 average=18.0
+factorial(20) = 2432902008176640000
+labels(3) = [item-1, item-2, item-3]
+vowels in "Functional Programming" = 7

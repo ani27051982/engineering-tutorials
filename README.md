@@ -11,8 +11,11 @@ Rust and compare.
 | [`designpatterns/`](designpatterns/) | 23 GoF patterns and 27 microservices patterns | language, then category, then pattern |
 | [`system-design/`](system-design/) | 21 system-design patterns and case studies with diagrams and real-world examples | pattern (each uses the language that fits it) |
 | [`frontend/`](frontend/) | The same five-screen app in Angular 12 to 19, React 15 to 19 and Next.js 12 to 15, plus its API in NestJS 10 and 11 | framework, then version |
+| [`java/`](java/) | What every Java release added, Java 8 to 26: one folder per version, one package per feature, previews marked | version (`java-8` … `java-26`) |
+| [`spring/`](spring/) | Spring MVC 5, 6, 7, Spring Boot 2, 3, 4 and Spring AI 1, 2: what each major version introduced, on one small app | product, then major version |
 
 Languages: **Java 21, Python 3, Node.js 22, Go, Rust, R**.
+`java/` runs every Java release from 8 to 26 on its own JDK, and `spring/` uses Java 8, 11, 17 or 21 per folder.
 
 ## Layout
 
@@ -62,6 +65,15 @@ tutorials/
 ├── frontend/
 │   ├── angular/v12 … v19   react/v15 … v19   nextjs/v12 … v15   nestjs/v10  v11
 │   ├── contracts/  shared/  fixtures/  e2e/  tools/    see frontend/README.md
+├── java/
+│   ├── java-8 … java-26           one Maven project per release; .java-version names its JDK
+│   │                              src/main/java/com/tutorials/java<N>/<feature>/, samples/, tests/
+│   └── README.md                  what each release added, previews and CI JDKs
+├── spring/
+│   ├── spring-mvc/spring-mvc-5 6 7     plain Spring Framework Web MVC, no Boot
+│   ├── spring-boot/spring-boot-2 3 4   the same app on each Boot major
+│   ├── spring-ai/spring-ai-1 2         ChatClient, advisors, tools, RAG; offline fake models
+│   └── README.md
 ├── tools/
 │   ├── generate_fixtures.py          writes every shared fixture file (DSA and design patterns)
 │   └── reference/                    reference implementations for the DSA catalogue:
@@ -139,6 +151,8 @@ make test                # every project
 make test LANG=rust      # dsa/rust and designpatterns/rust only
 make test-unit           # unit suites everywhere
 make fixtures            # regenerate the shared fixtures after changing the reference
+make test-java           # java/java-8 … java-26 (each needs its own JDK, see java/README.md)
+make test-spring         # every spring/ folder (Java 8, 11, 17 or 21 per folder)
 ```
 
 ### Prerequisites
@@ -146,6 +160,8 @@ make fixtures            # regenerate the shared fixtures after changing the ref
 | Language | Needs | Notes |
 |---|---|---|
 | Java | JDK 21, Maven 3.9 | JUnit 5 and Jackson are downloaded by Maven |
+| Java versions (`java/`) | the JDK named in each folder's `.java-version` (8 to 26), Maven 3.9 | previews only run on their own JDK |
+| Spring (`spring/`) | JDK 8, 11, 17 or 21 per folder, Maven 3.9 | no Docker, no API keys |
 | Python | Python 3.11+, `pip install pytest` | |
 | Node.js | Node 22 | no npm packages at all (`node:test`) |
 | Go | Go 1.22+ | standard library only |
@@ -163,6 +179,11 @@ and runs the shared Playwright journeys in a real browser. Another workflow
 runs `python tools/generate_fixtures.py` and fails if the checked-in fixtures
 change, so they always match the reference implementations.
 
+
+The Java versions workflow runs each `java/java-<N>` folder on exactly that JDK (Temurin, or
+Zulu for 9, 10 and 12 to 15), so the preview features of every release are compiled and run for
+real. The Spring workflow runs each `spring/` folder on the Java major in its `.java-version`.
+Neither needs a secret: the Spring AI tests use fake models.
 ## Adding a topic
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md). In short: use the same lower-case

@@ -1,0 +1,7 @@
+[STANDARD in Java 11, JEP 324/329/332] X25519/X448, ChaCha20-Poly1305, TLS 1.3
+X25519: both sides computed the same secret = true (32 bytes)
+X448: both sides computed the same secret = true (56 bytes)
+ChaCha20-Poly1305 sealed (30 bytes = 14 + 16-byte tag): 79cc3650ce8d86b067413800d82d62deb8cd5e32fd8fb26f67abc378f326
+decrypted: attack at dawn
+tampered message rejected: AEADBadTagException
+TLSv1.3 supported by SSLContext.getDefault(): true

@@ -1,0 +1,6 @@
+== Optional.orElseThrow() (Standard in Java 10) ==
+id 1 -> ada
+id 9 -> NoSuchElementException: No value present
+OptionalInt max of [3, 9, 4]: 9
+OptionalInt max of []: NoSuchElementException
+orElseThrow() and get() are equivalent; prefer orElseThrow() because its name warns the reader

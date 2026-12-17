@@ -1,0 +1,58 @@
+[
+  {
+    "id": "dune",
+    "title": "Dune",
+    "author": "Frank Herbert",
+    "genre": "science fiction",
+    "summary": "A desert planet, a precious spice and a young heir caught in a struggle for power."
+  },
+  {
+    "id": "foundation",
+    "title": "Foundation",
+    "author": "Isaac Asimov",
+    "genre": "science fiction",
+    "summary": "A mathematician predicts the fall of a galactic empire and plans how to shorten the dark age."
+  },
+  {
+    "id": "neuromancer",
+    "title": "Neuromancer",
+    "author": "William Gibson",
+    "genre": "science fiction",
+    "summary": "A washed-up hacker is hired for one last job inside cyberspace."
+  },
+  {
+    "id": "the-hobbit",
+    "title": "The Hobbit",
+    "author": "J. R. R. Tolkien",
+    "genre": "fantasy",
+    "summary": "A home-loving hobbit joins thirteen dwarves on a quest to reclaim a treasure guarded by a dragon."
+  },
+  {
+    "id": "frankenstein",
+    "title": "Frankenstein",
+    "author": "Mary Shelley",
+    "genre": "gothic",
+    "summary": "A young scientist creates a living creature and is haunted by what he has made."
+  },
+  {
+    "id": "pride-and-prejudice",
+    "title": "Pride and Prejudice",
+    "author": "Jane Austen",
+    "genre": "romance",
+    "summary": "Elizabeth Bennet and Mr Darcy overcome pride and first impressions."
+  },
+  {
+    "id": "moby-dick",
+    "title": "Moby-Dick",
+    "author": "Herman Melville",
+    "genre": "adventure",
+    "summary": "Captain Ahab hunts the white whale that took his leg."
+  },
+  {
+    "id": "the-name-of-the-rose",
+    "title": "The Name of the Rose",
+    "author": "Umberto Eco",
+    "genre": "mystery",
+    "summary": "A friar investigates a series of deaths in a medieval abbey with a secret library."
+  }
+]

@@ -1,0 +1,10 @@
+== Stream additions (Standard in Java 9) ==
+readings [21, 24, 29, 31, 27, 22]
+takeWhile(t < 30) = [21, 24, 29]   filter(t < 30) = [21, 24, 29, 27, 22]
+dropWhile(comment) = [data 1, # inline, data 2]
+iterate(1, x < 100, x * 2) = [1, 2, 4, 8, 16, 32, 64]
+IntStream.iterate(0, i < 10, i + 3) = [0, 3, 6, 9]
+ofNullable in flatMap = [a@x.org, c@x.org]
+filtering inside groupingBy = {ann=[], bob=[150], cy=[500]}
+filter before groupingBy    = {bob=[150], cy=[500]}
+flatMapping tags = {ann=[gc, java, jvm], bob=[go]}

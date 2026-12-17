@@ -1,0 +1,8 @@
+== Default and static interface methods (JEP 126, Standard in Java 8) ==
+circle with area 3.14
+shape with area 9.00
+class wins:            Hi from the class
+more specific wins:    Hello, mate
+explicit X.super pick: Hello / Bonjour
+Shape methods via reflection: [area:abstract, describe:default, name:default, square:static]
+Iterable.forEach (a JDK default method): abc

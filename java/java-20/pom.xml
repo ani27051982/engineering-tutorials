@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Java 20 tutorial (java/java-20): the language and API features that Java 20 introduced,
+  one package per feature under src/main/java/com/tutorials/java20, each with a runnable demo.
+
+  Author: Animesh Kumar Dubey
+
+  Build notes:
+  * Compile and test with the JDK named in .java-version (CI does exactly that). The release
+    flag below makes javac reject any API newer than Java 20, so the examples really are Java 20.
+  * Production code uses only the JDK. Tests use JUnit 5 and live under tests/, tagged
+    "unit", "integration" or "regression"; the Makefile picks one tag with -Dgroups=<tag>.
+  * Java 20 has preview examples (record patterns, switch patterns, virtual threads, FFM) and
+    incubator examples (scoped values and structured concurrency in jdk.incubator.concurrent),
+    so the build uses the enable-preview flag and the add-modules flag. enable-native-access
+    silences the FFM restricted-method warning.
+  * Preview and incubator examples live in packages named "preview" / "incubator"
+    (src/main/java/com/tutorials/java20/preview, .../incubator, tests/*/preview). They only
+    compile on exactly JDK 20. The "no-preview" profile drops them so the standard examples can
+    be checked on a newer JDK, for example:
+      JAVA_HOME=/path/to/jdk-21 mvn test -Pno-preview -Dmaven.compiler.release=20
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.tutorials</groupId>
+  <artifactId>java-20</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+  <name>Java 20: what this release added</name>
+
+  <properties>
+    <maven.compiler.release>20</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <junit.version>5.11.4</junit.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <testSourceDirectory>tests</testSourceDirectory>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+        <configuration>
+          <compilerArgs>
+            <arg>-Xlint:all</arg>
+            <!-- Java 20 previews used here: record patterns, pattern matching for switch,
+                 virtual threads and the FFM API. This also pins the build to exactly JDK 20. -->
+            <arg>--enable-preview</arg>
+            <!-- Scoped values and structured concurrency are in the incubator module. -->
+            <arg>--add-modules</arg>
+            <arg>jdk.incubator.concurrent</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.2</version>
+        <configuration>
+          <includes>
+            <include>**/*Test.java</include>
+          </includes>
+          <!-- Golden files, samples/ and helper sources are read relative to the module folder. -->
+          <workingDirectory>${project.basedir}</workingDirectory>
+          <trimStackTrace>false</trimStackTrace>
+          <!-- Same flags at run time: classes that use preview features refuse to load without
+               enable-preview, and an incubator module must be resolved explicitly. Tests that
+               start a second JVM copy these flags from their own JVM (see support.Jvm). -->
+          <argLine>--enable-preview --add-modules jdk.incubator.concurrent --enable-native-access=ALL-UNNAMED</argLine>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+
+  <profiles>
+    <!-- Local check on a newer JDK: leave out every preview/incubator package and flag. -->
+    <profile>
+      <id>no-preview</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <configuration>
+              <compilerArgs combine.self="override">
+                <arg>-Xlint:all</arg>
+              </compilerArgs>
+              <excludes>
+                <exclude>**/preview/**</exclude>
+                <exclude>**/incubator/**</exclude>
+              </excludes>
+              <testExcludes>
+                <testExclude>**/preview/**</testExclude>
+              </testExcludes>
+            </configuration>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <argLine combine.self="override"></argLine>
+              <excludes>
+                <exclude>**/preview/**</exclude>
+              </excludes>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+</project>

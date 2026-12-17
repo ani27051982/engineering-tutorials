@@ -1,0 +1,11 @@
+== Sealed classes [PREVIEW in Java 15, JEP 360] ==
+Circle -> circle with area 3.14
+Square -> square with area 4.00
+ColoredSquare -> red square with area 9.00
+Rectangle -> rectangle 2.0 x 5.0
+RoundedRectangle -> rectangle 1.0 x 4.0
+Shape.class.isSealed()     = true
+Square.class.isSealed()    = true
+Rectangle.class.isSealed() = false (non-sealed)
+Expr permits inferred, (1 + 2) + 4 = 7
+contextual keywords: still a legal variable name (sealed = 15)

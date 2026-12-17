@@ -1,0 +1,3 @@
+== RuntimeMXBean.getPid and StampedLock stamp checks (Standard in Java 10) ==
+RuntimeMXBean.getPid() == ProcessHandle pid: true
+optimistic=optimistic, read=read (isLockStamp=true), write=write, failed tryReadLock=none

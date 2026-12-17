@@ -1,0 +1,4 @@
+== DatagramSocket reimplemented on NIO (JEP 373, Java 15) ==
+roundTrip("ping")                 = ping
+roundTrip("grüße") (UTF-8 bytes)  = grüße
+roundTripWithBuffer("abcdef", 3)  = abc  (truncated)

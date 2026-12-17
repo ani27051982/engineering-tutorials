@@ -1,0 +1,6 @@
+== var with non-denotable types (JEP 286, Standard in Java 10) ==
+anonymous tuple shortest/longest: go/kotlin
+anonymous method plusOne(41): 42
+intersection (number): Integer is Serializable and Comparable: true
+intersection (text):   String is Serializable and Comparable: true
+grouped: {a=[apple, avocado], b=[banana, blueberry], c=[cherry]}

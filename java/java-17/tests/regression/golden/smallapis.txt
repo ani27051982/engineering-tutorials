@@ -1,0 +1,4 @@
+== Smaller Java 17 APIs ==
+Map.Entry.copyOf snapshot after map changed = apples=3 (map now {apples=10})
+copy.setValue(99) -> UnsupportedOperationException
+tableSwitch(0) = zero, tableSwitch(1) = one, tableSwitch(7) = many, tableSwitch(-1) = many

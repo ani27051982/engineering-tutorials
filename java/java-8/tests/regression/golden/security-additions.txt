@@ -1,0 +1,5 @@
+== Security additions (JEPs 115, 121, 123, 130; Standard in Java 8) ==
+SHA-224("abc") = 23097d223405d8228642a477bda255b32aadbce4bda0b3f7e36c9da7
+PBKDF2WithHmacSHA256("secret", salt, 1000) first 8 bytes = 17bcdbbdd30008ae
+AES/GCM round trip: attack at dawn
+SecureRandom.getInstanceStrong() available: true

@@ -1,0 +1,6 @@
+== Arrays additions (Standard in Java 9) ==
+equals([9,1,2,9][1..3), [1,2,7][0..2)) = true
+compare([1,2],[1,3]) = -1, compare([1,2],[1,2,0]) = -1, compare([2],[1,9]) = 1
+compare=-1, compareUnsigned=1
+mismatch("release", "relearn") = 5, mismatch("same", "same") = -1, mismatch("abc", "ab") = 2
+sort versions with Arrays::compare: [[0, 9], [1, 2], [1, 2, 1], [1, 10]]

@@ -1,0 +1,15 @@
+{
+  "book" : {
+    "id" : 1,
+    "isbn" : "9780134685991",
+    "title" : "Effective Java",
+    "author" : "Joshua Bloch",
+    "publishedYear" : 2018,
+    "copies" : 3
+  },
+  "price" : {
+    "isbn" : "9780134685991",
+    "amount" : 10.91,
+    "currency" : "EUR"
+  }
+}

@@ -1,0 +1,5 @@
+== Effectively final captures (Java 8) ==
+captured greeting: Hello, world!
+long words via AtomicInteger holder: 3
+long words via stream (no mutation): 3
+one capture per loop iteration: [0, 10, 20, 30]

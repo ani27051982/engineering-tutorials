@@ -1,0 +1,14 @@
+# Profile-specific file: loaded on top of application.yml when the "demo" profile is active
+# (make run, or --spring.profiles.active=demo).
+# Author: Animesh Kumar Dubey
+catalog:
+  name: Demo Library
+  report:
+    # In the demo the inventory job runs every 30 seconds.
+    enabled: true
+    interval: PT30S
+logging:
+  level:
+    # Shows the job's debug line and the SQL Hibernate generates.
+    com.tutorials.springboot2: DEBUG
+    org.hibernate.SQL: DEBUG

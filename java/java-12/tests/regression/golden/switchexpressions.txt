@@ -1,0 +1,12 @@
+[PREVIEW in Java 12, JEP 325] switch expressions (1st preview, break-with-value)
+MONDAY: letters=6 weekend=false plan=[work]
+TUESDAY: letters=7 weekend=false plan=[work]
+WEDNESDAY: letters=9 weekend=false plan=[work]
+THURSDAY: letters=8 weekend=false plan=[work]
+FRIDAY: letters=6 weekend=false plan=[work, celebrate]
+SATURDAY: letters=8 weekend=true plan=[rest]
+SUNDAY: letters=6 weekend=true plan=[rest]
+classify: 0=zero, 2=small, 40=large (40), -5=negative (-5)
+commandCode: start=1, run=1, stop=2, jump=-1
+dayOf(6) = SATURDAY
+dayOf(8) threw: no day number 8

@@ -1,0 +1,7 @@
+{
+  "books" : 5,
+  "byGenre" : {
+    "fiction" : 2,
+    "software" : 3
+  }
+}

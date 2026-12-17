@@ -1,0 +1,7 @@
+[PREVIEW in Java 20, JEP 436 (2nd preview)] virtual threads
+vt-lesson virtual=true daemon=true
+fanOut(10000 requests x 100 ms) completed = 10000
+newThreadPerTaskExecutor names = [crawler-0, crawler-1, crawler-2]
+ReentrantLock counter, 100 threads x 1000 = 100000
+tasks that ran on virtual threads = 50 of 50
+main thread is virtual = false

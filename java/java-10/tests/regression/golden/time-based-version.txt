@@ -1,0 +1,8 @@
+== Time-based release versioning (JEP 322, Standard in Java 10) ==
+10 -> feature=10 interim=0 update=0 patch=0 build=-
+10.0.2+13 -> feature=10 interim=0 update=2 patch=0 build=13
+11.0.21.1+9 -> feature=11 interim=0 update=21 patch=1 build=9
+major=10/feature=10, minor=0/interim=0, security=2/update=2
+feature >= 10 among [9.0.4, 10, 10.0.1, 11]: [10, 10.0.1, 11]
+java.version.date is an ISO date: true
+running on feature release 10 or later: true

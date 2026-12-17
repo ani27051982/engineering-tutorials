@@ -1,0 +1,6 @@
+== Enhanced method handles (JEP 274, Standard in Java 9) ==
+arrayConstructor + arrayLength(4) = 4
+countedLoop sum of squares 0..4 = 30
+tryFinally ok:   result | target cleanup(no error)
+tryFinally fail: threw boom | target cleanup(error)
+empty(int) returns null, asType(void) type (String)void

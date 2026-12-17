@@ -1,0 +1,6 @@
+== Milling Project Coin (JEP 213, Standard in Java 9) ==
+try (first; second): [open first, open second, use first, use second, close second, close first]
+try (in) read: coin
+diamond + anonymous class sort by last char: [java, scala, kotlin, groovy]
+@SafeVarargs private methods: [1, 2, 3] count=3
+'_' as identifier: compile error since Java 9 (see CompilerChecksIntegrationTest)

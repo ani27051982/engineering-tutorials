@@ -1,0 +1,8 @@
+== Stable values [PREVIEW in Java 25, JEP 502] ==
+header ready before first use: false
+header() = == Quarterly report ==, called again = == Quarterly report ==
+header computed 1 time(s), ready now: true
+trySet(first), trySet(second), content -> true,false,first
+StableValue.supplier: 5 get() calls ran the supplier 1 time(s)
+StableValue.list squares read [3,1,3] -> [9, 1, 9], computed indices [3, 1]
+StableValue.map lengths.get("stable") = 6

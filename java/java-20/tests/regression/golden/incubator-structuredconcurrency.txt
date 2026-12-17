@@ -1,0 +1,6 @@
+[INCUBATOR in Java 20, JEP 437 (2nd incubator)] structured concurrency (jdk.incubator.concurrent)
+quote(7) = Quote[product=product-7, priceInCents=799]
+quote(0) -> ExecutionException caused by IllegalArgumentException: unknown product 0
+quoteOrExplain(-1) -> IllegalStateException: quote failed: unknown product -1
+firstReplica() = replica-fast
+withDeadline(100 ms) -> TimeoutException after the deadline; close() cancels the subtask

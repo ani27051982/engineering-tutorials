@@ -1,0 +1,5 @@
+== Comparator combinators (JEP 109, Standard in Java 8) ==
+dept (nulls last), salary desc, name: [Ann, Ben, Mia, Ola, Zed]
+comparingInt(salary).reversed():      [Ann, Mia, Ben, Ola, Zed]
+MIN_VALUE vs 1: subtraction says 1 (wrong), naturalOrder says -1
+leaderboard: {ari=9, cy=7, dana=7}

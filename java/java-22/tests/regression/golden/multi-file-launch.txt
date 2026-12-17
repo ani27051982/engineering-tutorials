@@ -1,0 +1,6 @@
+== Launch multi-file source-code programs (standard in Java 22, JEP 458) ==
+run: java samples/multifile/Main.java Ada
+source root: samples/multifile
+run: java samples/multifile-packages/com/example/app/App.java
+source root: samples/multifile-packages
+Java 21 would fail with 'cannot find symbol' for the second file; Java 22 compiles it on demand.

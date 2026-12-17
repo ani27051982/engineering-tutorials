@@ -1,0 +1,12 @@
+[STANDARD in Java 18, JEP 400] UTF-8 by default
+Charset.defaultCharset() = UTF-8
+file.encoding            = UTF-8
+native.encoding is set   = true (its value depends on the OS)
+sample                   = Grüße, Καλημέρα, नमस्ते ☕
+sample.length()          = 25 chars
+sample.getBytes().length = 49 bytes (UTF-8)
+FileWriter/FileReader round trip without a charset equal = true
+bytes on disk are UTF-8 = true
+new PrintStream(bytes).charset() = UTF-8
+Charset.forName("no-such-charset", ISO_8859_1) = ISO-8859-1
+Charset.forName("utf8", ISO_8859_1) = UTF-8

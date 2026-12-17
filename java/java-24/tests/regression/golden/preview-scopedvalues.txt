@@ -1,0 +1,8 @@
+== Scoped values [PREVIEW in Java 24, JEP 487] ==
+outside any binding: user=anonymous
+handle("alice"): user=alice
+handle("bob", 42): user=bob request=42
+after the call, binding gone: user=anonymous
+nested rebinding: [alice, admin, alice]
+CURRENT_USER.get() unbound -> NoSuchElementException
+plain thread started inside the binding sees: <unbound>

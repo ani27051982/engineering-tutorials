@@ -1,0 +1,51 @@
+# Spring MVC, Spring Boot and Spring AI tutorials: every spring/<product>/<folder> on its own JDK.
+# Author: Animesh Kumar Dubey
+#
+# Each folder's .java-version names its Java major (8, 11, 17 or 21). The Spring AI tests use
+# fake ChatModel / EmbeddingModel beans, so no secret or provider is needed here.
+name: Spring
+
+on:
+  push:
+    branches: [main]
+    paths: ["spring/**", ".github/workflows/spring.yml"]
+  pull_request:
+    paths: ["spring/**", ".github/workflows/spring.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.folder }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        folder:
+          - spring-mvc/spring-mvc-5
+          - spring-mvc/spring-mvc-6
+          - spring-mvc/spring-mvc-7
+          - spring-boot/spring-boot-2
+          - spring-boot/spring-boot-3
+          - spring-boot/spring-boot-4
+          - spring-ai/spring-ai-1
+          - spring-ai/spring-ai-2
+    defaults:
+      run:
+        working-directory: spring/${{ matrix.folder }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version-file: spring/${{ matrix.folder }}/.java-version
+          cache: maven
+          cache-dependency-path: spring/${{ matrix.folder }}/pom.xml
+      - name: Unit tests
+        run: make test-unit
+      - name: Integration tests
+        run: make test-integration
+      - name: Regression tests
+        run: make test-regression

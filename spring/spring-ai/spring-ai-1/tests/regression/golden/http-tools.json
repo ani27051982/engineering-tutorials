@@ -1,0 +1,8 @@
+{
+  "availability" : {
+    "answer" : "Here is what the library system says: The Name of the Rose: 1 of 2 copies available"
+  },
+  "lateFee" : {
+    "answer" : "Here is what the library system says: {\"daysLate\":50,\"euros\":10.00,\"capped\":true}"
+  }
+}

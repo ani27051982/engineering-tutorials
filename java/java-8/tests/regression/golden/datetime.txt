@@ -1,0 +1,13 @@
+== java.time (JEP 150, Standard in Java 8) ==
+today from Clock.fixed: 2014-03-18, Instant.now(clock)=2014-03-18T10:15:30Z
+date=2014-03-18 (TUESDAY), +1 month=2014-04-18, end of month=2014-03-31, next Friday=2014-03-21, month value=3
+2016-01-31 +1 month = 2016-02-29, 2015-01-31 +1 month = 2015-02-28
+Period=P3Y6M3D (3y 6m 3d), days=1283
+Duration=PT8H30M = 510 minutes
+UTC+05:30 -> 2014-03-18T15:45:30, UTC-08:00 -> 2014-03-18T02:15:30, same instant: true
+start=2014-03-08T12:00-05:00, +P1D=2014-03-09T12:00-04:00, +PT24H=2014-03-09T13:00-04:00
+formatted='Tue, 18 Mar 2014 10:15', ISO=2014-03-18T10:15:00, parsed back equals: true
+parsed 2014-03-18 / DateTimeParseException at index 0 / DateTimeParseException at index 4
+legacy Date round trip millis: 1395137730000
+Feb 2016 has 29 days, Feb 2014 has 28 days
+OffsetDateTime: 2014-03-18T10:15:30+02:00

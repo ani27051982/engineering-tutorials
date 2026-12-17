@@ -1,0 +1,5 @@
+== Prepare to make final mean final (JEP 500, Java 26) ==
+supported way, a new object: unsafe
+(default warn mode): mutated to unsafe, record: IllegalAccessException, warning=true
+--enable-final-field-mutation=ALL-UNNAMED: mutated to unsafe, record: IllegalAccessException, warning=false
+--illegal-final-field-mutation=deny: IllegalAccessException, record: IllegalAccessException, warning=false

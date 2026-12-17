@@ -1,0 +1,6 @@
+[STANDARD in Java 19] Unicode 14.0 + stdout.encoding / stderr.encoding
+U+10570 script = VITHKUQI, block = VITHKUQI, letter = true
+U+10570 lower case = U+10597
+U+1E290 script = TOTO, block = TOTO
+\p{IsVithkuqi}+ matches U+10570 = true
+stdout.encoding is set = true, stderr.encoding is set = true

@@ -1,0 +1,10 @@
+== Helpful NullPointerException messages (on by default since Java 15) ==
+parameter:    Cannot invoke "String.length()" because "text" is null
+array:        Cannot load from int array because "values" is null
+field chain:  Cannot read field "name" because "order.customer" is null
+field chain:  Cannot invoke "String.length()" because "order.customer.name" is null
+unboxing:     Cannot invoke "java.lang.Integer.intValue()" because "boxed" is null
+return value: Cannot invoke "String.length()" because the return value of "com.tutorials.java15.helpfulnpe.HelpfulNpeExample.findNickname()" is null
+explicit new NullPointerException(): null
+Objects.requireNonNull(null):        null
+Objects.requireNonNull(null, "id"):  id

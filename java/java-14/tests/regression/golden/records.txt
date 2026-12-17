@@ -1,0 +1,10 @@
+[PREVIEW in Java 14, JEP 359] records (1st preview)
+p = Point[x=3, y=4], p.x() = 3, distance to ORIGIN = 7
+equals by value: true, same hashCode: true
+new Range(2, 5).length() = 4
+new Range(5, 2) rejected by the compact constructor: (5,2)
+basket after changing the source list: Basket[owner=Ada, items=[tea, milk]]
+sorted employees: [Employee[name=Bo, salary=50], Employee[name=Ana, salary=70], Employee[name=Lin, salary=70]]
+local records: [Headcount[department=dev, people=3], Headcount[department=ops, people=1], Headcount[department=qa, people=1]]
+Point is a record: true, components = [x:int, y:int], superclass = java.lang.Record
+String is a record: false

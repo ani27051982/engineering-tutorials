@@ -1,0 +1,6 @@
+== Flexible constructor bodies [PREVIEW in Java 24, JEP 492] ==
+new PositiveRange(1, 5) = [1..5]
+new PositiveRange(0, 5) -> IllegalArgumentException: low must be positive: 0
+new SinglePoint(" 7 ") = [7..7]
+LegacyCircle(2.5) seen by Shape(): circle r=0.0
+Circle(2.5) seen by Shape():       circle r=2.5

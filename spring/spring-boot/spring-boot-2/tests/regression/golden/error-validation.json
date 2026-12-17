@@ -1,0 +1,6 @@
+{
+  "status" : 400,
+  "error" : "validation-failed",
+  "message" : "Request body is invalid",
+  "fieldErrors" : [ "isbn: must be an ISBN-10 or ISBN-13", "publishedYear: must be less than or equal to 2100", "title: must not be blank" ]
+}

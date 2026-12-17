@@ -1,0 +1,6 @@
+== Enhanced deprecation (JEP 277, Standard in Java 9) ==
+LegacyApi.add: since=2.0, forRemoval=false
+LegacyApi.legacyGreeting: since=3.0, forRemoval=true
+Object.finalize (JDK): since=9, forRemoval=false
+String.length (JDK): not deprecated
+calling them anyway: 5 / hello from the past

@@ -1,0 +1,7 @@
+== Parallel streams (JEP 107, Standard in Java 8) ==
+sum of squares 1..1000 sequential = 333833500
+sum of squares 1..1000 parallel   = 333833500
+parallel collect keeps order: [2, 4, 6, 8, 10, 12]
+shared synchronized list (sorted afterwards): [2, 4, 6, 8, 10, 12]
+forEachOrdered: 1 2 3 4 5 6 7 8
+reduce(10, +) over 1..4 sequential = 20 (parallel adds 10 once per chunk, so its answer depends on the CPU count)

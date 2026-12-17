@@ -1,0 +1,8 @@
+{
+  "type" : "https://catalog.example.org/problems/duplicate-isbn",
+  "title" : "Duplicate ISBN",
+  "status" : 409,
+  "detail" : "A book with ISBN 9780321349606 already exists",
+  "instance" : "/api/books",
+  "isbn" : "9780321349606"
+}

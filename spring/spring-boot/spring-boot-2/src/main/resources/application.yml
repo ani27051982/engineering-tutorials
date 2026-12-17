@@ -1,0 +1,74 @@
+# Spring Boot 2.7 tutorial: main configuration.
+# Author: Animesh Kumar Dubey
+#
+# Every key here is either a Boot setting (documented in the "Common Application Properties"
+# appendix) or one of our own @ConfigurationProperties (catalog.*, tutorial.isbn.*).
+# Anything can be overridden by profile files (application-demo.yml), environment variables
+# (CATALOG_NAME=...) or command-line arguments (--catalog.name=...), in increasing priority.
+
+spring:
+  application:
+    name: spring-boot-2-tutorial
+  jpa:
+    # Hibernate creates the schema from the entities on startup and drops it on shutdown.
+    # Fine for an in-memory tutorial database; use Flyway/Liquibase for real schemas.
+    hibernate:
+      ddl-auto: create-drop
+    # Don't keep the Hibernate session open while the view renders (the default "true" logs a warning
+    # and hides lazy-loading problems).
+    open-in-view: false
+  # No spring.datasource.* at all: with H2 on the classpath Boot creates an embedded database with a
+  # unique generated name, so every test context gets its own clean database.
+  profiles:
+    # Profile groups (Boot 2.4+): activating "demo" also activates "seed".
+    group:
+      demo: seed
+
+catalog:
+  name: City Library
+  max-page-size: 50
+  # Duration: "14d", "336h" and "PT336H" are all accepted.
+  loan-period: 14d
+  featured-authors:
+    - Joshua Bloch
+    - Brian Goetz
+  report:
+    # The scheduled inventory job is off unless a profile or property turns it on.
+    enabled: false
+    interval: PT1M
+
+tutorial:
+  isbn:
+    # Our own auto-configuration (see autoconfig/IsbnAutoConfiguration).
+    enabled: true
+    verify-checksum: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # Only health and info are exposed over HTTP by default; we add our custom endpoint.
+        include: health,info,catalogstats
+  endpoint:
+    health:
+      # Show component details (db, diskSpace, catalog). Use "when-authorized" in production.
+      show-details: always
+  info:
+    env:
+      # Since Boot 2.6 the info.* properties are NOT published unless this is enabled.
+      enabled: true
+
+info:
+  app:
+    name: Book catalogue
+    description: Spring Boot 2.7 tutorial
+
+---
+# Multi-document YAML: this block only applies when the "seed" profile is active
+# (spring.config.activate.on-profile replaced spring.profiles in Boot 2.4).
+spring:
+  config:
+    activate:
+      on-profile: seed
+catalog:
+  seed: true

@@ -1,0 +1,32 @@
+# Spring AI 1.x tutorial: application settings.
+# Author: Animesh Kumar Dubey
+#
+# The "offline" profile registers the deterministic fake ChatModel and EmbeddingModel
+# (com.tutorials.springai1.fake.OfflineModelsConfiguration). It is the DEFAULT profile, so
+# `mvn spring-boot:run` and every test work without network access or API keys.
+spring:
+  application:
+    name: library-assistant-ai1
+  profiles:
+    # Used only when no profile is activated explicitly. To try a real model, add a provider
+    # starter to the pom and run with --spring.profiles.active=openai (or any non-offline profile).
+    default: offline
+  ai:
+    chat:
+      client:
+        # Auto-configure a ChatClient.Builder bean (true is the default; shown for discoverability).
+        enabled: true
+
+server:
+  # Override with --server.port=... when 8080 is taken.
+  port: 8080
+
+logging:
+  level:
+    # Set to DEBUG to see SimpleLoggerAdvisor print every request and response.
+    org.springframework.ai.chat.client.advisor: INFO
+
+# Example for a real provider (NOT used by the tutorial or its tests). With the OpenAI starter on
+# the classpath you would add, under a separate profile:
+#   spring.ai.openai.api-key: ${OPENAI_API_KEY}
+#   spring.ai.openai.chat.options.model: gpt-4o-mini   # 1.x keeps ".options" in the key

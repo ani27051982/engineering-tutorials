@@ -1,0 +1,11 @@
+[PREVIEW in Java 14, JEP 305] pattern matching for instanceof (1st preview)
+describe -> int 42 (value + 1)
+describe -> text of length 7
+describe -> int[] with 3 elements
+describe -> list of 2
+describe -> something else: 2.5
+describe -> something else: null
+isNonBlankText("  ") = false, isNonBlankText("x") = true
+doubled(21) = 42, doubled("21") = -1
+Money equals via pattern: true, vs String: false
+sumOfNumbers([1, "x", 2.9, 3L]) = 6

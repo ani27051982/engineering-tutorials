@@ -1,0 +1,8 @@
+== Files.lines / list / walk / find (Standard in Java 8) ==
+levels in logs/2014/app.log: {ERROR=1, INFO=2, WARN=1}
+Files.list(root): [logs, src]
+Files.walk(root) regular files: [logs/2014/app.log, logs/server.log, src/Main.java]
+Files.find(*.log): [logs/2014/app.log, logs/server.log]
+grep ERROR: [app.log: ERROR db down, server.log: ERROR timeout]
+BufferedReader.lines: [first, second, third]
+Files.lines on a missing file -> NoSuchFileException

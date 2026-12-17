@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Spring MVC 7 tutorial (spring/spring-mvc/spring-mvc-7).
+
+  Author: Animesh Kumar Dubey
+
+  What this module is:
+  * Plain Spring Framework 7.1 Web MVC (no Spring Boot) on Java 21. The book catalogue from
+    spring-mvc-5 and spring-mvc-6, rebuilt around what 7.0 and 7.1 added: API versioning,
+    HTTP service client groups, Jackson 3, JSpecify null safety, resilience annotations,
+    BeanRegistrar, the HTTP QUERY method, problem details for unhandled exceptions and
+    RestTestClient. One feature per package under src/main/java/com/tutorials/springmvc7.
+  * Jakarta EE 11: Servlet 6.1 (Tomcat 11), still a classic WAR booted by a
+    WebApplicationInitializer. An embedded Tomcat 11 is a TEST dependency only (integration tests
+    and `make run`).
+
+  Library versions follow what Spring Boot 4.2.0 manages (a combination the Spring team tests
+  together), with Spring Framework itself on the newer 7.1.1 patch.
+
+  Tests live in tests/ and are tagged "unit", "integration" or "regression"; the Makefile picks
+  one tag with -Dgroups=<tag>.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.tutorials</groupId>
+  <artifactId>spring-mvc-7</artifactId>
+  <version>1.0.0</version>
+  <packaging>war</packaging>
+  <name>Spring MVC 7: what Spring Framework 7.x added to Web MVC</name>
+
+  <properties>
+    <!-- Spring 7 keeps the Java 17 baseline (Java 25 recommended); this tutorial uses Java 21. -->
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+    <!-- Latest Spring Framework 7.x GA on Maven Central at the time of writing. -->
+    <spring.version>7.1.1</spring.version>
+    <!-- Tomcat 11 = Servlet 6.1, the Spring 7 minimum. -->
+    <tomcat.version>11.0.27</tomcat.version>
+    <!-- Jackson 3: new group id tools.jackson (annotations stay com.fasterxml.jackson). -->
+    <jackson.version>3.1.8</jackson.version>
+    <!-- JSpecify: the null-safety annotations Spring 7 itself is annotated with. -->
+    <jspecify.version>1.0.1</jspecify.version>
+    <junit.version>6.1.3</junit.version>
+    <mockito.version>5.24.0</mockito.version>
+    <assertj.version>3.27.7</assertj.version>
+    <json-path.version>3.0.0</json-path.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!-- Keeps every spring-* artifact on the same version. -->
+      <dependency>
+        <groupId>org.springframework</groupId>
+        <artifactId>spring-framework-bom</artifactId>
+        <version>${spring.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <!-- Jackson 3 BOM (note the group id: tools.jackson, not com.fasterxml.jackson). -->
+      <dependency>
+        <groupId>tools.jackson</groupId>
+        <artifactId>jackson-bom</artifactId>
+        <version>${jackson.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <!-- Spring MVC; spring-context (pulled in transitively) holds @Retryable/@ConcurrencyLimit. -->
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-webmvc</artifactId>
+    </dependency>
+    <!-- JSON via Jackson 3. Spring 7 detects it first; Jackson 2 support is deprecated. -->
+    <dependency>
+      <groupId>tools.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+    </dependency>
+    <!-- @NullMarked / @Nullable. Compile-time information only, no runtime behaviour. -->
+    <dependency>
+      <groupId>org.jspecify</groupId>
+      <artifactId>jspecify</artifactId>
+      <version>${jspecify.version}</version>
+    </dependency>
+    <!-- Servlet 6.1 API, provided by the container at runtime. -->
+    <dependency>
+      <groupId>jakarta.servlet</groupId>
+      <artifactId>jakarta.servlet-api</artifactId>
+      <version>6.1.0</version>
+      <scope>provided</scope>
+    </dependency>
+
+    <!-- ===================== test-only ===================== -->
+    <!-- MockMvc, MockMvcTester, RestTestClient (new in 7.0) and the TestContext framework. -->
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.tomcat.embed</groupId>
+      <artifactId>tomcat-embed-core</artifactId>
+      <version>${tomcat.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- JUnit 6 (Spring 7's baseline; the API is the familiar org.junit.jupiter one). -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.mockito</groupId>
+      <artifactId>mockito-junit-jupiter</artifactId>
+      <version>${mockito.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- AssertJ: required by MockMvcTester. -->
+    <dependency>
+      <groupId>org.assertj</groupId>
+      <artifactId>assertj-core</artifactId>
+      <version>${assertj.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- jsonPath(...) assertions in RestTestClient / MockMvc. -->
+    <dependency>
+      <groupId>com.jayway.jsonpath</groupId>
+      <artifactId>json-path</artifactId>
+      <version>${json-path.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- Spring 7.1 compares JSON with JsonUnit when it is on the classpath (JSONassert is no
+         longer maintained). Used by RestTestClient's .json(...) assertion. -->
+    <dependency>
+      <groupId>net.javacrumbs.json-unit</groupId>
+      <artifactId>json-unit-core</artifactId>
+      <version>5.1.1</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <testSourceDirectory>tests</testSourceDirectory>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.14.0</version>
+        <configuration>
+          <compilerArgs>
+            <arg>-Xlint:all,-processing,-serial</arg>
+            <!-- Parameter names for @PathVariable/@RequestParam without explicit names. -->
+            <arg>-parameters</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-war-plugin</artifactId>
+        <version>3.4.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.6</version>
+        <configuration>
+          <includes>
+            <include>**/*Test.java</include>
+          </includes>
+          <!-- Golden files are resolved relative to the module folder. -->
+          <workingDirectory>${project.basedir}</workingDirectory>
+          <trimStackTrace>false</trimStackTrace>
+          <!-- Same locale and time zone on every machine (golden files depend on them). -->
+          <argLine>-Duser.language=en -Duser.country=US -Duser.timezone=UTC</argLine>
+          <systemPropertyVariables>
+            <java.util.logging.config.file>${project.basedir}/tests/logging.properties</java.util.logging.config.file>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+      <plugin>
+        <!-- `make run`: forks a JVM running tests/support/DevServer (embedded Tomcat on :8080). -->
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.0</version>
+        <configuration>
+          <executable>${java.home}/bin/java</executable>
+          <classpathScope>test</classpathScope>
+          <arguments>
+            <argument>-classpath</argument>
+            <classpath/>
+            <argument>support.DevServer</argument>
+          </arguments>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

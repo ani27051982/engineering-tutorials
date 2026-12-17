@@ -1,0 +1,8 @@
+== Deprecate sun.misc.Unsafe memory-access methods (Java 23, JEP 471) ==
+getInt: forRemoval=true since=23
+compareAndSwapInt: forRemoval=true since=23
+allocateMemory: forRemoval=true since=23
+VarHandle.getAndAdd from 4 threads x 1000 = 4000
+VarHandle array CAS: [1, 99, 3] swapped=true second=false
+FFM off-heap sum(10, 20, 30) = 60
+--sun-misc-unsafe-memory-access=allow|warn|debug|deny

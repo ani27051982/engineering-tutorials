@@ -1,0 +1,10 @@
+{
+  "type" : "https://catalog.example.org/problems/validation",
+  "title" : "Bad Request",
+  "status" : 400,
+  "detail" : "Validation failure",
+  "instance" : "/api/books",
+  "errors" : {
+    "limit" : "must be less than or equal to 100"
+  }
+}

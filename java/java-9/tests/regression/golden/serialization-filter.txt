@@ -1,0 +1,7 @@
+== Serialization filters (JEP 290, Standard in Java 9) ==
+allow-list: <Order>;java.base/*;!*
+Order  -> accepted Order
+Gadget -> rejected (InvalidClassException)
+array of 1000 ints with maxarray=100 -> rejected (InvalidClassException)
+lambda filter on Order -> accepted Order [check Order depth=1]
+lambda filter on Gadget -> rejected (InvalidClassException) [check Gadget depth=1]

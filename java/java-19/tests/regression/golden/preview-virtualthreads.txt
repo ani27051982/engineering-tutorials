@@ -1,0 +1,7 @@
+[PREVIEW in Java 19, JEP 425] virtual threads
+lesson-vt virtual=true daemon=true priority=5
+lesson-pt virtual=false
+factory names: [worker-1, worker-2, worker-3]
+10000 tasks x 100 ms on virtual threads -> completed 10000
+setDaemon(false) on a virtual thread -> IllegalArgumentException
+thread locals: [a:alice, b:null]

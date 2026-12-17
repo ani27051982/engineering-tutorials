@@ -1,0 +1,11 @@
+== Sealed classes [PREVIEW in Java 16, JEP 397, second preview] ==
+parse("42") = Ok[value=42] -> ok 42
+parse(" 7 ") = Warning[value=7, message=stripped spaces] -> ok 7 (warning: stripped spaces)
+parse("x1") = Failure[error=not a number: x1] -> error: not a number: x1
+parse(null) = Failure[error=no input] -> error: no input
+ParseResult permits [Ok, Warning, Failure]
+Vehicle permits     [Car, Truck]
+Truck is sealed?    false (non-sealed)
+Car has 4 wheels
+Truck has 6 wheels
+TowTruck has 10 wheels

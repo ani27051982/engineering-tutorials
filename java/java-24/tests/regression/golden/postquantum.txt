@@ -1,0 +1,10 @@
+== Post-quantum ML-KEM (JEP 496) and ML-DSA (JEP 497), standard in Java 24 ==
+default ML-KEM parameter set: ML-KEM-768
+ML-KEM-512: ciphertext 768 bytes, shared secret 32 bytes, equal=true
+ML-KEM-768: ciphertext 1088 bytes, shared secret 32 bytes, equal=true
+ML-KEM-1024: ciphertext 1568 bytes, shared secret 32 bytes, equal=true
+default ML-DSA parameter set: ML-DSA-65, signature 3309 bytes
+verify original message: true
+verify tampered message: false
+ML-DSA-44 signature 2420 bytes
+ML-DSA-87 signature 4627 bytes

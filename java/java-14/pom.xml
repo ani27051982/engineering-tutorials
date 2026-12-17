@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Java 14 tutorial (java/java-14): the language and API features that Java 14 introduced,
+  one package per feature under src/main/java/com/tutorials/java14, each with a runnable demo.
+
+  Author: Animesh Kumar Dubey
+
+  Build notes:
+  * Compile and test with the JDK named in .java-version (CI does exactly that). The release
+    flag below makes javac reject any API newer than Java 14, so the examples really are Java 14.
+  * Production code uses only the JDK. Tests use JUnit 5 and live under tests/, tagged
+    "unit", "integration" or "regression"; the Makefile picks one tag with -Dgroups=<tag>.
+  * Preview features (if this version has any) are compiled and run with enable-preview; that
+    only works on exactly this JDK, which is why every folder pins its own version.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.tutorials</groupId>
+  <artifactId>java-14</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+  <name>Java 14: what this release added</name>
+
+  <properties>
+    <!-- Java 8 has no release flag: java-8 uses maven.compiler.source/target 1.8 instead. -->
+    <maven.compiler.release>14</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <junit.version>5.11.4</junit.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <testSourceDirectory>tests</testSourceDirectory>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+        <configuration>
+          <compilerArgs>
+            <arg>-Xlint:all</arg>
+            <!-- Java 14 has preview examples (see README "Previews in this release"); javac only
+                 accepts this flag together with release 14, so this module needs exactly JDK 14. -->
+            <arg>--enable-preview</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.2</version>
+        <configuration>
+          <includes>
+            <include>**/*Test.java</include>
+          </includes>
+          <!-- Golden files and helper sources are read relative to the module folder. -->
+          <workingDirectory>${project.basedir}</workingDirectory>
+          <trimStackTrace>false</trimStackTrace>
+          <!-- Classes compiled with enable-preview only load in a JVM started with it too.
+               ShowCodeDetailsInExceptionMessages turns on JEP 358's helpful NullPointerException
+               messages, which are OFF by default in Java 14 (on by default from Java 15). -->
+          <argLine>--enable-preview -XX:+ShowCodeDetailsInExceptionMessages</argLine>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

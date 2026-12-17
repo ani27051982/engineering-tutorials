@@ -1,0 +1,8 @@
+== Optional additions (Standard in Java 9) ==
+lookup(k1) = Optional[from-cache] after trying [cache]
+lookup(k2) = Optional[from-db] after trying [cache, db]
+lookup(k3) = Optional[default] after trying [cache, db]
+lookup(x) = Optional.empty after trying [cache, db]
+ifPresentOrElse: got a / nothing
+flatMap(Optional::stream): [from-cache, from-db]
+OptionalInt.stream().sum(): 5 / 0

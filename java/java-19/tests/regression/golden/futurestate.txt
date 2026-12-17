@@ -1,0 +1,10 @@
+[STANDARD in Java 19, API] Future.state/resultNow/exceptionNow + ExecutorService.close
+pool task -> SUCCESS fast
+pool task -> FAILED IllegalStateException: task failed
+pool task -> SUCCESS also fine
+new CompletableFuture -> RUNNING
+resultNow() on a running future -> IllegalStateException
+after complete("done") -> SUCCESS done
+after cancel(true) -> CANCELLED
+FutureTask after run() -> SUCCESS 42
+sum of successful results = 42

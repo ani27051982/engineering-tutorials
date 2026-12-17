@@ -1,0 +1,6 @@
+{
+  "status" : 404,
+  "error" : "Not Found",
+  "message" : "No book with id 99",
+  "path" : "/api/books/99"
+}

@@ -1,0 +1,12 @@
+== Collectors (JEP 107, Standard in Java 8) ==
+countByRegion:      {east=1, north=3, south=2}
+productsByRegion:   {east=[lamp], north=[book, lamp, pen], south=[book, pen]}
+revenueByProduct:   {book=60.0, lamp=90.0, pen=21.0}
+partition > 20.0:   {false=[pen, pen], true=[book, lamp, book, lamp]}
+joining:            {book | lamp | pen}
+toMap with merge:   {book=5, lamp=3, pen=14}
+toMap without merge: IllegalStateException (duplicate key)
+collectingAndThen:  [east, north, south]
+revenue stats:      count=6 sum=171.0 min=6.0 max=60.0
+two-level grouping: {east={lamp=1}, north={book=2, lamp=2, pen=10}, south={book=3, pen=4}}
+indexByLength:      {1=a, 2=bb, 3=ccc}

@@ -1,0 +1,9 @@
+== Unmodifiable copies: List/Set/Map.copyOf, Collectors.toUnmodifiable* (Standard in Java 10) ==
+article keeps its own copy: var arrives [java, jdk10]
+article.tags().add -> UnsupportedOperationException
+after source.add: view=[a, b] copy=[a]
+copyOf(List.of) same instance: true, copyOf(ArrayList) same instance: false
+Set.copyOf[x, y, x] -> [x, y], Map.copyOf -> {one=1, two=2}
+List.copyOf([a, null]) -> NullPointerException
+list=[GO, JAVA, C, RUST] set=[1, 2, 4] map={1=c, 2=go, 4=java+rust}
+toUnmodifiableMap with duplicate key, no merge -> IllegalStateException

@@ -1,0 +1,9 @@
+== Implicitly declared classes and instance main methods [PREVIEW in Java 23 (third preview), JEP 477] ==
+run: java --enable-preview --source 23 samples/implicitclasses/Greetings.java Ada Duke
+implicitly added:
+  import static java.io.IO.*;     println, print, readln (new in 23)
+  import module java.base;        List, Map, Path, Stream, ... (new in 23)
+  final class <FileName> { ... }  fields and methods become members
+launch protocol:
+  1. main(String[] args)  static or instance, not private
+  2. main()               static or instance, not private

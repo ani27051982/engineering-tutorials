@@ -1,0 +1,28 @@
+{
+  "$schema" : "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties" : false,
+  "properties" : {
+    "author" : {
+      "description" : "Author full name",
+      "type" : "string"
+    },
+    "genre" : {
+      "description" : "Genre in lower case",
+      "type" : "string"
+    },
+    "reason" : {
+      "description" : "One sentence explaining why this book fits",
+      "type" : "string"
+    },
+    "title" : {
+      "description" : "Title exactly as in the catalogue",
+      "type" : "string"
+    },
+    "year" : {
+      "description" : "Year of first publication",
+      "type" : "integer"
+    }
+  },
+  "required" : [ "title", "author", "year", "genre", "reason" ],
+  "type" : "object"
+}

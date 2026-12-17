@@ -1,0 +1,4 @@
+# Registers the tutorial resolver with ServiceLoader (JEP 418, Java 18).
+# Author: Animesh Kumar Dubey
+# A JVM that has this folder on its class path uses the provider for every InetAddress look-up.
+com.tutorials.java18.inetaddressresolver.TutorialResolverProvider

@@ -1,0 +1,6 @@
+{
+  "detail" : "Invalid API version: '3.0.0'.",
+  "instance" : "/api/books/1",
+  "status" : 400,
+  "title" : "Bad Request"
+}

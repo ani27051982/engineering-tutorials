@@ -1,0 +1,9 @@
+== Stream.toList() and mapMulti (Java 16) ==
+upperCase([a, b])         = [A, B]
+toList() result is unmodifiable: add -> UnsupportedOperationException
+Stream.of(a, null, b).toList() = [a, null, b]
+Collectors.toUnmodifiableList() with null -> NullPointerException
+flatten([1, [2, [3, 4]], "x", [5]]) = [1, 2, 3, 4, 5]
+explodeOrders([pen:2, cup:1, box:0]) = [pen, pen, cup]
+digitSum([123, 45])       = 15
+plusMinus(3)              = [1, -1, 2, -2, 3, -3]

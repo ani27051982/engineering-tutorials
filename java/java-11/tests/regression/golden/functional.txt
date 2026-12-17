@@ -1,0 +1,7 @@
+[STANDARD in Java 11] Optional.isEmpty, Predicate.not, toArray(IntFunction), asMatchPredicate
+ada is called Countess
+bob has no nickname
+filter(not(String::isBlank)) on [a, "", "  ", b] = [a, b]
+toArray(String[]::new) = [x, y, z] of type String[]
+asMatchPredicate(\d+) keeps [123, 7] of [123, 12a, abc, 7]
+asPredicate(\d+)      keeps [123, 12a, 7] of [123, 12a, abc, 7]

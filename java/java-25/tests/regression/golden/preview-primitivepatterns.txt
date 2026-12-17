@@ -1,0 +1,9 @@
+== Primitive types in patterns [PREVIEW in Java 25, JEP 507] ==
+42 instanceof byte   -> byte 42
+300 instanceof byte  -> not a byte
+3.0 instanceof int   -> int 3
+3.5 instanceof int   -> not an int
+1e10 instanceof int  -> not an int
+switch (long): 0 -> empty, 1 -> one byte, 500 -> 500 bytes, 4096 -> 4 KiB
+switch (boolean): on/off
+JsonNumber(7.0) -> integer 7, JsonNumber(7.25) -> decimal 7.25

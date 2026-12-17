@@ -1,0 +1,6 @@
+== VarHandles (JEP 193) and Thread.onSpinWait (JEP 285), Standard in Java 9 ==
+4 threads x 25000 getAndAdd = 100000
+release/acquire publication saw 42
+compareAndSet(0, 5)=true, compareAndSet(0, 6)=false, value=5
+cas(1,20->21)=true, cas(2,99->100)=false, getAndAdd(0,+5) returned 10, array=[15, 21, 30]
+varType=int, coordinates=[Counter], supports CAS: true

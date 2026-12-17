@@ -1,0 +1,7 @@
+== Unicode locale extensions cu/fw/rg/tz (JEP 314, Standard in Java 10) ==
+currency en-US=USD, en-US-u-cu-eur=EUR, en-US-u-rg-gbzzzz=GBP
+NumberFormat currency de-DE-u-cu-usd=USD
+first day en-US=SUNDAY, en-US-u-fw-mon=MONDAY, en-US-u-rg-gbzzzz=MONDAY
+localizedBy zone en-US=(none), en-US-u-tz-uslax=America/Los_Angeles
+localizedBy zero digit en=U+0030, en-u-nu-thai=U+0E50
+Locale.Builder with keywords: en-US-u-cu-eur-fw-mon

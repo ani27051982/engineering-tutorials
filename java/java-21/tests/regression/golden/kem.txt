@@ -1,0 +1,6 @@
+== Key Encapsulation Mechanism API (standard in Java 21, JEP 452) ==
+algorithm: DHKEM over X25519
+encapsulation length = 32 bytes
+shared key length = 32 bytes, algorithm Generic
+both sides agree: true
+AES-GCM with the shared key: hello KEM

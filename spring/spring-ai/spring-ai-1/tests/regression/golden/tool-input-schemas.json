@@ -1,0 +1,50 @@
+{
+  "checkAvailability" : {
+    "$schema" : "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties" : false,
+    "properties" : {
+      "title" : {
+        "description" : "Full or partial book title",
+        "type" : "string"
+      }
+    },
+    "required" : [ "title" ],
+    "type" : "object"
+  },
+  "findBooksByAuthor" : {
+    "$schema" : "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties" : false,
+    "properties" : {
+      "author" : {
+        "description" : "Author name or surname",
+        "type" : "string"
+      }
+    },
+    "required" : [ "author" ],
+    "type" : "object"
+  },
+  "lateFee" : {
+    "$schema" : "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties" : false,
+    "properties" : {
+      "daysLate" : {
+        "format" : "int32",
+        "type" : "integer"
+      }
+    },
+    "required" : [ "daysLate" ],
+    "type" : "object"
+  },
+  "reserveBook" : {
+    "$schema" : "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties" : false,
+    "properties" : {
+      "title" : {
+        "description" : "Full or partial book title",
+        "type" : "string"
+      }
+    },
+    "required" : [ "title" ],
+    "type" : "object"
+  }
+}

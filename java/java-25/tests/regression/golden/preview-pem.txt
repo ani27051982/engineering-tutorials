@@ -1,0 +1,10 @@
+== PEM encodings of cryptographic objects [PREVIEW in Java 25, JEP 470] ==
+-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=
+-----END PUBLIC KEY-----
+decoded back equals original: true
+private key PEM first line: -----BEGIN PRIVATE KEY-----
+encrypted PEM first line: -----BEGIN ENCRYPTED PRIVATE KEY-----
+decrypts to the same key: true
+generated EC key round trip: EC equal=true
+unknown type decodes to PEMRecord: type=TUTORIAL NOTE content=hello pem leadingData=leading text

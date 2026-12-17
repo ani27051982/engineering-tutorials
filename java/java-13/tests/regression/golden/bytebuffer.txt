@@ -1,0 +1,9 @@
+[STANDARD in Java 13] ByteBuffer absolute bulk get/put and slice(index, length)
+position before = 3
+get(6, byte[7]) = payload
+after put(0, "hdr"): hdrDERpayload!
+position after  = 3 (unchanged)
+slice(6, 7): position=0 limit=7 capacity=7
+writing through the slice changes the original: hdrDERPayload!
+Java 12 style read gives the same bytes: true
+get(10, byte[10]) past the limit -> IndexOutOfBoundsException

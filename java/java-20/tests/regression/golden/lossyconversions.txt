@@ -1,0 +1,6 @@
+[TOOLING in Java 20] javac -Xlint:lossy-conversions (implicit narrowing in compound assignments)
+byte 10 += 300      -> 54 (310 wrapped around)
+byte 10 += 100      -> 110 (fits)
+int 0 += 0.99 x3    -> 0 (fractions dropped)
+in cents, rounded   -> 297
+short 300 *= 300    -> 24464 (90000 overflowed)

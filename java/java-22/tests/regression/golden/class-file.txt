@@ -1,0 +1,5 @@
+== Class-File API [PREVIEW in Java 22, JEP 457] ==
+generated class: generated/Calculator
+methods: [answer ()I, add (II)I]
+loaded and called: answer()=42 add(20,22)=42
+public methods of ClassFileExample: [className, demo, generateCalculator, loadAndRun, main, methods, ownPublicMethods]

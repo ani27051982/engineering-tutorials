@@ -1,0 +1,10 @@
+== Core API changes (Java 23) ==
+Instant.until(Instant) = PT1H30M5S
+reversed = PT-1H-30M-5S
+algorithms in java.base: [L64X128MixRandom=true, Xoshiro256PlusPlus=true, NoSuchAlgo=false]
+jdk.random module removed: true
+seeding SecureRandom -> UnsupportedOperationException (Java 21/22 ignored the seed)
+parse "1,234": lenient=1234 strict=1234
+parse "1,234abc": lenient=1234 strict=ParseException at index 5
+parse "12,34": lenient=1234 strict=ParseException at index 4
+seeded L64X128MixRandom(42) twice: 398 == 398

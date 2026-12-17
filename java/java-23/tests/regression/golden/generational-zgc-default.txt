@@ -1,0 +1,6 @@
+== ZGC generational mode by default (Java 23, JEP 474, JVM) ==
+-XX:+UseZGC                      Java 21: non-generational | Java 23: generational
+-XX:+UseZGC -XX:+ZGenerational   Java 21: generational     | Java 23: generational
+-XX:+UseZGC -XX:-ZGenerational   Java 21: non-generational | Java 23: non-generational (deprecated, warns)
+[ZGC Major Cycles, ZGC Minor Cycles] -> generational ZGC
+[ZGC Cycles, ZGC Pauses] -> non-generational ZGC

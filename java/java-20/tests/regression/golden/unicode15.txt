@@ -1,0 +1,6 @@
+[STANDARD in Java 20] Unicode 15.0 support
+U+11F04 script=KAWI block=KAWI letter=true defined=true
+U+1E4D0 script=NAG_MUNDARI block=NAG_MUNDARI letter=true defined=true
+U+31350 script=HAN block=CJK_UNIFIED_IDEOGRAPHS_EXTENSION_H letter=true defined=true
+\p{IsKawi}+ matches two Kawi letters = true
+\p{IsKawi}+ matches "abc" = false

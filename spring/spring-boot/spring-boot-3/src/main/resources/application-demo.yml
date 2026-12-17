@@ -1,0 +1,10 @@
+# "demo" profile (make run): seeds sample books and serves the fake pricing service.
+# Author: Animesh Kumar Dubey
+catalog:
+  name: Demo Library
+  seed: true
+logging:
+  structured:
+    format:
+      # Structured JSON logs on the console with our own formatter (try "ecs" or "logstash" too).
+      console: com.tutorials.springboot3.logging.CatalogLogFormatter

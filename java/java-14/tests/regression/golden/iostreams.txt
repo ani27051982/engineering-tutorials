@@ -1,0 +1,4 @@
+[STANDARD in Java 14] PrintStream.writeBytes(byte[]) needs no try/catch
+bytes in: 7, bytes out: 7 (copied as they are)
+writeBytes to this stream: raw line
+failure is flagged by checkError(): true

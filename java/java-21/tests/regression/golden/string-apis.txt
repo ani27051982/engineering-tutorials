@@ -1,0 +1,11 @@
+== New String / StringBuilder methods (Java 21) ==
+indexOfWithin("hello world", 'o', 5) = 4
+indexOfWithin("hello world", 'w', 5) = -1
+"hello".indexOf("lo", 0, 5) = 3
+indexOf with end past the string -> StringIndexOutOfBoundsException
+tokenize("12+3*4-5") = [12, +, 3, *, 4, -, 5]
+old split loses them: [12, 3, 4, 5]
+splitKeepingSeparators("a,b;;c") = [a, ,, b, ;, , ;, c]
+"a,b;;c".splitWithDelimiters("[,;]", 2) = [a, ,, b;;c]
+border(5) = +-----+
+repeatSequence("ab", 3) = ababab

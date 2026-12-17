@@ -1,0 +1,12 @@
+== Optional (JEP 109, Standard in Java 8) ==
+findUser(1) present: true, findUser(9) present: false
+nickname of 1: COUNTESS
+nickname of 2: (no nickname)
+nickname of 9: (no user)
+port "9090" -> 9090, "abc" -> 8080, "70000" -> 8080, null -> 8080
+orElse computed default 1x, orElseGet 0x
+orElseThrow: no user with id 9
+ifPresent(1): 'Hello, Ada', ifPresent(9): ''
+Optional.of(null) -> NullPointerException (use ofNullable)
+Optional.empty().get() -> NoSuchElementException: No value present
+max(3,9,4) = OptionalInt[9], max() = OptionalInt.empty

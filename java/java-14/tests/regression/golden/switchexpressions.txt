@@ -1,0 +1,11 @@
+[STANDARD in Java 14, JEP 361] switch expressions (no --enable-preview needed)
+SECOND: price=1200 fare(100km)=2200 perks=[]
+FIRST: price=2900 fare(100km)=5400 perks=[lounge]
+SLEEPER: price=4500 fare(100km)=7000 perks=[lounge]
+STAFF: price=0 fare(100km)=0 perks=[lounge, any train]
+GET -> safe
+PATCH -> idempotent-ish
+POST -> unsafe
+TRACE -> unknown
+fareInCents(FIRST, -1) threw: distance must be >= 0, was -1
+switch on null still throws NullPointerException

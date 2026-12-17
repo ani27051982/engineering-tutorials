@@ -183,3 +183,23 @@ Playwright suite relies on, `logic.md` for the shared logic and `api.md` for
 the NestJS API. Edit shared logic in `frontend/shared/`, never in a project's
 copy, then run `make -C frontend fixtures`; CI fails if any copy is stale.
 Each version folder uses the Node.js major in its `.nvmrc`.
+
+## 8. Java versions and Spring
+
+`java/java-<N>` (8 to 26) and `spring/<product>/<product>-<major>` follow the same test
+conventions as the Java projects above (Maven, JUnit 5 tags, `tests/unit|integration|regression`,
+the four Makefile targets) with three additions:
+
+* every folder has a `.java-version` with the Java major it needs, and CI installs exactly that
+  JDK (`.github/workflows/java-versions.yml`, `.github/workflows/spring.yml`);
+* every example class has a deterministic `demo(PrintStream)` and a `main`; the regression suite
+  compares each demo, or each golden HTTP response, with `tests/regression/golden/` (`make golden`
+  rewrites them; review the diff);
+* a feature that is preview, incubator or JVM-only in that release says so in its Javadoc, its
+  README row and its demo output, and lives in its own package. Never mark a feature as covered
+  by code if the README only documents it.
+
+Every file carries the author line (`@author Animesh Kumar Dubey` in Javadoc, `Author: Animesh
+Kumar Dubey` in READMEs, poms, Makefiles and YAML), and the examples are commented as teaching
+material: what each step does and why. Spring AI tests never call a real model: use the fake
+`ChatModel` and `EmbeddingModel` beans.

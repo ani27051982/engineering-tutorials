@@ -1,0 +1,14 @@
+[PREVIEW in Java 19, JEP 405] record patterns
+sumIfPoint(Point(3,4)) = 7
+sumIfPoint("text") = 0
+sumIfPoint(null) = 0 (null never matches)
+upperLeftColor(rectangle) = RED at (1,5)
+area(rectangle) = 12
+quadrant(Point[x=0, y=0]) = origin
+quadrant(Point[x=2, y=3]) = first quadrant
+quadrant(Point[x=-2, y=3]) = second quadrant
+quadrant(Point[x=1, y=-1]) = elsewhere (1,-1)
+quadrant(ColoredPoint[point=Point[x=5, y=5], color=GREEN]) = GREEN first quadrant
+quadrant(nope) = not a point
+lengthOfBoxedString(Box("record")) = 6
+lengthOfBoxedString(Box(null)) = -1

@@ -1,0 +1,7 @@
+[STANDARD in Java 12] CompletableFuture.exceptionallyAsync / exceptionallyCompose(Async)
+withDefault(7)   = primary:7
+withDefault(-1)  = default (unknown id -1)
+withFallback(7)  = primary:7
+withFallback(-3) = fallback:3
+Java 8 style(-3) = fallback:3
+withFailingFallback(-1) failed: fallback down too

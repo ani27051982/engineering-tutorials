@@ -1,0 +1,11 @@
+== Small API additions in Java 26 ==
+Duration.MAX = 9223372036854775807 s + 999999999 ns
+Duration.MIN = -9223372036854775808 s
+deadline(start, 30 s) = 2026-03-17T00:00:30Z
+deadline(start, Duration.MAX) is Instant.MAX: true
+deadline(start, Duration.MIN) is Instant.MIN: true
+UUID.ofEpochMillis: version=7, variant=2, timestamp back=2026-03-17T00:00:00Z
+v7 ids sort by time: [0, 1, 2]
+Process in try-with-resources: exit=0, alive after close=false
+switch on ByteOrder.BIG_ENDIAN: big-endian (network order)
+MemoryMXBean.getTotalGcCpuTime() gives nanoseconds or -1: true

@@ -1,0 +1,11 @@
+== Record patterns (standard in Java 21, JEP 440) ==
+manhattanLength(Line[start=Point[x=1, y=2], end=Point[x=4, y=6]]) = 7
+manhattanLength("text") = -1
+line with null start -> -1 (pattern fails, no NPE)
+upperLeftColor(rect) = RED at (0,10)
+box of text "hi"
+box of a number 7
+box of a big number 700
+box of Double
+box of nothing
+sumOfX([Point(1,1), Line((2,0),(3,0)), "x"]) = 6

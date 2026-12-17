@@ -1,0 +1,8 @@
+[JVM feature in Java 14, JEP 358] helpful NullPointerException messages
+ShowCodeDetailsInExceptionMessages = true (off by default in 14, on from 15)
+order.customer.name       -> Cannot read field "name" because "order.customer" is null
+customer.nickname().length() -> Cannot invoke "String.length()" because the return value of "com.tutorials.java14.helpfulnpe.HelpfulNullPointerExample$Customer.nickname()" is null
+values[0]                 -> Cannot load from int array because "values" is null
+customer.name = ...       -> Cannot assign field "name" because "customer" is null
+int i = (Integer) null    -> Cannot invoke "java.lang.Integer.intValue()" because "boxed" is null
+explicit requireNonNull   -> order id

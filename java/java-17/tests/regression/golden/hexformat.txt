@@ -1,0 +1,17 @@
+== HexFormat (Java 17) ==
+HexFormat.of().formatHex(mac) = 001a2b3c4d5e
+macAddress(mac)               = 00:1A:2B:3C:4D:5E
+parseMac("de:ad:be:ef:00:01") = [-34, -83, -66, -17, 0, 1]
+cArray("Hi!")                 = 0x48, 0x69, 0x21
+int32(255)                    = 000000ff
+int32(-1)                     = ffffffff
+toHexDigits((byte) 10)        = 0a
+toHexDigits(0xCAFEL, 4)       = CAFE
+parseInt32("7fffffff")        = 2147483647
+isHexDigit('g')               = false
+parseHex("abc") (odd length)  -> IllegalArgumentException
+dump("HexFormat is in java.util!"):
+0000  48 65 78 46 6f 72 6d 61  |HexForma|
+0008  74 20 69 73 20 69 6e 20  |t is in |
+0010  6a 61 76 61 2e 75 74 69  |java.uti|
+0018  6c 21                    |l!|

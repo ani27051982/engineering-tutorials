@@ -1,0 +1,8 @@
+== String.join / StringJoiner (JEP 109, Standard in Java 8) ==
+String.join(", ", varargs) = red, green, blue
+String.join("/", list) = usr/local/bin
+StringJoiner = [x, y], empty = EMPTY
+StringJoiner.merge = {apple, pear, kale+leek}
+Collectors.joining non-blank = a,b,c
+null element = a-null-c
+length of joiner = 5

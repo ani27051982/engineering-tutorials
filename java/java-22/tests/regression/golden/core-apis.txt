@@ -1,0 +1,8 @@
+== Core API additions (Java 22) ==
+Class.forPrimitiveName("int") = int
+Class.forPrimitiveName("void") = void
+Class.forPrimitiveName("Integer") = null
+UTF_32BE bytes of "A\uD83D\uDE00" (2 code points) = 8
+equiDoubles(0, 1, true, false) 1000 values in range: true
+Unicode 15.1 block of U+2EBF0 = CJK_UNIFIED_IDEOGRAPHS_EXTENSION_I
+ROOT era of 2024-01-01 = CE, of year -5 = BCE

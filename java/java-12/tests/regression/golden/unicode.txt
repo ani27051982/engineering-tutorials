@@ -1,0 +1,4 @@
+[STANDARD in Java 12] Unicode 11 character data
+U+1F970 defined=true name=SMILING FACE WITH SMILING EYES AND THREE HEARTS
+U+1F9B0 defined=true name=EMOJI COMPONENT RED HAIR
+U+1C90 defined=true name=GEORGIAN MTAVRULI CAPITAL LETTER AN upperCase=true

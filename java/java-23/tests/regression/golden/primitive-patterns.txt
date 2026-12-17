@@ -1,0 +1,21 @@
+== Primitive types in patterns, instanceof and switch [PREVIEW in Java 23, JEP 455] ==
+narrowest(100) = byte 100
+narrowest(1000) = short 1000
+narrowest(100000) = int 100000
+narrowest(-129) = short -129
+16777216 instanceof float = true
+16777217 instanceof float = false (needs 25 bits)
+exactInt(42.0) = int 42
+exactInt(42.5) = not an exact int: 42.5
+exactInt(3.0e10) = not an exact int: 3.0E10
+classifyId(0) = zero (reserved)
+classifyId(2) = system id 2
+classifyId(-5) = invalid (negative)
+classifyId(9000000000) = user id 9000000000
+onOff(true) = on, onOff(false) = off
+temperature(-3.5) = freezing
+temperature(18.0) = mild
+temperature(31.2) = hot
+temperature(NaN) = no reading
+describe(Reading(20.0)) = whole 20
+describe(Reading(20.5)) = fraction 20.5

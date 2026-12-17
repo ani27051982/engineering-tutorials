@@ -1,0 +1,10 @@
+{
+  "detail" : "Invalid request",
+  "errors" : {
+    "question" : "must not be blank"
+  },
+  "instance" : "/api/assistant/ask",
+  "status" : 400,
+  "title" : "Bad Request",
+  "type" : "about:blank"
+}

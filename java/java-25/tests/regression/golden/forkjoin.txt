@@ -1,0 +1,5 @@
+== ForkJoinPool as ScheduledExecutorService, submitWithTimeout (Java 25) ==
+schedule(() -> "tick", 50 ms) -> tick
+submitWithTimeout(work 10 ms, timeout 5 s)   -> done
+submitWithTimeout(work 5 s, timeout 50 ms)   -> cancelled
+timeout action t.complete("cached value")    -> cached value

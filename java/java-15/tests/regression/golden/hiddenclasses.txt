@@ -1,0 +1,9 @@
+== Hidden classes (JEP 371, standard in Java 15) ==
+GreeterTemplate.class.isHidden() = false
+hidden.isHidden()                = true
+hidden name starts with template name + '/': true
+same bytes defined twice -> distinct classes: true
+Class.forName(hidden name) finds it: false
+Class.forName(template name) finds it: true
+hidden class says: hello from a class with isHidden()=true
+a lambda's class is hidden too: true

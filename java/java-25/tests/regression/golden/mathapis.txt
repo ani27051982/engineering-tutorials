@@ -1,0 +1,8 @@
+== Math.powExact / unsignedPowExact / unsignedMultiplyExact (Java 25) ==
+powExact(3, 19)            = 1162261467
+powExact(3, 20)            = ArithmeticException  (3^20 > Integer.MAX_VALUE)
+(int) Math.pow(3, 20)      = 2147483647  (silently clamped)
+unsignedPowExact(2, 31)    = 2147483648
+unsignedPowExact(2, 32)    = ArithmeticException
+unsignedMultiplyExact(65536, 65535) = 4294901760
+unsignedMultiplyExact(65536, 65536) = ArithmeticException

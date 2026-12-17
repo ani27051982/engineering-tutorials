@@ -1,0 +1,7 @@
+[INCUBATOR in Java 20, JEP 429] scoped values (jdk.incubator.concurrent.ScopedValue)
+handle(alice, login) = alice did login (request none)
+with request id      = alice did checkout (request r-42)
+outside a binding    = isBound=false, get() -> NoSuchElementException
+rebinding            = alice|system|alice
+structured subtasks  = subtask 1 sees bob, subtask 2 sees bob
+plain thread         = plain thread sees a binding: false

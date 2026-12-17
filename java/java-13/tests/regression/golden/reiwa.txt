@@ -1,0 +1,6 @@
+[STANDARD in Java 13] JapaneseEra.REIWA and Unicode 12.1
+2019-04-30 -> era Heisei, year 31
+2019-05-01 -> era Reiwa, year 1
+JapaneseEra.REIWA.getValue() = 3, English name = Reiwa
+format(2020-01-15) = Reiwa 2-01-15
+U+32FF defined=true name=SQUARE ERA NAME REIWA

@@ -1,0 +1,13 @@
+[STANDARD in Java 11] new String methods
+"".isBlank() = true, " \t\n".isBlank() = true, " a ".isBlank() = false
+"a\nb\r\nc\n".lines() = [a, b, c]
+text                = [<EM> hello<TAB><EM>]
+text.trim()         = [<EM> hello<TAB><EM>]  (EM SPACE survives)
+text.strip()        = [hello]
+text.stripLeading() = [hello<TAB><EM>]
+text.stripTrailing()= [<EM> hello]
+"ab".repeat(3) = ababab, "ab".repeat(0) = ""
++---------+
+| Java 11 |
++---------+
+Character.toString(0x1F600).length() = 2 (one emoji = two UTF-16 chars)

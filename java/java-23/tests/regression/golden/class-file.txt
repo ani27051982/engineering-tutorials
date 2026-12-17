@@ -1,0 +1,6 @@
+== Class-File API [PREVIEW in Java 23 (second preview), JEP 466] ==
+generated class: generated/Calculator
+methods: [answer ()I, add (II)I, twice (I)I]
+verification errors: 0
+after dropping add: [answer ()I, twice (I)I]
+loaded and called: answer()=42 add(20,22)=42 twice(22)=44

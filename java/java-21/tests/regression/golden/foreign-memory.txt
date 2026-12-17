@@ -1,0 +1,6 @@
+== Foreign Function & Memory API [PREVIEW in Java 21 (third preview), JEP 442; final in Java 22] ==
+strlen("Hello, FFM") via C = 10
+sumOffHeap(1..5) = 15
+struct: point(3, 4) in 8 bytes
+use after close -> IllegalStateException (memory already freed)
+read 8 bytes from 4 -> IndexOutOfBoundsException

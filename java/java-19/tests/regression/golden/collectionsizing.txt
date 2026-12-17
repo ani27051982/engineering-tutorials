@@ -1,0 +1,10 @@
+[STANDARD in Java 19, API] HashMap.newHashMap / HashSet.newHashSet & co.
+expected  12 entries: new HashMap<>(12) -> capacity  16 (resizes after  12) | newHashMap(12) -> capacity  16 (resizes after  12)
+expected  13 entries: new HashMap<>(13) -> capacity  16 (resizes after  12) | newHashMap(13) -> capacity  32 (resizes after  24)
+expected  96 entries: new HashMap<>(96) -> capacity 128 (resizes after  96) | newHashMap(96) -> capacity 128 (resizes after  96)
+expected  97 entries: new HashMap<>(97) -> capacity 128 (resizes after  96) | newHashMap(97) -> capacity 256 (resizes after 192)
+expected 100 entries: new HashMap<>(100) -> capacity 128 (resizes after  96) | newHashMap(100) -> capacity 256 (resizes after 192)
+wordCounts = {be=2, not=1, or=1, to=2}
+distinctInOrder = [to, be, or, not]
+HashSet.newHashSet(0) still grows: [1]
+HashMap.newHashMap(-1) -> IllegalArgumentException

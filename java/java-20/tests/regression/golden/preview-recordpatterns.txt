@@ -1,0 +1,17 @@
+[PREVIEW in Java 20, JEP 432 (2nd preview)] record patterns
+manhattanLength(Line[from=Point[x=1, y=1], to=Point[x=4, y=5]]) = 7
+manhattanLength("text") = -1
+shout(Box("java")) = JAVA! (Box(var s) inferred as Box<String>)
+shout(Box(null)) = (empty box)
+person(Box(Pair("Ada", 36))) = Ada is 36
+classify(Line[from=Point[x=2, y=2], to=Point[x=2, y=2]]) = a degenerate line
+classify(Line[from=Point[x=0, y=0], to=Point[x=0, y=9]]) = a vertical line
+classify(Line[from=Point[x=0, y=3], to=Point[x=7, y=3]]) = a horizontal line
+classify(Line[from=Point[x=1, y=1], to=Point[x=4, y=5]]) = a slanted line
+classify(Point[x=5, y=6]) = a point at 5,6
+classify(Box[content=hi]) = a box with the text hi
+classify(Box[content=42]) = a box with 42
+classify(3.5) = something else
+for (Point(var x, var y) : points) sum of x*y = 44
+pairs = [a=1, b=2]
+loop over a list containing null -> MatchException (cause NullPointerException)

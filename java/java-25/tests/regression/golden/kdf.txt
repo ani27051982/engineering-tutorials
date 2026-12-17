@@ -1,0 +1,7 @@
+== Key Derivation Function API (JEP 510, standard in Java 25) ==
+HKDF-SHA256 RFC 5869 case 1 OKM = 3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865
+matches the RFC: true
+extract-only PRK                = 077709362c2e32df0ddc3f0dc47bba6390b6c73bb50f9c3122ec844ad7c2b3e5
+extract + expand separately equal: true
+deriveKey("AES") -> algorithm AES, 256 bits
+length 255*32+1 rejected: InvalidAlgorithmParameterException

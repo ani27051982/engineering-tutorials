@@ -1,0 +1,11 @@
+[PREVIEW in Java 13, JEP 355] text blocks (1st preview)
+{
+  "name": "Java 13",
+  "preview": ["text blocks", "switch expressions"]
+}
+json() equals the old concatenation: true
+sql() = SELECT id, name\nFROM customers\nWHERE country = 'IN'
+indentedByDelimiter() =   first\n  second\n
+withEscapes() = tab:<TAB>here\nquote: """\noctal space at end:<SP>\n
+empty().isEmpty() = true
+text blocks are ordinary Strings: String, interned like literals: true

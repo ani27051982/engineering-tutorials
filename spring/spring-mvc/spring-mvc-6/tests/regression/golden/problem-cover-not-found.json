@@ -1,0 +1,8 @@
+{
+  "type" : "https://catalog.example.org/problems/cover-not-found",
+  "title" : "Cover not found",
+  "status" : 404,
+  "detail" : "Book 3 has no cover image",
+  "instance" : "/api/books/3/cover",
+  "bookId" : 3
+}

@@ -1,0 +1,6 @@
+[JVM / tooling] Java 12: Shenandoah (JEP 189), default CDS (JEP 341), G1 (JEP 344/346)
+Shenandoah flags: -XX:+UnlockExperimentalVMOptions -XX:+UseShenandoahGC
+default CDS archive: $JAVA_HOME/lib/server/classes.jsa (used automatically, -Xshare:off disables it)
+G1 idle memory return: -XX:G1PeriodicGCInterval=30000
+java -XX:G1PeriodicGCInterval=30000 -version exit code: 0
+java -Xshare:off -version exit code: 0

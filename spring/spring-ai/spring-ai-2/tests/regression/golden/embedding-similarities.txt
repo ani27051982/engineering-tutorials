@@ -1,0 +1,6 @@
+a hacker in cyberspace -> neuromancer 0.5345
+a hacker in cyberspace -> dune 0.0000
+pride and first impressions -> pride-and-prejudice 0.6124
+pride and first impressions -> the-name-of-the-rose 0.2041
+a medieval abbey -> the-name-of-the-rose 0.5000
+a medieval abbey -> dune 0.0000

@@ -1,0 +1,4 @@
+== Unix-domain socket channels (JEP 380, Java 16) ==
+address type        = UnixDomainSocketAddress
+echoUpperCase(hi)   = HELLO OVER A UNIX SOCKET
+socket file removed = true

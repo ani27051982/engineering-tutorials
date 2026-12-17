@@ -1,0 +1,35 @@
+== Text blocks (JEP 378, standard in Java 15) ==
+jsonOrder():
+  [{]
+  [  "id": 42,]
+  [  "item": "book"]
+  [}]
+  ends with newline: true
+noTrailingNewline():
+  [one]
+  [two]
+  ends with newline: false
+indentedByClosingDelimiter():
+  [    indented]
+  ends with newline: true
+lineContinuation():
+  [Text blocks keep long lines readable without adding a line break.]
+  ends with newline: false
+trailingSpacesKept():
+  [red  ]
+  [green ]
+  ends with newline: true
+quotes():
+  [She said "hi" and typed """ in her code.]
+  ends with newline: false
+sqlQuery("customers", 10):
+  [SELECT id, name]
+  [FROM customers]
+  [WHERE active = true]
+  [LIMIT 10]
+  ends with newline: false
+escapes():
+  [a<TAB>b]
+  [c]
+  ends with newline: false
+text block == classic literal: true

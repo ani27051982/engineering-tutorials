@@ -1,0 +1,6 @@
+{
+  "status" : 404,
+  "error" : "not-found",
+  "message" : "Book 404 not found",
+  "fieldErrors" : [ ]
+}

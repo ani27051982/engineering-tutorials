@@ -1,0 +1,7 @@
+== Container awareness flags (JVM / tooling, Java 10) ==
+MaxRAMPercentage = 25.0 (DEFAULT)
+InitialRAMPercentage = 1.5625 (DEFAULT)
+MinRAMPercentage = 50.0 (DEFAULT)
+ActiveProcessorCount = -1 (DEFAULT)
+availableProcessors() >= 1: true
+try: java -XX:ActiveProcessorCount=2 -XX:MaxRAMPercentage=50 ...

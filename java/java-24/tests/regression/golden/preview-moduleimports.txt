@@ -1,0 +1,6 @@
+== Module import declarations [PREVIEW in Java 24, JEP 494] ==
+byLength = {2=[io], 3=[nio, net], 4=[time, util]}
+joinPath = java/util/List.java
+java.sql exports [java.sql, javax.sql]
+java.sql requires transitive [java.logging, java.transaction.xa, java.xml]
+so `import module java.sql;` also imports javax.xml.* from java.xml

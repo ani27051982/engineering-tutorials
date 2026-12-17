@@ -1,0 +1,9 @@
+[STANDARD in Java 18, API] small additions
+Duration.ofSeconds(5).isPositive()  = true
+Duration.ZERO.isPositive()          = false
+Duration.ofMillis(-1).isPositive()  = false
+Subject.callAs(ada, current user)  = ada
+Subject.current() outside callAs   = (no subject)
+SourceVersion.valueOf(Version 18)  = RELEASE_18
+RELEASE_18.runtimeVersion()        = 18
+System.setSecurityManager(...)     -> UnsupportedOperationException

@@ -1,0 +1,4 @@
+== JVM features: compact object headers (JEP 519, product in Java 25) ==
+default:                        UseCompactObjectHeaders = false
+-XX:+UseCompactObjectHeaders:   UseCompactObjectHeaders = true
+(no -XX:+UnlockExperimentalVMOptions needed since Java 25)

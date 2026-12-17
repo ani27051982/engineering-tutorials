@@ -1,0 +1,5 @@
+== Reader.readAllAsString / readAllLines, CharSequence.getChars (Java 25) ==
+readAllAsString -> "one\ntwo"
+readAllLines after skipping 4 chars of "one\ntwo\r\nthree" -> [two, three]
+CharBuffer.wrap("structured").getChars(0, 6) -> struct
+stdin.encoding property is set: true

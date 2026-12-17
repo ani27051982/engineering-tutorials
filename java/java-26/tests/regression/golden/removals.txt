@@ -1,0 +1,9 @@
+== Removals in Java 26: Applet API (JEP 504), Thread.stop, MulticastSocket TTL ==
+java.applet.Applet present: false
+java.applet.AppletContext present: false
+java.applet.AudioClip present: false
+javax.swing.JApplet present: false
+java.beans.AppletInitializer present: false
+java.desktop still has java.awt: true, java.applet: false
+Thread.stop() present: false
+MulticastSocket.setTTL(byte) present: false, setTimeToLive(int) present: true

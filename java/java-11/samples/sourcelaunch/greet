@@ -1,0 +1,21 @@
+#!/usr/bin/env -S java --source 11
+// Sample for JEP 330: a "shebang" script. The file name has no .java ending, so the launcher
+// needs --source 11 to know it is source code; the first line (#!...) is ignored by javac.
+// Make it executable (chmod +x samples/sourcelaunch/greet) and run ./samples/sourcelaunch/greet,
+// or run it portably with: java --source 11 samples/sourcelaunch/greet Ada
+// Author: Animesh Kumar Dubey
+
+/**
+ * Prints one greeting per argument, upper-cased, to show that a script can take arguments.
+ *
+ * @author Animesh Kumar Dubey
+ */
+public class Greet {
+
+    /** Entry point of the script. */
+    public static void main(String[] args) {
+        for (String name : args) {
+            System.out.println("HI " + name.toUpperCase() + " FROM A SHEBANG SCRIPT");
+        }
+    }
+}

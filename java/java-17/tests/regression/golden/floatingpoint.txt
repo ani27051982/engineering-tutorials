@@ -1,0 +1,7 @@
+== Always-strict floating point (JEP 306, Java 17) ==
+Double.MAX_VALUE * 2 / 2          = Infinity
+same in a strictfp method         = Infinity
+Double.MIN_VALUE / 2 * 2          = 0.0
+0.1 + 0.2                         = 0.30000000000000004
+0.1 + 0.2 == 0.3                  = false
+Math.sqrt(2) == StrictMath.sqrt(2) = true (sqrt is exactly rounded in both)

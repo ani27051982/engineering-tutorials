@@ -1,0 +1,5 @@
+== Implicitly declared classes and instance main methods [PREVIEW in Java 22 (second preview), JEP 463] ==
+run: java --enable-preview --source 22 samples/implicitclasses/HelloImplicit.java Duke
+launch protocol:
+  1. main(String[] args)  static or instance, not private
+  2. main()               static or instance, not private

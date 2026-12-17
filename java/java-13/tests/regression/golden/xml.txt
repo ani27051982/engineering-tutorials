@@ -1,0 +1,5 @@
+[STANDARD in Java 13] DocumentBuilderFactory.newDefaultNSInstance / newNSInstance
+newInstance():          tagName=inv:inventory localName=null namespace=null, items by namespace=0
+newDefaultNSInstance(): tagName=inv:inventory localName=inventory namespace=urn:tutorial:inventory, items by namespace=2
+skus = A1,B2
+newNSInstance().isNamespaceAware() = true, newInstance().isNamespaceAware() = false

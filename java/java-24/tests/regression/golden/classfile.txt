@@ -1,0 +1,7 @@
+== Class-File API (JEP 484, standard in Java 24) ==
+generated generated.Calculator, methods: [<init> ()V, add (II)I, greet (Ljava/lang/String;)Ljava/lang/String;]
+add(2, 3) = 5
+greet("bytecode") = Hello, bytecode
+after dropping greet: [<init> ()V, add (II)I]
+calling greet on the transformed class -> NoSuchMethodException
+java.lang.Record methods (parsed from the JDK): [<init>, equals, hashCode, toString]

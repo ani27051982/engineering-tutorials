@@ -1,0 +1,13 @@
+== EdDSA signatures (JEP 339, standard in Java 15) ==
+key algorithm            = EdDSA
+curve (NamedParameterSpec) = Ed25519
+signature length         = 64 bytes
+signature of "" (RFC 8032 TEST 1):
+  e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e06522490155
+  5fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b
+matches the RFC          = true
+deterministic (sign again, same bytes) = true
+verify with RFC public key = true
+random key pair: verify original message = true
+random key pair: verify tampered message = false
+RFC public key on random signature       = false

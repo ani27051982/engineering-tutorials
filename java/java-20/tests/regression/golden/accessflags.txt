@@ -1,0 +1,13 @@
+[STANDARD in Java 20, API] java.lang.reflect.AccessFlag + ClassFileFormatVersion
+Sample class flags   = [FINAL, PUBLIC, STATIC]
+Sample.sum(int...)   = [PUBLIC, STATIC, VARARGS]
+Sample.counter field = [PUBLIC, VOLATILE]
+interface Runnable   = [ABSTRACT, INTERFACE, PUBLIC]
+mask 0x0080 as FIELD: [TRANSIENT]
+mask 0x0080 as METHOD: [VARARGS]
+mask 0x0080 as Modifier.toString: transient
+STATIC is a source modifier = true, SYNTHETIC is = false
+VARARGS may appear on [METHOD]
+mask 0x0100 (NATIVE) on a class -> IllegalArgumentException
+RELEASE_20.major() = 64, RELEASE_8.major() = 52
+fromMajor(61) = RELEASE_17

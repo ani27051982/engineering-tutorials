@@ -1,0 +1,3 @@
+== Vector API [INCUBATOR in Java 22 (seventh incubator), JEP 460] ==
+sum(1..37) = 703
+sumOfSquares([3,5], [4,12]) = [25.0, 169.0]

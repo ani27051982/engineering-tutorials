@@ -1,0 +1,7 @@
+== Virtual threads (standard in Java 21, JEP 444) ==
+Thread.ofVirtual().name("greeter").start(..) ran on: virtual=true daemon=true name=greeter
+10_000 tasks sleeping 20 ms each, sum of indexes = 49995000
+factory names: worker-0, worker-1
+ReentrantLock counter with 50 virtual threads = 50
+fixed properties: priority=5 daemon=true setDaemon(false) -> IllegalArgumentException
+Pinning note: prefer ReentrantLock over synchronized around long blocking calls in Java 21.

@@ -1,0 +1,5 @@
+== sun.misc.Unsafe memory access warns (JEP 498, Java 24) ==
+replacement: MemorySegment write/read 42 -> 42
+MemorySegment out-of-bounds read -> IndexOutOfBoundsException
+legacy Unsafe, default mode: stdout 'read back 42', warning printed: true
+legacy Unsafe, --sun-misc-unsafe-memory-access=deny: UnsupportedOperationException

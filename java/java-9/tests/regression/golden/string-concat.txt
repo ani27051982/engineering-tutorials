@@ -1,0 +1,3 @@
+== Indify string concat (JEP 280) and compact strings (JEP 254), JVM changes in Java 9 ==
+label("pen", 3) = item pen x3!
+latin length=11, mixed length=13, mixed ends with euro: true

@@ -1,0 +1,8 @@
+== Objects additions (Standard in Java 9) ==
+displayName(null) = anonymous, displayName("neo") = neo
+settingOrDefault("x") = x, supplier calls 0
+settingOrDefault(null) = default-setting, supplier calls 1
+get(2) = 3, sum(1,3) = 5, sumSlice(2,2) = 7
+get(4): IndexOutOfBoundsException
+sum(3,1): IndexOutOfBoundsException
+sumSlice(3,5): IndexOutOfBoundsException

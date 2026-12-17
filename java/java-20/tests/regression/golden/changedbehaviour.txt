@@ -1,0 +1,5 @@
+[STANDARD in Java 20, behaviour change] IdentityHashMap value identity + Thread.stop()
+IdentityHashMap.remove(k, equal value)   -> false
+IdentityHashMap.remove(k, same value)    -> true
+IdentityHashMap.replace(k, equal, new)   -> value is still v
+Thread.stop() -> UnsupportedOperationException

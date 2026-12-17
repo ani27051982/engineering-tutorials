@@ -1,0 +1,66 @@
+# Java 8 to 26 tutorials: every java/java-<N> folder on its own JDK.
+# Author: Animesh Kumar Dubey
+#
+# Each folder's .java-version names the JDK it needs; setup-java installs exactly that one.
+# Eclipse Temurin is used where it published the release (8, 11, 16 to 26); Azul Zulu covers
+# 9, 10 and 12 to 15, which Temurin never built. Preview features only compile on their own
+# JDK, so this matrix is the only place where every folder is checked for real.
+name: Java versions
+
+on:
+  push:
+    branches: [main]
+    paths: ["java/**", ".github/workflows/java-versions.yml"]
+  pull_request:
+    paths: ["java/**", ".github/workflows/java-versions.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.folder }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { folder: java-8, distribution: temurin }
+          - { folder: java-9, distribution: zulu }
+          - { folder: java-10, distribution: zulu }
+          - { folder: java-11, distribution: temurin }
+          - { folder: java-12, distribution: zulu }
+          - { folder: java-13, distribution: zulu }
+          - { folder: java-14, distribution: zulu }
+          - { folder: java-15, distribution: zulu }
+          - { folder: java-16, distribution: temurin }
+          - { folder: java-17, distribution: temurin }
+          - { folder: java-18, distribution: temurin }
+          - { folder: java-19, distribution: temurin }
+          - { folder: java-20, distribution: temurin }
+          - { folder: java-21, distribution: temurin }
+          - { folder: java-22, distribution: temurin }
+          - { folder: java-23, distribution: temurin }
+          - { folder: java-24, distribution: temurin }
+          - { folder: java-25, distribution: temurin }
+          - { folder: java-26, distribution: temurin }
+    defaults:
+      run:
+        working-directory: java/${{ matrix.folder }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: ${{ matrix.distribution }}
+          java-version-file: java/${{ matrix.folder }}/.java-version
+          cache: maven
+          cache-dependency-path: java/${{ matrix.folder }}/pom.xml
+      - name: Show the JDK under test
+        run: java -version
+      - name: Unit tests
+        run: make test-unit
+      - name: Integration tests
+        run: make test-integration
+      - name: Regression tests
+        run: make test-regression

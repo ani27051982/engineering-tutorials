@@ -1,0 +1,5 @@
+[STANDARD in Java 14] @java.io.Serial marks the members serialization uses
+Money 19.99 EUR -> round trip -> 19.99 EUR (custom writeObject/readObject)
+serialVersionUID used: 1
+readResolve keeps the singleton: true
+@Serial retention: SOURCE (no run-time effect, it is for readers and compilers)

@@ -1,0 +1,26 @@
+[ {
+  "id" : 1,
+  "title" : "Effective Java",
+  "author" : "Joshua Bloch",
+  "year" : 2018
+}, {
+  "id" : 2,
+  "title" : "Clean Code",
+  "author" : "Robert C. Martin",
+  "year" : 2008
+}, {
+  "id" : 3,
+  "title" : "Design Patterns",
+  "author" : "Erich Gamma & Richard Helm & Ralph Johnson & John Vlissides",
+  "year" : 1994
+}, {
+  "id" : 4,
+  "title" : "Pride and Prejudice",
+  "author" : "Jane Austen",
+  "year" : 1813
+}, {
+  "id" : 5,
+  "title" : "To Kill a Mockingbird",
+  "author" : "Harper Lee",
+  "year" : 1960
+} ]

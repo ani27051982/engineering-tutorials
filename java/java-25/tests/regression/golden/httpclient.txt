@@ -1,0 +1,4 @@
+== HttpClient: BodyHandlers.limiting and connectionLabel (Java 25) ==
+100-byte body, limit 1000 -> length 100
+5000-byte body, limit 1000 -> rejected: IOException
+two requests share a connection label: true

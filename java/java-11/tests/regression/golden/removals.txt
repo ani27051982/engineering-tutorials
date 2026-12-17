@@ -1,0 +1,11 @@
+[REMOVED / DEPRECATED in Java 11, JEP 320/335/336]
+javax.xml.bind.JAXBContext available: false
+javax.xml.ws.Service available: false
+javax.activation.DataHandler available: false
+javax.annotation.PostConstruct available: false
+org.omg.CORBA.ORB available: false
+javax.transaction.UserTransaction available: false
+javax.transaction.xa.XAResource available: true (kept, module java.transaction.xa)
+module java.xml.bind present: false
+module jdk.scripting.nashorn deprecated forRemoval: true
+java.util.jar.Pack200 deprecated forRemoval: true
