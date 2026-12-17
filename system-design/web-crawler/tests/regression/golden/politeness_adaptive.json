@@ -1,0 +1,119 @@
+{
+  "dns": {
+    "fetches": 20000,
+    "hosts": 500,
+    "negative_ttl_s": 60,
+    "resolver_calls": 4909,
+    "stats": {
+      "lookups": 20000,
+      "hits": 15091,
+      "resolved": 4909,
+      "failures": 21
+    },
+    "ttl_s": 300
+  },
+  "latency_factor": 4,
+  "min_delay_ms": 1000,
+  "steps": [
+    {
+      "at_ms": 0,
+      "status": 200,
+      "latency_ms": 80,
+      "delay_ms": 1000,
+      "next_in_ms": 1000,
+      "strikes": 0,
+      "note": "fast server: the 1 s floor"
+    },
+    {
+      "at_ms": 1080,
+      "status": 200,
+      "latency_ms": 90,
+      "delay_ms": 1000,
+      "next_in_ms": 1000,
+      "strikes": 0,
+      "note": ""
+    },
+    {
+      "at_ms": 2170,
+      "status": 200,
+      "latency_ms": 600,
+      "delay_ms": 1000,
+      "next_in_ms": 1000,
+      "strikes": 0,
+      "note": "server slows down"
+    },
+    {
+      "at_ms": 3770,
+      "status": 200,
+      "latency_ms": 900,
+      "delay_ms": 1746,
+      "next_in_ms": 1746,
+      "strikes": 0,
+      "note": ""
+    },
+    {
+      "at_ms": 6416,
+      "status": 200,
+      "latency_ms": 1200,
+      "delay_ms": 2662,
+      "next_in_ms": 2662,
+      "strikes": 0,
+      "note": "4 x the smoothed latency"
+    },
+    {
+      "at_ms": 10279,
+      "status": 429,
+      "latency_ms": 100,
+      "retry_after_s": 30,
+      "delay_ms": 3967,
+      "next_in_ms": 30000,
+      "strikes": 1,
+      "note": "429 with Retry-After: 30"
+    },
+    {
+      "at_ms": 40379,
+      "status": 503,
+      "latency_ms": 100,
+      "delay_ms": 6034,
+      "next_in_ms": 6034,
+      "strikes": 2,
+      "note": "503 without Retry-After: back-off doubles"
+    },
+    {
+      "at_ms": 46514,
+      "status": 200,
+      "latency_ms": 300,
+      "delay_ms": 2832,
+      "next_in_ms": 2832,
+      "strikes": 0,
+      "note": "recovers: back-off halves"
+    },
+    {
+      "at_ms": 49646,
+      "status": 200,
+      "latency_ms": 200,
+      "delay_ms": 1231,
+      "next_in_ms": 1231,
+      "strikes": 0,
+      "note": ""
+    },
+    {
+      "at_ms": 51077,
+      "status": 200,
+      "latency_ms": 100,
+      "delay_ms": 1000,
+      "next_in_ms": 1000,
+      "strikes": 0,
+      "note": ""
+    },
+    {
+      "at_ms": 52177,
+      "status": 200,
+      "latency_ms": 100,
+      "delay_ms": 1000,
+      "next_in_ms": 1000,
+      "strikes": 0,
+      "note": "back to normal"
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "cut_off_node": [
+    {
+      "busiest_host_requests_in_10s": 1,
+      "committed_twice": 0,
+      "fenced": 2,
+      "fencing": true,
+      "lost": 0,
+      "min_gap_ms": 11000,
+      "never_committed": 0,
+      "pages": 60,
+      "requests": 62,
+      "stats": {
+        "accepted": 60,
+        "seen_again": 51,
+        "trapped": 0,
+        "committed": 60,
+        "retries": 0,
+        "gave_up": 0,
+        "fenced": 2,
+        "requeued": 2,
+        "hosts_moved": 0,
+        "hosts_recovered": 3,
+        "urls_moved": 3,
+        "links_local": 108,
+        "links_remote": 0,
+        "robots_fetches": 6
+      }
+    },
+    {
+      "busiest_host_requests_in_10s": 1,
+      "committed_twice": 2,
+      "fenced": 0,
+      "fencing": false,
+      "lost": 0,
+      "min_gap_ms": 11000,
+      "never_committed": 0,
+      "pages": 60,
+      "requests": 62,
+      "stats": {
+        "accepted": 60,
+        "seen_again": 57,
+        "trapped": 0,
+        "committed": 62,
+        "retries": 0,
+        "gave_up": 0,
+        "fenced": 0,
+        "requeued": 2,
+        "hosts_moved": 0,
+        "hosts_recovered": 3,
+        "urls_moved": 3,
+        "links_local": 108,
+        "links_remote": 6,
+        "robots_fetches": 6
+      }
+    }
+  ],
+  "join_and_crash": {
+    "crash": "n2 at 8 s, declared dead at 11 s",
+    "join": "n4 at 4 s",
+    "nodes": [
+      "n1",
+      "n2",
+      "n3"
+    ],
+    "result": {
+      "busiest_host_requests_in_10s": 9,
+      "committed_twice": 0,
+      "fenced": 0,
+      "lost": 0,
+      "min_gap_ms": 1200,
+      "never_committed": 0,
+      "pages": 360,
+      "requests": 361,
+      "stats": {
+        "accepted": 360,
+        "seen_again": 313,
+        "trapped": 0,
+        "committed": 360,
+        "retries": 0,
+        "gave_up": 0,
+        "fenced": 0,
+        "requeued": 1,
+        "hosts_moved": 5,
+        "hosts_recovered": 6,
+        "urls_moved": 22,
+        "links_local": 652,
+        "links_remote": 20,
+        "robots_fetches": 24
+      }
+    }
+  },
+  "partitioning": [
+    {
+      "busiest_host_requests_in_10s": 5,
+      "committed_twice": 0,
+      "crawl_delay_ms": 2000,
+      "fenced": 0,
+      "lost": 0,
+      "min_gap_ms": 2100,
+      "never_committed": 0,
+      "pages": 60,
+      "partition": "host",
+      "requests": 60,
+      "stats": {
+        "accepted": 60,
+        "seen_again": 59,
+        "trapped": 0,
+        "committed": 60,
+        "retries": 0,
+        "gave_up": 0,
+        "fenced": 0,
+        "requeued": 0,
+        "hosts_moved": 0,
+        "hosts_recovered": 0,
+        "urls_moved": 0,
+        "links_local": 118,
+        "links_remote": 0,
+        "robots_fetches": 1
+      }
+    },
+    {
+      "busiest_host_requests_in_10s": 16,
+      "committed_twice": 0,
+      "crawl_delay_ms": 2000,
+      "fenced": 0,
+      "lost": 0,
+      "min_gap_ms": 0,
+      "never_committed": 0,
+      "pages": 60,
+      "partition": "url",
+      "requests": 60,
+      "stats": {
+        "accepted": 60,
+        "seen_again": 59,
+        "trapped": 0,
+        "committed": 60,
+        "retries": 0,
+        "gave_up": 0,
+        "fenced": 0,
+        "requeued": 0,
+        "hosts_moved": 0,
+        "hosts_recovered": 0,
+        "urls_moved": 0,
+        "links_local": 27,
+        "links_remote": 91,
+        "robots_fetches": 4
+      }
+    }
+  ],
+  "ring": {
+    "after_n2_dies": {
+      "n1": 2541,
+      "n3": 2404,
+      "n4": 2493,
+      "n5": 2562
+    },
+    "after_n5_joins": {
+      "n1": 2047,
+      "n2": 2083,
+      "n3": 1884,
+      "n4": 1970,
+      "n5": 2016
+    },
+    "four_nodes": {
+      "n1": 2531,
+      "n2": 2566,
+      "n3": 2429,
+      "n4": 2474
+    },
+    "hosts": 10000,
+    "moved_on_death": 2083,
+    "moved_on_join": 2016
+  }
+}

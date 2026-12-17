@@ -1,0 +1,43 @@
+{
+  "quotaLimit": 200000,
+  "rows": [
+    {
+      "step": "upload 40,000 B",
+      "used": 40000,
+      "blocks": 10
+    },
+    {
+      "step": "4 edits (5 versions of 40,000 B)",
+      "used": 200000,
+      "blocks": 14
+    },
+    {
+      "step": "retention keeps 3 versions",
+      "used": 120000,
+      "blocks": 12
+    },
+    {
+      "step": "moved to the trash (still counted)",
+      "used": 120000,
+      "blocks": 12
+    },
+    {
+      "step": "31 days in the trash: purged",
+      "used": 0,
+      "blocks": 0
+    }
+  ],
+  "uploadOverQuota": 507,
+  "firstSweep": {
+    "versionsDropped": 2,
+    "trashPurged": 0,
+    "bytesFreed": 80000
+  },
+  "restoredName": "budget.xlsx",
+  "secondSweep": {
+    "versionsDropped": 2,
+    "trashPurged": 1,
+    "bytesFreed": 120000
+  },
+  "versionsKept": 3
+}

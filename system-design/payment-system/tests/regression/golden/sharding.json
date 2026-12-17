@@ -1,0 +1,71 @@
+{
+  "crashBetweenLegs" : {
+    "clearingAfterRecovery" : 0,
+    "clearingWhileInFlight" : 1000,
+    "crashed" : "crashed after the first leg of mv-crash",
+    "from" : "merchant_payable:m_1:USD (shard 3)",
+    "imbalanceWhileInFlight" : 0,
+    "recovered" : 1,
+    "to" : "merchant_payable:m_2:USD (shard 2)"
+  },
+  "growth" : {
+    "accounts" : 10000,
+    "accountsMovedByModulo4to5" : 7979,
+    "accountsMovedBySlots4to5" : 2069,
+    "slots" : 256,
+    "slotsMoved4to5" : 51,
+    "slotsPerShardAt4" : [ 64, 64, 64, 64 ],
+    "slotsPerShardAt5" : [ 52, 51, 51, 51, 51 ]
+  },
+  "hotMerchant" : {
+    "captures" : 1000,
+    "clearingAfter" : 0,
+    "exactBeforeRollUp" : 2842232,
+    "expectedMinor" : 2842232,
+    "imbalance" : 0,
+    "mainAfterRollUp" : 2842232,
+    "mainBeforeRollUp" : 0,
+    "postingsPerShard" : [ 302, 302, 302, 308 ],
+    "rolledUpMinor" : 2842232,
+    "subAccountBalances" : [ {
+      "account" : "merchant_payable:m_hot:USD#0",
+      "balanceMinor" : 365078,
+      "shard" : 0
+    }, {
+      "account" : "merchant_payable:m_hot:USD#1",
+      "balanceMinor" : 358147,
+      "shard" : 3
+    }, {
+      "account" : "merchant_payable:m_hot:USD#2",
+      "balanceMinor" : 351079,
+      "shard" : 2
+    }, {
+      "account" : "merchant_payable:m_hot:USD#3",
+      "balanceMinor" : 357312,
+      "shard" : 1
+    }, {
+      "account" : "merchant_payable:m_hot:USD#4",
+      "balanceMinor" : 352636,
+      "shard" : 0
+    }, {
+      "account" : "merchant_payable:m_hot:USD#5",
+      "balanceMinor" : 354964,
+      "shard" : 3
+    }, {
+      "account" : "merchant_payable:m_hot:USD#6",
+      "balanceMinor" : 350380,
+      "shard" : 2
+    }, {
+      "account" : "merchant_payable:m_hot:USD#7",
+      "balanceMinor" : 352636,
+      "shard" : 1
+    } ],
+    "subAccounts" : 8
+  },
+  "rebalance" : {
+    "accountsCarried4to5" : 46,
+    "hotExact" : 2842232,
+    "imbalance" : 0,
+    "postingsPerShard" : [ 312, 313, 312, 325, 46 ]
+  }
+}

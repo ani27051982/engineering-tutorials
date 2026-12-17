@@ -9,23 +9,29 @@ import com.tutorials.ridesharing.geo.GeoPoint;
 import com.tutorials.ridesharing.geo.Geohash;
 import com.tutorials.ridesharing.index.NearbyDriver;
 import com.tutorials.ridesharing.index.SearchResult;
+import com.tutorials.ridesharing.metrics.Metrics;
 import com.tutorials.ridesharing.pricing.FareQuote;
 import com.tutorials.ridesharing.pricing.SurgeSnapshot;
 import com.tutorials.ridesharing.trip.IllegalTransitionException;
 import com.tutorials.ridesharing.trip.Trip;
+import com.tutorials.ridesharing.trip.TripStatus;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Consumer;
 
 /**
  * HTTP API for the ride service (the service around the five examples).
@@ -43,7 +49,14 @@ import java.util.concurrent.Executors;
  *   <li>{@code POST /trips/{t}/rematch} - try again to find a driver</li>
  *   <li>{@code POST /trips/{t}/decline|arrive|start|complete} {@code {"driverId":"d1"}}</li>
  *   <li>{@code POST /trips/{t}/cancel} {@code {"reason":"rider changed plans"}}</li>
+ *   <li>{@code GET /metrics} - Prometheus text: pings, trip requests, transitions, drivers and
+ *       trips by status, request latency per operation</li>
  * </ul>
+ *
+ * <p>{@code POST /trips} honours an {@code Idempotency-Key} header: a retry with the same key
+ * returns the trip the first call created (200 and {@code Idempotent-Replay: true}) instead
+ * of creating a second one. Every response carries {@code X-Request-Id} (the caller's, or a
+ * new one) and every request writes one JSON log line with it.
  *
  * <p>Status codes: 400 bad input, 403 a driver acting on someone else's trip, 404 unknown
  * driver or trip, 409 a transition the trip's state does not allow (the body carries
@@ -53,23 +66,93 @@ import java.util.concurrent.Executors;
  */
 public final class RideHttpServer {
 
+    static {
+        // The JDK server sends headers and body in two writes; with Nagle's algorithm on,
+        // the second waits for the client's delayed ACK (about 40 ms per request).
+        if (System.getProperty("sun.net.httpserver.nodelay") == null) {
+            System.setProperty("sun.net.httpserver.nodelay", "true");
+        }
+    }
+
     private final HttpServer server;
     private final ExecutorService executor;
     private final RideService rides;
+    private final Metrics metrics;
+    private final Consumer<String> log;
+    private final Clock clock;
+    private final AtomicLong requestIds = new AtomicLong();
 
     /**
-     * Creates and binds (but does not start) the server.
+     * Per-request state. HttpExchange attributes are NOT per request on JDK 21 (they live in
+     * the shared HttpContext), so concurrent requests would overwrite each other's start
+     * time. A request runs start to finish on one executor thread, so a ThreadLocal is safe.
+     */
+    private static final class RequestState {
+        final long started = System.nanoTime();
+        String requestId;
+        String op = "other";
+        Integer status;
+    }
+
+    private final ThreadLocal<RequestState> current = new ThreadLocal<>();
+
+    /**
+     * Creates and binds (but does not start) the server, with its own metrics and no log.
      *
      * @param port  TCP port on 127.0.0.1; 0 picks a free one
      * @param rides the service to serve
      * @throws IOException if the port cannot be bound
      */
     public RideHttpServer(int port, RideService rides) throws IOException {
+        this(port, rides, new Metrics(), line -> { }, Clock.systemUTC());
+    }
+
+    /**
+     * Creates and binds (but does not start) the server.
+     *
+     * @param port    TCP port on 127.0.0.1; 0 picks a free one
+     * @param rides   the service to serve
+     * @param metrics registry served at {@code /metrics}
+     * @param log     receives one JSON line per request
+     * @param clock   timestamps of log lines
+     * @throws IOException if the port cannot be bound
+     */
+    public RideHttpServer(int port, RideService rides, Metrics metrics, Consumer<String> log, Clock clock)
+            throws IOException {
         this.rides = rides;
+        this.metrics = metrics;
+        this.log = log;
+        this.clock = clock;
+        metrics.gauge("rides_drivers", "Known drivers by status", () -> {
+            Map<com.tutorials.ridesharing.dispatch.DriverStatus, Long> n =
+                    new EnumMap<>(com.tutorials.ridesharing.dispatch.DriverStatus.class);
+            for (var st : com.tutorials.ridesharing.dispatch.DriverStatus.values()) {
+                n.put(st, 0L);
+            }
+            rides.drivers().values().forEach(st -> n.merge(st, 1L, Long::sum));
+            List<Metrics.Sample> out = new ArrayList<>();
+            n.forEach((st, v) -> out.add(new Metrics.Sample(Map.of("status", st.name()), v)));
+            return out;
+        });
+        metrics.gauge("rides_trips", "Trips by status", () -> {
+            Map<TripStatus, Long> n = new EnumMap<>(TripStatus.class);
+            for (TripStatus st : TripStatus.values()) {
+                n.put(st, 0L);
+            }
+            rides.trips().values().forEach(t -> n.merge(t.status(), 1L, Long::sum));
+            List<Metrics.Sample> out = new ArrayList<>();
+            n.forEach((st, v) -> out.add(new Metrics.Sample(Map.of("status", st.name()), v)));
+            return out;
+        });
         this.server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
         this.executor = Executors.newFixedThreadPool(8);
         server.setExecutor(executor);
         server.createContext("/", this::route);
+    }
+
+    /** @return the metrics registry served at {@code /metrics} */
+    public Metrics metrics() {
+        return metrics;
     }
 
     /** Starts accepting requests on a background thread pool. */
@@ -89,36 +172,90 @@ public final class RideHttpServer {
     }
 
     private void route(HttpExchange exchange) throws IOException {
-        try (exchange) {
-            String[] p = exchange.getRequestURI().getPath().replaceAll("/+$", "").split("/");
-            String method = exchange.getRequestMethod();
-            try {
-                if (p.length < 2) {
-                    send(exchange, 404, error("unknown route"));
-                    return;
-                }
-                switch (p[1]) {
-                    case "geohash" -> geohash(exchange, method, p);
-                    case "drivers" -> drivers(exchange, method, p);
-                    case "quotes" -> quotes(exchange, method, p);
-                    case "surge" -> surge(exchange, method, p);
-                    case "trips" -> trips(exchange, method, p);
-                    default -> send(exchange, 404, error("unknown route"));
-                }
-            } catch (IllegalTransitionException illegal) {
-                Map<String, Object> body = error(illegal.getMessage());
-                body.put("status", illegal.from().name());
-                send(exchange, 409, body);
-            } catch (NotYourTripException notYours) {
-                send(exchange, 403, error(notYours.getMessage()));
-            } catch (NoSuchElementException missing) {
-                send(exchange, 404, error(missing.getMessage()));
-            } catch (IllegalStateException conflict) {
-                send(exchange, 409, error(conflict.getMessage()));
-            } catch (IllegalArgumentException bad) {
-                send(exchange, 400, error(bad.getMessage()));
-            }
+        RequestState state = new RequestState();
+        current.set(state);
+        String requestId = exchange.getRequestHeaders().getFirst("X-Request-Id");
+        if (requestId == null || !requestId.matches("[A-Za-z0-9._-]{1,64}")) {
+            requestId = String.format("req-%06d", requestIds.incrementAndGet());
         }
+        state.requestId = requestId;
+        exchange.getResponseHeaders().set("X-Request-Id", requestId);
+        try (exchange) {
+            handle(exchange);
+        } finally {
+            if (state.status == null) {
+                observe(exchange, 500); // an unexpected exception: no response was written
+            }
+            current.remove();
+        }
+    }
+
+    private void handle(HttpExchange exchange) throws IOException {
+        String[] p = exchange.getRequestURI().getPath().replaceAll("/+$", "").split("/");
+        String method = exchange.getRequestMethod();
+        try {
+            if (p.length < 2) {
+                send(exchange, 404, error("unknown route"));
+                return;
+            }
+            switch (p[1]) {
+                case "geohash" -> geohash(exchange, method, p);
+                case "drivers" -> drivers(exchange, method, p);
+                case "quotes" -> quotes(exchange, method, p);
+                case "surge" -> surge(exchange, method, p);
+                case "trips" -> trips(exchange, method, p);
+                case "metrics" -> metricsPage(exchange, method, p);
+                default -> send(exchange, 404, error("unknown route"));
+            }
+        } catch (IllegalTransitionException illegal) {
+            Map<String, Object> body = error(illegal.getMessage());
+            body.put("status", illegal.from().name());
+            send(exchange, 409, body);
+        } catch (NotYourTripException notYours) {
+            send(exchange, 403, error(notYours.getMessage()));
+        } catch (NoSuchElementException missing) {
+            send(exchange, 404, error(missing.getMessage()));
+        } catch (IllegalStateException conflict) {
+            send(exchange, 409, error(conflict.getMessage()));
+        } catch (IllegalArgumentException bad) {
+            send(exchange, 400, error(bad.getMessage()));
+        }
+    }
+
+    private void metricsPage(HttpExchange ex, String method, String[] p) throws IOException {
+        if (p.length != 2 || !method.equals("GET")) {
+            send(ex, 404, error("unknown route"));
+            return;
+        }
+        current.get().op = "metrics";
+        byte[] bytes = metrics.scrape().getBytes(StandardCharsets.UTF_8);
+        observe(ex, 200);
+        ex.getResponseHeaders().set("Content-Type", "text/plain; version=0.0.4; charset=utf-8");
+        ex.sendResponseHeaders(200, bytes.length);
+        try (OutputStream out = ex.getResponseBody()) {
+            out.write(bytes);
+        }
+    }
+
+    private void observe(HttpExchange exchange, int status) {
+        RequestState state = current.get();
+        state.status = status;
+        long micros = (System.nanoTime() - state.started) / 1000;
+        metrics.histogram("rides_request_latency_seconds", "HTTP request latency by operation", "op", state.op)
+                .record(micros);
+        metrics.counter("rides_http_responses_total", "HTTP responses by operation and status class",
+                "op", state.op, "code", (status / 100) + "xx").inc();
+        Map<String, Object> line = new LinkedHashMap<>();
+        line.put("ts", clock.instant().toString());
+        line.put("level", status >= 500 ? "ERROR" : status >= 400 ? "WARN" : "INFO");
+        line.put("msg", "request");
+        line.put("requestId", state.requestId);
+        line.put("method", exchange.getRequestMethod());
+        line.put("path", exchange.getRequestURI().getPath());
+        line.put("op", state.op);
+        line.put("status", status);
+        line.put("latencyMs", micros / 1000.0);
+        log.accept(Json.write(line));
     }
 
     private void geohash(HttpExchange ex, String method, String[] p) throws IOException {
@@ -126,6 +263,7 @@ public final class RideHttpServer {
             send(ex, 404, error("unknown route"));
             return;
         }
+        current.get().op = "geohash";
         Map<String, String> q = query(ex);
         GeoPoint point = new GeoPoint(parseDouble(q.get("lat"), "lat"), parseDouble(q.get("lon"), "lon"));
         int precision = q.containsKey("precision") ? (int) parseLong(q.get("precision"), "precision") : 6;
@@ -144,6 +282,7 @@ public final class RideHttpServer {
 
     private void drivers(HttpExchange ex, String method, String[] p) throws IOException {
         if (p.length == 3 && p[2].equals("nearby") && method.equals("GET")) {
+            current.get().op = "nearby";
             Map<String, String> q = query(ex);
             GeoPoint point = new GeoPoint(parseDouble(q.get("lat"), "lat"), parseDouble(q.get("lon"), "lon"));
             int k = q.containsKey("k") ? (int) parseLong(q.get("k"), "k") : 3;
@@ -151,12 +290,15 @@ public final class RideHttpServer {
             return;
         }
         if (p.length == 4 && p[3].equals("location") && method.equals("PUT")) {
+            current.get().op = "ping";
             GeoPoint at = point(body(ex), null);
             String cell = rides.updateLocation(p[2], at);
+            metrics.counter("rides_location_pings_total", "Driver location pings applied").inc();
             send(ex, 200, Map.of("driverId", p[2], "cell", cell, "status", rides.driverStatus(p[2]).name()));
             return;
         }
         if (p.length == 3 && method.equals("GET")) {
+            current.get().op = "get_driver";
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("driverId", p[2]);
             out.put("status", rides.driverStatus(p[2]).name());
@@ -165,6 +307,7 @@ public final class RideHttpServer {
             return;
         }
         if (p.length == 3 && method.equals("DELETE")) {
+            current.get().op = "offline";
             rides.goOffline(p[2]);
             send(ex, 200, Map.of("driverId", p[2], "status", rides.driverStatus(p[2]).name()));
             return;
@@ -177,6 +320,7 @@ public final class RideHttpServer {
             send(ex, 404, error("unknown route"));
             return;
         }
+        current.get().op = "quote";
         Map<String, Object> b = body(ex);
         send(ex, 200, quoteJson(rides.quote(point(b, "pickup"), point(b, "dropoff"))));
     }
@@ -186,6 +330,7 @@ public final class RideHttpServer {
             send(ex, 404, error("unknown route"));
             return;
         }
+        current.get().op = "surge";
         SurgeSnapshot s = rides.surge(p[2]);
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("cell", s.cell());
@@ -197,16 +342,29 @@ public final class RideHttpServer {
 
     private void trips(HttpExchange ex, String method, String[] p) throws IOException {
         if (p.length == 2 && method.equals("POST")) {
+            current.get().op = "request_trip";
             Map<String, Object> b = body(ex);
-            Trip trip = rides.requestRide(requireString(b, "riderId"), point(b, "pickup"), point(b, "dropoff"));
-            send(ex, 201, tripJson(trip));
+            String key = ex.getRequestHeaders().getFirst("Idempotency-Key");
+            if (key != null && (key.isBlank() || key.length() > 128)) {
+                throw new IllegalArgumentException("Idempotency-Key must be 1 to 128 characters");
+            }
+            RideService.Requested r = rides.requestRide(requireString(b, "riderId"), point(b, "pickup"),
+                    point(b, "dropoff"), key);
+            String result = !r.created() ? "replay" : r.trip().driverId() != null ? "matched" : "unmatched";
+            metrics.counter("rides_trip_requests_total", "Trip requests by outcome", "result", result).inc();
+            if (!r.created()) {
+                ex.getResponseHeaders().set("Idempotent-Replay", "true");
+            }
+            send(ex, r.created() ? 201 : 200, tripJson(r.trip()));
             return;
         }
         if (p.length == 3 && method.equals("GET")) {
+            current.get().op = "get_trip";
             send(ex, 200, tripJson(rides.trip(p[2])));
             return;
         }
         if (p.length == 4 && method.equals("POST")) {
+            current.get().op = "trip_action";
             String id = p[2];
             Trip trip = switch (p[3]) {
                 case "rematch" -> {
@@ -226,6 +384,7 @@ public final class RideHttpServer {
             if (trip == null) {
                 send(ex, 404, error("unknown route"));
             } else {
+                metrics.counter("rides_trip_actions_total", "Trip actions applied, by action", "action", p[3]).inc();
                 send(ex, 200, tripJson(trip));
             }
             return;
@@ -368,8 +527,9 @@ public final class RideHttpServer {
         }
     }
 
-    private static void send(HttpExchange exchange, int status, Object body) throws IOException {
+    private void send(HttpExchange exchange, int status, Object body) throws IOException {
         byte[] bytes = Json.write(body).getBytes(StandardCharsets.UTF_8);
+        observe(exchange, status);
         exchange.getResponseHeaders().set("Content-Type", "application/json");
         exchange.sendResponseHeaders(status, bytes.length);
         try (OutputStream out = exchange.getResponseBody()) {

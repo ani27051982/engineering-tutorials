@@ -1,0 +1,77 @@
+[
+  {
+    "factor": 1,
+    "uploadHoursPerMinute": 500,
+    "uploadHoursPerDay": 720000,
+    "storageGbPerHourByRendition": {
+      "240p": 0.238,
+      "360p": 0.418,
+      "480p": 0.688,
+      "720p": 1.318,
+      "1080p": 2.308
+    },
+    "ladderGbPerHour": 4.97,
+    "storedGbPerHourWithSourceAndCoding": 12.85,
+    "storagePBPerDay": 9.3,
+    "storageEBPerYear": 3.38,
+    "concurrentViewersAvgMillions": 41.7,
+    "egressTbpsAvg": 104,
+    "egressTbpsPeak": 208,
+    "shieldIngressTbpsPeak": 4.2,
+    "originEgressTbpsPeak": 0.83,
+    "edgeServersAtPeak": 4167,
+    "transcodeWorkers": 99429,
+    "viewEventsPerSecondPeak": 138889,
+    "counterNodes": 7
+  },
+  {
+    "factor": 10,
+    "uploadHoursPerMinute": 5000,
+    "uploadHoursPerDay": 7200000,
+    "storageGbPerHourByRendition": {
+      "240p": 0.238,
+      "360p": 0.418,
+      "480p": 0.688,
+      "720p": 1.318,
+      "1080p": 2.308
+    },
+    "ladderGbPerHour": 4.97,
+    "storedGbPerHourWithSourceAndCoding": 12.85,
+    "storagePBPerDay": 92.5,
+    "storageEBPerYear": 33.78,
+    "concurrentViewersAvgMillions": 416.7,
+    "egressTbpsAvg": 1042,
+    "egressTbpsPeak": 2083,
+    "shieldIngressTbpsPeak": 41.7,
+    "originEgressTbpsPeak": 8.33,
+    "edgeServersAtPeak": 41667,
+    "transcodeWorkers": 994286,
+    "viewEventsPerSecondPeak": 1388889,
+    "counterNodes": 70
+  },
+  {
+    "factor": 100,
+    "uploadHoursPerMinute": 50000,
+    "uploadHoursPerDay": 72000000,
+    "storageGbPerHourByRendition": {
+      "240p": 0.238,
+      "360p": 0.418,
+      "480p": 0.688,
+      "720p": 1.318,
+      "1080p": 2.308
+    },
+    "ladderGbPerHour": 4.97,
+    "storedGbPerHourWithSourceAndCoding": 12.85,
+    "storagePBPerDay": 925.3,
+    "storageEBPerYear": 337.75,
+    "concurrentViewersAvgMillions": 4166.7,
+    "egressTbpsAvg": 10417,
+    "egressTbpsPeak": 20833,
+    "shieldIngressTbpsPeak": 416.7,
+    "originEgressTbpsPeak": 83.33,
+    "edgeServersAtPeak": 416667,
+    "transcodeWorkers": 9942858,
+    "viewEventsPerSecondPeak": 13888889,
+    "counterNodes": 695
+  }
+]

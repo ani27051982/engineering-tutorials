@@ -1,0 +1,81 @@
+{
+  "applied" : 2,
+  "counters" : {
+    "applied" : 4,
+    "coalesced" : 1,
+    "expired" : 1,
+    "received" : 8,
+    "shed" : 1,
+    "stale" : 2
+  },
+  "d1At" : {
+    "lat" : 52.522,
+    "lon" : 13.414
+  },
+  "d2AfterReorderedPings" : {
+    "lat" : 52.5065,
+    "lon" : 13.3326
+  },
+  "expiredAfter16s" : [ "d1" ],
+  "hotCell" : {
+    "busiestShareAfter" : 0.2632,
+    "busiestShareBefore" : 0.9474,
+    "moved" : {
+      "u337n" : [ 3, 1 ],
+      "u33dc0" : [ 3, 0 ],
+      "u33dc1" : [ 3, 1 ],
+      "u33dc2" : [ 3, 2 ],
+      "u33dc3" : [ 3, 0 ],
+      "u33dc4" : [ 3, 1 ],
+      "u33dc5" : [ 3, 2 ],
+      "u33dc6" : [ 3, 0 ],
+      "u33dc7" : [ 3, 1 ],
+      "u33dc8" : [ 3, 2 ],
+      "u33dc9" : [ 3, 0 ],
+      "u33dcb" : [ 3, 1 ],
+      "u33dcc" : [ 3, 2 ],
+      "u33dcd" : [ 3, 0 ],
+      "u33dce" : [ 3, 1 ],
+      "u33dcf" : [ 3, 2 ],
+      "u33dcg" : [ 3, 0 ],
+      "u33dch" : [ 3, 1 ],
+      "u33dcj" : [ 3, 2 ],
+      "u33dck" : [ 3, 0 ],
+      "u33dcm" : [ 3, 1 ],
+      "u33dcn" : [ 3, 2 ],
+      "u33dcp" : [ 3, 0 ],
+      "u33dk" : [ 3, 2 ]
+    },
+    "pingsByPartitionAfter" : [ 1000, 900, 900, 1000 ],
+    "pingsByPartitionBefore" : [ 200, 0, 0, 3600 ],
+    "split" : [ "u33dc" ]
+  },
+  "indexSize" : 1,
+  "partitionsUsed" : [ 23, 0 ],
+  "pings" : [ {
+    "driver" : "d1",
+    "note" : "first ping",
+    "result" : "QUEUED",
+    "seq" : 1
+  }, {
+    "driver" : "d1",
+    "note" : "newer ping before the drain",
+    "result" : "COALESCED",
+    "seq" : 2
+  }, {
+    "driver" : "d1",
+    "note" : "older ping arrives late",
+    "result" : "STALE",
+    "seq" : 1
+  }, {
+    "driver" : "d2",
+    "note" : "second driver, same mailbox",
+    "result" : "QUEUED",
+    "seq" : 1
+  }, {
+    "driver" : "d3",
+    "note" : "mailbox full (capacity 2)",
+    "result" : "SHED",
+    "seq" : 1
+  } ]
+}

@@ -53,6 +53,8 @@ final class GoldenScenarios {
         s.put("payment_retries", GoldenScenarios::paymentRetries);
         s.put("reconciliation", GoldenScenarios::reconciliation);
         s.put("webhooks", GoldenScenarios::webhooks);
+        // The scale layer: sharding, saga, routing, reconciliation at scale, load test.
+        s.putAll(AdvancedGoldenScenarios.all());
         return s;
     }
 

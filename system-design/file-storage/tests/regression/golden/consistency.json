@@ -1,0 +1,41 @@
+{
+  "readYourWrites": {
+    "anyFollower": {
+      "entries": 0,
+      "servedBy": "m0/f1"
+    },
+    "followerWithMinSeq": {
+      "entries": 1,
+      "servedBy": "m0/p"
+    },
+    "afterReplication": {
+      "entries": 1,
+      "servedBy": "m0/f1"
+    },
+    "primaryFallbacks": 1
+  },
+  "pathUniqueness": {
+    "clientA": 200,
+    "followerShowedPlanMdToB": false,
+    "clientBOnPrimary": 409,
+    "filesNamedPlanMd": 1
+  },
+  "quota": {
+    "limit": 100,
+    "naiveCheckBothPass": [
+      true,
+      true
+    ],
+    "reserveStatuses": [
+      200,
+      507
+    ],
+    "usedPlusReserved": 60
+  },
+  "lostUpdate": {
+    "bob": "saved",
+    "ana": "conflict",
+    "copy": "notes (ana's conflicted copy 2026-03-02).txt",
+    "headAuthor": "bob"
+  }
+}

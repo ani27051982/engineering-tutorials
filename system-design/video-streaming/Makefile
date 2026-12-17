@@ -1,11 +1,14 @@
-# Same four targets as every other folder in the repo (see ../../CONTRIBUTING.md).
+# Same targets as every other folder in the repo (see ../../CONTRIBUTING.md),
+# plus load-test.
+#
+# Author: Animesh Kumar Dubey
 #
 # The globs are quoted on purpose: Node 22's test runner expands them itself,
 # so they behave the same on every shell.
 NODE ?= node
-PORT ?= 8080
+PORT ?= 18019
 
-.PHONY: test-unit test-integration test-regression test golden run run-all
+.PHONY: test-unit test-integration test-regression test golden run run-all load-test
 
 test-unit:
 	$(NODE) --test "tests/unit/*.test.js"
@@ -22,6 +25,11 @@ test:
 # Regenerate tests/regression/golden/*.json (only when a change is intended).
 golden:
 	$(NODE) scripts/generate-golden.js
+
+# (a) deterministic simulation on a virtual clock (checked against its golden
+# file), then (b) a short real HTTP run on 127.0.0.1, port 0.
+load-test:
+	$(NODE) scripts/load-test.js
 
 # Start the HTTP server on port $(PORT) (same as `npm start`; Ctrl-C to stop).
 run:

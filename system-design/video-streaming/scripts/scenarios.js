@@ -18,6 +18,7 @@ import { bandwidth, masterPlaylist, mediaPlaylist } from '../src/hls.js';
 import { TranscodePipeline, planRenditions } from '../src/pipeline.js';
 import { contentRange, parseRange } from '../src/range.js';
 import { encodeSegments, segmentTimeline } from '../src/segmenter.js';
+import { scaled } from './scaled-scenarios.js';
 
 /** 2026-03-02 09:00 UTC. */
 export const START_MS = Date.UTC(2026, 2, 2, 9);
@@ -158,5 +159,6 @@ export async function all() {
     cdn: cdnScenario(),
     range: rangeScenario(),
     capacity: estimate(),
+    ...scaled(),
   };
 }

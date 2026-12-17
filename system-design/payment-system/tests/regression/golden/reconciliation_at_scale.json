@@ -1,0 +1,49 @@
+{
+  "breakMinor" : {
+    "DUPLICATE_IN_REPORT" : {
+      "EUR" : 10677,
+      "GBP" : 0,
+      "USD" : 155092
+    },
+    "MISMATCHED" : {
+      "EUR" : 126332,
+      "GBP" : 8840,
+      "USD" : 535080
+    },
+    "MISSING_FROM_PROVIDER" : {
+      "EUR" : 81391,
+      "GBP" : 82687,
+      "USD" : 336313
+    },
+    "UNEXPECTED_IN_REPORT" : {
+      "EUR" : 14839,
+      "GBP" : 18723,
+      "USD" : 81512
+    }
+  },
+  "breaks" : {
+    "DUPLICATE_IN_REPORT" : 7,
+    "MISMATCHED" : 25,
+    "MISSING_FROM_PROVIDER" : 19,
+    "UNEXPECTED_IN_REPORT" : 21
+  },
+  "largestPartition" : 24907,
+  "matched" : 197993,
+  "matchedMinor" : {
+    "EUR" : 738957404,
+    "GBP" : 247478818,
+    "USD" : 3974551055
+  },
+  "ourLines" : 200000,
+  "partitions" : 16,
+  "pending" : 1963,
+  "report" : [ "Reconciliation: 200,000 ledger lines, 198,046 settlement lines, 16 partitions (largest 24,907 lines), cutoff 23:45", "  matched 197,993, pending 1,963 (after the cutoff), breaks 72", "  MISSING_FROM_PROVIDER      19  (USD 3,363.13, EUR 813.91, GBP 826.87)  e.g. ch_5539, ch_13663, ch_29686, re_39723, ch_42300", "  UNEXPECTED_IN_REPORT       21  (USD 815.12, EUR 148.39, GBP 187.23)  e.g. ch_1000015989, ch_1000027498, ch_1000027714, ch_1000044880, ch_1000054516", "  MISMATCHED                 25  (USD 5,350.80, EUR 1,263.32, GBP 88.40)  e.g. ch_4844, ch_11276, ch_13367, ch_19919, ch_23637", "  DUPLICATE_IN_REPORT         7  (USD 1,550.92, EUR 106.77)  e.g. ch_74095, ch_86354, ch_107732, ch_155240, ch_166429" ],
+  "reportLines" : 198046,
+  "samples" : {
+    "DUPLICATE_IN_REPORT" : [ "ch_74095", "ch_86354", "ch_107732", "ch_155240", "ch_166429" ],
+    "MISMATCHED" : [ "ch_4844", "ch_11276", "ch_13367", "ch_19919", "ch_23637" ],
+    "MISSING_FROM_PROVIDER" : [ "ch_5539", "ch_13663", "ch_29686", "re_39723", "ch_42300" ],
+    "UNEXPECTED_IN_REPORT" : [ "ch_1000015989", "ch_1000027498", "ch_1000027714", "ch_1000044880", "ch_1000054516" ]
+  },
+  "totalBreaks" : 72
+}

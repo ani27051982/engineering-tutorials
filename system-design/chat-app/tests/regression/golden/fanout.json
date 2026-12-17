@@ -1,0 +1,115 @@
+{
+  "threshold": 100,
+  "syncsPerMemberPerDay": 20,
+  "readWeight": 5,
+  "rows": [
+    {
+      "members": 2,
+      "messagesPerDay": 4,
+      "mode": "write",
+      "writeMode": {
+        "inboxWrites": 8,
+        "resumeReads": 8,
+        "cost": 48
+      },
+      "readMode": {
+        "inboxWrites": 0,
+        "resumeReads": 40,
+        "cost": 200
+      },
+      "cheaper": "write",
+      "livePushesPerMessage": 1,
+      "gatewayRpcsPerMessage": 1
+    },
+    {
+      "members": 8,
+      "messagesPerDay": 10,
+      "mode": "write",
+      "writeMode": {
+        "inboxWrites": 80,
+        "resumeReads": 80,
+        "cost": 480
+      },
+      "readMode": {
+        "inboxWrites": 0,
+        "resumeReads": 160,
+        "cost": 800
+      },
+      "cheaper": "write",
+      "livePushesPerMessage": 2,
+      "gatewayRpcsPerMessage": 2
+    },
+    {
+      "members": 50,
+      "messagesPerDay": 12,
+      "mode": "write",
+      "writeMode": {
+        "inboxWrites": 600,
+        "resumeReads": 600,
+        "cost": 3600
+      },
+      "readMode": {
+        "inboxWrites": 0,
+        "resumeReads": 1000,
+        "cost": 5000
+      },
+      "cheaper": "write",
+      "livePushesPerMessage": 15,
+      "gatewayRpcsPerMessage": 15
+    },
+    {
+      "members": 100,
+      "messagesPerDay": 40,
+      "mode": "write",
+      "writeMode": {
+        "inboxWrites": 4000,
+        "resumeReads": 2000,
+        "cost": 14000
+      },
+      "readMode": {
+        "inboxWrites": 0,
+        "resumeReads": 2000,
+        "cost": 10000
+      },
+      "cheaper": "read",
+      "livePushesPerMessage": 30,
+      "gatewayRpcsPerMessage": 29
+    },
+    {
+      "members": 1000,
+      "messagesPerDay": 2000,
+      "mode": "read",
+      "writeMode": {
+        "inboxWrites": 2000000,
+        "resumeReads": 20000,
+        "cost": 2100000
+      },
+      "readMode": {
+        "inboxWrites": 0,
+        "resumeReads": 20000,
+        "cost": 100000
+      },
+      "cheaper": "read",
+      "livePushesPerMessage": 300,
+      "gatewayRpcsPerMessage": 190
+    },
+    {
+      "members": 10000,
+      "messagesPerDay": 10000,
+      "mode": "read",
+      "writeMode": {
+        "inboxWrites": 100000000,
+        "resumeReads": 200000,
+        "cost": 101000000
+      },
+      "readMode": {
+        "inboxWrites": 0,
+        "resumeReads": 200000,
+        "cost": 1000000
+      },
+      "cheaper": "read",
+      "livePushesPerMessage": 3000,
+      "gatewayRpcsPerMessage": 300
+    }
+  ]
+}

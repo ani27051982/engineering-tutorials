@@ -114,6 +114,11 @@ export class PresenceTracker {
     return gone.sort();
   }
 
+  /** @returns {number} users currently reported online (for /metrics) */
+  get onlineCount() {
+    return this.#reportedOnline.size;
+  }
+
   /** Updates the reported state; returns true when it changed. */
   #transition(user) {
     const online = this.isOnline(user);

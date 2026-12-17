@@ -1,5 +1,9 @@
 package com.tutorials.payments.http;
 
+import com.tutorials.payments.checkout.CheckoutSystem;
+import com.tutorials.payments.checkout.NotificationService;
+import com.tutorials.payments.checkout.OrderService;
+import com.tutorials.payments.checkout.PaymentParticipant;
 import com.tutorials.payments.ledger.Entry;
 import com.tutorials.payments.ledger.Ledger;
 import com.tutorials.payments.ledger.LedgerTransaction;
@@ -7,6 +11,9 @@ import com.tutorials.payments.payment.ChargeAttempt;
 import com.tutorials.payments.payment.PaymentView;
 import com.tutorials.payments.reconciliation.Discrepancy;
 import com.tutorials.payments.reconciliation.ReconciliationReport;
+import com.tutorials.payments.routing.PspRouter;
+import com.tutorials.payments.routing.RoutedPsp;
+import com.tutorials.payments.sharding.ShardedLedger;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -110,5 +117,77 @@ public final class Views {
         }
         out.put("discrepancies", problems);
         return out;
+    }
+
+    /**
+     * @param system the checkout system
+     * @param orderId an order
+     * @return the order, its payment and the emails sent for it
+     */
+    public static Map<String, Object> checkout(CheckoutSystem system, String orderId) {
+        OrderService.Order o = system.orders().order(orderId);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("orderId", o.orderId());
+        out.put("merchantId", o.merchantId());
+        out.put("amountMinor", o.amountMinor());
+        out.put("currency", o.currency());
+        out.put("status", o.status().name());
+        out.put("history", o.history());
+        Map<String, Object> pay = null;
+        var payment = system.payments().paymentForOrder(orderId);
+        if (payment.isPresent()) {
+            PaymentParticipant.Payment p = payment.get();
+            pay = new LinkedHashMap<>();
+            pay.put("paymentId", p.paymentId());
+            pay.put("status", p.status().name());
+            pay.put("psp", p.psp());
+            pay.put("chargeId", p.chargeId());
+            pay.put("risk", p.risk());
+            pay.put("trail", p.trail());
+        }
+        out.put("payment", pay);
+        List<Object> emails = new ArrayList<>();
+        for (NotificationService.Email e : system.notifications().sentFor(orderId)) {
+            emails.add(e.template());
+        }
+        out.put("notifications", emails);
+        return out;
+    }
+
+    /**
+     * @param ledger the sharded ledger
+     * @return per-shard postings and trial balances, and the global check
+     */
+    public static Map<String, Object> shards(ShardedLedger ledger) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("shards", ledger.shardSummary());
+        long[] tb = ledger.trialBalance();
+        out.put("totalDebits", tb[0]);
+        out.put("totalCredits", tb[1]);
+        out.put("imbalance", tb[0] - tb[1]);
+        out.put("clearingInFlight", ledger.clearingBalance("USD"));
+        out.put("inFlightMoves", ledger.inFlightMoves().size());
+        out.put("balances", new LinkedHashMap<String, Object>(ledger.balances()));
+        return out;
+    }
+
+    /**
+     * @param router the provider router
+     * @return each provider's breaker state, health and call counts
+     */
+    public static Map<String, Object> psps(PspRouter router) {
+        List<Object> rows = new ArrayList<>();
+        for (RoutedPsp p : router.providers()) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            long[] o = router.outcomes(p.name());
+            row.put("name", p.name());
+            row.put("feeOn10000", p.feeFor(10_000));
+            row.put("breaker", router.breaker(p.name()).state().name());
+            row.put("health", Math.round(router.health(p.name()) * 1000) / 1000.0);
+            row.put("answered", o[0]);
+            row.put("failed", o[1]);
+            rows.add(row);
+        }
+        return Map.of("psps", rows);
     }
 }

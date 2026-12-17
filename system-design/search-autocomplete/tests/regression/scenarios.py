@@ -25,6 +25,8 @@ from autocomplete import (
     prefixes_within_one_edit,
     shard_loads,
 )
+from autocomplete.lifecycle import run_lifecycle
+from autocomplete.simulation import run_all
 from autocomplete.workload import DAY0_MS, keystroke_stream, query_log
 
 #: The moment every scenario looks at the log: the last millisecond of day 7.
@@ -136,6 +138,17 @@ def shard_routing():
     return {"keystrokes": len(stream), "layouts": out}
 
 
+def index_lifecycle():
+    """Build, trending, blocklist, refused builds, rollback, build-time filter, rolling vs pinned."""
+    return run_lifecycle()
+
+
+def load_simulation():
+    """Every table ``make load-test`` prints (virtual clock, seeded): latency per config, client
+    policies, shard layouts and trending freshness. The README and docs/scaling.png use these numbers."""
+    return run_all()
+
+
 #: name -> function; one golden file per entry.
 SCENARIOS = {
     "trie_topk": trie_topk,
@@ -143,4 +156,6 @@ SCENARIOS = {
     "ranked_suggestions": ranked_suggestions,
     "typo_tolerance": typo_tolerance,
     "shard_routing": shard_routing,
+    "index_lifecycle": index_lifecycle,
+    "load_simulation": load_simulation,
 }

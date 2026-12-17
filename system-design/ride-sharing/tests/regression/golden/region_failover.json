@@ -1,0 +1,35 @@
+{
+  "after" : {
+    "city" : "berlin",
+    "home" : "eu-west",
+    "standby" : "eu-central",
+    "epoch" : 2
+  },
+  "afterReconciliation" : {
+    "t1" : "ARRIVED",
+    "t2" : "REQUESTED"
+  },
+  "before" : {
+    "city" : "berlin",
+    "home" : "eu-central",
+    "standby" : "eu-west",
+    "epoch" : 1
+  },
+  "citiesInEuWest" : [ "berlin", "lisbon" ],
+  "eu-westViewAfter" : {
+    "t1" : "MATCHED"
+  },
+  "lostOnFailover" : [ {
+    "seq" : 3,
+    "epoch" : 1,
+    "tripId" : "t2",
+    "status" : "REQUESTED"
+  }, {
+    "seq" : 4,
+    "epoch" : 1,
+    "tripId" : "t1",
+    "status" : "ARRIVED"
+  } ],
+  "oldHomeWritesAfterwards" : "eu-central with epoch 1 may not write berlin (home eu-west, epoch 2)",
+  "replicationLagWrites" : 2
+}

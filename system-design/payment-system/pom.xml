@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   Payment system tutorial (system-design/payment-system).
+  Author: Animesh Kumar Dubey
 
   Production code uses only the JDK (records, enums, javax.crypto for HMAC-SHA256,
   java.security for SHA-256, com.sun.net.httpserver). Tests use JUnit 5; Jackson is test-scope only and is

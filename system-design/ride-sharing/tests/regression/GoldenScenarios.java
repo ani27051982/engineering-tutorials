@@ -72,6 +72,7 @@ final class GoldenScenarios {
         scenarios.put("matching", GoldenScenarios::matching);
         scenarios.put("trip_lifecycle", GoldenScenarios::tripLifecycle);
         scenarios.put("surge_pricing", GoldenScenarios::surgePricing);
+        scenarios.putAll(AdvancedGoldenScenarios.all());
         return scenarios;
     }
 

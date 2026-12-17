@@ -1,0 +1,14 @@
+{
+  "raw" : [ 100, 100, 130, 110, 220, 300, 300, 300, 260, 300, 280, 300, 200, 140, 100, 130, 100, 120, 100, 110 ],
+  "rawChanges" : 16,
+  "rawReversals" : 12,
+  "smoothed" : [ 100, 100, 100, 100, 150, 150, 150, 150, 150, 150, 270, 270, 270, 270, 270, 270, 130, 130, 130, 130 ],
+  "smoothedChanges" : 3,
+  "smoothedReversals" : 1,
+  "smoother" : {
+    "alpha" : 0.4,
+    "bandPercentPoints" : 30,
+    "capPercent" : 300,
+    "minHoldSeconds" : 30
+  }
+}

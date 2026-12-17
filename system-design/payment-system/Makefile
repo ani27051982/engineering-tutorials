@@ -1,11 +1,13 @@
-# Same four targets as every other folder in the repo (see CONTRIBUTING.md).
+# Author: Animesh Kumar Dubey
+# Same four targets as every other folder in the repo (see CONTRIBUTING.md), plus run,
+# run-all and load-test.
 # Each target runs one JUnit 5 tag. -B: batch mode; no transfer progress so the
 # surefire "Tests run:" summary stays readable.
 MVN ?= mvn -B --no-transfer-progress
 JAVA ?= java
 MAIN = com.tutorials.payments.PaymentApplication
 
-.PHONY: test test-unit test-integration test-regression golden clean run run-all
+.PHONY: test test-unit test-integration test-regression golden clean run run-all load-test
 
 test: test-unit test-integration test-regression
 
@@ -26,7 +28,16 @@ golden:
 clean:
 	$(MVN) -q clean
 
-# Compile and start the payment service on 127.0.0.1:8085 (Ctrl-C to stop).
+# (a) the deterministic checkout simulation on a virtual clock (one PSP degrading, a hot
+# merchant; numbers also in golden/load_test.json), (b) a streaming reconciliation of two
+# million settlement lines, then (c) a short real HTTP run on a free port that checks
+# correctness, not speed.
+load-test:
+	$(MVN) -q compile
+	$(JAVA) -cp target/classes com.tutorials.payments.loadtest.LoadTestMain
+
+# Compile and start the payment service on 127.0.0.1:18021 (Ctrl-C to stop): the five
+# examples, the checkout saga over two routed providers and a sharded ledger, GET /metrics.
 run:
 	$(MVN) -q compile
 	$(JAVA) -cp target/classes $(MAIN)
@@ -34,7 +45,7 @@ run:
 # The application's main serves until stopped, so run-all checks that it starts and answers.
 SERVE_PREP = $(MVN) -q compile
 SERVE_CMD = $(JAVA) -cp target/classes $(MAIN)
-SERVE_URL = http://127.0.0.1:8085/ledger/accounts
+SERVE_URL = http://127.0.0.1:18021/ledger/accounts
 
 # Smoke check behind run-all: start the server in the background, wait up to
 # 20 s for SERVE_URL to answer 2xx on loopback, print OK, then stop it (the

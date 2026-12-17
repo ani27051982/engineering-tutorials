@@ -1,0 +1,221 @@
+{
+  "breaker" : {
+    "callsToPspA" : 12,
+    "timeline" : [ {
+      "attempts" : 2,
+      "breakerA" : "CLOSED",
+      "psp" : "psp_b",
+      "t" : 2
+    }, {
+      "attempts" : 2,
+      "breakerA" : "CLOSED",
+      "psp" : "psp_b",
+      "t" : 504
+    }, {
+      "attempts" : 2,
+      "breakerA" : "CLOSED",
+      "psp" : "psp_b",
+      "t" : 1006
+    }, {
+      "attempts" : 2,
+      "breakerA" : "CLOSED",
+      "psp" : "psp_b",
+      "t" : 1508
+    }, {
+      "attempts" : 2,
+      "breakerA" : "CLOSED",
+      "psp" : "psp_b",
+      "t" : 2010
+    }, {
+      "attempts" : 2,
+      "breakerA" : "CLOSED",
+      "psp" : "psp_b",
+      "t" : 2512
+    }, {
+      "attempts" : 2,
+      "breakerA" : "CLOSED",
+      "psp" : "psp_b",
+      "t" : 3014
+    }, {
+      "attempts" : 2,
+      "breakerA" : "CLOSED",
+      "psp" : "psp_b",
+      "t" : 3516
+    }, {
+      "attempts" : 2,
+      "breakerA" : "CLOSED",
+      "psp" : "psp_b",
+      "t" : 4018
+    }, {
+      "attempts" : 2,
+      "breakerA" : "OPEN",
+      "psp" : "psp_b",
+      "t" : 4521
+    }, {
+      "attempts" : 1,
+      "breakerA" : "OPEN",
+      "psp" : "psp_b",
+      "t" : 5022
+    }, {
+      "attempts" : 1,
+      "breakerA" : "OPEN",
+      "psp" : "psp_b",
+      "t" : 5523
+    }, {
+      "attempts" : 1,
+      "breakerA" : "OPEN",
+      "psp" : "psp_b",
+      "t" : 6024
+    }, {
+      "attempts" : 1,
+      "breakerA" : "OPEN",
+      "psp" : "psp_b",
+      "t" : 6525
+    }, {
+      "attempts" : 1,
+      "breakerA" : "OPEN",
+      "psp" : "psp_b",
+      "t" : 7026
+    }, {
+      "attempts" : 1,
+      "breakerA" : "OPEN",
+      "psp" : "psp_b",
+      "t" : 7527
+    }, {
+      "attempts" : 1,
+      "breakerA" : "OPEN",
+      "psp" : "psp_b",
+      "t" : 8028
+    }, {
+      "attempts" : 1,
+      "breakerA" : "OPEN",
+      "psp" : "psp_b",
+      "t" : 8529
+    }, {
+      "attempts" : 1,
+      "breakerA" : "OPEN",
+      "psp" : "psp_b",
+      "t" : 9030
+    }, {
+      "attempts" : 2,
+      "breakerA" : "OPEN",
+      "psp" : "psp_b",
+      "t" : 9532
+    }, {
+      "attempts" : 1,
+      "breakerA" : "OPEN",
+      "psp" : "psp_b",
+      "t" : 10033
+    }, {
+      "attempts" : 1,
+      "breakerA" : "OPEN",
+      "psp" : "psp_b",
+      "t" : 10534
+    }, {
+      "attempts" : 1,
+      "breakerA" : "OPEN",
+      "psp" : "psp_b",
+      "t" : 11035
+    }, {
+      "attempts" : 1,
+      "breakerA" : "OPEN",
+      "psp" : "psp_b",
+      "t" : 11536
+    }, {
+      "attempts" : 1,
+      "breakerA" : "OPEN",
+      "psp" : "psp_b",
+      "t" : 12037
+    }, {
+      "attempts" : 1,
+      "breakerA" : "OPEN",
+      "psp" : "psp_b",
+      "t" : 12538
+    }, {
+      "attempts" : 1,
+      "breakerA" : "OPEN",
+      "psp" : "psp_b",
+      "t" : 13039
+    }, {
+      "attempts" : 1,
+      "breakerA" : "OPEN",
+      "psp" : "psp_b",
+      "t" : 13540
+    }, {
+      "attempts" : 1,
+      "breakerA" : "OPEN",
+      "psp" : "psp_b",
+      "t" : 14041
+    }, {
+      "attempts" : 1,
+      "breakerA" : "HALF_OPEN",
+      "psp" : "psp_a",
+      "t" : 14542
+    } ],
+    "transitions" : [ "4520 ms: CLOSED -> OPEN (10 of the last 10 calls failed)", "9530 ms: OPEN -> HALF_OPEN (open for 5000 ms)", "9531 ms: HALF_OPEN -> OPEN (a trial call failed)", "14541 ms: OPEN -> HALF_OPEN (open for 5000 ms)" ]
+  },
+  "cases" : [ {
+    "attempts" : 2,
+    "cardChargedAt" : [ "psp_b" ],
+    "case" : "psp_a refuses (503): fail over at once",
+    "elapsedMillis" : 2,
+    "psp" : "psp_b",
+    "status" : "SUCCEEDED",
+    "statusQueries" : 0,
+    "trail" : [ "psp_a: refused (503), nothing charged", "psp_b: succeeded psp_b_ch_1" ]
+  }, {
+    "attempts" : 1,
+    "cardChargedAt" : [ "psp_a" ],
+    "case" : "psp_a processes but the answer is lost: ask, do not retry",
+    "elapsedMillis" : 5500,
+    "psp" : "psp_a",
+    "status" : "SUCCEEDED",
+    "statusQueries" : 1,
+    "trail" : [ "psp_a: timed out, outcome unknown", "psp_a: status query found succeeded psp_a_ch_1" ]
+  }, {
+    "attempts" : 2,
+    "cardChargedAt" : [ "psp_b" ],
+    "case" : "psp_a never got the request: key closed, then fail over",
+    "elapsedMillis" : 5501,
+    "psp" : "psp_b",
+    "status" : "SUCCEEDED",
+    "statusQueries" : 1,
+    "trail" : [ "psp_a: timed out, outcome unknown", "psp_a: status query: never processed, key closed", "psp_b: succeeded psp_b_ch_1" ]
+  }, {
+    "attempts" : 1,
+    "cardChargedAt" : [ "psp_a" ],
+    "case" : "status API down too: unknown, pinned to psp_a",
+    "elapsedMillis" : 8500,
+    "psp" : "psp_a",
+    "status" : "UNKNOWN",
+    "statusQueries" : 3,
+    "trail" : [ "psp_a: timed out, outcome unknown", "psp_a: status query failed, asking again", "psp_a: status query failed, asking again", "psp_a: status unknown after 3 queries, pinned to psp_a" ]
+  }, {
+    "attempts" : 1,
+    "cardChargedAt" : [ "psp_a" ],
+    "case" : "status API recovers on the third query",
+    "elapsedMillis" : 8500,
+    "psp" : "psp_a",
+    "status" : "SUCCEEDED",
+    "statusQueries" : 3,
+    "trail" : [ "psp_a: timed out, outcome unknown", "psp_a: status query failed, asking again", "psp_a: status query failed, asking again", "psp_a: status query found succeeded psp_a_ch_1" ]
+  }, {
+    "attempts" : 2,
+    "cardChargedAt" : [ "psp_a", "psp_b" ],
+    "case" : "anti-pattern: blind retry after a timeout",
+    "elapsedMillis" : 5001,
+    "psp" : "psp_b",
+    "status" : "SUCCEEDED",
+    "statusQueries" : 0,
+    "trail" : [ "psp_a: timed out, retried elsewhere without asking (unsafe)", "psp_b: succeeded psp_b_ch_1" ]
+  }, {
+    "attempts" : 2,
+    "cardChargedAt" : [ ],
+    "case" : "both refuse",
+    "elapsedMillis" : 2,
+    "psp" : null,
+    "status" : "FAILED",
+    "statusQueries" : 0,
+    "trail" : [ "psp_a: refused (503), nothing charged", "psp_b: refused (503), nothing charged", "every provider refused" ]
+  } ]
+}

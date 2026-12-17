@@ -1,0 +1,281 @@
+{
+  "block_at_query_time": {
+    "fre": {
+      "cache": "miss",
+      "suggestions": [],
+      "version": 2
+    },
+    "purged_edge_answers": 1
+  },
+  "burst": {
+    "bot_accounts": 3,
+    "bot_searches": 300,
+    "news_searches": 60,
+    "sol_after_bucket_closed": {
+      "cache": "miss",
+      "suggestions": [
+        [
+          "solar eclipse",
+          4520256,
+          "trending"
+        ]
+      ],
+      "version": 1
+    },
+    "sol_halfway": {
+      "cache": "bypass",
+      "suggestions": [],
+      "version": 1
+    },
+    "trending": [
+      {
+        "lift_x100": null,
+        "query": "solar eclipse",
+        "score": 4520256,
+        "users": 60
+      }
+    ]
+  },
+  "deploys": [
+    {
+      "problems": [],
+      "result": "serving",
+      "version": 1
+    },
+    {
+      "problems": [],
+      "result": "serving",
+      "version": 2
+    },
+    {
+      "problems": [
+        "index shrank from 74 to 36 queries (more than 20%)"
+      ],
+      "result": "rejected",
+      "version": 3
+    },
+    {
+      "problems": [
+        "built from older logs (watermark 1768086000000) than the serving version 2 (1768172520000)"
+      ],
+      "result": "rejected",
+      "version": 4
+    },
+    {
+      "problems": [],
+      "result": "serving",
+      "version": 5
+    },
+    {
+      "problems": [],
+      "result": "rolled_back_to",
+      "version": 2
+    },
+    {
+      "problems": [],
+      "result": "serving",
+      "version": 6
+    }
+  ],
+  "forced": {
+    "problems": [],
+    "result": "serving",
+    "version": 5,
+    "w": {
+      "cache": "miss",
+      "suggestions": [
+        [
+          "washing machine",
+          1000,
+          "index"
+        ],
+        [
+          "water bottle",
+          1000,
+          "index"
+        ],
+        [
+          "weather",
+          1000,
+          "index"
+        ],
+        [
+          "weather radar",
+          1000,
+          "index"
+        ],
+        [
+          "weather tomorrow",
+          1000,
+          "index"
+        ]
+      ],
+      "version": 5
+    }
+  },
+  "metrics": {
+    "blocked_suggestions_total{stage=\"build\"}": 1.0,
+    "blocked_suggestions_total{stage=\"query\"}": 1.0,
+    "edge_cache_entries": 1.0,
+    "index_age_seconds": 0.0,
+    "index_deploys_total{result=\"rejected\"}": 2.0,
+    "index_deploys_total{result=\"serving\"}": 4.0,
+    "index_queries": 73.0,
+    "index_rollbacks_total": 1.0,
+    "index_version": 6.0,
+    "trending_queries": 1.0,
+    "trending_suggestions_total": 2.0
+  },
+  "rejected": [
+    {
+      "problems": [
+        "index shrank from 74 to 36 queries (more than 20%)"
+      ],
+      "result": "rejected",
+      "version": 3
+    },
+    {
+      "problems": [
+        "built from older logs (watermark 1768086000000) than the serving version 2 (1768172520000)"
+      ],
+      "result": "rejected",
+      "version": 4
+    }
+  ],
+  "rollback": {
+    "serving": 2,
+    "w": {
+      "cache": "miss",
+      "suggestions": [
+        [
+          "weather",
+          794014,
+          "index"
+        ],
+        [
+          "weather radar",
+          687000,
+          "index"
+        ],
+        [
+          "weather tomorrow",
+          96233,
+          "index"
+        ],
+        [
+          "world cup final",
+          46249,
+          "index"
+        ],
+        [
+          "world news",
+          44920,
+          "index"
+        ]
+      ],
+      "version": 2
+    }
+  },
+  "rolling_vs_pinned": {
+    "new_boundaries": [
+      "",
+      "g",
+      "n",
+      "t"
+    ],
+    "old_boundaries": [
+      "",
+      "how to t",
+      "spot",
+      "weather t"
+    ],
+    "pinned": {
+      "mixed_after_flip": 0,
+      "mixed_while_loading": 0
+    },
+    "prefixes_checked": 757,
+    "rolling_half_restarted": {
+      "example": {
+        "got": [],
+        "new": [
+          "news",
+          "netflix",
+          "nfl scores",
+          "nba scores"
+        ],
+        "old": [
+          "news",
+          "netflix",
+          "nfl scores",
+          "nba scores"
+        ],
+        "prefix": "n"
+      },
+      "mixed_answers": 146
+    }
+  },
+  "still_serving": 2,
+  "v1": {
+    "boundaries": [
+      "",
+      "mi",
+      "tr",
+      "weather t"
+    ],
+    "fre": {
+      "cache": "miss",
+      "suggestions": [
+        [
+          "restaurants near me",
+          21128,
+          "index"
+        ],
+        [
+          "recipes",
+          15378,
+          "index"
+        ]
+      ],
+      "version": 1
+    },
+    "queries": 72,
+    "sol": {
+      "cache": "miss",
+      "suggestions": [],
+      "version": 1
+    }
+  },
+  "v2": {
+    "fre": {
+      "cache": "miss",
+      "suggestions": [
+        [
+          "free gift card",
+          300000,
+          "index"
+        ]
+      ],
+      "version": 2
+    },
+    "queries": 74,
+    "sol_from_edge": {
+      "cache": "hit",
+      "suggestions": [
+        [
+          "solar eclipse",
+          4520256,
+          "trending"
+        ]
+      ],
+      "version": 1
+    }
+  },
+  "v6": {
+    "previous": 2,
+    "queries": 73,
+    "removed_at_build": [
+      "free gift card"
+    ],
+    "version": 6
+  }
+}

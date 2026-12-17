@@ -1,0 +1,91 @@
+{
+  "crawl_budget_200": [
+    {
+      "fetched": 200,
+      "guard": false,
+      "real_articles_fetched": 20,
+      "skipped_by_reason": {
+        "page-limit": 1
+      }
+    },
+    {
+      "fetched": 29,
+      "guard": true,
+      "real_articles_fetched": 20,
+      "skipped_by_reason": {
+        "trap-pattern-cap": 1,
+        "trap-repeated-segment": 1
+      }
+    }
+  ],
+  "max_per_pattern": 3,
+  "verdicts": [
+    {
+      "input": "http://s.test/cart;jsessionid=8F2A1C?item=7",
+      "cleaned": "http://s.test/cart?item=7",
+      "shape": "/cart?item=#",
+      "verdict": "ok"
+    },
+    {
+      "input": "http://s.test/list?PHPSESSID=ab12\u0026page=2",
+      "cleaned": "http://s.test/list?page=2",
+      "shape": "/list?page=#",
+      "verdict": "ok"
+    },
+    {
+      "input": "http://s.test/calendar?month=1\u0026year=2026",
+      "shape": "/calendar?month=#\u0026year=#",
+      "verdict": "ok"
+    },
+    {
+      "input": "http://s.test/calendar?month=2\u0026year=2026",
+      "shape": "/calendar?month=#\u0026year=#",
+      "verdict": "ok"
+    },
+    {
+      "input": "http://s.test/calendar?month=3\u0026year=2026",
+      "shape": "/calendar?month=#\u0026year=#",
+      "verdict": "ok"
+    },
+    {
+      "input": "http://s.test/calendar?month=4\u0026year=2026",
+      "shape": "/calendar?month=#\u0026year=#",
+      "verdict": "trap-pattern-cap"
+    },
+    {
+      "input": "http://s.test/events/2026/07/14/",
+      "shape": "/events/#/#/#/",
+      "verdict": "ok"
+    },
+    {
+      "input": "http://s.test/docs/img/docs/img/docs/img/",
+      "shape": "/docs/img/docs/img/docs/img/",
+      "verdict": "trap-repeated-segment"
+    },
+    {
+      "input": "http://s.test/a/b/c/d/e/f/g/h/i/j/k/l/m/",
+      "shape": "/a/b/c/d/e/f/g/h/i/j/k/l/m/",
+      "verdict": "trap-path-depth"
+    },
+    {
+      "input": "http://s.test/p1",
+      "shape": "/p1",
+      "verdict": "ok"
+    },
+    {
+      "input": "http://s.test/p2",
+      "shape": "/p2",
+      "verdict": "ok"
+    },
+    {
+      "input": "http://s.test/p3",
+      "shape": "/p3",
+      "verdict": "ok"
+    },
+    {
+      "input": "http://s.test/p4",
+      "shape": "/p4",
+      "verdict": "ok"
+    }
+  ]
+}

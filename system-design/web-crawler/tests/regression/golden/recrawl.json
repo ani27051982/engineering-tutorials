@@ -1,0 +1,85 @@
+{
+  "budget_per_day": 1000,
+  "classes": [
+    {
+      "class": "news",
+      "mean_change_every_h": 6,
+      "pages": 100
+    },
+    {
+      "class": "blog",
+      "mean_change_every_h": 72,
+      "pages": 300
+    },
+    {
+      "class": "static",
+      "mean_change_every_h": 1440,
+      "pages": 600
+    }
+  ],
+  "days": 14,
+  "header_bytes": 300,
+  "page_kb": 60,
+  "policies": [
+    {
+      "name": "uniform, every page daily",
+      "fetches": 12990,
+      "fetches_by_class": {
+        "blog": 3900,
+        "news": 1300,
+        "static": 7790
+      },
+      "fresh_pct": 87.6,
+      "fresh_pct_by_class": {
+        "blog": 85.5,
+        "news": 24.5,
+        "static": 99.2
+      },
+      "changes_seen": 2505,
+      "not_modified": 10485,
+      "mb_with_conditional_get": 154.2,
+      "mb_without": 783.3,
+      "saved_pct": 80.3
+    },
+    {
+      "name": "proportional to change rate",
+      "fetches": 12184,
+      "fetches_by_class": {
+        "blog": 2689,
+        "news": 7015,
+        "static": 2480
+      },
+      "fresh_pct": 87.4,
+      "fresh_pct_by_class": {
+        "blog": 74,
+        "news": 68.2,
+        "static": 97.3
+      },
+      "changes_seen": 4630,
+      "not_modified": 7554,
+      "mb_with_conditional_get": 281.5,
+      "mb_without": 734.7,
+      "saved_pct": 61.7
+    },
+    {
+      "name": "square root of time between changes",
+      "fetches": 12976,
+      "fetches_by_class": {
+        "blog": 4333,
+        "news": 3611,
+        "static": 5032
+      },
+      "fresh_pct": 90.1,
+      "fresh_pct_by_class": {
+        "blog": 85.4,
+        "news": 51.7,
+        "static": 98.8
+      },
+      "changes_seen": 4003,
+      "not_modified": 8973,
+      "mb_with_conditional_get": 244.1,
+      "mb_without": 782.5,
+      "saved_pct": 68.8
+    }
+  ]
+}

@@ -43,3 +43,77 @@ export function estimate({
     heartbeatsPerSecond: Math.round(concurrentConnections / heartbeatSeconds),
   };
 }
+
+/** Assumptions of the scaled design (README "Going deeper", section 6). */
+export const SCALE_ASSUMPTIONS = Object.freeze({
+  dailyActiveUsers: 100e6,
+  messagesPerUserPerDay: 40,
+  peakFactor: 3,
+  smallRecipients: 2, // members besides the sender in direct chats and small groups
+  largeGroupShare: 0.05, // messages sent to groups above the fan-out threshold
+  largeGroupMembers: 500,
+  devicesPerUser: 1.3,
+  onlineFraction: 0.3, // of recipient devices, connected when a message is pushed
+  bytesPerMessage: 300,
+  bytesPerInboxPointer: 24,
+  bytesPerPush: 400, // event plus framing and TLS overhead
+  replicas: 3,
+  retentionDays: 365,
+  concurrentFraction: 0.3,
+  connectionsPerGateway: 100_000,
+  gatewayHeadroom: 0.7, // run at 70% so a lost gateway (or zone) does not overload the rest
+  heartbeatSeconds: 10,
+  sessionMinutes: 10, // average connection lifetime on mobile (reconnect churn)
+  opsPerPartitionLeader: 20_000, // appends + inbox writes per second
+  tbPerNode: 4,
+});
+
+/** Smallest power of two at least n. */
+const pow2 = (n) => 2 ** Math.ceil(Math.log2(Math.max(1, n)));
+
+/**
+ * Capacity of the scaled design at a multiple of the base load.
+ * @param {number} [multiplier=1] 1, 10, 100 ...
+ * @param {object} [overrides] any SCALE_ASSUMPTIONS field
+ * @returns {object} rounded estimates
+ */
+export function scaleEstimate(multiplier = 1, overrides = {}) {
+  const a = { ...SCALE_ASSUMPTIONS, ...overrides };
+  const users = a.dailyActiveUsers * multiplier;
+  const messagesPerDay = users * a.messagesPerUserPerDay;
+  const avg = messagesPerDay / SECONDS_PER_DAY;
+  const peak = avg * a.peakFactor;
+  const small = 1 - a.largeGroupShare;
+  // Fan-out on write for small conversations only (sender's own inbox included).
+  const inboxWritesPeak = peak * small * (a.smallRecipients + 1);
+  const recipientUsers = small * a.smallRecipients + a.largeGroupShare * a.largeGroupMembers;
+  const pushesPeak = peak * recipientUsers * a.devicesPerUser * a.onlineFraction;
+  const pointersPerDay = messagesPerDay * small * (a.smallRecipients + 1);
+  const bytesPerDayOneCopy = messagesPerDay * a.bytesPerMessage + pointersPerDay * a.bytesPerInboxPointer;
+  const tbPerYearOneCopy = (bytesPerDayOneCopy * a.retentionDays) / 1e12;
+  const connections = users * a.concurrentFraction;
+  const gateways = Math.ceil(connections / (a.connectionsPerGateway * a.gatewayHeadroom));
+  const partitionsForOps = Math.ceil((peak + inboxWritesPeak) / a.opsPerPartitionLeader);
+  const partitionsForData = Math.ceil(tbPerYearOneCopy / a.tbPerNode);
+  const partitions = pow2(Math.max(partitionsForOps, partitionsForData));
+  return {
+    multiplier,
+    dailyActiveUsers: users,
+    messagesPerSecond: Math.round(avg),
+    peakMessagesPerSecond: Math.round(peak),
+    peakInboxWritesPerSecond: Math.round(inboxWritesPeak),
+    peakDevicePushesPerSecond: Math.round(pushesPeak),
+    pushEgressMBps: Math.round((pushesPeak * a.bytesPerPush) / 1e6),
+    storageTBPerDay: Math.round((bytesPerDayOneCopy * a.replicas) / 1e11) / 10,
+    storageTBPerYear: Math.round(tbPerYearOneCopy * a.replicas),
+    concurrentConnections: connections,
+    gateways,
+    clientHeartbeatsPerSecond: Math.round(connections / a.heartbeatSeconds),
+    presenceBatchesPerSecond: gateways,
+    registryUpdatesPerSecond: Math.round(connections / (a.sessionMinutes * 60)),
+    partitionsForOps,
+    partitionsForData,
+    partitions,
+    storageNodes: partitions * a.replicas,
+  };
+}

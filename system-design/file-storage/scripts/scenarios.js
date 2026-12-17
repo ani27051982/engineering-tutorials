@@ -3,7 +3,8 @@
  * (generate-golden.js) writes their output to tests/regression/golden and
  * the regression tests run them again and compare, so both always share
  * one script. Everything is seeded: a manual clock, counter ids, seeded
- * pseudo-random file contents and no sockets.
+ * pseudo-random file contents and no sockets. The Drive-scale scenarios
+ * live in drive-scenarios.js and are merged in by all().
  * @module scenarios
  *
  * @author Animesh Kumar Dubey
@@ -16,6 +17,7 @@ import { ManualClock } from '../src/clock.js';
 import { StorageError, counterIds, mulberry32, randomBytes } from '../src/errors.js';
 import { FileService } from '../src/files.js';
 import { DEFAULT_CHUNKING, LocalTransport, SyncClient } from '../src/sync.js';
+import { driveAll } from './drive-scenarios.js';
 
 /** 2026-03-02 09:00:00 UTC, the start of every scenario. */
 export const START_MS = Date.UTC(2026, 2, 2, 9, 0, 0);
@@ -285,5 +287,6 @@ export async function all() {
     conflicts: await conflictScenario(),
     sharing: await sharingScenario(),
     capacity: estimate(),
+    ...(await driveAll()),
   };
 }

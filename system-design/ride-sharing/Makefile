@@ -1,11 +1,13 @@
-# Same four targets as every other folder in the repo (see CONTRIBUTING.md).
+# Author: Animesh Kumar Dubey
+# Same four targets as every other folder in the repo (see CONTRIBUTING.md), plus run,
+# run-all and load-test.
 # Each target runs one JUnit 5 tag. -B: batch mode; no transfer progress so the
 # surefire "Tests run:" summary stays readable.
 MVN ?= mvn -B --no-transfer-progress
 JAVA ?= java
 MAIN = com.tutorials.ridesharing.RideSharingApplication
 
-.PHONY: test test-unit test-integration test-regression golden clean run run-all
+.PHONY: test test-unit test-integration test-regression golden clean run run-all load-test
 
 test: test-unit test-integration test-regression
 
@@ -26,7 +28,16 @@ golden:
 clean:
 	$(MVN) -q clean
 
-# Compile and start the ride service on 127.0.0.1:8084 (Ctrl-C to stop).
+# (a) the deterministic city simulation on a virtual clock (3,000 drivers, a demand spike
+# near a stadium; greedy vs batched dispatch, blind writes vs conditional leases; numbers
+# also in golden/load_test.json), then (b) a short real HTTP run on a free port that
+# checks correctness, not speed.
+load-test:
+	$(MVN) -q compile
+	$(JAVA) -cp target/classes com.tutorials.ridesharing.loadtest.LoadTestMain
+
+# Compile and start the ride service on 127.0.0.1:18020 (Ctrl-C to stop), with
+# idempotent trip requests and GET /metrics.
 run:
 	$(MVN) -q compile
 	$(JAVA) -cp target/classes $(MAIN)
@@ -34,7 +45,7 @@ run:
 # The application's main serves until stopped, so run-all checks that it starts and answers.
 SERVE_PREP = $(MVN) -q compile
 SERVE_CMD = $(JAVA) -cp target/classes $(MAIN)
-SERVE_URL = http://127.0.0.1:8084/geohash?lat=12.97&lon=77.59&precision=6
+SERVE_URL = http://127.0.0.1:18020/geohash?lat=12.97&lon=77.59&precision=6
 
 # Smoke check behind run-all: start the server in the background, wait up to
 # 20 s for SERVE_URL to answer 2xx on loopback, print OK, then stop it (the

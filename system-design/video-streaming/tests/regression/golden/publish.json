@@ -1,0 +1,105 @@
+{
+  "steps": [
+    {
+      "event": "transcode_started",
+      "stepId": "start:v1",
+      "result": {
+        "state": "processing",
+        "version": 2,
+        "changed": true,
+        "duplicate": false
+      }
+    },
+    {
+      "event": "transcode_finished",
+      "stepId": "finished:v1",
+      "result": {
+        "state": "ready",
+        "version": 3,
+        "changed": true,
+        "duplicate": false
+      }
+    },
+    {
+      "event": "transcode_finished",
+      "stepId": "finished:v1",
+      "result": {
+        "state": "ready",
+        "version": 3,
+        "changed": false,
+        "duplicate": true
+      }
+    },
+    {
+      "event": "takedown",
+      "stepId": "takedown:v1",
+      "result": {
+        "state": "blocked",
+        "version": 4,
+        "changed": true,
+        "duplicate": false
+      }
+    },
+    {
+      "event": "transcode_finished",
+      "stepId": "finished:v1:retry-2",
+      "result": "error 409: cannot transcode_finished a video that is blocked"
+    },
+    {
+      "event": "reinstate",
+      "stepId": "appeal:v1",
+      "expectedVersion": 3,
+      "result": "error 409: version is 4, not 3"
+    },
+    {
+      "event": "reinstate",
+      "stepId": "appeal:v1:2",
+      "expectedVersion": 4,
+      "result": {
+        "state": "ready",
+        "version": 5,
+        "changed": true,
+        "duplicate": false
+      }
+    }
+  ],
+  "final": {
+    "state": "ready",
+    "version": 5,
+    "history": [
+      {
+        "from": "uploaded",
+        "to": "processing",
+        "event": "transcode_started",
+        "stepId": "start:v1",
+        "at": 1772442001000
+      },
+      {
+        "from": "processing",
+        "to": "ready",
+        "event": "transcode_finished",
+        "stepId": "finished:v1",
+        "at": 1772442002000
+      },
+      {
+        "from": "ready",
+        "to": "blocked",
+        "event": "takedown",
+        "stepId": "takedown:v1",
+        "at": 1772442004000
+      },
+      {
+        "from": "blocked",
+        "to": "ready",
+        "event": "reinstate",
+        "stepId": "appeal:v1:2",
+        "at": 1772442007000
+      }
+    ]
+  },
+  "stats": {
+    "transitions": 4,
+    "duplicates": 1,
+    "refused": 2
+  }
+}

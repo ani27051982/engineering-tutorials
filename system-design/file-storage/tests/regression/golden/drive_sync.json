@@ -1,0 +1,36 @@
+{
+  "coalescing": {
+    "no coalescing": {
+      "changes": 20,
+      "pulls": 20,
+      "caughtUp": true
+    },
+    "coalesce 1000 ms": {
+      "changes": 20,
+      "pulls": 3,
+      "caughtUp": true
+    }
+  },
+  "offline": {
+    "queued": [
+      "queued",
+      "queued"
+    ],
+    "bobSaved": "saved",
+    "replayed": [
+      "conflict",
+      "created"
+    ],
+    "filesBobSees": [
+      "plan (1).txt",
+      "plan (ana's conflicted copy 2026-03-02).txt",
+      "plan.txt"
+    ],
+    "droppedPartsResumed": 3
+  },
+  "expiredCursor": {
+    "status": 410,
+    "resyncNodes": 30,
+    "resyncCursor": "u.ana:30"
+  }
+}

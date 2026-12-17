@@ -7,6 +7,7 @@
  * user from a verified token and never trusts a header the client sets.
  *
  *   GET    /health
+ *   GET    /metrics                               Prometheus text format (no identity needed)
  *   GET    /conversations                         the caller's conversations
  *   POST   /conversations                         {type:"direct", with} | {type:"group", name, members}
  *   GET    /conversations/:id
@@ -21,6 +22,14 @@
  *   POST   /presence/heartbeat
  *   GET    /presence/:user
  *   GET    /events                                text/event-stream; honours Last-Event-ID
+ *
+ * Observability: every response carries `X-Request-Id` (the caller's when
+ * it is well formed, so a trace started at the load balancer keeps its id),
+ * every request writes one JSON log line with that id, and `GET /metrics`
+ * exposes request counts and latency by route plus chat counters (messages
+ * stored and deduplicated, events pushed by type, open streams, online
+ * users, replayed entries). Route labels are a fixed set, never the raw
+ * path, so a conversation id never becomes a time series.
  * @module service
  *
  * @author Animesh Kumar Dubey
@@ -29,7 +38,62 @@
 import http from 'node:http';
 import { ChatError } from './errors.js';
 import { USER_ID_PATTERN } from './conversations.js';
+import { requestIdFrom, silentLogger } from './log.js';
+import { PROMETHEUS_CONTENT_TYPE, Registry } from './metrics.js';
 import { formatSse } from './sse.js';
+
+/** Latency buckets for HTTP requests, in seconds (0.1 ms to 1 s). */
+export const HTTP_BUCKETS = [0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1];
+
+/**
+ * The route label of a request: one of a fixed set of names.
+ * @param {string} pathname
+ * @returns {string}
+ */
+export function routeOf(pathname) {
+  const parts = pathname.split('/').filter(Boolean);
+  if (pathname === '/health') return 'health';
+  if (pathname === '/metrics') return 'metrics';
+  if (pathname === '/events') return 'events';
+  if (pathname === '/sync') return 'sync';
+  if (pathname === '/sync/ack') return 'sync_ack';
+  if (pathname === '/presence/heartbeat') return 'heartbeat';
+  if (parts[0] === 'presence' && parts.length === 2) return 'presence';
+  if (parts[0] === 'conversations') {
+    if (parts.length === 1) return 'conversations';
+    if (parts.length === 2) return 'conversation';
+    if (parts[2] === 'members') return 'members';
+    if (parts[2] === 'read' && parts.length === 3) return 'read';
+    if (parts[2] === 'messages' && parts.length === 3) return 'messages';
+    if (parts[2] === 'messages' && parts.length === 5 && parts[4] === 'receipts') return 'receipts';
+  }
+  return 'other';
+}
+
+/**
+ * Registers the service's metrics on a registry and returns them.
+ * @param {Registry} registry
+ * @param {import('./chat.js').ChatService} app
+ * @returns {object}
+ */
+export function chatMetrics(registry, app) {
+  const m = {
+    requests: registry.counter('http_requests_total', 'HTTP requests by route and status.'),
+    latency: registry.histogram('http_request_duration_seconds', 'Time to answer (for /events: to open the stream), by route.', { buckets: HTTP_BUCKETS }),
+    messages: registry.counter('chat_messages_total', 'Messages sent, by result (stored, duplicate retry).'),
+    pushed: registry.counter('chat_events_pushed_total', 'Events written to device streams, by event type.'),
+    replayed: registry.counter('chat_replayed_entries_total', 'Inbox entries replayed to reconnecting streams.'),
+    resyncs: registry.counter('chat_resync_total', 'Reconnects whose backlog was too big to replay.'),
+    streams: registry.gauge('chat_open_streams', 'Open event streams (devices connected).'),
+    online: registry.gauge('chat_online_users', 'Users reported online.'),
+  };
+  registry.onCollect(() => {
+    for (const [event, n] of app.hub.pushedByEvent) m.pushed.sync({ event }, n);
+    m.streams.set({}, app.hub.size);
+    m.online.set({}, app.presence.onlineCount);
+  });
+  return m;
+}
 
 /** Largest accepted request body. */
 export const MAX_BODY_BYTES = 16 * 1024;
@@ -112,16 +176,47 @@ function sseSink(res) {
 /**
  * Builds the request handler.
  * @param {import('./chat.js').ChatService} app
- * @param {{keepAliveMs?: number}} [options] SSE comment ping interval; 0 disables it (tests)
+ * @param {object} [options]
+ * @param {number} [options.keepAliveMs] SSE comment ping interval; 0 disables it (tests)
+ * @param {Registry} [options.metrics] where metrics are registered (a fresh registry by default)
+ * @param {{info: Function, error: Function}} [options.logger] structured logger (silent by default)
  * @returns {(req: http.IncomingMessage, res: http.ServerResponse) => Promise<void>}
  */
-export function createHandler(app, { keepAliveMs = 15_000 } = {}) {
+export function createHandler(app, { keepAliveMs = 15_000, metrics = new Registry(), logger = silentLogger } = {}) {
+  const m = chatMetrics(metrics, app);
+  const handle = createRoutes(app, { keepAliveMs, metrics, m, logger });
   return async (req, res) => {
+    const started = performance.now();
+    const requestId = requestIdFrom(req.headers['x-request-id']);
+    res.setHeader('X-Request-Id', requestId);
+    let route = 'other';
+    try {
+      route = routeOf(new URL(req.url, 'http://placeholder').pathname);
+    } catch {
+      // A malformed URL is answered by the routes below; keep the label.
+    }
+    await handle(req, res, logger.child({ requestId }));
+    const status = String(res.statusCode);
+    const seconds = (performance.now() - started) / 1000;
+    m.requests.inc({ route, status });
+    m.latency.observe({ route }, seconds);
+    logger.info('request', { requestId, method: req.method, route, status: res.statusCode, ms: Math.round(seconds * 1e5) / 100 });
+  };
+}
+
+function createRoutes(app, { keepAliveMs, metrics, m }) {
+  return async (req, res, log) => {
     try {
       const url = new URL(req.url, 'http://placeholder');
       const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
       const method = req.method;
       if (url.pathname === '/health' && method === 'GET') return sendJson(res, 200, { status: 'ok', connections: app.hub.size });
+      if (url.pathname === '/metrics') {
+        if (method !== 'GET') throw new ChatError(405, 'use GET');
+        const body = metrics.render();
+        res.writeHead(200, { 'Content-Type': PROMETHEUS_CONTENT_TYPE, 'Content-Length': Buffer.byteLength(body) });
+        return res.end(body);
+      }
       const { user, device } = identity(req);
 
       if (url.pathname === '/events') {
@@ -143,7 +238,9 @@ export function createHandler(app, { keepAliveMs = 15_000 } = {}) {
           if (timer) clearInterval(timer);
           app.disconnect(user, device, sink);
         });
-        app.connect(user, device, sink, { lastEventId });
+        const { replayed, resync } = app.connect(user, device, sink, { lastEventId });
+        m.replayed.inc({}, replayed);
+        if (resync) m.resyncs.inc();
         return undefined;
       }
 
@@ -174,6 +271,7 @@ export function createHandler(app, { keepAliveMs = 15_000 } = {}) {
           }
           if (method !== 'POST') throw new ChatError(405, 'use GET or POST');
           const { message, duplicate } = app.send(user, id, await readJson(req));
+          m.messages.inc({ result: duplicate ? 'duplicate' : 'stored' });
           return sendJson(res, duplicate ? 200 : 201, { message, duplicate });
         }
         if (parts[2] === 'messages' && parts.length === 5 && parts[4] === 'receipts') {
@@ -209,7 +307,7 @@ export function createHandler(app, { keepAliveMs = 15_000 } = {}) {
       if (err instanceof ChatError) return sendJson(res, err.status, { error: err.message });
       if (err instanceof URIError) return sendJson(res, 400, { error: 'malformed path' });
       // Unknown errors: log for operators, but never leak internals to clients.
-      console.error(err);
+      log.error('unhandled error', { error: String(err?.stack ?? err) });
       return sendJson(res, 500, { error: 'internal error' });
     }
   };
@@ -221,7 +319,7 @@ export function createHandler(app, { keepAliveMs = 15_000 } = {}) {
  * @param {{keepAliveMs?: number}} [options]
  * @returns {http.Server}
  */
-export function createServer(app, options) {
+export function createServer(app, options = {}) {
   return http.createServer(createHandler(app, options));
 }
 

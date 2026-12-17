@@ -1,0 +1,30 @@
+{
+  "callThenCommit" : {
+    "crash" : "simulated crash after the charge, before the commit",
+    "providerRequests" : 2,
+    "redeliveredCompletion" : "APPLIED",
+    "timesCharged" : 2,
+    "tripStatus" : "COMPLETED"
+  },
+  "commitThenCall" : {
+    "crash" : "simulated crash after the commit, before the charge",
+    "providerRequests" : 0,
+    "redeliveredCompletion" : "DUPLICATE",
+    "timesCharged" : 0,
+    "tripStatus" : "COMPLETED"
+  },
+  "transactionalOutbox" : {
+    "crash" : "simulated crash after the charge, before marking the outbox row sent",
+    "outboxRows" : [ {
+      "id" : 1,
+      "tripId" : "t1",
+      "idempotencyKey" : "charge-t1",
+      "amountCents" : 1840,
+      "sent" : true
+    } ],
+    "providerRequests" : 2,
+    "redeliveredCompletion" : "DUPLICATE",
+    "timesCharged" : 1,
+    "tripStatus" : "COMPLETED"
+  }
+}

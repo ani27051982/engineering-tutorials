@@ -1,0 +1,20 @@
+{
+  "followerReadAfterOwnWrite": {
+    "lastSeqSeen": 3,
+    "servedBy": "p0/r2",
+    "ownMessageMissing": true
+  },
+  "withMinSeqToken": {
+    "lastSeqSeen": 4,
+    "servedBy": "p0/r0"
+  },
+  "afterFailover": {
+    "epoch": 2,
+    "staleWriteRejected": "partition p0: epoch 1 is stale (current 2)"
+  },
+  "withoutFencing": {
+    "zombieSeq": 5,
+    "newLeaderSeq": 5,
+    "sameSeqTwoMessages": true
+  }
+}

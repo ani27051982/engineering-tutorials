@@ -1,0 +1,38 @@
+{
+  "conversations": 10000,
+  "spread": [
+    {
+      "vnodes": 1,
+      "maxOverMeanPct": 260.4
+    },
+    {
+      "vnodes": 64,
+      "maxOverMeanPct": 125.6
+    },
+    {
+      "vnodes": 256,
+      "maxOverMeanPct": 111.7
+    }
+  ],
+  "addPartition": {
+    "moved": 1095,
+    "total": 10000,
+    "movedPct": 11,
+    "idealPct": 11.1
+  },
+  "moduloMovedPct": 88.7,
+  "hotConversation": {
+    "unpinned": {
+      "hotPartition": "p1",
+      "hotPartitionAppends": 7949,
+      "conversationsSharingIt": 275,
+      "maxOtherPartitionAppends": 2169
+    },
+    "pinned": {
+      "hotPartition": "p-hot",
+      "hotPartitionAppends": 6083,
+      "conversationsSharingIt": 0,
+      "maxOtherPartitionAppends": 2214
+    }
+  }
+}

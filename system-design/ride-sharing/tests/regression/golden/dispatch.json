@@ -1,0 +1,54 @@
+{
+  "offerTimeout" : {
+    "acceptOfReoffer" : true,
+    "firstOffer" : {
+      "driver" : "dA",
+      "etaSeconds" : 93,
+      "trip" : "t1"
+    },
+    "lateAcceptOfFirst" : false,
+    "reofferAfter10s" : {
+      "driver" : "dB",
+      "etaSeconds" : 143,
+      "trip" : "t1"
+    }
+  },
+  "race" : {
+    "blindWrite" : {
+      "doubleAssignment" : true,
+      "driverTableSays" : "t2",
+      "secondOfferGranted" : true,
+      "t1ToldAssigned" : true,
+      "t2ToldAssigned" : true
+    },
+    "conditionalLease" : {
+      "doubleAssignment" : false,
+      "driverTableSays" : "t1",
+      "secondOfferGranted" : false,
+      "t1ToldAssigned" : true,
+      "t2ToldAssigned" : false
+    }
+  },
+  "street" : {
+    "batched" : [ {
+      "driver" : "dB",
+      "etaSeconds" : 137,
+      "trip" : "r1"
+    }, {
+      "driver" : "dA",
+      "etaSeconds" : 137,
+      "trip" : "r2"
+    } ],
+    "batchedTotalSeconds" : 274,
+    "greedy" : [ {
+      "driver" : "dA",
+      "etaSeconds" : 77,
+      "trip" : "r1"
+    }, {
+      "driver" : "dB",
+      "etaSeconds" : 317,
+      "trip" : "r2"
+    } ],
+    "greedyTotalSeconds" : 394
+  }
+}

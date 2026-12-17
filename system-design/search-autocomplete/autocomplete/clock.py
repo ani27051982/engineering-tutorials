@@ -51,3 +51,16 @@ class FakeClock:
             raise ValueError("the clock cannot go backwards")
         with self._lock:
             self._now += ms
+
+
+class ShiftedClock:
+    """Real elapsed time, starting from a chosen moment (the demo server starts "at the end of the log")."""
+
+    def __init__(self, start_ms: int) -> None:
+        """``now_ms()`` is ``start_ms`` now and moves forward with the monotonic clock."""
+        self._start = start_ms
+        self._t0 = time.monotonic_ns()
+
+    def now_ms(self) -> int:
+        """``start_ms`` plus the real milliseconds elapsed since construction."""
+        return self._start + (time.monotonic_ns() - self._t0) // 1_000_000

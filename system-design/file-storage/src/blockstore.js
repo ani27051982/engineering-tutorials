@@ -14,14 +14,17 @@
  * Blocks are reference-counted by the file versions that use them; a block
  * whose count drops to zero (a deleted version, an upload never committed)
  * is removed by `collectGarbage`. Production runs that as a background
- * job with a grace period, because an upload in progress has not been
- * committed yet.
+ * job with a grace period (`graceMs`): a block only goes once it has had no
+ * reference for that long, because a client that uploaded blocks and has
+ * not committed yet (the two steps of the sync protocol) would otherwise
+ * lose them between the upload and the commit.
  * @module blockstore
  *
  * @author Animesh Kumar Dubey
  */
 
 import { createHash } from 'node:crypto';
+import { systemClock } from './clock.js';
 import { StorageError } from './errors.js';
 
 /** Hex SHA-256 names: 64 lower-case hex digits. */
@@ -37,10 +40,14 @@ export function sha256(data) {
 
 /** Stores each distinct block once, with a reference count. */
 export class BlockStore {
-  /** @type {Map<string, {data: Buffer, refs: number}>} */
+  /** @type {Map<string, {data: Buffer, refs: number, zeroSince: number}>} */
   #blocks = new Map();
 
-  constructor() {
+  /** @param {{clock?: {now(): number}}} [options] the clock dates "no references since" for the grace period */
+  constructor({ clock = systemClock } = {}) {
+    this.clock = clock;
+    /** Blocks removed by garbage collection so far. */
+    this.collected = 0;
     /** Block uploads received, including ones that were already stored. */
     this.puts = 0;
     /** Uploads that were already stored (de-duplicated on arrival). */
@@ -61,12 +68,16 @@ export class BlockStore {
     if (claimedHash !== undefined && claimedHash !== hash) throw new StorageError(400, 'block content does not match its hash');
     this.puts++;
     this.bytesReceived += data.length;
-    if (this.#blocks.has(hash)) {
+    const existing = this.#blocks.get(hash);
+    if (existing) {
       this.duplicatePuts++;
+      // An unreferenced block uploaded again is about to be committed:
+      // restart its grace period so the collector does not take it now.
+      if (existing.refs === 0) existing.zeroSince = this.clock.now();
       return { hash, created: false };
     }
     // Copy: the caller's buffer may be a view into a larger one it reuses.
-    this.#blocks.set(hash, { data: Buffer.from(data), refs: 0 });
+    this.#blocks.set(hash, { data: Buffer.from(data), refs: 0, zeroSince: this.clock.now() });
     return { hash, created: true };
   }
 
@@ -116,7 +127,8 @@ export class BlockStore {
   release(hash) {
     const b = this.#blocks.get(hash);
     if (!b || b.refs === 0) throw new Error(`release of unreferenced block ${hash}`);
-    return --b.refs;
+    if (--b.refs === 0) b.zeroSince = this.clock.now();
+    return b.refs;
   }
 
   /**
@@ -129,16 +141,20 @@ export class BlockStore {
 
   /**
    * Removes blocks no version references.
+   * @param {{graceMs?: number}} [options] only remove blocks that have had no
+   *   reference for at least this long (0: every unreferenced block)
    * @returns {number} blocks removed
    */
-  collectGarbage() {
+  collectGarbage({ graceMs = 0 } = {}) {
+    const cutoff = this.clock.now() - graceMs;
     let n = 0;
     for (const [hash, b] of this.#blocks) {
-      if (b.refs === 0) {
+      if (b.refs === 0 && b.zeroSince <= cutoff) {
         this.#blocks.delete(hash);
         n++;
       }
     }
+    this.collected += n;
     return n;
   }
 

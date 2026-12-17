@@ -32,6 +32,8 @@
 export class ConnectionHub {
   /** @type {Map<string, Map<string, Sink>>} */
   #connections = new Map();
+  /** @type {Map<string, number>} events written to sinks, by event type (for /metrics) */
+  pushedByEvent = new Map();
 
   /**
    * Registers a device's connection, closing an older one for the same device.
@@ -96,6 +98,7 @@ export class ConnectionHub {
       try {
         sink.send(event);
         reached++;
+        this.pushedByEvent.set(event.event, (this.pushedByEvent.get(event.event) ?? 0) + 1);
       } catch {
         this.disconnect(user, device, sink);
       }

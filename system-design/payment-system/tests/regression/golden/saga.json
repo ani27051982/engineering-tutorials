@@ -1,0 +1,120 @@
+{
+  "busDelivered" : 36,
+  "duplicatesSkipped" : 13,
+  "emailsSent" : 8,
+  "ledgerImbalance" : 0,
+  "merchantExactMinor" : 8546,
+  "ordersByStatus" : {
+    "CANCELLED" : 1,
+    "CANCELLED_REFUNDED" : 1,
+    "CONFIRMED" : 3,
+    "IN_REVIEW" : 1,
+    "PAYMENT_PENDING" : 0,
+    "REJECTED" : 0
+  },
+  "pspACharges" : 4,
+  "pspBCharges" : 0,
+  "relayPublished" : 27,
+  "relayRepublished" : 4,
+  "steps" : [ {
+    "clockMillis" : 21,
+    "emails" : [ "order_confirmed" ],
+    "order" : "o-1",
+    "orderHistory" : [ "PAYMENT_PENDING: stock reserved, payment requested", "PAYMENT_PENDING -> CONFIRMED: paid via psp_a" ],
+    "orderStatus" : "CONFIRMED",
+    "paymentStatus" : "SUCCEEDED",
+    "psp" : "psp_a",
+    "risk" : "APPROVE: score 6",
+    "step" : "happy path",
+    "trail" : [ "psp_a: succeeded psp_a_ch_1" ]
+  }, {
+    "clockMillis" : 42,
+    "emails" : [ "payment_failed" ],
+    "order" : "o-2",
+    "orderHistory" : [ "PAYMENT_PENDING: stock reserved, payment requested", "PAYMENT_PENDING -> CANCELLED: card_declined; stock released" ],
+    "orderStatus" : "CANCELLED",
+    "paymentStatus" : "FAILED",
+    "psp" : null,
+    "risk" : "APPROVE: score 6",
+    "step" : "card declined: stock released",
+    "trail" : [ "psp_a: declined psp_a_ch_2", "failed: card_declined" ]
+  }, {
+    "clockMillis" : 62,
+    "emails" : [ "order_in_review" ],
+    "order" : "o-3",
+    "orderHistory" : [ "PAYMENT_PENDING: stock reserved, payment requested", "PAYMENT_PENDING -> IN_REVIEW: risk review: score 75" ],
+    "orderStatus" : "IN_REVIEW",
+    "paymentStatus" : "IN_REVIEW",
+    "psp" : null,
+    "risk" : "REVIEW: score 75",
+    "step" : "risk score 75: held for review",
+    "trail" : [ ]
+  }, {
+    "clockMillis" : 63,
+    "emails" : [ "order_in_review", "order_confirmed" ],
+    "order" : "o-3",
+    "orderHistory" : [ "PAYMENT_PENDING: stock reserved, payment requested", "PAYMENT_PENDING -> IN_REVIEW: risk review: score 75", "IN_REVIEW -> CONFIRMED: paid via psp_a" ],
+    "orderStatus" : "CONFIRMED",
+    "paymentStatus" : "SUCCEEDED",
+    "psp" : "psp_a",
+    "risk" : "REVIEW: score 75",
+    "step" : "review approved",
+    "trail" : [ "review approved", "psp_a: succeeded psp_a_ch_3" ]
+  }, {
+    "clockMillis" : 213,
+    "emails" : [ "order_in_review" ],
+    "order" : "o-4",
+    "orderHistory" : [ "PAYMENT_PENDING: stock reserved, payment requested", "PAYMENT_PENDING -> IN_REVIEW: risk review: no answer within 150 ms: fallback reviews above 5000" ],
+    "orderStatus" : "IN_REVIEW",
+    "paymentStatus" : "IN_REVIEW",
+    "psp" : null,
+    "risk" : "REVIEW (fallback): no answer within 150 ms: fallback reviews above 5000",
+    "step" : "risk service slow, 90.00: fallback reviews",
+    "trail" : [ ]
+  }, {
+    "clockMillis" : 364,
+    "emails" : [ "order_confirmed" ],
+    "order" : "o-5",
+    "orderHistory" : [ "PAYMENT_PENDING: stock reserved, payment requested", "PAYMENT_PENDING -> CONFIRMED: paid via psp_a" ],
+    "orderStatus" : "CONFIRMED",
+    "paymentStatus" : "SUCCEEDED",
+    "psp" : "psp_a",
+    "risk" : "APPROVE (fallback): no answer within 150 ms: fallback approves up to 5000",
+    "step" : "risk service slow, 40.00: fallback approves",
+    "trail" : [ "psp_a: succeeded psp_a_ch_4" ]
+  }, {
+    "clockMillis" : 8884,
+    "emails" : [ ],
+    "order" : "o-6",
+    "orderHistory" : [ "PAYMENT_PENDING: stock reserved, payment requested" ],
+    "orderStatus" : "PAYMENT_PENDING",
+    "paymentStatus" : "UNKNOWN",
+    "psp" : "psp_a",
+    "risk" : "APPROVE: score 6",
+    "step" : "psp_a answer lost, status API down: unknown",
+    "trail" : [ "psp_a: timed out, outcome unknown", "psp_a: status query failed, asking again", "psp_a: status query failed, asking again", "psp_a: status unknown after 3 queries, pinned to psp_a" ]
+  }, {
+    "clockMillis" : 8884,
+    "emails" : [ "order_expired" ],
+    "order" : "o-6",
+    "orderHistory" : [ "PAYMENT_PENDING: stock reserved, payment requested", "PAYMENT_PENDING -> CANCELLED: payment not settled within 5 s" ],
+    "orderStatus" : "CANCELLED",
+    "paymentStatus" : "UNKNOWN",
+    "psp" : "psp_a",
+    "risk" : "APPROVE: score 6",
+    "step" : "order expired after 5 s: stock released",
+    "trail" : [ "psp_a: timed out, outcome unknown", "psp_a: status query failed, asking again", "psp_a: status query failed, asking again", "psp_a: status unknown after 3 queries, pinned to psp_a" ]
+  }, {
+    "clockMillis" : 8884,
+    "emails" : [ "order_expired", "payment_refunded" ],
+    "order" : "o-6",
+    "orderHistory" : [ "PAYMENT_PENDING: stock reserved, payment requested", "PAYMENT_PENDING -> CANCELLED: payment not settled within 5 s", "captured after cancellation: refund requested", "CANCELLED -> CANCELLED_REFUNDED: refund psp_a_re_1" ],
+    "orderStatus" : "CANCELLED_REFUNDED",
+    "paymentStatus" : "REFUNDED",
+    "psp" : "psp_a",
+    "risk" : "APPROVE: score 6",
+    "step" : "sweeper: psp_a says charged, so refund",
+    "trail" : [ "psp_a: timed out, outcome unknown", "psp_a: status query failed, asking again", "psp_a: status query failed, asking again", "psp_a: status unknown after 3 queries, pinned to psp_a", "sweeper: psp_a says charged psp_a_ch_5", "refunded psp_a_re_1 (compensation)" ]
+  } ],
+  "stockLeft" : 96
+}

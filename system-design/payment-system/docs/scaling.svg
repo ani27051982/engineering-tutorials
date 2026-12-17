@@ -1,0 +1,319 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1640" viewBox="0 0 1800 1640" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Payments at scale: sharded ledger, saga, routing, reconciliation and load">
+<title>Payments at scale: sharded ledger, saga, routing, reconciliation and load</title>
+<rect x="0" y="0" width="1800" height="1640" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Payments at scale: sharded ledger, saga, routing, reconciliation and load</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">payment-system/ (Java 21). Balances, trails, counts and numbers are read from tests/regression/golden/.</text>
+<rect x="20" y="130" width="870" height="540" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Ledger sharded by account id, and a hot merchant</text>
+<text x="50" y="184" font-size="15" fill="#4b5563" xml:space="preserve">account id, FNV-1a hash, one of 256 slots, slot table: 4 shards. Platform accounts (receivable, fees,</text>
+<text x="50" y="206" font-size="15" fill="#4b5563" xml:space="preserve">clearing) have a copy on every shard, so a capture is one local transaction.</text>
+<rect x="50" y="226" width="195" height="130" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="147.5" y="262.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard 0</text>
+<text x="147.5" y="286.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">m_hot#0: 3,650.78</text>
+<text x="147.5" y="309.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">m_hot#4: 3,526.36</text>
+<text x="147.5" y="332.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">302 postings</text>
+<rect x="257" y="226" width="195" height="130" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="354.5" y="262.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard 1</text>
+<text x="354.5" y="286.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">m_hot#3: 3,573.12</text>
+<text x="354.5" y="309.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">m_hot#7: 3,526.36</text>
+<text x="354.5" y="332.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">302 postings</text>
+<rect x="464" y="226" width="195" height="130" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="561.5" y="262.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard 2</text>
+<text x="561.5" y="286.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">m_hot#2: 3,510.79</text>
+<text x="561.5" y="309.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">m_hot#6: 3,503.80</text>
+<text x="561.5" y="332.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">302 postings</text>
+<rect x="671" y="226" width="195" height="130" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="768.5" y="262.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard 3</text>
+<text x="768.5" y="286.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">m_hot#1: 3,581.47</text>
+<text x="768.5" y="309.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">m_hot#5: 3,549.64</text>
+<text x="768.5" y="332.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">308 postings</text>
+<rect x="300" y="402" width="510.2" height="34" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="555.1" y="424.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">merchant_payable:m_hot:USD  28,422.32 after roll-up</text>
+<polyline points="147.5,356 147.5,374 324,390 324,392" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="324,402 317.5,387.4 330.5,387.4" fill="#646e7d"/>
+<polyline points="354.5,356 354.5,374 354.5,390 354.5,392" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="354.5,402 348,387.4 361,387.4" fill="#646e7d"/>
+<polyline points="561.5,356 561.5,374 561.5,390 561.5,392" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="561.5,402 555,387.4 568,387.4" fill="#646e7d"/>
+<polyline points="768.5,356 768.5,374 768.5,390 768.5,392" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="768.5,402 762,387.4 775,387.4" fill="#646e7d"/>
+<text x="50" y="424" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">periodic roll-up</text>
+<text x="50" y="470" font-size="15" fill="#4b5563" xml:space="preserve">1,000 captures for m_hot go to 8 sub-accounts picked by payment id; the main row reads 0.00 until the</text>
+<text x="50" y="492" font-size="15" fill="#4b5563" xml:space="preserve">roll-up moves 28,422.32 (main plus subs was 28,422.32 all along).</text>
+<text x="50" y="518" font-size="15" fill="#4b5563" xml:space="preserve">Cross-shard move: two balanced legs through inter_shard_clearing. A crash between legs left 10.00 in</text>
+<text x="50" y="540" font-size="15" fill="#4b5563" xml:space="preserve">clearing (books still balanced); recovery posted 1 second leg.</text>
+<text x="50" y="574" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4 to 5 shards (51 of 256 slots):</text>
+<rect x="330" y="556" width="62.1" height="26" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="402.1" y="574" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">2,069 of 10,000 (slots)</text>
+<rect x="330" y="592" width="239.4" height="26" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="579.4" y="610" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">7,979 of 10,000 (hash mod N)</text>
+<rect x="910" y="130" width="870" height="540" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="158" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">2. Checkout saga: outbox, at-least-once relay, inbox</text>
+<rect x="940" y="200" width="86.3" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="983.1" y="222.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">orders</text>
+<rect x="1180" y="200" width="310.3" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1335.1" y="222.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">payments: risk, router, ledger</text>
+<rect x="1580" y="200" width="143.7" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1651.9" y="222.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">notifications</text>
+<polyline points="1026.3,211 1170,211" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1180,211 1165.4,217.5 1165.4,204.5" fill="#646e7d"/>
+<text x="1018" y="189" font-size="14" fill="#4b5563" xml:space="preserve">ChargeRequested</text>
+<polyline points="1180,225 1036.3,225" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1026.3,225 1040.9,218.5 1040.9,231.5" fill="#646e7d"/>
+<polyline points="983.1,234 983.1,272 1651.9,272 1651.9,244" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1651.9,234 1658.4,248.6 1645.3,248.6" fill="#646e7d"/>
+<text x="1180" y="257" font-size="14" fill="#4b5563" xml:space="preserve">PaymentCaptured, Failed, Held, Refunded back to orders</text>
+<text x="1260" y="291" font-size="14" fill="#4b5563" xml:space="preserve">SendNotification</text>
+<rect x="940" y="306" width="174.7" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1027.3" y="328" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">failed: release stock</text>
+<rect x="1134.7" y="306" width="382.1" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1325.7" y="328" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">captured after expiry: RefundRequested, refund</text>
+<text x="1528.8" y="327" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">compensations</text>
+<text x="940" y="372" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">o-1</text>
+<text x="992" y="372" font-size="15" fill="#1f2937" xml:space="preserve">happy path</text>
+<rect x="1440" y="354" width="86.6" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1483.3" y="371.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">confirmed</text>
+<text x="1750" y="371" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">1 email</text>
+<text x="940" y="400" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">o-2</text>
+<text x="992" y="400" font-size="15" fill="#1f2937" xml:space="preserve">card declined: stock released</text>
+<rect x="1440" y="382" width="82.8" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1481.4" y="399.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">cancelled</text>
+<text x="1750" y="399" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">1 email</text>
+<text x="940" y="428" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">o-3</text>
+<text x="992" y="428" font-size="15" fill="#1f2937" xml:space="preserve">risk score 75: held for review</text>
+<rect x="1440" y="410" width="79.5" height="26" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1479.8" y="427.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">in review</text>
+<text x="1750" y="427" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">1 email</text>
+<text x="940" y="456" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">o-3</text>
+<text x="992" y="456" font-size="15" fill="#1f2937" xml:space="preserve">review approved</text>
+<rect x="1440" y="438" width="86.6" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1483.3" y="455.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">confirmed</text>
+<text x="1750" y="455" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">2 emails</text>
+<text x="940" y="484" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">o-4</text>
+<text x="992" y="484" font-size="15" fill="#1f2937" xml:space="preserve">risk service slow, 90.00: fallback reviews</text>
+<rect x="1440" y="466" width="79.5" height="26" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1479.8" y="483.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">in review</text>
+<text x="1750" y="483" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">1 email</text>
+<text x="940" y="512" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">o-5</text>
+<text x="992" y="512" font-size="15" fill="#1f2937" xml:space="preserve">risk service slow, 40.00: fallback approves</text>
+<rect x="1440" y="494" width="86.6" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1483.3" y="511.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">confirmed</text>
+<text x="1750" y="511" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">1 email</text>
+<text x="940" y="540" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">o-6</text>
+<text x="992" y="540" font-size="15" fill="#1f2937" xml:space="preserve">psp_a answer lost, status API down: unknown</text>
+<rect x="1440" y="522" width="139.7" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1509.9" y="539.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">payment pending</text>
+<text x="1750" y="539" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0 emails</text>
+<text x="940" y="568" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">o-6</text>
+<text x="992" y="568" font-size="15" fill="#1f2937" xml:space="preserve">order expired after 5 s: stock released</text>
+<rect x="1440" y="550" width="82.8" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1481.4" y="567.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">cancelled</text>
+<text x="1750" y="567" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">1 email</text>
+<text x="940" y="596" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">o-6</text>
+<text x="992" y="596" font-size="15" fill="#1f2937" xml:space="preserve">sweeper: psp_a says charged, so refund</text>
+<rect x="1440" y="578" width="150.3" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1515.2" y="595.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">cancelled refunded</text>
+<text x="1750" y="595" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">2 emails</text>
+<text x="940" y="626" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">Relay crashed after publishing each capture: 27 publishes, 4 again; the bus duplicated every</text>
+<text x="940" y="648" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">third message. Inboxes skipped 13 copies, so 8 emails: one per order change.</text>
+<rect x="20" y="690" width="870" height="460" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="718" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Two providers: health, cost, breakers, unknown outcomes</text>
+<text x="50" y="744" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">case</text>
+<text x="330" y="744" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">result</text>
+<text x="470" y="744" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">queries</text>
+<text x="560" y="744" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">card charged at</text>
+<text x="50" y="778" font-size="15" fill="#1f2937" xml:space="preserve">psp_a refuses (503)</text>
+<rect x="330" y="760" width="136.6" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="398.3" y="778.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">succeeded psp_b</text>
+<text x="480" y="778" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="560" y="778" font-size="15" fill="#4b5563" xml:space="preserve">psp_b</text>
+<text x="50" y="812" font-size="15" fill="#1f2937" xml:space="preserve">psp_a processed, answer lost</text>
+<rect x="330" y="794" width="136.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="398.1" y="812.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">succeeded psp_a</text>
+<text x="480" y="812" font-size="15" fill="#1f2937" xml:space="preserve">1</text>
+<text x="560" y="812" font-size="15" fill="#4b5563" xml:space="preserve">psp_a</text>
+<text x="50" y="846" font-size="15" fill="#1f2937" xml:space="preserve">request never reached psp_a</text>
+<rect x="330" y="828" width="136.6" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="398.3" y="846.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">succeeded psp_b</text>
+<text x="480" y="846" font-size="15" fill="#1f2937" xml:space="preserve">1</text>
+<text x="560" y="846" font-size="15" fill="#4b5563" xml:space="preserve">psp_b</text>
+<text x="50" y="880" font-size="15" fill="#1f2937" xml:space="preserve">status API down as well</text>
+<rect x="330" y="862" width="124.7" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="392.4" y="880.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">unknown psp_a</text>
+<text x="480" y="880" font-size="15" fill="#1f2937" xml:space="preserve">3</text>
+<text x="560" y="880" font-size="15" fill="#4b5563" xml:space="preserve">psp_a</text>
+<text x="50" y="914" font-size="15" fill="#1f2937" xml:space="preserve">status API back on 3rd query</text>
+<rect x="330" y="896" width="136.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="398.1" y="914.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">succeeded psp_a</text>
+<text x="480" y="914" font-size="15" fill="#1f2937" xml:space="preserve">3</text>
+<text x="560" y="914" font-size="15" fill="#4b5563" xml:space="preserve">psp_a</text>
+<text x="50" y="948" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">blind retry after a timeout</text>
+<rect x="330" y="930" width="136.6" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="398.3" y="948.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">succeeded psp_b</text>
+<text x="480" y="948" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="560" y="948" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">psp_a, psp_b</text>
+<text x="50" y="982" font-size="15" fill="#1f2937" xml:space="preserve">both refuse</text>
+<rect x="330" y="964" width="54.8" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="357.4" y="982.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">failed</text>
+<text x="480" y="982" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="560" y="982" font-size="15" fill="#4b5563" xml:space="preserve">nowhere</text>
+<text x="50" y="1024" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">psp_a down for 10 s, one charge every 0.5 s (12 calls reached psp_a):</text>
+<polyline points="60,1056 860,1056" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="60.1" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="87.7" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="115.3" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="143" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="170.6" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="198.2" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="225.8" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="253.4" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="281" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="308.7" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="336.3" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="363.8" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="391.4" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="419" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="446.5" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="474.1" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="501.6" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="529.2" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="556.8" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="584.4" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="611.9" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="639.5" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="667.1" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="694.6" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="722.2" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="749.8" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="777.3" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="804.9" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="832.4" cy="1056" r="7" fill="#2563eb"/>
+<circle cx="860" cy="1056" r="7" fill="#059669"/>
+<polyline points="308.7,1040 308.7,1072" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="584.3,1040 584.3,1072" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="584.3,1040 584.3,1072" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="859.9,1040 859.9,1072" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="314.7" y="1091" font-size="14" fill="#dc2626" xml:space="preserve">opens</text>
+<text x="860" y="1091" font-size="14" fill="#059669" text-anchor="end" xml:space="preserve">probe ok</text>
+<text x="50" y="1119" font-size="14" fill="#4b5563" xml:space="preserve">Blue dots went to psp_b, green to psp_a; lines mark breaker changes.</text>
+<rect x="910" y="690" width="870" height="460" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="928" y="718" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. Streaming reconciliation: spill by id, sort-merge per partition</text>
+<text x="940" y="744" font-size="15" fill="#4b5563" xml:space="preserve">200,000 ledger lines and 198,046 settlement lines, 16 partitions (largest 24,907 lines), matched in parallel;</text>
+<text x="940" y="766" font-size="15" fill="#4b5563" xml:space="preserve">only one partition is in memory per worker.</text>
+<text x="940" y="808" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">matched</text>
+<rect x="1180" y="790" width="359.7" height="26" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1549.7" y="808" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">197,993</text>
+<text x="940" y="848" font-size="15" fill="#1f2937" xml:space="preserve">pending (after the cutoff)</text>
+<rect x="1180" y="830" width="223.6" height="26" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1413.6" y="848" font-size="15" fill="#6b7280" font-weight="bold" xml:space="preserve">1,963</text>
+<text x="940" y="888" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">missing from provider</text>
+<rect x="1180" y="870" width="88.4" height="26" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1278.4" y="888" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">19</text>
+<text x="940" y="928" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">unexpected in report</text>
+<rect x="1180" y="910" width="91.2" height="26" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1281.2" y="928" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">21</text>
+<text x="940" y="968" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">amount or type differs</text>
+<rect x="1180" y="950" width="96.1" height="26" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1286.1" y="968" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">25</text>
+<text x="940" y="1008" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">reported twice</text>
+<rect x="1180" y="990" width="61.3" height="26" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1251.3" y="1008" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">7</text>
+<text x="940" y="1056" font-size="15" fill="#4b5563" xml:space="preserve">Daily break report: 72 breaks to chase, each kind with its money per currency and sample ids. Bars use a</text>
+<text x="940" y="1078" font-size="15" fill="#4b5563" xml:space="preserve">log scale.</text>
+<text x="940" y="1100" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">The same counts come out for 1 partition or 16, on 1 thread or 4.</text>
+<rect x="20" y="1170" width="1760" height="390" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="1198" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">5. Load test on a virtual clock: 2,000 checkouts/s for 20 s, half for one merchant; psp_a degraded 5 to 13 s, risk slow 8 to 11 s</text>
+<text x="50" y="1231" font-size="16" fill="#0d9488" font-weight="bold" xml:space="preserve">configuration</text>
+<text x="330" y="1231" font-size="16" fill="#0d9488" font-weight="bold" xml:space="preserve">auth/s</text>
+<text x="430" y="1231" font-size="16" fill="#0d9488" font-weight="bold" xml:space="preserve">success</text>
+<text x="540" y="1231" font-size="16" fill="#0d9488" font-weight="bold" xml:space="preserve">p50</text>
+<text x="640" y="1231" font-size="16" fill="#0d9488" font-weight="bold" xml:space="preserve">p95</text>
+<text x="750" y="1231" font-size="16" fill="#0d9488" font-weight="bold" xml:space="preserve">p99</text>
+<text x="860" y="1231" font-size="16" fill="#0d9488" font-weight="bold" xml:space="preserve">double</text>
+<text x="950" y="1231" font-size="16" fill="#0d9488" font-weight="bold" xml:space="preserve">imbalance</text>
+<text x="1070" y="1231" font-size="16" fill="#0d9488" font-weight="bold" xml:space="preserve">hot row p99</text>
+<text x="1240" y="1231" font-size="16" fill="#0d9488" font-weight="bold" xml:space="preserve">checkout latency, log scale</text>
+<text x="50" y="1270" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1 PSP, no breaker</text>
+<text x="330" y="1270" font-size="15" fill="#1f2937" xml:space="preserve">1,564</text>
+<text x="430" y="1270" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">83.9%</text>
+<text x="540" y="1270" font-size="15" fill="#1f2937" xml:space="preserve">318 ms</text>
+<text x="640" y="1270" font-size="15" fill="#1f2937" xml:space="preserve">5,523 ms</text>
+<text x="750" y="1270" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">5,651 ms</text>
+<text x="860" y="1270" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="950" y="1270" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1070" y="1270" font-size="15" fill="#1f2937" xml:space="preserve">1.1 ms</text>
+<polyline points="1250,1266 1740,1266" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1250,1260 1250,1272" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1495,1260 1495,1272" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1740,1260 1740,1272" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1372.9" cy="1266" r="8" fill="#059669"/>
+<circle cx="1676.8" cy="1266" r="8" fill="#d97706"/>
+<circle cx="1679.3" cy="1266" r="8" fill="#dc2626"/>
+<text x="50" y="1318" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">2 PSPs, health + breakers</text>
+<text x="330" y="1318" font-size="15" fill="#1f2937" xml:space="preserve">1,807</text>
+<text x="430" y="1318" font-size="15" fill="#1f2937" xml:space="preserve">96.9%</text>
+<text x="540" y="1318" font-size="15" fill="#1f2937" xml:space="preserve">312 ms</text>
+<text x="640" y="1318" font-size="15" fill="#1f2937" xml:space="preserve">714 ms</text>
+<text x="750" y="1318" font-size="15" fill="#1f2937" xml:space="preserve">1,124 ms</text>
+<text x="860" y="1318" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="950" y="1318" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1070" y="1318" font-size="15" fill="#1f2937" xml:space="preserve">1.1 ms</text>
+<polyline points="1250,1314 1740,1314" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1250,1308 1250,1320" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1495,1308 1495,1320" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1740,1308 1740,1320" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1371" cy="1314" r="8" fill="#059669"/>
+<circle cx="1459.1" cy="1314" r="8" fill="#d97706"/>
+<circle cx="1507.4" cy="1314" r="8" fill="#dc2626"/>
+<text x="50" y="1366" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">2 PSPs, no sub-accounts</text>
+<text x="330" y="1366" font-size="15" fill="#1f2937" xml:space="preserve">1,807</text>
+<text x="430" y="1366" font-size="15" fill="#1f2937" xml:space="preserve">96.9%</text>
+<text x="540" y="1366" font-size="15" fill="#1f2937" xml:space="preserve">470 ms</text>
+<text x="640" y="1366" font-size="15" fill="#1f2937" xml:space="preserve">1,607 ms</text>
+<text x="750" y="1366" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">2,000 ms</text>
+<text x="860" y="1366" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="950" y="1366" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1070" y="1366" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1,530.4 ms</text>
+<polyline points="1250,1362 1740,1362" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1250,1356 1250,1368" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1495,1356 1495,1368" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1740,1356 1740,1368" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1414.7" cy="1362" r="8" fill="#059669"/>
+<circle cx="1545.5" cy="1362" r="8" fill="#d97706"/>
+<circle cx="1568.7" cy="1362" r="8" fill="#dc2626"/>
+<text x="50" y="1414" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">blind retry on timeout</text>
+<text x="330" y="1414" font-size="15" fill="#1f2937" xml:space="preserve">1,807</text>
+<text x="430" y="1414" font-size="15" fill="#1f2937" xml:space="preserve">96.9%</text>
+<text x="540" y="1414" font-size="15" fill="#1f2937" xml:space="preserve">311 ms</text>
+<text x="640" y="1414" font-size="15" fill="#1f2937" xml:space="preserve">717 ms</text>
+<text x="750" y="1414" font-size="15" fill="#1f2937" xml:space="preserve">1,136 ms</text>
+<text x="860" y="1414" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">53</text>
+<text x="950" y="1414" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1070" y="1414" font-size="15" fill="#1f2937" xml:space="preserve">1.1 ms</text>
+<polyline points="1250,1410 1740,1410" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1250,1404 1250,1416" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1495,1404 1495,1416" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1740,1404 1740,1416" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1370.8" cy="1410" r="8" fill="#059669"/>
+<circle cx="1459.6" cy="1410" r="8" fill="#d97706"/>
+<circle cx="1508.6" cy="1410" r="8" fill="#dc2626"/>
+<text x="1250" y="1462.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">100 ms</text>
+<text x="1495" y="1462.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">1 s</text>
+<text x="1740" y="1462.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
+<text x="50" y="1496" font-size="15" fill="#4b5563" xml:space="preserve">One provider: 16% of checkouts fail while psp_a degrades and the slow ones wait out the 5 s timeout. Two with health and breakers: 96.9% succeed, p99 1,124 ms, psp_a carries 47% (it is cheaper).</text>
+<text x="50" y="1518" font-size="15" fill="#4b5563" xml:space="preserve">Without sub-accounts the hot merchant's row queues (1,530 ms at p99). Blind retry looks as fast but charged 53 cards twice. Markers: green p50, amber p95, red p99.</text>
+<rect x="20" y="1576" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1606" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1589" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1606" font-size="18" fill="#4b5563" xml:space="preserve">booked, kept or correct</text>
+<rect x="421.9" y="1589" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="463.9" y="1606" font-size="18" fill="#4b5563" xml:space="preserve">compensated or unknown</text>
+<rect x="727.8" y="1589" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="769.8" y="1606" font-size="18" fill="#4b5563" xml:space="preserve">double charge, break or over budget</text>
+<rect x="1130.8" y="1589" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1172.8" y="1606" font-size="18" fill="#4b5563" xml:space="preserve">service or shard</text>
+<rect x="1347.5" y="1589" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1389.5" y="1606" font-size="18" fill="#4b5563" xml:space="preserve">held for review</text>
+<rect x="1554.1" y="1589" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1596.1" y="1606" font-size="18" fill="#4b5563" xml:space="preserve">pending</text>
+</svg>

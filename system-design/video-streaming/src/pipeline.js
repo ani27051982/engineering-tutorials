@@ -76,6 +76,20 @@ export function planRenditions({ width, height }, ladder = LADDER) {
   }));
 }
 
+/**
+ * Checks upload metadata before any work is queued (also used when a
+ * resumable upload session is opened, so a bad title fails before the
+ * client sends gigabytes).
+ * @param {{title?: unknown, width?: unknown, height?: unknown, durationMs?: unknown}} input
+ * @returns {object[]} the planned renditions
+ * @throws {VideoError} 400
+ */
+export function validateUpload({ title, width, height, durationMs } = {}) {
+  if (typeof title !== 'string' || title.trim() === '' || title.length > 200) throw new VideoError(400, 'title must be 1-200 characters');
+  if (!Number.isInteger(durationMs) || durationMs <= 0 || durationMs > MAX_DURATION_MS) throw new VideoError(400, 'durationMs must be a positive integer up to 12 hours');
+  return planRenditions({ width, height });
+}
+
 /** Upload, job queue, retries and the resulting renditions. */
 export class TranscodePipeline {
   /** @type {Map<string, object>} */
@@ -106,9 +120,7 @@ export class TranscodePipeline {
    * @throws {VideoError} 400 on bad input
    */
   upload({ title, width, height, durationMs } = {}) {
-    if (typeof title !== 'string' || title.trim() === '' || title.length > 200) throw new VideoError(400, 'title must be 1-200 characters');
-    if (!Number.isInteger(durationMs) || durationMs <= 0 || durationMs > MAX_DURATION_MS) throw new VideoError(400, 'durationMs must be a positive integer up to 12 hours');
-    const renditions = planRenditions({ width, height });
+    const renditions = validateUpload({ title, width, height, durationMs });
     const id = this.ids();
     this.#videos.set(id, {
       id, title: title.trim(), source: { width, height, durationMs }, createdAt: this.clock.now(),
@@ -143,6 +155,20 @@ export class TranscodePipeline {
     r.segments = encodeSegments(job.videoId, r, timeline);
     r.status = 'done';
     return { ...job, attempt, ok: true };
+  }
+
+  /**
+   * Drops the queued jobs of a video (it was blocked before transcoding);
+   * its unfinished renditions become `cancelled`.
+   * @param {string} id
+   * @returns {number} jobs removed
+   */
+  cancel(id) {
+    const v = this.#require(id);
+    const before = this.#queue.length;
+    this.#queue = this.#queue.filter((j) => j.videoId !== id);
+    for (const r of v.renditions.values()) if (r.status === 'queued') r.status = 'cancelled';
+    return before - this.#queue.length;
   }
 
   /**

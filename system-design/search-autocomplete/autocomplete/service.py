@@ -27,6 +27,7 @@ from dataclasses import dataclass
 
 from autocomplete.aggregation import DAY_MS, FrequencyAggregator
 from autocomplete.clock import Clock, SystemClock
+from autocomplete.metrics import Registry
 from autocomplete.sharding import PrefixRangeRouter, balanced_boundaries
 from autocomplete.text import normalize_prefix
 
@@ -68,17 +69,37 @@ class AutocompleteService:
         self._log_lock = threading.Lock()
         self._rebuild_lock = threading.Lock()  # one build at a time, so versions never repeat
         self._snapshot = Snapshot(0, self.clock.now_ms(), PrefixRangeRouter([""], cache_k, fuzzy_penalty), 0)
+        self._init_metrics()
+
+    def _init_metrics(self) -> None:
+        """The counters ``GET /metrics`` shows (see :mod:`autocomplete.metrics`)."""
+        reg = self.registry = Registry()
+        self.m_requests = reg.counter("http_requests_total", "HTTP requests by route and status",
+                                      ("method", "route", "status"))
+        self.m_latency = reg.histogram("http_request_duration_seconds", "HTTP request latency in seconds")
+        self.m_suggest = reg.counter("suggest_requests_total", "Suggest calls by edge cache outcome", ("cache",))
+        self.m_shard = reg.counter("shard_requests_total", "Requests the router sent to each shard", ("shard",))
+        self.m_rebuilds = reg.counter("index_rebuilds_total", "Snapshots built and swapped in")
+        self.m_logged = reg.counter("queries_logged_total", "Searches appended to the query log")
+        reg.gauge("index_version", "Snapshot version being served", fn=lambda: self._snapshot.version)
+        reg.gauge("index_queries", "Queries in the serving snapshot", fn=lambda: self._snapshot.queries)
+        reg.gauge("index_age_seconds", "Time since the serving snapshot was built",
+                  fn=lambda: (self.clock.now_ms() - self._snapshot.built_at) / 1000)
 
     # -- write path --------------------------------------------------------------------
     def record(self, raw_query: str) -> str | None:
         """Log one search at the clock's time; return the normalised query (None if empty)."""
         with self._log_lock:
-            return self.aggregator.record(self.clock.now_ms(), raw_query)
+            logged = self.aggregator.record(self.clock.now_ms(), raw_query)
+        if logged is not None:
+            self.m_logged.inc()
+        return logged
 
     def ingest(self, entries: list[tuple[int, str]]) -> None:
         """Bulk-load ``(timestamp_ms, raw query)`` log lines (a replay or a batch import)."""
         with self._log_lock:
             self.aggregator.ingest(entries)
+        self.m_logged.inc(len(entries))
 
     def rebuild(self) -> dict:
         """Aggregate, build new tries and swap them in; return a summary of the new snapshot."""
@@ -97,6 +118,7 @@ class AutocompleteService:
             router.load(scores)  # built completely before anyone can see it
             snapshot = Snapshot(self._snapshot.version + 1, now, router, len(scores))
             self._snapshot = snapshot  # one reference assignment: atomic for readers
+            self.m_rebuilds.inc()
             return self.describe(snapshot)
 
     # -- read path ---------------------------------------------------------------------
@@ -106,6 +128,9 @@ class AutocompleteService:
             raise ValueError(f"k must be between 1 and {self.cache_k}")
         snapshot = self._snapshot  # read once: one request uses one snapshot throughout
         results, shards = snapshot.router.suggest(prefix, k, fuzzy)
+        self.m_suggest.inc(cache="bypass")
+        for i in shards:
+            self.m_shard.inc(shard=snapshot.router.shards[i].name)
         return {
             "prefix": normalize_prefix(prefix),
             "suggestions": [s.as_dict() for s in results],

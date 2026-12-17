@@ -88,7 +88,7 @@ export class LocalTransport {
  */
 export class HttpTransport {
   /**
-   * @param {string} baseUrl e.g. http://127.0.0.1:8080
+   * @param {string} baseUrl e.g. http://127.0.0.1:18018
    * @param {string} user sent as X-User-Id (a real client sends a token)
    */
   constructor(baseUrl, user) {

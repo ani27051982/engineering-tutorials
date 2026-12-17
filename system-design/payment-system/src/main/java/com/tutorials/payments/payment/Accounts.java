@@ -34,6 +34,18 @@ public final class Accounts {
     }
 
     /**
+     * One merchant's own payable account, used by the sharded ledger (each merchant is a
+     * row with a home shard instead of one pooled account per currency).
+     *
+     * @param merchantId the merchant
+     * @param currency   ISO code
+     * @return liability: money we owe this merchant
+     */
+    public static String merchantPayable(String merchantId, String currency) {
+        return "merchant_payable:" + merchantId + ":" + currency;
+    }
+
+    /**
      * @param currency ISO code
      * @return revenue: our fees
      */

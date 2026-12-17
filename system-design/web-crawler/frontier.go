@@ -16,6 +16,9 @@ type Item struct {
 	Host   string `json:"host"`
 	Depth  int    `json:"depth"`
 	Parent string `json:"parent,omitempty"`
+	// Priority picks the front queue in a MercatorFrontier (0 is the most
+	// urgent); the simple Frontier ignores it.
+	Priority int `json:"priority,omitempty"`
 }
 
 // Frontier is the crawler's to-do list, built for politeness the way the
@@ -133,6 +136,16 @@ func (f *Frontier) Done(host string) {
 		d = q.delay
 	}
 	q.nextAllowed = f.clock.Now().Add(d)
+}
+
+// DoneUntil marks host idle and sets when it may next be contacted, for a
+// delay computed elsewhere (adaptive politeness).
+func (f *Frontier) DoneUntil(host string, nextAllowed time.Time) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	q := f.queue(host)
+	q.busy = false
+	q.nextAllowed = nextAllowed
 }
 
 // NextReady returns how long until some idle host with queued URLs becomes

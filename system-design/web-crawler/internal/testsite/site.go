@@ -113,6 +113,7 @@ type Site struct {
 type Request struct {
 	Path      string // path and query
 	UserAgent string
+	RequestID string // the crawler's X-Request-Id, to join the two logs
 }
 
 // New returns the site.
@@ -137,7 +138,8 @@ func (s *Site) Paths() []string {
 // ServeHTTP implements http.Handler.
 func (s *Site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
-	s.requests = append(s.requests, Request{Path: r.URL.RequestURI(), UserAgent: r.Header.Get("User-Agent")})
+	s.requests = append(s.requests, Request{Path: r.URL.RequestURI(), UserAgent: r.Header.Get("User-Agent"),
+		RequestID: r.Header.Get("X-Request-Id")})
 	s.mu.Unlock()
 
 	switch p := r.URL.Path; {

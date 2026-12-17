@@ -58,10 +58,23 @@ class Trie:
         self._root = _Node()
         self._size = 0
         self._nodes = 1
+        self._frozen = False
+
+    def freeze(self) -> Trie:
+        """Refuse every later write: a published index snapshot is immutable (see :mod:`autocomplete.snapshot`)."""
+        self._frozen = True
+        return self
+
+    @property
+    def frozen(self) -> bool:
+        """True once :meth:`freeze` was called."""
+        return self._frozen
 
     # -- writes ----------------------------------------------------------------------------
     def set_score(self, term: str, score: int) -> None:
         """Store ``term`` with ``score`` (replacing any old score); a score of 0 removes it."""
+        if self._frozen:
+            raise RuntimeError("this trie belongs to a published snapshot and is read-only")
         if not term:
             raise ValueError("cannot store an empty query")
         if not isinstance(score, int) or score < 0:

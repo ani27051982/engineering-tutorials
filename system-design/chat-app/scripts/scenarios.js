@@ -15,6 +15,7 @@ import { ManualClock } from '../src/clock.js';
 import { ConversationStore } from '../src/conversations.js';
 import { counterIds } from '../src/errors.js';
 import { PresenceTracker } from '../src/presence.js';
+import { scaledAll } from './scaled-scenarios.js';
 
 /** 2026-03-02 09:00:00 UTC, the start of every scenario. */
 export const START_MS = Date.UTC(2026, 2, 2, 9, 0, 0);
@@ -185,5 +186,6 @@ export async function all() {
     inbox_sync: inboxSyncScenario(),
     service_flow: serviceFlowScenario(),
     capacity: estimate(),
+    ...(await scaledAll()),
   };
 }

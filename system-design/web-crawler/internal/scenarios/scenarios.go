@@ -29,7 +29,7 @@ type Golden map[string]any
 
 // All runs every scenario.
 func All() Golden {
-	return Golden{
+	g := Golden{
 		"normalize":           Normalize(),
 		"robots":              Robots(),
 		"extract":             Extract(),
@@ -38,6 +38,10 @@ func All() Golden {
 		"crawl_site":          CrawlSite(crawler.Config{MaxDepth: 3, Workers: 4}),
 		"crawl_limits":        CrawlLimits(),
 	}
+	for k, v := range Advanced() {
+		g[k] = v
+	}
+	return g
 }
 
 // NormalizeCase is one row of normalize.json.

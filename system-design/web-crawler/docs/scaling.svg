@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1380" viewBox="0 0 1800 1380" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Web crawler at scale: a host-partitioned frontier, politeness and freshness">
+<title>Web crawler at scale: a host-partitioned frontier, politeness and freshness</title>
+<rect x="0" y="0" width="1800" height="1380" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Web crawler at scale: a host-partitioned frontier, politeness and freshness</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Numbers read from web-crawler/tests/regression/golden/: the virtual-clock load test, the distributed frontier, the Bloom filter and recrawl.</text>
+<rect x="20" y="140" width="870" height="560" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Load test: more nodes, same politeness (load_test_simulation.json)</text>
+<text x="40" y="192" font-size="17" fill="#4b5563" xml:space="preserve">60,000 pages on 1,000 hosts (busiest 8,016, median 16), crawl delay 1 s or more, 10 min on a</text>
+<text x="40" y="216" font-size="17" fill="#4b5563" xml:space="preserve">virtual clock, 16 fetch slots per node; a node joins at 200 s and one crashes at 400 s.</text>
+<text x="40" y="273" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">average pages/s (peak)</text>
+<text x="470" y="273" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">requests sooner than the crawl delay</text>
+<text x="40" y="300" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">1 node: never reaches 20,000 new pages</text>
+<rect x="40" y="312" width="41.3" height="28" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="89.3" y="331.5" font-size="16" fill="#4b5563" xml:space="preserve">31 (40)</text>
+<rect x="470" y="312" width="3" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="481" y="331" font-size="15" fill="#4b5563" xml:space="preserve">0, busiest host 1/s</text>
+<text x="40" y="360" font-size="15" fill="#4b5563" xml:space="preserve">duplicate fetches 0, lost URLs 0, p99 2.1 s, conditional GET saved 33% of bytes</text>
+<text x="40" y="388" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">4 nodes, join + crash: 20,000 new pages in 194 s</text>
+<rect x="40" y="400" width="142.2" height="28" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="190.2" y="419.5" font-size="16" fill="#4b5563" xml:space="preserve">106 (166)</text>
+<rect x="470" y="400" width="3" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="481" y="419" font-size="15" fill="#4b5563" xml:space="preserve">0, busiest host 1/s</text>
+<text x="40" y="448" font-size="15" fill="#4b5563" xml:space="preserve">duplicate fetches 0, lost URLs 0, p99 2.1 s, conditional GET saved 37% of bytes</text>
+<text x="40" y="476" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">16 nodes, join + crash: 20,000 new pages in 77 s</text>
+<rect x="40" y="488" width="145.5" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="193.5" y="507.5" font-size="16" fill="#4b5563" xml:space="preserve">108 (432)</text>
+<rect x="470" y="488" width="3" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="481" y="507" font-size="15" fill="#4b5563" xml:space="preserve">0, busiest host 1/s</text>
+<text x="40" y="536" font-size="15" fill="#4b5563" xml:space="preserve">duplicate fetches 0, lost URLs 0, p99 2.1 s, conditional GET saved 37% of bytes</text>
+<text x="40" y="564" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">16 nodes, URL hash: 20,000 new pages in 29 s</text>
+<rect x="40" y="576" width="260" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="308" y="595.5" font-size="16" fill="#4b5563" xml:space="preserve">194 (759)</text>
+<rect x="470" y="576" width="150" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="628" y="595" font-size="15" fill="#4b5563" xml:space="preserve">93,732, busiest host 13.4/s</text>
+<text x="40" y="624" font-size="15" fill="#4b5563" xml:space="preserve">duplicate fetches 0, lost URLs 0, p99 2.7 s, conditional GET saved 39% of bytes</text>
+<text x="40" y="659" font-size="16" fill="#4b5563" xml:space="preserve">Past 4 nodes the big hosts are the limit: one request per crawl delay each, however many nodes.</text>
+<text x="40" y="683" font-size="16" fill="#4b5563" xml:space="preserve">Hashing URLs is faster only because it breaks that rule.</text>
+<rect x="910" y="140" width="870" height="560" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">2. Pages per second over the run (10 s buckets)</text>
+<text x="930" y="192" font-size="17" fill="#4b5563" xml:space="preserve">Small hosts finish in the first minute; then the crawl is the long tail of big hosts at one request</text>
+<text x="930" y="216" font-size="17" fill="#4b5563" xml:space="preserve">per delay. Revisits come due in a wave at the first recrawl interval.</text>
+<polyline points="1000,600 1750,600" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1000,270 1000,600" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="990" y="605" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="990" y="522.5" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">200</text>
+<text x="990" y="440" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">400</text>
+<text x="990" y="357.5" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">600</text>
+<text x="990" y="275" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">800</text>
+<polyline points="1000,600 1000,606" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1000" y="625" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">0 s</text>
+<polyline points="1125,600 1125,606" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1125" y="625" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">100 s</text>
+<polyline points="1250,600 1250,606" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1250" y="625" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">200 s</text>
+<polyline points="1375,600 1375,606" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1375" y="625" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">300 s</text>
+<polyline points="1500,600 1500,606" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1500" y="625" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">400 s</text>
+<polyline points="1625,600 1625,606" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1625" y="625" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">500 s</text>
+<polyline points="1750,600 1750,606" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1750" y="625" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">600 s</text>
+<polyline points="1250,270 1250,600" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="1256" y="258" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">join</text>
+<polyline points="1300,270 1300,600" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="1306" y="258" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">revisits due</text>
+<polyline points="1500,270 1500,600" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="1506" y="258" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">crash</text>
+<polyline points="1006.2,587.6 1018.8,586.9 1031.2,585.7 1043.8,588.2 1056.2,589.2 1068.8,589.9 1081.2,589.6 1093.8,589.4 1106.2,588.3 1118.8,587.9 1131.2,588 1143.8,587.8 1156.2,588.7 1168.8,587.5 1181.2,587.4 1193.8,588.8 1206.2,588.9 1218.8,588.7 1231.2,588.3 1243.8,588.6 1256.2,589.8 1268.8,589 1281.2,589.5 1293.8,590.5 1306.2,587.9 1318.8,586.6 1331.2,585.1 1343.8,585.6 1356.2,587.7 1368.8,587.5 1381.2,587.5 1393.8,587.3 1406.2,586 1418.8,585.3 1431.2,585.6 1443.8,584.4 1456.2,583.3 1468.8,583.5 1481.2,585.1 1493.8,584.9 1506.2,585.6 1518.8,586.1 1531.2,585.5 1543.8,586.6 1556.2,586.8 1568.8,585.8 1581.2,585.2 1593.8,585.7 1606.2,586.3 1618.8,587.6 1631.2,588.6 1643.8,589.3 1656.2,588 1668.8,588 1681.2,588.1 1693.8,587.6 1706.2,587.4 1718.8,586.8 1731.2,588.1 1743.8,589.2" fill="none" stroke="#6b7280" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1006.2,558 1018.8,547.4 1031.2,549.8 1043.8,550.1 1056.2,553.8 1068.8,557.2 1081.2,557.9 1093.8,558.8 1106.2,557.3 1118.8,557.1 1131.2,558.7 1143.8,559 1156.2,560.5 1168.8,560.6 1181.2,559.7 1193.8,561.8 1206.2,562.5 1218.8,561.4 1231.2,560.9 1243.8,557.3 1256.2,543.9 1268.8,552.1 1281.2,555.7 1293.8,559.3 1306.2,540.6 1318.8,531.6 1331.2,535.6 1343.8,537.1 1356.2,538.5 1368.8,543.2 1381.2,542.9 1393.8,546.2 1406.2,547.9 1418.8,552.1 1431.2,553.3 1443.8,553 1456.2,553.9 1468.8,554.1 1481.2,551.8 1493.8,553.1 1506.2,564.5 1518.8,558.5 1531.2,555 1543.8,554.6 1556.2,545 1568.8,550.7 1581.2,551.3 1593.8,553.9 1606.2,557.9 1618.8,564.5 1631.2,564.4 1643.8,564.8 1656.2,564.7 1668.8,567.1 1681.2,570.1 1693.8,575.7 1706.2,578.4 1718.8,580.5 1731.2,580.9 1743.8,582" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1006.2,523.2 1018.8,421.9 1031.2,425.4 1043.8,460.9 1056.2,503.3 1068.8,526.9 1081.2,545.8 1093.8,553.8 1106.2,558.8 1118.8,561 1131.2,565.1 1143.8,568.5 1156.2,570.5 1168.8,571.8 1181.2,573.5 1193.8,576.1 1206.2,578.1 1218.8,579.7 1231.2,580.2 1243.8,582 1256.2,582.4 1268.8,583.3 1281.2,584.4 1293.8,585.2 1306.2,537.3 1318.8,435.2 1331.2,430.5 1343.8,466.1 1356.2,506.2 1368.8,532.5 1381.2,548.8 1393.8,555.5 1406.2,559.9 1418.8,562.3 1431.2,564.2 1443.8,566.8 1456.2,569.6 1468.8,570.8 1481.2,573.9 1493.8,576.2 1506.2,577.9 1518.8,577.4 1531.2,579.5 1543.8,581.1 1556.2,581.8 1568.8,582.5 1581.2,577.7 1593.8,569.8 1606.2,566.8 1618.8,571.7 1631.2,576 1643.8,580.2 1656.2,581.9 1668.8,583 1681.2,584 1693.8,585.4 1706.2,584.9 1718.8,586 1731.2,586.9 1743.8,587" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1006.2,286.9 1018.8,314.3 1031.2,334.2 1043.8,343.5 1056.2,362.3 1068.8,409.7 1081.2,503 1093.8,528.8 1106.2,528.1 1118.8,534.2 1131.2,535.6 1143.8,537.1 1156.2,543.1 1168.8,545.9 1181.2,547.9 1193.8,556.9 1206.2,561.9 1218.8,566.2 1231.2,570.4 1243.8,573.2 1256.2,577.4 1268.8,577.2 1281.2,579 1293.8,578.4 1306.2,320.9 1318.8,312.8 1331.2,340.7 1343.8,341.5 1356.2,366.9 1368.8,402 1381.2,502.3 1393.8,553 1406.2,558.9 1418.8,561.9 1431.2,564.1 1443.8,566.3 1456.2,570.2 1468.8,573.3 1481.2,575.2 1493.8,577.5 1506.2,578.1 1518.8,580.8 1531.2,580.6 1543.8,581.9 1556.2,582 1568.8,582.2 1581.2,560.4 1593.8,559.9 1606.2,563.2 1618.8,561.1 1631.2,564.9 1643.8,569.1 1656.2,576.7 1668.8,582.4 1681.2,581.8 1693.8,582.9 1706.2,583.3 1718.8,584.7 1731.2,585.2 1743.8,586.6" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="930" y="655" font-size="16" fill="#4b5563" xml:space="preserve">Through the crash: 10 and 1 in-flight URLs re-queued (4 and 16 nodes), 201 and 64 hosts rebuilt from</text>
+<text x="930" y="679" font-size="16" fill="#4b5563" xml:space="preserve">their durable records, nothing lost or fetched twice.</text>
+<rect x="20" y="720" width="870" height="570" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="748" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Distributed frontier (distributed_frontier.json)</text>
+<text x="40" y="772" font-size="17" fill="#4b5563" xml:space="preserve">Hosts are assigned by rendezvous hashing: of 10,000 hosts, a fifth node joining moves 2,016 (all</text>
+<text x="40" y="796" font-size="17" fill="#4b5563" xml:space="preserve">to it) and a node dying moves 2,083 (only its own).</text>
+<text x="40" y="847" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Crawl of 24 hosts through a join and a crash</text>
+<text x="40" y="879" font-size="16" fill="#059669" xml:space="preserve">360 pages, 361 requests: committed twice 0, never committed 0, lost 0</text>
+<text x="40" y="907" font-size="16" fill="#7c3aed" xml:space="preserve">hosts handed to the new node 5, rebuilt after the crash 6, in-flight URLs re-queued 1</text>
+<text x="40" y="935" font-size="16" fill="#059669" xml:space="preserve">closest two requests to one host 1,200 ms (crawl delay 1,000 ms)</text>
+<text x="40" y="983" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">A node cut off mid-fetch, its hosts moved</text>
+<text x="40" y="1015" font-size="16" fill="#059669" xml:space="preserve">fencing on: 2 late results rejected, committed twice 0</text>
+<text x="40" y="1043" font-size="16" fill="#dc2626" xml:space="preserve">fencing off: the late results committed, 2 pages twice</text>
+<text x="40" y="1091" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">One big host, 4 nodes, crawl delay 2 s</text>
+<text x="40" y="1123" font-size="16" fill="#059669" xml:space="preserve">by host: closest requests 2,100 ms, 5 requests in its busiest 10 s, links sent to another node 0</text>
+<text x="40" y="1151" font-size="16" fill="#dc2626" xml:space="preserve">by url: closest requests 0 ms, 16 requests in its busiest 10 s, links sent to another node 91</text>
+<text x="40" y="1195" font-size="16" fill="#4b5563" xml:space="preserve">Per-host state (queue, seen URLs, next allowed time) lives on one node, so politeness needs no</text>
+<text x="40" y="1219" font-size="16" fill="#4b5563" xml:space="preserve">coordination. The lease is shorter than the failure timeout and every result carries its owner and</text>
+<text x="40" y="1243" font-size="16" fill="#4b5563" xml:space="preserve">incarnation.</text>
+<rect x="910" y="720" width="870" height="570" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="748" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">4. Seen test memory, and when to come back</text>
+<text x="930" y="772" font-size="17" fill="#4b5563" xml:space="preserve">Bloom filter over 100,000 URLs: false positives measured on 100,000 new URLs (the formula in</text>
+<text x="930" y="796" font-size="17" fill="#4b5563" xml:space="preserve">brackets). Each one costs an exact-store read, or a lost URL without the store.</text>
+<text x="930" y="855" font-size="16" fill="#1f2937" xml:space="preserve">4 bits (50 KB)</text>
+<rect x="1110" y="838" width="300" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1418" y="855" font-size="15" fill="#4b5563" xml:space="preserve">14.73% (14.69%), k 3</text>
+<text x="930" y="887" font-size="16" fill="#1f2937" xml:space="preserve">6 bits (75 KB)</text>
+<rect x="1110" y="870" width="115.9" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1233.9" y="887" font-size="15" fill="#4b5563" xml:space="preserve">5.69% (5.61%), k 4</text>
+<text x="930" y="919" font-size="16" fill="#1f2937" xml:space="preserve">8 bits (100 KB)</text>
+<rect x="1110" y="902" width="44.8" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1162.8" y="919" font-size="15" fill="#4b5563" xml:space="preserve">2.20% (2.16%), k 6</text>
+<text x="930" y="951" font-size="16" fill="#1f2937" xml:space="preserve">10 bits (125 KB)</text>
+<rect x="1110" y="934" width="17.3" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1135.3" y="951" font-size="15" fill="#4b5563" xml:space="preserve">0.85% (0.82%), k 7</text>
+<text x="930" y="983" font-size="16" fill="#1f2937" xml:space="preserve">12 bits (150 KB)</text>
+<rect x="1110" y="966" width="6.3" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1124.3" y="983" font-size="15" fill="#4b5563" xml:space="preserve">0.31% (0.31%), k 8</text>
+<text x="930" y="1015" font-size="16" fill="#1f2937" xml:space="preserve">16 bits (200 KB)</text>
+<rect x="1110" y="998" width="3" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1121" y="1015" font-size="15" fill="#4b5563" xml:space="preserve">0.05% (0.05%), k 11</text>
+<text x="930" y="1057" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Recrawl 14 days, 1,000 fetches a day for 1,000 pages</text>
+<text x="930" y="1091" font-size="16" fill="#1f2937" xml:space="preserve">uniform, every page daily</text>
+<rect x="1300" y="1074" width="82.8" height="26" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1390.8" y="1092" font-size="15" fill="#4b5563" xml:space="preserve">87.6% fresh, 80% bytes saved</text>
+<text x="930" y="1127" font-size="16" fill="#1f2937" xml:space="preserve">proportional to change rate</text>
+<rect x="1300" y="1110" width="82.2" height="26" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1390.2" y="1128" font-size="15" fill="#4b5563" xml:space="preserve">87.4% fresh, 62% bytes saved</text>
+<text x="930" y="1163" font-size="16" fill="#1f2937" xml:space="preserve">square root of time between changes</text>
+<rect x="1300" y="1146" width="90.3" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1398.3" y="1164" font-size="15" fill="#4b5563" xml:space="preserve">90.1% fresh, 69% bytes saved</text>
+<text x="930" y="1203" font-size="16" fill="#4b5563" xml:space="preserve">Bars start at 60% fresh. Visiting in proportion to the change rate is no better than uniform; the square</text>
+<text x="930" y="1227" font-size="16" fill="#4b5563" xml:space="preserve">root of the time between changes wins. Conditional GET turns unchanged pages into 300-byte 304</text>
+<text x="930" y="1251" font-size="16" fill="#4b5563" xml:space="preserve">answers.</text>
+<rect x="20" y="1316" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1346" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1329" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="1346" font-size="18" fill="#4b5563" xml:space="preserve">1 node</text>
+<rect x="274.6" y="1329" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="316.6" y="1346" font-size="18" fill="#4b5563" xml:space="preserve">4 nodes</text>
+<rect x="418" y="1329" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="460" y="1346" font-size="18" fill="#4b5563" xml:space="preserve">16 nodes / safe</text>
+<rect x="628.3" y="1329" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="670.3" y="1346" font-size="18" fill="#4b5563" xml:space="preserve">16 nodes, URL hash / broken</text>
+<rect x="958.5" y="1329" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1000.5" y="1346" font-size="18" fill="#4b5563" xml:space="preserve">rebalance</text>
+<rect x="1119.5" y="1329" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1161.5" y="1346" font-size="18" fill="#4b5563" xml:space="preserve">seen test, recrawl</text>
+</svg>

@@ -23,6 +23,38 @@ type Response struct {
 	Status      int
 	ContentType string
 	Body        []byte
+	// Validators the server sent (ETag, Last-Modified), kept with the
+	// page so the next visit can be a conditional GET.
+	ETag         string
+	LastModified string
+	// RetryAfter is the raw Retry-After header of a 429 or 503 (read it
+	// with ParseRetryAfter).
+	RetryAfter string
+}
+
+// Validators are what a crawler stored from the last visit of a page. A
+// conditional GET sends them back (If-None-Match, If-Modified-Since); an
+// unchanged page then answers 304 Not Modified with no body, which is
+// where most of a recrawl's bandwidth is saved.
+type Validators struct {
+	ETag         string
+	LastModified string
+}
+
+// ConditionalFetcher is a Fetcher that can send a conditional GET. Both
+// fetchers in this file implement it.
+type ConditionalFetcher interface {
+	Fetcher
+	FetchIf(ctx context.Context, rawURL string, v Validators) (*Response, error)
+}
+
+func setValidators(h http.Header, v Validators) {
+	if v.ETag != "" {
+		h.Set("If-None-Match", v.ETag)
+	}
+	if v.LastModified != "" {
+		h.Set("If-Modified-Since", v.LastModified)
+	}
 }
 
 // Fetcher downloads one URL. The crawler only talks to the network through
@@ -52,6 +84,11 @@ type HTTPFetcher struct {
 // Fetch implements Fetcher. Redirects are followed (at most MaxRedirects)
 // and the final URL is reported, so the crawler can de-duplicate on it.
 func (f *HTTPFetcher) Fetch(ctx context.Context, rawURL string) (*Response, error) {
+	return f.FetchIf(ctx, rawURL, Validators{})
+}
+
+// FetchIf implements ConditionalFetcher.
+func (f *HTTPFetcher) FetchIf(ctx context.Context, rawURL string, v Validators) (*Response, error) {
 	client := f.Client
 	if client == nil {
 		client = &http.Client{Timeout: 10 * time.Second}
@@ -70,6 +107,10 @@ func (f *HTTPFetcher) Fetch(ctx context.Context, rawURL string) (*Response, erro
 	if f.UserAgent != "" {
 		req.Header.Set("User-Agent", f.UserAgent)
 	}
+	setValidators(req.Header, v)
+	if id := RequestID(ctx); id != "" {
+		req.Header.Set("X-Request-Id", id)
+	}
 	resp, err := c.Do(req)
 	if err != nil {
 		return nil, err
@@ -84,7 +125,9 @@ func (f *HTTPFetcher) Fetch(ctx context.Context, rawURL string) (*Response, erro
 		return nil, err
 	}
 	return &Response{URL: resp.Request.URL.String(), Status: resp.StatusCode,
-		ContentType: resp.Header.Get("Content-Type"), Body: body}, nil
+		ContentType: resp.Header.Get("Content-Type"), Body: body,
+		ETag: resp.Header.Get("ETag"), LastModified: resp.Header.Get("Last-Modified"),
+		RetryAfter: resp.Header.Get("Retry-After")}, nil
 }
 
 // HandlerFetcher serves requests from http.Handlers in the same process,
@@ -97,6 +140,11 @@ type HandlerFetcher struct {
 
 // Fetch implements Fetcher, following redirects like HTTPFetcher.
 func (f *HandlerFetcher) Fetch(ctx context.Context, rawURL string) (*Response, error) {
+	return f.FetchIf(ctx, rawURL, Validators{})
+}
+
+// FetchIf implements ConditionalFetcher.
+func (f *HandlerFetcher) FetchIf(ctx context.Context, rawURL string, v Validators) (*Response, error) {
 	current := rawURL
 	for hop := 0; ; hop++ {
 		if err := ctx.Err(); err != nil {
@@ -114,6 +162,7 @@ func (f *HandlerFetcher) Fetch(ctx context.Context, rawURL string) (*Response, e
 		if f.UserAgent != "" {
 			req.Header.Set("User-Agent", f.UserAgent)
 		}
+		setValidators(req.Header, v)
 		rec := httptest.NewRecorder()
 		h.ServeHTTP(rec, req)
 		if loc := rec.Header().Get("Location"); rec.Code >= 300 && rec.Code < 400 && loc != "" {
@@ -127,7 +176,9 @@ func (f *HandlerFetcher) Fetch(ctx context.Context, rawURL string) (*Response, e
 			current = next.String()
 			continue
 		}
-		return &Response{URL: current, Status: rec.Code, ContentType: rec.Header().Get("Content-Type"),
-			Body: rec.Body.Bytes()}, nil
+		hd := rec.Header()
+		return &Response{URL: current, Status: rec.Code, ContentType: hd.Get("Content-Type"),
+			Body: rec.Body.Bytes(), ETag: hd.Get("ETag"), LastModified: hd.Get("Last-Modified"),
+			RetryAfter: hd.Get("Retry-After")}, nil
 	}
 }

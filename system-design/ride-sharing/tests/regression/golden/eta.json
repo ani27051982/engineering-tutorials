@@ -1,0 +1,48 @@
+{
+  "breakerOpens" : 1,
+  "routerCalls" : 5,
+  "steps" : [ {
+    "atSecond" : 0,
+    "note" : "first ETA to this pickup",
+    "routerCallsSoFar" : 1,
+    "seconds" : 257,
+    "source" : "ROUTED"
+  }, {
+    "atSecond" : 0,
+    "note" : "another driver, same pickup",
+    "routerCallsSoFar" : 1,
+    "seconds" : 153,
+    "source" : "CACHED"
+  }, {
+    "atSecond" : 61,
+    "note" : "router down, tree 61 s old",
+    "routerCallsSoFar" : 2,
+    "seconds" : 257,
+    "source" : "STALE_CACHE"
+  }, {
+    "atSecond" : 61,
+    "note" : "router down, new pickup",
+    "routerCallsSoFar" : 3,
+    "seconds" : 840,
+    "source" : "FALLBACK"
+  }, {
+    "atSecond" : 61,
+    "note" : "third failure opens the breaker",
+    "routerCallsSoFar" : 4,
+    "seconds" : 756,
+    "source" : "FALLBACK"
+  }, {
+    "atSecond" : 61,
+    "note" : "breaker open: router not called",
+    "routerCallsSoFar" : 4,
+    "seconds" : 672,
+    "source" : "FALLBACK"
+  }, {
+    "atSecond" : 71,
+    "note" : "cooldown over, router back",
+    "routerCallsSoFar" : 5,
+    "seconds" : 497,
+    "source" : "ROUTED"
+  } ],
+  "straightLineSecondsFor2km" : 336
+}

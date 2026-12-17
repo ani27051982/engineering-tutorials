@@ -67,6 +67,7 @@ public final class RideService {
     private final FareCalculator fares;
     private final Map<String, Trip> trips = new ConcurrentHashMap<>();
     private final AtomicLong tripIds = new AtomicLong();
+    private final Map<String, Trip> byIdempotencyKey = new ConcurrentHashMap<>();
 
     /**
      * @param clock injected clock
@@ -192,6 +193,43 @@ public final class RideService {
         trips.put(trip.id(), trip);
         dispatcher.match(trip);
         return trip;
+    }
+
+    /**
+     * {@link #requestRide} that a client may safely retry: the first call with a given
+     * rider and key creates the trip, every later call returns that same trip. Without it a
+     * client whose request timed out after the server had created the trip would create a
+     * second trip (and reserve a second driver) on retry.
+     *
+     * @param riderId        the rider
+     * @param pickup         where
+     * @param dropoff        to
+     * @param idempotencyKey chosen by the client once per ride request, or null for none
+     * @return the trip, and whether it was created by this call
+     */
+    public Requested requestRide(String riderId, GeoPoint pickup, GeoPoint dropoff, String idempotencyKey) {
+        if (idempotencyKey == null) {
+            return new Requested(requestRide(riderId, pickup, dropoff), true);
+        }
+        if (riderId == null || riderId.isBlank()) {
+            throw new IllegalArgumentException("riderId is required");
+        }
+        boolean[] created = {false};
+        // computeIfAbsent runs the creation at most once per key, even for concurrent retries.
+        Trip trip = byIdempotencyKey.computeIfAbsent(riderId + "\u0000" + idempotencyKey, k -> {
+            created[0] = true;
+            return requestRide(riderId, pickup, dropoff);
+        });
+        return new Requested(trip, created[0]);
+    }
+
+    /**
+     * The result of an idempotent request.
+     *
+     * @param trip    the trip
+     * @param created true if this call created it, false for a replay
+     */
+    public record Requested(Trip trip, boolean created) {
     }
 
     /**

@@ -1,0 +1,84 @@
+{
+  "parts": 8,
+  "steps": [
+    {
+      "step": "start",
+      "missing": 8,
+      "offsets": [
+        0,
+        4096,
+        8192,
+        12288,
+        16384,
+        20480,
+        24576,
+        28672
+      ]
+    },
+    {
+      "step": "connection dropped during part 3",
+      "receivedBytes": 12288,
+      "resumeFrom": 3
+    },
+    {
+      "step": "resumed and committed",
+      "status": "created",
+      "cursor": "u.ana:1"
+    }
+  ],
+  "duplicatePart": {
+    "index": 2,
+    "stored": false,
+    "missing": 5
+  },
+  "corruptPartStatus": 400,
+  "commitWithMissingPartsStatus": 400,
+  "retriedCommitSameResult": true,
+  "dedup": {
+    "sameUserAgain": {
+      "deduplicatedBytes": 32768,
+      "missing": 0
+    },
+    "memberWhoCanRead": {
+      "deduplicatedBytes": 32768,
+      "missing": 0
+    },
+    "strangerWhoKnowsTheHashes": {
+      "deduplicatedBytes": 0,
+      "missing": 8
+    }
+  },
+  "garbageCollection": [
+    {
+      "at": "2 of 4 parts sent",
+      "openSessions": 1,
+      "blocks": 10,
+      "quotaReserved": 16384
+    },
+    {
+      "at": "after 30 min (session still open)",
+      "openSessions": 1,
+      "blocks": 10,
+      "quotaReserved": 16384
+    },
+    {
+      "at": "after 61 min (session expired, blocks in grace period)",
+      "openSessions": 0,
+      "blocks": 10,
+      "quotaReserved": 0
+    },
+    {
+      "at": "after 72 min (grace period over)",
+      "openSessions": 0,
+      "blocks": 8,
+      "quotaReserved": 0
+    }
+  ],
+  "expiredSessions": 1,
+  "quota": {
+    "limit": 16106127360,
+    "used": 32768,
+    "reserved": 0,
+    "free": 16106094592
+  }
+}

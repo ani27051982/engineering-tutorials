@@ -1,0 +1,316 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1860" viewBox="0 0 1800 1860" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Ride sharing at scale (an Uber style system): pings, dispatch, trips, surge, regions">
+<title>Ride sharing at scale (an Uber style system): pings, dispatch, trips, surge, regions</title>
+<rect x="0" y="0" width="1800" height="1860" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Ride sharing at scale (an Uber style system): pings, dispatch, trips, surge, regions</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">ride-sharing/ (Java 21). Positions, counts, ETAs and numbers are read from tests/regression/golden/.</text>
+<rect x="20" y="130" width="870" height="510" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Location path: ping, route by cell, coalesce, expire</text>
+<rect x="46" y="176" width="122.5" height="32" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="107.2" y="197" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">3,000 phones</text>
+<rect x="194.5" y="176" width="134" height="32" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="261.5" y="197" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">cell to partition</text>
+<polyline points="168.5,192 184.5,192" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="194.5,192 179.8,198.5 179.8,185.5" fill="#646e7d"/>
+<rect x="354.5" y="176" width="110.1" height="32" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="409.6" y="197" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">8 mailboxes</text>
+<polyline points="328.5,192 344.5,192" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="354.5,192 339.9,198.5 339.9,185.5" fill="#646e7d"/>
+<rect x="490.6" y="176" width="198.8" height="32" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="590" y="197" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">latest location, TTL 15 s</text>
+<polyline points="464.6,192 480.6,192" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="490.6,192 476,198.5 476,185.5" fill="#646e7d"/>
+<rect x="715.4" y="176" width="109.9" height="32" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="770.4" y="197" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">driver index</text>
+<polyline points="689.4,192 705.4,192" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="715.4,192 700.8,198.5 700.8,185.5" fill="#646e7d"/>
+<text x="46" y="247" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">One mailbox (capacity 2), before the drain:</text>
+<text x="46" y="282" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">d1 seq 1</text>
+<rect x="170" y="262" width="76" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="208" y="280.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">QUEUED</text>
+<text x="300" y="282" font-size="15" fill="#4b5563" xml:space="preserve">first ping</text>
+<text x="46" y="318" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">d1 seq 2</text>
+<rect x="170" y="298" width="101.1" height="28" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="220.5" y="316.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">COALESCED</text>
+<text x="300" y="318" font-size="15" fill="#4b5563" xml:space="preserve">newer ping before the drain</text>
+<text x="46" y="354" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">d1 seq 1</text>
+<rect x="170" y="334" width="58.6" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="199.3" y="352.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">STALE</text>
+<text x="300" y="354" font-size="15" fill="#4b5563" xml:space="preserve">older ping arrives late</text>
+<text x="46" y="390" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">d2 seq 1</text>
+<rect x="170" y="370" width="76" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="208" y="388.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">QUEUED</text>
+<text x="300" y="390" font-size="15" fill="#4b5563" xml:space="preserve">second driver, same mailbox</text>
+<text x="46" y="426" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">d3 seq 1</text>
+<rect x="170" y="406" width="55" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="197.5" y="424.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">SHED</text>
+<text x="300" y="426" font-size="15" fill="#4b5563" xml:space="preserve">mailbox full (capacity 2)</text>
+<text x="560" y="247" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Hot cell u33dc split into 32:</text>
+<rect x="566" y="371" width="25.5" height="5" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="578.8" y="396.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">p0</text>
+<text x="578.8" y="361.5" font-size="14" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">200</text>
+<rect x="603.5" y="373" width="25.5" height="3" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="616.2" y="396.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">p1</text>
+<text x="616.2" y="363.5" font-size="14" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="641" y="373" width="25.5" height="3" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="653.8" y="396.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">p2</text>
+<text x="653.8" y="363.5" font-size="14" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="678.5" y="286" width="25.5" height="90" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="691.2" y="396.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">p3</text>
+<text x="691.2" y="276.5" font-size="14" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">3,600</text>
+<text x="635" y="423" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">before</text>
+<rect x="726" y="286" width="25.5" height="90" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="738.8" y="396.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">p0</text>
+<text x="738.8" y="276.5" font-size="14" fill="#059669" font-weight="bold" text-anchor="middle" xml:space="preserve">1,000</text>
+<rect x="763.5" y="295" width="25.5" height="81" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="776.2" y="396.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">p1</text>
+<text x="776.2" y="285.5" font-size="14" fill="#059669" font-weight="bold" text-anchor="middle" xml:space="preserve">900</text>
+<rect x="801" y="295" width="25.5" height="81" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="813.8" y="396.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">p2</text>
+<text x="813.8" y="285.5" font-size="14" fill="#059669" font-weight="bold" text-anchor="middle" xml:space="preserve">900</text>
+<rect x="838.5" y="286" width="25.5" height="90" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="851.2" y="396.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">p3</text>
+<text x="851.2" y="276.5" font-size="14" fill="#059669" font-weight="bold" text-anchor="middle" xml:space="preserve">1,000</text>
+<text x="795" y="423" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">after</text>
+<text x="46" y="477" font-size="16" fill="#4b5563" xml:space="preserve">544,430 pings in 720 s (756/s); 735 coalesced, 10,621 stale or duplicate dropped, 0 shed.</text>
+<text x="46" y="502" font-size="16" fill="#4b5563" xml:space="preserve">Ping to index: p50 254 ms, p99 499 ms, worst 4.0 s while one partition stalled 10 s (coalescing keeps</text>
+<text x="46" y="527" font-size="16" fill="#4b5563" xml:space="preserve">one ping per driver).</text>
+<text x="46" y="552" font-size="16" fill="#059669" font-weight="bold" xml:space="preserve">Busiest partition 17.9% of pings by hash alone, 13.9% after splitting 4 hot cells and</text>
+<text x="46" y="577" font-size="16" fill="#059669" font-weight="bold" xml:space="preserve">moving 5.</text>
+<text x="46" y="602" font-size="16" fill="#4b5563" xml:space="preserve">59 silent phones left the index by the TTL; a ping never waits for matching.</text>
+<rect x="910" y="130" width="870" height="510" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="158" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">2. Dispatch: one driver, one trip</text>
+<text x="940" y="201" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">Greedy, in arrival order: 394 s</text>
+<polyline points="960,262 1350,262" fill="none" stroke="#cbd0d8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="960" cy="262" r="9" fill="#2563eb"/>
+<text x="960" y="288.5" font-size="14" fill="#4b5563" font-weight="bold" text-anchor="middle" xml:space="preserve">r2</text>
+<circle cx="1116" cy="262" r="9" fill="#6b7280"/>
+<text x="1116" y="288.5" font-size="14" fill="#4b5563" font-weight="bold" text-anchor="middle" xml:space="preserve">dA</text>
+<circle cx="1194" cy="262" r="9" fill="#2563eb"/>
+<text x="1194" y="288.5" font-size="14" fill="#4b5563" font-weight="bold" text-anchor="middle" xml:space="preserve">r1</text>
+<circle cx="1350" cy="262" r="9" fill="#6b7280"/>
+<text x="1350" y="288.5" font-size="14" fill="#4b5563" font-weight="bold" text-anchor="middle" xml:space="preserve">dB</text>
+<polyline points="1116,250 1155,224 1185.7,244.5" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1194,250 1178.2,247.3 1185.5,236.5" fill="#dc2626"/>
+<polyline points="1350,250 1155,236 970,249.3" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="960,250 974.1,242.4 975,255.5" fill="#dc2626"/>
+<text x="1370" y="201" font-size="16" fill="#059669" font-weight="bold" xml:space="preserve">Batched optimum: 274 s</text>
+<polyline points="1390,262 1740,262" fill="none" stroke="#cbd0d8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1390" cy="262" r="9" fill="#2563eb"/>
+<text x="1390" y="288.5" font-size="14" fill="#4b5563" font-weight="bold" text-anchor="middle" xml:space="preserve">r2</text>
+<circle cx="1530" cy="262" r="9" fill="#6b7280"/>
+<text x="1530" y="288.5" font-size="14" fill="#4b5563" font-weight="bold" text-anchor="middle" xml:space="preserve">dA</text>
+<circle cx="1600" cy="262" r="9" fill="#2563eb"/>
+<text x="1600" y="288.5" font-size="14" fill="#4b5563" font-weight="bold" text-anchor="middle" xml:space="preserve">r1</text>
+<circle cx="1740" cy="262" r="9" fill="#6b7280"/>
+<text x="1740" y="288.5" font-size="14" fill="#4b5563" font-weight="bold" text-anchor="middle" xml:space="preserve">dB</text>
+<polyline points="1740,250 1670,224 1609.4,246.5" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1600,250 1611.4,238.8 1616,251" fill="#059669"/>
+<polyline points="1530,250 1460,236 1399.8,248" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1390,250 1403,240.7 1405.6,253.5" fill="#059669"/>
+<text x="940" y="331" font-size="16" fill="#4b5563" xml:space="preserve">Greedy gives r1 its nearest driver (77 s) and leaves r2 a 317 s pickup. The batch (Hungarian</text>
+<text x="940" y="356" font-size="16" fill="#4b5563" xml:space="preserve">assignment) gives both 137 s.</text>
+<text x="940" y="401" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Two trips race for d1 from a stale view:</text>
+<text x="940" y="441" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">blind write</text>
+<rect x="1110" y="420" width="136.5" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1178.2" y="439.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">t1 told assigned</text>
+<rect x="1270" y="420" width="136.5" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1338.2" y="439.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">t2 told assigned</text>
+<rect x="1430" y="420" width="196.5" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1528.2" y="439.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">DOUBLE ASSIGNMENT</text>
+<text x="940" y="485" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">conditional lease</text>
+<rect x="1110" y="464" width="136.5" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1178.2" y="483.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">t1 told assigned</text>
+<rect x="1270" y="464" width="95.5" height="30" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1317.7" y="483.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">t2 refused</text>
+<rect x="1430" y="464" width="177.8" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1518.9" y="483.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">one trip, one driver</text>
+<text x="940" y="541" font-size="16" fill="#4b5563" xml:space="preserve">Offer timeout: dA ignores the offer; after 10 s it goes to dB (143 s). The late accept is refused: its</text>
+<text x="940" y="566" font-size="16" fill="#4b5563" xml:space="preserve">fencing token is old.</text>
+<text x="940" y="591" font-size="16" fill="#7c3aed" font-weight="bold" xml:space="preserve">The lease is a conditional write (compare and set) in the assignment table, the one source</text>
+<text x="940" y="616" font-size="16" fill="#7c3aed" font-weight="bold" xml:space="preserve">of truth.</text>
+<rect x="20" y="660" width="870" height="390" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="688" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Durable trips: completed trip to payment</text>
+<rect x="46" y="706" width="93.2" height="32" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="92.6" y="727" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">trip event</text>
+<rect x="167.2" y="706" width="310.8" height="32" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="322.6" y="727" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">one transaction: trip row + outbox row</text>
+<polyline points="139.2,722 157.2,722" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="167.2,722 152.6,728.5 152.6,715.5" fill="#646e7d"/>
+<rect x="506" y="706" width="57.3" height="32" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="534.6" y="727" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">relay</text>
+<polyline points="478,722 496,722" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="506,722 491.4,728.5 491.4,715.5" fill="#646e7d"/>
+<rect x="591.3" y="706" width="137.4" height="32" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="660" y="727" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">payments (key)</text>
+<polyline points="563.3,722 581.3,722" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="591.3,722 576.7,728.5 576.7,715.5" fill="#646e7d"/>
+<text x="46" y="791" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">commit, then call</text>
+<rect x="260" y="770" width="118" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="319" y="790" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">charged 0x</text>
+<text x="400" y="790" font-size="15" fill="#4b5563" xml:space="preserve">crash after the commit, before the charge</text>
+<text x="400" y="813" font-size="14" fill="#4b5563" xml:space="preserve">redelivery: duplicate, provider called 0x</text>
+<text x="46" y="855" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">call, then commit</text>
+<rect x="260" y="834" width="118" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="319" y="854" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">charged 2x</text>
+<text x="400" y="854" font-size="15" fill="#4b5563" xml:space="preserve">crash after the charge, before the commit</text>
+<text x="400" y="877" font-size="14" fill="#4b5563" xml:space="preserve">redelivery: applied, provider called 2x</text>
+<text x="46" y="919" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">transactional outbox</text>
+<rect x="260" y="898" width="118" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="319" y="918" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">charged 1x</text>
+<text x="400" y="918" font-size="15" fill="#4b5563" xml:space="preserve">crash after the charge, before marking the outbox row sent</text>
+<text x="400" y="941" font-size="14" fill="#4b5563" xml:space="preserve">redelivery: duplicate, provider called 2x</text>
+<text x="46" y="985" font-size="16" fill="#059669" xml:space="preserve">Events carry ids (a redelivery is a no-op); the outbox row holds the payment key, so a relay that</text>
+<text x="46" y="1010" font-size="16" fill="#059669" xml:space="preserve">crashes after charging sends the same key again and the provider charges once.</text>
+<rect x="910" y="660" width="870" height="390" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="928" y="688" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">4. Surge in the stadium zone u336x, every 5 s</text>
+<polyline points="980,940 1740,940" fill="none" stroke="#cbd0d8" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="970" y="944" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">1.0x</text>
+<polyline points="980,830 1740,830" fill="none" stroke="#cbd0d8" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="970" y="834" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">2.0x</text>
+<polyline points="980,720 1740,720" fill="none" stroke="#cbd0d8" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="970" y="724" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">3.0x</text>
+<rect x="1166" y="714" width="191.3" height="226" rx="0" fill="#fef2f2"/>
+<text x="1261.7" y="708.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">stadium spike</text>
+<polyline points="980,940 985.3,940 990.6,940 995.9,940 1001.3,940 1006.6,940 1011.9,940 1017.2,940 1022.5,940 1027.8,940 1033.1,940 1038.5,940 1043.8,940 1049.1,940 1054.4,940 1059.7,940 1065,940 1070.3,940 1075.7,940 1081,940 1086.3,940 1091.6,940 1096.9,940 1102.2,940 1107.6,940 1112.9,940 1118.2,940 1123.5,940 1128.8,940 1134.1,940 1139.4,940 1144.8,940 1150.1,940 1155.4,940 1160.7,940 1166,940 1171.3,940 1176.6,940 1182,940 1187.3,940 1192.6,940 1197.9,940 1203.2,929 1208.5,929 1213.8,907 1219.2,907 1224.5,797 1229.8,786 1235.1,720 1240.4,720 1245.7,720 1251,720 1256.4,720 1261.7,720 1267,720 1272.3,720 1277.6,720 1282.9,720 1288.3,720 1293.6,720 1298.9,720 1304.2,720 1309.5,720 1314.8,720 1320.1,720 1325.5,720 1330.8,720 1336.1,720 1341.4,720 1346.7,720 1352,720 1357.3,720 1362.7,720 1368,720 1373.3,720 1378.6,720 1383.9,720 1389.2,720 1394.5,720 1399.9,775 1405.2,720 1410.5,720 1415.8,720 1421.1,775 1426.4,720 1431.7,720 1437.1,720 1442.4,720 1447.7,720 1453,940 1458.3,720 1463.6,720 1469,940 1474.3,940 1479.6,940 1484.9,940 1490.2,940 1495.5,940 1500.8,940 1506.2,940 1511.5,940 1516.8,940 1522.1,940 1527.4,940 1532.7,940 1538,940 1543.4,940 1548.7,940 1554,940 1559.3,940 1564.6,940 1569.9,940 1575.2,940 1580.6,940 1585.9,940 1591.2,940 1596.5,940 1601.8,940 1607.1,940 1612.4,940 1617.8,940 1623.1,940 1628.4,940 1633.7,940 1639,940 1644.3,940 1649.7,940 1655,940 1660.3,940 1665.6,940 1670.9,940 1676.2,940 1681.5,940 1686.9,940 1692.2,940 1697.5,940 1702.8,940 1708.1,940 1713.4,940 1718.7,940 1724.1,940 1729.4,940 1734.7,940 1740,940" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="980,940 985.3,940 990.6,940 995.9,940 1001.3,940 1006.6,940 1011.9,940 1017.2,940 1022.5,940 1027.8,940 1033.1,940 1038.5,940 1043.8,940 1049.1,940 1054.4,940 1059.7,940 1065,940 1070.3,940 1075.7,940 1081,940 1086.3,940 1091.6,940 1096.9,940 1102.2,940 1107.6,940 1112.9,940 1118.2,940 1123.5,940 1128.8,940 1134.1,940 1139.4,940 1144.8,940 1150.1,940 1155.4,940 1160.7,940 1166,940 1171.3,940 1176.6,940 1182,940 1187.3,940 1192.6,940 1197.9,940 1203.2,940 1208.5,940 1213.8,940 1219.2,940 1224.5,874 1229.8,874 1235.1,874 1240.4,874 1245.7,874 1251,874 1256.4,731 1261.7,731 1267,731 1272.3,731 1277.6,731 1282.9,731 1288.3,731 1293.6,731 1298.9,731 1304.2,731 1309.5,731 1314.8,731 1320.1,731 1325.5,731 1330.8,731 1336.1,731 1341.4,731 1346.7,731 1352,731 1357.3,731 1362.7,731 1368,731 1373.3,731 1378.6,731 1383.9,731 1389.2,731 1394.5,731 1399.9,731 1405.2,731 1410.5,731 1415.8,731 1421.1,731 1426.4,731 1431.7,731 1437.1,731 1442.4,731 1447.7,731 1453,819 1458.3,819 1463.6,819 1469,819 1474.3,819 1479.6,819 1484.9,918 1490.2,918 1495.5,918 1500.8,918 1506.2,918 1511.5,918 1516.8,918 1522.1,918 1527.4,918 1532.7,918 1538,918 1543.4,918 1548.7,918 1554,918 1559.3,918 1564.6,918 1569.9,918 1575.2,918 1580.6,918 1585.9,918 1591.2,918 1596.5,918 1601.8,918 1607.1,918 1612.4,918 1617.8,918 1623.1,918 1628.4,918 1633.7,918 1639,918 1644.3,918 1649.7,918 1655,918 1660.3,918 1665.6,918 1670.9,918 1676.2,918 1681.5,918 1686.9,918 1692.2,918 1697.5,918 1702.8,918 1708.1,918 1713.4,918 1718.7,918 1724.1,918 1729.4,918 1734.7,918 1740,918" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="988.7" y="962.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">0 s</text>
+<text x="1102.2" y="962.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">120 s</text>
+<text x="1229.8" y="962.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">240 s</text>
+<text x="1357.3" y="962.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">360 s</text>
+<text x="1484.9" y="962.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">480 s</text>
+<text x="1612.4" y="962.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">600 s</text>
+<text x="1740" y="962.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">720 s</text>
+<text x="940" y="991" font-size="16" fill="#4b5563" xml:space="preserve">Raw (red): 12 price changes, 7 reversals. Smoothed (green, EWMA + band + 30 s hold): 4 changes, 1</text>
+<text x="940" y="1016" font-size="16" fill="#4b5563" xml:space="preserve">reversal.</text>
+<rect x="20" y="1070" width="870" height="350" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="1098" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">5a. ETA through a routing outage</text>
+<text x="46" y="1132" font-size="15" fill="#4b5563" xml:space="preserve">t=0 s</text>
+<rect x="130" y="1112" width="69.9" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="164.9" y="1131.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">routed</text>
+<text x="290" y="1132" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">257 s</text>
+<text x="360" y="1132" font-size="15" fill="#4b5563" xml:space="preserve">first ETA to this pickup</text>
+<text x="46" y="1170" font-size="15" fill="#4b5563" xml:space="preserve">t=0 s</text>
+<rect x="130" y="1150" width="74.4" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="167.2" y="1169.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">cached</text>
+<text x="290" y="1170" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">153 s</text>
+<text x="360" y="1170" font-size="15" fill="#4b5563" xml:space="preserve">another driver, same pickup</text>
+<text x="46" y="1208" font-size="15" fill="#4b5563" xml:space="preserve">t=61 s</text>
+<rect x="130" y="1188" width="103.8" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="181.9" y="1207.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">stale cache</text>
+<text x="290" y="1208" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">257 s</text>
+<text x="360" y="1208" font-size="15" fill="#4b5563" xml:space="preserve">router down, tree 61 s old</text>
+<text x="46" y="1246" font-size="15" fill="#4b5563" xml:space="preserve">t=61 s</text>
+<rect x="130" y="1226" width="78.6" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="169.3" y="1245.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">fallback</text>
+<text x="290" y="1246" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">840 s</text>
+<text x="360" y="1246" font-size="15" fill="#4b5563" xml:space="preserve">router down, new pickup</text>
+<text x="46" y="1284" font-size="15" fill="#4b5563" xml:space="preserve">t=61 s</text>
+<rect x="130" y="1264" width="78.6" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="169.3" y="1283.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">fallback</text>
+<text x="290" y="1284" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">756 s</text>
+<text x="360" y="1284" font-size="15" fill="#4b5563" xml:space="preserve">third failure opens the breaker</text>
+<text x="46" y="1322" font-size="15" fill="#4b5563" xml:space="preserve">t=61 s</text>
+<rect x="130" y="1302" width="78.6" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="169.3" y="1321.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">fallback</text>
+<text x="290" y="1322" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">672 s</text>
+<text x="360" y="1322" font-size="15" fill="#4b5563" xml:space="preserve">breaker open: router not called</text>
+<text x="46" y="1360" font-size="15" fill="#4b5563" xml:space="preserve">t=71 s</text>
+<rect x="130" y="1340" width="69.9" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="164.9" y="1359.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">routed</text>
+<text x="290" y="1360" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">497 s</text>
+<text x="360" y="1360" font-size="15" fill="#4b5563" xml:space="preserve">cooldown over, router back</text>
+<text x="46" y="1396" font-size="15" fill="#4b5563" xml:space="preserve">5 router calls, breaker opened 1x; the fallback is straight line x 1.4 at 30 km/h.</text>
+<rect x="910" y="1070" width="870" height="350" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="1098" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">5b. A city lives in one region; failover</text>
+<rect x="940" y="1116" width="229" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1054.5" y="1138" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">eu-central (home, epoch 1)</text>
+<rect x="1360" y="1116" width="160.1" height="34" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1440" y="1138" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">eu-west (standby)</text>
+<polyline points="1169,1133 1350,1133" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1360,1133 1345.4,1139.5 1345.4,1126.5" fill="#646e7d"/>
+<rect x="1203" y="1122.5" width="123" height="21" rx="6" fill="#ffffff"/>
+<text x="1264.5" y="1137.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">async, 2 behind</text>
+<rect x="940" y="1176" width="161.4" height="34" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1020.7" y="1198" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">eu-central: fenced</text>
+<rect x="1360" y="1176" width="234.3" height="34" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1477.1" y="1198" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">eu-west (home, epoch 2)</text>
+<polyline points="1360,1193 1111.4,1193" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1101.4,1193 1116,1186.5 1116,1199.5" fill="#646e7d"/>
+<rect x="1198.4" y="1182.5" width="64.5" height="21" rx="6" fill="#ffffff"/>
+<text x="1230.7" y="1197.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">failover</text>
+<text x="940" y="1251" font-size="16" fill="#4b5563" xml:space="preserve">Lost on failover (the RPO): t2 requested, t1 arrived. The phones re-send them and the new home</text>
+<text x="940" y="1276" font-size="16" fill="#4b5563" xml:space="preserve">accepts them under epoch 2.</text>
+<text x="940" y="1301" font-size="16" fill="#059669" font-weight="bold" xml:space="preserve">The old home comes back with epoch 1 and every write is refused: no split brain.</text>
+<text x="940" y="1326" font-size="16" fill="#4b5563" xml:space="preserve">Cities in eu-west now: berlin, lisbon.</text>
+<rect x="20" y="1440" width="1760" height="330" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="1468" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">6. Load test on a virtual clock: 3,000 drivers, 720 s, rush hour 9 requests/s, stadium spike +2/s</text>
+<text x="50" y="1500" font-size="17" fill="#0d9488" font-weight="bold" xml:space="preserve">dispatch</text>
+<text x="400" y="1500" font-size="17" fill="#0d9488" font-weight="bold" xml:space="preserve">matched</text>
+<text x="510" y="1500" font-size="17" fill="#0d9488" font-weight="bold" xml:space="preserve">mean</text>
+<text x="600" y="1500" font-size="17" fill="#0d9488" font-weight="bold" xml:space="preserve">p50</text>
+<text x="680" y="1500" font-size="17" fill="#0d9488" font-weight="bold" xml:space="preserve">p95</text>
+<text x="760" y="1500" font-size="17" fill="#0d9488" font-weight="bold" xml:space="preserve">p99</text>
+<text x="850" y="1500" font-size="17" fill="#0d9488" font-weight="bold" xml:space="preserve">wait p95</text>
+<text x="960" y="1500" font-size="17" fill="#0d9488" font-weight="bold" xml:space="preserve">conflicts</text>
+<text x="1080" y="1500" font-size="17" fill="#0d9488" font-weight="bold" xml:space="preserve">double</text>
+<text x="1200" y="1500" font-size="17" fill="#0d9488" font-weight="bold" xml:space="preserve">pickup ETA: mean bar, p95 tick (s)</text>
+<text x="50" y="1541" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">greedy, blind writes (unsafe)</text>
+<text x="400" y="1541" font-size="16" fill="#1f2937" xml:space="preserve">99.72%</text>
+<text x="510" y="1541" font-size="16" fill="#1f2937" xml:space="preserve">122 s</text>
+<text x="600" y="1541" font-size="16" fill="#1f2937" xml:space="preserve">66 s</text>
+<text x="680" y="1541" font-size="16" fill="#1f2937" xml:space="preserve">457 s</text>
+<text x="760" y="1541" font-size="16" fill="#1f2937" xml:space="preserve">667 s</text>
+<text x="850" y="1541" font-size="16" fill="#1f2937" xml:space="preserve">17.1 s</text>
+<text x="960" y="1541" font-size="16" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1080" y="1541" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">353</text>
+<rect x="1210" y="1526" width="100.9" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<polyline points="1587.2,1522 1587.2,1552" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="50" y="1587" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">greedy, conditional lease</text>
+<text x="400" y="1587" font-size="16" fill="#1f2937" xml:space="preserve">99.66%</text>
+<text x="510" y="1587" font-size="16" fill="#1f2937" xml:space="preserve">176 s</text>
+<text x="600" y="1587" font-size="16" fill="#1f2937" xml:space="preserve">73 s</text>
+<text x="680" y="1587" font-size="16" fill="#1f2937" xml:space="preserve">630 s</text>
+<text x="760" y="1587" font-size="16" fill="#1f2937" xml:space="preserve">808 s</text>
+<text x="850" y="1587" font-size="16" fill="#1f2937" xml:space="preserve">27.0 s</text>
+<text x="960" y="1587" font-size="16" fill="#1f2937" xml:space="preserve">17,921</text>
+<text x="1080" y="1587" font-size="16" fill="#1f2937" xml:space="preserve">0</text>
+<rect x="1210" y="1572" width="144.9" height="22" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<polyline points="1730,1568 1730,1598" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="50" y="1633" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">batched 2 s, conditional lease</text>
+<text x="400" y="1633" font-size="16" fill="#1f2937" xml:space="preserve">99.31%</text>
+<text x="510" y="1633" font-size="16" fill="#1f2937" xml:space="preserve">153 s</text>
+<text x="600" y="1633" font-size="16" fill="#1f2937" xml:space="preserve">70 s</text>
+<text x="680" y="1633" font-size="16" fill="#1f2937" xml:space="preserve">560 s</text>
+<text x="760" y="1633" font-size="16" fill="#1f2937" xml:space="preserve">737 s</text>
+<text x="850" y="1633" font-size="16" fill="#1f2937" xml:space="preserve">22.2 s</text>
+<text x="960" y="1633" font-size="16" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1080" y="1633" font-size="16" fill="#1f2937" xml:space="preserve">0</text>
+<rect x="1210" y="1618" width="126" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<polyline points="1672.2,1614 1672.2,1644" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="50" y="1679" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">batched 5 s, conditional lease</text>
+<text x="400" y="1679" font-size="16" fill="#1f2937" xml:space="preserve">98.65%</text>
+<text x="510" y="1679" font-size="16" fill="#1f2937" xml:space="preserve">137 s</text>
+<text x="600" y="1679" font-size="16" fill="#1f2937" xml:space="preserve">68 s</text>
+<text x="680" y="1679" font-size="16" fill="#1f2937" xml:space="preserve">480 s</text>
+<text x="760" y="1679" font-size="16" fill="#1f2937" xml:space="preserve">638 s</text>
+<text x="850" y="1679" font-size="16" fill="#1f2937" xml:space="preserve">26.4 s</text>
+<text x="960" y="1679" font-size="16" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1080" y="1679" font-size="16" fill="#1f2937" xml:space="preserve">0</text>
+<rect x="1210" y="1664" width="112.8" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<polyline points="1606.2,1660 1606.2,1690" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="50" y="1729" font-size="16" fill="#4b5563" xml:space="preserve">Blind writes look fast because 353 drivers were promised to two riders. With leases: greedy 176 s mean pickup, batched 153 s (2 s window) and 137 s (5 s), at the cost of a longer wait before the offer.</text>
+<rect x="20" y="1796" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1826" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1809" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1826" font-size="18" fill="#4b5563" xml:space="preserve">correct or improved</text>
+<rect x="390.5" y="1809" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="432.5" y="1826" font-size="18" fill="#4b5563" xml:space="preserve">cached or coalesced</text>
+<rect x="646.9" y="1809" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="688.9" y="1826" font-size="18" fill="#4b5563" xml:space="preserve">stale but served</text>
+<rect x="864.8" y="1809" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="906.8" y="1826" font-size="18" fill="#4b5563" xml:space="preserve">lost, doubled or raw</text>
+<rect x="1116.4" y="1809" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1158.4" y="1826" font-size="18" fill="#4b5563" xml:space="preserve">source of truth</text>
+<rect x="1321.4" y="1809" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1363.4" y="1826" font-size="18" fill="#4b5563" xml:space="preserve">outside the system</text>
+</svg>

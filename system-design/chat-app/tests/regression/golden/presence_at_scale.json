@@ -1,0 +1,29 @@
+{
+  "coalescing": {
+    "connections": 10000,
+    "seconds": 60,
+    "heartbeats": 60000,
+    "batchesToPresence": 60
+  },
+  "lazyVsEager": {
+    "users": 2000,
+    "contactsEach": 200,
+    "onlineFraction": 0.3,
+    "visiblePerDevice": 20,
+    "flips": 100,
+    "eagerNotifications": 5952,
+    "lazyNotifications": 624
+  },
+  "gatewayRestart": [
+    {
+      "timeoutMs": 5000,
+      "offlineFlips": 1000,
+      "onlineFlips": 500
+    },
+    {
+      "timeoutMs": 30000,
+      "offlineFlips": 0,
+      "onlineFlips": 0
+    }
+  ]
+}

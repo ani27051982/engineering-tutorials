@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1700" viewBox="0 0 1800 1700" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Search autocomplete at scale: latency, client, partitions, freshness, deploys">
+<title>Search autocomplete at scale: latency, client, partitions, freshness, deploys</title>
+<rect x="0" y="0" width="1800" height="1700" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Search autocomplete at scale: latency, client, partitions, freshness, deploys</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Numbers read from search-autocomplete/tests/regression/golden/: seeded keystroke traffic replayed on a virtual clock, and a scripted index lifecycle.</text>
+<rect x="20" y="140" width="870" height="520" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Latency a user sees, one slow replica (load_simulation.json)</text>
+<text x="40" y="190" font-size="15" fill="#4b5563" xml:space="preserve">500 searches/s, 3.18 requests per search, index of 72 queries; one replica pauses 100 ms every 2 s</text>
+<polyline points="430,208 430,584" fill="none" stroke="#646e7d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="430" y="602.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">0 ms</text>
+<polyline points="550,208 550,584" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="550" y="602.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">50 ms</text>
+<polyline points="670,208 670,584" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="670" y="602.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">100 ms</text>
+<polyline points="790,208 790,584" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="790" y="602.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">150 ms</text>
+<text x="40" y="231" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">4 shards, no edge cache</text>
+<text x="40" y="253" font-size="14" fill="#4b5563" xml:space="preserve">edge hit 0.0%, origin p99 67 ms, hedged 0.0%</text>
+<rect x="430" y="214" width="243.6" height="22" rx="3" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="681.6" y="229" font-size="14" fill="#4b5563" xml:space="preserve">p99 102</text>
+<rect x="430" y="240" width="335.3" height="22" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="773.3" y="255" font-size="14" fill="#4b5563" xml:space="preserve">p99.9 140</text>
+<text x="40" y="307" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">4 shards, edge cache</text>
+<text x="40" y="329" font-size="14" fill="#4b5563" xml:space="preserve">edge hit 44.5%, origin p99 48 ms, hedged 0.0%</text>
+<rect x="430" y="290" width="112.6" height="22" rx="3" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="550.6" y="305" font-size="14" fill="#4b5563" xml:space="preserve">p99 47</text>
+<rect x="430" y="316" width="313.7" height="22" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="751.7" y="331" font-size="14" fill="#4b5563" xml:space="preserve">p99.9 131</text>
+<text x="40" y="383" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">4 shards, edge cache, hedging</text>
+<text x="40" y="405" font-size="14" fill="#4b5563" xml:space="preserve">edge hit 44.5%, origin p99 18 ms, hedged 5.3%</text>
+<rect x="430" y="366" width="118.8" height="22" rx="3" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="556.8" y="381" font-size="14" fill="#4b5563" xml:space="preserve">p99 50</text>
+<rect x="430" y="392" width="148.8" height="22" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="586.8" y="407" font-size="14" fill="#4b5563" xml:space="preserve">p99.9 62</text>
+<text x="40" y="459" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">16 shards, edge cache</text>
+<text x="40" y="481" font-size="14" fill="#4b5563" xml:space="preserve">edge hit 44.5%, origin p99 41 ms, hedged 0.0%</text>
+<rect x="430" y="442" width="110.2" height="22" rx="3" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="548.2" y="457" font-size="14" fill="#4b5563" xml:space="preserve">p99 46</text>
+<rect x="430" y="468" width="309.4" height="22" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="747.4" y="483" font-size="14" fill="#4b5563" xml:space="preserve">p99.9 129</text>
+<text x="40" y="535" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">16 shards, edge cache, hedging</text>
+<text x="40" y="557" font-size="14" fill="#4b5563" xml:space="preserve">edge hit 44.5%, origin p99 11 ms, hedged 5.1%</text>
+<rect x="430" y="518" width="108.7" height="22" rx="3" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="546.7" y="533" font-size="14" fill="#4b5563" xml:space="preserve">p99 45</text>
+<rect x="430" y="544" width="123.6" height="22" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="561.6" y="559" font-size="14" fill="#4b5563" xml:space="preserve">p99.9 52</text>
+<text x="40" y="636" font-size="15" fill="#4b5563" xml:space="preserve">Edge cache: about half the keystrokes never reach the origin. Hedging after the shard p95 hides the pause.</text>
+<rect x="910" y="140" width="870" height="520" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">2. Requests per search, by search-box policy</text>
+<text x="930" y="190" font-size="15" fill="#4b5563" xml:space="preserve">The same typing sessions replayed under each policy (each row adds one rule)</text>
+<text x="930" y="242" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">one request per keystroke</text>
+<rect x="1240" y="220" width="460" height="34" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1710" y="241" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">6.23</text>
+<text x="930" y="265" font-size="14" fill="#4b5563" xml:space="preserve">92,111 requests</text>
+<text x="930" y="314" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">debounce 150 ms</text>
+<rect x="1240" y="292" width="251" height="34" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1501" y="313" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">3.40</text>
+<text x="930" y="337" font-size="14" fill="#4b5563" xml:space="preserve">50,209 requests</text>
+<text x="930" y="386" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">+ browser cache</text>
+<rect x="1240" y="364" width="250.3" height="34" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1500.3" y="385" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">3.39</text>
+<text x="930" y="409" font-size="14" fill="#4b5563" xml:space="preserve">50,069 requests</text>
+<text x="930" y="458" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">+ skip dead prefixes</text>
+<rect x="1240" y="436" width="234.8" height="34" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1484.8" y="457" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">3.18</text>
+<text x="930" y="481" font-size="14" fill="#4b5563" xml:space="preserve">46,983 requests</text>
+<text x="930" y="530" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">+ minimum length 2</text>
+<rect x="1240" y="508" width="200.8" height="34" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1450.8" y="529" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">2.72</text>
+<text x="930" y="553" font-size="14" fill="#4b5563" xml:space="preserve">40,218 requests</text>
+<text x="930" y="636" font-size="15" fill="#4b5563" xml:space="preserve">Debounce, browser cache and dead prefixes cut 49% of requests before any server work.</text>
+<rect x="20" y="680" width="870" height="520" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="708" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Prefix ranges on 4 shards: origin req/s per range</text>
+<text x="40" y="730" font-size="15" fill="#4b5563" xml:space="preserve">First letters are not equal: 'w' 27.7% of keystrokes, 'a' 6.8%, 'x' 0.4%</text>
+<text x="44" y="765" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">equal letters</text>
+<text x="44" y="787" font-size="14" fill="#4b5563" xml:space="preserve">skew 1.77, scatter 0%</text>
+<polyline points="38,990 292,990" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="44" y="900.2" width="44" height="89.8" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="66" y="890.7" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">189</text>
+<text x="66" y="1010.5" font-size="12" fill="#4b5563" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">start</text>
+<rect x="110" y="935.4" width="44" height="54.6" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="132" y="925.9" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">115</text>
+<text x="132" y="1010.5" font-size="12" fill="#4b5563" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">'g'</text>
+<rect x="176" y="896.9" width="44" height="93.1" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="198" y="887.4" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">196</text>
+<text x="198" y="1010.5" font-size="12" fill="#4b5563" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">'n'</text>
+<rect x="242" y="800" width="44" height="190" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="264" y="790.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">400</text>
+<text x="264" y="1010.5" font-size="12" fill="#4b5563" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">'t'</text>
+<text x="326" y="765" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">balanced by score</text>
+<text x="326" y="787" font-size="14" fill="#4b5563" xml:space="preserve">skew 1.20, scatter 20%</text>
+<polyline points="320,990 574,990" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="326" y="857.5" width="44" height="132.5" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="348" y="848" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">279</text>
+<text x="348" y="1010.5" font-size="12" fill="#4b5563" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">start</text>
+<rect x="392" y="884.1" width="44" height="105.9" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="414" y="874.6" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">223</text>
+<text x="414" y="1010.5" font-size="12" fill="#4b5563" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">'mi'</text>
+<rect x="458" y="869.8" width="44" height="120.2" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="480" y="860.3" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">253</text>
+<text x="480" y="1010.5" font-size="12" fill="#4b5563" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">'tr'</text>
+<rect x="524" y="834.2" width="44" height="155.8" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="546" y="824.7" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">328</text>
+<text x="546" y="1010.5" font-size="12" fill="#4b5563" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">'weather t'</text>
+<text x="608" y="765" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">balanced by traffic</text>
+<text x="608" y="787" font-size="14" fill="#4b5563" xml:space="preserve">skew 1.24, scatter 0%</text>
+<polyline points="602,990 856,990" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="608" y="866.5" width="44" height="123.5" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="630" y="857" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">260</text>
+<text x="630" y="1010.5" font-size="12" fill="#4b5563" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">start</text>
+<rect x="674" y="857.5" width="44" height="132.5" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="696" y="848" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">279</text>
+<text x="696" y="1010.5" font-size="12" fill="#4b5563" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">'m'</text>
+<rect x="740" y="866" width="44" height="124" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="762" y="856.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">261</text>
+<text x="762" y="1010.5" font-size="12" fill="#4b5563" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">'u'</text>
+<rect x="806" y="943" width="44" height="47" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="828" y="933.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">99</text>
+<text x="828" y="1010.5" font-size="12" fill="#4b5563" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">'y'</text>
+<text x="40" y="1054" font-size="15" fill="#1f2937" xml:space="preserve">Score-balanced ranges cut inside words ('weather t'), so short prefixes ask two shards.</text>
+<text x="40" y="1082" font-size="15" fill="#1f2937" xml:space="preserve">Traffic-balanced ranges cut between letters: no scatter, close to even load.</text>
+<text x="40" y="1124" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">16 shards: the hot range 'we' still takes 214 req/s, so the replica plan gives it 6 of 48 replicas.</text>
+<text x="40" y="1176" font-size="15" fill="#4b5563" xml:space="preserve">A hot key is not split further: it gets more replicas (and the edge cache absorbs 1-letter prefixes).</text>
+<rect x="910" y="680" width="870" height="520" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="708" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. Freshness: seconds until a breaking query is suggested</text>
+<text x="930" y="730" font-size="15" fill="#4b5563" xml:space="preserve">A new query bursts at 1 search/s; when do 1, 2, 3 and 4+ letter prefixes first show it?</text>
+<text x="930" y="770" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">configuration</text>
+<text x="1315" y="770" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1 char</text>
+<text x="1420" y="770" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2 chars</text>
+<text x="1525" y="770" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3 chars</text>
+<text x="1630" y="770" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4+ chars</text>
+<text x="1728" y="770" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shown</text>
+<text x="930" y="822" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">rebuild every 30 min only, edge cache</text>
+<rect x="1270" y="790" width="90" height="56" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1315" y="823.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1,812 s</text>
+<rect x="1375" y="790" width="90" height="56" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1420" y="823.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1,703 s</text>
+<rect x="1480" y="790" width="90" height="56" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1525" y="823.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1,691 s</text>
+<rect x="1585" y="790" width="90" height="56" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1630" y="823.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1,681 s</text>
+<text x="1728" y="823" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">20%</text>
+<text x="930" y="914" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">+ trending layer, no edge cache</text>
+<rect x="1270" y="882" width="90" height="56" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1315" y="915.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">64 s</text>
+<rect x="1375" y="882" width="90" height="56" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1420" y="915.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">60 s</text>
+<rect x="1480" y="882" width="90" height="56" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1525" y="915.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">61 s</text>
+<rect x="1585" y="882" width="90" height="56" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1630" y="915.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">60 s</text>
+<text x="1728" y="915" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">97%</text>
+<text x="930" y="1006" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">+ trending layer, edge cache</text>
+<rect x="1270" y="974" width="90" height="56" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1315" y="1007.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">309 s</text>
+<rect x="1375" y="974" width="90" height="56" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1420" y="1007.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">124 s</text>
+<rect x="1480" y="974" width="90" height="56" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1525" y="1007.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">68 s</text>
+<rect x="1585" y="974" width="90" height="56" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1630" y="1007.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">60 s</text>
+<text x="1728" y="1007" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">96%</text>
+<text x="930" y="1098" font-size="15" fill="#1f2937" xml:space="preserve">Trending counts distinct users per minute and is merged at query time, so it needs no rebuild.</text>
+<text x="930" y="1126" font-size="15" fill="#1f2937" xml:space="preserve">The edge TTL (5 min / 2 min / 1 min by prefix length) delays short prefixes.</text>
+<text x="930" y="1176" font-size="15" fill="#4b5563" xml:space="preserve">'shown' = share of keystrokes of the burst query that were offered it as a suggestion.</text>
+<rect x="20" y="1220" width="1760" height="380" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="1248" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">5. The life of an index (index_lifecycle.json)</text>
+<rect x="40" y="1262" width="228" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="154" y="1310" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">v1 serving</text>
+<text x="154" y="1334" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">72 queries</text>
+<text x="154" y="1357" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">7 days of log</text>
+<polyline points="270,1327 274,1327" fill="none" stroke="#646e7d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="284,1327 269.4,1333.5 269.4,1320.5" fill="#646e7d"/>
+<rect x="286" y="1262" width="228" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="400" y="1310" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">v2 serving</text>
+<text x="400" y="1334" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">74 queries,</text>
+<text x="400" y="1357" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">bot query got in</text>
+<polyline points="516,1327 520,1327" fill="none" stroke="#646e7d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="530,1327 515.4,1333.5 515.4,1320.5" fill="#646e7d"/>
+<rect x="532" y="1262" width="228" height="130" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="646" y="1310" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">v3 refused</text>
+<text x="646" y="1334" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">lost half its input</text>
+<text x="646" y="1357" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2 keeps serving</text>
+<polyline points="762,1327 766,1327" fill="none" stroke="#646e7d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="776,1327 761.4,1333.5 761.4,1320.5" fill="#646e7d"/>
+<rect x="778" y="1262" width="228" height="130" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="892" y="1310" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">v4 refused</text>
+<text x="892" y="1334" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">built from older logs</text>
+<text x="892" y="1357" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2 keeps serving</text>
+<polyline points="1008,1327 1012,1327" fill="none" stroke="#646e7d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1022,1327 1007.4,1333.5 1007.4,1320.5" fill="#646e7d"/>
+<rect x="1024" y="1262" width="228" height="130" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1138" y="1310" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">v5 forced</text>
+<text x="1138" y="1334" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">no checks: every</text>
+<text x="1138" y="1357" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">score equal</text>
+<polyline points="1254,1327 1258,1327" fill="none" stroke="#646e7d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1268,1327 1253.4,1333.5 1253.4,1320.5" fill="#646e7d"/>
+<rect x="1270" y="1262" width="228" height="130" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1384" y="1310" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">rollback to v2</text>
+<text x="1384" y="1334" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">one flip: v2 is</text>
+<text x="1384" y="1357" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">still in the other slot</text>
+<polyline points="1500,1327 1504,1327" fill="none" stroke="#646e7d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1514,1327 1499.4,1333.5 1499.4,1320.5" fill="#646e7d"/>
+<rect x="1516" y="1262" width="228" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1630" y="1310" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">v6 serving</text>
+<text x="1630" y="1334" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">73 queries,</text>
+<text x="1630" y="1357" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">blocked query left out</text>
+<text x="40" y="1431" font-size="16" fill="#1f2937" xml:space="preserve">Burst: 1 trending query ('solar eclipse', 60 users) shown on v1 a minute later; 3 bot accounts with 300 searches did not trend.</text>
+<text x="40" y="1465" font-size="16" fill="#1f2937" xml:space="preserve">Blocking the bot query at query time purged 1 cached answer at once; the next build (v6) left it out of the index.</text>
+<text x="40" y="1499" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">Rolling restart with moved shard ranges: 146 of 757 prefixes answered from neither version (e.g. 'n' gave nothing).</text>
+<text x="40" y="1533" font-size="16" fill="#059669" font-weight="bold" xml:space="preserve">Pinned blue-green deploy: 0 while loading, 0 after the flip.</text>
+<text x="40" y="1576" font-size="15" fill="#4b5563" xml:space="preserve">A deploy does not purge the edge (answers may be one TTL old); a rollback does, because those answers came from the bad build.</text>
+<rect x="20" y="1636" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1666" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1649" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1666" font-size="18" fill="#4b5563" xml:space="preserve">p99</text>
+<rect x="246.8" y="1649" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="288.8" y="1666" font-size="18" fill="#4b5563" xml:space="preserve">p99.9 / imbalance / slower</text>
+<rect x="557.3" y="1649" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="599.3" y="1666" font-size="18" fill="#4b5563" xml:space="preserve">client policy</text>
+<rect x="737.4" y="1649" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="779.4" y="1666" font-size="18" fill="#4b5563" xml:space="preserve">serving / fresh</text>
+<rect x="938.5" y="1649" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="980.5" y="1666" font-size="18" fill="#4b5563" xml:space="preserve">refused / over 100 ms / mixed versions</text>
+<rect x="1362.2" y="1649" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1404.2" y="1666" font-size="18" fill="#4b5563" xml:space="preserve">baseline</text>
+</svg>

@@ -8,6 +8,8 @@ package crawler
 import (
 	"context"
 	"errors"
+	"fmt"
+	"log/slog"
 	"net/url"
 	"strings"
 	"sync"
@@ -37,6 +39,25 @@ type Config struct {
 	// InScope decides which URLs may be crawled. nil: only the seeds' hosts.
 	InScope func(*url.URL) bool
 	Clock   Clock // nil: SystemClock
+
+	// The options below are off when nil; the basic lesson uses none.
+
+	// Traps turns on the trap guard: session ids removed, deep, repeating
+	// and over-long paths refused, and at most MaxPerPattern URLs of one
+	// shape per host.
+	Traps *TrapConfig
+	// Politeness replaces the fixed per-host delay with the adaptive one
+	// (it follows response time and backs off on 429 and 503, honouring
+	// Retry-After) and re-queues a URL that got 429, 503 or an error, up to
+	// MaxAttempts times.
+	Politeness  *PolitenessConfig
+	MaxAttempts int // default 3
+	// Metrics records counters, gauges and the fetch latency histogram.
+	Metrics *CrawlMetrics
+	// Logger writes one structured line per fetch with the crawl id and
+	// the fetch's request id (also sent to the site as X-Request-Id).
+	Logger  *slog.Logger
+	CrawlID string // default "crawl"
 }
 
 // PageResult is one fetched URL.
@@ -84,6 +105,7 @@ type Stats struct {
 	NearDuplicates  int   `json:"near_duplicates"`
 	Errors          int   `json:"errors"`
 	LeftInFrontier  int   `json:"left_in_frontier"`
+	Retried         int   `json:"retried,omitempty"` // re-queued after 429, 503 or an error (Politeness on)
 	ElapsedMs       int64 `json:"elapsed_ms"`
 	DistinctURLSeen int   `json:"distinct_urls_seen"`
 }
@@ -109,13 +131,20 @@ type crawl struct {
 	skipped  map[string]bool   // url + reason, so each skip is reported once
 	hashes   map[string]string // content hash -> first URL
 	near     *NearDupIndex
+	traps    *TrapGuard
+	polite   *Politeness
+	attempts map[string]int
+	seq      int
 	result   Result
 }
 
 type jobResult struct {
-	resp *Response
-	page Page
-	err  error
+	resp    *Response
+	page    Page
+	err     error
+	id      string
+	latency time.Duration // on the crawl's clock
+	wall    time.Duration // real time, for the latency histogram
 }
 
 // Crawl runs a crawl to completion (or until ctx is cancelled) and returns
@@ -150,6 +179,12 @@ func Crawl(ctx context.Context, cfg Config) (*Result, error) {
 	if cfg.MaxDepth < 0 {
 		cfg.MaxDepth = 0
 	}
+	if cfg.MaxAttempts <= 0 {
+		cfg.MaxAttempts = 3
+	}
+	if cfg.CrawlID == "" {
+		cfg.CrawlID = "crawl"
+	}
 	c := &crawl{
 		cfg:      cfg,
 		start:    cfg.Clock.Now(),
@@ -158,6 +193,17 @@ func Crawl(ctx context.Context, cfg Config) (*Result, error) {
 		robots:   map[string]Policy{},
 		skipped:  map[string]bool{},
 		hashes:   map[string]string{},
+		attempts: map[string]int{},
+	}
+	if cfg.Traps != nil {
+		c.traps = NewTrapGuard(*cfg.Traps)
+	}
+	if cfg.Politeness != nil {
+		c.polite = NewPoliteness(*cfg.Politeness)
+	}
+	if m := cfg.Metrics; m != nil {
+		m.running.Add(1)
+		defer m.running.Add(-1)
 	}
 	if cfg.NearDuplicateBits > 0 {
 		c.near = NewNearDupIndex(cfg.NearDuplicateBits)
@@ -187,6 +233,7 @@ func Crawl(ctx context.Context, cfg Config) (*Result, error) {
 	type task struct {
 		index int
 		item  Item
+		id    string
 	}
 	type done struct {
 		index int
@@ -200,7 +247,7 @@ func Crawl(ctx context.Context, cfg Config) (*Result, error) {
 		go func() {
 			defer wg.Done()
 			for t := range work {
-				finished <- done{t.index, c.fetch(ctx, t.item)}
+				finished <- done{t.index, c.fetch(ctx, t.item, t.id)}
 			}
 		}()
 	}
@@ -232,8 +279,10 @@ func Crawl(ctx context.Context, cfg Config) (*Result, error) {
 			continue
 		}
 		at := cfg.Clock.Now().Sub(c.start).Milliseconds()
+		c.gauges(len(batch))
 		for i, it := range batch {
-			work <- task{i, it}
+			c.seq++
+			work <- task{i, it, fmt.Sprintf("%s-%06d", cfg.CrawlID, c.seq)}
 		}
 		outs := make([]jobResult, len(batch))
 		for range batch {
@@ -242,8 +291,9 @@ func Crawl(ctx context.Context, cfg Config) (*Result, error) {
 		}
 		for i, it := range batch {
 			c.handle(ctx, it, at, outs[i])
-			c.frontier.Done(it.Host)
+			c.done(it, outs[i])
 		}
+		c.gauges(0)
 	}
 	close(work)
 	wg.Wait()
@@ -280,16 +330,96 @@ func (c *crawl) drainAll() int {
 }
 
 // fetch runs on a worker: download and, for HTML, parse.
-func (c *crawl) fetch(ctx context.Context, it Item) jobResult {
-	resp, err := c.cfg.Fetcher.Fetch(ctx, it.URL)
+func (c *crawl) fetch(ctx context.Context, it Item, id string) jobResult {
+	start, wall := c.cfg.Clock.Now(), time.Now()
+	resp, err := c.cfg.Fetcher.Fetch(WithRequestID(ctx, id), it.URL)
+	out := jobResult{err: err, id: id, latency: c.cfg.Clock.Now().Sub(start), wall: time.Since(wall)}
 	if err != nil {
-		return jobResult{err: err}
+		return out
 	}
-	var page Page
+	out.resp = resp
 	if resp.Status == 200 && isHTML(resp.ContentType) {
-		page = ParseHTML(resp.Body)
+		out.page = ParseHTML(resp.Body)
 	}
-	return jobResult{resp: resp, page: page}
+	return out
+}
+
+// done ends a fetch on the coordinator: the host's next allowed time, and
+// with adaptive politeness a retry of an overloaded or failed URL.
+func (c *crawl) done(it Item, r jobResult) {
+	if c.polite == nil {
+		c.frontier.Done(it.Host)
+		return
+	}
+	status, retryAfter := 0, time.Duration(0)
+	now := c.cfg.Clock.Now()
+	if r.resp != nil {
+		status, retryAfter = r.resp.Status, ParseRetryAfter(r.resp.RetryAfter, now)
+	}
+	if Overloaded(status) {
+		c.attempts[it.URL]++
+		if c.attempts[it.URL] < c.cfg.MaxAttempts {
+			c.frontier.Push(it)
+			c.result.Stats.Retried++
+			if m := c.cfg.Metrics; m != nil {
+				m.Retries.Inc(StatusClass(status, r.err))
+			}
+		}
+	}
+	c.frontier.DoneUntil(it.Host, c.polite.Observe(it.Host, now, r.latency, status, retryAfter))
+}
+
+// gauges publishes the crawl's live sizes to the metrics.
+func (c *crawl) gauges(inFlight int) {
+	m := c.cfg.Metrics
+	if m == nil {
+		return
+	}
+	m.frontierURLs.Store(int64(c.frontier.Len()))
+	m.frontierHosts.Store(int64(c.frontier.Hosts()))
+	m.seenURLs.Store(int64(c.seen.Len()))
+	m.inFlight.Store(int64(inFlight))
+}
+
+// observe records one fetch in the metrics and the log.
+func (c *crawl) observe(it Item, r jobResult, pr PageResult) {
+	status := 0
+	if r.resp != nil {
+		status = r.resp.Status
+	}
+	if m := c.cfg.Metrics; m != nil {
+		m.Fetches.Inc(StatusClass(status, r.err))
+		m.FetchDuration.Observe(r.wall.Seconds())
+		if r.resp != nil {
+			m.Bytes.Add(float64(len(r.resp.Body)), "page")
+		}
+		switch {
+		case pr.RedirectedTo != "" && pr.DuplicateOf != "":
+			m.Duplicates.Inc("redirect")
+		case pr.DuplicateOf != "":
+			m.Duplicates.Inc("exact")
+		case pr.NearDuplicateOf != "":
+			m.Duplicates.Inc("near")
+		}
+	}
+	if l := c.cfg.Logger; l != nil {
+		attrs := []any{"crawl_id", c.cfg.CrawlID, "request_id", r.id, "url", it.URL, "host", it.Host,
+			"depth", it.Depth, "status", status, "duration_ms", float64(r.wall.Microseconds()) / 1000}
+		if it.Parent != "" {
+			attrs = append(attrs, "parent", it.Parent)
+		}
+		if pr.DuplicateOf != "" {
+			attrs = append(attrs, "duplicate_of", pr.DuplicateOf)
+		}
+		if pr.NearDuplicateOf != "" {
+			attrs = append(attrs, "near_duplicate_of", pr.NearDuplicateOf)
+		}
+		if r.err != nil {
+			l.Warn("fetch", append(attrs, "error", r.err.Error())...)
+		} else {
+			l.Info("fetch", attrs...)
+		}
+	}
 }
 
 func isHTML(contentType string) bool {
@@ -301,6 +431,9 @@ func isHTML(contentType string) bool {
 func (c *crawl) handle(ctx context.Context, it Item, at int64, r jobResult) {
 	pr := PageResult{URL: it.URL, Depth: it.Depth, AtMs: at}
 	c.result.Stats.Fetched++
+	if c.cfg.Metrics != nil || c.cfg.Logger != nil {
+		defer func() { c.observe(it, r, c.result.Pages[len(c.result.Pages)-1]) }()
+	}
 	if r.err != nil {
 		pr.Error = r.err.Error()
 		c.result.Stats.Errors++
@@ -363,9 +496,23 @@ func (c *crawl) enqueue(ctx context.Context, normalized string, depth int, paren
 	if err != nil {
 		return
 	}
+	if c.traps != nil {
+		if cleaned := c.traps.Clean(normalized); cleaned != normalized {
+			normalized = cleaned
+			if u, err = url.Parse(normalized); err != nil {
+				return
+			}
+		}
+	}
 	if !c.cfg.InScope(u) {
 		c.skip(normalized, SkipOutOfScope, depth)
 		return
+	}
+	if c.traps != nil {
+		if reason := c.traps.Structure(normalized); reason != "" {
+			c.skip(normalized, reason, depth)
+			return
+		}
 	}
 	if depth > c.cfg.MaxDepth {
 		// Not added to the seen set: the same URL may still be reached by a
@@ -376,6 +523,12 @@ func (c *crawl) enqueue(ctx context.Context, normalized string, depth int, paren
 	if !c.seen.Add(normalized) {
 		c.result.Stats.SeenAgain++
 		return
+	}
+	if c.traps != nil {
+		if reason := c.traps.Admit(normalized); reason != "" {
+			c.skip(normalized, reason, depth)
+			return
+		}
 	}
 	policy := c.policyFor(ctx, u)
 	if !policy.Allowed(u.RequestURI()) {
@@ -395,6 +548,13 @@ func (c *crawl) policyFor(ctx context.Context, u *url.URL) Policy {
 	var rb *Robots
 	resp, err := c.cfg.Fetcher.Fetch(ctx, robotsURL)
 	c.result.Stats.RobotsFetched++
+	if m := c.cfg.Metrics; m != nil {
+		st := 0
+		if resp != nil {
+			st = resp.Status
+		}
+		m.RobotsFetches.Inc(StatusClass(st, err))
+	}
 	switch {
 	case err != nil || resp.Status >= 500:
 		rb = DisallowAll() // unreachable: RFC 9309 says assume complete disallow
@@ -408,6 +568,9 @@ func (c *crawl) policyFor(ctx context.Context, u *url.URL) Policy {
 	p := rb.For(c.cfg.UserAgent)
 	if d, ok := p.CrawlDelay(); ok {
 		c.frontier.SetDelay(u.Host, d)
+		if c.polite != nil {
+			c.polite.SetRobotsDelay(u.Host, d)
+		}
 	}
 	c.robots[u.Host] = p
 	return p
@@ -419,5 +582,8 @@ func (c *crawl) skip(u, reason string, depth int) {
 		return
 	}
 	c.skipped[key] = true
+	if m := c.cfg.Metrics; m != nil {
+		m.Skipped.Inc(reason)
+	}
 	c.result.Skipped = append(c.result.Skipped, Skip{URL: u, Reason: reason, Depth: depth})
 }

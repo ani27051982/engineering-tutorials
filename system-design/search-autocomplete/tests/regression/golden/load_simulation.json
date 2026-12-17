@@ -1,0 +1,682 @@
+{
+  "client": [
+    {
+      "browser_cache": false,
+      "debounce_ms": 0,
+      "keystrokes": 92111,
+      "min_length": 1,
+      "per_search": 6.23,
+      "policy": "one request per keystroke",
+      "requests": 92111,
+      "skip_dead_prefixes": false
+    },
+    {
+      "browser_cache": false,
+      "debounce_ms": 150,
+      "keystrokes": 92111,
+      "min_length": 1,
+      "per_search": 3.4,
+      "policy": "debounce 150 ms",
+      "requests": 50209,
+      "skip_dead_prefixes": false
+    },
+    {
+      "browser_cache": true,
+      "debounce_ms": 150,
+      "keystrokes": 92111,
+      "min_length": 1,
+      "per_search": 3.39,
+      "policy": "+ browser cache",
+      "requests": 50069,
+      "skip_dead_prefixes": false
+    },
+    {
+      "browser_cache": true,
+      "debounce_ms": 150,
+      "keystrokes": 92111,
+      "min_length": 1,
+      "per_search": 3.18,
+      "policy": "+ skip dead prefixes",
+      "requests": 46983,
+      "skip_dead_prefixes": true
+    },
+    {
+      "browser_cache": true,
+      "debounce_ms": 150,
+      "keystrokes": 92111,
+      "min_length": 2,
+      "per_search": 2.72,
+      "policy": "+ minimum length 2",
+      "requests": 40218,
+      "skip_dead_prefixes": true
+    }
+  ],
+  "freshness": [
+    {
+      "burst_requests": 7752,
+      "config": {
+        "burst_from_s": 300.0,
+        "burst_per_s": 1.0,
+        "deploy_after_s": 180.0,
+        "edge_cache": true,
+        "name": "rebuild every 30 min only, edge cache",
+        "rebuild_at_s": 1800.0,
+        "searches_per_s": 20.0,
+        "seed": 5,
+        "total_s": 2400.0,
+        "trending": false
+      },
+      "first_seen_s": {
+        "1": 1811.7,
+        "2": 1702.9,
+        "3": 1690.7,
+        "4+": 1680.6
+      },
+      "rebuild_serves_at_s": 1680.0,
+      "shown_pct": 19.9,
+      "trending_now": []
+    },
+    {
+      "burst_requests": 7752,
+      "config": {
+        "burst_from_s": 300.0,
+        "burst_per_s": 1.0,
+        "deploy_after_s": 180.0,
+        "edge_cache": false,
+        "name": "+ trending layer, no edge cache",
+        "rebuild_at_s": 1800.0,
+        "searches_per_s": 20.0,
+        "seed": 5,
+        "total_s": 2400.0,
+        "trending": true
+      },
+      "first_seen_s": {
+        "1": 64.2,
+        "2": 60.4,
+        "3": 60.6,
+        "4+": 60.1
+      },
+      "rebuild_serves_at_s": 1680.0,
+      "shown_pct": 97.4,
+      "trending_now": []
+    },
+    {
+      "burst_requests": 7752,
+      "config": {
+        "burst_from_s": 300.0,
+        "burst_per_s": 1.0,
+        "deploy_after_s": 180.0,
+        "edge_cache": true,
+        "name": "+ trending layer, edge cache",
+        "rebuild_at_s": 1800.0,
+        "searches_per_s": 20.0,
+        "seed": 5,
+        "total_s": 2400.0,
+        "trending": true
+      },
+      "first_seen_s": {
+        "1": 308.9,
+        "2": 123.6,
+        "3": 68.5,
+        "4+": 60.1
+      },
+      "rebuild_serves_at_s": 1680.0,
+      "shown_pct": 95.5,
+      "trending_now": []
+    }
+  ],
+  "latency": [
+    {
+      "config": {
+        "debounce_ms": 150,
+        "duration_s": 20.0,
+        "edge_cache": false,
+        "hedging": false,
+        "name": "4 shards, no edge cache",
+        "replicas_per_shard": 2,
+        "searches_per_s": 500.0,
+        "seed": 21,
+        "shards": 4,
+        "slow_replica": true,
+        "warmup_s": 10.0
+      },
+      "edge_hit_ratio": 0.0,
+      "fuzzy_fallback_pct": 6.27,
+      "hedge_wins": 0,
+      "hedged_pct": 0.0,
+      "latency_ms": {
+        "p50": 38.5,
+        "p95": 46.0,
+        "p99": 101.5,
+        "p999": 139.7
+      },
+      "origin_latency_ms": {
+        "p50": 3.7,
+        "p95": 11.2,
+        "p99": 66.9
+      },
+      "origin_per_s": 1607,
+      "partial": 0,
+      "replica_util_max": 0.805,
+      "requests": 32139,
+      "requests_per_s": 1607,
+      "shard_qps": [
+        569,
+        502,
+        540,
+        681
+      ],
+      "shard_qps_max": 681,
+      "shard_qps_mean": 573,
+      "slow_replica": [
+        "shard-2/r1"
+      ]
+    },
+    {
+      "config": {
+        "debounce_ms": 150,
+        "duration_s": 20.0,
+        "edge_cache": true,
+        "hedging": false,
+        "name": "4 shards, edge cache",
+        "replicas_per_shard": 2,
+        "searches_per_s": 500.0,
+        "seed": 21,
+        "shards": 4,
+        "slow_replica": true,
+        "warmup_s": 10.0
+      },
+      "edge_hit_ratio": 0.445,
+      "fuzzy_fallback_pct": 11.09,
+      "hedge_wins": 0,
+      "hedged_pct": 0.0,
+      "latency_ms": {
+        "p50": 35.3,
+        "p95": 41.6,
+        "p99": 46.9,
+        "p999": 130.7
+      },
+      "origin_latency_ms": {
+        "p50": 2.8,
+        "p95": 7.5,
+        "p99": 48.4
+      },
+      "origin_per_s": 891,
+      "partial": 0,
+      "replica_util_max": 0.492,
+      "requests": 32139,
+      "requests_per_s": 1607,
+      "shard_qps": [
+        347,
+        292,
+        330,
+        403
+      ],
+      "shard_qps_max": 403,
+      "shard_qps_mean": 343,
+      "slow_replica": [
+        "shard-2/r1"
+      ]
+    },
+    {
+      "config": {
+        "debounce_ms": 150,
+        "duration_s": 20.0,
+        "edge_cache": true,
+        "hedging": true,
+        "name": "4 shards, edge cache, hedging",
+        "replicas_per_shard": 2,
+        "searches_per_s": 500.0,
+        "seed": 21,
+        "shards": 4,
+        "slow_replica": true,
+        "warmup_s": 10.0
+      },
+      "edge_hit_ratio": 0.445,
+      "fuzzy_fallback_pct": 11.09,
+      "hedge_wins": 579,
+      "hedged_pct": 5.26,
+      "latency_ms": {
+        "p50": 35.3,
+        "p95": 42.3,
+        "p99": 49.5,
+        "p999": 62.0
+      },
+      "origin_latency_ms": {
+        "p50": 2.8,
+        "p95": 9.2,
+        "p99": 17.8
+      },
+      "origin_per_s": 891,
+      "partial": 0,
+      "replica_util_max": 0.517,
+      "requests": 32139,
+      "requests_per_s": 1607,
+      "shard_qps": [
+        347,
+        292,
+        330,
+        403
+      ],
+      "shard_qps_max": 403,
+      "shard_qps_mean": 343,
+      "slow_replica": [
+        "shard-2/r1"
+      ]
+    },
+    {
+      "config": {
+        "debounce_ms": 150,
+        "duration_s": 20.0,
+        "edge_cache": true,
+        "hedging": false,
+        "name": "16 shards, edge cache",
+        "replicas_per_shard": 2,
+        "searches_per_s": 500.0,
+        "seed": 21,
+        "shards": 16,
+        "slow_replica": true,
+        "warmup_s": 10.0
+      },
+      "edge_hit_ratio": 0.445,
+      "fuzzy_fallback_pct": 11.09,
+      "hedge_wins": 0,
+      "hedged_pct": 0.0,
+      "latency_ms": {
+        "p50": 35.2,
+        "p95": 41.3,
+        "p99": 45.9,
+        "p999": 128.9
+      },
+      "origin_latency_ms": {
+        "p50": 2.6,
+        "p95": 7.1,
+        "p99": 41.3
+      },
+      "origin_per_s": 891,
+      "partial": 0,
+      "replica_util_max": 0.38,
+      "requests": 32139,
+      "requests_per_s": 1607,
+      "shard_qps": [
+        158,
+        182,
+        135,
+        172,
+        146,
+        124,
+        166,
+        154,
+        321,
+        283,
+        290,
+        107,
+        105,
+        106,
+        196,
+        104
+      ],
+      "shard_qps_max": 321,
+      "shard_qps_mean": 172,
+      "slow_replica": [
+        "shard-8/r1"
+      ]
+    },
+    {
+      "config": {
+        "debounce_ms": 150,
+        "duration_s": 20.0,
+        "edge_cache": true,
+        "hedging": true,
+        "name": "16 shards, edge cache, hedging",
+        "replicas_per_shard": 2,
+        "searches_per_s": 500.0,
+        "seed": 21,
+        "shards": 16,
+        "slow_replica": true,
+        "warmup_s": 10.0
+      },
+      "edge_hit_ratio": 0.445,
+      "fuzzy_fallback_pct": 11.09,
+      "hedge_wins": 569,
+      "hedged_pct": 5.13,
+      "latency_ms": {
+        "p50": 35.2,
+        "p95": 41.5,
+        "p99": 45.3,
+        "p999": 51.5
+      },
+      "origin_latency_ms": {
+        "p50": 2.6,
+        "p95": 7.4,
+        "p99": 11.2
+      },
+      "origin_per_s": 891,
+      "partial": 0,
+      "replica_util_max": 0.412,
+      "requests": 32139,
+      "requests_per_s": 1607,
+      "shard_qps": [
+        158,
+        182,
+        135,
+        172,
+        146,
+        124,
+        166,
+        154,
+        321,
+        283,
+        290,
+        107,
+        105,
+        106,
+        196,
+        104
+      ],
+      "shard_qps_max": 321,
+      "shard_qps_mean": 172,
+      "slow_replica": [
+        "shard-8/r1"
+      ]
+    }
+  ],
+  "partitioning": {
+    "first_letter_share_pct": {
+      "a": 6.8,
+      "s": 6.2,
+      "w": 27.7,
+      "x": 0.4
+    },
+    "layouts": {
+      "16": {
+        "balanced by score": {
+          "boundaries": [
+            "",
+            "best r",
+            "d",
+            "h",
+            "mi",
+            "new",
+            "nf",
+            "s",
+            "tr",
+            "weather ",
+            "weather t",
+            "wo",
+            "wordl",
+            "worl",
+            "world n",
+            "z"
+          ],
+          "qps": [
+            66,
+            93,
+            40,
+            84,
+            55,
+            32,
+            75,
+            62,
+            232,
+            198,
+            198,
+            9,
+            7,
+            8,
+            110,
+            7
+          ],
+          "replicas": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            2,
+            3,
+            3,
+            5,
+            5,
+            4,
+            2,
+            2,
+            2,
+            3,
+            2
+          ],
+          "scatter_pct": 41.6,
+          "skew_x100": 290
+        },
+        "balanced by traffic": {
+          "boundaries": [
+            "",
+            "ap",
+            "ch",
+            "el",
+            "ja",
+            "mu",
+            "nf",
+            "re",
+            "st",
+            "tv",
+            "we",
+            "wo",
+            "x",
+            "yo",
+            "z",
+            "zo"
+          ],
+          "qps": [
+            56,
+            72,
+            54,
+            55,
+            58,
+            70,
+            37,
+            68,
+            64,
+            21,
+            214,
+            27,
+            4,
+            92,
+            3,
+            3
+          ],
+          "replicas": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            2,
+            6,
+            3,
+            2,
+            4,
+            2,
+            2
+          ],
+          "scatter_pct": 0.1,
+          "skew_x100": 380
+        },
+        "equal letters": {
+          "boundaries": [
+            "",
+            "b",
+            "d",
+            "e",
+            "g",
+            "i",
+            "j",
+            "l",
+            "n",
+            "o",
+            "q",
+            "r",
+            "t",
+            "v",
+            "w",
+            "y"
+          ],
+          "qps": [
+            60,
+            96,
+            24,
+            10,
+            41,
+            7,
+            21,
+            46,
+            71,
+            25,
+            3,
+            97,
+            43,
+            0,
+            258,
+            99
+          ],
+          "replicas": [
+            3,
+            4,
+            2,
+            2,
+            3,
+            2,
+            2,
+            3,
+            3,
+            2,
+            2,
+            4,
+            3,
+            2,
+            7,
+            4
+          ],
+          "scatter_pct": 0.0,
+          "skew_x100": 458
+        }
+      },
+      "4": {
+        "balanced by score": {
+          "boundaries": [
+            "",
+            "mi",
+            "tr",
+            "weather t"
+          ],
+          "qps": [
+            279,
+            223,
+            253,
+            328
+          ],
+          "replicas": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "scatter_pct": 20.5,
+          "skew_x100": 120
+        },
+        "balanced by traffic": {
+          "boundaries": [
+            "",
+            "m",
+            "u",
+            "y"
+          ],
+          "qps": [
+            260,
+            279,
+            261,
+            99
+          ],
+          "replicas": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "scatter_pct": 0.0,
+          "skew_x100": 124
+        },
+        "equal letters": {
+          "boundaries": [
+            "",
+            "g",
+            "n",
+            "t"
+          ],
+          "qps": [
+            189,
+            115,
+            196,
+            400
+          ],
+          "replicas": [
+            3,
+            2,
+            3,
+            4
+          ],
+          "scatter_pct": 0.0,
+          "skew_x100": 177
+        }
+      }
+    },
+    "origin_requests": 17982,
+    "prefix_length_share_pct": {
+      "1": 13.9,
+      "2": 16.0,
+      "3": 14.8
+    },
+    "requests": 32139,
+    "top_prefixes": [
+      [
+        "w",
+        61
+      ],
+      [
+        "we",
+        59
+      ],
+      [
+        "wea",
+        54
+      ],
+      [
+        "weat",
+        50
+      ],
+      [
+        "weather",
+        44
+      ]
+    ]
+  },
+  "workload": {
+    "duration_s": 20.0,
+    "index_queries": 72,
+    "keystrokes": 92111,
+    "kinds_pct": {
+      "everyday": 85.8,
+      "long tail": 9.2,
+      "typo": 5.0
+    },
+    "requests": 46983,
+    "requests_per_search": 3.18,
+    "searches": 14779,
+    "searches_per_s": 500.0,
+    "warmup_s": 10.0
+  }
+}

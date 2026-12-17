@@ -1,0 +1,380 @@
+{
+  "transcode": {
+    "workload": {
+      "seed": 2026,
+      "uploadsPerSec": 1,
+      "durationSec": 600,
+      "workers": 720,
+      "mix": [
+        {
+          "share": 0.7,
+          "minSec": 15,
+          "maxSec": 60
+        },
+        {
+          "share": 0.25,
+          "minSec": 120,
+          "maxSec": 600
+        },
+        {
+          "share": 0.05,
+          "minSec": 1200,
+          "maxSec": 3600
+        }
+      ],
+      "share720p": 0.15,
+      "popularShare": 0.1,
+      "failRate": 0.03,
+      "crashRate": 0.01,
+      "pausedShare": 0.5,
+      "restartMs": 30000,
+      "pauseMs": 90000,
+      "leaseMs": 60000,
+      "heartbeatMs": 20000,
+      "maxAttempts": 4,
+      "tickMs": 1000
+    },
+    "results": [
+      {
+        "config": "whole file per rendition, FIFO",
+        "videos": 598,
+        "ready": 598,
+        "failed": 0,
+        "publishStates": {
+          "ready": 598
+        },
+        "readyS": {
+          "p50": 50.2,
+          "p95": 1235.1,
+          "p99": 3294.7
+        },
+        "playableS": {
+          "p50": 7.4,
+          "p95": 169,
+          "p99": 450.3
+        },
+        "shortReadyP50S": 40.1,
+        "popularReadyP50S": 49.7,
+        "longReadyP50S": 2563.3,
+        "attempts": 4884,
+        "failedAttempts": 138,
+        "leaseExpiries": 54,
+        "staleRejected": 25,
+        "errorRatePct": 3.93,
+        "utilisationPct": 10.7,
+        "makespanS": 4297,
+        "throughputVideoMinPerMin": 34
+      },
+      {
+        "config": "chunked 30 s, FIFO",
+        "videos": 598,
+        "ready": 598,
+        "failed": 0,
+        "publishStates": {
+          "ready": 598
+        },
+        "readyS": {
+          "p50": 44.7,
+          "p95": 125.3,
+          "p99": 152.4
+        },
+        "playableS": {
+          "p50": 9.2,
+          "p95": 50.7,
+          "p99": 90.5
+        },
+        "shortReadyP50S": 36.7,
+        "popularReadyP50S": 48.2,
+        "longReadyP50S": 130.7,
+        "attempts": 30320,
+        "failedAttempts": 906,
+        "leaseExpiries": 281,
+        "staleRejected": 137,
+        "errorRatePct": 3.91,
+        "utilisationPct": 60.9,
+        "makespanS": 755,
+        "throughputVideoMinPerMin": 193.7
+      },
+      {
+        "config": "chunked 30 s, priority classes",
+        "videos": 598,
+        "ready": 598,
+        "failed": 0,
+        "publishStates": {
+          "ready": 598
+        },
+        "readyS": {
+          "p50": 34.6,
+          "p95": 125,
+          "p99": 160.9
+        },
+        "playableS": {
+          "p50": 5.9,
+          "p95": 48.3,
+          "p99": 96.8
+        },
+        "shortReadyP50S": 31.6,
+        "popularReadyP50S": 34.4,
+        "longReadyP50S": 126.9,
+        "attempts": 30320,
+        "failedAttempts": 906,
+        "leaseExpiries": 281,
+        "staleRejected": 133,
+        "errorRatePct": 3.91,
+        "utilisationPct": 61.8,
+        "makespanS": 743,
+        "throughputVideoMinPerMin": 196.8
+      }
+    ]
+  },
+  "delivery": {
+    "workload": {
+      "seed": 7,
+      "videos": 2000,
+      "videoSec": 60,
+      "zipfS": 1.1,
+      "sessionsPerSec": 60,
+      "warmupSec": 30,
+      "durationSec": 150,
+      "viralAtSec": 70,
+      "viralBurst": 1000,
+      "viralBurstSec": 1,
+      "viralShare": 0.3,
+      "continueProb": 0.9,
+      "regions": 3,
+      "popsPerRegion": 4,
+      "edgeMiB": 192,
+      "regionalMiB": 4096,
+      "shieldMiB": 16384,
+      "originConcurrency": 40,
+      "clientMedianKbps": 5000,
+      "dipProb": 0.05,
+      "dipFactor": 0.2,
+      "maxBufferMs": 30000,
+      "retryBaseMs": 200,
+      "maxRetries": 6
+    },
+    "results": [
+      {
+        "config": "edges -> origin",
+        "sessions": 10010,
+        "segmentRequests": 69104,
+        "throughputRps": 576,
+        "errors": 1855,
+        "errorRatePct": 2.68,
+        "abandoned": 0,
+        "firstByteMs": {
+          "p50": 96,
+          "p95": 148,
+          "p99": 153
+        },
+        "startupMs": {
+          "p50": 502,
+          "p95": 1979,
+          "p99": 4071
+        },
+        "viralStartupMs": {
+          "p50": 391,
+          "p95": 1591,
+          "p99": 3567
+        },
+        "rebufferRatioPct": 0.22,
+        "averageKbps": 1475,
+        "hitRatioPct": {
+          "edge": 41.9,
+          "regional": null,
+          "shield": null
+        },
+        "edgeNotAdmitted": 0,
+        "collapsed": 0,
+        "originRequests": 38307,
+        "deliveredGB": 49.61,
+        "originGB": 30.27,
+        "offloadPct": 39,
+        "originRefused": 1855,
+        "viralOriginFetches": 2214
+      },
+      {
+        "config": "edge + regional + shield",
+        "sessions": 10010,
+        "segmentRequests": 67309,
+        "throughputRps": 561,
+        "errors": 68,
+        "errorRatePct": 0.1,
+        "abandoned": 0,
+        "firstByteMs": {
+          "p50": 28,
+          "p95": 196,
+          "p99": 218
+        },
+        "startupMs": {
+          "p50": 477,
+          "p95": 1967,
+          "p99": 4006
+        },
+        "viralStartupMs": {
+          "p50": 396,
+          "p95": 1512,
+          "p99": 3242
+        },
+        "rebufferRatioPct": 0.19,
+        "averageKbps": 1505,
+        "hitRatioPct": {
+          "edge": 43,
+          "regional": 56,
+          "shield": 32.1
+        },
+        "edgeNotAdmitted": 0,
+        "collapsed": 0,
+        "originRequests": 11411,
+        "deliveredGB": 50.58,
+        "originGB": 9.77,
+        "offloadPct": 80.7,
+        "originRefused": 68,
+        "viralOriginFetches": 254
+      },
+      {
+        "config": "+ collapsing at the shield",
+        "sessions": 10010,
+        "segmentRequests": 67253,
+        "throughputRps": 560,
+        "errors": 0,
+        "errorRatePct": 0,
+        "abandoned": 0,
+        "firstByteMs": {
+          "p50": 28,
+          "p95": 196,
+          "p99": 219
+        },
+        "startupMs": {
+          "p50": 471,
+          "p95": 1944,
+          "p99": 4203
+        },
+        "viralStartupMs": {
+          "p50": 384,
+          "p95": 1453,
+          "p99": 3632
+        },
+        "rebufferRatioPct": 0.22,
+        "averageKbps": 1503,
+        "hitRatioPct": {
+          "edge": 43,
+          "regional": 55.9,
+          "shield": 33
+        },
+        "edgeNotAdmitted": 0,
+        "collapsed": 329,
+        "originRequests": 11327,
+        "deliveredGB": 50.55,
+        "originGB": 9.65,
+        "offloadPct": 80.9,
+        "originRefused": 0,
+        "viralOriginFetches": 57
+      },
+      {
+        "config": "+ popularity-based edge placement",
+        "sessions": 10010,
+        "segmentRequests": 67295,
+        "throughputRps": 561,
+        "errors": 0,
+        "errorRatePct": 0,
+        "abandoned": 0,
+        "firstByteMs": {
+          "p50": 14,
+          "p95": 196,
+          "p99": 219
+        },
+        "startupMs": {
+          "p50": 472,
+          "p95": 1907,
+          "p99": 4292
+        },
+        "viralStartupMs": {
+          "p50": 389,
+          "p95": 1504,
+          "p99": 3485
+        },
+        "rebufferRatioPct": 0.2,
+        "averageKbps": 1506,
+        "hitRatioPct": {
+          "edge": 51.3,
+          "regional": 48.4,
+          "shield": 33.4
+        },
+        "edgeNotAdmitted": 28161,
+        "collapsed": 307,
+        "originRequests": 11268,
+        "deliveredGB": 50.66,
+        "originGB": 9.58,
+        "offloadPct": 81.1,
+        "originRefused": 0,
+        "viralOriginFetches": 57
+      }
+    ]
+  },
+  "views": {
+    "workload": {
+      "seed": 11,
+      "eventsPerSec": 20000,
+      "durationSec": 30,
+      "videos": 50000,
+      "zipfS": 1,
+      "viralShare": 0.3,
+      "users": 200000,
+      "tooShortShare": 0.2,
+      "redeliveredShare": 0.01,
+      "nodes": 8,
+      "aggregateEveryMs": 10000,
+      "snapshotAtMs": 25000
+    },
+    "results": [
+      {
+        "config": "1 sub-counter per video",
+        "reports": 604232,
+        "counted": 433905,
+        "repeat": 44825,
+        "tooShort": 120452,
+        "duplicateEvents": 5050,
+        "busiestNodeWritesPerSec": 7317,
+        "meanNodeWritesPerSec": 2518,
+        "viralFanout": 1,
+        "viralAtSnapshot": {
+          "atS": 25,
+          "displayed": 76107,
+          "exact": 90153,
+          "exactReadCost": 1
+        },
+        "viralFinal": 102590,
+        "lagS": {
+          "p50": 5.1,
+          "p95": 9.5,
+          "p99": 9.9
+        }
+      },
+      {
+        "config": "hot videos get 16 sub-counters",
+        "reports": 604232,
+        "counted": 433905,
+        "repeat": 44825,
+        "tooShort": 120452,
+        "duplicateEvents": 5050,
+        "busiestNodeWritesPerSec": 3594,
+        "meanNodeWritesPerSec": 2518,
+        "viralFanout": 16,
+        "viralAtSnapshot": {
+          "atS": 25,
+          "displayed": 76107,
+          "exact": 90153,
+          "exactReadCost": 16
+        },
+        "viralFinal": 102590,
+        "lagS": {
+          "p50": 5.1,
+          "p95": 9.5,
+          "p99": 9.9
+        }
+      }
+    ]
+  }
+}

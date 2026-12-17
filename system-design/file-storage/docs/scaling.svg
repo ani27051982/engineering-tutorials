@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1400" viewBox="0 0 1800 1400" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="File storage at Drive scale: namespaces, blocks, sync and the load test">
+<title>File storage at Drive scale: namespaces, blocks, sync and the load test</title>
+<rect x="0" y="0" width="1800" height="1400" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">File storage at Drive scale: namespaces, blocks, sync and the load test</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Drive layer of file-storage/ (buildDrive). Numbers come from tests/regression/golden/*.json.</text>
+<rect x="20" y="130" width="1760" height="630" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Request paths: stateless API servers, metadata sharded by namespace, blocks erasure-coded across racks</text>
+<rect x="45" y="200" width="210" height="130" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="150" y="245.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Devices</text>
+<text x="150" y="273.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">laptop, phone:</text>
+<text x="150" y="300.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">chunk + SHA-256</text>
+<rect x="45" y="370" width="210" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="150" y="414" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Link viewers</text>
+<text x="150" y="442" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">no account</text>
+<rect x="285" y="270" width="140" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="355" y="319" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">LB</text>
+<text x="355" y="347" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">any server</text>
+<rect x="460" y="180" width="550" height="380" rx="16" fill="#ffffff" stroke="#6b7280" stroke-width="1.6"/>
+<text x="477" y="207" font-size="18" fill="#4b5563" font-weight="bold" xml:space="preserve">API server (one of N, no state of its own)</text>
+<rect x="480" y="225" width="255" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="607.5" y="267.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Upload sessions</text>
+<text x="607.5" y="292.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">parts by offset, resume,</text>
+<text x="607.5" y="316.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">commit when complete</text>
+<rect x="755" y="225" width="235" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="872.5" y="267.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Quota</text>
+<text x="872.5" y="292.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">reserve at start,</text>
+<text x="872.5" y="316.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">commit or release</text>
+<rect x="480" y="365" width="255" height="90" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="607.5" y="404.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Permission check</text>
+<text x="607.5" y="429.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">on every block read</text>
+<rect x="755" y="365" width="235" height="90" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="872.5" y="404.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Long-poll notifier</text>
+<text x="872.5" y="429.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">coalesce 1 s + jitter</text>
+<rect x="480" y="475" width="510" height="70" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="735" y="504.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Expiry + GC with a grace period</text>
+<text x="735" y="529.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">abandoned upload: its 2 blocks freed after the grace period</text>
+<rect x="1045" y="180" width="715" height="290" rx="16" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1062" y="206" font-size="17" fill="#2563eb" font-weight="bold" xml:space="preserve">Metadata: namespace -&gt; shard (ring + directory of moved ones)</text>
+<rect x="1065" y="228" width="158" height="102" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1144" y="261.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">m0</text>
+<text x="1144" y="286.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">p  f1  f2</text>
+<text x="1144" y="310.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">journals</text>
+<rect x="1237" y="228" width="158" height="102" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1316" y="261.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">m1</text>
+<text x="1316" y="286.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">p  f1  f2</text>
+<text x="1316" y="310.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">journals</text>
+<rect x="1409" y="228" width="158" height="102" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1488" y="261.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">m2</text>
+<text x="1488" y="286.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">p  f1  f2</text>
+<text x="1488" y="310.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">journals</text>
+<rect x="1581" y="228" width="158" height="102" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1660" y="261.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">m3</text>
+<text x="1660" y="286.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">p  f1  f2</text>
+<text x="1660" y="310.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">journals</text>
+<text x="1065" y="360" font-size="16" fill="#4b5563" xml:space="preserve">Writes and permission checks on the primary; journal reads on a</text>
+<text x="1065" y="384" font-size="16" fill="#4b5563" xml:space="preserve">follower that has the client's own last write (minSeq).</text>
+<text x="1065" y="418" font-size="16" fill="#4b5563" xml:space="preserve">Add a shard: 11% of namespaces move. Rebalance: max/mean 2.54 -&gt; 1.73</text>
+<text x="1065" y="442" font-size="16" fill="#4b5563" xml:space="preserve">(a hot shared drive is moved whole, never split).</text>
+<rect x="1045" y="490" width="715" height="245" rx="16" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
+<text x="1062" y="516" font-size="17" fill="#059669" font-weight="bold" xml:space="preserve">Blocks: content-addressed, erasure 6+3 over 12 racks</text>
+<rect x="1065" y="536" width="66" height="64" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1098" y="573.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">r0</text>
+<rect x="1141" y="536" width="66" height="64" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1174" y="573.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">r1</text>
+<rect x="1217" y="536" width="66" height="64" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1250" y="573.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">r2</text>
+<rect x="1293" y="536" width="66" height="64" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1326" y="573.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">r3</text>
+<rect x="1369" y="536" width="66" height="64" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1402" y="573.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">r4</text>
+<rect x="1445" y="536" width="66" height="64" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1478" y="573.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">r5</text>
+<rect x="1521" y="536" width="66" height="64" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1554" y="573.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">p0</text>
+<rect x="1597" y="536" width="66" height="64" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1630" y="573.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">p1</text>
+<rect x="1673" y="536" width="66" height="64" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1706" y="573.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">p2</text>
+<text x="1065" y="629" font-size="16" fill="#4b5563" xml:space="preserve">Raw bytes: 1.5x the data (3x with 3 copies), survives 3 lost racks.</text>
+<text x="1065" y="653" font-size="16" fill="#4b5563" xml:space="preserve">One rack lost: every block readable, 232 fragments rebuilt,</text>
+<text x="1065" y="677" font-size="16" fill="#4b5563" xml:space="preserve">repair read 6x what it wrote (the price of erasure coding).</text>
+<text x="1065" y="701" font-size="16" fill="#4b5563" xml:space="preserve">Every fragment has a checksum; the scrub rebuilds rotten ones.</text>
+<polyline points="255,265 270,265 270,305 275,305" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="285,305 270.4,311.5 270.4,298.5" fill="#646e7d"/>
+<polyline points="255,420 270,420 270,345 275,345" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="285,345 270.4,351.5 270.4,338.5" fill="#646e7d"/>
+<polyline points="425,325 450,325" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="460,325 445.4,331.5 445.4,318.5" fill="#646e7d"/>
+<polyline points="990,285 1035,285" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1045,285 1030.4,291.5 1030.4,278.5" fill="#646e7d"/>
+<rect x="983.7" y="251" width="68.7" height="22" rx="6" fill="#ffffff"/>
+<text x="1018" y="267" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">commit</text>
+<polyline points="1045,410 1000,410" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="990,410 1004.6,403.5 1004.6,416.5" fill="#646e7d"/>
+<rect x="993.3" y="421" width="49.4" height="22" rx="6" fill="#ffffff"/>
+<text x="1018" y="437" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">head</text>
+<polyline points="990,520 1035,520" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1045,520 1030.4,526.5 1030.4,513.5" fill="#646e7d"/>
+<text x="45" y="601" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">Drive scale (100x row of capacity_at_scale.json): 1 billion users,</text>
+<text x="45" y="629" font-size="17" fill="#1f2937" xml:space="preserve">6,000 PB after de-duplication, 9,900 PB raw (hot 10% replicated, the rest 6+3),</text>
+<text x="45" y="657" font-size="17" fill="#1f2937" xml:space="preserve">12 PB uploaded a day, 4.2 M metadata ops/s at peak = 209 metadata shards,</text>
+<text x="45" y="685" font-size="17" fill="#1f2937" xml:space="preserve">300 M open long polls on 1,500 notification servers.</text>
+<text x="45" y="720" font-size="16" fill="#4b5563" xml:space="preserve">Assumptions and the 1x / 10x rows: README, Going deeper, section 6.</text>
+<rect x="20" y="780" width="1760" height="540" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="807" font-size="18" fill="#059669" font-weight="bold" xml:space="preserve">2. make load-test: 2,000 users x 2 devices, 100 uploads/s for 20 s, a 400-member shared folder, 3% of transfers dropped, rack r3 lost (virtual clock)</text>
+<text x="60" y="846" font-size="19" fill="#1f2937" font-weight="bold" xml:space="preserve">Journal reads per second</text>
+<polyline points="60,1180 460,1180" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="70" y="1170.8" width="76.5" height="9.2" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2.2"/>
+<text x="108.2" y="1158.3" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">154</text>
+<text x="108.2" y="1205.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="172.5" y="1020.9" width="76.5" height="159.1" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
+<text x="210.8" y="1008.4" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2,654</text>
+<text x="210.8" y="1205.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="275" y="920" width="76.5" height="260" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.2"/>
+<text x="313.2" y="907.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4,337</text>
+<text x="313.2" y="1205.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="377.5" y="1119" width="76.5" height="61" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+<text x="415.8" y="1106.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1,018</text>
+<text x="415.8" y="1205.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">4</text>
+<text x="490" y="846" font-size="19" fill="#1f2937" font-weight="bold" xml:space="preserve">Busiest metadata node, ops/s</text>
+<polyline points="490,1180 890,1180" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="500" y="1164.7" width="76.5" height="15.3" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2.2"/>
+<text x="538.2" y="1152.2" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">153</text>
+<text x="538.2" y="1205.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="602.5" y="920" width="76.5" height="260" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
+<text x="640.8" y="907.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2,593</text>
+<text x="640.8" y="1205.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="705" y="968.9" width="76.5" height="211.1" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.2"/>
+<text x="743.2" y="956.4" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2,105</text>
+<text x="743.2" y="1205.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="807.5" y="1143.6" width="76.5" height="36.4" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+<text x="845.8" y="1131.1" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">363</text>
+<text x="845.8" y="1205.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">4</text>
+<text x="920" y="846" font-size="19" fill="#1f2937" font-weight="bold" xml:space="preserve">Shed (503) %</text>
+<polyline points="920,1180 1320,1180" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="930" y="1180" width="76.5" height="0" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2.2"/>
+<text x="968.2" y="1167.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<text x="968.2" y="1205.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="1032.5" y="920" width="76.5" height="260" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
+<text x="1070.8" y="907.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">26.71</text>
+<text x="1070.8" y="1205.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="1135" y="1180" width="76.5" height="0" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.2"/>
+<text x="1173.2" y="1167.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<text x="1173.2" y="1205.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="1237.5" y="1180" width="76.5" height="0" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+<text x="1275.8" y="1167.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<text x="1275.8" y="1205.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">4</text>
+<text x="1350" y="846" font-size="19" fill="#1f2937" font-weight="bold" xml:space="preserve">Change to pull p99, ms (log)</text>
+<polyline points="1350,1180 1750,1180" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1360" y="920" width="76.5" height="260" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2.2"/>
+<text x="1398.2" y="907.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">29,675</text>
+<text x="1398.2" y="1205.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="1462.5" y="1017.9" width="76.5" height="162.1" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
+<text x="1500.8" y="1005.4" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">615</text>
+<text x="1500.8" y="1205.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="1565" y="1043.3" width="76.5" height="136.7" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.2"/>
+<text x="1603.2" y="1030.8" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">225</text>
+<text x="1603.2" y="1205.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="1667.5" y="996.8" width="76.5" height="183.2" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+<text x="1705.8" y="984.3" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1,416</text>
+<text x="1705.8" y="1205.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="60" y="1214" width="162.4" height="30" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="141.2" y="1234.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">1. poll every 30 s</text>
+<rect x="238.4" y="1214" width="113.6" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="295.2" y="1234.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">2. long-poll</text>
+<rect x="368" y="1214" width="250.3" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="493.1" y="1234.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">3. long-poll + follower reads</text>
+<rect x="634.3" y="1214" width="420" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="844.3" y="1234.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">4. long-poll + followers + coalescing + rebalance</text>
+<text x="60" y="1278" font-size="17" fill="#059669" font-weight="bold" xml:space="preserve">All four: 7,691 commits, 0 lost or corrupted files, 0 orphan blocks, 0 quota mismatches.</text>
+<rect x="20" y="1336" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1366" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1349" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="182.5" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">uploads, quota, GC</text>
+<rect x="384.5" y="1349" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="426.5" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">permissions</text>
+<rect x="564.1" y="1349" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="606.1" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">sync / parity</text>
+<rect x="747.5" y="1349" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="789.5" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">metadata</text>
+<rect x="906.8" y="1349" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="948.8" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">blocks</text>
+<rect x="1035.9" y="1349" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1077.9" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">overload</text>
+<polyline points="1186.5,1360 1222.5,1360" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1232.5,1360 1217.9,1366.5 1217.9,1353.5" fill="#646e7d"/>
+<text x="1244.5" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">request</text>
+</svg>

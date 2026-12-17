@@ -1,0 +1,22 @@
+{
+  "namespaces": 4001,
+  "shards": 8,
+  "namespacesPerShard": {
+    "min": 398,
+    "max": 552
+  },
+  "addShard": {
+    "moved": 441,
+    "movedPct": 11,
+    "idealPct": 11.1
+  },
+  "rebalance": {
+    "maxOverMeanBefore": 2.54,
+    "maxOverMeanAfter": 1.73,
+    "moves": 339,
+    "hotNamespaceMoved": true,
+    "namespacesSharingTheHotShard": 0,
+    "hotShardLoad": 3000,
+    "meanLoad": 1734
+  }
+}

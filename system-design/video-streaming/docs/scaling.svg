@@ -1,0 +1,245 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1700" viewBox="0 0 1800 1700" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Video streaming at scale: a YouTube style system">
+<title>Video streaming at scale: a YouTube style system</title>
+<rect x="0" y="0" width="1800" height="1700" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Video streaming at scale: a YouTube style system</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Scaled parts of video-streaming/ (Node.js). Numbers come from tests/regression/golden/*.json.</text>
+<rect x="20" y="130" width="1760" height="445" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">1. Upload, transcode and publish</text>
+<rect x="40" y="200" width="170" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="125" y="244" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Creator</text>
+<text x="125" y="272" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">one big file</text>
+<rect x="250" y="180" width="310" height="150" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="405" y="226" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Resumable upload</text>
+<text x="405" y="251" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">PATCH at Upload-Offset</text>
+<text x="405" y="275" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">409 gives the real offset</text>
+<text x="405" y="299" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a retried chunk is a no-op</text>
+<rect x="250" y="400" width="310" height="100" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="405" y="433" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Fingerprint check</text>
+<text x="405" y="458" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">SHA-256 of the file;</text>
+<text x="405" y="482" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">taken-down content: blocked</text>
+<rect x="600" y="170" width="830" height="385" rx="16" fill="#ffffff" stroke="#d97706" stroke-width="1.6"/>
+<text x="617" y="197" font-size="18" fill="#d97706" font-weight="bold" xml:space="preserve">Transcode DAG on a leased worker pool (dag.js)</text>
+<rect x="620" y="255" width="120" height="80" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="680" y="289.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">split</text>
+<text x="680" y="314.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">4 x 30 s</text>
+<text x="762" y="243" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">240p</text>
+<rect x="820" y="222" width="45.8" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="842.9" y="242" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c0</text>
+<rect x="882" y="222" width="45.8" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="904.9" y="242" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c1</text>
+<rect x="944" y="222" width="45.8" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="966.9" y="242" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c2</text>
+<rect x="1006" y="222" width="45.8" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1028.9" y="242" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c3</text>
+<rect x="1078" y="222" width="104.4" height="30" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1130.2" y="242" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">stitch 240p</text>
+<text x="762" y="293" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">480p</text>
+<rect x="820" y="272" width="45.8" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="842.9" y="292" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c0</text>
+<rect x="882" y="272" width="45.8" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="904.9" y="292" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c1</text>
+<rect x="944" y="272" width="45.8" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="966.9" y="292" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c2</text>
+<rect x="1006" y="272" width="45.8" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1028.9" y="292" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c3</text>
+<rect x="1078" y="272" width="104.4" height="30" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1130.2" y="292" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">stitch 480p</text>
+<text x="762" y="343" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">720p</text>
+<rect x="820" y="322" width="45.8" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="842.9" y="342" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c0</text>
+<rect x="882" y="322" width="45.8" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="904.9" y="342" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c1</text>
+<rect x="944" y="322" width="45.8" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="966.9" y="342" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c2</text>
+<rect x="1006" y="322" width="45.8" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1028.9" y="342" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c3</text>
+<rect x="1078" y="322" width="104.4" height="30" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1130.2" y="342" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">stitch 720p</text>
+<rect x="1260" y="255" width="150" height="80" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1335" y="289.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">metadata</text>
+<text x="1335" y="314.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">then ready</text>
+<rect x="820" y="370" width="230" height="50" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="935" y="401" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">thumbnail</text>
+<polyline points="740,295 748,295" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="758,295 743.4,301.5 743.4,288.5" fill="#646e7d"/>
+<polyline points="680,335 680,395 810,395" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="820,395 805.4,401.5 805.4,388.5" fill="#646e7d"/>
+<polyline points="1222,287 1250,287" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1260,287 1245.4,293.5 1245.4,280.5" fill="#646e7d"/>
+<polyline points="1050,395 1335,395 1335,345" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1335,335 1341.5,349.6 1328.5,349.6" fill="#646e7d"/>
+<rect x="620" y="440" width="790" height="100" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1015" y="472" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">720 workers, lease 60 s, heartbeat 20 s, 4 attempts</text>
+<text x="1015" y="497" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">crash: lease expires, task re-queued (281 times); late replies fenced (133)</text>
+<text x="1015" y="521" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">priority classes: popular 4 : short 2 : normal 1 (weighted round robin)</text>
+<rect x="1470" y="180" width="290" height="150" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1615" y="226" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Publish states</text>
+<text x="1615" y="251" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">uploaded, processing,</text>
+<text x="1615" y="275" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">ready, failed, blocked;</text>
+<text x="1615" y="299" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">idempotent step ids</text>
+<rect x="1470" y="370" width="290" height="170" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1615" y="426" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Object storage</text>
+<text x="1615" y="451" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">segments of every rung;</text>
+<text x="1615" y="475" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">4.97 GB per hour</text>
+<text x="1615" y="499" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">9.3 PB a day at scale</text>
+<polyline points="210,250 240,250" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="250,250 235.4,256.5 235.4,243.5" fill="#646e7d"/>
+<polyline points="405,330 405,390" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="405,400 398.5,385.4 411.5,385.4" fill="#646e7d"/>
+<rect x="352.6" y="352" width="104.7" height="26" rx="6" fill="#ffffff"/>
+<text x="405" y="371" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">last chunk</text>
+<polyline points="560,450 580,450 580,295 610,295" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="620,295 605.4,301.5 605.4,288.5" fill="#646e7d"/>
+<polyline points="1410,295 1460,295" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1470,295 1455.4,301.5 1455.4,288.5" fill="#646e7d"/>
+<polyline points="1410,490 1460,490" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1470,490 1455.4,496.5 1455.4,483.5" fill="#646e7d"/>
+<rect x="20" y="600" width="1760" height="435" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="628" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">2. Watching: multi-tier CDN, view counting, the feed</text>
+<rect x="40" y="680" width="170" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="125" y="713" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Viewers</text>
+<text x="125" y="738" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">Zipf + a viral</text>
+<text x="125" y="762" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">burst</text>
+<rect x="250" y="650" width="280" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="390" y="691" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">12 edge PoPs</text>
+<text x="390" y="716" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">192 MiB each,</text>
+<text x="390" y="740" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">store after the</text>
+<text x="390" y="764" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">2nd request</text>
+<rect x="580" y="650" width="280" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="720" y="703" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3 regional caches</text>
+<text x="720" y="728" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">4 GiB each,</text>
+<text x="720" y="752" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the long tail</text>
+<rect x="910" y="650" width="320" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1070" y="691" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Origin shield</text>
+<text x="1070" y="716" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">request collapsing:</text>
+<text x="1070" y="740" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one fetch per object</text>
+<text x="1070" y="764" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">however many wait</text>
+<rect x="1470" y="650" width="290" height="140" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1615" y="691" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Origin</text>
+<text x="1615" y="716" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">40 concurrent fetches,</text>
+<text x="1615" y="740" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">then 503 and</text>
+<text x="1615" y="764" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the player retries</text>
+<polyline points="210,720 240,720" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="250,720 235.4,726.5 235.4,713.5" fill="#646e7d"/>
+<polyline points="530,720 570,720" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="580,720 565.4,726.5 565.4,713.5" fill="#646e7d"/>
+<rect x="528.4" y="687" width="53.3" height="26" rx="6" fill="#ffffff"/>
+<text x="555" y="706" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">miss</text>
+<polyline points="860,720 900,720" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="910,720 895.4,726.5 895.4,713.5" fill="#646e7d"/>
+<rect x="858.4" y="687" width="53.3" height="26" rx="6" fill="#ffffff"/>
+<text x="885" y="706" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">miss</text>
+<polyline points="1230,720 1460,720" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1470,720 1455.4,726.5 1455.4,713.5" fill="#646e7d"/>
+<rect x="1246.9" y="687" width="206.2" height="26" rx="6" fill="#ffffff"/>
+<text x="1350" y="706" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">storm: 200 -&gt; 1 fetch</text>
+<polyline points="1615,540 1615,640" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1615,650 1608.5,635.4 1621.5,635.4" fill="#646e7d"/>
+<rect x="250" y="830" width="280" height="185" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="390" y="893.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Dedupe</text>
+<text x="390" y="918.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">event id: redelivery</text>
+<text x="390" y="942.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">user + video: 1 h</text>
+<text x="390" y="966.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">too short: not a view</text>
+<rect x="580" y="830" width="460" height="185" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="810" y="893.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Sharded counters, 8 nodes</text>
+<text x="810" y="918.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">hash ring, 64 vnodes each</text>
+<text x="810" y="942.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">hot video: 16 sub-counters</text>
+<text x="810" y="966.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">busiest node 7,317 -&gt; 3,594 writes/s</text>
+<rect x="1090" y="830" width="310" height="185" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1245" y="893.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Aggregator</text>
+<text x="1245" y="918.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">every 10 s</text>
+<text x="1245" y="942.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">page count lag p99 9.9 s</text>
+<text x="1245" y="966.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">exact read: all sub-counters</text>
+<rect x="1470" y="830" width="290" height="185" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1615" y="893.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Home feed, up next</text>
+<text x="1615" y="918.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">subscriptions + popular,</text>
+<text x="1615" y="942.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">80 ms budget,</text>
+<text x="1615" y="966.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">fallback: never empty</text>
+<polyline points="125,780 125,922 240,922" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="250,922 235.4,928.5 235.4,915.5" fill="#646e7d"/>
+<rect x="67.9" y="857" width="114.2" height="26" rx="6" fill="#ffffff"/>
+<text x="125" y="876" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">view report</text>
+<polyline points="530,922 570,922" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="580,922 565.4,928.5 565.4,915.5" fill="#646e7d"/>
+<polyline points="1040,922 1080,922" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1090,922 1075.4,928.5 1075.4,915.5" fill="#646e7d"/>
+<polyline points="1400,922 1460,922" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1470,922 1455.4,928.5 1455.4,915.5" fill="#646e7d"/>
+<rect x="1403.6" y="887" width="62.8" height="26" rx="6" fill="#ffffff"/>
+<text x="1435" y="906" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">views</text>
+<rect x="20" y="1060" width="1760" height="415" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="1088" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">3. make load-test on a virtual clock: 1 upload/s for 600 s, 60 sessions/s + a viral burst, 20,000 view reports/s</text>
+<text x="60" y="1150" font-size="19" fill="#1f2937" font-weight="bold" xml:space="preserve">Transcode: ready p99 (s)</text>
+<polyline points="60,1340 590,1340" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="74" y="1210" width="146" height="130" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
+<text x="147" y="1199.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3,295</text>
+<text x="147" y="1363.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="254" y="1334" width="146" height="6" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2.2"/>
+<text x="327" y="1323.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">152</text>
+<text x="327" y="1363.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="434" y="1333.7" width="146" height="6.3" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+<text x="507" y="1323.2" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">161</text>
+<text x="507" y="1363.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">3</text>
+<text x="60" y="1395" font-size="16" fill="#4b5563" xml:space="preserve">1. whole file per rendition, FIFO</text>
+<text x="60" y="1419" font-size="16" fill="#4b5563" xml:space="preserve">2. chunked 30 s, FIFO</text>
+<text x="60" y="1443" font-size="16" fill="#4b5563" xml:space="preserve">3. chunked 30 s, priority classes</text>
+<text x="660" y="1150" font-size="19" fill="#1f2937" font-weight="bold" xml:space="preserve">CDN: origin fetches of the viral video</text>
+<polyline points="660,1340 1250,1340" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="674" y="1210" width="116" height="130" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
+<text x="732" y="1199.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2,214</text>
+<text x="732" y="1363.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="824" y="1325.1" width="116" height="14.9" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2.2"/>
+<text x="882" y="1314.6" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">254</text>
+<text x="882" y="1363.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="974" y="1336.7" width="116" height="3.3" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.2"/>
+<text x="1032" y="1326.2" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">57</text>
+<text x="1032" y="1363.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="1124" y="1336.7" width="116" height="3.3" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+<text x="1182" y="1326.2" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">57</text>
+<text x="1182" y="1363.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">4</text>
+<text x="660" y="1395" font-size="16" fill="#4b5563" xml:space="preserve">1. edges -&gt; origin</text>
+<text x="660" y="1419" font-size="16" fill="#4b5563" xml:space="preserve">2. edge + regional + shield</text>
+<text x="660" y="1443" font-size="16" fill="#4b5563" xml:space="preserve">3. + collapsing at the shield</text>
+<text x="660" y="1467" font-size="16" fill="#4b5563" xml:space="preserve">4. + popularity-based edge placement</text>
+<text x="1320" y="1150" font-size="19" fill="#1f2937" font-weight="bold" xml:space="preserve">Views: busiest counter node (writes/s)</text>
+<polyline points="1320,1340 1750,1340" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1334" y="1210" width="186" height="130" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
+<text x="1427" y="1199.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">7,317</text>
+<text x="1427" y="1363.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="1554" y="1276.1" width="186" height="63.9" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+<text x="1647" y="1265.6" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3,594</text>
+<text x="1647" y="1363.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">2</text>
+<text x="1320" y="1395" font-size="16" fill="#4b5563" xml:space="preserve">1. 1 sub-counter per video</text>
+<text x="1320" y="1419" font-size="16" fill="#4b5563" xml:space="preserve">2. hot videos get 16 sub-counters</text>
+<rect x="20" y="1500" width="1760" height="115" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="1528" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">4. Capacity at YouTube scale (capacity_at_scale.json)</text>
+<rect x="40" y="1550" width="242.6" height="32" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="161.3" y="1571.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">500 h uploaded per minute</text>
+<rect x="296.6" y="1550" width="180.4" height="32" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="386.8" y="1571.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">9.3 PB stored a day</text>
+<rect x="491" y="1550" width="200.1" height="32" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="591.1" y="1571.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">208 Tbps peak egress</text>
+<rect x="705.1" y="1550" width="196.2" height="32" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="803.2" y="1571.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">0.83 Tbps from origin</text>
+<rect x="915.4" y="1550" width="232.9" height="32" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1031.8" y="1571.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">99,429 transcode workers</text>
+<rect x="1162.3" y="1550" width="208.2" height="32" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1266.4" y="1571.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">138,889 view reports/s</text>
+<rect x="20" y="1636" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1666" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1649" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="182.5" y="1666" font-size="18" fill="#4b5563" xml:space="preserve">transcode</text>
+<rect x="302.2" y="1649" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="344.2" y="1666" font-size="18" fill="#4b5563" xml:space="preserve">CDN tiers / publish</text>
+<rect x="542.2" y="1649" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="584.2" y="1666" font-size="18" fill="#4b5563" xml:space="preserve">view counting</text>
+<rect x="740" y="1649" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="782" y="1666" font-size="18" fill="#4b5563" xml:space="preserve">storage / origin</text>
+<rect x="949.1" y="1649" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="991.1" y="1666" font-size="18" fill="#4b5563" xml:space="preserve">upload / feed</text>
+<rect x="1139.9" y="1649" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1181.9" y="1666" font-size="18" fill="#4b5563" xml:space="preserve">blocked / worst config</text>
+<polyline points="1409.3,1660 1445.3,1660" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1455.3,1660 1440.7,1666.5 1440.7,1653.5" fill="#646e7d"/>
+<text x="1467.3" y="1666" font-size="18" fill="#4b5563" xml:space="preserve">flow</text>
+</svg>

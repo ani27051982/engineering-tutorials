@@ -1,0 +1,38 @@
+{
+  "members": 1000,
+  "messages": 5,
+  "readers": 1000,
+  "windowSec": 60,
+  "events": {
+    "naiveEveryMemberEveryRead": 999000,
+    "perSenderEveryRead": 4995,
+    "aggregatedEverySecond": 300
+  },
+  "flushes": 60,
+  "timeline": [
+    {
+      "atSec": 10,
+      "readBySeq5": 197
+    },
+    {
+      "atSec": 20,
+      "readBySeq5": 347
+    },
+    {
+      "atSec": 30,
+      "readBySeq5": 519
+    },
+    {
+      "atSec": 40,
+      "readBySeq5": 691
+    },
+    {
+      "atSec": 50,
+      "readBySeq5": 843
+    },
+    {
+      "atSec": 60,
+      "readBySeq5": 1000
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "racks": 12,
+  "nodesPerRack": 2,
+  "blocks": 300,
+  "blockBytes": 6144,
+  "schemes": [
+    {
+      "scheme": "replication x3",
+      "rawBytes": 5529600,
+      "overhead": 3,
+      "lostAfterRackFailures": [
+        {
+          "racksLost": 1,
+          "blocksLost": 0
+        },
+        {
+          "racksLost": 2,
+          "blocksLost": 0
+        },
+        {
+          "racksLost": 3,
+          "blocksLost": 1
+        },
+        {
+          "racksLost": 4,
+          "blocksLost": 2
+        }
+      ],
+      "oneRackLost": {
+        "readable": 300,
+        "blocksChecked": 300,
+        "fragmentsRepaired": 81,
+        "repairBytesRead": 497664,
+        "repairBytesWritten": 497664,
+        "unrecoverable": 0,
+        "noSpareRack": 0
+      },
+      "bitRot": {
+        "readableBeforeScrub": true,
+        "corruptFragmentsSeen": 2,
+        "repairedByScrub": 1
+      }
+    },
+    {
+      "scheme": "erasure 6+3",
+      "rawBytes": 2764800,
+      "overhead": 1.5,
+      "lostAfterRackFailures": [
+        {
+          "racksLost": 1,
+          "blocksLost": 0
+        },
+        {
+          "racksLost": 2,
+          "blocksLost": 0
+        },
+        {
+          "racksLost": 3,
+          "blocksLost": 0
+        },
+        {
+          "racksLost": 4,
+          "blocksLost": 76
+        }
+      ],
+      "oneRackLost": {
+        "readable": 300,
+        "blocksChecked": 300,
+        "fragmentsRepaired": 232,
+        "repairBytesRead": 1425408,
+        "repairBytesWritten": 237568,
+        "unrecoverable": 0,
+        "noSpareRack": 0
+      },
+      "bitRot": {
+        "readableBeforeScrub": true,
+        "corruptFragmentsSeen": 2,
+        "repairedByScrub": 1
+      }
+    }
+  ],
+  "atScale": {
+    "replication": {
+      "scheme": "3 copies",
+      "overhead": 3,
+      "toleratesFailures": 2,
+      "readsPerBlock": 1,
+      "repairReadTBPerDisk": 16,
+      "repairWriteTBPerDisk": 16
+    },
+    "erasure": {
+      "scheme": "6+3",
+      "overhead": 1.5,
+      "toleratesFailures": 3,
+      "readsPerBlock": 6,
+      "repairReadTBPerDisk": 96,
+      "repairWriteTBPerDisk": 16
+    }
+  }
+}

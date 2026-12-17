@@ -1,0 +1,32 @@
+{
+  "filesInFolder": 50,
+  "renameAndMove": {
+    "journalEntries": 2,
+    "blocksWritten": 0,
+    "blocksStored": {
+      "before": 100,
+      "after": 100
+    },
+    "folderPathAfter": "/Archive/Projects 2026",
+    "revAfter": 3,
+    "renameRev": 2,
+    "childPathAfter": "/Archive/Projects 2026/doc-0.txt"
+  },
+  "concurrentCreates": {
+    "first": "report.pdf",
+    "secondCaseOnlyDifferent": 409,
+    "thirdWithRename": "report (1).pdf",
+    "deduplicatedBytesOfThird": 3000
+  },
+  "cycle": 400,
+  "staleIfRev": 409,
+  "caseOnlyRename": "Report.pdf",
+  "journal": {
+    "entries": 56,
+    "cursor": "u.ana:56",
+    "ops": {
+      "create": 54,
+      "move": 2
+    }
+  }
+}

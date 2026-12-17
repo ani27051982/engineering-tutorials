@@ -1,0 +1,117 @@
+{
+  "healthy": {
+    "items": [
+      "t2 (subscription)",
+      "m2 (popular)",
+      "c1 (subscription)",
+      "t1 (subscription)",
+      "f1 (popular)",
+      "c2 (subscription)"
+    ],
+    "degraded": false,
+    "fallbackItems": 0,
+    "sources": {
+      "subscriptions": {
+        "ok": true,
+        "ms": 25
+      },
+      "popular": {
+        "ok": true,
+        "ms": 40
+      }
+    },
+    "elapsedMs": 40
+  },
+  "popularSlow": {
+    "items": [
+      "t2 (subscription)",
+      "c1 (subscription)",
+      "t1 (subscription)",
+      "c2 (subscription)",
+      "m2 (fallback)",
+      "f1 (fallback)"
+    ],
+    "degraded": true,
+    "fallbackItems": 2,
+    "sources": {
+      "subscriptions": {
+        "ok": true,
+        "ms": 25
+      },
+      "popular": {
+        "ok": false,
+        "ms": 80
+      }
+    },
+    "elapsedMs": 80
+  },
+  "bothSlow": {
+    "items": [
+      "m2 (fallback)",
+      "f1 (fallback)",
+      "m1 (fallback)",
+      "t1 (fallback)",
+      "c2 (fallback)",
+      "c1 (fallback)"
+    ],
+    "degraded": true,
+    "fallbackItems": 6,
+    "sources": {
+      "subscriptions": {
+        "ok": false,
+        "ms": 80
+      },
+      "popular": {
+        "ok": false,
+        "ms": 80
+      }
+    },
+    "elapsedMs": 80
+  },
+  "newUser": {
+    "items": [
+      "m2 (popular)",
+      "m1 (popular)",
+      "f1 (fallback)",
+      "t1 (fallback)",
+      "c2 (fallback)",
+      "c1 (fallback)"
+    ],
+    "degraded": false,
+    "fallbackItems": 4,
+    "sources": {
+      "subscriptions": {
+        "ok": true,
+        "ms": 10
+      },
+      "popular": {
+        "ok": true,
+        "ms": 10
+      }
+    },
+    "elapsedMs": 10
+  },
+  "upNext": {
+    "items": [
+      "c2 (same_channel)",
+      "f1 (popular_in_category)",
+      "m2 (fallback)",
+      "m1 (fallback)",
+      "t1 (fallback)",
+      "t2 (fallback)"
+    ],
+    "degraded": false,
+    "fallbackItems": 4,
+    "sources": {
+      "channel": {
+        "ok": true,
+        "ms": 10
+      },
+      "popular": {
+        "ok": true,
+        "ms": 10
+      }
+    },
+    "elapsedMs": 10
+  }
+}

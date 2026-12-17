@@ -10,13 +10,33 @@
 periodic rebuild, suggestions out) and :mod:`autocomplete.http_api` serves it
 over HTTP. :mod:`autocomplete.workload` generates a seeded query log.
 
+Running it at scale (the README's "Going deeper" section):
+
+* :mod:`autocomplete.snapshot` - offline builds into versioned, immutable, checksummed snapshots; validation.
+* :mod:`autocomplete.cluster` - replicas with blue/green slots, version pinning, rollback, a router with
+  failover, hedged requests and partial answers; traffic-based rebalancing and replica plans.
+* :mod:`autocomplete.trending` - distinct users per minute, merged with the snapshot at query time.
+* :mod:`autocomplete.edge` - edge cache with TTLs by prefix length; :mod:`autocomplete.client` - debounce,
+  minimum length, browser cache, dead prefixes.
+* :mod:`autocomplete.personalize` - a user's own history within a budget; :mod:`autocomplete.safety` - the blocklist.
+* :class:`autocomplete.scaled.ScaledAutocomplete` - all of it behind the same HTTP API, with
+  :mod:`autocomplete.metrics` (``GET /metrics``).
+* :mod:`autocomplete.lifecycle` - an index's life step by step; :mod:`autocomplete.simulation` and
+  :mod:`autocomplete.loadtest` - ``make load-test``.
+
 Author: Animesh Kumar Dubey
 """
 
 from autocomplete.aggregation import DAY_MS, SCALE, FrequencyAggregator
-from autocomplete.clock import Clock, FakeClock, SystemClock
+from autocomplete.clock import Clock, FakeClock, ShiftedClock, SystemClock
+from autocomplete.cluster import DeployRejected, HedgePolicy, ReplicaDown, ServingCluster, VersionNotLoaded
+from autocomplete.edge import EdgeCache
+from autocomplete.metrics import Registry
+from autocomplete.safety import Blocklist
+from autocomplete.scaled import ScaledAutocomplete
 from autocomplete.fuzzy import edit_distance, one_edit_variants, prefixes_within_one_edit
 from autocomplete.service import AutocompleteService, Snapshot
+from autocomplete.snapshot import IndexBuilder, IndexSnapshot, SnapshotStore
 from autocomplete.sharding import (
     PrefixRangeRouter,
     ShardNode,
@@ -27,22 +47,37 @@ from autocomplete.sharding import (
 )
 from autocomplete.suggest import Suggester, Suggestion, merge_ranked
 from autocomplete.text import normalize, normalize_prefix
+from autocomplete.trending import TrendingLayer
 from autocomplete.trie import Trie
 
 __all__ = [
-    "DAY_MS",
-    "SCALE",
     "AutocompleteService",
+    "Blocklist",
     "Clock",
+    "DAY_MS",
+    "DeployRejected",
+    "EdgeCache",
     "FakeClock",
     "FrequencyAggregator",
+    "HedgePolicy",
+    "IndexBuilder",
+    "IndexSnapshot",
     "PrefixRangeRouter",
+    "Registry",
+    "ReplicaDown",
+    "SCALE",
+    "ScaledAutocomplete",
+    "ServingCluster",
     "ShardNode",
+    "ShiftedClock",
     "Snapshot",
+    "SnapshotStore",
     "Suggester",
     "Suggestion",
     "SystemClock",
+    "TrendingLayer",
     "Trie",
+    "VersionNotLoaded",
     "balanced_boundaries",
     "edit_distance",
     "equal_letter_boundaries",

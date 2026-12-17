@@ -1,0 +1,99 @@
+{
+  "steps": [
+    {
+      "step": "u1 watches 45 s",
+      "result": {
+        "counted": true,
+        "reason": "counted"
+      }
+    },
+    {
+      "step": "the same report delivered again",
+      "result": {
+        "counted": false,
+        "reason": "duplicate_event"
+      }
+    },
+    {
+      "step": "u1 again 10 minutes later",
+      "result": {
+        "counted": false,
+        "reason": "repeat"
+      }
+    },
+    {
+      "step": "u2 watches 8 s",
+      "result": {
+        "counted": false,
+        "reason": "too_short"
+      }
+    },
+    {
+      "step": "u3 watches 31 s",
+      "result": {
+        "counted": true,
+        "reason": "counted"
+      }
+    },
+    {
+      "step": "u1 again 71 minutes after the first view",
+      "result": {
+        "counted": true,
+        "reason": "counted"
+      }
+    }
+  ],
+  "beforeAggregate": {
+    "displayed": {
+      "views": 0,
+      "watchMs": 0,
+      "updatedAt": 0
+    },
+    "exact": {
+      "views": 3,
+      "watchMs": 254000,
+      "nodeReads": 1
+    }
+  },
+  "aggregation": {
+    "subCounters": 1,
+    "views": 3,
+    "maxLagMs": 4264000
+  },
+  "afterAggregate": {
+    "views": 3,
+    "watchMs": 254000,
+    "updatedAt": 1772446264000
+  },
+  "hotKey": {
+    "oneSubCounter": {
+      "fanout": 1,
+      "writesPerNode": [
+        0,
+        0,
+        2000,
+        0
+      ],
+      "displayed": 2000
+    },
+    "adaptiveFanout": {
+      "fanout": 8,
+      "writesPerNode": [
+        479,
+        492,
+        784,
+        245
+      ],
+      "displayed": 2000
+    }
+  },
+  "addNode": {
+    "moved": 157,
+    "total": 1000,
+    "movedPct": 15.7,
+    "idealPct": 20,
+    "v7Before": 4,
+    "v7After": 4,
+    "totalAfter": 4000
+  }
+}

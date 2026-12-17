@@ -1,0 +1,93 @@
+{
+  "plan": {
+    "videoId": "v1",
+    "tasks": 13,
+    "chunks": 4,
+    "class": "normal"
+  },
+  "tasks": [
+    "split done x1",
+    "thumbnail done x1",
+    "encode/240p/0 done x1",
+    "encode/240p/1 done x1",
+    "encode/240p/2 done x2",
+    "encode/240p/3 done x1",
+    "stitch/240p done x1",
+    "encode/480p/0 done x1",
+    "encode/480p/1 done x2",
+    "encode/480p/2 done x1",
+    "encode/480p/3 done x1",
+    "stitch/480p done x1",
+    "metadata done x1"
+  ],
+  "log": [
+    "1.95s split attempt 1: done (1950 ms)",
+    "3.95s thumbnail attempt 1: done (2000 ms)",
+    "7.55s encode/240p/0 attempt 1: done (3600 ms)",
+    "11.15s encode/240p/1 attempt 1: done (3600 ms)",
+    "11.15s encode/240p/2 attempt 1: worker crashes, no heartbeat",
+    "74.75s encode/240p/2 attempt 2: done (3600 ms)",
+    "75.35s encode/240p/3 attempt 1: done (600 ms)",
+    "76.04s stitch/240p attempt 1: done (690 ms)",
+    "86.54s encode/480p/0 attempt 1: done (10500 ms)",
+    "97.04s encode/480p/1 attempt 1: encoder error, retry at 98.294s",
+    "107.54s encode/480p/2 attempt 1: done (10500 ms)",
+    "118.04s encode/480p/1 attempt 2: done (10500 ms)",
+    "119.79s encode/480p/3 attempt 1: done (1750 ms)",
+    "120.48s stitch/480p attempt 1: done (690 ms)",
+    "120.78s metadata attempt 1: done (300 ms)",
+    "late completion from the crashed worker accepted: false"
+  ],
+  "events": [
+    "76.04s rendition_ready 240p",
+    "76.04s playable",
+    "120.48s rendition_ready 480p",
+    "120.78s ready"
+  ],
+  "stats": {
+    "claims": 15,
+    "completed": 13,
+    "failedAttempts": 1,
+    "retries": 2,
+    "leaseExpiries": 1,
+    "staleRejected": 1,
+    "failedTasks": 0,
+    "heartbeats": 0
+  },
+  "video": {
+    "videoId": "v1",
+    "status": "ready",
+    "class": "normal",
+    "submittedAt": 1772442000000,
+    "firstPlayableAt": 1772442076040,
+    "readyAt": 1772442120780,
+    "failedAt": null,
+    "renditions": {
+      "240p": "done",
+      "480p": "done"
+    }
+  },
+  "priorityOrder": [
+    "star split",
+    "short split",
+    "star thumbnail",
+    "long split",
+    "star encode 240p/0",
+    "short thumbnail",
+    "star encode 240p/1",
+    "star encode 240p/2",
+    "short encode 240p/0",
+    "star encode 240p/3",
+    "long thumbnail",
+    "star encode 240p/4",
+    "short metadata",
+    "star encode 240p/5",
+    "star encode 240p/6",
+    "star encode 240p/7",
+    "star encode 240p/8",
+    "long encode 240p/0",
+    "star encode 240p/9",
+    "star stitch 240p",
+    "star metadata"
+  ]
+}

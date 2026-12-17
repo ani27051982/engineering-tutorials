@@ -1,0 +1,61 @@
+{
+  "storm": [
+    {
+      "collapse": "none",
+      "originFetches": 200,
+      "shieldRequests": 240,
+      "collapsed": 0,
+      "maxFirstByteMs": 160
+    },
+    {
+      "collapse": "shield",
+      "originFetches": 1,
+      "shieldRequests": 240,
+      "collapsed": 199,
+      "maxFirstByteMs": 160
+    },
+    {
+      "collapse": "all",
+      "originFetches": 1,
+      "shieldRequests": 3,
+      "collapsed": 239,
+      "maxFirstByteMs": 160
+    }
+  ],
+  "placement": [
+    {
+      "edgeAdmitAfter": 1,
+      "servedBy": [
+        "hot:origin",
+        "hot:edge",
+        "tail-1:origin",
+        "tail-2:origin",
+        "hot:regional",
+        "tail-3:origin",
+        "tail-4:origin",
+        "hot:regional",
+        "tail-5:origin",
+        "tail-6:origin",
+        "hot:regional"
+      ],
+      "edgeHitRatioPct": 9.1
+    },
+    {
+      "edgeAdmitAfter": 2,
+      "servedBy": [
+        "hot:origin",
+        "hot:regional",
+        "tail-1:origin",
+        "tail-2:origin",
+        "hot:edge",
+        "tail-3:origin",
+        "tail-4:origin",
+        "hot:edge",
+        "tail-5:origin",
+        "tail-6:origin",
+        "hot:edge"
+      ],
+      "edgeHitRatioPct": 27.3
+    }
+  ]
+}

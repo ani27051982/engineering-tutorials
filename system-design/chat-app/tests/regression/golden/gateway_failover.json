@@ -1,0 +1,42 @@
+{
+  "log": [
+    "gB crashed: bob, cara disconnected",
+    "push during the outage: delivered 1, failed 2 (gB still in the registry)",
+    "health check: 2 sessions on gB removed",
+    "push after the health check: delivered 1, offline bob, cara",
+    "retry of ana.phone-4: duplicate=true, seq 2",
+    "bob resumed on gC: 3 messages in 3 reads (dm:ana:bob, team)",
+    "cara resumed on gC: 2 messages in 2 reads (team)",
+    "bob replayed from 0 again: 5 messages, all dropped as duplicates"
+  ],
+  "devices": {
+    "ana": {
+      "dm": 2,
+      "team": 3,
+      "duplicatesDropped": 0
+    },
+    "bob": {
+      "dm": 2,
+      "team": 3,
+      "duplicatesDropped": 5
+    },
+    "cara": {
+      "dm": 0,
+      "team": 3,
+      "duplicatesDropped": 0
+    },
+    "dan": {
+      "dm": 0,
+      "team": 3,
+      "duplicatesDropped": 0
+    }
+  },
+  "storedTeam": 3,
+  "storedDm": 2,
+  "registryOn": {
+    "gA": 1,
+    "gB": 0,
+    "gC": 3
+  },
+  "unackedAtEnd": 0
+}

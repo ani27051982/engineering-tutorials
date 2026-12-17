@@ -1,0 +1,80 @@
+{
+  "back_queues": 2,
+  "delay_ms": 1000,
+  "dispatch": [
+    {
+      "at_ms": 0,
+      "host": "news.test",
+      "url": "http://news.test/1",
+      "priority": 0
+    },
+    {
+      "at_ms": 0,
+      "host": "blog.test",
+      "url": "http://blog.test/1",
+      "priority": 1
+    },
+    {
+      "at_ms": 200,
+      "host": "shop.test",
+      "url": "http://shop.test/1",
+      "priority": 2
+    },
+    {
+      "at_ms": 1200,
+      "host": "news.test",
+      "url": "http://news.test/2",
+      "priority": 0
+    },
+    {
+      "at_ms": 1200,
+      "host": "blog.test",
+      "url": "http://blog.test/2",
+      "priority": 1
+    },
+    {
+      "at_ms": 1400,
+      "host": "wiki.test",
+      "url": "http://wiki.test/1",
+      "priority": 0
+    },
+    {
+      "at_ms": 2400,
+      "host": "news.test",
+      "url": "http://news.test/3",
+      "priority": 0
+    },
+    {
+      "at_ms": 2600,
+      "host": "blog.test",
+      "url": "http://blog.test/3",
+      "priority": 1
+    },
+    {
+      "at_ms": 2600,
+      "host": "wiki.test",
+      "url": "http://wiki.test/2",
+      "priority": 0
+    },
+    {
+      "at_ms": 2800,
+      "host": "shop.test",
+      "url": "http://shop.test/2",
+      "priority": 2
+    },
+    {
+      "at_ms": 4000,
+      "host": "shop.test",
+      "url": "http://shop.test/3",
+      "priority": 2
+    }
+  ],
+  "elapsed_ms": 4200,
+  "fetch_ms": 200,
+  "priorities": 3,
+  "weights": [
+    4,
+    2,
+    1
+  ]
+}

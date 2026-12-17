@@ -1,0 +1,84 @@
+{
+  "steps": [
+    {
+      "step": "POST /uploads sizeBytes 1000",
+      "result": {
+        "id": "up1",
+        "offset": 0,
+        "length": 1000,
+        "expiresAt": 1772528400000,
+        "complete": false,
+        "videoId": null
+      }
+    },
+    {
+      "step": "PATCH offset 0, 400 bytes",
+      "result": {
+        "offset": 400,
+        "complete": false,
+        "duplicate": false,
+        "fingerprint": null,
+        "videoId": null
+      }
+    },
+    {
+      "step": "PATCH offset 400, 400 bytes (stored, but the response is lost)",
+      "result": {
+        "offset": 800,
+        "complete": false,
+        "duplicate": false,
+        "fingerprint": null,
+        "videoId": null
+      }
+    },
+    {
+      "step": "PATCH offset 400 again (the retry)",
+      "result": {
+        "offset": 800,
+        "complete": false,
+        "duplicate": true,
+        "fingerprint": null,
+        "videoId": null
+      }
+    },
+    {
+      "step": "HEAD (after reconnecting)",
+      "result": {
+        "id": "up1",
+        "offset": 800,
+        "length": 1000,
+        "expiresAt": 1772528400000,
+        "complete": false,
+        "videoId": null
+      }
+    },
+    {
+      "step": "PATCH offset 600 (a client that lost track)",
+      "result": "error 409: offset mismatch: the server has 800 bytes"
+    },
+    {
+      "step": "PATCH offset 800 with a wrong checksum",
+      "result": "error 460: chunk checksum mismatch"
+    },
+    {
+      "step": "PATCH offset 800, the last 200 bytes",
+      "result": {
+        "offset": 1000,
+        "complete": true,
+        "duplicate": false,
+        "fingerprint": "4e4c294b331f7a2099a379bec34b9f9fc03dc46ab465d998f4d683da53487e6d",
+        "videoId": null
+      }
+    }
+  ],
+  "stats": {
+    "created": 1,
+    "completed": 1,
+    "bytes": 1000,
+    "appended": 3,
+    "duplicate": 1,
+    "conflict": 1,
+    "checksumMismatch": 1,
+    "expired": 0
+  }
+}

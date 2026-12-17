@@ -1,0 +1,84 @@
+{
+  "tree": "/Engineering/Specs/design.md",
+  "grants": [
+    {
+      "user": "ana",
+      "role": "owner",
+      "on": "root"
+    },
+    {
+      "user": "dan",
+      "role": "viewer",
+      "on": "n3"
+    },
+    {
+      "user": "erin",
+      "role": "viewer",
+      "on": "n3"
+    },
+    {
+      "user": "cara",
+      "role": "commenter",
+      "on": "n2"
+    }
+  ],
+  "matrix": {
+    "ana (owner)": {
+      "read": 200,
+      "readBlock": 200,
+      "comment": 200,
+      "rename": 200,
+      "share": 200,
+      "listParent": 200,
+      "sync": 200
+    },
+    "bob (editor on Engineering)": {
+      "read": 200,
+      "readBlock": 200,
+      "comment": 200,
+      "rename": 200,
+      "share": 200,
+      "listParent": 200,
+      "sync": 404
+    },
+    "cara (commenter on Specs)": {
+      "read": 200,
+      "readBlock": 200,
+      "comment": 200,
+      "rename": 403,
+      "share": 403,
+      "listParent": 200,
+      "sync": 404
+    },
+    "dan (viewer on the file)": {
+      "read": 200,
+      "readBlock": 200,
+      "comment": 403,
+      "rename": 403,
+      "share": 403,
+      "listParent": 404,
+      "sync": 404
+    },
+    "link holder (viewer link on Specs)": {
+      "read": 200,
+      "readBlock": 200,
+      "comment": 403,
+      "rename": 404,
+      "share": 404,
+      "listParent": 200,
+      "sync": 404
+    },
+    "eve (no access)": {
+      "read": 404,
+      "readBlock": 404,
+      "comment": 404,
+      "rename": 404,
+      "share": 404,
+      "listParent": 404,
+      "sync": 404
+    }
+  },
+  "blockOfAnotherFile": 404,
+  "bobReadBlockAfterRevoke": 404,
+  "linkAfterRemove": 404
+}
