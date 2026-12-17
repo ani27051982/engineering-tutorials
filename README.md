@@ -1,4 +1,4 @@
-# Tutorials: data structures, algorithms, design patterns and system design
+# Tutorials: data structures, algorithms, design patterns, system design and databases
 
 [![Java](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java.yml)
 [![Java versions](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java-versions.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java-versions.yml)
@@ -10,6 +10,17 @@
 [![Rust](https://github.com/ani27051982/engineering-tutorials/actions/workflows/rust.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/rust.yml)
 [![R](https://github.com/ani27051982/engineering-tutorials/actions/workflows/r.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/r.yml)
 [![Fixtures](https://github.com/ani27051982/engineering-tutorials/actions/workflows/fixtures.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/fixtures.yml)
+[![JDBC](https://github.com/ani27051982/engineering-tutorials/actions/workflows/jdbc.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/jdbc.yml)
+[![Hibernate](https://github.com/ani27051982/engineering-tutorials/actions/workflows/hibernate.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/hibernate.yml)
+[![Spring MVC databases](https://github.com/ani27051982/engineering-tutorials/actions/workflows/spring-mvc-databases.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/spring-mvc-databases.yml)
+[![Spring Boot databases](https://github.com/ani27051982/engineering-tutorials/actions/workflows/spring-boot-databases.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/spring-boot-databases.yml)
+[![NestJS databases](https://github.com/ani27051982/engineering-tutorials/actions/workflows/nestjs-databases.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/nestjs-databases.yml)
+[![PostgreSQL](https://github.com/ani27051982/engineering-tutorials/actions/workflows/postgresql.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/postgresql.yml)
+[![MySQL](https://github.com/ani27051982/engineering-tutorials/actions/workflows/mysql.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/mysql.yml)
+[![Oracle](https://github.com/ani27051982/engineering-tutorials/actions/workflows/oracle.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/oracle.yml)
+[![SQL Server](https://github.com/ani27051982/engineering-tutorials/actions/workflows/sqlserver.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/sqlserver.yml)
+[![MongoDB](https://github.com/ani27051982/engineering-tutorials/actions/workflows/mongodb.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/mongodb.yml)
+[![Redis](https://github.com/ani27051982/engineering-tutorials/actions/workflows/redis.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/redis.yml)
 
 ![Java](https://img.shields.io/badge/Java-8%20to%2026-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-2%20%C2%B7%203%20%C2%B7%204-6DB33F?logo=springboot&logoColor=white)
@@ -23,10 +34,17 @@
 ![React](https://img.shields.io/badge/React-15%20to%2019-61DAFB?logo=react&logoColor=black)
 ![Next.js](https://img.shields.io/badge/Next.js-12%20to%2015-000000?logo=nextdotjs&logoColor=white)
 ![NestJS](https://img.shields.io/badge/NestJS-10%20%C2%B7%2011-E0234E?logo=nestjs&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)
+![Oracle](https://img.shields.io/badge/Oracle-23ai-F80000?logo=oracle&logoColor=white)
+![SQL Server](https://img.shields.io/badge/SQL%20Server-2022-CC2927?logo=microsoftsqlserver&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-8.0-47A248?logo=mongodb&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-7.4-FF4438?logo=redis&logoColor=white)
+![Hibernate](https://img.shields.io/badge/Hibernate-5%20%C2%B7%206%20%C2%B7%207-59666C?logo=hibernate&logoColor=white)
 ![JUnit 5](https://img.shields.io/badge/JUnit%205-Automated%20Testing-25A162?logo=junit5&logoColor=white)
 ![Pytest](https://img.shields.io/badge/Pytest-Automated%20Testing-0A9EDC?logo=pytest&logoColor=white)
 ![Jest](https://img.shields.io/badge/Jest-Automated%20Testing-C21325?logo=jest&logoColor=white)
-![Topics](https://img.shields.io/badge/Topics-DSA%20%C2%B7%20Design%20Patterns%20%C2%B7%20System%20Design-blue)
+![Topics](https://img.shields.io/badge/Topics-DSA%20%C2%B7%20Design%20Patterns%20%C2%B7%20System%20Design%20%C2%B7%20Databases-blue)
 
 A hands-on study repo. Every lesson is small, commented and tested, and the
 DSA and design-pattern lessons exist in **six languages with identical folder
@@ -38,11 +56,14 @@ Rust and compare.
 | [`dsa/`](dsa/) | 15 data structures and 74 algorithms in 15 categories | language, then `datastructures/<topic>/` or `algorithms/<category>/<algorithm>/` |
 | [`designpatterns/`](designpatterns/) | 23 GoF patterns and 27 microservices patterns | language, then category, then pattern |
 | [`system-design/`](system-design/) | 21 system-design patterns and case studies with diagrams and real-world examples | pattern (each uses the language that fits it) |
-| [`frontend/`](frontend/) | The same five-screen app in Angular 12 to 19, React 15 to 19 and Next.js 12 to 15, plus its API in NestJS 10 and 11 | framework, then version |
+| [`frontend/`](frontend/) | The same five-screen app in Angular 12 to 19, React 15 to 19 and Next.js 12 to 15, plus its API in NestJS 10 and 11 (TypeORM on sql.js, PostgreSQL, MySQL, Oracle or SQL Server) | framework, then version |
 | [`java/`](java/) | What every Java release added, Java 8 to 26: one folder per version, one package per feature, previews marked | version (`java-8` … `java-26`) |
-| [`spring/`](spring/) | Spring MVC 5, 6, 7, Spring Boot 2, 3, 4 and Spring AI 1, 2: what each major version introduced, on one small app | product, then major version |
+| [`java/jdbc/`](java/jdbc/) | Plain-Java JDBC in ten lessons (DriverManager to HikariCP, transactions, batches, stored procedures, errors) on H2 by default and on PostgreSQL, MySQL, Oracle and SQL Server with `DB=` | lesson |
+| [`java/hibernate/`](java/hibernate/) | Plain Hibernate ORM 5, 6 and 7 with its own SessionFactory: mapping, relationships, N+1, lifecycle, HQL, Criteria, caching, locking, batching, on five databases | major version, then lesson |
+| [`spring/`](spring/) | Spring MVC 5, 6, 7, Spring Boot 2, 3, 4 and Spring AI 1, 2: what each major version introduced, on one small app; MVC and Boot also store it in PostgreSQL, MySQL, Oracle or SQL Server with JdbcTemplate/JdbcClient and JPA/Hibernate | product, then major version |
+| [`databases/`](databases/) | PostgreSQL, MySQL, Oracle, SQL Server, MongoDB and Redis: 21 SQL lessons with all four dialects side by side, 30 database-specific extras, 15 NoSQL lessons, and connecting from Python, Node.js and Java | database, then topic |
 
-Languages: **Java 21, Python 3, Node.js 22, Go, Rust, R**.
+Languages: **Java 21, Python 3, Node.js 22, Go, Rust, R, SQL**.
 `java/` runs every Java release from 8 to 26 on its own JDK, and `spring/` uses Java 8, 11, 17 or 21 per folder.
 
 ## Layout
@@ -96,12 +117,21 @@ tutorials/
 ├── java/
 │   ├── java-8 … java-26           one Maven project per release; .java-version names its JDK
 │   │                              src/main/java/com/tutorials/java<N>/<feature>/, samples/, tests/
+│   ├── jdbc/                      plain JDBC, ten lessons, H2 by default, DB=postgresql|mysql|oracle|sqlserver
+│   ├── hibernate/hibernate-5 6 7  plain Hibernate ORM per major (Java 11 / 17 / 21), H2 or DB=...
 │   └── README.md                  what each release added, previews and CI JDKs
 ├── spring/
-│   ├── spring-mvc/spring-mvc-5 6 7     plain Spring Framework Web MVC, no Boot
-│   ├── spring-boot/spring-boot-2 3 4   the same app on each Boot major
+│   ├── spring-mvc/spring-mvc-5 6 7     plain Spring Framework Web MVC, no Boot; JdbcTemplate + JPA on 5 databases
+│   ├── spring-boot/spring-boot-2 3 4   the same app on each Boot major; a profile per database
 │   ├── spring-ai/spring-ai-1 2         ChatClient, advisors, tools, RAG; offline fake models
 │   └── README.md
+├── databases/
+│   ├── sql/<topic>/               21 shared SQL lessons: postgresql.sql mysql.sql oracle.sql sqlserver.sql
+│   ├── postgresql/ mysql/ oracle/ sqlserver/   extras only one database has
+│   ├── mongodb/ redis/            NoSQL lessons in Python
+│   ├── connect/                   drivers and pools from Python, Node.js and Java
+│   ├── tools/sqlrun.py            runs a lesson and checks it against expected.json
+│   └── docker-compose.yml         all six databases with healthchecks (also used by CI)
 ├── tools/
 │   ├── generate_fixtures.py          writes every shared fixture file (DSA and design patterns)
 │   └── reference/                    reference implementations for the DSA catalogue:
@@ -203,13 +233,24 @@ make test-java           # java/java-8 … java-26 (each needs its own JDK, see 
 make test-spring         # every spring/ folder (Java 8, 11, 17 or 21 per folder)
 ```
 
+Database tests need the databases running (`make -C databases up`, Docker):
+
+```bash
+make -C databases test DBS=postgresql,redis     # lessons on the databases you name
+make -C java/jdbc test-db DB=oracle             # JDBC lessons on a real database
+make -C java/hibernate/hibernate-7 test-db DB=mysql
+make -C spring/spring-boot/spring-boot-3 test-db DB=sqlserver
+make -C frontend/nestjs/v11 test-db DB=postgres
+```
+
 ### Prerequisites
 
 | Language | Needs | Notes |
 |---|---|---|
 | Java | JDK 21, Maven 3.9 | JUnit 5 and Jackson are downloaded by Maven |
 | Java versions (`java/`) | the JDK named in each folder's `.java-version` (8 to 26), Maven 3.9 | previews only run on their own JDK |
-| Spring (`spring/`) | JDK 8, 11, 17 or 21 per folder, Maven 3.9 | no Docker, no API keys |
+| Spring (`spring/`) | JDK 8, 11, 17 or 21 per folder, Maven 3.9 | no Docker or API keys for `make test`; Docker for `make test-db` |
+| Databases (`databases/`) | Docker, Python 3.12+, `pip install -r databases/requirements.txt` | Node 22 and JDK 21 for the connect lessons |
 | Python | Python 3.11+, `pip install pytest` | |
 | Node.js | Node 22 | no npm packages at all (`node:test`) |
 | Go | Go 1.22+ | standard library only |
@@ -232,6 +273,12 @@ The Java versions workflow runs each `java/java-<N>` folder on exactly that JDK 
 Zulu for 9, 10 and 12 to 15), so the preview features of every release are compiled and run for
 real. The Spring workflow runs each `spring/` folder on the Java major in its `.java-version`.
 Neither needs a secret: the Spring AI tests use fake models.
+
+The database workflows start real database containers from `databases/docker-compose.yml`:
+one workflow per database for the `databases/` lessons and connect lessons, and the JDBC,
+Hibernate, Spring MVC databases, Spring Boot databases and NestJS databases workflows run
+each of those tutorials on PostgreSQL, MySQL, Oracle and SQL Server.
+
 ## Adding a topic
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md). In short: use the same lower-case
