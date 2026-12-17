@@ -1,0 +1,774 @@
+{
+  "traceparent": [
+    {
+      "name": "valid sampled header",
+      "header": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+      "expected": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+    },
+    {
+      "name": "valid unsampled header",
+      "header": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-00",
+      "expected": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-00"
+    },
+    {
+      "name": "other flag bits are dropped, sampled bit kept",
+      "header": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-03",
+      "expected": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+    },
+    {
+      "name": "upper case hex is invalid",
+      "header": "00-4BF92F3577B34DA6A3CE929D0E0E4736-00f067aa0ba902b7-01",
+      "expected": null
+    },
+    {
+      "name": "all-zero trace id is invalid",
+      "header": "00-00000000000000000000000000000000-00f067aa0ba902b7-01",
+      "expected": null
+    },
+    {
+      "name": "all-zero span id is invalid",
+      "header": "00-4bf92f3577b34da6a3ce929d0e0e4736-0000000000000000-01",
+      "expected": null
+    },
+    {
+      "name": "unknown version is invalid",
+      "header": "01-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+      "expected": null
+    },
+    {
+      "name": "version ff is invalid",
+      "header": "ff-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+      "expected": null
+    },
+    {
+      "name": "too short trace id",
+      "header": "00-4bf92f3577b34da6a3ce929d0e0e473-00f067aa0ba902b7-01",
+      "expected": null
+    },
+    {
+      "name": "extra part is invalid",
+      "header": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01-extra",
+      "expected": null
+    },
+    {
+      "name": "surrounding whitespace is invalid",
+      "header": " 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+      "expected": null
+    },
+    {
+      "name": "empty string",
+      "header": "",
+      "expected": null
+    },
+    {
+      "name": "garbage",
+      "header": "not-a-trace-header",
+      "expected": null
+    }
+  ],
+  "scripts": [
+    {
+      "name": "single root span",
+      "ops": [
+        [
+          "start",
+          "root",
+          "gateway",
+          "GET /checkout",
+          null
+        ],
+        [
+          "advance",
+          25
+        ],
+        [
+          "attr",
+          "root",
+          "http.method",
+          "GET"
+        ],
+        [
+          "status",
+          "root",
+          "OK"
+        ],
+        [
+          "end",
+          "root"
+        ],
+        [
+          "collected"
+        ],
+        [
+          "end",
+          "root"
+        ],
+        [
+          "attr",
+          "root",
+          "late",
+          "x"
+        ],
+        [
+          "status",
+          "root",
+          "ERROR"
+        ]
+      ],
+      "expected": [
+        "00-00000000000000000000000000000001-0000000000000001-01",
+        null,
+        null,
+        null,
+        null,
+        [
+          "0000000000000001 - gateway:GET /checkout 0..25 OK http.method=GET"
+        ],
+        "error",
+        "error",
+        "error"
+      ]
+    },
+    {
+      "name": "parent and child in one service",
+      "ops": [
+        [
+          "start",
+          "root",
+          "gateway",
+          "GET /checkout",
+          null
+        ],
+        [
+          "advance",
+          5
+        ],
+        [
+          "start",
+          "auth",
+          "gateway",
+          "authenticate",
+          "root"
+        ],
+        [
+          "advance",
+          10
+        ],
+        [
+          "end",
+          "auth"
+        ],
+        [
+          "status",
+          "root",
+          "BROKEN"
+        ],
+        [
+          "advance",
+          5
+        ],
+        [
+          "end",
+          "root"
+        ],
+        [
+          "collected"
+        ],
+        [
+          "tree",
+          "root"
+        ]
+      ],
+      "expected": [
+        "00-00000000000000000000000000000001-0000000000000001-01",
+        null,
+        "00-00000000000000000000000000000001-0000000000000002-01",
+        null,
+        null,
+        "error",
+        null,
+        null,
+        [
+          "0000000000000002 0000000000000001 gateway:authenticate 5..15 UNSET",
+          "0000000000000001 - gateway:GET /checkout 0..20 UNSET"
+        ],
+        [
+          "gateway:GET /checkout 20ms",
+          "  gateway:authenticate 10ms"
+        ]
+      ]
+    },
+    {
+      "name": "context propagates through the traceparent header",
+      "ops": [
+        [
+          "start",
+          "gw",
+          "gateway",
+          "GET /checkout",
+          null
+        ],
+        [
+          "advance",
+          2
+        ],
+        [
+          "start_via_header",
+          "ord",
+          "orders",
+          "POST /orders",
+          "gw"
+        ],
+        [
+          "advance",
+          3
+        ],
+        [
+          "start_via_header",
+          "pay",
+          "payments",
+          "POST /payments",
+          "ord"
+        ],
+        [
+          "advance",
+          40
+        ],
+        [
+          "status",
+          "pay",
+          "ERROR"
+        ],
+        [
+          "end",
+          "pay"
+        ],
+        [
+          "advance",
+          1
+        ],
+        [
+          "end",
+          "ord"
+        ],
+        [
+          "advance",
+          1
+        ],
+        [
+          "end",
+          "gw"
+        ],
+        [
+          "collected"
+        ],
+        [
+          "tree",
+          "gw"
+        ],
+        [
+          "critical_path",
+          "gw"
+        ]
+      ],
+      "expected": [
+        "00-00000000000000000000000000000001-0000000000000001-01",
+        null,
+        "00-00000000000000000000000000000001-0000000000000002-01",
+        null,
+        "00-00000000000000000000000000000001-0000000000000003-01",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        [
+          "0000000000000003 0000000000000002 payments:POST /payments 5..45 ERROR",
+          "0000000000000002 0000000000000001 orders:POST /orders 2..46 UNSET",
+          "0000000000000001 - gateway:GET /checkout 0..47 UNSET"
+        ],
+        [
+          "gateway:GET /checkout 47ms",
+          "  orders:POST /orders 44ms",
+          "    payments:POST /payments 40ms ERROR"
+        ],
+        [
+          "gateway:GET /checkout",
+          "orders:POST /orders",
+          "payments:POST /payments"
+        ]
+      ]
+    },
+    {
+      "name": "invalid or missing header starts a new trace",
+      "ops": [
+        [
+          "start_from_header",
+          "a",
+          "orders",
+          "POST /orders",
+          "00-00000000000000000000000000000000-00f067aa0ba902b7-01"
+        ],
+        [
+          "start_from_header",
+          "b",
+          "orders",
+          "POST /orders",
+          null
+        ],
+        [
+          "start_from_header",
+          "c",
+          "orders",
+          "POST /orders",
+          "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+        ],
+        [
+          "advance",
+          7
+        ],
+        [
+          "end",
+          "a"
+        ],
+        [
+          "end",
+          "b"
+        ],
+        [
+          "end",
+          "c"
+        ],
+        [
+          "collected"
+        ]
+      ],
+      "expected": [
+        "00-00000000000000000000000000000001-0000000000000001-01",
+        "00-00000000000000000000000000000002-0000000000000002-01",
+        "00-4bf92f3577b34da6a3ce929d0e0e4736-0000000000000003-01",
+        null,
+        null,
+        null,
+        null,
+        [
+          "0000000000000001 - orders:POST /orders 0..7 UNSET",
+          "0000000000000002 - orders:POST /orders 0..7 UNSET",
+          "0000000000000003 00f067aa0ba902b7 orders:POST /orders 0..7 UNSET"
+        ]
+      ]
+    },
+    {
+      "name": "unsampled context propagates but is not collected",
+      "ops": [
+        [
+          "start_from_header",
+          "in",
+          "orders",
+          "POST /orders",
+          "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-00"
+        ],
+        [
+          "start_via_header",
+          "out",
+          "payments",
+          "POST /payments",
+          "in"
+        ],
+        [
+          "advance",
+          4
+        ],
+        [
+          "end",
+          "out"
+        ],
+        [
+          "end",
+          "in"
+        ],
+        [
+          "start",
+          "other",
+          "orders",
+          "cleanup",
+          null
+        ],
+        [
+          "advance",
+          1
+        ],
+        [
+          "end",
+          "other"
+        ],
+        [
+          "collected"
+        ]
+      ],
+      "expected": [
+        "00-4bf92f3577b34da6a3ce929d0e0e4736-0000000000000001-00",
+        "00-4bf92f3577b34da6a3ce929d0e0e4736-0000000000000002-00",
+        null,
+        null,
+        null,
+        "00-00000000000000000000000000000001-0000000000000003-01",
+        null,
+        null,
+        [
+          "0000000000000003 - orders:cleanup 4..5 UNSET"
+        ]
+      ]
+    },
+    {
+      "name": "fan-out: critical path follows the last child to finish",
+      "ops": [
+        [
+          "start",
+          "gw",
+          "gateway",
+          "GET /checkout",
+          null
+        ],
+        [
+          "advance",
+          1
+        ],
+        [
+          "start",
+          "inv",
+          "inventory",
+          "reserve",
+          "gw"
+        ],
+        [
+          "start",
+          "price",
+          "pricing",
+          "quote",
+          "gw"
+        ],
+        [
+          "advance",
+          10
+        ],
+        [
+          "end",
+          "price"
+        ],
+        [
+          "advance",
+          20
+        ],
+        [
+          "start",
+          "db",
+          "inventory",
+          "SELECT stock",
+          "inv"
+        ],
+        [
+          "advance",
+          5
+        ],
+        [
+          "end",
+          "db"
+        ],
+        [
+          "end",
+          "inv"
+        ],
+        [
+          "advance",
+          2
+        ],
+        [
+          "end",
+          "gw"
+        ],
+        [
+          "tree",
+          "gw"
+        ],
+        [
+          "critical_path",
+          "gw"
+        ]
+      ],
+      "expected": [
+        "00-00000000000000000000000000000001-0000000000000001-01",
+        null,
+        "00-00000000000000000000000000000001-0000000000000002-01",
+        "00-00000000000000000000000000000001-0000000000000003-01",
+        null,
+        null,
+        null,
+        "00-00000000000000000000000000000001-0000000000000004-01",
+        null,
+        null,
+        null,
+        null,
+        null,
+        [
+          "gateway:GET /checkout 38ms",
+          "  inventory:reserve 35ms",
+          "    inventory:SELECT stock 5ms",
+          "  pricing:quote 10ms"
+        ],
+        [
+          "gateway:GET /checkout",
+          "inventory:reserve",
+          "inventory:SELECT stock"
+        ]
+      ]
+    }
+  ],
+  "trees": [
+    {
+      "name": "checkout call chain",
+      "spans": [
+        {
+          "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+          "span_id": "0000000000000003",
+          "parent_id": "0000000000000002",
+          "name": "POST /payments",
+          "service": "payments",
+          "start_ms": 5,
+          "end_ms": 45,
+          "status": "ERROR"
+        },
+        {
+          "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+          "span_id": "0000000000000001",
+          "parent_id": null,
+          "name": "GET /checkout",
+          "service": "gateway",
+          "start_ms": 0,
+          "end_ms": 47,
+          "status": "OK"
+        },
+        {
+          "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+          "span_id": "0000000000000002",
+          "parent_id": "0000000000000001",
+          "name": "POST /orders",
+          "service": "orders",
+          "start_ms": 2,
+          "end_ms": 46,
+          "status": "OK"
+        }
+      ],
+      "expected": {
+        "tree": [
+          "gateway:GET /checkout 47ms",
+          "  orders:POST /orders 44ms",
+          "    payments:POST /payments 40ms ERROR"
+        ],
+        "critical_path": [
+          "gateway:GET /checkout",
+          "orders:POST /orders",
+          "payments:POST /payments"
+        ]
+      }
+    },
+    {
+      "name": "children ordered by start then span id; ties on end keep the earlier child",
+      "spans": [
+        {
+          "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+          "span_id": "0000000000000001",
+          "parent_id": null,
+          "name": "GET /checkout",
+          "service": "gateway",
+          "start_ms": 0,
+          "end_ms": 50,
+          "status": "OK"
+        },
+        {
+          "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+          "span_id": "0000000000000004",
+          "parent_id": "0000000000000001",
+          "name": "quote",
+          "service": "pricing",
+          "start_ms": 10,
+          "end_ms": 30,
+          "status": "OK"
+        },
+        {
+          "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+          "span_id": "0000000000000002",
+          "parent_id": "0000000000000001",
+          "name": "reserve",
+          "service": "inventory",
+          "start_ms": 10,
+          "end_ms": 30,
+          "status": "OK"
+        },
+        {
+          "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+          "span_id": "0000000000000003",
+          "parent_id": "0000000000000001",
+          "name": "audit",
+          "service": "audit",
+          "start_ms": 5,
+          "end_ms": 12,
+          "status": "OK"
+        }
+      ],
+      "expected": {
+        "tree": [
+          "gateway:GET /checkout 50ms",
+          "  audit:audit 7ms",
+          "  inventory:reserve 20ms",
+          "  pricing:quote 20ms"
+        ],
+        "critical_path": [
+          "gateway:GET /checkout",
+          "inventory:reserve"
+        ]
+      }
+    },
+    {
+      "name": "orphan span becomes a second root",
+      "spans": [
+        {
+          "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+          "span_id": "0000000000000002",
+          "parent_id": "0000000000000001",
+          "name": "POST /orders",
+          "service": "orders",
+          "start_ms": 3,
+          "end_ms": 9,
+          "status": "OK"
+        },
+        {
+          "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+          "span_id": "0000000000000003",
+          "parent_id": null,
+          "name": "GET /checkout",
+          "service": "gateway",
+          "start_ms": 0,
+          "end_ms": 20,
+          "status": "OK"
+        },
+        {
+          "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+          "span_id": "0000000000000004",
+          "parent_id": "0000000000000003",
+          "name": "authenticate",
+          "service": "gateway",
+          "start_ms": 1,
+          "end_ms": 4,
+          "status": "OK"
+        }
+      ],
+      "expected": {
+        "tree": [
+          "gateway:GET /checkout 20ms",
+          "  gateway:authenticate 3ms",
+          "orders:POST /orders 6ms"
+        ],
+        "critical_path": [
+          "gateway:GET /checkout",
+          "gateway:authenticate"
+        ]
+      }
+    },
+    {
+      "name": "duplicate span id is an error",
+      "spans": [
+        {
+          "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+          "span_id": "0000000000000001",
+          "parent_id": null,
+          "name": "x",
+          "service": "s",
+          "start_ms": 0,
+          "end_ms": 1,
+          "status": "OK"
+        },
+        {
+          "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+          "span_id": "0000000000000001",
+          "parent_id": null,
+          "name": "y",
+          "service": "s",
+          "start_ms": 0,
+          "end_ms": 1,
+          "status": "OK"
+        }
+      ],
+      "expected": "error"
+    },
+    {
+      "name": "spans from two traces are an error",
+      "spans": [
+        {
+          "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+          "span_id": "0000000000000001",
+          "parent_id": null,
+          "name": "x",
+          "service": "s",
+          "start_ms": 0,
+          "end_ms": 1,
+          "status": "OK"
+        },
+        {
+          "trace_id": "ffffffffffffffffffffffffffffffff",
+          "span_id": "0000000000000002",
+          "parent_id": null,
+          "name": "y",
+          "service": "s",
+          "start_ms": 0,
+          "end_ms": 1,
+          "status": "OK"
+        }
+      ],
+      "expected": "error"
+    },
+    {
+      "name": "a parent cycle is an error",
+      "spans": [
+        {
+          "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+          "span_id": "0000000000000001",
+          "parent_id": null,
+          "name": "root",
+          "service": "s",
+          "start_ms": 0,
+          "end_ms": 9,
+          "status": "OK"
+        },
+        {
+          "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+          "span_id": "0000000000000002",
+          "parent_id": "0000000000000003",
+          "name": "x",
+          "service": "s",
+          "start_ms": 1,
+          "end_ms": 2,
+          "status": "OK"
+        },
+        {
+          "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+          "span_id": "0000000000000003",
+          "parent_id": "0000000000000002",
+          "name": "y",
+          "service": "s",
+          "start_ms": 1,
+          "end_ms": 2,
+          "status": "OK"
+        }
+      ],
+      "expected": "error"
+    },
+    {
+      "name": "empty input is an error",
+      "spans": [],
+      "expected": "error"
+    }
+  ]
+}

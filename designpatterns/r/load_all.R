@@ -58,6 +58,9 @@ DESIGN_PATTERN_FILES <- c(
   "microservices/bluegreen/bluegreen.R",
   "microservices/canary/canary.R",
   "microservices/featureflags/featureflags.R"
+  "microservices/distributedtracing/distributedtracing.R",
+  "microservices/logaggregation/logaggregation.R",
+  "microservices/correlationid/correlationid.R"
 )
 
 # Folder containing this file. source() keeps the file name in a local

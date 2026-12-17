@@ -10,6 +10,8 @@
 //! publish-subscribe.
 //! an orchestrated saga, a transactional outbox, and the deployment patterns
 //! sidecar, strangler fig, blue/green, canary release and feature flags.
+//! an orchestrated saga, a transactional outbox, and the observability trio of
+//! distributed tracing, log aggregation and correlation ids.
 
 pub mod apicomposition;
 pub mod apigateway;
@@ -27,6 +29,9 @@ pub mod bluegreen;
 pub mod canary;
 pub mod circuitbreaker;
 pub mod featureflags;
+pub mod correlationid;
+pub mod distributedtracing;
+pub mod logaggregation;
 pub mod outbox;
 pub mod ratelimiter;
 pub mod retry;

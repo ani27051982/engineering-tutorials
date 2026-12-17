@@ -19,6 +19,8 @@
 //! | `bff_discovery_composition.rs` | API gateway → mobile BFF → service discovery + API composition → pub/sub |
 //! | `release_pipeline.rs` | strangler fig → sidecar → feature flag → canary (auto rollback) → blue/green |
 //! | `strangler_gateway_breaker.rs` | API gateway → strangler fig → circuit breaker, then rollback to legacy |
+//! | `observability_stack.rs` | correlation id + distributed tracing + log aggregation across gateway → orders → payments |
+//! | `saga_observability.rs` | saga steps and compensations traced, correlated and logged |
 //!
 //! Run with `make test-integration` (`cargo test --test integration`).
 //! There is no localhost-HTTP test in Rust: the standard library has no HTTP
@@ -35,6 +37,7 @@ mod expression_rules;
 mod fallback_breaker;
 mod gateway_resilience;
 mod memento_command;
+mod observability_stack;
 mod order_flow;
 mod order_flow_data_patterns;
 mod outbox_dead_letter_queue;
@@ -46,3 +49,4 @@ mod themed_file_browser;
 mod release_pipeline;
 mod saga_facade;
 mod strangler_gateway_breaker;
+mod saga_observability;

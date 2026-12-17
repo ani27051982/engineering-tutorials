@@ -1,0 +1,459 @@
+{
+  "parse": [
+    {
+      "name": "json line with typed fields",
+      "service": "orders",
+      "line": "{\"ts\":1000,\"level\":\"INFO\",\"msg\":\"order created\",\"order_id\":42,\"vip\":true,\"user\":\"ada\"}",
+      "expected": {
+        "ts": 1000,
+        "service": "orders",
+        "level": "INFO",
+        "message": "order created",
+        "fields": {
+          "order_id": "42",
+          "vip": "true",
+          "user": "ada"
+        }
+      }
+    },
+    {
+      "name": "key=value line with quoted message",
+      "service": "payments",
+      "line": "ts=1005 level=warn msg=\"card \\\"retry\\\" needed\" attempt=2 path=/pay?x=1",
+      "expected": {
+        "ts": 1005,
+        "service": "payments",
+        "level": "WARN",
+        "message": "card \"retry\" needed",
+        "fields": {
+          "attempt": "2",
+          "path": "/pay?x=1"
+        }
+      }
+    },
+    {
+      "name": "json escapes are decoded",
+      "service": "orders",
+      "line": "{\"ts\":7,\"level\":\"DEBUG\",\"msg\":\"line1\\nline2 \\u00e9 \\\"q\\\"\"}",
+      "expected": {
+        "ts": 7,
+        "service": "orders",
+        "level": "DEBUG",
+        "message": "line1\nline2 \u00e9 \"q\"",
+        "fields": {}
+      }
+    },
+    {
+      "name": "empty bare value and surrounding whitespace",
+      "service": "gateway",
+      "line": "  ts=9 level=ERROR msg=boom note=  \r\n",
+      "expected": {
+        "ts": 9,
+        "service": "gateway",
+        "level": "ERROR",
+        "message": "boom",
+        "fields": {
+          "note": ""
+        }
+      }
+    },
+    {
+      "name": "json float is dropped",
+      "service": "orders",
+      "line": "{\"ts\":1000,\"level\":\"INFO\",\"msg\":\"x\",\"ratio\":0.5}",
+      "expected": null
+    },
+    {
+      "name": "json nested object is dropped",
+      "service": "orders",
+      "line": "{\"ts\":1000,\"level\":\"INFO\",\"msg\":\"x\",\"user\":{\"id\":1}}",
+      "expected": null
+    },
+    {
+      "name": "json null is dropped",
+      "service": "orders",
+      "line": "{\"ts\":1000,\"level\":\"INFO\",\"msg\":\"x\",\"user\":null}",
+      "expected": null
+    },
+    {
+      "name": "json timestamp as string is dropped",
+      "service": "orders",
+      "line": "{\"ts\":\"1000\",\"level\":\"INFO\",\"msg\":\"x\"}",
+      "expected": null
+    },
+    {
+      "name": "broken json is dropped",
+      "service": "orders",
+      "line": "{\"ts\":1000,\"level\":\"INFO\",\"msg\":\"x\"",
+      "expected": null
+    },
+    {
+      "name": "unknown level is dropped",
+      "service": "payments",
+      "line": "ts=1 level=warning msg=x",
+      "expected": null
+    },
+    {
+      "name": "missing msg is dropped",
+      "service": "payments",
+      "line": "ts=1 level=INFO",
+      "expected": null
+    },
+    {
+      "name": "token without equals is dropped",
+      "service": "payments",
+      "line": "ts=1 level=INFO msg=x oops",
+      "expected": null
+    },
+    {
+      "name": "unterminated quote is dropped",
+      "service": "payments",
+      "line": "ts=1 level=INFO msg=\"never closed",
+      "expected": null
+    },
+    {
+      "name": "negative timestamp is dropped",
+      "service": "payments",
+      "line": "ts=-5 level=INFO msg=x",
+      "expected": null
+    },
+    {
+      "name": "19-digit integer is dropped",
+      "service": "orders",
+      "line": "{\"ts\":1,\"level\":\"INFO\",\"msg\":\"x\",\"big\":1234567890123456789}",
+      "expected": null
+    },
+    {
+      "name": "blank line is dropped",
+      "service": "orders",
+      "line": "   ",
+      "expected": null
+    }
+  ],
+  "format": [
+    {
+      "name": "plain fields sorted by key",
+      "ts": 1000,
+      "level": "INFO",
+      "message": "order created",
+      "fields": {
+        "user": "ada",
+        "order_id": "42"
+      },
+      "json": "{\"ts\":1000,\"level\":\"INFO\",\"msg\":\"order created\",\"order_id\":\"42\",\"user\":\"ada\"}",
+      "kv": "ts=1000 level=INFO msg=\"order created\" order_id=42 user=ada"
+    },
+    {
+      "name": "values that need quoting",
+      "ts": 1001,
+      "level": "WARN",
+      "message": "card declined",
+      "fields": {
+        "reason": "insufficient funds",
+        "empty": "",
+        "eq": "a=b",
+        "quote": "say \"hi\""
+      },
+      "json": "{\"ts\":1001,\"level\":\"WARN\",\"msg\":\"card declined\",\"empty\":\"\",\"eq\":\"a=b\",\"quote\":\"say \\\"hi\\\"\",\"reason\":\"insufficient funds\"}",
+      "kv": "ts=1001 level=WARN msg=\"card declined\" empty=\"\" eq=\"a=b\" quote=\"say \\\"hi\\\"\" reason=\"insufficient funds\""
+    },
+    {
+      "name": "newline and backslash",
+      "ts": 1002,
+      "level": "ERROR",
+      "message": "stack\ntrace",
+      "fields": {
+        "path": "C:\\tmp"
+      },
+      "json": "{\"ts\":1002,\"level\":\"ERROR\",\"msg\":\"stack\\ntrace\",\"path\":\"C:\\\\tmp\"}",
+      "kv": "ts=1002 level=ERROR msg=\"stack\\ntrace\" path=\"C:\\\\tmp\""
+    },
+    {
+      "name": "no fields",
+      "ts": 0,
+      "level": "DEBUG",
+      "message": "tick",
+      "fields": {},
+      "json": "{\"ts\":0,\"level\":\"DEBUG\",\"msg\":\"tick\"}",
+      "kv": "ts=0 level=DEBUG msg=tick"
+    }
+  ],
+  "cases": [
+    {
+      "name": "queries over mixed formats",
+      "lines": [
+        [
+          "orders",
+          "{\"ts\":1000,\"level\":\"INFO\",\"msg\":\"order created\",\"order_id\":\"42\",\"cid\":\"c-1\"}"
+        ],
+        [
+          "payments",
+          "ts=1010 level=INFO msg=\"charging card\" order_id=42 cid=c-1"
+        ],
+        [
+          "payments",
+          "ts=1020 level=ERROR msg=\"card declined\" order_id=42 cid=c-1"
+        ],
+        [
+          "orders",
+          "{\"ts\":1030,\"level\":\"WARN\",\"msg\":\"order cancelled\",\"order_id\":\"42\",\"cid\":\"c-1\"}"
+        ],
+        [
+          "gateway",
+          "ts=1005 level=DEBUG msg=routed cid=c-1"
+        ],
+        [
+          "orders",
+          "{\"ts\":1015,\"level\":\"INFO\",\"msg\":\"order created\",\"order_id\":\"43\",\"cid\":\"c-2\"}"
+        ],
+        [
+          "payments",
+          "garbage line"
+        ],
+        [
+          "orders",
+          "{not json"
+        ]
+      ],
+      "expected_dropped": 2,
+      "expected_counts": {
+        "DEBUG": 1,
+        "INFO": 3,
+        "WARN": 1,
+        "ERROR": 1
+      },
+      "queries": [
+        {
+          "query": {},
+          "expected": [
+            "1000 orders INFO order created",
+            "1005 gateway DEBUG routed",
+            "1010 payments INFO charging card",
+            "1015 orders INFO order created",
+            "1020 payments ERROR card declined",
+            "1030 orders WARN order cancelled"
+          ]
+        },
+        {
+          "query": {
+            "service": "payments"
+          },
+          "expected": [
+            "1010 payments INFO charging card",
+            "1020 payments ERROR card declined"
+          ]
+        },
+        {
+          "query": {
+            "min_level": "WARN"
+          },
+          "expected": [
+            "1020 payments ERROR card declined",
+            "1030 orders WARN order cancelled"
+          ]
+        },
+        {
+          "query": {
+            "from_ts": 1005,
+            "to_ts": 1020
+          },
+          "expected": [
+            "1005 gateway DEBUG routed",
+            "1010 payments INFO charging card",
+            "1015 orders INFO order created"
+          ]
+        },
+        {
+          "query": {
+            "fields": {
+              "cid": "c-1"
+            }
+          },
+          "expected": [
+            "1000 orders INFO order created",
+            "1005 gateway DEBUG routed",
+            "1010 payments INFO charging card",
+            "1020 payments ERROR card declined",
+            "1030 orders WARN order cancelled"
+          ]
+        },
+        {
+          "query": {
+            "fields": {
+              "cid": "c-1"
+            },
+            "min_level": "INFO",
+            "service": "orders"
+          },
+          "expected": [
+            "1000 orders INFO order created",
+            "1030 orders WARN order cancelled"
+          ]
+        },
+        {
+          "query": {
+            "fields": {
+              "order_id": "43"
+            }
+          },
+          "expected": [
+            "1015 orders INFO order created"
+          ]
+        },
+        {
+          "query": {
+            "service": "billing"
+          },
+          "expected": []
+        }
+      ]
+    },
+    {
+      "name": "equal timestamps keep arrival order",
+      "lines": [
+        [
+          "orders",
+          "ts=500 level=INFO msg=first"
+        ],
+        [
+          "payments",
+          "ts=400 level=INFO msg=early"
+        ],
+        [
+          "gateway",
+          "ts=500 level=INFO msg=second"
+        ],
+        [
+          "orders",
+          "ts=500 level=ERROR msg=third"
+        ],
+        [
+          "payments",
+          "ts=600 level=INFO msg=late"
+        ]
+      ],
+      "expected_dropped": 0,
+      "expected_counts": {
+        "DEBUG": 0,
+        "INFO": 4,
+        "WARN": 0,
+        "ERROR": 1
+      },
+      "queries": [
+        {
+          "query": {},
+          "expected": [
+            "400 payments INFO early",
+            "500 orders INFO first",
+            "500 gateway INFO second",
+            "500 orders ERROR third",
+            "600 payments INFO late"
+          ]
+        },
+        {
+          "query": {
+            "from_ts": 500,
+            "to_ts": 500
+          },
+          "expected": []
+        },
+        {
+          "query": {
+            "from_ts": 500,
+            "to_ts": 501
+          },
+          "expected": [
+            "500 orders INFO first",
+            "500 gateway INFO second",
+            "500 orders ERROR third"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "invalid queries are errors",
+      "lines": [
+        [
+          "orders",
+          "ts=500 level=INFO msg=first"
+        ],
+        [
+          "payments",
+          "ts=400 level=INFO msg=early"
+        ],
+        [
+          "gateway",
+          "ts=500 level=INFO msg=second"
+        ],
+        [
+          "orders",
+          "ts=500 level=ERROR msg=third"
+        ],
+        [
+          "payments",
+          "ts=600 level=INFO msg=late"
+        ]
+      ],
+      "expected_dropped": 0,
+      "expected_counts": {
+        "DEBUG": 0,
+        "INFO": 4,
+        "WARN": 0,
+        "ERROR": 1
+      },
+      "queries": [
+        {
+          "query": {
+            "min_level": "TRACE"
+          },
+          "expected": "error"
+        },
+        {
+          "query": {
+            "from_ts": 10,
+            "to_ts": 5
+          },
+          "expected": "error"
+        },
+        {
+          "query": {
+            "to_ts": 450
+          },
+          "expected": [
+            "400 payments INFO early"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "everything dropped",
+      "lines": [
+        [
+          "orders",
+          ""
+        ],
+        [
+          "orders",
+          "{}"
+        ],
+        [
+          "payments",
+          "level=INFO msg=x"
+        ]
+      ],
+      "expected_dropped": 3,
+      "expected_counts": {
+        "DEBUG": 0,
+        "INFO": 0,
+        "WARN": 0,
+        "ERROR": 0
+      },
+      "queries": [
+        {
+          "query": {},
+          "expected": []
+        }
+      ]
+    }
+  ]
+}

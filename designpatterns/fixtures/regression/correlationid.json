@@ -1,0 +1,153 @@
+{
+  "validation": [
+    {
+      "name": "short id",
+      "value": "abc",
+      "expected": true
+    },
+    {
+      "name": "uuid",
+      "value": "123e4567-e89b-12d3-a456-426614174000",
+      "expected": true
+    },
+    {
+      "name": "dots and underscores",
+      "value": "req_1.a-B",
+      "expected": true
+    },
+    {
+      "name": "exactly 64 characters",
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expected": true
+    },
+    {
+      "name": "65 characters is too long",
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expected": false
+    },
+    {
+      "name": "empty",
+      "value": "",
+      "expected": false
+    },
+    {
+      "name": "space",
+      "value": "has space",
+      "expected": false
+    },
+    {
+      "name": "CR LF header injection",
+      "value": "abc\r\nSet-Cookie: x=1",
+      "expected": false
+    },
+    {
+      "name": "semicolon",
+      "value": "a;b",
+      "expected": false
+    },
+    {
+      "name": "non-ASCII letter",
+      "value": "caf\u00e9",
+      "expected": false
+    }
+  ],
+  "requests": [
+    {
+      "name": "no header: the gateway generates one",
+      "headers": {},
+      "expected": {
+        "response_header": "gw-1",
+        "status": 201,
+        "logs": [
+          "gateway|{\"ts\":1000,\"level\":\"INFO\",\"msg\":\"request received\",\"correlation_id\":\"gw-1\",\"path\":\"/checkout\"}",
+          "orders|ts=1000 level=INFO msg=\"creating order\" correlation_id=gw-1 order_id=42",
+          "payments|ts=1000 level=INFO msg=\"payment captured\" amount_cents=1999 correlation_id=gw-1",
+          "gateway|{\"ts\":1000,\"level\":\"INFO\",\"msg\":\"request completed\",\"correlation_id\":\"gw-1\",\"status\":\"201\"}"
+        ]
+      }
+    },
+    {
+      "name": "valid header is reused by every service",
+      "headers": {
+        "X-Correlation-ID": "abc-123"
+      },
+      "expected": {
+        "response_header": "abc-123",
+        "status": 201,
+        "logs": [
+          "gateway|{\"ts\":1000,\"level\":\"INFO\",\"msg\":\"request received\",\"correlation_id\":\"abc-123\",\"path\":\"/checkout\"}",
+          "orders|ts=1000 level=INFO msg=\"creating order\" correlation_id=abc-123 order_id=42",
+          "payments|ts=1000 level=INFO msg=\"payment captured\" amount_cents=1999 correlation_id=abc-123",
+          "gateway|{\"ts\":1000,\"level\":\"INFO\",\"msg\":\"request completed\",\"correlation_id\":\"abc-123\",\"status\":\"201\"}"
+        ]
+      }
+    },
+    {
+      "name": "header name is case-insensitive",
+      "headers": {
+        "x-correlation-id": "lower.case_ok"
+      },
+      "expected": {
+        "response_header": "lower.case_ok",
+        "status": 201,
+        "logs": [
+          "gateway|{\"ts\":1000,\"level\":\"INFO\",\"msg\":\"request received\",\"correlation_id\":\"lower.case_ok\",\"path\":\"/checkout\"}",
+          "orders|ts=1000 level=INFO msg=\"creating order\" correlation_id=lower.case_ok order_id=42",
+          "payments|ts=1000 level=INFO msg=\"payment captured\" amount_cents=1999 correlation_id=lower.case_ok",
+          "gateway|{\"ts\":1000,\"level\":\"INFO\",\"msg\":\"request completed\",\"correlation_id\":\"lower.case_ok\",\"status\":\"201\"}"
+        ]
+      }
+    },
+    {
+      "name": "empty header is replaced",
+      "headers": {
+        "X-Correlation-ID": ""
+      },
+      "expected": {
+        "response_header": "gw-1",
+        "status": 201,
+        "logs": [
+          "gateway|{\"ts\":1000,\"level\":\"WARN\",\"msg\":\"invalid correlation id replaced\",\"correlation_id\":\"gw-1\"}",
+          "gateway|{\"ts\":1000,\"level\":\"INFO\",\"msg\":\"request received\",\"correlation_id\":\"gw-1\",\"path\":\"/checkout\"}",
+          "orders|ts=1000 level=INFO msg=\"creating order\" correlation_id=gw-1 order_id=42",
+          "payments|ts=1000 level=INFO msg=\"payment captured\" amount_cents=1999 correlation_id=gw-1",
+          "gateway|{\"ts\":1000,\"level\":\"INFO\",\"msg\":\"request completed\",\"correlation_id\":\"gw-1\",\"status\":\"201\"}"
+        ]
+      }
+    },
+    {
+      "name": "too long header is replaced",
+      "headers": {
+        "X-Correlation-ID": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "expected": {
+        "response_header": "gw-1",
+        "status": 201,
+        "logs": [
+          "gateway|{\"ts\":1000,\"level\":\"WARN\",\"msg\":\"invalid correlation id replaced\",\"correlation_id\":\"gw-1\"}",
+          "gateway|{\"ts\":1000,\"level\":\"INFO\",\"msg\":\"request received\",\"correlation_id\":\"gw-1\",\"path\":\"/checkout\"}",
+          "orders|ts=1000 level=INFO msg=\"creating order\" correlation_id=gw-1 order_id=42",
+          "payments|ts=1000 level=INFO msg=\"payment captured\" amount_cents=1999 correlation_id=gw-1",
+          "gateway|{\"ts\":1000,\"level\":\"INFO\",\"msg\":\"request completed\",\"correlation_id\":\"gw-1\",\"status\":\"201\"}"
+        ]
+      }
+    },
+    {
+      "name": "header with CR LF is replaced, never echoed",
+      "headers": {
+        "X-Correlation-ID": "evil\r\nX-Admin: true"
+      },
+      "expected": {
+        "response_header": "gw-1",
+        "status": 201,
+        "logs": [
+          "gateway|{\"ts\":1000,\"level\":\"WARN\",\"msg\":\"invalid correlation id replaced\",\"correlation_id\":\"gw-1\"}",
+          "gateway|{\"ts\":1000,\"level\":\"INFO\",\"msg\":\"request received\",\"correlation_id\":\"gw-1\",\"path\":\"/checkout\"}",
+          "orders|ts=1000 level=INFO msg=\"creating order\" correlation_id=gw-1 order_id=42",
+          "payments|ts=1000 level=INFO msg=\"payment captured\" amount_cents=1999 correlation_id=gw-1",
+          "gateway|{\"ts\":1000,\"level\":\"INFO\",\"msg\":\"request completed\",\"correlation_id\":\"gw-1\",\"status\":\"201\"}"
+        ]
+      }
+    }
+  ]
+}

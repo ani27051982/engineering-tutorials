@@ -13,6 +13,9 @@
 //!   event sourcing, idempotent consumer, dead letter queue).
 //! * `communication_fixtures.rs` and `communication_bugs.rs` do the same for
 //!   service discovery, API composition, backend for frontend and pub/sub.
+//! * `observability_fixtures.rs` replays the distributed tracing, log
+//!   aggregation and correlation id fixtures; `observability_bugs.rs` holds
+//!   their named bug tests.
 //!
 //! Run with `make test-regression` (`cargo test --test regression`).
 
@@ -39,3 +42,5 @@ mod microservices_data_fixtures;
 mod named_bugs;
 mod resilience_bugs;
 mod resilience_fixtures;
+mod observability_bugs;
+mod observability_fixtures;
