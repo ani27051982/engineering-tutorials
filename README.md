@@ -1,5 +1,33 @@
 # Tutorials: data structures, algorithms, design patterns and system design
 
+[![Java](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java.yml)
+[![Java versions](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java-versions.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java-versions.yml)
+[![Spring](https://github.com/ani27051982/engineering-tutorials/actions/workflows/spring.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/spring.yml)
+[![Python](https://github.com/ani27051982/engineering-tutorials/actions/workflows/python.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/python.yml)
+[![Node.js](https://github.com/ani27051982/engineering-tutorials/actions/workflows/nodejs.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/nodejs.yml)
+[![Frontend](https://github.com/ani27051982/engineering-tutorials/actions/workflows/frontend.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/frontend.yml)
+[![Go](https://github.com/ani27051982/engineering-tutorials/actions/workflows/go.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/go.yml)
+[![Rust](https://github.com/ani27051982/engineering-tutorials/actions/workflows/rust.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/rust.yml)
+[![R](https://github.com/ani27051982/engineering-tutorials/actions/workflows/r.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/r.yml)
+[![Fixtures](https://github.com/ani27051982/engineering-tutorials/actions/workflows/fixtures.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/fixtures.yml)
+
+![Java](https://img.shields.io/badge/Java-8%20to%2026-ED8B00?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-2%20%C2%B7%203%20%C2%B7%204-6DB33F?logo=springboot&logoColor=white)
+![Spring AI](https://img.shields.io/badge/Spring%20AI-1%20%C2%B7%202-6DB33F?logo=spring&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-22-5FA04E?logo=nodedotjs&logoColor=white)
+![Go](https://img.shields.io/badge/Go-stable-00ADD8?logo=go&logoColor=white)
+![Rust](https://img.shields.io/badge/Rust-stable-000000?logo=rust&logoColor=white)
+![R](https://img.shields.io/badge/R-Tutorials-276DC3?logo=r&logoColor=white)
+![Angular](https://img.shields.io/badge/Angular-12%20to%2019-DD0031?logo=angular&logoColor=white)
+![React](https://img.shields.io/badge/React-15%20to%2019-61DAFB?logo=react&logoColor=black)
+![Next.js](https://img.shields.io/badge/Next.js-12%20to%2015-000000?logo=nextdotjs&logoColor=white)
+![NestJS](https://img.shields.io/badge/NestJS-10%20%C2%B7%2011-E0234E?logo=nestjs&logoColor=white)
+![JUnit 5](https://img.shields.io/badge/JUnit%205-Automated%20Testing-25A162?logo=junit5&logoColor=white)
+![Pytest](https://img.shields.io/badge/Pytest-Automated%20Testing-0A9EDC?logo=pytest&logoColor=white)
+![Jest](https://img.shields.io/badge/Jest-Automated%20Testing-C21325?logo=jest&logoColor=white)
+![Topics](https://img.shields.io/badge/Topics-DSA%20%C2%B7%20Design%20Patterns%20%C2%B7%20System%20Design-blue)
+
 A hands-on study repo. Every lesson is small, commented and tested, and the
 DSA and design-pattern lessons exist in **six languages with identical folder
 names**, so you can read one idea in Java, then open the same folder in Go or
