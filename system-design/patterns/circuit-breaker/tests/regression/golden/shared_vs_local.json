@@ -1,0 +1,37 @@
+{
+  "dependency_down": {
+    "local_breakers": {
+      "failed": 200,
+      "rejected": 800,
+      "rejected_but_path_was_healthy": 0,
+      "ok": 0
+    },
+    "shared_breaker": {
+      "failed": 20,
+      "rejected": 980,
+      "rejected_but_path_was_healthy": 0,
+      "ok": 0
+    }
+  },
+  "one_bad_path": {
+    "local_breakers": {
+      "failed": 20,
+      "rejected": 80,
+      "rejected_but_path_was_healthy": 0,
+      "ok": 900
+    },
+    "shared_breaker": {
+      "failed": 100,
+      "rejected": 0,
+      "rejected_but_path_was_healthy": 0,
+      "ok": 900
+    },
+    "shared_breaker_threshold_10": {
+      "failed": 2,
+      "rejected": 980,
+      "rejected_but_path_was_healthy": 882,
+      "ok": 18
+    }
+  },
+  "traffic": "10 client instances x 100 calls, interleaved; breaker: last 50 calls, at least 20, open at 50%"
+}

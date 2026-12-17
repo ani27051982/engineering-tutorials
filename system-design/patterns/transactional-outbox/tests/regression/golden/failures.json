@@ -1,0 +1,48 @@
+{
+  "brokerDown" : {
+    "acceptsWritesAgain" : true,
+    "backoffCeilingsMs" : [ 50, 100, 200, 400, 800, 1600, 2000 ],
+    "drainedInMs" : 1570,
+    "jitteredDelaysMs" : [ 37, 75, 70, 359, 567, 564, 242 ],
+    "pendingAtPeak" : 250,
+    "publishCallsFailedWhileDown" : 32,
+    "publishCallsWithoutBackoffWouldBe" : 1200,
+    "writesAccepted" : 250,
+    "writesRefusedByBackPressure" : 50
+  },
+  "consumerSide" : {
+    "applied" : 17,
+    "deadLetteredByConsumer" : 1,
+    "deliveriesHandled" : 18,
+    "duplicateApplies" : 0,
+    "duplicatesSkipped" : 8,
+    "events" : 18,
+    "naiveOutOfOrderApplies" : 13,
+    "outOfOrderApplies" : 0,
+    "parkedBecauseEarly" : 5
+  },
+  "lostAcks" : {
+    "acksLost" : 3,
+    "brokerAccepted" : 15,
+    "brokerDuplicates" : 3,
+    "consumerApplied" : 12,
+    "consumerDuplicatesSkipped" : 3,
+    "duplicateApplies" : 0,
+    "events" : 12
+  },
+  "poisonMessage" : {
+    "broker" : [ "evt-1 o-1#1 by relay-1", "evt-4 o-3#1 by relay-1", "evt-2 o-2#1 by relay-1", "evt-3 o-2#2 by relay-1" ],
+    "consumerApplied" : 3,
+    "consumerMarkers" : 1,
+    "dlqRows" : 1,
+    "firstPoll" : {
+      "deadLettered" : 1,
+      "markedSent" : 2,
+      "released" : 1
+    },
+    "outOfOrderApplies" : 0,
+    "secondPoll" : {
+      "markedSent" : 2
+    }
+  }
+}

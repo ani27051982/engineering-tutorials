@@ -1,0 +1,172 @@
+[
+  {
+    "case": "503 Service Unavailable",
+    "method": "GET",
+    "idempotency_key": false,
+    "verdict": "status_503",
+    "retry": true,
+    "retry_after_s": 0,
+    "decision": "retry",
+    "delay_ms": 100
+  },
+  {
+    "case": "503 with Retry-After: 2",
+    "method": "GET",
+    "idempotency_key": false,
+    "verdict": "status_503",
+    "retry": true,
+    "retry_after_s": 2,
+    "decision": "retry",
+    "delay_ms": 2000
+  },
+  {
+    "case": "503 on a POST",
+    "method": "POST",
+    "idempotency_key": false,
+    "verdict": "not_idempotent",
+    "retry": false,
+    "retry_after_s": 0,
+    "decision": "stop: not_idempotent",
+    "delay_ms": 0
+  },
+  {
+    "case": "503 on a POST with Idempotency-Key",
+    "method": "POST",
+    "idempotency_key": true,
+    "verdict": "status_503",
+    "retry": true,
+    "retry_after_s": 0,
+    "decision": "retry",
+    "delay_ms": 100
+  },
+  {
+    "case": "502 Bad Gateway on a PUT",
+    "method": "PUT",
+    "idempotency_key": false,
+    "verdict": "status_502",
+    "retry": true,
+    "retry_after_s": 0,
+    "decision": "retry",
+    "delay_ms": 100
+  },
+  {
+    "case": "504 Gateway Timeout",
+    "method": "GET",
+    "idempotency_key": false,
+    "verdict": "status_504",
+    "retry": true,
+    "retry_after_s": 0,
+    "decision": "retry",
+    "delay_ms": 100
+  },
+  {
+    "case": "429 with Retry-After: 1 on a POST",
+    "method": "POST",
+    "idempotency_key": false,
+    "verdict": "status_429",
+    "retry": true,
+    "retry_after_s": 1,
+    "decision": "retry",
+    "delay_ms": 1000
+  },
+  {
+    "case": "429 with Retry-After as a date 120 s ahead",
+    "method": "GET",
+    "idempotency_key": false,
+    "verdict": "status_429",
+    "retry": true,
+    "retry_after_s": 120,
+    "decision": "stop: retry_after_too_long",
+    "delay_ms": 0
+  },
+  {
+    "case": "503 with X-Retry-Pushback-Ms: -1",
+    "method": "GET",
+    "idempotency_key": false,
+    "verdict": "pushback",
+    "retry": false,
+    "retry_after_s": 0,
+    "decision": "stop: pushback",
+    "delay_ms": 0
+  },
+  {
+    "case": "500 Internal Server Error",
+    "method": "GET",
+    "idempotency_key": false,
+    "verdict": "status_500",
+    "retry": false,
+    "retry_after_s": 0,
+    "decision": "stop: status_500",
+    "delay_ms": 0
+  },
+  {
+    "case": "400 Bad Request",
+    "method": "GET",
+    "idempotency_key": false,
+    "verdict": "status_400",
+    "retry": false,
+    "retry_after_s": 0,
+    "decision": "stop: status_400",
+    "delay_ms": 0
+  },
+  {
+    "case": "404 Not Found",
+    "method": "GET",
+    "idempotency_key": false,
+    "verdict": "status_404",
+    "retry": false,
+    "retry_after_s": 0,
+    "decision": "stop: status_404",
+    "delay_ms": 0
+  },
+  {
+    "case": "connection reset",
+    "method": "GET",
+    "idempotency_key": false,
+    "verdict": "connection_reset",
+    "retry": true,
+    "retry_after_s": 0,
+    "decision": "retry",
+    "delay_ms": 100
+  },
+  {
+    "case": "connection reset on a POST",
+    "method": "POST",
+    "idempotency_key": false,
+    "verdict": "not_idempotent",
+    "retry": false,
+    "retry_after_s": 0,
+    "decision": "stop: not_idempotent",
+    "delay_ms": 0
+  },
+  {
+    "case": "connection refused on a POST",
+    "method": "POST",
+    "idempotency_key": false,
+    "verdict": "connection_refused",
+    "retry": true,
+    "retry_after_s": 0,
+    "decision": "retry",
+    "delay_ms": 100
+  },
+  {
+    "case": "per-try timeout",
+    "method": "GET",
+    "idempotency_key": false,
+    "verdict": "per_try_timeout",
+    "retry": true,
+    "retry_after_s": 0,
+    "decision": "retry",
+    "delay_ms": 100
+  },
+  {
+    "case": "caller cancelled",
+    "method": "GET",
+    "idempotency_key": false,
+    "verdict": "canceled",
+    "retry": false,
+    "retry_after_s": 0,
+    "decision": "stop: canceled",
+    "delay_ms": 0
+  }
+]

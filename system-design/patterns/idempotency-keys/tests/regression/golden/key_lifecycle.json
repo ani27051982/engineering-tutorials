@@ -1,0 +1,119 @@
+{
+  "first_body": "{\"amount\":2500,\"created_at\":1700000000000,\"currency\":\"USD\",\"from_account\":\"acc-1\",\"id\":\"tr_00000001\",\"rail_ref\":\"rail_0000001\",\"reference\":\"invoice-7\",\"status\":\"succeeded\",\"to\":\"ext-alice\"}",
+  "key_bytes": 451,
+  "purged_after_ttl": 4,
+  "replay_identical": true,
+  "steps": [
+    {
+      "balance": 7500,
+      "client": "acme",
+      "error": null,
+      "key": "k1",
+      "payouts": 1,
+      "replayed": false,
+      "status": 201,
+      "step": "first request",
+      "transfer": "tr_00000001"
+    },
+    {
+      "balance": 7500,
+      "client": "acme",
+      "error": null,
+      "key": "k1",
+      "payouts": 1,
+      "replayed": true,
+      "status": 201,
+      "step": "retry, same body (keys in another order)",
+      "transfer": "tr_00000001"
+    },
+    {
+      "balance": 7500,
+      "client": "acme",
+      "error": "idempotency_key_reused",
+      "key": "k1",
+      "payouts": 1,
+      "replayed": false,
+      "status": 422,
+      "step": "same key, amount changed",
+      "transfer": null
+    },
+    {
+      "balance": 7500,
+      "client": "globex",
+      "error": null,
+      "key": "k1",
+      "payouts": 2,
+      "replayed": false,
+      "status": 201,
+      "step": "same key from another client",
+      "transfer": "tr_00000002"
+    },
+    {
+      "balance": 7500,
+      "client": "acme",
+      "error": "insufficient_funds",
+      "key": "k2",
+      "payouts": 2,
+      "replayed": false,
+      "status": 402,
+      "step": "not enough money",
+      "transfer": null
+    },
+    {
+      "balance": 7500,
+      "client": "acme",
+      "error": "insufficient_funds",
+      "key": "k2",
+      "payouts": 2,
+      "replayed": true,
+      "status": 402,
+      "step": "retry of the 402",
+      "transfer": null
+    },
+    {
+      "balance": 7500,
+      "client": "acme",
+      "error": "invalid_request",
+      "key": "k3",
+      "payouts": 2,
+      "replayed": false,
+      "status": 400,
+      "step": "malformed amount",
+      "transfer": null
+    },
+    {
+      "balance": 7400,
+      "client": "acme",
+      "error": null,
+      "key": "k3",
+      "payouts": 3,
+      "replayed": false,
+      "status": 201,
+      "step": "fixed, same key",
+      "transfer": "tr_00000003"
+    },
+    {
+      "balance": 7400,
+      "client": "acme",
+      "error": null,
+      "key": "k1",
+      "payouts": 3,
+      "replayed": true,
+      "status": 201,
+      "step": "retry after the transfer settled",
+      "transfer": "tr_00000001"
+    },
+    {
+      "balance": 4900,
+      "client": "acme",
+      "error": null,
+      "key": "k1",
+      "payouts": 4,
+      "replayed": false,
+      "status": 201,
+      "step": "retry 24 h later (key expired)",
+      "transfer": "tr_00000004"
+    }
+  ],
+  "transfer_now": "settled"
+}

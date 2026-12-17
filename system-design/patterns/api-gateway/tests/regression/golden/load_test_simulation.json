@@ -1,0 +1,558 @@
+{
+  "instances": [
+    {
+      "name": "1 instance",
+      "instances": 1,
+      "requests": 71758,
+      "goodput_rps": 2390,
+      "error_pct": 0.08,
+      "shed_pct": 0,
+      "overhead_p50_ms": 0.834,
+      "overhead_p95_ms": 3.194,
+      "overhead_p99_ms": 4.772,
+      "latency_p50_ms": 2.01,
+      "latency_p99_ms": 52.08,
+      "cache_hit_pct": 86.45,
+      "abuser_sent": 18056,
+      "abuser_allowed_rps": 103.3,
+      "limit_rps": 100,
+      "rate_limit_accuracy": 1.03,
+      "normal_clients_rate_limited": 0,
+      "limiter_store_calls": 0,
+      "healthy_routes_error_pct": 0,
+      "healthy_routes_p99_ms": 23.8,
+      "orders_tries_per_call": 1,
+      "breaker_opens": 0,
+      "lost_to_instance_crash": 0,
+      "routes": {
+        "catalog": {
+          "requests": 28902,
+          "error_pct": 0,
+          "p99_ms": 10.81
+        },
+        "orders": {
+          "requests": 14466,
+          "error_pct": 0.06,
+          "p99_ms": 69.53
+        },
+        "profile": {
+          "requests": 7051,
+          "error_pct": 0.71,
+          "p99_ms": 69.94,
+          "partial_pct": 0.17
+        },
+        "users": {
+          "requests": 21339,
+          "error_pct": 0,
+          "p99_ms": 30.26
+        }
+      }
+    },
+    {
+      "name": "4 instances",
+      "instances": 4,
+      "requests": 72211,
+      "goodput_rps": 2405.5,
+      "error_pct": 0.06,
+      "shed_pct": 0,
+      "overhead_p50_ms": 0.363,
+      "overhead_p95_ms": 1.52,
+      "overhead_p99_ms": 2.354,
+      "latency_p50_ms": 1.23,
+      "latency_p99_ms": 52.17,
+      "cache_hit_pct": 79.4,
+      "abuser_sent": 18032,
+      "abuser_allowed_rps": 104.8,
+      "limit_rps": 100,
+      "rate_limit_accuracy": 1.05,
+      "normal_clients_rate_limited": 0,
+      "limiter_store_calls": 1188,
+      "healthy_routes_error_pct": 0,
+      "healthy_routes_p99_ms": 23.75,
+      "orders_tries_per_call": 1,
+      "breaker_opens": 0,
+      "lost_to_instance_crash": 0,
+      "routes": {
+        "catalog": {
+          "requests": 28806,
+          "error_pct": 0,
+          "p99_ms": 15.21
+        },
+        "orders": {
+          "requests": 14470,
+          "error_pct": 0.05,
+          "p99_ms": 68.8
+        },
+        "profile": {
+          "requests": 7337,
+          "error_pct": 0.53,
+          "p99_ms": 67.38,
+          "partial_pct": 0.22
+        },
+        "users": {
+          "requests": 21598,
+          "error_pct": 0,
+          "p99_ms": 30.11
+        }
+      }
+    },
+    {
+      "name": "4, no connection pool",
+      "instances": 4,
+      "requests": 72097,
+      "goodput_rps": 2401.8,
+      "error_pct": 0.06,
+      "shed_pct": 0,
+      "overhead_p50_ms": 1.071,
+      "overhead_p95_ms": 2.619,
+      "overhead_p99_ms": 3.463,
+      "latency_p50_ms": 1.53,
+      "latency_p99_ms": 53.11,
+      "cache_hit_pct": 79.5,
+      "abuser_sent": 17899,
+      "abuser_allowed_rps": 105,
+      "limit_rps": 100,
+      "rate_limit_accuracy": 1.05,
+      "normal_clients_rate_limited": 0,
+      "limiter_store_calls": 1188,
+      "healthy_routes_error_pct": 0,
+      "healthy_routes_p99_ms": 25.01,
+      "orders_tries_per_call": 1,
+      "breaker_opens": 0,
+      "lost_to_instance_crash": 0,
+      "routes": {
+        "catalog": {
+          "requests": 28797,
+          "error_pct": 0,
+          "p99_ms": 16.18
+        },
+        "orders": {
+          "requests": 14353,
+          "error_pct": 0.04,
+          "p99_ms": 69.63
+        },
+        "profile": {
+          "requests": 7201,
+          "error_pct": 0.5,
+          "p99_ms": 70.89,
+          "partial_pct": 0.25
+        },
+        "users": {
+          "requests": 21746,
+          "error_pct": 0,
+          "p99_ms": 31.88
+        }
+      }
+    },
+    {
+      "name": "4, one crashes at 10 s",
+      "instances": 4,
+      "requests": 72486,
+      "goodput_rps": 2372.9,
+      "error_pct": 1.79,
+      "shed_pct": 0,
+      "overhead_p50_ms": 0.38,
+      "overhead_p95_ms": 1.583,
+      "overhead_p99_ms": 2.402,
+      "latency_p50_ms": 1.3,
+      "latency_p99_ms": 53.09,
+      "cache_hit_pct": 78.97,
+      "abuser_sent": 18089,
+      "abuser_allowed_rps": 104.8,
+      "limit_rps": 100,
+      "rate_limit_accuracy": 1.05,
+      "normal_clients_rate_limited": 0,
+      "limiter_store_calls": 991,
+      "healthy_routes_error_pct": 1.7,
+      "healthy_routes_p99_ms": 24.54,
+      "orders_tries_per_call": 1,
+      "breaker_opens": 0,
+      "lost_to_instance_crash": 1564,
+      "routes": {
+        "catalog": {
+          "requests": 28930,
+          "error_pct": 1.65,
+          "p99_ms": 14.89
+        },
+        "orders": {
+          "requests": 14525,
+          "error_pct": 1.82,
+          "p99_ms": 70.48
+        },
+        "profile": {
+          "requests": 7306,
+          "error_pct": 2.35,
+          "p99_ms": 70.94,
+          "partial_pct": 0.16
+        },
+        "users": {
+          "requests": 21725,
+          "error_pct": 1.77,
+          "p99_ms": 31.01
+        }
+      }
+    }
+  ],
+  "isolation": [
+    {
+      "name": "no timeouts, no breaker",
+      "instances": 4,
+      "requests": 71646,
+      "goodput_rps": 1370.5,
+      "error_pct": 42.62,
+      "shed_pct": 42.58,
+      "overhead_p50_ms": 0.363,
+      "overhead_p95_ms": 1.531,
+      "overhead_p99_ms": 2.321,
+      "latency_p50_ms": 1.55,
+      "latency_p99_ms": 10587.54,
+      "cache_hit_pct": 73.32,
+      "abuser_sent": 17994,
+      "abuser_allowed_rps": 86.3,
+      "limit_rps": 100,
+      "rate_limit_accuracy": 0.86,
+      "normal_clients_rate_limited": 0,
+      "limiter_store_calls": 985,
+      "healthy_routes_error_pct": 42.51,
+      "healthy_routes_p99_ms": 24.88,
+      "orders_tries_per_call": 1,
+      "breaker_opens": 0,
+      "orders_backlog_when_slow_ends": 750,
+      "orders_recovery_s": 1,
+      "lost_to_instance_crash": 0,
+      "routes": {
+        "catalog": {
+          "requests": 28583,
+          "error_pct": 42.38,
+          "p99_ms": 16.9
+        },
+        "orders": {
+          "requests": 14366,
+          "error_pct": 42.72,
+          "p99_ms": 12712.5
+        },
+        "profile": {
+          "requests": 7093,
+          "error_pct": 43.14,
+          "p99_ms": 12668.14,
+          "partial_pct": 0.16
+        },
+        "users": {
+          "requests": 21604,
+          "error_pct": 42.69,
+          "p99_ms": 31.04
+        }
+      }
+    },
+    {
+      "name": "timeouts + retries",
+      "instances": 4,
+      "requests": 72104,
+      "goodput_rps": 1984,
+      "error_pct": 17.45,
+      "shed_pct": 5.41,
+      "overhead_p50_ms": 0.363,
+      "overhead_p95_ms": 1.531,
+      "overhead_p99_ms": 2.334,
+      "latency_p50_ms": 0.9,
+      "latency_p99_ms": 492.85,
+      "cache_hit_pct": 79,
+      "abuser_sent": 17815,
+      "abuser_allowed_rps": 104.8,
+      "limit_rps": 100,
+      "rate_limit_accuracy": 1.05,
+      "normal_clients_rate_limited": 0,
+      "limiter_store_calls": 1184,
+      "healthy_routes_error_pct": 5.36,
+      "healthy_routes_p99_ms": 23.92,
+      "orders_tries_per_call": 1.25,
+      "breaker_opens": 0,
+      "orders_backlog_when_slow_ends": 12760,
+      "orders_recovery_s": 6,
+      "lost_to_instance_crash": 0,
+      "routes": {
+        "catalog": {
+          "requests": 28731,
+          "error_pct": 5.43,
+          "p99_ms": 15.28
+        },
+        "orders": {
+          "requests": 14440,
+          "error_pct": 65.33,
+          "p99_ms": 1837.2
+        },
+        "profile": {
+          "requests": 7329,
+          "error_pct": 6.17,
+          "p99_ms": 252.09,
+          "partial_pct": 63.77
+        },
+        "users": {
+          "requests": 21604,
+          "error_pct": 5.26,
+          "p99_ms": 31.02
+        }
+      }
+    },
+    {
+      "name": "+ breaker + bulkhead",
+      "instances": 4,
+      "requests": 72296,
+      "goodput_rps": 2135.9,
+      "error_pct": 11.37,
+      "shed_pct": 0,
+      "overhead_p50_ms": 0.361,
+      "overhead_p95_ms": 1.523,
+      "overhead_p99_ms": 2.342,
+      "latency_p50_ms": 0.89,
+      "latency_p99_ms": 52.82,
+      "cache_hit_pct": 79.41,
+      "abuser_sent": 18059,
+      "abuser_allowed_rps": 104.8,
+      "limit_rps": 100,
+      "rate_limit_accuracy": 1.05,
+      "normal_clients_rate_limited": 0,
+      "limiter_store_calls": 1187,
+      "healthy_routes_error_pct": 0,
+      "healthy_routes_p99_ms": 23.81,
+      "orders_tries_per_call": 0.44,
+      "breaker_opens": 12,
+      "orders_recovery_s": 5,
+      "lost_to_instance_crash": 0,
+      "routes": {
+        "catalog": {
+          "requests": 28685,
+          "error_pct": 0,
+          "p99_ms": 15.53
+        },
+        "orders": {
+          "requests": 14485,
+          "error_pct": 56.47,
+          "p99_ms": 599.5
+        },
+        "profile": {
+          "requests": 7163,
+          "error_pct": 0.56,
+          "p99_ms": 250.23,
+          "partial_pct": 57.74
+        },
+        "users": {
+          "requests": 21963,
+          "error_pct": 0,
+          "p99_ms": 30
+        }
+      }
+    }
+  ],
+  "rate_limits": [
+    {
+      "name": "1 instance, local",
+      "instances": 1,
+      "requests": 71758,
+      "goodput_rps": 2390,
+      "error_pct": 0.08,
+      "shed_pct": 0,
+      "overhead_p50_ms": 0.834,
+      "overhead_p95_ms": 3.194,
+      "overhead_p99_ms": 4.772,
+      "latency_p50_ms": 2.01,
+      "latency_p99_ms": 52.08,
+      "cache_hit_pct": 86.45,
+      "abuser_sent": 18056,
+      "abuser_allowed_rps": 103.3,
+      "limit_rps": 100,
+      "rate_limit_accuracy": 1.03,
+      "normal_clients_rate_limited": 0,
+      "limiter_store_calls": 0,
+      "healthy_routes_error_pct": 0,
+      "healthy_routes_p99_ms": 23.8,
+      "orders_tries_per_call": 1,
+      "breaker_opens": 0,
+      "lost_to_instance_crash": 0,
+      "routes": {
+        "catalog": {
+          "requests": 28902,
+          "error_pct": 0,
+          "p99_ms": 10.81
+        },
+        "orders": {
+          "requests": 14466,
+          "error_pct": 0.06,
+          "p99_ms": 69.53
+        },
+        "profile": {
+          "requests": 7051,
+          "error_pct": 0.71,
+          "p99_ms": 69.94,
+          "partial_pct": 0.17
+        },
+        "users": {
+          "requests": 21339,
+          "error_pct": 0,
+          "p99_ms": 30.26
+        }
+      }
+    },
+    {
+      "name": "4, local buckets",
+      "instances": 4,
+      "requests": 72211,
+      "goodput_rps": 2405.5,
+      "error_pct": 0.06,
+      "shed_pct": 0,
+      "overhead_p50_ms": 0.363,
+      "overhead_p95_ms": 1.52,
+      "overhead_p99_ms": 2.354,
+      "latency_p50_ms": 1.23,
+      "latency_p99_ms": 52.17,
+      "cache_hit_pct": 79.4,
+      "abuser_sent": 18032,
+      "abuser_allowed_rps": 413.1,
+      "limit_rps": 100,
+      "rate_limit_accuracy": 4.13,
+      "normal_clients_rate_limited": 0,
+      "limiter_store_calls": 0,
+      "healthy_routes_error_pct": 0,
+      "healthy_routes_p99_ms": 23.75,
+      "orders_tries_per_call": 1,
+      "breaker_opens": 0,
+      "lost_to_instance_crash": 0,
+      "routes": {
+        "catalog": {
+          "requests": 28806,
+          "error_pct": 0,
+          "p99_ms": 15.21
+        },
+        "orders": {
+          "requests": 14470,
+          "error_pct": 0.05,
+          "p99_ms": 68.8
+        },
+        "profile": {
+          "requests": 7337,
+          "error_pct": 0.53,
+          "p99_ms": 67.38,
+          "partial_pct": 0.22
+        },
+        "users": {
+          "requests": 21598,
+          "error_pct": 0,
+          "p99_ms": 30.11
+        }
+      }
+    },
+    {
+      "name": "4, synced every 100 ms",
+      "instances": 4,
+      "requests": 72211,
+      "goodput_rps": 2405.5,
+      "error_pct": 0.06,
+      "shed_pct": 0,
+      "overhead_p50_ms": 0.363,
+      "overhead_p95_ms": 1.52,
+      "overhead_p99_ms": 2.354,
+      "latency_p50_ms": 1.23,
+      "latency_p99_ms": 52.17,
+      "cache_hit_pct": 79.4,
+      "abuser_sent": 18032,
+      "abuser_allowed_rps": 104.8,
+      "limit_rps": 100,
+      "rate_limit_accuracy": 1.05,
+      "normal_clients_rate_limited": 0,
+      "limiter_store_calls": 1188,
+      "healthy_routes_error_pct": 0,
+      "healthy_routes_p99_ms": 23.75,
+      "orders_tries_per_call": 1,
+      "breaker_opens": 0,
+      "lost_to_instance_crash": 0,
+      "routes": {
+        "catalog": {
+          "requests": 28806,
+          "error_pct": 0,
+          "p99_ms": 15.21
+        },
+        "orders": {
+          "requests": 14470,
+          "error_pct": 0.05,
+          "p99_ms": 68.8
+        },
+        "profile": {
+          "requests": 7337,
+          "error_pct": 0.53,
+          "p99_ms": 67.38,
+          "partial_pct": 0.22
+        },
+        "users": {
+          "requests": 21598,
+          "error_pct": 0,
+          "p99_ms": 30.11
+        }
+      }
+    },
+    {
+      "name": "4, central counter",
+      "instances": 4,
+      "requests": 71791,
+      "goodput_rps": 2392,
+      "error_pct": 0.04,
+      "shed_pct": 0,
+      "overhead_p50_ms": 0.863,
+      "overhead_p95_ms": 2.043,
+      "overhead_p99_ms": 2.867,
+      "latency_p50_ms": 1.72,
+      "latency_p99_ms": 53.34,
+      "cache_hit_pct": 79.44,
+      "abuser_sent": 18128,
+      "abuser_allowed_rps": 103.3,
+      "limit_rps": 100,
+      "rate_limit_accuracy": 1.03,
+      "normal_clients_rate_limited": 0,
+      "limiter_store_calls": 89919,
+      "healthy_routes_error_pct": 0,
+      "healthy_routes_p99_ms": 24.06,
+      "orders_tries_per_call": 1,
+      "breaker_opens": 0,
+      "lost_to_instance_crash": 0,
+      "routes": {
+        "catalog": {
+          "requests": 28798,
+          "error_pct": 0,
+          "p99_ms": 15.65
+        },
+        "orders": {
+          "requests": 14410,
+          "error_pct": 0.05,
+          "p99_ms": 69.29
+        },
+        "profile": {
+          "requests": 7120,
+          "error_pct": 0.35,
+          "p99_ms": 72.16,
+          "partial_pct": 0.17
+        },
+        "users": {
+          "requests": 21463,
+          "error_pct": 0,
+          "p99_ms": 29.8
+        }
+      }
+    }
+  ],
+  "workload": {
+    "abuser_connections": 64,
+    "abuser_rps": 600,
+    "central_rtt_ms": 0.5,
+    "clients": 2000,
+    "cores_per_instance": 2,
+    "detect_after_s": 2,
+    "duration_s": 30,
+    "gateway_cpu_ms": 0.5,
+    "handshake_ms": 1,
+    "limit_burst": 100,
+    "limit_rps": 100,
+    "max_inflight_per_instance": 200,
+    "normal_rps": 2400,
+    "route_mix": "40% GET catalog, 25% GET user, 15% GET orders, 10% GET profile (users + orders), 5% PUT user, 5% POST orders",
+    "slow_orders": "mean 800 ms instead of 15 ms from 5 s to 20 s (isolation table only)"
+  }
+}

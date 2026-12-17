@@ -1,0 +1,136 @@
+{
+  "fencing": {
+    "fenced_total": 1,
+    "payouts": 1,
+    "retry_status": 201,
+    "retry_token": 2,
+    "stalled_request_on_wake": "fenced (LeaseLost)",
+    "stalled_token": 1
+  },
+  "rail_without_downstream_key": {
+    "payouts": 2,
+    "rail_calls": 2
+  },
+  "rows": [
+    {
+      "balance": 7500,
+      "crash": "before_transfer_created",
+      "final_replayed": false,
+      "final_status": 201,
+      "finisher": "client retry",
+      "left_at": "started",
+      "payouts": 1,
+      "rail_calls": 1,
+      "rail_deduped": 0,
+      "retry_within_lease": 409,
+      "worker_finished": []
+    },
+    {
+      "balance": 7500,
+      "crash": "before_transfer_created",
+      "final_replayed": true,
+      "final_status": 201,
+      "finisher": "recovery worker",
+      "left_at": "started",
+      "payouts": 1,
+      "rail_calls": 1,
+      "rail_deduped": 0,
+      "retry_within_lease": 409,
+      "worker_finished": [
+        "started"
+      ]
+    },
+    {
+      "balance": 7500,
+      "crash": "before_rail_call",
+      "final_replayed": false,
+      "final_status": 201,
+      "finisher": "client retry",
+      "left_at": "transfer_created",
+      "payouts": 1,
+      "rail_calls": 1,
+      "rail_deduped": 0,
+      "retry_within_lease": 409,
+      "worker_finished": []
+    },
+    {
+      "balance": 7500,
+      "crash": "before_rail_call",
+      "final_replayed": true,
+      "final_status": 201,
+      "finisher": "recovery worker",
+      "left_at": "transfer_created",
+      "payouts": 1,
+      "rail_calls": 1,
+      "rail_deduped": 0,
+      "retry_within_lease": 409,
+      "worker_finished": [
+        "transfer_created"
+      ]
+    },
+    {
+      "balance": 7500,
+      "crash": "before_rail_sent",
+      "final_replayed": false,
+      "final_status": 201,
+      "finisher": "client retry",
+      "left_at": "transfer_created",
+      "payouts": 1,
+      "rail_calls": 2,
+      "rail_deduped": 1,
+      "retry_within_lease": 409,
+      "worker_finished": []
+    },
+    {
+      "balance": 7500,
+      "crash": "before_rail_sent",
+      "final_replayed": true,
+      "final_status": 201,
+      "finisher": "recovery worker",
+      "left_at": "transfer_created",
+      "payouts": 1,
+      "rail_calls": 2,
+      "rail_deduped": 1,
+      "retry_within_lease": 409,
+      "worker_finished": [
+        "transfer_created"
+      ]
+    },
+    {
+      "balance": 7500,
+      "crash": "before_finished",
+      "final_replayed": false,
+      "final_status": 201,
+      "finisher": "client retry",
+      "left_at": "rail_sent",
+      "payouts": 1,
+      "rail_calls": 1,
+      "rail_deduped": 0,
+      "retry_within_lease": 409,
+      "worker_finished": []
+    },
+    {
+      "balance": 7500,
+      "crash": "before_finished",
+      "final_replayed": true,
+      "final_status": 201,
+      "finisher": "recovery worker",
+      "left_at": "rail_sent",
+      "payouts": 1,
+      "rail_calls": 1,
+      "rail_deduped": 0,
+      "retry_within_lease": 409,
+      "worker_finished": [
+        "rail_sent"
+      ]
+    }
+  ],
+  "transient_rail_failure": {
+    "first": 503,
+    "left_at": "transfer_created",
+    "payouts": 1,
+    "retry": 201,
+    "retry_replayed": false,
+    "transfers": 1
+  }
+}

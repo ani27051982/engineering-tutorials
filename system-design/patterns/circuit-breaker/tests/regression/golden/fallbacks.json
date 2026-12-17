@@ -1,0 +1,70 @@
+{
+  "max_stale_s": 60,
+  "rows": [
+    {
+      "at_s": 0,
+      "route": "price sku-1",
+      "source": "primary",
+      "value": "1999",
+      "note": "dependency healthy, value cached"
+    },
+    {
+      "at_s": 5,
+      "route": "price sku-1",
+      "source": "cache",
+      "value": "1999",
+      "age_s": 5,
+      "note": "breaker open, cached value is still true"
+    },
+    {
+      "at_s": 10,
+      "route": "price sku-1",
+      "source": "cache",
+      "value": "1999",
+      "age_s": 10,
+      "note": "price changed to 2499 at the dependency: stale read"
+    },
+    {
+      "at_s": 10,
+      "route": "price sku-2",
+      "source": "none",
+      "value": "error: breaker open, 503 to the caller",
+      "note": "never cached and no safe default: the caller gets an error"
+    },
+    {
+      "at_s": 61,
+      "route": "price sku-1",
+      "source": "none",
+      "value": "error: breaker open, 503 to the caller",
+      "note": "cached value older than 60 s: refused"
+    },
+    {
+      "at_s": 61,
+      "route": "price missing-9",
+      "source": "none",
+      "value": "error: 404 not found",
+      "note": "404 is not a failure and is never replaced by a fallback"
+    },
+    {
+      "at_s": 61,
+      "route": "price sku-1",
+      "source": "primary",
+      "value": "2499",
+      "note": "dependency back: fresh value replaces the cache"
+    },
+    {
+      "at_s": 61,
+      "route": "stock sku-1",
+      "source": "default",
+      "value": "unknown (confirmed at checkout)",
+      "note": "a fixed safe answer"
+    },
+    {
+      "at_s": 61,
+      "route": "recommendations alice",
+      "source": "degraded",
+      "value": "popular: sku-1, sku-2, sku-3",
+      "note": "worse, but useful"
+    }
+  ]
+}

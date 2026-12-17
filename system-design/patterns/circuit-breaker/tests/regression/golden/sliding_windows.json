@@ -1,0 +1,54 @@
+{
+  "high_traffic": {
+    "count_window_last_50_opens_after_s": 0.025,
+    "time_window_10s_opens_after_s": 5,
+    "traffic": "1,000 calls/s, healthy for 10 s, then 100% failures; threshold 50%"
+  },
+  "low_traffic": {
+    "rows": [
+      {
+        "at_s": 1,
+        "count_window_calls": 10,
+        "count_window_failure_pct": 100,
+        "time_window_calls": 10,
+        "time_window_failure_pct": 100
+      },
+      {
+        "at_s": 5,
+        "count_window_calls": 12,
+        "count_window_failure_pct": 83.33,
+        "time_window_calls": 12,
+        "time_window_failure_pct": 83.33
+      },
+      {
+        "at_s": 10,
+        "count_window_calls": 15,
+        "count_window_failure_pct": 66.67,
+        "time_window_calls": 5,
+        "time_window_failure_pct": 0
+      },
+      {
+        "at_s": 15,
+        "count_window_calls": 17,
+        "count_window_failure_pct": 58.82,
+        "time_window_calls": 5,
+        "time_window_failure_pct": 0
+      },
+      {
+        "at_s": 30,
+        "count_window_calls": 20,
+        "count_window_failure_pct": 25,
+        "time_window_calls": 5,
+        "time_window_failure_pct": 0
+      },
+      {
+        "at_s": 60,
+        "count_window_calls": 20,
+        "count_window_failure_pct": 0,
+        "time_window_calls": 5,
+        "time_window_failure_pct": 0
+      }
+    ],
+    "traffic": "10 failures in the first second, then 1 success every 2 s"
+  }
+}

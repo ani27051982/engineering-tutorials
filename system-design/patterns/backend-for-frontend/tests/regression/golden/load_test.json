@@ -1,0 +1,268 @@
+{
+  "workload": {
+    "seed": 42,
+    "durationSec": 30,
+    "products": 2000,
+    "users": 5000,
+    "screensPerSec": {
+      "mobile": 60,
+      "web": 40
+    },
+    "productScreenShare": 0.5,
+    "secondPageShare": 0.2,
+    "zipfS": 1.1,
+    "links": {
+      "mobile": {
+        "rttMs": 120,
+        "bytesPerMs": 500,
+        "headerBytes": 400
+      },
+      "web": {
+        "rttMs": 40,
+        "bytesPerMs": 6250,
+        "headerBytes": 400
+      },
+      "dc": {
+        "rttMs": 1,
+        "bytesPerMs": 125000,
+        "headerBytes": 400
+      }
+    },
+    "services": {
+      "catalog": {
+        "baseMs": 6,
+        "perKeyMs": 0.05,
+        "tailMs": 3,
+        "workers": 64,
+        "failRate": 0.003
+      },
+      "pricing": {
+        "baseMs": 2,
+        "perKeyMs": 0.02,
+        "tailMs": 1,
+        "workers": 64,
+        "failRate": 0.003
+      },
+      "reviews": {
+        "baseMs": 5,
+        "perKeyMs": 0.05,
+        "tailMs": 3,
+        "workers": 64,
+        "failRate": 0
+      },
+      "recommendations": {
+        "baseMs": 25,
+        "perKeyMs": 0.2,
+        "tailMs": 15,
+        "workers": 64,
+        "failRate": 0,
+        "slowShare": 0.08,
+        "slowMinMs": 300,
+        "slowMaxMs": 2500
+      }
+    },
+    "screens": 2916
+  },
+  "results": [
+    {
+      "config": "direct",
+      "client": "mobile",
+      "screens": 1774,
+      "roundTripsPerScreen": 6.46,
+      "bytesPerScreen": 16155,
+      "p50Ms": 298.7,
+      "p95Ms": 1354.3,
+      "p99Ms": 2566.8,
+      "downstreamCallsPerScreen": 6.45,
+      "partialPct": 0,
+      "errorPct": 0.9,
+      "retries": 0
+    },
+    {
+      "config": "direct",
+      "client": "web",
+      "screens": 1142,
+      "roundTripsPerScreen": 7.42,
+      "bytesPerScreen": 39356,
+      "p50Ms": 132.3,
+      "p95Ms": 1177.4,
+      "p99Ms": 2484.3,
+      "downstreamCallsPerScreen": 7.41,
+      "partialPct": 0,
+      "errorPct": 1.3,
+      "retries": 0
+    },
+    {
+      "config": "gateway",
+      "client": "mobile",
+      "screens": 1774,
+      "roundTripsPerScreen": 1,
+      "bytesPerScreen": 35824,
+      "p50Ms": 268.4,
+      "p95Ms": 1121,
+      "p99Ms": 1121,
+      "downstreamCallsPerScreen": 6.34,
+      "partialPct": 0,
+      "errorPct": 6.9,
+      "retries": 0
+    },
+    {
+      "config": "gateway",
+      "client": "web",
+      "screens": 1142,
+      "roundTripsPerScreen": 1,
+      "bytesPerScreen": 36385,
+      "p50Ms": 98.8,
+      "p95Ms": 1040.1,
+      "p99Ms": 1040.1,
+      "downstreamCallsPerScreen": 6.35,
+      "partialPct": 0,
+      "errorPct": 6.2,
+      "retries": 0
+    },
+    {
+      "config": "bff-naive",
+      "client": "mobile",
+      "screens": 1774,
+      "roundTripsPerScreen": 1,
+      "bytesPerScreen": 1661,
+      "p50Ms": 176.5,
+      "p95Ms": 273.6,
+      "p99Ms": 273.6,
+      "downstreamCallsPerScreen": 20.63,
+      "partialPct": 8.9,
+      "errorPct": 0,
+      "retries": 81
+    },
+    {
+      "config": "bff-naive",
+      "client": "web",
+      "screens": 1142,
+      "roundTripsPerScreen": 1,
+      "bytesPerScreen": 12525,
+      "p50Ms": 100.4,
+      "p95Ms": 240.7,
+      "p99Ms": 241.8,
+      "downstreamCallsPerScreen": 60.51,
+      "partialPct": 7.4,
+      "errorPct": 0,
+      "retries": 110
+    },
+    {
+      "config": "bff",
+      "client": "mobile",
+      "screens": 1774,
+      "roundTripsPerScreen": 1,
+      "bytesPerScreen": 1672,
+      "p50Ms": 166.8,
+      "p95Ms": 271.5,
+      "p99Ms": 273.6,
+      "downstreamCallsPerScreen": 3.05,
+      "partialPct": 6.3,
+      "errorPct": 0,
+      "retries": 12
+    },
+    {
+      "config": "bff",
+      "client": "web",
+      "screens": 1142,
+      "roundTripsPerScreen": 1,
+      "bytesPerScreen": 12625,
+      "p50Ms": 88.5,
+      "p95Ms": 240.6,
+      "p99Ms": 241.8,
+      "downstreamCallsPerScreen": 3.92,
+      "partialPct": 5.6,
+      "errorPct": 0,
+      "retries": 6
+    }
+  ],
+  "downstream": {
+    "direct": {
+      "catalog": {
+        "calls": 5832,
+        "keys": 23716
+      },
+      "pricing": {
+        "calls": 5827,
+        "keys": 44376
+      },
+      "recommendations": {
+        "calls": 2916,
+        "keys": 2916
+      },
+      "reviews": {
+        "calls": 5539,
+        "keys": 38766
+      }
+    },
+    "gateway": {
+      "catalog": {
+        "calls": 5658,
+        "keys": 35820
+      },
+      "pricing": {
+        "calls": 4228,
+        "keys": 66369
+      },
+      "recommendations": {
+        "calls": 2916,
+        "keys": 2916
+      },
+      "reviews": {
+        "calls": 5714,
+        "keys": 67855
+      }
+    },
+    "bff-naive": {
+      "catalog": {
+        "calls": 22137,
+        "keys": 22137
+      },
+      "pricing": {
+        "calls": 42866,
+        "keys": 42866
+      },
+      "recommendations": {
+        "calls": 2916,
+        "keys": 2916
+      },
+      "reviews": {
+        "calls": 37783,
+        "keys": 37783
+      }
+    },
+    "bff": {
+      "catalog": {
+        "calls": 2495,
+        "keys": 10009
+      },
+      "pricing": {
+        "calls": 3069,
+        "keys": 17232
+      },
+      "recommendations": {
+        "calls": 2106,
+        "keys": 2106
+      },
+      "reviews": {
+        "calls": 2218,
+        "keys": 7483
+      }
+    }
+  },
+  "keys": {
+    "bff-naive": {
+      "request_cache": 123,
+      "shared_cache": 0,
+      "coalesced": 0,
+      "fetched": 105511
+    },
+    "bff": {
+      "request_cache": 134,
+      "shared_cache": 69501,
+      "coalesced": 390,
+      "fetched": 36741
+    }
+  }
+}

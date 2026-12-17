@@ -15,6 +15,9 @@ on:
       - "system-design/distributed-cache/**"
       - "system-design/leader-election/**"
       - "system-design/web-crawler/**"
+      - "system-design/patterns/circuit-breaker/**"
+      - "system-design/patterns/retry-backoff/**"
+      - "system-design/patterns/api-gateway/**"
   pull_request:
     paths:
       - "dsa/go/**"
@@ -28,6 +31,9 @@ on:
       - "system-design/distributed-cache/**"
       - "system-design/leader-election/**"
       - "system-design/web-crawler/**"
+      - "system-design/patterns/circuit-breaker/**"
+      - "system-design/patterns/retry-backoff/**"
+      - "system-design/patterns/api-gateway/**"
   workflow_dispatch:
 
 permissions:
@@ -49,6 +55,9 @@ jobs:
           - system-design/distributed-cache
           - system-design/leader-election
           - system-design/web-crawler
+          - system-design/patterns/circuit-breaker
+          - system-design/patterns/retry-backoff
+          - system-design/patterns/api-gateway
     defaults:
       run:
         working-directory: ${{ matrix.project }}

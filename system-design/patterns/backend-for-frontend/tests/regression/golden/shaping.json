@@ -1,0 +1,145 @@
+{
+  "rows": [
+    {
+      "client": "mobile BFF v2",
+      "screen": "home",
+      "status": 200,
+      "bytes": 1823,
+      "items": 10,
+      "fieldsPerCard": 6,
+      "pagination": "cursor",
+      "roundTrips": 1
+    },
+    {
+      "client": "mobile BFF v1",
+      "screen": "home",
+      "status": 200,
+      "bytes": 2341,
+      "items": 20,
+      "fieldsPerCard": 4,
+      "pagination": "page number",
+      "roundTrips": 1
+    },
+    {
+      "client": "web BFF",
+      "screen": "home",
+      "status": 200,
+      "bytes": 16450,
+      "items": 24,
+      "fieldsPerCard": 8,
+      "pagination": "page number + totals",
+      "roundTrips": 1
+    },
+    {
+      "client": "generic gateway",
+      "screen": "home",
+      "status": 200,
+      "bytes": 53139,
+      "items": 24,
+      "fieldsPerCard": 18,
+      "pagination": "page number",
+      "roundTrips": 1
+    },
+    {
+      "client": "mobile app, no BFF",
+      "screen": "home",
+      "status": 200,
+      "bytes": 19579,
+      "items": 10,
+      "fieldsPerCard": 18,
+      "pagination": "offset",
+      "roundTrips": 6
+    },
+    {
+      "client": "mobile BFF v2",
+      "screen": "product",
+      "status": 200,
+      "bytes": 818,
+      "roundTrips": 1
+    },
+    {
+      "client": "web BFF",
+      "screen": "product",
+      "status": 200,
+      "bytes": 9185,
+      "roundTrips": 1
+    },
+    {
+      "client": "generic gateway",
+      "screen": "product",
+      "status": 200,
+      "bytes": 24502,
+      "roundTrips": 1
+    },
+    {
+      "client": "mobile app, no BFF",
+      "screen": "product",
+      "status": 200,
+      "bytes": 7534,
+      "roundTrips": 7
+    }
+  ],
+  "mobileCard": {
+    "id": "p0001",
+    "name": "Wingtip Warm Shoe",
+    "price": "$115.01",
+    "off": 20,
+    "thumb": "https://img.example.com/p0001/1.jpg?w=200",
+    "rating": 4
+  },
+  "webCard": {
+    "id": "p0001",
+    "name": "Wingtip Warm Shoe",
+    "brand": "Wingtip",
+    "blurb": "Travel oak recycled recycled leather qui...",
+    "price": {
+      "amount": "$115.01",
+      "was": "$143.49",
+      "discountPct": 20
+    },
+    "images": {
+      "card": "https://img.example.com/p0001/1.jpg?w=400",
+      "zoom": "https://img.example.com/p0001/1.jpg?w=1200"
+    },
+    "rating": {
+      "average": 4,
+      "count": 171
+    },
+    "badges": [
+      "sale"
+    ]
+  },
+  "rawProductFields": [
+    "id",
+    "sku",
+    "name",
+    "brand",
+    "category",
+    "status",
+    "description",
+    "images",
+    "specs",
+    "tags",
+    "weightGrams",
+    "dimensionsMm",
+    "supplierId",
+    "warehouse",
+    "createdAt",
+    "updatedAt"
+  ],
+  "mobileProduct": {
+    "id": "p0042",
+    "name": "Northwind Warm Headphones",
+    "price": "$26.99",
+    "image": "https://img.example.com/p0042/1.jpg?w=750",
+    "inStock": true,
+    "rating": 3.9,
+    "reviews": 47,
+    "topReview": {
+      "stars": 4,
+      "text": "Travel ceramic breathable cush..."
+    },
+    "similar": 4
+  },
+  "mobileNextCursor": "eyJvIjoxMH0"
+}

@@ -1,0 +1,98 @@
+{
+  "versions": {
+    "v1": {
+      "card": {
+        "id": "p0001",
+        "title": "Wingtip Warm Shoe",
+        "priceCents": 11501,
+        "imageUrl": "https://img.example.com/p0001/1.jpg"
+      },
+      "perPage": 20,
+      "bytes": 2341
+    },
+    "v2": {
+      "card": {
+        "id": "p0001",
+        "name": "Wingtip Warm Shoe",
+        "price": "$115.01",
+        "off": 20,
+        "thumb": "https://img.example.com/p0001/1.jpg?w=200",
+        "rating": 4
+      },
+      "perPage": 10,
+      "bytes": 1823
+    }
+  },
+  "contracts": {
+    "providerVerification": [
+      {
+        "contract": "catalog.list",
+        "violations": 0
+      },
+      {
+        "contract": "catalog.getMany",
+        "violations": 0
+      },
+      {
+        "contract": "pricing.getMany",
+        "violations": 0
+      },
+      {
+        "contract": "reviews.summaries",
+        "violations": 0
+      },
+      {
+        "contract": "reviews.list",
+        "violations": 0
+      },
+      {
+        "contract": "recommendations.forUser",
+        "violations": 0
+      },
+      {
+        "contract": "recommendations.similar",
+        "violations": 0
+      }
+    ],
+    "renamedField": {
+      "contract": "pricing.getMany",
+      "violations": [
+        "items[0].amountCents is missing"
+      ]
+    },
+    "atRuntime": {
+      "status": 502,
+      "error": "pricing: pricing.getMany broke its contract: items[0].amountCents is missing"
+    }
+  },
+  "duplication": {
+    "products": 2000,
+    "discounted": 656,
+    "options": [
+      {
+        "option": "copy of the rule in each BFF",
+        "disagreeing": 345,
+        "deploysPerRuleChange": 2,
+        "note": "mobile rounded down, web rounded half up"
+      },
+      {
+        "option": "shared library (both on the same version)",
+        "disagreeing": 0,
+        "deploysPerRuleChange": 2,
+        "note": "@shop/bff-display 1.5.0"
+      },
+      {
+        "option": "shared library during a rollout (1.4 vs 1.5)",
+        "disagreeing": 345,
+        "deploysPerRuleChange": 2,
+        "note": "until the second BFF redeploys"
+      },
+      {
+        "option": "rule in the pricing service (a discountPct field)",
+        "disagreeing": 0,
+        "deploysPerRuleChange": 1,
+        "note": "one more field in the contract"
+      }
+    ]
+  }
+}

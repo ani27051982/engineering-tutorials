@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="960" viewBox="0 0 1800 960" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Circuit breaker: one product API instance and its dependency">
+<title>Circuit breaker: one product API instance and its dependency</title>
+<rect x="0" y="0" width="1800" height="960" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Circuit breaker: one product API instance and its dependency</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">patterns/circuit-breaker/ (Go, standard library). Each client instance has its own breakers; the load balancer ejects bad hosts.</text>
+<rect x="30" y="300" width="220" height="130" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="140" y="345.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Callers</text>
+<text x="140" y="373.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">web, mobile,</text>
+<text x="140" y="400.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">other services</text>
+<rect x="300" y="140" width="1020" height="720" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="318" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Product API instance (service.go), one of N</text>
+<rect x="330" y="190" width="460" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="560" y="225.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP handler</text>
+<text x="560" y="253.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /price, /stock, /recommendations</text>
+<text x="560" y="280.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">request id, one JSON log line</text>
+<rect x="840" y="190" width="450" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1065" y="225.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Fallback chain (fallback.go)</text>
+<text x="1065" y="253.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">cache (max 5 min stale) -&gt; degraded</text>
+<text x="1065" y="280.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">-&gt; default -&gt; error</text>
+<rect x="330" y="360" width="960" height="100" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="810" y="404" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Caller (retry.go): retry loop outside, retry budget 10%</text>
+<text x="810" y="432" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">for each attempt: breaker.Acquire -&gt; call with per-attempt timeout -&gt; permit.Done(err)</text>
+<rect x="330" y="510" width="960" height="180" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="348" y="537" font-size="18" fill="#0d9488" font-weight="bold" xml:space="preserve">Breaker group (group.go): one breaker per host + method + route template</text>
+<rect x="355" y="555" width="290" height="115" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="500" y="594.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /price/{sku}</text>
+<text x="500" y="619.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">open</text>
+<text x="500" y="643.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">window + thresholds</text>
+<rect x="667" y="555" width="290" height="115" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="812" y="594.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /stock/{sku}</text>
+<text x="812" y="619.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">closed</text>
+<text x="812" y="643.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">window + thresholds</text>
+<rect x="979" y="555" width="290" height="115" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1124" y="594.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /recs/{user}</text>
+<text x="1124" y="619.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">half-open</text>
+<text x="1124" y="643.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">window + thresholds</text>
+<rect x="330" y="730" width="460" height="100" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="560" y="774.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /metrics, GET /breakers</text>
+<text x="560" y="799.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">state gauges, calls, transitions, p50/p95/p99</text>
+<rect x="840" y="730" width="450" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1065" y="762.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Clock (clock.go)</text>
+<text x="1065" y="787.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">wall clock in production,</text>
+<text x="1065" y="811.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">manual clock in tests and sim</text>
+<rect x="1370" y="140" width="410" height="720" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="1388" y="168" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Dependency (fake: downstream.go)</text>
+<rect x="1395" y="190" width="360" height="140" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1575" y="242.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Load balancer / sidecar</text>
+<text x="1575" y="267.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">outlier ejection (outlier.go):</text>
+<text x="1575" y="291.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">5 x 5xx -&gt; out 30 s x n</text>
+<rect x="1430" y="420" width="290" height="100" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1575" y="464" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">host-1</text>
+<text x="1575" y="489" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">healthy</text>
+<rect x="1430" y="550" width="290" height="100" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1575" y="594" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">host-2</text>
+<text x="1575" y="619" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">healthy</text>
+<rect x="1430" y="680" width="290" height="100" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1575" y="724" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">host-3</text>
+<text x="1575" y="749" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">ejected</text>
+<polyline points="250,330 323.1,252.3" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="330,245 324.7,260.1 315.2,251.2" fill="#646e7d"/>
+<rect x="246" y="257" width="58.1" height="26" rx="6" fill="#ffffff"/>
+<text x="275" y="276" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">HTTP</text>
+<polyline points="790,245 830,245" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="840,245 825.4,251.5 825.4,238.5" fill="#646e7d"/>
+<polyline points="1065,300 1065,350" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1065,360 1058.5,345.4 1071.5,345.4" fill="#646e7d"/>
+<rect x="1090.5" y="317" width="119.1" height="26" rx="6" fill="#ffffff"/>
+<text x="1150" y="336" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">primary call</text>
+<polyline points="560,460 560,500" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="560,510 553.5,495.4 566.5,495.4" fill="#646e7d"/>
+<polyline points="1200,555 1200,470" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1200,460 1206.5,474.6 1193.5,474.6" fill="#646e7d"/>
+<rect x="915.7" y="474.5" width="248.5" height="23" rx="6" fill="#ffffff"/>
+<text x="1040" y="491.5" font-size="16" fill="#dc2626" text-anchor="middle" xml:space="preserve">rejected: ErrOpen, not retried</text>
+<polyline points="1290,410 1340,410 1340,260 1385,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1395,260 1380.4,266.5 1380.4,253.5" fill="#646e7d"/>
+<rect x="1297.9" y="317" width="84.2" height="26" rx="6" fill="#ffffff"/>
+<text x="1340" y="336" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">attempt</text>
+<polyline points="1575,330 1575,360 1410,360 1410,470 1420,470" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1430,470 1415.4,476.5 1415.4,463.5" fill="#646e7d"/>
+<polyline points="1575,330 1575,360 1410,360 1410,600 1420,600" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1430,600 1415.4,606.5 1415.4,593.5" fill="#646e7d"/>
+<polyline points="1575,330 1575,360 1410,360 1410,730 1420,730" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1430,730 1415.4,736.5 1415.4,723.5" fill="#646e7d"/>
+<polyline points="500,670 500,720" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="500,730 493.5,715.4 506.5,715.4" fill="#646e7d"/>
+<text x="1400" y="820" font-size="16" fill="#4b5563" xml:space="preserve">The real service calls the fake one over</text>
+<text x="1400" y="843" font-size="16" fill="#4b5563" xml:space="preserve">loopback HTTP; tests bind port 0.</text>
+<rect x="20" y="896" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="926" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="909" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="926" font-size="18" fill="#4b5563" xml:space="preserve">request path</text>
+<rect x="327.5" y="909" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="369.5" y="926" font-size="18" fill="#4b5563" xml:space="preserve">fallback</text>
+<rect x="469.7" y="909" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="511.7" y="926" font-size="18" fill="#4b5563" xml:space="preserve">retries</text>
+<rect x="599.7" y="909" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="641.7" y="926" font-size="18" fill="#4b5563" xml:space="preserve">closed / metrics</text>
+<rect x="814.3" y="909" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="856.3" y="926" font-size="18" fill="#4b5563" xml:space="preserve">open / ejected</text>
+<polyline points="1015.4,920 1051.4,920" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1061.4,920 1046.7,926.5 1046.7,913.5" fill="#646e7d"/>
+<text x="1073.4" y="926" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1134.3,920 1170.3,920" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1180.3,920 1165.7,926.5 1165.7,913.5" fill="#646e7d"/>
+<text x="1192.3" y="926" font-size="18" fill="#4b5563" xml:space="preserve">state read</text>
+</svg>

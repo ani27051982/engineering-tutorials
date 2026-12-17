@@ -1,0 +1,74 @@
+{
+  "cold_dead_shard": "s2",
+  "hot_key_share_pct": 16.3,
+  "hot_shard": "s1",
+  "keys": 2000,
+  "keys_moved_adding_5th": 435,
+  "keys_moved_removing_shard": 471,
+  "requests": 20000,
+  "rows": [
+    {
+      "name": "one shared budget, dead shard is cold",
+      "dead_shard": "s2",
+      "dead_shard_traffic_pct": 19.86,
+      "healthy_shard_success_pct": 98.2,
+      "overall_success_pct": 78.7,
+      "retries_spent_on_dead_shard": 1825,
+      "retries_on_healthy_shards": 174,
+      "retries_denied_on_healthy_shards": 288,
+      "attempts_per_request": 1.1
+    },
+    {
+      "name": "budget per shard, dead shard is cold",
+      "dead_shard": "s2",
+      "dead_shard_traffic_pct": 19.86,
+      "healthy_shard_success_pct": 99.99,
+      "overall_success_pct": 80.14,
+      "retries_spent_on_dead_shard": 397,
+      "retries_on_healthy_shards": 476,
+      "retries_denied_on_healthy_shards": 1,
+      "attempts_per_request": 1.04
+    },
+    {
+      "name": "one shared budget, dead shard holds the hot key",
+      "dead_shard": "s1",
+      "dead_shard_traffic_pct": 35.79,
+      "healthy_shard_success_pct": 97.83,
+      "overall_success_pct": 62.82,
+      "retries_spent_on_dead_shard": 1908,
+      "retries_on_healthy_shards": 91,
+      "retries_denied_on_healthy_shards": 279,
+      "attempts_per_request": 1.1
+    },
+    {
+      "name": "budget per shard, dead shard holds the hot key",
+      "dead_shard": "s1",
+      "dead_shard_traffic_pct": 35.79,
+      "healthy_shard_success_pct": 100,
+      "overall_success_pct": 64.21,
+      "retries_spent_on_dead_shard": 715,
+      "retries_on_healthy_shards": 380,
+      "retries_denied_on_healthy_shards": 0,
+      "attempts_per_request": 1.05
+    },
+    {
+      "name": "dead shard taken out of the ring, budget per shard",
+      "dead_shard": "s1",
+      "dead_shard_traffic_pct": 0,
+      "healthy_shard_success_pct": 100,
+      "overall_success_pct": 100,
+      "retries_spent_on_dead_shard": 0,
+      "retries_on_healthy_shards": 583,
+      "retries_denied_on_healthy_shards": 1,
+      "attempts_per_request": 1.03
+    }
+  ],
+  "shards": 4,
+  "traffic_pct": {
+    "s1": 35.79,
+    "s2": 19.86,
+    "s3": 21.65,
+    "s4": 22.71
+  },
+  "vnodes": 64
+}

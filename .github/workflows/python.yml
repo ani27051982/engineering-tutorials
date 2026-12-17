@@ -14,6 +14,7 @@ on:
       - "system-design/news-feed/**"
       - "system-design/notification-service/**"
       - "system-design/search-autocomplete/**"
+      - "system-design/patterns/idempotency-keys/**"
   pull_request:
     paths:
       - "dsa/python/**"
@@ -26,6 +27,7 @@ on:
       - "system-design/news-feed/**"
       - "system-design/notification-service/**"
       - "system-design/search-autocomplete/**"
+      - "system-design/patterns/idempotency-keys/**"
   workflow_dispatch:
 
 permissions:
@@ -46,6 +48,7 @@ jobs:
           - system-design/news-feed
           - system-design/notification-service
           - system-design/search-autocomplete
+          - system-design/patterns/idempotency-keys
     defaults:
       run:
         working-directory: ${{ matrix.project }}

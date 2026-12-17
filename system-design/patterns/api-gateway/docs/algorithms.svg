@@ -1,0 +1,256 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1740" viewBox="0 0 1800 1740" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="API gateway: routing, auth, limits, resilience, cache, aggregation">
+<title>API gateway: routing, auth, limits, resilience, cache, aggregation</title>
+<rect x="0" y="0" width="1800" height="1740" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">API gateway: routing, auth, limits, resilience, cache, aggregation</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is read from patterns/api-gateway/tests/regression/golden/ (manual clock, fake services, seeded jitter, no randomness).</text>
+<rect x="20" y="140" width="870" height="500" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Route lookup and hot reload (routing_and_reload.json)</text>
+<text x="40" y="195" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">request</text>
+<text x="400" y="195" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">route</text>
+<text x="590" y="195" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">upstream path</text>
+<text x="800" y="195" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">code</text>
+<text x="40" y="234" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">GET /api/v1/users/7</text>
+<text x="400" y="234" font-size="15" fill="#1f2937" xml:space="preserve">users-v1</text>
+<text x="590" y="234" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">/users/7</text>
+<rect x="800" y="216" width="42.7" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="821.4" y="234.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">200</text>
+<text x="40" y="270" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">GET /api/v2/users/7</text>
+<text x="400" y="270" font-size="15" fill="#1f2937" xml:space="preserve">users-v2</text>
+<text x="590" y="270" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">/v2/users/7</text>
+<rect x="800" y="252" width="42.7" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="821.4" y="270.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">200</text>
+<text x="40" y="306" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">GET /api/users/7</text>
+<text x="400" y="306" font-size="15" fill="#1f2937" xml:space="preserve">users-legacy</text>
+<text x="590" y="306" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">/users/7</text>
+<rect x="800" y="288" width="42.7" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="821.4" y="306.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">200</text>
+<text x="40" y="342" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">GET /api/v1/usersx/7</text>
+<text x="400" y="342" font-size="15" fill="#1f2937" xml:space="preserve">(no route)</text>
+<text x="590" y="342" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">-</text>
+<rect x="800" y="324" width="42.7" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="821.4" y="342.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">404</text>
+<text x="40" y="378" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">DELETE /api/v1/users/7</text>
+<text x="400" y="378" font-size="15" fill="#1f2937" xml:space="preserve">(method not allowed)</text>
+<text x="590" y="378" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">-</text>
+<rect x="800" y="360" width="42.7" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="821.4" y="378.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">405</text>
+<text x="40" y="414" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">shop: GET /items/sku-3</text>
+<text x="400" y="414" font-size="15" fill="#1f2937" xml:space="preserve">shop-host</text>
+<text x="590" y="414" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">/items/sku-3</text>
+<rect x="800" y="396" width="42.7" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="821.4" y="414.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">200</text>
+<text x="40" y="450" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">acme: GET /catalog/sku-3</text>
+<text x="400" y="450" font-size="15" fill="#1f2937" xml:space="preserve">partner-host</text>
+<text x="590" y="450" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">/items/sku-3</text>
+<rect x="800" y="432" width="42.7" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="821.4" y="450.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">200</text>
+<text x="40" y="486" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">GET /api/v1/profile/7</text>
+<text x="400" y="486" font-size="15" fill="#1f2937" xml:space="preserve">profile</text>
+<text x="590" y="486" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">-</text>
+<rect x="800" y="468" width="42.7" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="821.4" y="486.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">200</text>
+<text x="40" y="532" font-size="15" fill="#4b5563" xml:space="preserve">Exact host routes first, then wildcard hosts (*.partners.example.com), then any host; inside each, the longest</text>
+<text x="40" y="553" font-size="15" fill="#4b5563" xml:space="preserve">path prefix on a segment boundary wins.</text>
+<text x="40" y="580" font-size="15" fill="#4b5563" xml:space="preserve">Hot reload: 20 route table versions swapped in while 400 requests ran: 400 answered 200, 0 errors. A bad</text>
+<text x="40" y="601" font-size="15" fill="#4b5563" xml:space="preserve">config is rejected and the version stays 21.</text>
+<rect x="910" y="140" width="870" height="500" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">2. HMAC tokens and key rotation (auth_and_key_rotation.json)</text>
+<text x="930" y="194" font-size="15" fill="#4b5563" xml:space="preserve">Token: kid.payload.signature, HMAC-SHA256 over kid.payload</text>
+<text x="930" y="229" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">time</text>
+<text x="1010" y="229" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">what the client sent</text>
+<text x="1580" y="229" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">result</text>
+<text x="930" y="268" font-size="15" fill="#1f2937" xml:space="preserve">+0s</text>
+<text x="1010" y="267" font-size="14" fill="#1f2937" xml:space="preserve">token signed with k1</text>
+<rect x="1580" y="250" width="81.2" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1620.6" y="268.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">200 MISS</text>
+<text x="930" y="304" font-size="15" fill="#1f2937" xml:space="preserve">+0s</text>
+<text x="1010" y="303" font-size="14" fill="#1f2937" xml:space="preserve">no token</text>
+<rect x="1580" y="286" width="110.8" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1635.4" y="304.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">401 no_token</text>
+<text x="930" y="340" font-size="15" fill="#1f2937" xml:space="preserve">+0s</text>
+<text x="1010" y="339" font-size="14" fill="#1f2937" xml:space="preserve">payload changed after signing</text>
+<rect x="1580" y="322" width="146.5" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1653.2" y="340.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">401 bad_signature</text>
+<text x="930" y="376" font-size="15" fill="#1f2937" xml:space="preserve">+0s</text>
+<text x="1010" y="375" font-size="14" fill="#1f2937" xml:space="preserve">after rotation: old k1 token still valid during the grace period</text>
+<rect x="1580" y="358" width="70.4" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1615.2" y="376.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">200 HIT</text>
+<text x="930" y="412" font-size="15" fill="#1f2937" xml:space="preserve">+0s</text>
+<text x="1010" y="411" font-size="14" fill="#1f2937" xml:space="preserve">after rotation: new k2 token</text>
+<rect x="1580" y="394" width="70.4" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1615.2" y="412.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">200 HIT</text>
+<text x="930" y="448" font-size="15" fill="#1f2937" xml:space="preserve">+120s</text>
+<text x="1010" y="447" font-size="14" fill="#1f2937" xml:space="preserve">1-minute token, 2 minutes later (30 s clock skew allowed)</text>
+<rect x="1580" y="430" width="99.5" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1629.8" y="448.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">401 expired</text>
+<text x="930" y="484" font-size="15" fill="#1f2937" xml:space="preserve">+3660s</text>
+<text x="1010" y="483" font-size="14" fill="#1f2937" xml:space="preserve">k1 token after k1 retired</text>
+<rect x="1580" y="466" width="125" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1642.5" y="484.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">401 retired_key</text>
+<text x="930" y="520" font-size="15" fill="#1f2937" xml:space="preserve">+3660s</text>
+<text x="1010" y="519" font-size="14" fill="#1f2937" xml:space="preserve">k2 token</text>
+<rect x="1580" y="502" width="81.2" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1620.6" y="520.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">200 MISS</text>
+<text x="930" y="568" font-size="15" fill="#4b5563" xml:space="preserve">Rotation in three steps: add k2 verify-only on every instance, then make it active, then retire k1 after the</text>
+<text x="930" y="589" font-size="15" fill="#4b5563" xml:space="preserve">grace period. Keys now: k1=retired, k2=active. An instance that skipped step one answers "unknown signing</text>
+<text x="930" y="610" font-size="15" fill="#4b5563" xml:space="preserve">key".</text>
+<rect x="20" y="660" width="870" height="510" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="688" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Token bucket per client (rate_limiting.json)</text>
+<text x="40" y="715" font-size="16" fill="#4b5563" xml:space="preserve">Bucket: 5 tokens, refills 5 per second. alice sends 7 at once:</text>
+<rect x="40" y="736" width="81.2" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="80.6" y="755.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">200 left 4</text>
+<rect x="129.2" y="736" width="81.2" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="169.8" y="755.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">200 left 3</text>
+<rect x="218.4" y="736" width="81.2" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="259" y="755.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">200 left 2</text>
+<rect x="307.6" y="736" width="81.2" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="348.2" y="755.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">200 left 1</text>
+<rect x="396.8" y="736" width="81.2" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="437.3" y="755.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">200 left 0</text>
+<rect x="485.9" y="736" width="81.2" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="526.5" y="755.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">429 left 0</text>
+<rect x="575.1" y="736" width="81.2" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="615.7" y="755.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">429 left 0</text>
+<text x="40" y="796" font-size="15" fill="#1f2937" xml:space="preserve">bob at the same moment: 200 (each client has its own bucket).</text>
+<text x="40" y="824" font-size="15" fill="#1f2937" xml:space="preserve">alice after 0.4 s: 200, 200, 429 (0.4 s x 5/s = 2 tokens refilled).</text>
+<text x="40" y="869" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Four instances share one limit of 100/s, burst 100:</text>
+<text x="40" y="893" font-size="14" fill="#4b5563" xml:space="preserve">1 client, 600 req/s round robin over 4 instances for 10 s, limit 100/s burst 100.</text>
+<text x="40" y="927" font-size="15" fill="#1f2937" xml:space="preserve">local buckets</text>
+<rect x="230" y="910" width="330" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="568" y="926.5" font-size="14" fill="#4b5563" xml:space="preserve">4396 allowed (3.996x), no store</text>
+<text x="40" y="961" font-size="15" fill="#1f2937" xml:space="preserve">synced every 100 ms</text>
+<rect x="230" y="944" width="86.1" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="324.1" y="960.5" font-size="14" fill="#4b5563" xml:space="preserve">1147 allowed (1.043x), 396 store calls</text>
+<text x="40" y="995" font-size="15" fill="#1f2937" xml:space="preserve">central counter</text>
+<rect x="230" y="978" width="82.5" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="320.5" y="994.5" font-size="14" fill="#4b5563" xml:space="preserve">1099 allowed (0.999x), 6000 store calls</text>
+<text x="40" y="1032" font-size="15" fill="#4b5563" xml:space="preserve">Exact answer: 1100. Local buckets let N times the limit through.</text>
+<rect x="910" y="660" width="870" height="510" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="928" y="688" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">4. Retries, timeouts, circuit breaker (resilience.json)</text>
+<rect x="930" y="700" width="42.7" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="951.4" y="718.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">200</text>
+<text x="990" y="718" font-size="15" fill="#1f2937" xml:space="preserve">GET, users fails twice: 3 calls, backoff 4 ms and 49 ms</text>
+<rect x="930" y="736" width="42.7" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="951.4" y="754.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">503</text>
+<text x="990" y="754" font-size="15" fill="#1f2937" xml:space="preserve">POST, no key: 1 call, never retried</text>
+<rect x="930" y="772" width="42.7" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="951.4" y="790.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">201</text>
+<text x="990" y="790" font-size="15" fill="#1f2937" xml:space="preserve">POST + Idempotency-Key: 3 calls, 1 order created</text>
+<rect x="930" y="808" width="42.7" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="951.4" y="826.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">504</text>
+<text x="990" y="826" font-size="15" fill="#1f2937" xml:space="preserve">catalog hangs: 3 tries of 100 ms in a 350 ms budget</text>
+<text x="930" y="873" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Breaker on users (3 failures open it, open for 5 s, 2 probes):</text>
+<text x="930" y="912" font-size="15" fill="#1f2937" xml:space="preserve">+10s</text>
+<rect x="1000" y="894" width="50.9" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1025.5" y="912.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">open</text>
+<text x="1120" y="912" font-size="15" fill="#1f2937" xml:space="preserve">503, 3 call(s): users fails every request: 3 attempts fail, breaker opens</text>
+<text x="930" y="948" font-size="15" fill="#1f2937" xml:space="preserve">+11s</text>
+<rect x="1000" y="930" width="50.9" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1025.5" y="948.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">open</text>
+<text x="1120" y="948" font-size="15" fill="#1f2937" xml:space="preserve">503, 0 call(s): open: fails fast without calling users</text>
+<text x="930" y="984" font-size="15" fill="#1f2937" xml:space="preserve">+12s</text>
+<rect x="1000" y="966" width="50.9" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1025.5" y="984.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">open</text>
+<text x="1120" y="984" font-size="15" fill="#1f2937" xml:space="preserve">503, 0 call(s): users has recovered, but the breaker is still open</text>
+<text x="930" y="1020" font-size="15" fill="#1f2937" xml:space="preserve">+15s</text>
+<rect x="1000" y="1002" width="81.8" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1040.9" y="1020.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">half-open</text>
+<text x="1120" y="1020" font-size="15" fill="#1f2937" xml:space="preserve">200, 1 call(s): 5 s later: half-open, first probe succeeds</text>
+<text x="930" y="1056" font-size="15" fill="#1f2937" xml:space="preserve">+15s</text>
+<rect x="1000" y="1038" width="61" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1030.5" y="1056.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">closed</text>
+<text x="1120" y="1056" font-size="15" fill="#1f2937" xml:space="preserve">200, 1 call(s): second probe succeeds: closed</text>
+<text x="930" y="1092" font-size="15" fill="#1f2937" xml:space="preserve">+15s</text>
+<rect x="1000" y="1074" width="61" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1030.5" y="1092.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">closed</text>
+<text x="1120" y="1092" font-size="15" fill="#1f2937" xml:space="preserve">200, 1 call(s): normal traffic</text>
+<text x="930" y="1134" font-size="15" fill="#4b5563" xml:space="preserve">Meanwhile the orders breaker stays closed: each upstream fails on its own.</text>
+<rect x="20" y="1190" width="870" height="450" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="1218" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">5. GET cache and read-your-writes (cache_and_aggregation.json)</text>
+<text x="40" y="1250" font-size="15" fill="#1f2937" xml:space="preserve">+0s</text>
+<rect x="110" y="1232" width="50" height="28" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="135" y="1250.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">MISS</text>
+<text x="200" y="1250" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">GET catalog/sku-5</text>
+<text x="480" y="1249" font-size="14" fill="#4b5563" xml:space="preserve">first read: miss, stored (catalog says max-age=30)</text>
+<text x="40" y="1284" font-size="15" fill="#1f2937" xml:space="preserve">+0s</text>
+<rect x="110" y="1266" width="39.2" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="129.6" y="1284.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">HIT</text>
+<text x="200" y="1284" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">GET catalog/sku-5</text>
+<text x="480" y="1283" font-size="14" fill="#4b5563" xml:space="preserve">second read: hit, catalog not called</text>
+<text x="40" y="1318" font-size="15" fill="#1f2937" xml:space="preserve">+31s</text>
+<rect x="110" y="1300" width="50" height="28" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="135" y="1318.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">MISS</text>
+<text x="200" y="1318" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">GET catalog/sku-5</text>
+<text x="480" y="1317" font-size="14" fill="#4b5563" xml:space="preserve">31 s later: expired, miss</text>
+<text x="40" y="1352" font-size="15" fill="#1f2937" xml:space="preserve">+31s</text>
+<rect x="110" y="1334" width="50" height="28" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="135" y="1352.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">MISS</text>
+<text x="200" y="1352" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">GET users/5</text>
+<text x="480" y="1351" font-size="14" fill="#4b5563" xml:space="preserve">instance A caches user 5 (version 1)</text>
+<text x="40" y="1386" font-size="15" fill="#1f2937" xml:space="preserve">+31s</text>
+<rect x="110" y="1368" width="50" height="28" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="135" y="1386.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">MISS</text>
+<text x="200" y="1386" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">GET users/5 via B -&gt; v1</text>
+<text x="480" y="1385" font-size="14" fill="#4b5563" xml:space="preserve">instance B caches user 5 (version 1)</text>
+<text x="40" y="1420" font-size="15" fill="#1f2937" xml:space="preserve">+31s</text>
+<rect x="110" y="1402" width="42.7" height="28" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="131.4" y="1420.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">200</text>
+<text x="200" y="1420" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">PUT users/5</text>
+<text x="480" y="1419" font-size="14" fill="#4b5563" xml:space="preserve">write through A: A drops its copy</text>
+<text x="40" y="1454" font-size="15" fill="#1f2937" xml:space="preserve">+31s</text>
+<rect x="110" y="1436" width="50" height="28" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="135" y="1454.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">MISS</text>
+<text x="200" y="1454" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">GET users/5 via A -&gt; v2</text>
+<text x="480" y="1453" font-size="14" fill="#4b5563" xml:space="preserve">read-your-writes on A</text>
+<text x="40" y="1488" font-size="15" fill="#1f2937" xml:space="preserve">+31s</text>
+<rect x="110" y="1470" width="39.2" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="129.6" y="1488.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">HIT</text>
+<text x="200" y="1488" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">GET users/5 via B -&gt; v1</text>
+<text x="480" y="1487" font-size="14" fill="#4b5563" xml:space="preserve">stale on B: bounded by the 30 s TTL</text>
+<text x="40" y="1522" font-size="15" fill="#1f2937" xml:space="preserve">+61s</text>
+<rect x="110" y="1504" width="50" height="28" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="135" y="1522.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">MISS</text>
+<text x="200" y="1522" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">GET users/5 via B -&gt; v2</text>
+<text x="480" y="1521" font-size="14" fill="#4b5563" xml:space="preserve">30 s later B sees the write</text>
+<text x="40" y="1564" font-size="15" fill="#4b5563" xml:space="preserve">catalog metric: 1 hit, 2 miss; catalog called 2 times. A write drops only the local copy.</text>
+<rect x="910" y="1190" width="870" height="450" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="928" y="1218" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">6. Aggregation: users + orders, one deadline (cache_and_aggregation.json)</text>
+<text x="930" y="1246" font-size="15" fill="#4b5563" xml:space="preserve">GET /api/v1/profile/7 calls users (required) and orders (optional) in parallel with a 150 ms route deadline in</text>
+<text x="930" y="1267" font-size="15" fill="#4b5563" xml:space="preserve">this example.</text>
+<rect x="930" y="1292" width="42.7" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="951.4" y="1310.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">200</text>
+<text x="990" y="1310" font-size="15" fill="#1f2937" xml:space="preserve">both parts in time</text>
+<rect x="990" y="1328" width="72.1" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1026.1" y="1346.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">user: ok</text>
+<rect x="1072.1" y="1328" width="86.5" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1115.4" y="1346.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">orders: ok</text>
+<text x="1174.6" y="1346" font-size="15" fill="#4b5563" xml:space="preserve">partial: false</text>
+<rect x="930" y="1380" width="42.7" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="951.4" y="1398.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">200</text>
+<text x="990" y="1398" font-size="15" fill="#1f2937" xml:space="preserve">orders hangs: the 150 ms deadline returns the user part alone</text>
+<rect x="990" y="1416" width="72.1" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1026.1" y="1434.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">user: ok</text>
+<rect x="1072.1" y="1416" width="124.3" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1134.3" y="1434.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">orders: timeout</text>
+<text x="1212.5" y="1434" font-size="15" fill="#4b5563" xml:space="preserve">partial: true</text>
+<rect x="930" y="1468" width="42.7" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="951.4" y="1486.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">504</text>
+<text x="990" y="1486" font-size="15" fill="#1f2937" xml:space="preserve">users (required) hangs: the call fails</text>
+<rect x="990" y="1504" width="110" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1045" y="1522.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">user: timeout</text>
+<rect x="1110" y="1504" width="86.5" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1153.2" y="1522.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">orders: ok</text>
+<text x="1212.5" y="1522" font-size="15" fill="#4b5563" xml:space="preserve">partial: true</text>
+<rect x="20" y="1676" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1706" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1689" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1706" font-size="18" fill="#4b5563" xml:space="preserve">success / hit / closed</text>
+<rect x="399.1" y="1689" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="441.1" y="1706" font-size="18" fill="#4b5563" xml:space="preserve">miss</text>
+<rect x="512.4" y="1689" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="554.4" y="1706" font-size="18" fill="#4b5563" xml:space="preserve">429 / 503 / half-open</text>
+<rect x="772.7" y="1689" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="814.7" y="1706" font-size="18" fill="#4b5563" xml:space="preserve">error / open</text>
+<rect x="950.7" y="1689" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="992.7" y="1706" font-size="18" fill="#4b5563" xml:space="preserve">write</text>
+</svg>

@@ -1,0 +1,280 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1260" viewBox="0 0 1800 1260" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Saga at scale: throughput, crashes, fencing and partition ownership">
+<title>Saga at scale: throughput, crashes, fencing and partition ownership</title>
+<rect x="0" y="0" width="1800" height="1260" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Saga at scale: throughput, crashes, fencing and partition ownership</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Numbers from the deterministic simulation and examples in patterns/saga/tests/regression/golden/ (make golden).</text>
+<rect x="20" y="140" width="1760" height="330" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Load test on a virtual clock (load_test.json)</text>
+<text x="40" y="197" font-size="16" fill="#4b5563" xml:space="preserve">2,000 sagas/s for 20 s, 32 partitions on 4 orchestrators; bus drops 0.5% and duplicates 1%; step failures 1 to 3%; orch-2 crashes at 10 s and returns at 15 s.</text>
+<text x="40" y="243" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">configuration</text>
+<text x="360" y="243" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">sagas</text>
+<text x="470" y="243" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">completed</text>
+<text x="600" y="243" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">compensated</text>
+<text x="750" y="243" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">stuck</text>
+<text x="840" y="243" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">inconsistent</text>
+<text x="990" y="243" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">p50 ms</text>
+<text x="1100" y="243" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">p95 ms</text>
+<text x="1210" y="243" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 ms</text>
+<text x="1330" y="243" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">msgs/saga</text>
+<text x="1460" y="243" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">resumed</text>
+<text x="1580" y="243" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">takeover</text>
+<text x="40" y="279" font-size="16" fill="#1f2937" xml:space="preserve">orchestration, lease 2 s</text>
+<text x="360" y="279" font-size="16" fill="#1f2937" xml:space="preserve">39,670</text>
+<text x="470" y="279" font-size="16" fill="#1f2937" xml:space="preserve">36,294</text>
+<text x="600" y="279" font-size="16" fill="#1f2937" xml:space="preserve">3,367</text>
+<text x="750" y="279" font-size="16" fill="#1f2937" xml:space="preserve">9</text>
+<text x="840" y="279" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">0</text>
+<text x="990" y="279" font-size="16" fill="#1f2937" xml:space="preserve">94.3</text>
+<text x="1100" y="279" font-size="16" fill="#1f2937" xml:space="preserve">1,379</text>
+<text x="1210" y="279" font-size="16" fill="#1f2937" xml:space="preserve">2,793</text>
+<text x="1330" y="279" font-size="16" fill="#1f2937" xml:space="preserve">8.42</text>
+<text x="1460" y="279" font-size="16" fill="#1f2937" xml:space="preserve">1,962</text>
+<text x="1580" y="279" font-size="16" fill="#1f2937" xml:space="preserve">2.67 s</text>
+<text x="40" y="313" font-size="16" fill="#1f2937" xml:space="preserve">orchestration, lease 10 s</text>
+<text x="360" y="313" font-size="16" fill="#1f2937" xml:space="preserve">39,670</text>
+<text x="470" y="313" font-size="16" fill="#1f2937" xml:space="preserve">36,294</text>
+<text x="600" y="313" font-size="16" fill="#1f2937" xml:space="preserve">3,367</text>
+<text x="750" y="313" font-size="16" fill="#1f2937" xml:space="preserve">9</text>
+<text x="840" y="313" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">0</text>
+<text x="990" y="313" font-size="16" fill="#1f2937" xml:space="preserve">99.6</text>
+<text x="1100" y="313" font-size="16" fill="#1f2937" xml:space="preserve">8,379</text>
+<text x="1210" y="313" font-size="16" fill="#1f2937" xml:space="preserve">11,589</text>
+<text x="1330" y="313" font-size="16" fill="#1f2937" xml:space="preserve">8.42</text>
+<text x="1460" y="313" font-size="16" fill="#1f2937" xml:space="preserve">5,176</text>
+<text x="1580" y="313" font-size="16" fill="#1f2937" xml:space="preserve">11.67 s</text>
+<text x="40" y="347" font-size="16" fill="#1f2937" xml:space="preserve">choreography</text>
+<text x="360" y="347" font-size="16" fill="#1f2937" xml:space="preserve">39,670</text>
+<text x="470" y="347" font-size="16" fill="#1f2937" xml:space="preserve">36,297</text>
+<text x="600" y="347" font-size="16" fill="#1f2937" xml:space="preserve">3,364</text>
+<text x="750" y="347" font-size="16" fill="#1f2937" xml:space="preserve">9</text>
+<text x="840" y="347" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">0</text>
+<text x="990" y="347" font-size="16" fill="#1f2937" xml:space="preserve">80.5</text>
+<text x="1100" y="347" font-size="16" fill="#1f2937" xml:space="preserve">1,064</text>
+<text x="1210" y="347" font-size="16" fill="#1f2937" xml:space="preserve">2,382</text>
+<text x="1330" y="347" font-size="16" fill="#1f2937" xml:space="preserve">8.06</text>
+<text x="1460" y="347" font-size="16" fill="#1f2937" xml:space="preserve">n/a</text>
+<text x="1580" y="347" font-size="16" fill="#1f2937" xml:space="preserve">n/a</text>
+<text x="40" y="381" font-size="16" fill="#dc2626" xml:space="preserve">orchestration, no dedupe</text>
+<text x="360" y="381" font-size="16" fill="#dc2626" xml:space="preserve">39,670</text>
+<text x="470" y="381" font-size="16" fill="#dc2626" xml:space="preserve">36,293</text>
+<text x="600" y="381" font-size="16" fill="#dc2626" xml:space="preserve">3,368</text>
+<text x="750" y="381" font-size="16" fill="#dc2626" xml:space="preserve">9</text>
+<text x="840" y="381" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">1,117</text>
+<text x="990" y="381" font-size="16" fill="#dc2626" xml:space="preserve">93.9</text>
+<text x="1100" y="381" font-size="16" fill="#dc2626" xml:space="preserve">1,395</text>
+<text x="1210" y="381" font-size="16" fill="#dc2626" xml:space="preserve">2,769</text>
+<text x="1330" y="381" font-size="16" fill="#dc2626" xml:space="preserve">8.42</text>
+<text x="1460" y="381" font-size="16" fill="#dc2626" xml:space="preserve">1,940</text>
+<text x="1580" y="381" font-size="16" fill="#dc2626" xml:space="preserve">2.67 s</text>
+<text x="40" y="423" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Inconsistent must be 0, and is, with dedupe on. Without it the same faults charge 581 cards twice.</text>
+<text x="40" y="447" font-size="16" fill="#4b5563" xml:space="preserve">The 9 stuck sagas have an unshippable address; the sweeper flags them. A 10 s lease waits longer to take over, which is the p95 and p99 of the second row.</text>
+<rect x="20" y="490" width="880" height="470" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="518" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">2. Crash and rebalance, 16 partitions (crash_and_rebalance.json)</text>
+<text x="40" y="550" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">before: 4 each, token 1</text>
+<rect x="40" y="563" width="44" height="50" rx="8" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="62" y="580" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<text x="62" y="602" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="90" y="563" width="44" height="50" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="112" y="580" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<text x="112" y="602" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="140" y="563" width="44" height="50" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="162" y="580" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2</text>
+<text x="162" y="602" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="190" y="563" width="44" height="50" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="212" y="580" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+<text x="212" y="602" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="240" y="563" width="44" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="262" y="580" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<text x="262" y="602" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="290" y="563" width="44" height="50" rx="8" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="312" y="580" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">5</text>
+<text x="312" y="602" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="340" y="563" width="44" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="362" y="580" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">6</text>
+<text x="362" y="602" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="390" y="563" width="44" height="50" rx="8" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="412" y="580" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">7</text>
+<text x="412" y="602" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="40" y="621" width="44" height="50" rx="8" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="62" y="638" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">8</text>
+<text x="62" y="660" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="90" y="621" width="44" height="50" rx="8" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="112" y="638" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">9</text>
+<text x="112" y="660" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="140" y="621" width="44" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="162" y="638" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">10</text>
+<text x="162" y="660" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="190" y="621" width="44" height="50" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="212" y="638" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">11</text>
+<text x="212" y="660" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="240" y="621" width="44" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="262" y="638" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">12</text>
+<text x="262" y="660" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="290" y="621" width="44" height="50" rx="8" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="312" y="638" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">13</text>
+<text x="312" y="660" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="340" y="621" width="44" height="50" rx="8" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="362" y="638" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">14</text>
+<text x="362" y="660" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="390" y="621" width="44" height="50" rx="8" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="412" y="638" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">15</text>
+<text x="412" y="660" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<text x="470" y="550" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">after orch-2 crashes (2.68 s)</text>
+<rect x="470" y="563" width="44" height="50" rx="8" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="492" y="580" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<text x="492" y="602" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="520" y="563" width="44" height="50" rx="8" fill="#ebf2ff" stroke="#2563eb" stroke-width="3"/>
+<text x="542" y="580" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<text x="542" y="602" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t2</text>
+<rect x="570" y="563" width="44" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="3"/>
+<text x="592" y="580" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2</text>
+<text x="592" y="602" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t2</text>
+<rect x="620" y="563" width="44" height="50" rx="8" fill="#ebf2ff" stroke="#2563eb" stroke-width="3"/>
+<text x="642" y="580" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+<text x="642" y="602" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t2</text>
+<rect x="670" y="563" width="44" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="692" y="580" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<text x="692" y="602" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="720" y="563" width="44" height="50" rx="8" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="742" y="580" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">5</text>
+<text x="742" y="602" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="770" y="563" width="44" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="792" y="580" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">6</text>
+<text x="792" y="602" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="820" y="563" width="44" height="50" rx="8" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="842" y="580" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">7</text>
+<text x="842" y="602" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="470" y="621" width="44" height="50" rx="8" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="492" y="638" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">8</text>
+<text x="492" y="660" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="520" y="621" width="44" height="50" rx="8" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="542" y="638" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">9</text>
+<text x="542" y="660" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="570" y="621" width="44" height="50" rx="8" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="592" y="638" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">10</text>
+<text x="592" y="660" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t2</text>
+<rect x="620" y="621" width="44" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="3"/>
+<text x="642" y="638" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">11</text>
+<text x="642" y="660" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t2</text>
+<rect x="670" y="621" width="44" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="692" y="638" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">12</text>
+<text x="692" y="660" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="720" y="621" width="44" height="50" rx="8" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="742" y="638" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">13</text>
+<text x="742" y="660" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t2</text>
+<rect x="770" y="621" width="44" height="50" rx="8" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="792" y="638" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">14</text>
+<text x="792" y="660" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="820" y="621" width="44" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="842" y="638" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">15</text>
+<text x="842" y="660" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t2</text>
+<text x="40" y="715" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">after orch-2 restarts</text>
+<rect x="40" y="728" width="44" height="50" rx="8" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="62" y="745" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<text x="62" y="767" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="90" y="728" width="44" height="50" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="112" y="745" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<text x="112" y="767" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t3</text>
+<rect x="140" y="728" width="44" height="50" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="162" y="745" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2</text>
+<text x="162" y="767" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t3</text>
+<rect x="190" y="728" width="44" height="50" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="212" y="745" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+<text x="212" y="767" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t3</text>
+<rect x="240" y="728" width="44" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="262" y="745" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<text x="262" y="767" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="290" y="728" width="44" height="50" rx="8" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="312" y="745" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">5</text>
+<text x="312" y="767" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="340" y="728" width="44" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="362" y="745" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">6</text>
+<text x="362" y="767" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="390" y="728" width="44" height="50" rx="8" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="412" y="745" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">7</text>
+<text x="412" y="767" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="40" y="786" width="44" height="50" rx="8" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="62" y="803" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">8</text>
+<text x="62" y="825" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="90" y="786" width="44" height="50" rx="8" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="112" y="803" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">9</text>
+<text x="112" y="825" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="140" y="786" width="44" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="162" y="803" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">10</text>
+<text x="162" y="825" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t3</text>
+<rect x="190" y="786" width="44" height="50" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="212" y="803" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">11</text>
+<text x="212" y="825" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t3</text>
+<rect x="240" y="786" width="44" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="262" y="803" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">12</text>
+<text x="262" y="825" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="290" y="786" width="44" height="50" rx="8" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="312" y="803" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">13</text>
+<text x="312" y="825" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t3</text>
+<rect x="340" y="786" width="44" height="50" rx="8" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="362" y="803" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">14</text>
+<text x="362" y="825" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
+<rect x="390" y="786" width="44" height="50" rx="8" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="412" y="803" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">15</text>
+<text x="412" y="825" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t3</text>
+<text x="470" y="742" font-size="15" fill="#4b5563" xml:space="preserve">orch-2 held 4 partitions with 6 sagas in flight; all 40 of</text>
+<text x="470" y="764" font-size="15" fill="#4b5563" xml:space="preserve">40 sagas completed.</text>
+<text x="470" y="786" font-size="15" fill="#4b5563" xml:space="preserve">6 resumed from the log; 6 replies arrived with no</text>
+<text x="470" y="808" font-size="15" fill="#4b5563" xml:space="preserve">owner and were recovered by resending.</text>
+<text x="470" y="830" font-size="15" fill="#4b5563" xml:space="preserve">Slowest saga: 5,107 ms in an abandoned partition,</text>
+<text x="470" y="852" font-size="15" fill="#4b5563" xml:space="preserve">1,522 ms elsewhere.</text>
+<text x="40" y="884" font-size="15" fill="#4b5563" xml:space="preserve">tN is the fencing token: it goes up every time a partition gets a new owner session, so the restart hands back</text>
+<text x="40" y="906" font-size="15" fill="#4b5563" xml:space="preserve">10 partitions with token 3. Bounded load also moves healthy partitions (10, 13, 15) to keep every instance at</text>
+<text x="40" y="928" font-size="15" fill="#4b5563" xml:space="preserve">its share.</text>
+<rect x="920" y="490" width="860" height="470" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="938" y="518" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">3. Zombie orchestrator: paused, then wakes up</text>
+<text x="940" y="549" font-size="15" fill="#1f2937" xml:space="preserve">orch-1 owns z-4 with token 1, pauses at 493.9 ms (think a long GC).</text>
+<text x="940" y="571" font-size="15" fill="#1f2937" xml:space="preserve">Its lease expires; orch-2 takes the partition with token 2 and moves the saga to SHIPPING. Then orch-1</text>
+<text x="940" y="593" font-size="15" fill="#1f2937" xml:space="preserve">wakes up at 2732.0 ms and acts on its old view: reserve timed out, so compensate.</text>
+<rect x="940" y="650" width="122.9" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1001.4" y="670" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">with fencing</text>
+<text x="1076.9" y="669" font-size="15" fill="#1f2937" xml:space="preserve">saga COMPLETED, order APPROVED, reservation COMMITTED, charges 1, shipments 1</text>
+<text x="960" y="703" font-size="14" fill="#4b5563" xml:space="preserve">log refused: saga-z-4 COMPENSATING with token 1 refused: partition 3 is at token 2</text>
+<rect x="940" y="740" width="151" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1015.5" y="760" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">without fencing</text>
+<text x="1105" y="759" font-size="15" fill="#1f2937" xml:space="preserve">saga FAILED, order PENDING, reservation RELEASED, charges 1, shipments 1</text>
+<text x="960" y="793" font-size="14" fill="#dc2626" xml:space="preserve">problem: failed: commit refused after the pivot: no live reservation to commit</text>
+<text x="940" y="844" font-size="15" fill="#4b5563" xml:space="preserve">Every write carries the writer's token; the log keeps the highest token per partition and</text>
+<text x="940" y="866" font-size="15" fill="#4b5563" xml:space="preserve">refuses lower ones. The zombie's first write fails, it drops the partition and sends nothing.</text>
+<rect x="20" y="980" width="1760" height="190" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="1008" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. Which instance owns a partition: plain versus bounded-load rendezvous</text>
+<text x="40" y="1039" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">partitions</text>
+<text x="200" y="1039" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">plain rendezvous, per instance</text>
+<text x="560" y="1039" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">bounded load, per instance</text>
+<text x="900" y="1039" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">moved when one of 4 leaves: plain / bounded</text>
+<text x="40" y="1071" font-size="16" fill="#1f2937" xml:space="preserve">16</text>
+<text x="200" y="1071" font-size="16" fill="#dc2626" xml:space="preserve">1 5 3 7</text>
+<text x="560" y="1071" font-size="16" fill="#059669" xml:space="preserve">4 4 4 4</text>
+<text x="900" y="1071" font-size="16" fill="#1f2937" xml:space="preserve">5 / 7</text>
+<text x="40" y="1099" font-size="16" fill="#1f2937" xml:space="preserve">32</text>
+<text x="200" y="1099" font-size="16" fill="#dc2626" xml:space="preserve">4 6 11 11</text>
+<text x="560" y="1099" font-size="16" fill="#059669" xml:space="preserve">8 8 8 8</text>
+<text x="900" y="1099" font-size="16" fill="#1f2937" xml:space="preserve">6 / 10</text>
+<text x="40" y="1127" font-size="16" fill="#1f2937" xml:space="preserve">256</text>
+<text x="200" y="1127" font-size="16" fill="#dc2626" xml:space="preserve">59 51 67 79</text>
+<text x="560" y="1127" font-size="16" fill="#059669" xml:space="preserve">64 64 64 64</text>
+<text x="900" y="1127" font-size="16" fill="#1f2937" xml:space="preserve">51 / 68</text>
+<text x="1340" y="1038" font-size="15" fill="#4b5563" xml:space="preserve">Plain rendezvous moves only the</text>
+<text x="1340" y="1062" font-size="15" fill="#4b5563" xml:space="preserve">leaver's partitions but is lumpy;</text>
+<text x="1340" y="1086" font-size="15" fill="#4b5563" xml:space="preserve">bounded load caps each instance</text>
+<text x="1340" y="1110" font-size="15" fill="#4b5563" xml:space="preserve">at ceil(P / N) and moves a few more.</text>
+<rect x="20" y="1196" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1226" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1209" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">orch-1</text>
+<rect x="269.8" y="1209" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="311.8" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">orch-2</text>
+<rect x="399" y="1209" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="441" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">orch-3, correct</text>
+<rect x="602.8" y="1209" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="644.8" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">orch-4</text>
+<rect x="732.1" y="1209" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="774.1" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">bug, skew</text>
+<rect x="894.7" y="1209" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="936.7" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">unowned</text>
+</svg>

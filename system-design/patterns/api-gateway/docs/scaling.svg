@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1300" viewBox="0 0 1800 1300" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="API gateway at scale: instances, shared limits, isolation">
+<title>API gateway at scale: instances, shared limits, isolation</title>
+<rect x="0" y="0" width="1800" height="1300" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">API gateway at scale: instances, shared limits, isolation</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Virtual-clock simulation (internal/sim) of N stateless instances behind an L4 balancer; numbers from golden/load_test_simulation.json.</text>
+<rect x="20" y="140" width="1760" height="500" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. One instance or four (load_test_simulation.json, instances)</text>
+<text x="40" y="190" font-size="15" fill="#4b5563" xml:space="preserve">2400 req/s from 2000 clients plus one abusive client at 600 req/s, 30 s of virtual time. Each instance: 2 cores, 0.5 ms of gateway CPU per request. Mix: 40% GET catalog, 25% GET user, 15% GET orders, 10% GET profile (users</text>
+<text x="40" y="211" font-size="15" fill="#4b5563" xml:space="preserve">+ orders), 5% PUT user, 5% POST orders.</text>
+<text x="40" y="265" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">configuration</text>
+<text x="360" y="265" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">gateway overhead p50 / p95 / p99 (ms)</text>
+<text x="1050" y="265" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">goodput, errors, cache hits, lost in crash</text>
+<text x="40" y="318" font-size="15" fill="#1f2937" xml:space="preserve">1 instance</text>
+<rect x="360" y="286" width="90.9" height="16" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="458.9" y="298.5" font-size="13" fill="#4b5563" xml:space="preserve">0.83</text>
+<rect x="360" y="306" width="348" height="16" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="716" y="318.5" font-size="13" fill="#4b5563" xml:space="preserve">3.19</text>
+<rect x="360" y="326" width="520" height="16" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="888" y="338.5" font-size="13" fill="#4b5563" xml:space="preserve">4.77</text>
+<text x="1050" y="318" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2390 req/s, 0.08% errors, 86.5% hits, 0 lost</text>
+<text x="40" y="384" font-size="15" fill="#1f2937" xml:space="preserve">4 instances</text>
+<rect x="360" y="352" width="39.6" height="16" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="407.6" y="364.5" font-size="13" fill="#4b5563" xml:space="preserve">0.36</text>
+<rect x="360" y="372" width="165.6" height="16" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="533.6" y="384.5" font-size="13" fill="#4b5563" xml:space="preserve">1.52</text>
+<rect x="360" y="392" width="256.5" height="16" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="624.5" y="404.5" font-size="13" fill="#4b5563" xml:space="preserve">2.35</text>
+<text x="1050" y="384" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2406 req/s, 0.06% errors, 79.4% hits, 0 lost</text>
+<text x="40" y="450" font-size="15" fill="#1f2937" xml:space="preserve">4, no connection pool</text>
+<rect x="360" y="418" width="116.7" height="16" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="484.7" y="430.5" font-size="13" fill="#4b5563" xml:space="preserve">1.07</text>
+<rect x="360" y="438" width="285.4" height="16" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="653.4" y="450.5" font-size="13" fill="#4b5563" xml:space="preserve">2.62</text>
+<rect x="360" y="458" width="377.4" height="16" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="745.4" y="470.5" font-size="13" fill="#4b5563" xml:space="preserve">3.46</text>
+<text x="1050" y="450" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2402 req/s, 0.06% errors, 79.5% hits, 0 lost</text>
+<text x="40" y="516" font-size="15" fill="#1f2937" xml:space="preserve">4, one crashes at 10 s</text>
+<rect x="360" y="484" width="41.4" height="16" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="409.4" y="496.5" font-size="13" fill="#4b5563" xml:space="preserve">0.38</text>
+<rect x="360" y="504" width="172.5" height="16" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="540.5" y="516.5" font-size="13" fill="#4b5563" xml:space="preserve">1.58</text>
+<rect x="360" y="524" width="261.7" height="16" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="629.7" y="536.5" font-size="13" fill="#4b5563" xml:space="preserve">2.40</text>
+<text x="1050" y="516" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2373 req/s, 1.79% errors, 79.0% hits, 1564 lost</text>
+<text x="40" y="574" font-size="15" fill="#4b5563" xml:space="preserve">Four instances cut p99 overhead from 4.77 ms to 2.35 ms (less queueing for CPU). Without a connection pool each request pays a 1 ms handshake: p50 1.07 ms. A crash drops the requests in flight and those sent before the</text>
+<text x="40" y="595" font-size="15" fill="#4b5563" xml:space="preserve">balancer notices (2 s).</text>
+<rect x="20" y="660" width="870" height="540" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="688" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Rate-limit accuracy across instances (rate_limits)</text>
+<text x="40" y="710" font-size="15" fill="#4b5563" xml:space="preserve">Abusive client allowed per second against a limit of 100/s (the dashed line). Normal clients limited by</text>
+<text x="40" y="731" font-size="15" fill="#4b5563" xml:space="preserve">mistake: 0 in every row.</text>
+<text x="40" y="785" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">1 instance, local</text>
+<rect x="40" y="796" width="140" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="188" y="813.5" font-size="14" fill="#4b5563" xml:space="preserve">103.3/s (1.03x), no store</text>
+<polyline points="175.6,790 175.6,828" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="40" y="871" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">4, local buckets</text>
+<rect x="40" y="882" width="560" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="608" y="899.5" font-size="14" fill="#4b5563" xml:space="preserve">413.1/s (4.13x), no store</text>
+<polyline points="175.6,876 175.6,914" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="40" y="957" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">4, synced every 100 ms</text>
+<rect x="40" y="968" width="142.1" height="26" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="190.1" y="985.5" font-size="14" fill="#4b5563" xml:space="preserve">104.8/s (1.05x), 1188 store calls</text>
+<polyline points="175.6,962 175.6,1000" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="40" y="1043" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">4, central counter</text>
+<rect x="40" y="1054" width="140" height="26" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="188" y="1071.5" font-size="14" fill="#4b5563" xml:space="preserve">103.3/s (1.03x), 89919 store calls</text>
+<polyline points="175.6,1048 175.6,1086" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="40" y="1128" font-size="15" fill="#4b5563" xml:space="preserve">A central counter is exact but adds a store round trip to every request: overhead p99 2.87 ms versus 2.35 ms</text>
+<text x="40" y="1149" font-size="15" fill="#4b5563" xml:space="preserve">synced.</text>
+<rect x="910" y="660" width="870" height="540" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="928" y="688" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">3. One slow upstream (isolation)</text>
+<text x="930" y="710" font-size="15" fill="#4b5563" xml:space="preserve">orders slows to 800 ms from 5 s to 20 s. Do users and catalog (the healthy routes) stay healthy?</text>
+<text x="930" y="785" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">no timeouts, no breaker</text>
+<rect x="930" y="796" width="300" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1238" y="812.5" font-size="14" fill="#4b5563" xml:space="preserve">healthy routes: 42.51% errors</text>
+<rect x="930" y="826" width="192.5" height="24" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1130.5" y="842.5" font-size="14" fill="#4b5563" xml:space="preserve">goodput 1370 req/s, orders tries/call 1.00</text>
+<text x="930" y="895" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">timeouts + retries</text>
+<rect x="930" y="906" width="37.8" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="975.8" y="922.5" font-size="14" fill="#4b5563" xml:space="preserve">healthy routes: 5.36% errors</text>
+<rect x="930" y="936" width="278.7" height="24" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1216.7" y="952.5" font-size="14" fill="#4b5563" xml:space="preserve">goodput 1984 req/s, orders tries/call 1.25</text>
+<text x="930" y="1005" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">+ breaker + bulkhead</text>
+<rect x="930" y="1016" width="3" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="941" y="1032.5" font-size="14" fill="#4b5563" xml:space="preserve">healthy routes: 0.00% errors</text>
+<rect x="930" y="1046" width="300" height="24" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1238" y="1062.5" font-size="14" fill="#4b5563" xml:space="preserve">goodput 2136 req/s, orders tries/call 0.44</text>
+<text x="930" y="1108" font-size="15" fill="#4b5563" xml:space="preserve">No timeouts: slow calls fill every slot and the healthy routes are shed. Timeouts free the slots, but retries add</text>
+<text x="930" y="1129" font-size="15" fill="#4b5563" xml:space="preserve">load. A breaker and a bulkhead per upstream fail orders fast, so the healthy routes see 0% errors.</text>
+<rect x="20" y="1236" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1266" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1249" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">p50 / good</text>
+<rect x="309.2" y="1249" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="351.2" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">p95 / synced</text>
+<rect x="496.8" y="1249" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="538.8" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">p99 / bad</text>
+<rect x="654.5" y="1249" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="696.5" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">goodput / central</text>
+<rect x="881.7" y="1249" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="923.7" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">limit</text>
+</svg>

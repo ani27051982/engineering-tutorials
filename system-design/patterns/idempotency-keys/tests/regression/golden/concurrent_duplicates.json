@@ -1,0 +1,36 @@
+{
+  "reject": {
+    "conflicts_409": 4,
+    "identical_bodies": 1,
+    "payouts": 1,
+    "replayed": 0,
+    "statuses": [
+      201,
+      409,
+      409,
+      409,
+      409
+    ]
+  },
+  "replica_race": {
+    "gap_ms": 10,
+    "lag_ms": 50,
+    "requests_that_ran": {
+      "check_then_insert_on_replica": 2,
+      "compare_and_set_on_primary": 1
+    }
+  },
+  "wait": {
+    "conflicts_409": 4,
+    "identical_bodies": 1,
+    "payouts": 1,
+    "replayed": 4,
+    "statuses": [
+      201,
+      201,
+      201,
+      201,
+      201
+    ]
+  }
+}

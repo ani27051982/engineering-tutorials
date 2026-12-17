@@ -1,0 +1,52 @@
+{
+  "isolation": {
+    "per_endpoint": {
+      "breakers": [
+        "inventory GET /profile",
+        "inventory GET /search"
+      ],
+      "calls": {
+        "/profile": {
+          "ok": 200
+        },
+        "/search": {
+          "failed": 24,
+          "rejected": 176
+        }
+      }
+    },
+    "per_host": {
+      "breakers": [
+        "inventory"
+      ],
+      "calls": {
+        "/profile": {
+          "ok": 46,
+          "rejected": 154
+        },
+        "/search": {
+          "failed": 43,
+          "rejected": 157
+        }
+      }
+    },
+    "traffic": "/search fails every call, /profile is healthy; 200 calls each, interleaved, 100 calls/s"
+  },
+  "route_templates": {
+    "breakers_keyed_by_raw_path": 1000,
+    "breakers_keyed_by_route": 1,
+    "paths": "1,000 paths /users/\u003cid\u003e/orders",
+    "route": "/users/{id}/orders"
+  },
+  "skew": {
+    "failed_calls_before_open": {
+      "/cold": 20,
+      "/hot": 20
+    },
+    "first_rejection_at_s": {
+      "/cold": 4.2,
+      "/hot": 0.22
+    },
+    "traffic": "both endpoints fail; /hot gets 95 of every 100 calls, /cold 5"
+  }
+}

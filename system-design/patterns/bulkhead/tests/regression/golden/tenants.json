@@ -1,0 +1,113 @@
+{
+  "load_test_workload": [
+    {
+      "healthy_success_pct": 92.57,
+      "name": "adaptive (gradient)",
+      "noisy_success_pct": 75.99,
+      "p99_us": 117661,
+      "rejected_by_reason": {
+        "full": 13247,
+        "tenant_cap": 0,
+        "threads": 26655
+      },
+      "tenants_affected": 99
+    },
+    {
+      "healthy_success_pct": 100.0,
+      "name": "adaptive + tenant cap 25%",
+      "noisy_success_pct": 50.3,
+      "p99_us": 77745,
+      "rejected_by_reason": {
+        "full": 3754,
+        "tenant_cap": 57533,
+        "threads": 0
+      },
+      "tenants_affected": 0
+    },
+    {
+      "healthy_success_pct": 98.91,
+      "name": "adaptive + shuffle shards",
+      "noisy_success_pct": 52.51,
+      "p99_us": 77776,
+      "rejected_by_reason": {
+        "full": 5868,
+        "tenant_cap": 0,
+        "threads": 43787
+      },
+      "tenants_affected": 5
+    },
+    {
+      "healthy_success_pct": 100.0,
+      "name": "adaptive + shuffle shards + tenant cap 25%",
+      "noisy_success_pct": 8.8,
+      "p99_us": 77745,
+      "rejected_by_reason": {
+        "full": 3681,
+        "tenant_cap": 90401,
+        "threads": 0
+      },
+      "tenants_affected": 0
+    }
+  ],
+  "one_pool": {
+    "cap": 4,
+    "limit": 16,
+    "share": 0.25,
+    "trace": [
+      {
+        "pool_in_flight": 1,
+        "result": "run",
+        "tenant": "noisy",
+        "tenant_holds": 1
+      },
+      {
+        "pool_in_flight": 2,
+        "result": "run",
+        "tenant": "noisy",
+        "tenant_holds": 2
+      },
+      {
+        "pool_in_flight": 3,
+        "result": "run",
+        "tenant": "noisy",
+        "tenant_holds": 3
+      },
+      {
+        "pool_in_flight": 4,
+        "result": "run",
+        "tenant": "noisy",
+        "tenant_holds": 4
+      },
+      {
+        "pool_in_flight": 4,
+        "result": "rejected (tenant_cap)",
+        "tenant": "noisy",
+        "tenant_holds": 4
+      },
+      {
+        "pool_in_flight": 4,
+        "result": "rejected (tenant_cap)",
+        "tenant": "noisy",
+        "tenant_holds": 4
+      },
+      {
+        "pool_in_flight": 5,
+        "result": "run",
+        "tenant": "t1",
+        "tenant_holds": 1
+      },
+      {
+        "pool_in_flight": 6,
+        "result": "run",
+        "tenant": "t2",
+        "tenant_holds": 1
+      },
+      {
+        "pool_in_flight": 7,
+        "result": "run",
+        "tenant": "t3",
+        "tenant_holds": 1
+      }
+    ]
+  }
+}

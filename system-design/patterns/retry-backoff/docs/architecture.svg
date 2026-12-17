@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1180" viewBox="0 0 1800 1180" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Retry with backoff: a client that retries safely, and a server that pushes back">
+<title>Retry with backoff: a client that retries safely, and a server that pushes back</title>
+<rect x="0" y="0" width="1800" height="1180" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Retry with backoff: a client that retries safely, and a server that pushes back</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">patterns/retry-backoff/ (Go). Every attempt is classified, delayed with jitter, bounded by a deadline and paid for from a retry budget.</text>
+<rect x="30" y="180" width="170" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="115" y="226" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Caller</text>
+<text x="115" y="251" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">ctx with a deadline</text>
+<rect x="230" y="135" width="870" height="585" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="248" y="163" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Client: client.go, policy.go, classify.go, budget.go, hedge.go</text>
+<rect x="260" y="180" width="810" height="100" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="665" y="226" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Client.Do</text>
+<text x="665" y="251" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">one X-Request-Id and the same body for every try, header X-Retry-Attempt: n, a per-try timeout</text>
+<rect x="260" y="340" width="480" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="500" y="373" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Policy.Next</text>
+<text x="500" y="398" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">stop: not retryable, max attempts, push-back</text>
+<text x="500" y="421" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">delay = max(backoff with jitter, Retry-After)</text>
+<text x="500" y="444" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">stop if the retry cannot start before the deadline</text>
+<rect x="800" y="340" width="270" height="120" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="935" y="373" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Classify</text>
+<text x="935" y="398" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">429 502 503 504, reset,</text>
+<text x="935" y="421" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">timeout; idempotent or key?</text>
+<text x="935" y="444" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">Retry-After, push-back</text>
+<rect x="260" y="520" width="260" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="390" y="561" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Budget</text>
+<text x="390" y="586" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">+0.1 per request, -1 per retry</text>
+<rect x="560" y="520" width="240" height="90" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="680" y="561" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Hedger</text>
+<text x="680" y="586" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">2nd try after p95</text>
+<rect x="260" y="630" width="810" height="70" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="665" y="661" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Metrics and logs</text>
+<text x="665" y="686" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">attempts_total{result}, retries_total{reason}, requests_total{outcome}; a JSON line per attempt</text>
+<polyline points="200,230 250,230" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="260,230 245.4,236.5 245.4,223.5" fill="#646e7d"/>
+<polyline points="800,400 750,400" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="740,400 754.6,393.5 754.6,406.5" fill="#646e7d"/>
+<polyline points="390,520 390,470" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="390,460 396.5,474.6 383.5,474.6" fill="#646e7d"/>
+<text x="400" y="495" font-size="14" fill="#4b5563" xml:space="preserve">withdraw</text>
+<polyline points="500,340 500,290" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="500,280 506.5,294.6 493.5,294.6" fill="#646e7d"/>
+<text x="510" y="313" font-size="14" fill="#4b5563" xml:space="preserve">sleep, then retry</text>
+<rect x="1150" y="135" width="630" height="585" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1168" y="163" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">Server: server.go (GET /work, POST /orders)</text>
+<rect x="1180" y="180" width="570" height="100" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1465" y="214.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">instrument</text>
+<text x="1465" y="239.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">counts retries it receives (X-Retry-Attempt &gt; 1)</text>
+<text x="1465" y="262.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">one JSON line per request with its id</text>
+<rect x="1180" y="340" width="570" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1465" y="373" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Load shedding and faults</text>
+<text x="1465" y="398" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">in flight &gt; capacity: 503, Retry-After: 1</text>
+<text x="1465" y="421" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">injected: 503, 429, 500, reset, slow,</text>
+<text x="1465" y="444" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">after-commit; push-back -1</text>
+<rect x="1180" y="520" width="570" height="90" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1465" y="561" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">IdempotencyStore</text>
+<text x="1465" y="586" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">Idempotency-Key: run once, replay the answer</text>
+<text x="1180" y="664" font-size="15" fill="#4b5563" xml:space="preserve">GET /health, GET /metrics (Prometheus text),</text>
+<text x="1180" y="688" font-size="15" fill="#4b5563" xml:space="preserve">GET /call (runs this client against /work)</text>
+<polyline points="1070,230 1170,230" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1180,230 1165.4,236.5 1165.4,223.5" fill="#646e7d"/>
+<text x="1125" y="200.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">try n</text>
+<polyline points="1180,400 1080,400" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1070,400 1084.6,393.5 1084.6,406.5" fill="#646e7d"/>
+<text x="1125" y="370.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">answer</text>
+<rect x="30" y="750" width="1750" height="350" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="48" y="778" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">Retry amplification across layers (retry_amplification.json, bottom service down)</text>
+<rect x="60" y="830" width="93" height="48" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="106.5" y="860.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">User</text>
+<rect x="300" y="830" width="144.3" height="48" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="372.2" y="860.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Service A</text>
+<rect x="600" y="830" width="144.1" height="48" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="672.1" y="860.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Service B</text>
+<rect x="900" y="830" width="143.6" height="48" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="971.8" y="860.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Service C</text>
+<rect x="1200" y="830" width="145.1" height="48" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1272.6" y="860.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Database</text>
+<polyline points="153,854 290,854" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="300,854 285.4,860.5 285.4,847.5" fill="#646e7d"/>
+<text x="226.5" y="825.5" font-size="17" fill="#4b5563" font-weight="bold" text-anchor="middle" xml:space="preserve">1 request</text>
+<polyline points="444.3,854 590,854" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="600,854 585.4,860.5 585.4,847.5" fill="#646e7d"/>
+<text x="522.2" y="825.5" font-size="17" fill="#4b5563" font-weight="bold" text-anchor="middle" xml:space="preserve">3 calls</text>
+<polyline points="744.1,854 890,854" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="900,854 885.4,860.5 885.4,847.5" fill="#646e7d"/>
+<text x="822.1" y="825.5" font-size="17" fill="#4b5563" font-weight="bold" text-anchor="middle" xml:space="preserve">9 calls</text>
+<polyline points="1043.6,854 1190,854" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1200,854 1185.4,860.5 1185.4,847.5" fill="#646e7d"/>
+<text x="1121.8" y="825.5" font-size="17" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">27 calls</text>
+<text x="372.2" y="895" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">3 attempts</text>
+<text x="672.1" y="895" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">3 attempts</text>
+<text x="971.8" y="895" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">3 attempts</text>
+<text x="60" y="947" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Every layer retries: 27 calls reach the database per user request, exactly when it is failing.</text>
+<rect x="60" y="970" width="77.5" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="98.8" y="990.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3 calls</text>
+<text x="200" y="990" font-size="16" fill="#1f2937" xml:space="preserve">retry at one layer only (still 99.8% success when the database fails 10% of calls)</text>
+<rect x="60" y="1010" width="105.9" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="112.9" y="1030.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1.33 calls</text>
+<text x="200" y="1030" font-size="16" fill="#1f2937" xml:space="preserve">a 10% retry budget in every layer (still 100% success when the database fails 10% of calls)</text>
+<rect x="60" y="1050" width="77.5" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="98.8" y="1070.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3 calls</text>
+<text x="200" y="1070" font-size="16" fill="#1f2937" xml:space="preserve">push-back: the layer that gave up says do not retry (still 99.8% success when the database fails 10% of calls)</text>
+<text x="1420" y="835" font-size="16" fill="#4b5563" xml:space="preserve">Layers multiply: attempts ^ layers. Five</text>
+<text x="1420" y="858" font-size="16" fill="#4b5563" xml:space="preserve">layers of 3 attempts make 243 calls.</text>
+<text x="1420" y="881" font-size="16" fill="#4b5563" xml:space="preserve">Retry where the failure is seen first, and</text>
+<text x="1420" y="904" font-size="16" fill="#4b5563" xml:space="preserve">let everyone above trust that answer.</text>
+<rect x="20" y="1116" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1146" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1129" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">caller / outside</text>
+<rect x="345.7" y="1129" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="387.7" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">client</text>
+<rect x="467.2" y="1129" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="509.2" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">classification / keys</text>
+<rect x="714" y="1129" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="756" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">decision / shedding</text>
+<rect x="960.2" y="1129" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1002.2" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">budget / fixes</text>
+<rect x="1155.4" y="1129" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1197.4" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">hedging</text>
+<rect x="1300.6" y="1129" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1342.6" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">server / failing</text>
+<polyline points="1502.3,1140 1538.3,1140" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1548.3,1140 1533.7,1146.5 1533.7,1133.5" fill="#646e7d"/>
+<text x="1560.3" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1621.2,1140 1657.2,1140" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1667.2,1140 1652.6,1146.5 1652.6,1133.5" fill="#646e7d"/>
+<text x="1679.2" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">answer</text>
+</svg>

@@ -1,0 +1,178 @@
+{
+  "big_fleet": {
+    "any_overlap_with_tenant_0": 2216,
+    "expected_any": 2303.9,
+    "full_overlaps_with_tenant_0": 0,
+    "shard": 5,
+    "tenants": 10000,
+    "workers": 100
+  },
+  "directory": {
+    "added_cell": 4,
+    "hash_mod_moves_4_to_5": 87,
+    "load_after_add": [
+      25,
+      25,
+      25,
+      25,
+      0
+    ],
+    "load_after_rebalance": [
+      20,
+      20,
+      20,
+      20,
+      20
+    ],
+    "load_before": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "moves_to_rebalance": 20,
+    "quarantine": {
+      "from_cell": 4,
+      "tenant": "tenant-0",
+      "to_cell": 5,
+      "workers": [
+        10,
+        11
+      ]
+    },
+    "version": 123
+  },
+  "overlap_math": [
+    {
+      "combinations": "28",
+      "expected_full_overlaps_of_99": 3.536,
+      "p_any_overlap_pct": 46.43,
+      "p_exactly": [
+        0.535714,
+        0.428571,
+        0.035714
+      ],
+      "p_full_overlap": "3.571e-2",
+      "shard": 2,
+      "workers": 8
+    },
+    {
+      "combinations": "70",
+      "expected_full_overlaps_of_99": 1.414,
+      "p_any_overlap_pct": 98.57,
+      "p_exactly": [
+        0.014286,
+        0.228571,
+        0.514286,
+        0.228571,
+        0.014286
+      ],
+      "p_full_overlap": "1.429e-2",
+      "shard": 4,
+      "workers": 8
+    },
+    {
+      "combinations": "1820",
+      "expected_full_overlaps_of_99": 0.054,
+      "p_any_overlap_pct": 72.8,
+      "p_exactly": [
+        0.271978,
+        0.483516,
+        0.217582,
+        0.026374,
+        0.000549
+      ],
+      "p_full_overlap": "5.495e-4",
+      "shard": 4,
+      "workers": 16
+    },
+    {
+      "combinations": "75287520",
+      "expected_full_overlaps_of_99": 0.0,
+      "p_any_overlap_pct": 23.04,
+      "p_exactly": [
+        0.76959,
+        0.211426,
+        0.018385,
+        0.000593,
+        6e-6,
+        0.0
+      ],
+      "p_full_overlap": "1.328e-8",
+      "shard": 5,
+      "workers": 100
+    },
+    {
+      "combinations": "730862190080",
+      "expected_full_overlaps_of_99": 0.0,
+      "p_any_overlap_pct": 0.78,
+      "p_exactly": [
+        0.992205,
+        0.007778,
+        0.000017,
+        0.0,
+        0.0
+      ],
+      "p_full_overlap": "1.368e-12",
+      "shard": 4,
+      "workers": 2048
+    }
+  ],
+  "poison_tenant_on_8_workers": {
+    "culprit": "tenant-0",
+    "culprit_cell_workers": [
+      0,
+      1
+    ],
+    "culprit_shard": [
+      3,
+      7
+    ],
+    "expected_all_lost": {
+      "cells": 24.75,
+      "shuffle": 3.54
+    },
+    "layouts": [
+      {
+        "all_lost_pct": 100.0,
+        "all_workers_lost": 99,
+        "failed_workers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "layout": "no isolation",
+        "some_workers_lost": 0,
+        "untouched": 0
+      },
+      {
+        "all_lost_pct": 24.2,
+        "all_workers_lost": 24,
+        "failed_workers": [
+          0,
+          1
+        ],
+        "layout": "4 cells of 2 workers",
+        "some_workers_lost": 0,
+        "untouched": 75
+      },
+      {
+        "all_lost_pct": 5.1,
+        "all_workers_lost": 5,
+        "failed_workers": [
+          3,
+          7
+        ],
+        "layout": "shuffle shards of 2 of 8",
+        "some_workers_lost": 41,
+        "untouched": 53
+      }
+    ],
+    "tenants": 100
+  }
+}

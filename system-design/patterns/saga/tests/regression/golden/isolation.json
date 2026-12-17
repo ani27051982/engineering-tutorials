@@ -1,0 +1,72 @@
+{
+  "lostUpdate" : {
+    "blind read-modify-write" : {
+      "steps" : [ "A: read available 1 (version 0)", "B: read available 1 (version 0)", "A: write available 0 -> written", "B: write available 0 -> written" ],
+      "unitsSold" : 2,
+      "availableAfter" : 0,
+      "oversold" : 1
+    },
+    "versioned write" : {
+      "steps" : [ "A: read available 1 (version 0)", "B: read available 1 (version 0)", "A: write available 0 if version is 0 -> written", "B: write available 0 if version is 0 -> refused", "B: read again, available 0 -> out of stock" ],
+      "unitsSold" : 1,
+      "availableAfter" : 0,
+      "oversold" : 0
+    },
+    "conditional reserve" : {
+      "steps" : [ "A: reserve 1 if available -> OK (reserved)", "B: reserve 1 if available -> REJECTED (out of stock)" ],
+      "unitsSold" : 1,
+      "availableAfter" : 0,
+      "oversold" : 0
+    }
+  },
+  "dirtyRead" : {
+    "c-1" : {
+      "semanticLock" : true,
+      "cancelAfterMs" : 0,
+      "sagaStateAtCancel" : "RESERVING",
+      "cancelResult" : "WILL_CANCEL_BEFORE_PAYMENT",
+      "finalState" : "COMPENSATED",
+      "reason" : "cancelled by customer before payment",
+      "orderStatus" : "REJECTED",
+      "effects" : {
+        "reservation" : "RELEASED",
+        "charges" : 0,
+        "shipments" : 0
+      },
+      "consistent" : true,
+      "problem" : null
+    },
+    "c-2" : {
+      "semanticLock" : true,
+      "cancelAfterMs" : 500,
+      "sagaStateAtCancel" : "CHARGING",
+      "cancelResult" : "TOO_LATE_PAYMENT_STARTED",
+      "finalState" : "COMPLETED",
+      "reason" : null,
+      "orderStatus" : "APPROVED",
+      "effects" : {
+        "reservation" : "COMMITTED",
+        "charges" : 1,
+        "shipments" : 1
+      },
+      "consistent" : true,
+      "problem" : null
+    },
+    "c-3" : {
+      "semanticLock" : false,
+      "cancelAfterMs" : 500,
+      "sagaStateAtCancel" : "CHARGING",
+      "cancelResult" : "CANCELLED_AT_ONCE",
+      "finalState" : "FAILED",
+      "reason" : "commit refused after the pivot: no live reservation to commit",
+      "orderStatus" : "CANCELLED",
+      "effects" : {
+        "reservation" : "RELEASED",
+        "charges" : 1,
+        "shipments" : 1
+      },
+      "consistent" : false,
+      "problem" : "failed: commit refused after the pivot: no live reservation to commit (order CANCELLED, reservation RELEASED, charges 1, shipments 1)"
+    }
+  }
+}

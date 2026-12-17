@@ -1,0 +1,121 @@
+{
+  "stampede": {
+    "without coalescing": {
+      "screens": 20,
+      "ok": 20,
+      "downstreamCalls": 140,
+      "byService": {
+        "catalog": 40,
+        "pricing": 40,
+        "recommendations": 20,
+        "reviews": 40
+      }
+    },
+    "with coalescing": {
+      "screens": 20,
+      "ok": 20,
+      "downstreamCalls": 7,
+      "byService": {
+        "catalog": 2,
+        "pricing": 2,
+        "recommendations": 1,
+        "reviews": 2
+      }
+    }
+  },
+  "nPlusOne": {
+    "one call per key (N+1)": {
+      "downstreamCalls": 41,
+      "keys": 41,
+      "ms": 44,
+      "byService": {
+        "catalog": {
+          "getMany": 13
+        },
+        "pricing": {
+          "getMany": 13
+        },
+        "recommendations": {
+          "similar": 1
+        },
+        "reviews": {
+          "summaries": 13,
+          "list": 1
+        }
+      }
+    },
+    "DataLoader batching": {
+      "downstreamCalls": 8,
+      "keys": 41,
+      "ms": 44,
+      "byService": {
+        "catalog": {
+          "getMany": 2
+        },
+        "pricing": {
+          "getMany": 2
+        },
+        "recommendations": {
+          "similar": 1
+        },
+        "reviews": {
+          "list": 1,
+          "summaries": 2
+        }
+      }
+    }
+  },
+  "sharedCacheTtlMs": {
+    "catalogProduct": 5000,
+    "price": 1000,
+    "reviewSummary": 5000,
+    "reviewList": 5000,
+    "similar": 10000
+  },
+  "sharedCache": [
+    {
+      "atMs": 0,
+      "downstreamCalls": 8,
+      "keys": {
+        "request_cache": 0,
+        "shared_cache": 0,
+        "coalesced": 0,
+        "fetched": 41
+      },
+      "ms": 44
+    },
+    {
+      "atMs": 1000,
+      "downstreamCalls": 0,
+      "keys": {
+        "request_cache": 0,
+        "shared_cache": 41,
+        "coalesced": 0,
+        "fetched": 0
+      },
+      "ms": 0
+    },
+    {
+      "atMs": 11000,
+      "downstreamCalls": 8,
+      "keys": {
+        "request_cache": 0,
+        "shared_cache": 0,
+        "coalesced": 0,
+        "fetched": 41
+      },
+      "ms": 44
+    }
+  ],
+  "perRequestCache": {
+    "asked": 6,
+    "distinct": 4,
+    "keys": {
+      "request_cache": 2,
+      "shared_cache": 0,
+      "coalesced": 0,
+      "fetched": 4
+    },
+    "batchCalls": 1
+  }
+}

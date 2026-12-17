@@ -1,0 +1,73 @@
+{
+  "reviews": [
+    {
+      "step": "instance A and B render p0042 (both cache it)",
+      "a": {
+        "reviews": 47,
+        "newest": "dev"
+      },
+      "b": {
+        "reviews": 47,
+        "newest": "dev"
+      }
+    },
+    {
+      "step": "zoe posts a review through A",
+      "consistencyToken": "reviews:p0042:2",
+      "duplicate": false
+    },
+    {
+      "step": "zoe reloads, lands on A (local cache invalidated)",
+      "a": {
+        "reviews": 48,
+        "newest": "zoe"
+      }
+    },
+    {
+      "step": "zoe reloads, lands on B, no token (anomaly: stale read)",
+      "b": {
+        "reviews": 47,
+        "newest": "dev"
+      }
+    },
+    {
+      "step": "zoe reloads, lands on B, sends the token (read-your-writes)",
+      "b": {
+        "reviews": 48,
+        "newest": "zoe"
+      }
+    },
+    {
+      "step": "the app retries the POST (same Idempotency-Key) through B",
+      "duplicate": true,
+      "sameReview": true
+    },
+    {
+      "step": "after the 5 s TTL, B without a token",
+      "b": {
+        "reviews": 48,
+        "newest": "zoe"
+      }
+    }
+  ],
+  "priceChangedAtMs": 0,
+  "priceTtlMs": 1000,
+  "priceTimeline": [
+    {
+      "atMs": 0,
+      "shown": "$26.99"
+    },
+    {
+      "atMs": 500,
+      "shown": "$26.99"
+    },
+    {
+      "atMs": 900,
+      "shown": "$26.99"
+    },
+    {
+      "atMs": 1100,
+      "shown": "$19.99"
+    }
+  ]
+}

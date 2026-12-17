@@ -1,0 +1,33 @@
+{
+  "dualWriteCommitThenPublish" : {
+    "anomaly" : "lost event: the order exists, nobody hears of it",
+    "crash" : "simulated crash: after the order committed, before the publish",
+    "messagesOnBroker" : 0,
+    "orderInDatabase" : true
+  },
+  "dualWritePublishThenCommit" : {
+    "anomaly" : "phantom event: consumers ship an order that does not exist",
+    "crash" : "simulated crash: after the changes were logged, before the COMMIT record",
+    "messagesOnBroker" : 1,
+    "orderInDatabase" : false
+  },
+  "outboxCrashAfterCommitRecord" : {
+    "consumerApplied" : 1,
+    "crash" : "simulated crash: after the COMMIT record, before the tables were updated",
+    "log" : [ "1 SEQUENCE outbox_id=1", "2 tx1 PUT orders/o-1", "3 tx1 PUT outbox/0000:000000000001", "4 tx1 COMMIT" ],
+    "messagesOnBroker" : 1,
+    "orderInDatabase" : true,
+    "relayMarkedSent" : 1,
+    "result" : "both the order and its event",
+    "transactionsReplayed" : 1
+  },
+  "outboxCrashBeforeCommitRecord" : {
+    "crash" : "simulated crash: after the changes were logged, before the COMMIT record",
+    "log" : [ "1 SEQUENCE outbox_id=1", "2 tx1 PUT orders/o-1", "3 tx1 PUT outbox/0000:000000000001" ],
+    "messagesOnBroker" : 0,
+    "orderInDatabase" : false,
+    "outboxRows" : 0,
+    "result" : "neither the order nor its event",
+    "transactionsReplayed" : 0
+  }
+}

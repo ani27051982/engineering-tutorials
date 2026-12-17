@@ -1,0 +1,191 @@
+{
+  "setup" : "1 orchestrator, quiet bus; timeouts reserve 300 ms, charge 1 s, ship 600 ms; back-off 100 ms doubling to 5 s with equal jitter; 5 reserve attempts; sweeper every 5 s, stuck after 30 s; run 60 s",
+  "sagas" : [ {
+    "sagaId" : "saga-o-1",
+    "orderId" : "o-1",
+    "mode" : "orchestration",
+    "partition" : 0,
+    "owner" : "orch-1",
+    "fencingToken" : 1,
+    "state" : "COMPLETED",
+    "stuck" : false,
+    "attempts" : 0,
+    "reason" : null,
+    "durationMs" : 1121.0,
+    "messages" : 11,
+    "order" : {
+      "status" : "APPROVED",
+      "cancelRequested" : false,
+      "sku" : "sku-1",
+      "qty" : 1,
+      "amountMinor" : 1000
+    },
+    "effects" : {
+      "reservation" : "COMMITTED",
+      "charges" : 1,
+      "shipments" : 1
+    },
+    "consistent" : true,
+    "history" : [ "      0.0 ms  order o-1 created PENDING (orchestration, partition 0)", "      0.0 ms  started -> RESERVING", "      0.0 ms  attempt 1: RESERVE_INVENTORY -> inventory (orch-1, token 1)", "      3.6 ms  reserved -> CHARGING", "      3.6 ms  attempt 1: CHARGE_PAYMENT -> payment (orch-1, token 1)", "   1003.6 ms  timeout after 1000 ms; retry in 68.6 ms", "   1072.2 ms  attempt 2: CHARGE_PAYMENT -> payment (orch-1, token 1)", "   1104.8 ms  charged ch_saga-o-1 -> SHIPPING", "   1104.8 ms  attempt 1: BOOK_SHIPPING -> shipping (orch-1, token 1)", "   1117.4 ms  booked shp_saga-o-1 -> COMMITTING", "   1117.4 ms  attempt 1: COMMIT_RESERVATION -> inventory (orch-1, token 1)", "   1121.0 ms  committed -> COMPLETED" ]
+  }, {
+    "sagaId" : "saga-o-2",
+    "orderId" : "o-2",
+    "mode" : "orchestration",
+    "partition" : 2,
+    "owner" : "orch-1",
+    "fencingToken" : 1,
+    "state" : "COMPLETED",
+    "stuck" : false,
+    "attempts" : 0,
+    "reason" : null,
+    "durationMs" : 335.3,
+    "messages" : 12,
+    "order" : {
+      "status" : "APPROVED",
+      "cancelRequested" : false,
+      "sku" : "sku-1",
+      "qty" : 1,
+      "amountMinor" : 1100
+    },
+    "effects" : {
+      "reservation" : "COMMITTED",
+      "charges" : 1,
+      "shipments" : 1
+    },
+    "consistent" : true,
+    "history" : [ "      0.0 ms  order o-2 created PENDING (orchestration, partition 2)", "      0.0 ms  started -> RESERVING", "      0.0 ms  attempt 1: RESERVE_INVENTORY -> inventory (orch-1, token 1)", "      3.6 ms  reserved -> CHARGING", "      3.6 ms  attempt 1: CHARGE_PAYMENT -> payment (orch-1, token 1)", "     36.2 ms  payment unavailable (scripted); retry in 93.9 ms", "    130.1 ms  attempt 2: CHARGE_PAYMENT -> payment (orch-1, token 1)", "    162.7 ms  payment unavailable (scripted); retry in 123.8 ms", "    286.5 ms  attempt 3: CHARGE_PAYMENT -> payment (orch-1, token 1)", "    319.1 ms  charged ch_saga-o-2 -> SHIPPING", "    319.1 ms  attempt 1: BOOK_SHIPPING -> shipping (orch-1, token 1)", "    331.7 ms  booked shp_saga-o-2 -> COMMITTING", "    331.7 ms  attempt 1: COMMIT_RESERVATION -> inventory (orch-1, token 1)", "    335.3 ms  committed -> COMPLETED" ]
+  }, {
+    "sagaId" : "saga-o-3",
+    "orderId" : "o-3",
+    "mode" : "orchestration",
+    "partition" : 1,
+    "owner" : "orch-1",
+    "fencingToken" : 1,
+    "state" : "COMPLETED",
+    "stuck" : false,
+    "attempts" : 0,
+    "reason" : null,
+    "durationMs" : 1445.9,
+    "messages" : 16,
+    "order" : {
+      "status" : "APPROVED",
+      "cancelRequested" : false,
+      "sku" : "sku-1",
+      "qty" : 1,
+      "amountMinor" : 1200
+    },
+    "effects" : {
+      "reservation" : "COMMITTED",
+      "charges" : 1,
+      "shipments" : 1
+    },
+    "consistent" : true,
+    "history" : [ "      0.0 ms  order o-3 created PENDING (orchestration, partition 1)", "      0.0 ms  started -> RESERVING", "      0.0 ms  attempt 1: RESERVE_INVENTORY -> inventory (orch-1, token 1)", "      3.6 ms  reserved -> CHARGING", "      3.6 ms  attempt 1: CHARGE_PAYMENT -> payment (orch-1, token 1)", "     36.2 ms  charged ch_saga-o-3 -> SHIPPING", "     36.2 ms  attempt 1: BOOK_SHIPPING -> shipping (orch-1, token 1)", "     48.8 ms  shipping unavailable (scripted); retry in 79.1 ms", "    127.9 ms  attempt 2: BOOK_SHIPPING -> shipping (orch-1, token 1)", "    140.5 ms  shipping unavailable (scripted); retry in 185.7 ms", "    326.2 ms  attempt 3: BOOK_SHIPPING -> shipping (orch-1, token 1)", "    338.8 ms  shipping unavailable (scripted); retry in 331.1 ms", "    669.9 ms  attempt 4: BOOK_SHIPPING -> shipping (orch-1, token 1)", "    682.5 ms  shipping unavailable (scripted); retry in 747.2 ms", "   1429.7 ms  attempt 5: BOOK_SHIPPING -> shipping (orch-1, token 1)", "   1442.3 ms  booked shp_saga-o-3 -> COMMITTING", "   1442.3 ms  attempt 1: COMMIT_RESERVATION -> inventory (orch-1, token 1)", "   1445.9 ms  committed -> COMPLETED" ]
+  }, {
+    "sagaId" : "saga-o-4",
+    "orderId" : "o-4",
+    "mode" : "orchestration",
+    "partition" : 1,
+    "owner" : "orch-1",
+    "fencingToken" : 1,
+    "state" : "COMPENSATED",
+    "stuck" : false,
+    "attempts" : 0,
+    "reason" : "no answer from inventory after 5 attempts",
+    "durationMs" : 2428.9,
+    "messages" : 12,
+    "order" : {
+      "status" : "REJECTED",
+      "cancelRequested" : false,
+      "sku" : "sku-1",
+      "qty" : 1,
+      "amountMinor" : 1300
+    },
+    "effects" : {
+      "reservation" : "TOMBSTONE",
+      "charges" : 0,
+      "shipments" : 0
+    },
+    "consistent" : true,
+    "history" : [ "      0.0 ms  order o-4 created PENDING (orchestration, partition 1)", "      0.0 ms  started -> RESERVING", "      0.0 ms  attempt 1: RESERVE_INVENTORY -> inventory (orch-1, token 1)", "    300.0 ms  timeout after 300 ms; retry in 67.7 ms", "    367.7 ms  attempt 2: RESERVE_INVENTORY -> inventory (orch-1, token 1)", "    667.7 ms  timeout after 300 ms; retry in 140.0 ms", "    807.7 ms  attempt 3: RESERVE_INVENTORY -> inventory (orch-1, token 1)", "   1107.7 ms  timeout after 300 ms; retry in 257.1 ms", "   1364.8 ms  attempt 4: RESERVE_INVENTORY -> inventory (orch-1, token 1)", "   1664.8 ms  timeout after 300 ms; retry in 460.5 ms", "   2125.3 ms  attempt 5: RESERVE_INVENTORY -> inventory (orch-1, token 1)", "   2425.3 ms  timeout after 300 ms -> COMPENSATING (no answer from inventory after 5 attempts)", "   2425.3 ms  attempt 1: RELEASE_INVENTORY -> inventory (orch-1, token 1)", "   2428.9 ms  nothing reserved: tombstone written -> COMPENSATED (no answer from inventory after 5 attempts)" ]
+  }, {
+    "sagaId" : "saga-o-5",
+    "orderId" : "o-5",
+    "mode" : "orchestration",
+    "partition" : 2,
+    "owner" : "orch-1",
+    "fencingToken" : 1,
+    "state" : "SHIPPING",
+    "stuck" : true,
+    "attempts" : 21,
+    "reason" : null,
+    "durationMs" : null,
+    "messages" : 46,
+    "order" : {
+      "status" : "PENDING",
+      "cancelRequested" : false,
+      "sku" : "sku-1",
+      "qty" : 1,
+      "amountMinor" : 1400
+    },
+    "effects" : {
+      "reservation" : "PENDING",
+      "charges" : 1,
+      "shipments" : 0
+    },
+    "consistent" : true,
+    "history" : [ "      0.0 ms  order o-5 created PENDING (orchestration, partition 2)", "      0.0 ms  started -> RESERVING", "      0.0 ms  attempt 1: RESERVE_INVENTORY -> inventory (orch-1, token 1)", "      3.6 ms  reserved -> CHARGING", "      3.6 ms  attempt 1: CHARGE_PAYMENT -> payment (orch-1, token 1)", "     36.2 ms  charged ch_saga-o-5 -> SHIPPING", "     36.2 ms  attempt 1: BOOK_SHIPPING -> shipping (orch-1, token 1)", "     48.8 ms  address cannot be routed; retry in 65.4 ms", "    114.2 ms  attempt 2: BOOK_SHIPPING -> shipping (orch-1, token 1)", "    126.8 ms  address cannot be routed; retry in 105.3 ms", "    232.1 ms  attempt 3: BOOK_SHIPPING -> shipping (orch-1, token 1)", "    244.7 ms  address cannot be routed; retry in 230.9 ms", "    475.5 ms  attempt 4: BOOK_SHIPPING -> shipping (orch-1, token 1)", "    488.1 ms  address cannot be routed; retry in 748.1 ms", "   1236.2 ms  attempt 5: BOOK_SHIPPING -> shipping (orch-1, token 1)", "   1248.8 ms  address cannot be routed; retry in 969.9 ms", "   2218.7 ms  attempt 6: BOOK_SHIPPING -> shipping (orch-1, token 1)", "   2231.3 ms  address cannot be routed; retry in 1966.8 ms", "   4198.1 ms  attempt 7: BOOK_SHIPPING -> shipping (orch-1, token 1)", "   4210.7 ms  address cannot be routed; retry in 4472.3 ms", "   8683.0 ms  attempt 8: BOOK_SHIPPING -> shipping (orch-1, token 1)", "   8695.6 ms  address cannot be routed; retry in 4597.8 ms", "  13293.4 ms  attempt 9: BOOK_SHIPPING -> shipping (orch-1, token 1)", "  13306.0 ms  address cannot be routed; retry in 4407.0 ms", "  17713.0 ms  attempt 10: BOOK_SHIPPING -> shipping (orch-1, token 1)", "  17725.6 ms  address cannot be routed; retry in 2573.6 ms", "  20299.3 ms  attempt 11: BOOK_SHIPPING -> shipping (orch-1, token 1)", "  20311.9 ms  address cannot be routed; retry in 3876.2 ms", "  24188.0 ms  attempt 12: BOOK_SHIPPING -> shipping (orch-1, token 1)", "  24200.6 ms  address cannot be routed; retry in 4067.9 ms", "  28268.5 ms  attempt 13: BOOK_SHIPPING -> shipping (orch-1, token 1)", "  28281.1 ms  address cannot be routed; retry in 4292.3 ms", "  32573.4 ms  attempt 14: BOOK_SHIPPING -> shipping (orch-1, token 1)", "  32586.0 ms  address cannot be routed; retry in 4846.0 ms", "  35000.0 ms  flagged STUCK by the sweeper: SHIPPING for 34 s, 14 attempts", "  37432.0 ms  attempt 15: BOOK_SHIPPING -> shipping (orch-1, token 1)", "  37444.6 ms  address cannot be routed; retry in 3791.7 ms", "  41236.3 ms  attempt 16: BOOK_SHIPPING -> shipping (orch-1, token 1)", "  41248.9 ms  address cannot be routed; retry in 4222.5 ms", "  45471.4 ms  attempt 17: BOOK_SHIPPING -> shipping (orch-1, token 1)", "  45484.0 ms  address cannot be routed; retry in 2594.1 ms", "  48078.1 ms  attempt 18: BOOK_SHIPPING -> shipping (orch-1, token 1)", "  48090.7 ms  address cannot be routed; retry in 3030.2 ms", "  51120.9 ms  attempt 19: BOOK_SHIPPING -> shipping (orch-1, token 1)", "  51133.5 ms  address cannot be routed; retry in 4279.4 ms", "  55413.0 ms  attempt 20: BOOK_SHIPPING -> shipping (orch-1, token 1)", "  55425.6 ms  address cannot be routed; retry in 4494.6 ms", "  59920.1 ms  attempt 21: BOOK_SHIPPING -> shipping (orch-1, token 1)" ]
+  } ],
+  "counters" : {
+    "duplicatesAnsweredFromInbox" : {
+      "inventory" : 5,
+      "payment" : 1,
+      "shipping" : 0
+    },
+    "retries" : 32,
+    "timeouts" : 6,
+    "staleRepliesIgnored" : 6,
+    "busDelivered" : 97,
+    "busDropped" : 1,
+    "busDuplicated" : 1,
+    "tombstonesWritten" : 1,
+    "lateReservesRefused" : 1,
+    "stuckFlagged" : 1
+  },
+  "stock" : {
+    "sku-1" : {
+      "initial" : 100,
+      "available" : 96,
+      "pending" : 1,
+      "committed" : 3
+    }
+  },
+  "consistency" : {
+    "sagas" : 5,
+    "completed" : 3,
+    "compensated" : 1,
+    "failed" : 0,
+    "open" : 1,
+    "stuck" : 1,
+    "inconsistent" : 0,
+    "stockImbalance" : 0,
+    "examples" : [ ]
+  },
+  "retryStorm" : {
+    "setup" : "200 sagas reach shipping together while it is down for 3 s; shipping calls counted per 10 ms window",
+    "withoutJitter" : {
+      "completed" : 200,
+      "shippingCalls" : 1000,
+      "busiest10msWindow" : 200,
+      "windowsWithCalls" : 5,
+      "lastSagaDoneMs" : 3215.4
+    },
+    "withEqualJitter" : {
+      "completed" : 200,
+      "shippingCalls" : 1199,
+      "busiest10msWindow" : 45,
+      "windowsWithCalls" : 321,
+      "lastSagaDoneMs" : 6098.7
+    }
+  }
+}

@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1000" viewBox="0 0 1800 1000" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Bulkhead: one gateway worker and the pools that keep its dependencies apart">
+<title>Bulkhead: one gateway worker and the pools that keep its dependencies apart</title>
+<rect x="0" y="0" width="1800" height="1000" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Bulkhead: one gateway worker and the pools that keep its dependencies apart</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">patterns/bulkhead/ (Rust, standard library). Each tenant is routed to a shard of workers; inside a worker every dependency has its own bounded pool.</text>
+<rect x="30" y="200" width="240" height="130" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="150" y="245.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Tenants</text>
+<text x="150" y="273.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">100 tenants,</text>
+<text x="150" y="300.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">tenant 0 is noisy</text>
+<rect x="30" y="430" width="240" height="180" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="150" y="478.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Router (shard.rs)</text>
+<text x="150" y="503.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">shuffle shard:</text>
+<text x="150" y="527.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">2 of 8 workers,</text>
+<text x="150" y="551.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">or a cell from</text>
+<text x="150" y="575.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a directory</text>
+<rect x="310" y="140" width="1020" height="760" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="328" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Gateway worker (server.rs), one of 8</text>
+<rect x="340" y="190" width="440" height="100" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="560" y="223" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP handler</text>
+<text x="560" y="248" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">request id, one JSON log line</text>
+<text x="560" y="272" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /call/{dep}?tenant=...</text>
+<rect x="830" y="190" width="470" height="100" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1065" y="223" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Tenant cap (bulkhead.rs)</text>
+<text x="1065" y="248" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one tenant holds at most a share</text>
+<text x="1065" y="272" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">of a pool, else 429</text>
+<rect x="340" y="335" width="960" height="285" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="358" y="361" font-size="17" fill="#0d9488" font-weight="bold" xml:space="preserve">Semaphore per dependency (semaphore.rs)</text>
+<rect x="365" y="378" width="915" height="66" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="822.5" y="405" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">pool a</text>
+<text x="822.5" y="430" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">limit 16, wait 4: 6 in flight, nobody waiting</text>
+<rect x="365" y="458" width="915" height="66" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="822.5" y="485" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">pool b</text>
+<text x="822.5" y="510" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">limit 16, wait 4: 5 in flight, nobody waiting</text>
+<rect x="365" y="538" width="915" height="66" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="822.5" y="565" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">pool c</text>
+<text x="822.5" y="590" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">limit 8, wait 4: full, 4 waiting, the next call gets 503 at once</text>
+<rect x="340" y="660" width="460" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="570" y="702.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Limit (limit.rs)</text>
+<text x="570" y="727.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">fixed: Little's law + Erlang B</text>
+<text x="570" y="751.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">or adaptive: gradient, AIMD</text>
+<rect x="840" y="660" width="460" height="120" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1070" y="702.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /metrics, GET /pools</text>
+<text x="1070" y="727.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">in flight, limit, waiting, utilization,</text>
+<text x="1070" y="751.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">rejections by reason</text>
+<rect x="340" y="810" width="960" height="70" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="820" y="850.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Thread-pool bulkhead (threadpool.rs): N threads + bounded queue, for blocking clients</text>
+<rect x="1370" y="140" width="410" height="760" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="1388" y="168" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Dependencies</text>
+<rect x="1420" y="210" width="310" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1575" y="259.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">dependency A</text>
+<text x="1575" y="284.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">healthy, 20 ms</text>
+<rect x="1420" y="380" width="310" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1575" y="429.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">dependency B</text>
+<text x="1575" y="454.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">healthy, 30 ms</text>
+<rect x="1420" y="550" width="310" height="110" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1575" y="599.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">dependency C</text>
+<text x="1575" y="624.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">slow: 2,000 ms</text>
+<text x="1395" y="750" font-size="16" fill="#4b5563" xml:space="preserve">C is the slow one. Its pool</text>
+<text x="1395" y="773" font-size="16" fill="#4b5563" xml:space="preserve">fills, A and B keep their</text>
+<text x="1395" y="796" font-size="16" fill="#4b5563" xml:space="preserve">own permits and answer.</text>
+<polyline points="150,330 150,420" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="150,430 143.5,415.4 156.5,415.4" fill="#646e7d"/>
+<rect x="96.2" y="367" width="107.7" height="26" rx="6" fill="#ffffff"/>
+<text x="150" y="386" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /route</text>
+<polyline points="270,520 290,520 290,240 330,240" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="340,240 325.4,246.5 325.4,233.5" fill="#646e7d"/>
+<polyline points="780,240 820,240" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="830,240 815.4,246.5 815.4,233.5" fill="#646e7d"/>
+<polyline points="1065,290 1065,325" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1065,335 1058.5,320.4 1071.5,320.4" fill="#646e7d"/>
+<polyline points="1280,411 1350,411 1350,265 1410,265" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1420,265 1405.4,271.5 1405.4,258.5" fill="#646e7d"/>
+<polyline points="1280,491 1350,491 1350,435 1410,435" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1420,435 1405.4,441.5 1405.4,428.5" fill="#646e7d"/>
+<polyline points="1280,571 1350,571 1350,605 1410,605" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1420,605 1405.4,611.5 1405.4,598.5" fill="#646e7d"/>
+<polyline points="570,660 570,630" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="570,620 576.5,634.6 563.5,634.6" fill="#646e7d"/>
+<text x="584" y="644" font-size="15" fill="#4b5563" xml:space="preserve">RTT and timeouts in, limit out</text>
+<polyline points="1070,620 1070,650" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1070,660 1063.5,645.4 1076.5,645.4" fill="#646e7d"/>
+<rect x="20" y="936" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="966" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="949" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="966" font-size="18" fill="#4b5563" xml:space="preserve">request path</text>
+<rect x="327.5" y="949" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="369.5" y="966" font-size="18" fill="#4b5563" xml:space="preserve">tenant isolation</text>
+<rect x="540.2" y="949" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="582.2" y="966" font-size="18" fill="#4b5563" xml:space="preserve">pools</text>
+<rect x="660" y="949" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="702" y="966" font-size="18" fill="#4b5563" xml:space="preserve">limit</text>
+<rect x="771.6" y="949" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="813.6" y="966" font-size="18" fill="#4b5563" xml:space="preserve">slow or full</text>
+<polyline points="941.4,960 977.4,960" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="987.4,960 972.7,966.5 972.7,953.5" fill="#646e7d"/>
+<text x="999.4" y="966" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1060.3,960 1096.3,960" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1106.3,960 1091.7,966.5 1091.7,953.5" fill="#646e7d"/>
+<text x="1118.3" y="966" font-size="18" fill="#4b5563" xml:space="preserve">samples and gauges</text>
+</svg>

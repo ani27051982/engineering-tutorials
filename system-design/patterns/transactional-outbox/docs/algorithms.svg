@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1270" viewBox="0 0 1800 1270" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Transactional outbox: crash points, relays, the log, the inbox">
+<title>Transactional outbox: crash points, relays, the log, the inbox</title>
+<rect x="0" y="0" width="1800" height="1270" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Transactional outbox: crash points, relays, the log, the inbox</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every line is a worked example from patterns/transactional-outbox/tests/regression/golden/ (make golden).</text>
+<rect x="20" y="140" width="870" height="590" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">1. Dual write against the outbox (dual_write.json)</text>
+<rect x="40" y="185" width="214" height="32" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="147" y="206.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Commit, then publish</text>
+<text x="40" y="241" font-size="15" fill="#4b5563" xml:space="preserve">crash: after the order committed, before the publish</text>
+<text x="40" y="267" font-size="15" fill="#1f2937" xml:space="preserve">order in database: yes, messages on broker: 0</text>
+<text x="40" y="291" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">lost event: the order exists, nobody hears of it</text>
+<rect x="40" y="309" width="212" height="32" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="146" y="330.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Publish, then commit</text>
+<text x="40" y="365" font-size="15" fill="#4b5563" xml:space="preserve">crash: after the changes were logged, before the COMMIT record</text>
+<text x="40" y="391" font-size="15" fill="#1f2937" xml:space="preserve">order in database: no, messages on broker: 1</text>
+<text x="40" y="415" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">phantom event: consumers ship an order that does not exist</text>
+<rect x="40" y="433" width="290.5" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="185.2" y="454.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Outbox, crash before COMMIT</text>
+<text x="40" y="489" font-size="15" fill="#4b5563" xml:space="preserve">crash: after the changes were logged, before the COMMIT record</text>
+<text x="40" y="515" font-size="15" fill="#1f2937" xml:space="preserve">order in database: no, messages on broker: 0</text>
+<text x="40" y="539" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">neither the order nor its event</text>
+<rect x="40" y="557" width="275.6" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="177.8" y="578.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Outbox, crash after COMMIT</text>
+<text x="40" y="613" font-size="15" fill="#4b5563" xml:space="preserve">crash: after the COMMIT record, before the tables were updated</text>
+<text x="40" y="639" font-size="15" fill="#1f2937" xml:space="preserve">order in database: yes, messages on broker: 1</text>
+<text x="40" y="663" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">both the order and its event</text>
+<text x="40" y="706" font-size="15" fill="#4b5563" xml:space="preserve">Recovery replayed 1 transaction; the relay marked 1 sent; the consumer applied 1.</text>
+<rect x="910" y="140" width="870" height="590" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">2. Polling relays: SKIP LOCKED, leases, takeover (polling_relays.json)</text>
+<text x="930" y="195" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">outbox: evt-1 o-1#1, evt-2 o-2#1, evt-3 o-1#2, evt-4 o-3#1, evt-5 o-1#3</text>
+<text x="930" y="230" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">relay-A claims (batch 2, lease 5 s)</text>
+<text x="950" y="251" font-size="15" fill="#2563eb" xml:space="preserve">claims evt-1, evt-2</text>
+<text x="930" y="282" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">relay-C claims while an open claim transaction holds evt-4 (SKIP LOCKED)</text>
+<text x="950" y="303" font-size="15" fill="#2563eb" xml:space="preserve">claims nothing</text>
+<text x="950" y="325" font-size="14" fill="#4b5563" xml:space="preserve">evt-3 and evt-5 wait behind evt-1 (o-1 is claimed by relay-A); evt-4 is locked, so it is skipped instead of waited for</text>
+<text x="930" y="354" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">relay-B claims</text>
+<text x="950" y="375" font-size="15" fill="#2563eb" xml:space="preserve">claims evt-4</text>
+<text x="930" y="406" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">relay-A publishes, then crashes before marking its rows sent</text>
+<text x="950" y="427" font-size="15" fill="#dc2626" xml:space="preserve">crash before marking sent</text>
+<text x="930" y="458" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">relay-B publishes and marks sent</text>
+<text x="950" y="479" font-size="15" fill="#2563eb" xml:space="preserve">marks 1 sent</text>
+<text x="930" y="510" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">relay-C polls 1 s later</text>
+<text x="950" y="531" font-size="15" fill="#2563eb" xml:space="preserve">claims nothing</text>
+<text x="950" y="553" font-size="14" fill="#4b5563" xml:space="preserve">evt-1 and evt-2 are still leased by the dead relay-A, so o-1 and o-2 wait</text>
+<text x="930" y="582" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">5 s later relay-A's leases have expired: relay-C takes over</text>
+<text x="950" y="603" font-size="15" fill="#d97706" xml:space="preserve">claims evt-1, evt-2; claims evt-3, evt-5</text>
+<rect x="930" y="624" width="66.8" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="963.4" y="641.5" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">evt-1 A</text>
+<rect x="1002.8" y="624" width="66.8" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1036.2" y="641.5" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">evt-2 A</text>
+<rect x="1075.6" y="624" width="66.8" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1109" y="641.5" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">evt-4 B</text>
+<rect x="1148.4" y="624" width="66.8" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1181.8" y="641.5" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">evt-1 C</text>
+<rect x="1221.2" y="624" width="66.8" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1254.6" y="641.5" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">evt-2 C</text>
+<rect x="1294" y="624" width="66.8" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1327.4" y="641.5" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">evt-3 C</text>
+<rect x="1366.8" y="624" width="66.8" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1400.2" y="641.5" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">evt-5 C</text>
+<text x="930" y="674" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">2 duplicates on the broker. Inbox: applied 5, skipped 2, applied twice 0.</text>
+<text x="930" y="698" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">A consumer without an inbox applied 7, 2 of them twice.</text>
+<rect x="20" y="750" width="870" height="440" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="778" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">3. Log tailing in commit order (log_tailing.json)</text>
+<text x="40" y="808" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1 SEQUENCE outbox_id=1</text>
+<text x="40" y="832" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2 tx1 PUT orders/o-1</text>
+<text x="40" y="856" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">3 tx1 PUT outbox/0000:000000000001</text>
+<text x="40" y="880" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">4 tx1 DELETE outbox/0000:000000000001</text>
+<text x="40" y="904" font-size="14" fill="#0d9488" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">5 tx1 COMMIT</text>
+<text x="460" y="808" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">6 SEQUENCE outbox_id=2</text>
+<text x="460" y="832" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">7 tx2 PUT orders/o-1</text>
+<text x="460" y="856" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">8 tx2 PUT outbox/0000:000000000002</text>
+<text x="460" y="880" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">9 tx2 DELETE outbox/0000:000000000002</text>
+<text x="460" y="904" font-size="14" fill="#0d9488" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">10 tx2 COMMIT</text>
+<text x="40" y="944" font-size="15" fill="#1f2937" xml:space="preserve">Insert and delete in one transaction: the table holds 0 rows, the log still carries both events. One read: 10</text>
+<text x="40" y="966" font-size="15" fill="#1f2937" xml:space="preserve">records, 2 events, position stored at 10.</text>
+<text x="40" y="988" font-size="15" fill="#4b5563" xml:space="preserve">Crash after publishing 3, before storing the position: the restart republished 3; the consumer applied 5 and</text>
+<text x="40" y="1010" font-size="15" fill="#4b5563" xml:space="preserve">skipped 3.</text>
+<text x="40" y="1032" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">Cursor poller (WHERE id &gt; cursor): commits in order evt-2, evt-1, published only evt-2; evt-1 is</text>
+<text x="40" y="1054" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">skipped forever.</text>
+<text x="40" y="1076" font-size="15" fill="#059669" xml:space="preserve">A status scan claims evt-1, evt-2; the log reader sees commit order, so neither loses evt-1.</text>
+<text x="40" y="1098" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">Log kept after a checkpoint: 0 records while the reader keeps up, 2,500 with it down, 0 after it</text>
+<text x="40" y="1120" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">catches up.</text>
+<rect x="910" y="750" width="870" height="440" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="778" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. Inbox consumer: dedupe and per-aggregate order (failures.json)</text>
+<rect x="930" y="795" width="203.8" height="32" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1031.9" y="816" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">event id in the inbox?</text>
+<polyline points="1185,811 1205,811" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1215,811 1200.4,817.5 1200.4,804.5" fill="#646e7d"/>
+<rect x="1220" y="795" width="129.4" height="32" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1284.7" y="816" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">skip: duplicate</text>
+<rect x="930" y="839" width="193.5" height="32" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1026.7" y="860" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">seq &lt;= last applied?</text>
+<polyline points="1185,855 1205,855" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1215,855 1200.4,861.5 1200.4,848.5" fill="#646e7d"/>
+<rect x="1220" y="839" width="306.4" height="32" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1373.2" y="860" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">skip: duplicate (inbox row cleaned up)</text>
+<rect x="930" y="883" width="214.3" height="32" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1037.2" y="904" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">seq &gt; last applied + 1?</text>
+<polyline points="1185,899 1205,899" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1215,899 1200.4,905.5 1200.4,892.5" fill="#646e7d"/>
+<rect x="1220" y="883" width="273.6" height="32" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1356.8" y="904" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">park until the predecessor arrives</text>
+<rect x="930" y="927" width="103.8" height="32" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="981.9" y="948" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">otherwise</text>
+<polyline points="1185,943 1205,943" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1215,943 1200.4,949.5 1200.4,936.5" fill="#646e7d"/>
+<rect x="1220" y="927" width="428.8" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1434.4" y="948" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">apply effect + inbox row + position, then drain parked</text>
+<text x="930" y="989" font-size="15" fill="#4b5563" xml:space="preserve">A handler that keeps failing moves the message to consumer_dlq after 3 tries.</text>
+<text x="930" y="1029" font-size="15" fill="#1f2937" xml:space="preserve">18 events in reordered and redelivered batches. Applied 17, parked 5 early, skipped 8 duplicates, 1 to the</text>
+<text x="930" y="1051" font-size="15" fill="#1f2937" xml:space="preserve">consumer DLQ.</text>
+<text x="930" y="1073" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">Applied twice: 0. Out of order: 0.</text>
+<text x="930" y="1095" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">A consumer without an inbox applied 13 out of order.</text>
+<text x="930" y="1117" font-size="15" fill="#4b5563" xml:space="preserve">Plain SKIP LOCKED with no per-aggregate rule put o-1#2 before o-1#1 on the broker; the inbox parked 1 and</text>
+<text x="930" y="1139" font-size="15" fill="#4b5563" xml:space="preserve">applied 0 out of order (naive: 3).</text>
+<rect x="20" y="1206" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1236" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1219" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">correct outcome</text>
+<rect x="360.2" y="1219" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="402.2" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">anomaly</text>
+<rect x="509.9" y="1219" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="551.9" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">duplicate, parked, waiting</text>
+<rect x="815.9" y="1219" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="857.9" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">relay step</text>
+<rect x="977.3" y="1219" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1019.3" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">log</text>
+<rect x="1076.8" y="1219" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1118.8" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">consumer</text>
+<rect x="1237.9" y="1219" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1279.9" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">skipped</text>
+</svg>

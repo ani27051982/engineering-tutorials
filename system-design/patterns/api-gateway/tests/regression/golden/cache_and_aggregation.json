@@ -1,0 +1,185 @@
+{
+  "aggregation": [
+    {
+      "request": "GET /api/v1/profile/7",
+      "status": 200,
+      "body": {
+        "partial": false,
+        "parts": {
+          "orders": {
+            "orders": [
+              {
+                "id": "o-7-1",
+                "total_cents": 1299,
+                "user": "7"
+              }
+            ],
+            "user": "7"
+          },
+          "user": {
+            "api": "v1",
+            "id": "7",
+            "name": "user-7",
+            "version": 1
+          }
+        }
+      },
+      "note": "both parts in time"
+    },
+    {
+      "request": "GET /api/v1/profile/7",
+      "status": 200,
+      "headers": {
+        "X-Partial": "true"
+      },
+      "body": {
+        "errors": {
+          "orders": "timeout"
+        },
+        "missing": [
+          "orders"
+        ],
+        "partial": true,
+        "parts": {
+          "user": {
+            "api": "v1",
+            "id": "7",
+            "name": "user-7",
+            "version": 1
+          }
+        }
+      },
+      "note": "orders hangs: the 150 ms deadline returns the user part alone"
+    },
+    {
+      "request": "GET /api/v1/profile/7",
+      "status": 504,
+      "headers": {
+        "X-Partial": "true"
+      },
+      "body": {
+        "errors": {
+          "user": "timeout"
+        },
+        "missing": [
+          "user"
+        ],
+        "partial": true,
+        "parts": {
+          "orders": {
+            "orders": [
+              {
+                "id": "o-7-1",
+                "total_cents": 1299,
+                "user": "7"
+              }
+            ],
+            "user": "7"
+          }
+        }
+      },
+      "note": "users (required) hangs: the call fails"
+    }
+  ],
+  "cache": [
+    {
+      "at": "+0s",
+      "request": "GET /api/v1/catalog/sku-5",
+      "status": 200,
+      "served_by": "catalog",
+      "cache": "MISS",
+      "note": "first read: miss, stored (catalog says max-age=30)"
+    },
+    {
+      "at": "+0s",
+      "request": "GET /api/v1/catalog/sku-5",
+      "status": 200,
+      "cache": "HIT",
+      "note": "second read: hit, catalog not called"
+    },
+    {
+      "at": "+31s",
+      "request": "GET /api/v1/catalog/sku-5",
+      "status": 200,
+      "served_by": "catalog",
+      "cache": "MISS",
+      "note": "31 s later: expired, miss"
+    }
+  ],
+  "cache_metric_catalog": {
+    "hit": 1,
+    "miss": 2
+  },
+  "catalog_calls": 2,
+  "read_your_writes": [
+    {
+      "at": "+31s",
+      "request": "GET /api/v1/users/5",
+      "client": "alice",
+      "status": 200,
+      "served_by": "users",
+      "cache": "MISS",
+      "note": "instance A caches user 5 (version 1)"
+    },
+    {
+      "at": "+31s",
+      "request": "GET /api/v1/users/5 via instance B",
+      "status": 200,
+      "cache": "MISS",
+      "body": {
+        "api": "v1",
+        "id": "5",
+        "name": "user-5",
+        "version": 1
+      },
+      "note": "instance B caches user 5 (version 1)"
+    },
+    {
+      "at": "+31s",
+      "request": "PUT /api/v1/users/5",
+      "client": "alice",
+      "status": 200,
+      "served_by": "users",
+      "note": "write through A: A drops its copy"
+    },
+    {
+      "at": "+31s",
+      "request": "GET /api/v1/users/5 via instance A",
+      "status": 200,
+      "cache": "MISS",
+      "body": {
+        "api": "v1",
+        "id": "5",
+        "name": "Five",
+        "version": 2
+      },
+      "note": "read-your-writes on A"
+    },
+    {
+      "at": "+31s",
+      "request": "GET /api/v1/users/5 via instance B",
+      "status": 200,
+      "cache": "HIT",
+      "body": {
+        "api": "v1",
+        "id": "5",
+        "name": "user-5",
+        "version": 1
+      },
+      "note": "stale on B: bounded by the 30 s TTL"
+    },
+    {
+      "at": "+61s",
+      "request": "GET /api/v1/users/5 via instance B",
+      "status": 200,
+      "cache": "MISS",
+      "body": {
+        "api": "v1",
+        "id": "5",
+        "name": "Five",
+        "version": 2
+      },
+      "note": "30 s later B sees the write"
+    }
+  ]
+}

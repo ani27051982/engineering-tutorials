@@ -1,0 +1,149 @@
+{
+  "latencyMs": {
+    "catalog": 10,
+    "pricing": 5,
+    "reviews": 12,
+    "recommendations": 30
+  },
+  "budgets": {
+    "mobile": 800,
+    "web": 1000,
+    "gatewayPerCall": 1000
+  },
+  "results": [
+    {
+      "case": "all services healthy",
+      "client": "mobile BFF",
+      "status": 200,
+      "ms": 42,
+      "partial": [],
+      "calls": 7
+    },
+    {
+      "case": "all services healthy",
+      "client": "web BFF",
+      "status": 200,
+      "ms": 44,
+      "partial": [],
+      "calls": 8
+    },
+    {
+      "case": "all services healthy",
+      "client": "generic gateway",
+      "status": 200,
+      "ms": 44,
+      "partial": [],
+      "calls": 8
+    },
+    {
+      "case": "recommendations 600 ms",
+      "client": "mobile BFF",
+      "status": 200,
+      "ms": 150,
+      "partial": [
+        "similar"
+      ],
+      "calls": 5
+    },
+    {
+      "case": "recommendations 600 ms",
+      "client": "web BFF",
+      "status": 200,
+      "ms": 200,
+      "partial": [
+        "similar"
+      ],
+      "calls": 5
+    },
+    {
+      "case": "recommendations 600 ms",
+      "client": "generic gateway",
+      "status": 200,
+      "ms": 614,
+      "partial": [],
+      "calls": 8
+    },
+    {
+      "case": "recommendations 2,000 ms",
+      "client": "mobile BFF",
+      "status": 200,
+      "ms": 150,
+      "partial": [
+        "similar"
+      ],
+      "calls": 5
+    },
+    {
+      "case": "recommendations 2,000 ms",
+      "client": "web BFF",
+      "status": 200,
+      "ms": 200,
+      "partial": [
+        "similar"
+      ],
+      "calls": 5
+    },
+    {
+      "case": "recommendations 2,000 ms",
+      "client": "generic gateway",
+      "status": 504,
+      "ms": 1000,
+      "partial": [],
+      "calls": 5
+    },
+    {
+      "case": "reviews 400 ms",
+      "client": "mobile BFF",
+      "status": 200,
+      "ms": 200,
+      "partial": [
+        "rating",
+        "topReview"
+      ],
+      "calls": 7
+    },
+    {
+      "case": "reviews 400 ms",
+      "client": "web BFF",
+      "status": 200,
+      "ms": 250,
+      "partial": [
+        "rating",
+        "reviews"
+      ],
+      "calls": 8
+    },
+    {
+      "case": "reviews 400 ms",
+      "client": "generic gateway",
+      "status": 200,
+      "ms": 432,
+      "partial": [],
+      "calls": 8
+    },
+    {
+      "case": "catalog 900 ms (critical)",
+      "client": "mobile BFF",
+      "status": 504,
+      "ms": 200,
+      "partial": [],
+      "calls": 7
+    },
+    {
+      "case": "catalog 900 ms (critical)",
+      "client": "web BFF",
+      "status": 504,
+      "ms": 250,
+      "partial": [],
+      "calls": 8
+    },
+    {
+      "case": "catalog 900 ms (critical)",
+      "client": "generic gateway",
+      "status": 200,
+      "ms": 932.1,
+      "partial": [],
+      "calls": 8
+    }
+  ]
+}

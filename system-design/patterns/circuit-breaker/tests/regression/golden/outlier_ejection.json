@@ -1,0 +1,25 @@
+{
+  "client_breaker_threshold_20": {
+    "failed": 11,
+    "rejected": 953,
+    "rejected_but_path_was_healthy": 764,
+    "ok": 36
+  },
+  "client_breaker_threshold_50": {
+    "failed": 200,
+    "rejected": 0,
+    "rejected_but_path_was_healthy": 0,
+    "ok": 800
+  },
+  "ejected_at_s": [
+    0.23
+  ],
+  "ejection_rule": "5 failures in a row, 30 s x times ejected, at most 50% of hosts",
+  "load_balancer_outlier_ejection": {
+    "failed": 5,
+    "rejected": 0,
+    "rejected_but_path_was_healthy": 0,
+    "ok": 995
+  },
+  "traffic": "5 hosts, host-3 fails every request, 1,000 requests at 100/s, round robin"
+}

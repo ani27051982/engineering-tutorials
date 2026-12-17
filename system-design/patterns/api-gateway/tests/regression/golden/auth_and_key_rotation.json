@@ -1,0 +1,83 @@
+{
+  "keys_now": [
+    "k1=retired",
+    "k2=active"
+  ],
+  "lagging_instance_error": "unknown signing key",
+  "new_token_kid": "k2",
+  "rejections": {
+    "bad_signature": 1,
+    "expired": 1,
+    "no_token": 1,
+    "retired_key": 1
+  },
+  "steps": [
+    {
+      "at": "+0s",
+      "request": "GET /api/v1/users/7",
+      "client": "alice",
+      "status": 200,
+      "served_by": "users",
+      "cache": "MISS",
+      "note": "token signed with k1"
+    },
+    {
+      "at": "+0s",
+      "request": "GET /api/v1/users/7",
+      "client": "alice",
+      "status": 401,
+      "reason": "no_token",
+      "note": "no token"
+    },
+    {
+      "at": "+0s",
+      "request": "GET /api/v1/users/7",
+      "client": "alice",
+      "status": 401,
+      "reason": "bad_signature",
+      "note": "payload changed after signing"
+    },
+    {
+      "at": "+0s",
+      "request": "GET /api/v1/users/7",
+      "client": "alice",
+      "status": 200,
+      "cache": "HIT",
+      "note": "after rotation: old k1 token still valid during the grace period"
+    },
+    {
+      "at": "+0s",
+      "request": "GET /api/v1/users/7",
+      "client": "alice",
+      "status": 200,
+      "cache": "HIT",
+      "note": "after rotation: new k2 token"
+    },
+    {
+      "at": "+120s",
+      "request": "GET /api/v1/users/7",
+      "client": "alice",
+      "status": 401,
+      "reason": "expired",
+      "note": "1-minute token, 2 minutes later (30 s clock skew allowed)"
+    },
+    {
+      "at": "+3660s",
+      "request": "GET /api/v1/users/7",
+      "client": "alice",
+      "status": 401,
+      "reason": "retired_key",
+      "note": "k1 token after k1 retired"
+    },
+    {
+      "at": "+3660s",
+      "request": "GET /api/v1/users/7",
+      "client": "alice",
+      "status": 200,
+      "served_by": "users",
+      "cache": "MISS",
+      "note": "k2 token"
+    }
+  ],
+  "token_format": "kid.payload.signature, HMAC-SHA256 over kid.payload"
+}

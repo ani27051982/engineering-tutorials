@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1490" viewBox="0 0 1800 1490" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Idempotency keys at scale: placement, rebalancing, load and partitions">
+<title>Idempotency keys at scale: placement, rebalancing, load and partitions</title>
+<rect x="0" y="0" width="1800" height="1490" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Idempotency keys at scale: placement, rebalancing, load and partitions</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">patterns/idempotency-keys/ (Python 3.12). Numbers from sharding.json and load_simulation.json (virtual clock, deterministic).</text>
+<rect x="20" y="140" width="860" height="460" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Where the key lives, against a crash at each point</text>
+<text x="40" y="194" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">debits after the retry</text>
+<text x="400" y="194.5" font-size="14" fill="#2563eb" font-weight="bold" text-anchor="middle" xml:space="preserve">none</text>
+<text x="510" y="194.5" font-size="14" fill="#2563eb" font-weight="bold" text-anchor="middle" xml:space="preserve">after claim</text>
+<text x="620" y="194.5" font-size="14" fill="#2563eb" font-weight="bold" text-anchor="middle" xml:space="preserve">after debit</text>
+<text x="730" y="194.5" font-size="14" fill="#2563eb" font-weight="bold" text-anchor="middle" xml:space="preserve">after mark</text>
+<text x="820" y="194.5" font-size="14" fill="#2563eb" font-weight="bold" text-anchor="middle" xml:space="preserve">tx</text>
+<text x="40" y="250" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">same shard as the account</text>
+<circle cx="400" cy="246" r="17" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="400" y="251.5" font-size="16" fill="#059669" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<circle cx="510" cy="246" r="17" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="510" y="251.5" font-size="16" fill="#059669" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<circle cx="620" cy="246" r="17" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="620" y="251.5" font-size="16" fill="#059669" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<circle cx="730" cy="246" r="17" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="730" y="251.5" font-size="16" fill="#059669" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<text x="820" y="251" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">3</text>
+<text x="40" y="310" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">own shard, two commits</text>
+<circle cx="400" cy="306" r="17" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="400" y="311.5" font-size="16" fill="#059669" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<circle cx="510" cy="306" r="17" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="510" y="311.5" font-size="16" fill="#059669" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<circle cx="620" cy="306" r="17" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="620" y="311.5" font-size="16" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">2</text>
+<circle cx="730" cy="306" r="17" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="730" y="311.5" font-size="16" fill="#059669" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<text x="820" y="311" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">4</text>
+<text x="40" y="370" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">own shard, two-phase intent</text>
+<circle cx="400" cy="366" r="17" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="400" y="371.5" font-size="16" fill="#059669" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<circle cx="510" cy="366" r="17" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="510" y="371.5" font-size="16" fill="#059669" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<circle cx="620" cy="366" r="17" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="620" y="371.5" font-size="16" fill="#059669" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<circle cx="730" cy="366" r="17" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="730" y="371.5" font-size="16" fill="#059669" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<text x="820" y="371" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">4</text>
+<text x="40" y="434" font-size="15" fill="#4b5563" xml:space="preserve">Same shard: claim, debit and recovery point commit in one transaction, so the retry resumes from the truth.</text>
+<text x="40" y="456" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">Own shard: the debit commits on one database and the recovery point on another; a crash</text>
+<text x="40" y="478" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">between them debits twice.</text>
+<text x="40" y="500" font-size="15" fill="#4b5563" xml:space="preserve">Two-phase: store the transfer id with the claim, apply it with a uniqueness check: one more round trip, no</text>
+<text x="40" y="522" font-size="15" fill="#4b5563" xml:space="preserve">double debit.</text>
+<rect x="900" y="140" width="880" height="460" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="918" y="168" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">2. Adding a fifth shard: slots move, keys move with them</text>
+<text x="920" y="208" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">before</text>
+<rect x="1000" y="186" width="128" height="34" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1064" y="207.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">s0: 16</text>
+<rect x="1138" y="186" width="128" height="34" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1202" y="207.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">s1: 16</text>
+<rect x="1276" y="186" width="128" height="34" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1340" y="207.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">s2: 16</text>
+<rect x="1414" y="186" width="128" height="34" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1478" y="207.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">s3: 16</text>
+<text x="920" y="278" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">after</text>
+<rect x="1000" y="256" width="104" height="34" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1052" y="277.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">s0: 13</text>
+<rect x="1114" y="256" width="104" height="34" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1166" y="277.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">s1: 13</text>
+<rect x="1228" y="256" width="104" height="34" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1280" y="277.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">s2: 13</text>
+<rect x="1342" y="256" width="104" height="34" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1394" y="277.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">s3: 13</text>
+<rect x="1456" y="256" width="96" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1504" y="277.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">s4: 12</text>
+<text x="920" y="350" font-size="15" fill="#4b5563" xml:space="preserve">12 of 64 slots and 38 of 200 clients moved; then every client retried both keys (400 retries).</text>
+<text x="920" y="401" font-size="16" fill="#059669" font-weight="bold" xml:space="preserve">keys moved with accounts</text>
+<rect x="920" y="416" width="108.4" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="974.2" y="435.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">400 replayed</text>
+<rect x="1090" y="416" width="95.8" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1137.9" y="435.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">0 ran again</text>
+<rect x="1260" y="416" width="126.2" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1323.1" y="435.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">0 extra payouts</text>
+<text x="920" y="491" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">accounts moved, keys left behind</text>
+<rect x="920" y="506" width="108.4" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="974.2" y="525.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">324 replayed</text>
+<rect x="1090" y="506" width="104.7" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1142.4" y="525.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">76 ran again</text>
+<rect x="1260" y="506" width="135.1" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1327.6" y="525.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">76 extra payouts</text>
+<rect x="20" y="620" width="1760" height="390" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="648" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">3. Load test on a virtual clock: 10,036 transfers at 500/s, 3% responses lost, 0.5% crash per step, 1% slow rail calls</text>
+<text x="40" y="678" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">configuration</text>
+<text x="560" y="678" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">double</text>
+<text x="650" y="678" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">stuck</text>
+<text x="740" y="678" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">replays</text>
+<text x="840" y="678" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">409s</text>
+<text x="920" y="678" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">p50</text>
+<text x="1000" y="678" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">p95</text>
+<text x="1090" y="678" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">p99</text>
+<text x="1190" y="678" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">keys GB/day</text>
+<text x="1350" y="678" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">client latency, log scale</text>
+<text x="40" y="714" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">no idempotency keys</text>
+<text x="560" y="714" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">677</text>
+<text x="650" y="714" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="740" y="714" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="840" y="714" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="920" y="714" font-size="15" fill="#1f2937" xml:space="preserve">59</text>
+<text x="1000" y="714" font-size="15" fill="#1f2937" xml:space="preserve">891</text>
+<text x="1090" y="714" font-size="15" fill="#1f2937" xml:space="preserve">954</text>
+<text x="1190" y="714" font-size="15" fill="#1f2937" xml:space="preserve">0.0</text>
+<polyline points="1350,710 1750,710" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1453" cy="710" r="7" fill="#059669"/>
+<circle cx="1610" cy="710" r="7" fill="#d97706"/>
+<circle cx="1614" cy="710" r="7" fill="#dc2626"/>
+<text x="40" y="760" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">idempotency keys, TTL 24 h, recovery worker</text>
+<text x="560" y="760" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="650" y="760" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="740" y="760" font-size="15" fill="#1f2937" xml:space="preserve">519</text>
+<text x="840" y="760" font-size="15" fill="#1f2937" xml:space="preserve">924</text>
+<text x="920" y="760" font-size="15" fill="#1f2937" xml:space="preserve">59</text>
+<text x="1000" y="760" font-size="15" fill="#1f2937" xml:space="preserve">861</text>
+<text x="1090" y="760" font-size="15" fill="#1f2937" xml:space="preserve">2,740</text>
+<text x="1190" y="760" font-size="15" fill="#1f2937" xml:space="preserve">20.4</text>
+<polyline points="1350,756 1750,756" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1452.8" cy="756" r="7" fill="#059669"/>
+<circle cx="1608" cy="756" r="7" fill="#d97706"/>
+<circle cx="1675" cy="756" r="7" fill="#dc2626"/>
+<text x="40" y="806" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">idempotency keys, no recovery worker</text>
+<text x="560" y="806" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="650" y="806" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">7</text>
+<text x="740" y="806" font-size="15" fill="#1f2937" xml:space="preserve">340</text>
+<text x="840" y="806" font-size="15" fill="#1f2937" xml:space="preserve">837</text>
+<text x="920" y="806" font-size="15" fill="#1f2937" xml:space="preserve">59</text>
+<text x="1000" y="806" font-size="15" fill="#1f2937" xml:space="preserve">853</text>
+<text x="1090" y="806" font-size="15" fill="#1f2937" xml:space="preserve">2,603</text>
+<text x="1190" y="806" font-size="15" fill="#1f2937" xml:space="preserve">20.4</text>
+<polyline points="1350,802 1750,802" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1452.9" cy="802" r="7" fill="#059669"/>
+<circle cx="1607.5" cy="802" r="7" fill="#d97706"/>
+<circle cx="1672.1" cy="802" r="7" fill="#dc2626"/>
+<text x="40" y="852" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">idempotency keys, TTL 60 s (shorter than retries)</text>
+<text x="560" y="852" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">51</text>
+<text x="650" y="852" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="740" y="852" font-size="15" fill="#1f2937" xml:space="preserve">469</text>
+<text x="840" y="852" font-size="15" fill="#1f2937" xml:space="preserve">924</text>
+<text x="920" y="852" font-size="15" fill="#1f2937" xml:space="preserve">59</text>
+<text x="1000" y="852" font-size="15" fill="#1f2937" xml:space="preserve">861</text>
+<text x="1090" y="852" font-size="15" fill="#1f2937" xml:space="preserve">2,740</text>
+<text x="1190" y="852" font-size="15" fill="#1f2937" xml:space="preserve">20.4</text>
+<polyline points="1350,848 1750,848" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1452.8" cy="848" r="7" fill="#059669"/>
+<circle cx="1608" cy="848" r="7" fill="#d97706"/>
+<circle cx="1675" cy="848" r="7" fill="#dc2626"/>
+<text x="1350" y="900.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 ms</text>
+<text x="1483.3" y="900.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">100 ms</text>
+<text x="1616.7" y="900.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">1 s</text>
+<text x="1750" y="900.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
+<text x="40" y="936" font-size="15" fill="#4b5563" xml:space="preserve">Without keys every lost response or timeout that was retried paid again: 677 double payouts. With keys: 0, at the price of a longer tail (a crashed request waits for its 2 s lease) and 471 bytes per key. Markers: green p50,</text>
+<text x="40" y="958" font-size="15" fill="#4b5563" xml:space="preserve">amber p95, red p99.</text>
+<rect x="20" y="1030" width="1760" height="370" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="1058" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. Partitioning at 1,000 transfers/s, one client sends 15%: busiest shard (work per second) and what the clients saw</text>
+<text x="40" y="1088" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">configuration</text>
+<text x="560" y="1088" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">busiest shard (1.0 = full)</text>
+<text x="1190" y="1088" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">gave up</text>
+<text x="1300" y="1088" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">tries</text>
+<text x="1390" y="1088" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">fenced</text>
+<text x="1500" y="1088" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">p99</text>
+<text x="40" y="1128" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1 shard (overloaded)</text>
+<rect x="560" y="1110" width="520" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1088" y="1128" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">4.07</text>
+<text x="1190" y="1128" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">7,002</text>
+<text x="1300" y="1128" font-size="15" fill="#1f2937" xml:space="preserve">7.27</text>
+<text x="1390" y="1128" font-size="15" fill="#1f2937" xml:space="preserve">33,000</text>
+<text x="1500" y="1128" font-size="15" fill="#1f2937" xml:space="preserve">2,559 ms</text>
+<text x="40" y="1172" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1 shard, shed load when the queue passes 100 ms</text>
+<rect x="560" y="1154" width="157.3" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="725.3" y="1172" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1.21</text>
+<text x="1190" y="1172" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">200</text>
+<text x="1300" y="1172" font-size="15" fill="#1f2937" xml:space="preserve">3.20</text>
+<text x="1390" y="1172" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1500" y="1172" font-size="15" fill="#1f2937" xml:space="preserve">8,030 ms</text>
+<text x="40" y="1216" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4 shards</text>
+<rect x="560" y="1198" width="57.3" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="625.3" y="1216" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0.44</text>
+<text x="1190" y="1216" font-size="15" fill="#1f2937" xml:space="preserve">13</text>
+<text x="1300" y="1216" font-size="15" fill="#1f2937" xml:space="preserve">1.17</text>
+<text x="1390" y="1216" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1500" y="1216" font-size="15" fill="#1f2937" xml:space="preserve">2,748 ms</text>
+<text x="40" y="1260" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">16 shards</text>
+<rect x="560" y="1242" width="34.5" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="602.5" y="1260" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0.27</text>
+<text x="1190" y="1260" font-size="15" fill="#1f2937" xml:space="preserve">11</text>
+<text x="1300" y="1260" font-size="15" fill="#1f2937" xml:space="preserve">1.17</text>
+<text x="1390" y="1260" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1500" y="1260" font-size="15" fill="#1f2937" xml:space="preserve">2,653 ms</text>
+<text x="40" y="1304" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">16 shards, hot client split by account (8)</text>
+<rect x="560" y="1286" width="14" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="582" y="1304" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0.11</text>
+<text x="1190" y="1304" font-size="15" fill="#1f2937" xml:space="preserve">18</text>
+<text x="1300" y="1304" font-size="15" fill="#1f2937" xml:space="preserve">1.17</text>
+<text x="1390" y="1304" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1500" y="1304" font-size="15" fill="#1f2937" xml:space="preserve">2,693 ms</text>
+<polyline points="690,1100 690,1330" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="40" y="1353" font-size="14" fill="#4b5563" xml:space="preserve">One shard is over capacity: timeouts turn into 7.3 tries per transfer and leases expire in the queue (33,000 fenced steps). Shedding at 100 ms of queue keeps 537/s served.</text>
+<text x="40" y="1377" font-size="14" fill="#4b5563" xml:space="preserve">More shards stop at the hot client's share; splitting it by account (keys scoped client + account) removes that floor.</text>
+<rect x="20" y="1426" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1456" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1439" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1456" font-size="18" fill="#4b5563" xml:space="preserve">correct, or new shard</text>
+<rect x="404.3" y="1439" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="446.3" y="1456" font-size="18" fill="#4b5563" xml:space="preserve">replayed</text>
+<rect x="555" y="1439" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="597" y="1456" font-size="18" fill="#4b5563" xml:space="preserve">busy</text>
+<rect x="669.9" y="1439" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="711.9" y="1456" font-size="18" fill="#4b5563" xml:space="preserve">double effect, stuck or overloaded</text>
+<rect x="1051.1" y="1439" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1093.1" y="1456" font-size="18" fill="#4b5563" xml:space="preserve">shard</text>
+<rect x="1173.4" y="1439" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1215.4" y="1456" font-size="18" fill="#4b5563" xml:space="preserve">partitioning</text>
+</svg>

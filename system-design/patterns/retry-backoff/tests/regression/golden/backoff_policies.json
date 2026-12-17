@@ -1,0 +1,143 @@
+{
+  "base_ms": 100,
+  "cap_ms": 2000,
+  "deadline": {
+    "deadline_ms": 1000,
+    "max_attempts": 5,
+    "note": "without a per-try timeout the first attempt would wait the whole second and there would be no retry at all",
+    "per_try_timeout_ms": 300,
+    "steps": [
+      {
+        "attempt": 1,
+        "start_ms": 0,
+        "timeout_ms": 300,
+        "end_ms": 300,
+        "then": "retry after 100 ms"
+      },
+      {
+        "attempt": 2,
+        "start_ms": 400,
+        "timeout_ms": 300,
+        "end_ms": 700,
+        "then": "retry after 200 ms"
+      },
+      {
+        "attempt": 3,
+        "start_ms": 900,
+        "timeout_ms": 100,
+        "end_ms": 1000,
+        "then": "stop: deadline"
+      }
+    ]
+  },
+  "policies": [
+    {
+      "name": "fixed",
+      "delays_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "total_wait_ms": 800,
+      "mean_retry5_ms": 100,
+      "min_retry5_ms": 100,
+      "max_retry5_ms": 100,
+      "spread_retry5_ms": 0
+    },
+    {
+      "name": "exponential",
+      "delays_ms": [
+        100,
+        200,
+        400,
+        800,
+        1600,
+        3200,
+        6400,
+        12800
+      ],
+      "total_wait_ms": 25500,
+      "mean_retry5_ms": 1600,
+      "min_retry5_ms": 1600,
+      "max_retry5_ms": 1600,
+      "spread_retry5_ms": 0
+    },
+    {
+      "name": "capped",
+      "delays_ms": [
+        100,
+        200,
+        400,
+        800,
+        1600,
+        2000,
+        2000,
+        2000
+      ],
+      "total_wait_ms": 9100,
+      "mean_retry5_ms": 1600,
+      "min_retry5_ms": 1600,
+      "max_retry5_ms": 1600,
+      "spread_retry5_ms": 0
+    },
+    {
+      "name": "full-jitter",
+      "delays_ms": [
+        45.4,
+        194.54,
+        287.65,
+        276.3,
+        1341.39,
+        1889.57,
+        524,
+        734.03
+      ],
+      "total_wait_ms": 5292.89,
+      "mean_retry5_ms": 803.56,
+      "min_retry5_ms": 0.14,
+      "max_retry5_ms": 1599.73,
+      "spread_retry5_ms": 461.05
+    },
+    {
+      "name": "equal-jitter",
+      "delays_ms": [
+        72.7,
+        197.27,
+        343.83,
+        538.15,
+        1470.7,
+        1944.79,
+        1262,
+        1367.02
+      ],
+      "total_wait_ms": 7196.44,
+      "mean_retry5_ms": 1201.78,
+      "min_retry5_ms": 800.07,
+      "max_retry5_ms": 1599.86,
+      "spread_retry5_ms": 230.52
+    },
+    {
+      "name": "decorrelated-jitter",
+      "delays_ms": [
+        190.8,
+        559.5,
+        1235.15,
+        1345.25,
+        2000,
+        2000,
+        1645.8,
+        1875.4
+      ],
+      "total_wait_ms": 10851.9,
+      "mean_retry5_ms": 1001.06,
+      "min_retry5_ms": 100.07,
+      "max_retry5_ms": 2000,
+      "spread_retry5_ms": 680.63
+    }
+  ]
+}

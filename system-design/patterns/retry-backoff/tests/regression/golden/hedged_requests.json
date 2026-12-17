@@ -1,0 +1,50 @@
+{
+  "requests": 19000,
+  "rows": [
+    {
+      "name": "no hedging",
+      "final_hedge_delay_ms": 0,
+      "p50_ms": 11.3,
+      "p95_ms": 38.04,
+      "p99_ms": 346.44,
+      "p999_ms": 492.94,
+      "extra_requests_pct": 0
+    },
+    {
+      "name": "hedge after p50",
+      "final_hedge_delay_ms": 11.33,
+      "p50_ms": 11.3,
+      "p95_ms": 22.34,
+      "p99_ms": 25.2,
+      "p999_ms": 52.16,
+      "extra_requests_pct": 50.07
+    },
+    {
+      "name": "hedge after p90",
+      "final_hedge_delay_ms": 13.96,
+      "p50_ms": 11.3,
+      "p95_ms": 26.12,
+      "p99_ms": 34.6,
+      "p999_ms": 57.88,
+      "extra_requests_pct": 10.08
+    },
+    {
+      "name": "hedge after p95",
+      "final_hedge_delay_ms": 35.72,
+      "p50_ms": 11.3,
+      "p95_ms": 38.04,
+      "p99_ms": 50.17,
+      "p999_ms": 78.82,
+      "extra_requests_pct": 5.09
+    },
+    {
+      "name": "hedge after p99",
+      "final_hedge_delay_ms": 289.55,
+      "p50_ms": 11.3,
+      "p95_ms": 38.04,
+      "p99_ms": 300,
+      "p999_ms": 367.71,
+      "extra_requests_pct": 1.35
+    }
+  ]
+}

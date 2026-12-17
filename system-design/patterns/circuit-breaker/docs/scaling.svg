@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1320" viewBox="0 0 1800 1320" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Circuit breakers at scale: the outage, retries, open durations">
+<title>Circuit breakers at scale: the outage, retries, open durations</title>
+<rect x="0" y="0" width="1800" height="1320" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Circuit breakers at scale: the outage, retries, open durations</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Virtual-clock simulations that drive the real Breaker and RetryBudget; numbers read from patterns/circuit-breaker/tests/regression/golden/.</text>
+<rect x="20" y="140" width="1760" height="500" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. The outage, 1 / 10 / 100 client instances (load_test_simulation.json)</text>
+<text x="40" y="192" font-size="17" fill="#4b5563" xml:space="preserve">1,000 req/s for 60 s. Dependency: healthy, then slow for 10 s (every call times out at 1 s), failing for 10 s, browning out for 10 s (capacity 400/s), healthy again. Each instance has its own breaker.</text>
+<text x="40" y="216" font-size="17" fill="#4b5563" xml:space="preserve">Bars: averages over the 30 s outage.</text>
+<text x="40" y="251" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">configuration</text>
+<text x="330" y="251" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">load on the dependency (calls/s)</text>
+<text x="860" y="251" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">calls waiting (in-flight)</text>
+<text x="1300" y="251" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">success, open at, recover, p95</text>
+<text x="40" y="284" font-size="15" fill="#1f2937" xml:space="preserve">1 x no breaker</text>
+<rect x="330" y="268" width="400" height="22" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="738" y="283.5" font-size="14" fill="#4b5563" xml:space="preserve">1008</text>
+<rect x="860" y="268" width="330" height="22" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1198" y="283.5" font-size="14" fill="#4b5563" xml:space="preserve">344</text>
+<text x="1300" y="284" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">56.1%   -   0.0 s   1000 ms</text>
+<text x="40" y="322" font-size="15" fill="#1f2937" xml:space="preserve">1 x count window</text>
+<rect x="330" y="306" width="33.3" height="22" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="371.3" y="321.5" font-size="14" fill="#4b5563" xml:space="preserve">84</text>
+<rect x="860" y="306" width="33.2" height="22" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="901.2" y="321.5" font-size="14" fill="#4b5563" xml:space="preserve">35</text>
+<text x="1300" y="322" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">50.6%   1.02 s   1.0 s   40 ms</text>
+<text x="40" y="360" font-size="15" fill="#1f2937" xml:space="preserve">1 x time window</text>
+<rect x="330" y="344" width="158.7" height="22" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="496.7" y="359.5" font-size="14" fill="#4b5563" xml:space="preserve">400</text>
+<rect x="860" y="344" width="164.6" height="22" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1032.6" y="359.5" font-size="14" fill="#4b5563" xml:space="preserve">172</text>
+<text x="1300" y="360" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">54.9%   5.00 s   0.5 s   1000 ms</text>
+<text x="40" y="398" font-size="15" fill="#1f2937" xml:space="preserve">10 x no breaker</text>
+<rect x="330" y="382" width="400" height="22" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="738" y="397.5" font-size="14" fill="#4b5563" xml:space="preserve">1008</text>
+<rect x="860" y="382" width="330" height="22" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1198" y="397.5" font-size="14" fill="#4b5563" xml:space="preserve">344</text>
+<text x="1300" y="398" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">56.1%   -   0.0 s   1000 ms</text>
+<text x="40" y="436" font-size="15" fill="#1f2937" xml:space="preserve">10 x count window</text>
+<rect x="330" y="420" width="49.2" height="22" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="387.2" y="435.5" font-size="14" fill="#4b5563" xml:space="preserve">124</text>
+<rect x="860" y="420" width="43" height="22" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="911" y="435.5" font-size="14" fill="#4b5563" xml:space="preserve">45</text>
+<text x="1300" y="436" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">51.7%   1.23 s   1.0 s   43 ms</text>
+<text x="40" y="474" font-size="15" fill="#1f2937" xml:space="preserve">10 x time window</text>
+<rect x="330" y="458" width="168.3" height="22" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="506.3" y="473.5" font-size="14" fill="#4b5563" xml:space="preserve">424</text>
+<rect x="860" y="458" width="166.8" height="22" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1034.8" y="473.5" font-size="14" fill="#4b5563" xml:space="preserve">174</text>
+<text x="1300" y="474" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">54.6%   5.00 s   7.5 s   1000 ms</text>
+<text x="40" y="512" font-size="15" fill="#1f2937" xml:space="preserve">100 x no breaker</text>
+<rect x="330" y="496" width="400" height="22" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="738" y="511.5" font-size="14" fill="#4b5563" xml:space="preserve">1008</text>
+<rect x="860" y="496" width="330" height="22" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1198" y="511.5" font-size="14" fill="#4b5563" xml:space="preserve">344</text>
+<text x="1300" y="512" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">56.1%   -   0.0 s   1000 ms</text>
+<text x="40" y="550" font-size="15" fill="#1f2937" xml:space="preserve">100 x count window</text>
+<rect x="330" y="534" width="106.7" height="22" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="444.7" y="549.5" font-size="14" fill="#4b5563" xml:space="preserve">269</text>
+<rect x="860" y="534" width="129.9" height="22" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="997.9" y="549.5" font-size="14" fill="#4b5563" xml:space="preserve">135</text>
+<text x="1300" y="550" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">53.4%   3.27 s   8.0 s   1000 ms</text>
+<text x="40" y="588" font-size="15" fill="#1f2937" xml:space="preserve">100 x time window</text>
+<rect x="330" y="572" width="169.3" height="22" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="507.3" y="587.5" font-size="14" fill="#4b5563" xml:space="preserve">427</text>
+<rect x="860" y="572" width="186.1" height="22" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1054.1" y="587.5" font-size="14" fill="#4b5563" xml:space="preserve">194</text>
+<text x="1300" y="588" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">55.4%   5.00 s   2.0 s   1000 ms</text>
+<text x="40" y="622" font-size="15" fill="#4b5563" xml:space="preserve">A breaker cuts the load on the dependency by 2.4x to 12x and the calls waiting by 1.8x to 10x. More instances: each breaker sees less traffic, so it opens later and the fleet probes more.</text>
+<rect x="20" y="660" width="870" height="570" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="688" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">2. Retries and the breaker (retry_simulation.json)</text>
+<text x="40" y="711" font-size="16" fill="#4b5563" xml:space="preserve">10 instances, same outage. Bars: calls/s the dependency receives during the outage.</text>
+<text x="40" y="765" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">breaker, 1 try</text>
+<rect x="40" y="776" width="22.5" height="26" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="70.5" y="793.5" font-size="14" fill="#4b5563" xml:space="preserve">124/s, 0.55 tries/req, p99 1000 ms</text>
+<text x="40" y="845" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">breaker, 3 tries, no budget</text>
+<rect x="40" y="856" width="22.8" height="26" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="70.8" y="873.5" font-size="14" fill="#4b5563" xml:space="preserve">126/s, 0.54 tries/req, p99 1007 ms</text>
+<text x="40" y="925" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">breaker, 3 tries, 10% budget</text>
+<rect x="40" y="936" width="23" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="71" y="953.5" font-size="14" fill="#4b5563" xml:space="preserve">127/s, 0.56 tries/req, p99 1000 ms</text>
+<text x="40" y="1005" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">no breaker, 3 tries, no budget</text>
+<rect x="40" y="1016" width="520" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="568" y="1033.5" font-size="14" fill="#4b5563" xml:space="preserve">2873/s, 1.93 tries/req, p99 3025 ms</text>
+<text x="40" y="1085" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">breaker around retries, 3 tries</text>
+<rect x="40" y="1096" width="124.3" height="26" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="172.3" y="1113.5" font-size="14" fill="#4b5563" xml:space="preserve">686/s, 0.84 tries/req, p99 3022 ms</text>
+<text x="40" y="1174" font-size="15" fill="#4b5563" xml:space="preserve">Breaker inside the retry loop: retries add little. Breaker around it: it opens 2.0 s later and the dependency</text>
+<text x="40" y="1195" font-size="15" fill="#4b5563" xml:space="preserve">gets 5.5x the load.</text>
+<rect x="910" y="660" width="870" height="570" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="928" y="688" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">3. Open duration: load versus recovery (open_duration_simulation.json)</text>
+<text x="930" y="711" font-size="16" fill="#4b5563" xml:space="preserve">10 instances, 90 s outage, mean of 8 seeds. Exponential open durations send fewer probes to a</text>
+<text x="930" y="735" font-size="16" fill="#4b5563" xml:space="preserve">dependency that is still down, and recover later once it is back.</text>
+<text x="930" y="795" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">probe load during the outage</text>
+<text x="1360" y="795" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">time to recover after it ends</text>
+<text x="930" y="835" font-size="16" fill="#1f2937" xml:space="preserve">fixed 1 s</text>
+<rect x="930" y="846" width="300" height="26" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1238" y="863.5" font-size="14" fill="#4b5563" xml:space="preserve">25 calls/s</text>
+<rect x="1360" y="846" width="8.4" height="26" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1376.4" y="863.5" font-size="14" fill="#4b5563" xml:space="preserve">0.9 s</text>
+<text x="930" y="925" font-size="16" fill="#1f2937" xml:space="preserve">1 s doubling to 10 s</text>
+<rect x="930" y="936" width="66.7" height="26" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1004.7" y="953.5" font-size="14" fill="#4b5563" xml:space="preserve">6 calls/s</text>
+<rect x="1360" y="936" width="68.8" height="26" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1436.8" y="953.5" font-size="14" fill="#4b5563" xml:space="preserve">7.2 s</text>
+<text x="930" y="1015" font-size="16" fill="#1f2937" xml:space="preserve">1 s doubling to 60 s</text>
+<rect x="930" y="1026" width="50" height="26" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="988" y="1043.5" font-size="14" fill="#4b5563" xml:space="preserve">4 calls/s</text>
+<rect x="1360" y="1026" width="260" height="26" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1628" y="1043.5" font-size="14" fill="#4b5563" xml:space="preserve">27.2 s</text>
+<text x="930" y="1124" font-size="15" fill="#4b5563" xml:space="preserve">Pick the cap from how long you can afford to wait after recovery: the expected extra wait is about half the</text>
+<text x="930" y="1145" font-size="15" fill="#4b5563" xml:space="preserve">open duration in force when the dependency comes back.</text>
+<rect x="20" y="1256" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1286" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1269" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">no breaker</text>
+<rect x="309.4" y="1269" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="351.4" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">count window</text>
+<rect x="506.2" y="1269" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="548.2" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">time window / probes</text>
+<rect x="771.7" y="1269" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="813.7" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">retry budget</text>
+<rect x="956.5" y="1269" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="998.5" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">retry storm</text>
+<rect x="1129.5" y="1269" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1171.5" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">wrong order / recovery</text>
+</svg>

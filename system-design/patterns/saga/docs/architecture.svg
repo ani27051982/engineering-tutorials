@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1180" viewBox="0 0 1800 1180" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Saga at scale: partitioned orchestrators, a durable log, idempotent participants">
+<title>Saga at scale: partitioned orchestrators, a durable log, idempotent participants</title>
+<rect x="0" y="0" width="1800" height="1180" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Saga at scale: partitioned orchestrators, a durable log, idempotent participants</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">patterns/saga/ (Java 21). POST /orders starts an order saga: reserve inventory, charge payment (the pivot), book shipping, commit.</text>
+<rect x="30" y="140" width="260" height="150" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="160" y="186" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Client</text>
+<text x="160" y="211" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /orders</text>
+<text x="160" y="235" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">orderId makes the</text>
+<text x="160" y="259" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">request idempotent</text>
+<rect x="340" y="140" width="340" height="150" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="510" y="186" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP API</text>
+<text x="510" y="211" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">POST /orders, GET /sagas/{id}</text>
+<text x="510" y="235" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">cancel, crash, restart</text>
+<text x="510" y="259" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Request-Id, JSON logs</text>
+<rect x="730" y="140" width="360" height="150" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="910" y="186" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Order service</text>
+<text x="910" y="211" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">order PENDING until the saga</text>
+<text x="910" y="235" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">ends: APPROVED or REJECTED</text>
+<text x="910" y="259" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">tracks choreographed sagas</text>
+<rect x="1140" y="140" width="310" height="150" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1295" y="186" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /metrics</text>
+<text x="1295" y="211" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">started, ended, in flight</text>
+<text x="1295" y="235" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">stuck, inconsistent</text>
+<text x="1295" y="259" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">partitions owned, p99</text>
+<rect x="1500" y="140" width="270" height="150" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1635" y="186" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Stuck sweeper</text>
+<text x="1635" y="211" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">every 5 s per instance:</text>
+<text x="1635" y="235" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">no progress for 30 s</text>
+<text x="1635" y="259" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">means flag and alert</text>
+<polyline points="290,215 330,215" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="340,215 325.4,221.5 325.4,208.5" fill="#646e7d"/>
+<polyline points="680,215 720,215" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="730,215 715.4,221.5 715.4,208.5" fill="#646e7d"/>
+<rect x="30" y="330" width="830" height="570" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="48" y="358" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Orchestrators: partitions of order ids, one owner each by lease</text>
+<rect x="55" y="380" width="185" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="147.5" y="422" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">orch-1</text>
+<text x="147.5" y="446" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">partitions</text>
+<text x="147.5" y="469" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">8, 13, 14, 15</text>
+<text x="147.5" y="492" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">token 1</text>
+<rect x="253" y="380" width="185" height="140" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="345.5" y="422" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">orch-2</text>
+<text x="345.5" y="446" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">partitions</text>
+<text x="345.5" y="469" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1, 2, 3, 11</text>
+<text x="345.5" y="492" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">token 1</text>
+<rect x="451" y="380" width="185" height="140" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="543.5" y="422" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">orch-3</text>
+<text x="543.5" y="446" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">partitions</text>
+<text x="543.5" y="469" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">4, 6, 10, 12</text>
+<text x="543.5" y="492" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">token 1</text>
+<rect x="649" y="380" width="185" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="741.5" y="422" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">orch-4</text>
+<text x="741.5" y="446" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">partitions</text>
+<text x="741.5" y="469" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0, 5, 7, 9</text>
+<text x="741.5" y="492" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">token 1</text>
+<rect x="55" y="560" width="375" height="180" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="242.5" y="610.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Lease table</text>
+<text x="242.5" y="634.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">partition: owner session,</text>
+<text x="242.5" y="657.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">fencing token, expiry</text>
+<text x="242.5" y="680.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">heartbeat and renew every</text>
+<text x="242.5" y="703.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">667 ms; a lease lasts 2 s</text>
+<rect x="470" y="560" width="365" height="180" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="652.5" y="610.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Saga log (durable)</text>
+<text x="652.5" y="634.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">one row per saga: state,</text>
+<text x="652.5" y="657.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">attempt, command id, token</text>
+<text x="652.5" y="680.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">written before each send;</text>
+<text x="652.5" y="703.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">older tokens refused</text>
+<polyline points="240,520 240,550" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="240,560 233.5,545.4 246.5,545.4" fill="#646e7d"/>
+<rect x="178.3" y="529" width="123.3" height="22" rx="6" fill="#ffffff"/>
+<text x="240" y="545" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">acquire, renew</text>
+<polyline points="650,520 650,550" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="650,560 643.5,545.4 656.5,545.4" fill="#646e7d"/>
+<rect x="597.2" y="529" width="105.5" height="22" rx="6" fill="#ffffff"/>
+<text x="650" y="545" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">fenced write</text>
+<polyline points="910,290 910,312 790,312 790,370" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="790,380 783.5,365.4 796.5,365.4" fill="#646e7d"/>
+<rect x="806.3" y="301" width="87.4" height="22" rx="6" fill="#ffffff"/>
+<text x="850" y="317" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">start saga</text>
+<text x="55" y="774" font-size="15" fill="#4b5563" xml:space="preserve">Partition = hash(orderId) mod P. The owner of a partition runs all its sagas.</text>
+<text x="55" y="795" font-size="15" fill="#4b5563" xml:space="preserve">A crash: leases expire, live instances take the partitions with a higher token and</text>
+<text x="55" y="816" font-size="15" fill="#4b5563" xml:space="preserve">resume every open saga from the log by resending its current step (same command id).</text>
+<text x="55" y="850" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Load test: orch-2 crashes, its partitions are owned again after 2.67 s, 1,962 sagas resume.</text>
+<text x="55" y="876" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">A zombie owner that wakes up later is refused by the log (fencing).</text>
+<rect x="900" y="380" width="250" height="470" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1025" y="526" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Message bus</text>
+<text x="1025" y="551" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">commands and</text>
+<text x="1025" y="575" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">replies, or</text>
+<text x="1025" y="599" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">events</text>
+<text x="1025" y="623" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve"></text>
+<text x="1025" y="647" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">drops</text>
+<text x="1025" y="671" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">duplicates</text>
+<text x="1025" y="695" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">delays and</text>
+<text x="1025" y="719" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">reorders</text>
+<polyline points="860,450 890,450" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="900,450 885.4,456.5 885.4,443.5" fill="#646e7d"/>
+<rect x="836.6" y="419" width="86.8" height="22" rx="6" fill="#ffffff"/>
+<text x="880" y="435" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">command</text>
+<polyline points="900,640 870,640" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="860,640 874.6,633.5 874.6,646.5" fill="#646e7d"/>
+<rect x="855.2" y="609" width="49.6" height="22" rx="6" fill="#ffffff"/>
+<text x="880" y="625" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">reply</text>
+<rect x="1190" y="330" width="580" height="570" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="1208" y="358" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Participants: each a local transaction plus an inbox</text>
+<rect x="1215" y="380" width="530" height="150" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1480" y="427" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Inventory</text>
+<text x="1480" y="451" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">reserve: PENDING (the semantic lock), only if in stock</text>
+<text x="1480" y="474" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">commit: sold; release: back on the shelf</text>
+<text x="1480" y="497" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">release first: tombstone refuses the late reserve</text>
+<rect x="1215" y="560" width="530" height="130" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1480" y="608.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Payment: the pivot</text>
+<text x="1480" y="632.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">charge or decline, one charge per saga</text>
+<text x="1480" y="655.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">after it the saga only goes forward</text>
+<rect x="1215" y="720" width="530" height="130" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1480" y="768.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Shipping: retriable</text>
+<text x="1480" y="792.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">book a shipment; retried with back-off</text>
+<text x="1480" y="815.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">until it works (or a sweeper flags it)</text>
+<polyline points="1160,455 1205,455" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1215,455 1200.4,461.5 1200.4,448.5" fill="#646e7d"/>
+<polygon points="1150,455 1164.6,448.5 1164.6,461.5" fill="#646e7d"/>
+<polyline points="1160,625 1205,625" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1215,625 1200.4,631.5 1200.4,618.5" fill="#646e7d"/>
+<polygon points="1150,625 1164.6,618.5 1164.6,631.5" fill="#646e7d"/>
+<polyline points="1160,785 1205,785" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1215,785 1200.4,791.5 1200.4,778.5" fill="#646e7d"/>
+<polygon points="1150,785 1164.6,778.5 1164.6,791.5" fill="#646e7d"/>
+<text x="1215" y="876" font-size="15" fill="#1f2937" xml:space="preserve">Inbox: a copy of a command is answered again, not run again.</text>
+<rect x="30" y="930" width="1740" height="170" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="48" y="958" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">One order end to end (orchestration_basics.json, quiet bus, 1.3 ms per hop)</text>
+<text x="40" y="986" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve"> 1.3 ms  deliver   inventory     RESERVE_INVENTORY saga-o-1/reserve</text>
+<text x="40" y="1010" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve"> 3.6 ms  deliver   orchestrator  REPLY OK to saga-o-1/reserve (reserved)</text>
+<text x="40" y="1034" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve"> 4.9 ms  deliver   payment       CHARGE_PAYMENT saga-o-1/charge</text>
+<text x="40" y="1058" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">36.2 ms  deliver   orchestrator  REPLY OK to saga-o-1/charge (charged ch_saga-o-1)</text>
+<text x="900" y="986" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">37.5 ms  deliver   shipping      BOOK_SHIPPING saga-o-1/ship</text>
+<text x="900" y="1010" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">48.8 ms  deliver   orchestrator  REPLY OK to saga-o-1/ship (booked shp_saga-o-1)</text>
+<text x="900" y="1034" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">50.1 ms  deliver   inventory     COMMIT_RESERVATION saga-o-1/commit</text>
+<text x="900" y="1058" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">52.4 ms  deliver   orchestrator  REPLY OK to saga-o-1/commit (committed)</text>
+<text x="40" y="1084" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">o-1: COMPLETED in 52.4 ms with 8 messages; o-2 (declined card) and o-3 (out of stock) are compensated.</text>
+<rect x="20" y="1116" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1146" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1129" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">service, orchestrator</text>
+<rect x="399.2" y="1129" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="441.2" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">log, participant</text>
+<rect x="607.8" y="1129" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="649.8" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">leases</text>
+<rect x="736.7" y="1129" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="778.7" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">pivot</text>
+<rect x="853.9" y="1129" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="895.9" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">retriable, background</text>
+<rect x="1119.8" y="1129" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1161.8" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">metrics</text>
+<rect x="1259.2" y="1129" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1301.2" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">outside</text>
+<polyline points="1397.5,1140 1433.5,1140" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1443.5,1140 1428.9,1146.5 1428.9,1133.5" fill="#646e7d"/>
+<text x="1455.5" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">message, call</text>
+</svg>

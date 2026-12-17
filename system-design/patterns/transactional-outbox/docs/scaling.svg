@@ -1,0 +1,238 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1210" viewBox="0 0 1800 1210" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Transactional outbox at scale: relays, partitions, faults">
+<title>Transactional outbox at scale: relays, partitions, faults</title>
+<rect x="0" y="0" width="1800" height="1210" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Transactional outbox at scale: relays, partitions, faults</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Numbers from the deterministic simulation and examples in patterns/transactional-outbox/tests/regression/golden/ (make golden).</text>
+<rect x="20" y="140" width="1760" height="500" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Virtual clock: 3,000 writes/s for 10 s, 20,000 orders (Zipf 1.1), 16 partitions (load_test.json)</text>
+<text x="40" y="195" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">configuration</text>
+<text x="420" y="195" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">publish lag p99 (log scale, ms)</text>
+<text x="1010" y="195" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">p50</text>
+<text x="1090" y="195" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">p95</text>
+<text x="1180" y="195" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">events/s</text>
+<text x="1280" y="195" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">DB queries/s</text>
+<text x="1420" y="195" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">rows scanned/s</text>
+<text x="1570" y="195" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">dup pub</text>
+<text x="1660" y="195" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">lost, dup app</text>
+<text x="40" y="236" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">polling, 1 relay, 100 ms</text>
+<rect x="420" y="216" width="460.8" height="30" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="888.8" y="236" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">9,566</text>
+<text x="1010" y="236" font-size="15" fill="#1f2937" xml:space="preserve">1,911</text>
+<text x="1090" y="236" font-size="15" fill="#1f2937" xml:space="preserve">9,276</text>
+<text x="1180" y="236" font-size="15" fill="#1f2937" xml:space="preserve">1,688</text>
+<text x="1280" y="236" font-size="15" fill="#1f2937" xml:space="preserve">38</text>
+<text x="1420" y="236" font-size="15" fill="#1f2937" xml:space="preserve">16,854</text>
+<text x="1570" y="236" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1660" y="236" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0, 0</text>
+<text x="40" y="292" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">polling, 4 relays, 100 ms</text>
+<rect x="420" y="272" width="278.2" height="30" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="706.2" y="292" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">253</text>
+<text x="1010" y="292" font-size="15" fill="#1f2937" xml:space="preserve">111</text>
+<text x="1090" y="292" font-size="15" fill="#1f2937" xml:space="preserve">219</text>
+<text x="1180" y="292" font-size="15" fill="#1f2937" xml:space="preserve">2,925</text>
+<text x="1280" y="292" font-size="15" fill="#1f2937" xml:space="preserve">174</text>
+<text x="1420" y="292" font-size="15" fill="#1f2937" xml:space="preserve">43,801</text>
+<text x="1570" y="292" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1660" y="292" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0, 0</text>
+<text x="40" y="348" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">polling, 8 relays, 100 ms</text>
+<rect x="420" y="328" width="262.7" height="30" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="690.7" y="348" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">186</text>
+<text x="1010" y="348" font-size="15" fill="#1f2937" xml:space="preserve">84</text>
+<text x="1090" y="348" font-size="15" fill="#1f2937" xml:space="preserve">158</text>
+<text x="1180" y="348" font-size="15" fill="#1f2937" xml:space="preserve">2,935</text>
+<text x="1280" y="348" font-size="15" fill="#1f2937" xml:space="preserve">239</text>
+<text x="1420" y="348" font-size="15" fill="#1f2937" xml:space="preserve">56,940</text>
+<text x="1570" y="348" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1660" y="348" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0, 0</text>
+<text x="40" y="404" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">polling, 4 relays, 20 ms</text>
+<rect x="420" y="384" width="229.5" height="30" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="657.5" y="404" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">96</text>
+<text x="1010" y="404" font-size="15" fill="#1f2937" xml:space="preserve">44</text>
+<text x="1090" y="404" font-size="15" fill="#1f2937" xml:space="preserve">83</text>
+<text x="1180" y="404" font-size="15" fill="#1f2937" xml:space="preserve">2,958</text>
+<text x="1280" y="404" font-size="15" fill="#1f2937" xml:space="preserve">494</text>
+<text x="1420" y="404" font-size="15" fill="#1f2937" xml:space="preserve">106,790</text>
+<text x="1570" y="404" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1660" y="404" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0, 0</text>
+<text x="40" y="460" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">log tailing (CDC)</text>
+<rect x="420" y="440" width="120.6" height="30" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+<text x="548.6" y="460" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">11</text>
+<text x="1010" y="460" font-size="15" fill="#1f2937" xml:space="preserve">8</text>
+<text x="1090" y="460" font-size="15" fill="#1f2937" xml:space="preserve">11</text>
+<text x="1180" y="460" font-size="15" fill="#1f2937" xml:space="preserve">2,972</text>
+<text x="1280" y="460" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1420" y="460" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1570" y="460" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1660" y="460" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0, 0</text>
+<text x="40" y="516" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">polling, 4 relays + faults</text>
+<rect x="420" y="496" width="415.9" height="30" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="843.9" y="516" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">3,914</text>
+<text x="1010" y="516" font-size="15" fill="#1f2937" xml:space="preserve">211</text>
+<text x="1090" y="516" font-size="15" fill="#1f2937" xml:space="preserve">3,476</text>
+<text x="1180" y="516" font-size="15" fill="#1f2937" xml:space="preserve">2,330</text>
+<text x="1280" y="516" font-size="15" fill="#1f2937" xml:space="preserve">114</text>
+<text x="1420" y="516" font-size="15" fill="#1f2937" xml:space="preserve">34,184</text>
+<text x="1570" y="516" font-size="15" fill="#d97706" xml:space="preserve">246</text>
+<text x="1660" y="516" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0, 0</text>
+<text x="40" y="572" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">log tailing (CDC) + faults</text>
+<rect x="420" y="552" width="377.3" height="30" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="805.3" y="572" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">1,817</text>
+<text x="1010" y="572" font-size="15" fill="#1f2937" xml:space="preserve">11</text>
+<text x="1090" y="572" font-size="15" fill="#1f2937" xml:space="preserve">1,551</text>
+<text x="1180" y="572" font-size="15" fill="#1f2937" xml:space="preserve">2,972</text>
+<text x="1280" y="572" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1420" y="572" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1570" y="572" font-size="15" fill="#d97706" xml:space="preserve">52</text>
+<text x="1660" y="572" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0, 0</text>
+<text x="40" y="624" font-size="15" fill="#4b5563" xml:space="preserve">One relay cannot keep up (backlog grows); 4 to 8 relays share the partitions; a shorter poll interval buys latency with queries; CDC reads the log and scans no rows.</text>
+<rect x="20" y="660" width="870" height="470" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="688" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">2. Partitions follow relays (partitions_and_cleanup.json)</text>
+<text x="181" y="716.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">0</text>
+<text x="223" y="716.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">1</text>
+<text x="265" y="716.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">2</text>
+<text x="307" y="716.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">3</text>
+<text x="349" y="716.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">4</text>
+<text x="391" y="716.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">5</text>
+<text x="433" y="716.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">6</text>
+<text x="475" y="716.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">7</text>
+<text x="517" y="716.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">8</text>
+<text x="559" y="716.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">9</text>
+<text x="601" y="716.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">10</text>
+<text x="643" y="716.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">11</text>
+<text x="685" y="716.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">12</text>
+<text x="727" y="716.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">13</text>
+<text x="769" y="716.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">14</text>
+<text x="811" y="716.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">15</text>
+<text x="40" y="754" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">3 relays</text>
+<rect x="160" y="730" width="38" height="38" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<rect x="202" y="730" width="38" height="38" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<rect x="244" y="730" width="38" height="38" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<rect x="286" y="730" width="38" height="38" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<rect x="328" y="730" width="38" height="38" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<rect x="370" y="730" width="38" height="38" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<rect x="412" y="730" width="38" height="38" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<rect x="454" y="730" width="38" height="38" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<rect x="496" y="730" width="38" height="38" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<rect x="538" y="730" width="38" height="38" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<rect x="580" y="730" width="38" height="38" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<rect x="622" y="730" width="38" height="38" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<rect x="664" y="730" width="38" height="38" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="706" y="730" width="38" height="38" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="748" y="730" width="38" height="38" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="790" y="730" width="38" height="38" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="40" y="806" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">relay-2 dies</text>
+<rect x="160" y="782" width="38" height="38" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<rect x="202" y="782" width="38" height="38" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<rect x="244" y="782" width="38" height="38" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<rect x="286" y="782" width="38" height="38" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<rect x="328" y="782" width="38" height="38" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<rect x="370" y="782" width="38" height="38" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<rect x="412" y="782" width="38" height="38" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<rect x="454" y="782" width="38" height="38" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<rect x="496" y="782" width="38" height="38" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="538" y="782" width="38" height="38" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="580" y="782" width="38" height="38" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="622" y="782" width="38" height="38" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="664" y="782" width="38" height="38" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="706" y="782" width="38" height="38" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="748" y="782" width="38" height="38" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="790" y="782" width="38" height="38" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="40" y="858" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">relay-4 joins</text>
+<rect x="160" y="834" width="38" height="38" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<rect x="202" y="834" width="38" height="38" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<rect x="244" y="834" width="38" height="38" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<rect x="286" y="834" width="38" height="38" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<rect x="328" y="834" width="38" height="38" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<rect x="370" y="834" width="38" height="38" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<rect x="412" y="834" width="38" height="38" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.8"/>
+<rect x="454" y="834" width="38" height="38" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.8"/>
+<rect x="496" y="834" width="38" height="38" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="538" y="834" width="38" height="38" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="580" y="834" width="38" height="38" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="622" y="834" width="38" height="38" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="664" y="834" width="38" height="38" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="706" y="834" width="38" height="38" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="748" y="834" width="38" height="38" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.8"/>
+<rect x="790" y="834" width="38" height="38" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.8"/>
+<rect x="40" y="896" width="64.5" height="28" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="72.2" y="914.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">relay-1</text>
+<rect x="116.5" y="896" width="64.5" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="148.8" y="914.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">relay-2</text>
+<rect x="193" y="896" width="64.5" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="225.2" y="914.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">relay-3</text>
+<rect x="269.5" y="896" width="64.5" height="28" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="301.8" y="914.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">relay-4</text>
+<text x="352" y="913" font-size="14" fill="#4b5563" xml:space="preserve">fair share = ceil(16 / live relays)</text>
+<rect x="160" y="1027.6" width="38" height="22.4" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.4"/>
+<rect x="202" y="998.6" width="38" height="51.4" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.4"/>
+<rect x="244" y="1036.3" width="38" height="13.7" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.4"/>
+<rect x="286" y="1024.5" width="38" height="25.5" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.4"/>
+<rect x="328" y="1019.9" width="38" height="30.1" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.4"/>
+<rect x="370" y="1036" width="38" height="14" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.4"/>
+<rect x="412" y="1035" width="38" height="15" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.4"/>
+<rect x="454" y="1016.8" width="38" height="33.2" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.4"/>
+<rect x="496" y="960" width="38" height="90" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<rect x="538" y="1035.9" width="38" height="14.1" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.4"/>
+<rect x="580" y="1023.9" width="38" height="26.1" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.4"/>
+<rect x="622" y="1032.3" width="38" height="17.7" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.4"/>
+<rect x="664" y="1036.3" width="38" height="13.7" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.4"/>
+<rect x="706" y="1024.3" width="38" height="25.7" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.4"/>
+<rect x="748" y="1008.9" width="38" height="41.1" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.4"/>
+<rect x="790" y="1035.9" width="38" height="14.1" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.4"/>
+<text x="40" y="1003" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">events per</text>
+<text x="40" y="1023" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">partition</text>
+<text x="40" y="1080" font-size="15" fill="#4b5563" xml:space="preserve">Hot key: o-1 has 645 of 4,000 events, so its partition takes 20.1% (even share 6.25%). More partitions do not</text>
+<text x="40" y="1102" font-size="15" fill="#4b5563" xml:space="preserve">split one aggregate.</text>
+<rect x="910" y="660" width="870" height="470" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="688" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Broker down, poison, lost acks, cleanup (failures.json)</text>
+<text x="930" y="716" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">back-off ceilings (ms):</text>
+<rect x="1130" y="698" width="29.7" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1144.8" y="716.5" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">50</text>
+<rect x="1165.7" y="698" width="37.5" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1184.4" y="716.5" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">100</text>
+<rect x="1209.1" y="698" width="37.5" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1227.9" y="716.5" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">200</text>
+<rect x="1252.6" y="698" width="37.5" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1271.4" y="716.5" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">400</text>
+<rect x="1296.1" y="698" width="37.5" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1314.9" y="716.5" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">800</text>
+<rect x="1339.6" y="698" width="53.1" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1366.2" y="716.5" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1,600</text>
+<rect x="1398.7" y="698" width="53.1" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1425.3" y="716.5" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2,000</text>
+<text x="930" y="758" font-size="15" fill="#1f2937" xml:space="preserve">Broker down: the outbox held 250 rows, back-pressure refused 50 writes (503 + Retry-After); back up, it</text>
+<text x="930" y="780" font-size="15" fill="#1f2937" xml:space="preserve">drained in 1,570 ms. Publish calls while down:</text>
+<text x="930" y="812" font-size="15" fill="#1f2937" xml:space="preserve">jittered back-off</text>
+<rect x="1180" y="794" width="11.2" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1199.2" y="812" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">32</text>
+<text x="930" y="846" font-size="15" fill="#1f2937" xml:space="preserve">retry every poll</text>
+<rect x="1180" y="828" width="420" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1608" y="846" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1,200</text>
+<text x="930" y="884" font-size="15" fill="#1f2937" xml:space="preserve">Poison message: 1 row to outbox_dlq; a DeadLettered marker took its place so the order's next event still</text>
+<text x="930" y="906" font-size="15" fill="#1f2937" xml:space="preserve">waits for it. Consumer applied 3, 0 out of order.</text>
+<text x="930" y="928" font-size="15" fill="#1f2937" xml:space="preserve">Lost acks: 3 timeouts after the broker stored the message, so 3 duplicates; 12 events, 12 applied, 0 twice.</text>
+<text x="930" y="960" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Rows one idle poll visits (4,000 events sent):</text>
+<text x="930" y="994" font-size="15" fill="#1f2937" xml:space="preserve">before cleanup</text>
+<rect x="1180" y="976" width="420" height="26" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="1608" y="994" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">4,000</text>
+<text x="930" y="1028" font-size="15" fill="#1f2937" xml:space="preserve">after cleanup</text>
+<rect x="1180" y="1010" width="4" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1192" y="1028" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="930" y="1064" font-size="15" fill="#4b5563" xml:space="preserve">A stopped log reader pins the log: alert on slot lag as on oldest pending age.</text>
+<rect x="20" y="1146" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1176" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1159" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">polling, relay-1</text>
+<rect x="346.6" y="1159" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="388.6" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">log tailing</text>
+<rect x="507.7" y="1159" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="549.7" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">faults, relay-2</text>
+<rect x="703.8" y="1159" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="745.8" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">correct, relay-3</text>
+<rect x="912.7" y="1159" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="954.7" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">relay-4</text>
+<rect x="1047.1" y="1159" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1089.1" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">hot partition, bad</text>
+<rect x="1276" y="1159" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1318" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">other</text>
+</svg>

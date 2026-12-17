@@ -1,0 +1,69 @@
+{
+  "hot_reload": {
+    "answered_200": 400,
+    "bad_config_rejected": true,
+    "errors": 0,
+    "gateway_route_reloads_bad": 1,
+    "gateway_route_reloads_ok": 20,
+    "requests_during_reload": 400,
+    "version_after_bad_config": 21,
+    "versions_applied": 20
+  },
+  "lookups": [
+    {
+      "request": "GET /api/v1/users/7",
+      "route": "users-v1",
+      "upstream_path": "/users/7",
+      "status": 200,
+      "note": "prefix /api/v1/users, rewritten to /users"
+    },
+    {
+      "request": "GET /api/v2/users/7",
+      "route": "users-v2",
+      "upstream_path": "/v2/users/7",
+      "status": 200,
+      "note": "version 2 of the same resource"
+    },
+    {
+      "request": "GET /api/users/7",
+      "route": "users-legacy",
+      "upstream_path": "/users/7",
+      "status": 200,
+      "note": "unversioned path, served by v1 with a Deprecation header"
+    },
+    {
+      "request": "GET /api/v1/usersx/7",
+      "route": "(no route)",
+      "status": 404,
+      "note": "prefixes match on segment boundaries only"
+    },
+    {
+      "request": "DELETE /api/v1/users/7",
+      "route": "(method not allowed)",
+      "status": 405,
+      "note": "the route exists but not for DELETE"
+    },
+    {
+      "host": "shop.example.com",
+      "request": "GET /items/sku-3",
+      "route": "shop-host",
+      "upstream_path": "/items/sku-3",
+      "status": 200,
+      "note": "exact host route"
+    },
+    {
+      "host": "acme.partners.example.com",
+      "request": "GET /catalog/sku-3",
+      "route": "partner-host",
+      "upstream_path": "/items/sku-3",
+      "status": 200,
+      "note": "wildcard host route"
+    },
+    {
+      "request": "GET /api/v1/profile/7",
+      "route": "profile",
+      "status": 200,
+      "note": "aggregate route: users + orders"
+    }
+  ]
+}

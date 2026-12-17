@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1170" viewBox="0 0 1800 1170" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="How the BFFs build a screen">
+<title>How the BFFs build a screen</title>
+<rect x="0" y="0" width="1800" height="1170" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">How the BFFs build a screen</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Shape per client, cut slow optional calls, share identical calls, batch keys, and keep a user's own writes visible across stateless instances.</text>
+<rect x="20" y="130" width="870" height="430" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Shaping: home screen bytes and round trips (shaping.json)</text>
+<text x="40" y="198" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">mobile BFF v2</text>
+<rect x="250" y="180" width="13" height="26" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="271" y="197.5" font-size="14" fill="#4b5563" xml:space="preserve">1.8 KB, 1 RT, 10 x 6 fields</text>
+<text x="40" y="248" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">mobile BFF v1</text>
+<rect x="250" y="230" width="16.7" height="26" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="274.7" y="247.5" font-size="14" fill="#4b5563" xml:space="preserve">2.3 KB, 1 RT, 20 x 4 fields</text>
+<text x="40" y="298" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">web BFF</text>
+<rect x="250" y="280" width="117.6" height="26" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="375.6" y="297.5" font-size="14" fill="#4b5563" xml:space="preserve">16.4 KB, 1 RT, 24 x 8 fields</text>
+<text x="40" y="348" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">generic gateway</text>
+<rect x="250" y="330" width="380" height="26" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="638" y="347.5" font-size="14" fill="#4b5563" xml:space="preserve">53.1 KB, 1 RT, 24 x 18 fields</text>
+<text x="40" y="398" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">mobile app, no BFF</text>
+<rect x="250" y="380" width="140" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="398" y="397.5" font-size="14" fill="#4b5563" xml:space="preserve">19.6 KB, 6 RT, 10 x 18 fields</text>
+<text x="40" y="458" font-size="15" fill="#4b5563" xml:space="preserve">Each BFF picks fields, image sizes and page size for its screen; the gateway sends the union of every field to</text>
+<text x="40" y="479" font-size="15" fill="#4b5563" xml:space="preserve">everyone; the app without a BFF pays six round trips on a 120 ms link.</text>
+<rect x="910" y="130" width="870" height="430" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="158" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">2. Deadlines and partial responses (deadlines.json)</text>
+<text x="930" y="190" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">recommendations 600 ms</text>
+<text x="930" y="224" font-size="14" fill="#1f2937" xml:space="preserve">mobile BFF</text>
+<rect x="1080" y="207" width="63" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1151" y="223.5" font-size="14" fill="#4b5563" xml:space="preserve">200 at 150 ms, partial: similar</text>
+<text x="930" y="262" font-size="14" fill="#1f2937" xml:space="preserve">web BFF</text>
+<rect x="1080" y="245" width="84" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1172" y="261.5" font-size="14" fill="#4b5563" xml:space="preserve">200 at 200 ms, partial: similar</text>
+<text x="930" y="300" font-size="14" fill="#1f2937" xml:space="preserve">generic gateway</text>
+<rect x="1080" y="283" width="257.9" height="24" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1345.9" y="299.5" font-size="14" fill="#4b5563" xml:space="preserve">200 at 614 ms</text>
+<text x="930" y="348" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">catalog 900 ms (critical)</text>
+<text x="930" y="382" font-size="14" fill="#1f2937" xml:space="preserve">mobile BFF</text>
+<rect x="1080" y="365" width="84" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1172" y="381.5" font-size="14" fill="#4b5563" xml:space="preserve">504 at 200 ms</text>
+<text x="930" y="420" font-size="14" fill="#1f2937" xml:space="preserve">web BFF</text>
+<rect x="1080" y="403" width="105" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1193" y="419.5" font-size="14" fill="#4b5563" xml:space="preserve">504 at 250 ms</text>
+<text x="930" y="458" font-size="14" fill="#1f2937" xml:space="preserve">generic gateway</text>
+<rect x="1080" y="441" width="391.5" height="24" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1479.5" y="457.5" font-size="14" fill="#4b5563" xml:space="preserve">200 at 932.1 ms</text>
+<text x="930" y="505" font-size="15" fill="#4b5563" xml:space="preserve">Budgets: mobile 800 ms, web 1000 ms, gateway 1000 ms per call. A slow optional call is cut at its own</text>
+<text x="930" y="526" font-size="15" fill="#4b5563" xml:space="preserve">deadline; a slow critical one fails fast instead of holding the screen.</text>
+<rect x="20" y="590" width="870" height="490" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="618" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">3. Fewer downstream calls (coalescing_batching.json)</text>
+<text x="40" y="650" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">20 identical screens at once</text>
+<rect x="40" y="665" width="520" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="568" y="682" font-size="15" fill="#4b5563" xml:space="preserve">140 calls without</text>
+<rect x="40" y="697" width="26" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="74" y="714" font-size="15" fill="#4b5563" xml:space="preserve">7 calls with singleflight</text>
+<text x="40" y="770" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">one web product page, 41 keys</text>
+<rect x="40" y="785" width="152.3" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="200.3" y="802" font-size="15" fill="#4b5563" xml:space="preserve">41 calls without</text>
+<rect x="40" y="817" width="29.7" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="77.7" y="834" font-size="15" fill="#4b5563" xml:space="preserve">8 calls with DataLoader</text>
+<text x="40" y="890" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Shared TTL cache, same page again:</text>
+<rect x="40" y="907" width="122.7" height="30" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="101.4" y="926.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">at 0 ms: 8 calls</text>
+<rect x="310" y="907" width="149.4" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="384.7" y="926.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">at 1000 ms: 0 calls</text>
+<rect x="580" y="907" width="158.3" height="30" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="659.2" y="926.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">at 11000 ms: 8 calls</text>
+<text x="40" y="969" font-size="15" fill="#4b5563" xml:space="preserve">The shared cache answers a repeat within its TTL (price 1 s, catalog 5 s); after 11 s every key is fetched</text>
+<text x="40" y="990" font-size="15" fill="#4b5563" xml:space="preserve">again. Per-request cache: 6 asks for 4 keys in one screen, 1 batch call. Batch answers are mapped by id,</text>
+<text x="40" y="1011" font-size="15" fill="#4b5563" xml:space="preserve">never by position.</text>
+<rect x="910" y="590" width="870" height="490" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="618" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">4. Read-your-writes and the duplication trap</text>
+<text x="930" y="650" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">review count shown (consistency.json)</text>
+<text x="930" y="686" font-size="14" fill="#1f2937" xml:space="preserve">A and B both cache the page</text>
+<rect x="1290" y="669" width="91.8" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1335.9" y="687.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">47 reviews</text>
+<text x="930" y="724" font-size="14" fill="#1f2937" xml:space="preserve">posted via A, read on B, no token</text>
+<rect x="1290" y="707" width="141.1" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1360.5" y="725.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">47 reviews (stale)</text>
+<text x="930" y="762" font-size="14" fill="#1f2937" xml:space="preserve">read on B with X-Consistency-Token</text>
+<rect x="1290" y="745" width="91.8" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1335.9" y="763.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">48 reviews</text>
+<text x="930" y="802" font-size="14" fill="#4b5563" xml:space="preserve">price TTL 1000 ms: 0 ms $26.99, 500 ms $26.99, 900 ms $26.99, 1100 ms $19.99</text>
+<text x="930" y="848" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">discount rule, 656 discounted products (ownership.json)</text>
+<rect x="930" y="865" width="84" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="972" y="883.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">345 differ</text>
+<text x="1060" y="882" font-size="14" fill="#4b5563" xml:space="preserve">copy of the rule in each BFF, 2 deploy(s)</text>
+<rect x="930" y="901" width="66.1" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="963.1" y="919.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">0 differ</text>
+<text x="1060" y="918" font-size="14" fill="#4b5563" xml:space="preserve">shared library (both on the same version), 2 deploy(s)</text>
+<rect x="930" y="937" width="84" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="972" y="955.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">345 differ</text>
+<text x="1060" y="954" font-size="14" fill="#4b5563" xml:space="preserve">shared library during a rollout (1.4 vs 1.5), 2 deploy(s)</text>
+<rect x="930" y="973" width="66.1" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="963.1" y="991.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">0 differ</text>
+<text x="1060" y="990" font-size="14" fill="#4b5563" xml:space="preserve">rule in the pricing service (a discountPct field), 1 deploy(s)</text>
+<rect x="20" y="1106" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1136" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1119" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1136" font-size="18" fill="#4b5563" xml:space="preserve">BFF</text>
+<rect x="245.5" y="1119" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="287.5" y="1136" font-size="18" fill="#4b5563" xml:space="preserve">good outcome</text>
+<rect x="447.1" y="1119" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="489.1" y="1136" font-size="18" fill="#4b5563" xml:space="preserve">partial / bounded stale</text>
+<rect x="723" y="1119" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="765" y="1136" font-size="18" fill="#4b5563" xml:space="preserve">error, stale or wasted calls</text>
+<rect x="1034.2" y="1119" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1076.2" y="1136" font-size="18" fill="#4b5563" xml:space="preserve">gateway / baseline</text>
+</svg>

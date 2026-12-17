@@ -1,0 +1,22 @@
+{
+  "compare_and_set": {
+    "attempts": 50,
+    "granted": 40,
+    "limit": 40,
+    "round_trips": 90,
+    "store_value": 40
+  },
+  "local_limits": {
+    "after_config_reaches_all_8": 40,
+    "after_scale_out_to_8_with_stale_count": 80,
+    "global_limit": 40,
+    "per_instance_for_4": 10
+  },
+  "read_then_write": {
+    "both_saw_room": true,
+    "calls_running": 41,
+    "in_flight_before": 39,
+    "limit": 40,
+    "store_says": 40
+  }
+}

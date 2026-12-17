@@ -1,0 +1,229 @@
+{
+  "per_dependency": {
+    "limit": 4,
+    "queue": 2,
+    "stats": {
+      "a": {
+        "admitted": 3,
+        "expired": 0,
+        "peak_in_flight": 3,
+        "peak_queue": 0,
+        "queued": 0,
+        "rejected_full": 0
+      },
+      "b": {
+        "admitted": 0,
+        "expired": 0,
+        "peak_in_flight": 0,
+        "peak_queue": 0,
+        "queued": 0,
+        "rejected_full": 0
+      },
+      "c": {
+        "admitted": 6,
+        "expired": 1,
+        "peak_in_flight": 4,
+        "peak_queue": 2,
+        "queued": 2,
+        "rejected_full": 2
+      }
+    },
+    "trace": [
+      {
+        "call": "c1",
+        "in_flight": 1,
+        "op": "acquire",
+        "pool": "c",
+        "queued": 0,
+        "result": "run"
+      },
+      {
+        "call": "c2",
+        "in_flight": 2,
+        "op": "acquire",
+        "pool": "c",
+        "queued": 0,
+        "result": "run"
+      },
+      {
+        "call": "c3",
+        "in_flight": 3,
+        "op": "acquire",
+        "pool": "c",
+        "queued": 0,
+        "result": "run"
+      },
+      {
+        "call": "c4",
+        "in_flight": 4,
+        "op": "acquire",
+        "pool": "c",
+        "queued": 0,
+        "result": "run"
+      },
+      {
+        "call": "c5",
+        "in_flight": 4,
+        "op": "acquire",
+        "pool": "c",
+        "queued": 1,
+        "result": "queued"
+      },
+      {
+        "call": "c6",
+        "in_flight": 4,
+        "op": "acquire",
+        "pool": "c",
+        "queued": 2,
+        "result": "queued"
+      },
+      {
+        "call": "c7",
+        "in_flight": 4,
+        "op": "acquire",
+        "pool": "c",
+        "queued": 2,
+        "result": "rejected (full)"
+      },
+      {
+        "call": "c8",
+        "in_flight": 4,
+        "op": "acquire",
+        "pool": "c",
+        "queued": 2,
+        "result": "rejected (full)"
+      },
+      {
+        "call": "a1",
+        "in_flight": 1,
+        "op": "acquire",
+        "pool": "a",
+        "queued": 0,
+        "result": "run"
+      },
+      {
+        "call": "a2",
+        "in_flight": 2,
+        "op": "acquire",
+        "pool": "a",
+        "queued": 0,
+        "result": "run"
+      },
+      {
+        "call": "a3",
+        "in_flight": 3,
+        "op": "acquire",
+        "pool": "a",
+        "queued": 0,
+        "result": "run"
+      },
+      {
+        "call": "c1",
+        "in_flight": 4,
+        "op": "release",
+        "pool": "c",
+        "queued": 1,
+        "result": "released; now running [\"c5\"]"
+      },
+      {
+        "call": "c6",
+        "in_flight": 3,
+        "op": "expire",
+        "pool": "c",
+        "queued": 0,
+        "result": "c2 finished; dropped [\"c6\"] (deadline passed), now running []"
+      },
+      {
+        "call": "c9",
+        "in_flight": 4,
+        "op": "acquire",
+        "pool": "c",
+        "queued": 0,
+        "result": "run"
+      }
+    ]
+  },
+  "shared_pool": {
+    "a_call_result": "rejected (full)",
+    "limit": 12,
+    "queue": 6,
+    "trace": [
+      {
+        "call": "c1",
+        "result": "run"
+      },
+      {
+        "call": "c2",
+        "result": "run"
+      },
+      {
+        "call": "c3",
+        "result": "run"
+      },
+      {
+        "call": "c4",
+        "result": "run"
+      },
+      {
+        "call": "c5",
+        "result": "run"
+      },
+      {
+        "call": "c6",
+        "result": "run"
+      },
+      {
+        "call": "c7",
+        "result": "run"
+      },
+      {
+        "call": "c8",
+        "result": "run"
+      },
+      {
+        "call": "c9",
+        "result": "run"
+      },
+      {
+        "call": "c10",
+        "result": "run"
+      },
+      {
+        "call": "c11",
+        "result": "run"
+      },
+      {
+        "call": "c12",
+        "result": "run"
+      },
+      {
+        "call": "c13",
+        "result": "queued"
+      },
+      {
+        "call": "c14",
+        "result": "queued"
+      },
+      {
+        "call": "c15",
+        "result": "queued"
+      },
+      {
+        "call": "c16",
+        "result": "queued"
+      },
+      {
+        "call": "c17",
+        "result": "queued"
+      },
+      {
+        "call": "c18",
+        "result": "queued"
+      },
+      {
+        "call": "a1",
+        "result": "rejected (full)"
+      }
+    ]
+  }
+}

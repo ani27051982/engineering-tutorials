@@ -1,0 +1,89 @@
+{
+  "deps": [
+    {
+      "dep": "A",
+      "erlangs_normal": 1.114,
+      "erlangs_planned_peak": 4.455,
+      "mean_ms": 20.0,
+      "rate_per_s": 55.69,
+      "slots_for_0_01pct": 15,
+      "slots_for_0_1pct": 13,
+      "slots_for_1pct": 10
+    },
+    {
+      "dep": "B",
+      "erlangs_normal": 1.671,
+      "erlangs_planned_peak": 6.683,
+      "mean_ms": 30.0,
+      "rate_per_s": 55.69,
+      "slots_for_0_01pct": 19,
+      "slots_for_0_1pct": 16,
+      "slots_for_1pct": 14
+    },
+    {
+      "dep": "C",
+      "erlangs_normal": 0.309,
+      "erlangs_planned_peak": 1.238,
+      "mean_ms": 25.0,
+      "rate_per_s": 12.38,
+      "slots_for_0_01pct": 8,
+      "slots_for_0_1pct": 7,
+      "slots_for_1pct": 5
+    }
+  ],
+  "erlang_b_check_10_erlangs": [
+    {
+      "erlang_b_pct": 21.458,
+      "littles_law": 7.87,
+      "mean_in_flight": 7.87,
+      "offered": 50261,
+      "simulated_pct": 21.255,
+      "slots": 10
+    },
+    {
+      "erlang_b_pct": 11.974,
+      "littles_law": 8.79,
+      "mean_in_flight": 8.78,
+      "offered": 50078,
+      "simulated_pct": 11.618,
+      "slots": 12
+    },
+    {
+      "erlang_b_pct": 3.65,
+      "littles_law": 9.56,
+      "mean_in_flight": 9.56,
+      "offered": 49992,
+      "simulated_pct": 3.535,
+      "slots": 15
+    },
+    {
+      "erlang_b_pct": 0.714,
+      "littles_law": 9.91,
+      "mean_in_flight": 9.91,
+      "offered": 50120,
+      "simulated_pct": 0.726,
+      "slots": 18
+    },
+    {
+      "erlang_b_pct": 0.089,
+      "littles_law": 9.93,
+      "mean_in_flight": 9.93,
+      "offered": 50005,
+      "simulated_pct": 0.072,
+      "slots": 21
+    }
+  ],
+  "fixed_limits": {
+    "A": 13,
+    "B": 16,
+    "C": 7
+  },
+  "per_worker_rate_per_s": 123.75,
+  "planned_blocking": 0.001,
+  "planned_peak_factor": 4.0,
+  "pooling_0_1pct": {
+    "four_pools_10_erlangs_each": 84,
+    "one_pool_40_erlangs": 60
+  },
+  "threads_per_worker": 36
+}

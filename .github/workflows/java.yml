@@ -13,6 +13,8 @@ on:
       - "system-design/message-queue/**"
       - "system-design/ride-sharing/**"
       - "system-design/payment-system/**"
+      - "system-design/patterns/saga/**"
+      - "system-design/patterns/transactional-outbox/**"
   pull_request:
     paths:
       - "dsa/java/**"
@@ -24,6 +26,8 @@ on:
       - "system-design/message-queue/**"
       - "system-design/ride-sharing/**"
       - "system-design/payment-system/**"
+      - "system-design/patterns/saga/**"
+      - "system-design/patterns/transactional-outbox/**"
   workflow_dispatch:
 
 permissions:
@@ -43,6 +47,8 @@ jobs:
           - system-design/message-queue
           - system-design/ride-sharing
           - system-design/payment-system
+          - system-design/patterns/saga
+          - system-design/patterns/transactional-outbox
     defaults:
       run:
         working-directory: ${{ matrix.project }}

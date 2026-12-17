@@ -1,0 +1,123 @@
+{
+  "assumptions": {
+    "dailyUsers": 20000000,
+    "mobileShare": 0.7,
+    "screensPerMobileUser": 40,
+    "screensPerWebUser": 25,
+    "peakFactor": 3,
+    "cpuMsPerScreen": {
+      "mobile": 4,
+      "web": 9
+    },
+    "coresPerInstance": 4,
+    "targetUtilisation": 0.6,
+    "minInstancesPerBff": 3,
+    "bytesPerScreen": {
+      "mobile": 1700,
+      "web": 12600,
+      "generic": 36000
+    },
+    "callsPerScreen": {
+      "bffFull": 3.2,
+      "bffNaive": 29,
+      "direct": 6.7
+    },
+    "downstreamCallMs": 15,
+    "socketsPerDownstreamPerInstance": 32,
+    "logBytesPerScreen": 350,
+    "cacheEntryBytes": 2500,
+    "hotProducts": 200000
+  },
+  "at": [
+    {
+      "multiplier": 1,
+      "dailyUsers": 20000000,
+      "screensPerDay": 710000000,
+      "screensPerSecAvg": 8218,
+      "screensPerSecPeak": 24653,
+      "peakMobile": 19444,
+      "peakWeb": 5208,
+      "instances": {
+        "mobile": 33,
+        "web": 20
+      },
+      "downstreamCallsPerSecPeak": {
+        "bffFull": 78889,
+        "bffNaive": 714931,
+        "direct": 165174
+      },
+      "egressMBpsPeak": {
+        "bff": 98.7,
+        "generic": 887.5
+      },
+      "mobileGBPerDay": {
+        "bff": 952,
+        "generic": 20160
+      },
+      "inFlightDownstreamCalls": 1183,
+      "socketsAtEachDownstream": 1696,
+      "logsGBPerDay": 248.5,
+      "sharedCacheGB": 1.5
+    },
+    {
+      "multiplier": 10,
+      "dailyUsers": 200000000,
+      "screensPerDay": 7100000000,
+      "screensPerSecAvg": 82176,
+      "screensPerSecPeak": 246528,
+      "peakMobile": 194444,
+      "peakWeb": 52083,
+      "instances": {
+        "mobile": 325,
+        "web": 196
+      },
+      "downstreamCallsPerSecPeak": {
+        "bffFull": 788889,
+        "bffNaive": 7149306,
+        "direct": 1651736
+      },
+      "egressMBpsPeak": {
+        "bff": 986.8,
+        "generic": 8875
+      },
+      "mobileGBPerDay": {
+        "bff": 9520,
+        "generic": 201600
+      },
+      "inFlightDownstreamCalls": 11833,
+      "socketsAtEachDownstream": 16672,
+      "logsGBPerDay": 2485,
+      "sharedCacheGB": 15
+    },
+    {
+      "multiplier": 100,
+      "dailyUsers": 2000000000,
+      "screensPerDay": 71000000000,
+      "screensPerSecAvg": 821759,
+      "screensPerSecPeak": 2465278,
+      "peakMobile": 1944444,
+      "peakWeb": 520833,
+      "instances": {
+        "mobile": 3241,
+        "web": 1954
+      },
+      "downstreamCallsPerSecPeak": {
+        "bffFull": 7888889,
+        "bffNaive": 71493056,
+        "direct": 16517361
+      },
+      "egressMBpsPeak": {
+        "bff": 9868.1,
+        "generic": 88750
+      },
+      "mobileGBPerDay": {
+        "bff": 95200,
+        "generic": 2016000
+      },
+      "inFlightDownstreamCalls": 118333,
+      "socketsAtEachDownstream": 166240,
+      "logsGBPerDay": 24850,
+      "sharedCacheGB": 15
+    }
+  ]
+}

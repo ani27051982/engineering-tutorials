@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1340" viewBox="0 0 1800 1340" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Retries at scale: outages, amplification and partitioned budgets">
+<title>Retries at scale: outages, amplification and partitioned budgets</title>
+<rect x="0" y="0" width="1800" height="1340" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Retries at scale: outages, amplification and partitioned budgets</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Virtual-clock simulations that drive the real Policy, backoffs and budgets; numbers from patterns/retry-backoff/tests/regression/golden/.</text>
+<rect x="20" y="135" width="1760" height="565" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="163" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. A 10 s outage: attempts reaching the server per second (load_test_simulation.json)</text>
+<text x="40" y="187" font-size="16" fill="#4b5563" xml:space="preserve">50 clients x 12 req/s = 600 req/s; capacity 1000 req/s (dashed); down 10 to 20 s, then 20% capacity rising over 5 s; 6 attempts, base 250 ms, cap 5 s, 15 s deadline.</text>
+<rect x="288.3" y="230" width="178.3" height="410" rx="0" fill="#fef2f2"/>
+<rect x="466.7" y="230" width="89.2" height="410" rx="0" fill="#fff7ed"/>
+<text x="377.5" y="248.5" font-size="14" fill="#dc2626" text-anchor="middle" xml:space="preserve">server down</text>
+<text x="511.2" y="248.5" font-size="14" fill="#d97706" text-anchor="middle" xml:space="preserve">warm-up</text>
+<polyline points="110,640 1180,640" fill="none" stroke="#eceff3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="98" y="644" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">0x</text>
+<polyline points="110,581.4 1180,581.4" fill="none" stroke="#eceff3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="98" y="585.4" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">1x</text>
+<polyline points="110,522.9 1180,522.9" fill="none" stroke="#eceff3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="98" y="526.9" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">2x</text>
+<polyline points="110,464.3 1180,464.3" fill="none" stroke="#eceff3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="98" y="468.3" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">3x</text>
+<polyline points="110,405.7 1180,405.7" fill="none" stroke="#eceff3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="98" y="409.7" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">4x</text>
+<polyline points="110,347.1 1180,347.1" fill="none" stroke="#eceff3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="98" y="351.1" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">5x</text>
+<polyline points="110,288.6 1180,288.6" fill="none" stroke="#eceff3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="98" y="292.6" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">6x</text>
+<polyline points="110,230 1180,230" fill="none" stroke="#eceff3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="98" y="234" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">7x</text>
+<text x="110" y="660.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">0 s</text>
+<text x="288.3" y="660.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
+<text x="466.7" y="660.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">20 s</text>
+<text x="645" y="660.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">30 s</text>
+<text x="823.3" y="660.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">40 s</text>
+<text x="1001.7" y="660.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">50 s</text>
+<text x="1180" y="660.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">60 s</text>
+<polyline points="110,542.4 1180,542.4" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="118.9,584.3 136.8,583.5 154.6,581.1 172.4,578.4 190.2,581.6 208.1,583.3 225.9,576.7 243.8,582.1 261.6,582.8 279.4,582.7 297.2,577 315.1,577.4 332.9,581.8 350.8,587.2 368.6,581.3 386.4,582 404.2,583.7 422.1,577.9 439.9,581.5 457.8,582.4 475.6,581.3 493.4,585.1 511.2,580.7 529.1,582.2 546.9,581.1 564.8,582.8 582.6,580.4 600.4,581.1 618.2,581.9 636.1,581.9 653.9,586.6 671.8,578 689.6,582.4 707.4,582.2 725.2,583.1 743.1,578.9 760.9,583.2 778.8,581.4 796.6,579.7 814.4,580.5 832.2,583.4 850.1,573.3 867.9,581.9 885.8,583.1 903.6,587.7 921.4,581.1 939.2,579.5 957.1,580.8 974.9,578.1 992.8,580 1010.6,578 1028.4,585.9 1046.2,584.7 1064.1,583.4 1081.9,581.8 1099.8,583.7 1117.6,580.8 1135.4,581.1 1153.2,582.9 1171.1,584.1" fill="none" stroke="#6b7280" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="118.9,584.3 136.8,583.5 154.6,581.1 172.4,578.4 190.2,581.6 208.1,583.3 225.9,576.7 243.8,582.1 261.6,582.8 279.4,582.7 297.2,262.7 315.1,265.4 332.9,290.4 350.8,323.1 368.6,288.7 386.4,292.1 404.2,300.7 422.1,268.1 439.9,289.4 457.8,293.5 475.6,293.2 493.4,311.4 511.2,283.9 529.1,293 546.9,288.4 564.8,296.4 582.6,289.1 600.4,581.1 618.2,581.9 636.1,581.9 653.9,586.6 671.8,578 689.6,582.4 707.4,582.2 725.2,583.1 743.1,578.9 760.9,583.2 778.8,581.4 796.6,579.7 814.4,580.5 832.2,583.4 850.1,573.3 867.9,581.9 885.8,583.1 903.6,587.7 921.4,581.1 939.2,579.5 957.1,580.8 974.9,578.1 992.8,580 1010.6,578 1028.4,585.9 1046.2,584.7 1064.1,583.4 1081.9,581.8 1099.8,583.7 1117.6,580.8 1135.4,581.1 1153.2,582.9 1171.1,584.1" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="118.9,584.3 136.8,583.5 154.6,581.1 172.4,578.4 190.2,581.6 208.1,583.3 225.9,576.7 243.8,582.1 261.6,582.8 279.4,582.7 297.2,512.8 315.1,435 332.9,400.6 350.8,400.2 368.6,348.2 386.4,349.2 404.2,357.7 422.1,330.4 439.9,279.6 457.8,294 475.6,289.5 493.4,298.3 511.2,288.8 529.1,298 546.9,288.9 564.8,289.7 582.6,289.7 600.4,299.7 618.2,318.4 636.1,334.6 653.9,365.9 671.8,375.5 689.6,399.2 707.4,426.6 725.2,450.1 743.1,463.3 760.9,493 778.8,519.2 796.6,541.5 814.4,552.7 832.2,571.6 850.1,566.5 867.9,580.3 885.8,581.7 903.6,587.7 921.4,581.1 939.2,579.5 957.1,580.8 974.9,578.1 992.8,580 1010.6,578 1028.4,585.9 1046.2,584.7 1064.1,583.4 1081.9,581.8 1099.8,583.7 1117.6,580.8 1135.4,581.1 1153.2,582.9 1171.1,584.1" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="118.9,584.3 136.8,583.5 154.6,581.1 172.4,578.4 190.2,581.6 208.1,583.3 225.9,576.7 243.8,582.1 261.6,582.8 279.4,582.7 297.2,466.4 315.1,370.7 332.9,346.3 350.8,338 368.6,311.5 386.4,294.2 404.2,307.8 422.1,282.1 439.9,283.5 457.8,296.3 475.6,287.4 493.4,293.7 511.2,290 529.1,294.4 546.9,295.8 564.8,288.4 582.6,287.1 600.4,319.7 618.2,352.5 636.1,389.2 653.9,454.6 671.8,482.2 689.6,541.6 707.4,572.3 725.2,579.3 743.1,577.9 760.9,583.1 778.8,581.4 796.6,579.7 814.4,580.5 832.2,583.4 850.1,573.3 867.9,581.9 885.8,583.1 903.6,587.7 921.4,581.1 939.2,579.5 957.1,580.8 974.9,578.1 992.8,580 1010.6,578 1028.4,585.9 1046.2,584.7 1064.1,583.4 1081.9,581.8 1099.8,583.7 1117.6,580.8 1135.4,581.1 1153.2,582.9 1171.1,584.1" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="118.9,584.3 136.8,583.5 154.6,581.1 172.4,578.4 190.2,581.6 208.1,583.3 225.9,576.7 243.8,582.1 261.6,582.8 279.4,582.7 297.2,550.1 315.1,570.6 332.9,575.8 350.8,582 368.6,575.5 386.4,576.4 404.2,577.8 422.1,572.1 439.9,575.8 457.8,576.5 475.6,576.3 493.4,580.3 511.2,576.2 529.1,580.3 546.9,581.1 564.8,582.8 582.6,580.4 600.4,581.1 618.2,581.9 636.1,581.9 653.9,586.6 671.8,578 689.6,582.4 707.4,582.2 725.2,583.1 743.1,578.9 760.9,583.2 778.8,581.4 796.6,579.7 814.4,580.5 832.2,583.4 850.1,573.3 867.9,581.9 885.8,583.1 903.6,587.7 921.4,581.1 939.2,579.5 957.1,580.8 974.9,578.1 992.8,580 1010.6,578 1028.4,585.9 1046.2,584.7 1064.1,583.4 1081.9,581.8 1099.8,583.7 1117.6,580.8 1135.4,581.1 1153.2,582.9 1171.1,584.1" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1220" y="250" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">peak load, recovery after the outage, success</text>
+<polyline points="1220,282 1256,282" fill="none" stroke="#6b7280" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1268" y="287" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">no retries</text>
+<text x="1268" y="310" font-size="15" fill="#4b5563" xml:space="preserve">1.14x, 4 s, 81.38% ok, 1.00 tries/req</text>
+<polyline points="1220,344 1256,344" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1268" y="349" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">immediate retries</text>
+<text x="1268" y="372" font-size="15" fill="#4b5563" xml:space="preserve">6.44x, 7 s, 71.69% ok, 2.42 tries/req</text>
+<polyline points="1220,406 1256,406" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1268" y="411" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">exponential, no jitter</text>
+<text x="1268" y="434" font-size="15" fill="#4b5563" xml:space="preserve">6.15x, 20 s, 75.18% ok, 2.77 tries/req</text>
+<polyline points="1220,468 1256,468" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1268" y="473" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">full jitter</text>
+<text x="1268" y="496" font-size="15" fill="#4b5563" xml:space="preserve">6.11x, 13 s, 73.31% ok, 2.58 tries/req</text>
+<polyline points="1220,530 1256,530" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1268" y="535" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">full jitter + 10% budget</text>
+<text x="1268" y="558" font-size="15" fill="#4b5563" xml:space="preserve">1.54x, 4 s, 81.40% ok, 1.03 tries/req</text>
+<text x="1220" y="600" font-size="15" fill="#4b5563" xml:space="preserve">With 8 attempts and no budget: 8.28x, never recovers, 28.05% ok (a</text>
+<text x="1220" y="622" font-size="15" fill="#4b5563" xml:space="preserve">metastable failure). With the budget: no change from 6 attempts.</text>
+<rect x="20" y="720" width="870" height="530" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="748" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Calls reaching a failing bottom service per user request</text>
+<text x="40" y="770" font-size="15" fill="#4b5563" xml:space="preserve">retry_amplification.json; log scale; 1,000 requests each.</text>
+<text x="40" y="810" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1 layer x 3 attempts</text>
+<rect x="440" y="790" width="60" height="30" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="510" y="810" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">3</text>
+<text x="40" y="864" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">2 layers x 3 attempts</text>
+<rect x="440" y="844" width="120" height="30" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="570" y="864" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">9</text>
+<text x="40" y="918" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">3 layers x 3 attempts</text>
+<rect x="440" y="898" width="180" height="30" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="630" y="918" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">27</text>
+<text x="40" y="972" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4 layers x 3 attempts</text>
+<rect x="440" y="952" width="240" height="30" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="690" y="972" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">81</text>
+<text x="40" y="1026" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">5 layers x 3 attempts</text>
+<rect x="440" y="1006" width="300" height="30" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="750" y="1026" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">243</text>
+<text x="40" y="1080" font-size="15" fill="#1f2937" xml:space="preserve">fix: retry only at the top</text>
+<rect x="440" y="1060" width="60" height="30" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="510" y="1080" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">3</text>
+<text x="40" y="1134" font-size="15" fill="#1f2937" xml:space="preserve">fix: 10% retry budget per layer</text>
+<rect x="440" y="1114" width="15.6" height="30" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="465.6" y="1134" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1.33</text>
+<text x="40" y="1188" font-size="15" fill="#1f2937" xml:space="preserve">fix: push-back when a layer gives up</text>
+<rect x="440" y="1168" width="60" height="30" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="510" y="1188" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">3</text>
+<rect x="910" y="720" width="870" height="530" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="928" y="748" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">3. One dead shard of four: shared budget or one per shard</text>
+<text x="930" y="770" font-size="15" fill="#4b5563" xml:space="preserve">partitioned_budgets.json: 20,000 requests over 2,000 keys (hot key 16.3% of traffic, on s1); healthy shards</text>
+<text x="930" y="792" font-size="15" fill="#4b5563" xml:space="preserve">fail 3% of tries; 3 attempts; bars = success on the healthy shards (scale 97 to 100%).</text>
+<text x="930" y="864" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">one shared budget, dead shard is cold</text>
+<rect x="930" y="874" width="144" height="24" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="1084" y="889" font-size="14" fill="#4b5563" xml:space="preserve">98.2%, 1,825 retries spent on the dead shard</text>
+<text x="930" y="926" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">budget per shard, dead shard is cold</text>
+<rect x="930" y="936" width="358.8" height="24" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="1298.8" y="951" font-size="14" fill="#4b5563" xml:space="preserve">99.99%, 397 retries spent on the dead shard</text>
+<text x="930" y="988" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">one shared budget, dead shard holds the hot key</text>
+<rect x="930" y="998" width="99.6" height="24" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="1039.6" y="1013" font-size="14" fill="#4b5563" xml:space="preserve">97.83%, 1,908 retries spent on the dead shard</text>
+<text x="930" y="1050" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">budget per shard, dead shard holds the hot key</text>
+<rect x="930" y="1060" width="360" height="24" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="1300" y="1075" font-size="14" fill="#4b5563" xml:space="preserve">100%, 715 retries spent on the dead shard</text>
+<text x="930" y="1112" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">dead shard taken out of the ring, budget per shard</text>
+<rect x="930" y="1122" width="360" height="24" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="1300" y="1137" font-size="14" fill="#4b5563" xml:space="preserve">100%, 0 retries spent on the dead shard</text>
+<text x="930" y="1184" font-size="15" fill="#4b5563" xml:space="preserve">Rebalancing: taking the dead shard out of the ring moved 471 of 2,000 keys (only its own); adding a 5th</text>
+<text x="930" y="1206" font-size="15" fill="#4b5563" xml:space="preserve">shard moved 435.</text>
+<rect x="20" y="1276" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1306" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1289" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">no retries</text>
+<rect x="298.6" y="1289" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="340.6" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">immediate / amplified</text>
+<rect x="568.7" y="1289" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="610.7" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">exponential, no jitter</text>
+<rect x="828.7" y="1289" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="870.7" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">full jitter</text>
+<rect x="976.8" y="1289" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1018.8" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">with a budget / capacity</text>
+</svg>

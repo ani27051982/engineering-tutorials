@@ -1,0 +1,168 @@
+{
+  "placement": [
+    {
+      "crash_at": "none",
+      "crashed": false,
+      "debits": 1,
+      "shards_touched": 1,
+      "strategy": "colocated",
+      "transactions": 3,
+      "transfer_rows": 1
+    },
+    {
+      "crash_at": "after_claim",
+      "crashed": true,
+      "debits": 1,
+      "shards_touched": 1,
+      "strategy": "colocated",
+      "transactions": 3,
+      "transfer_rows": 1
+    },
+    {
+      "crash_at": "after_debit",
+      "crashed": true,
+      "debits": 1,
+      "shards_touched": 1,
+      "strategy": "colocated",
+      "transactions": 3,
+      "transfer_rows": 1
+    },
+    {
+      "crash_at": "after_mark",
+      "crashed": true,
+      "debits": 1,
+      "shards_touched": 1,
+      "strategy": "colocated",
+      "transactions": 3,
+      "transfer_rows": 1
+    },
+    {
+      "crash_at": "none",
+      "crashed": false,
+      "debits": 1,
+      "shards_touched": 2,
+      "strategy": "separate_naive",
+      "transactions": 4,
+      "transfer_rows": 1
+    },
+    {
+      "crash_at": "after_claim",
+      "crashed": true,
+      "debits": 1,
+      "shards_touched": 2,
+      "strategy": "separate_naive",
+      "transactions": 4,
+      "transfer_rows": 1
+    },
+    {
+      "crash_at": "after_debit",
+      "crashed": true,
+      "debits": 2,
+      "shards_touched": 2,
+      "strategy": "separate_naive",
+      "transactions": 5,
+      "transfer_rows": 2
+    },
+    {
+      "crash_at": "after_mark",
+      "crashed": true,
+      "debits": 1,
+      "shards_touched": 2,
+      "strategy": "separate_naive",
+      "transactions": 4,
+      "transfer_rows": 1
+    },
+    {
+      "crash_at": "none",
+      "crashed": false,
+      "debits": 1,
+      "shards_touched": 2,
+      "strategy": "separate_two_phase",
+      "transactions": 4,
+      "transfer_rows": 1
+    },
+    {
+      "crash_at": "after_claim",
+      "crashed": true,
+      "debits": 1,
+      "shards_touched": 2,
+      "strategy": "separate_two_phase",
+      "transactions": 4,
+      "transfer_rows": 1
+    },
+    {
+      "crash_at": "after_debit",
+      "crashed": true,
+      "debits": 1,
+      "shards_touched": 2,
+      "strategy": "separate_two_phase",
+      "transactions": 4,
+      "transfer_rows": 1
+    },
+    {
+      "crash_at": "after_mark",
+      "crashed": true,
+      "debits": 1,
+      "shards_touched": 2,
+      "strategy": "separate_two_phase",
+      "transactions": 4,
+      "transfer_rows": 1
+    }
+  ],
+  "rebalance": {
+    "accounts moved, keys left behind": {
+      "clients_moved": 38,
+      "extra_payouts": 76,
+      "keys_left_behind": 76,
+      "ran_again": 76,
+      "replayed": 324,
+      "retries": 400,
+      "rows_moved": {
+        "accounts": 38,
+        "keys": 0,
+        "transfers": 76
+      },
+      "slots_moved": 12,
+      "slots_per_shard_after": [
+        13,
+        13,
+        13,
+        13,
+        12
+      ],
+      "slots_per_shard_before": [
+        16,
+        16,
+        16,
+        16
+      ]
+    },
+    "keys moved with accounts": {
+      "clients_moved": 38,
+      "extra_payouts": 0,
+      "keys_left_behind": 0,
+      "ran_again": 0,
+      "replayed": 400,
+      "retries": 400,
+      "rows_moved": {
+        "accounts": 38,
+        "keys": 76,
+        "transfers": 76
+      },
+      "slots_moved": 12,
+      "slots_per_shard_after": [
+        13,
+        13,
+        13,
+        13,
+        12
+      ],
+      "slots_per_shard_before": [
+        16,
+        16,
+        16,
+        16
+      ]
+    }
+  }
+}

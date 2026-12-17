@@ -1,0 +1,113 @@
+{
+  "breaker": {
+    "orders_breaker_meanwhile": "closed",
+    "timeline": [
+      {
+        "at": "+10s",
+        "breaker_after": "open",
+        "note": "users fails every request: 3 attempts fail, breaker opens",
+        "reason": "upstream answered 503",
+        "status": 503,
+        "upstream_calls": 3
+      },
+      {
+        "at": "+11s",
+        "breaker_after": "open",
+        "note": "open: fails fast without calling users",
+        "reason": "breaker_open",
+        "status": 503,
+        "upstream_calls": 0
+      },
+      {
+        "at": "+12s",
+        "breaker_after": "open",
+        "note": "users has recovered, but the breaker is still open",
+        "reason": "breaker_open",
+        "status": 503,
+        "upstream_calls": 0
+      },
+      {
+        "at": "+15s",
+        "breaker_after": "half-open",
+        "note": "5 s later: half-open, first probe succeeds",
+        "reason": "",
+        "status": 200,
+        "upstream_calls": 1
+      },
+      {
+        "at": "+15s",
+        "breaker_after": "closed",
+        "note": "second probe succeeds: closed",
+        "reason": "",
+        "status": 200,
+        "upstream_calls": 1
+      },
+      {
+        "at": "+15s",
+        "breaker_after": "closed",
+        "note": "normal traffic",
+        "reason": "",
+        "status": 200,
+        "upstream_calls": 1
+      }
+    ],
+    "transitions": [
+      "+10s closed -\u003e open (consecutive failures)",
+      "+15s open -\u003e half-open (open_for elapsed)",
+      "+15s half-open -\u003e closed (probes succeeded)"
+    ]
+  },
+  "get_retried": {
+    "backoff_ms": [
+      4.461,
+      49.177
+    ],
+    "step": {
+      "at": "+0s",
+      "request": "GET /api/v1/users/7",
+      "client": "alice",
+      "status": 200,
+      "served_by": "users",
+      "note": "two 503s from users, retried with jittered backoff"
+    },
+    "upstream_calls": 3
+  },
+  "post_not_retried": {
+    "step": {
+      "at": "+0s",
+      "request": "POST /api/v1/orders",
+      "client": "alice",
+      "status": 503,
+      "served_by": "orders",
+      "note": "POST is not idempotent: no retry"
+    },
+    "upstream_calls": 1
+  },
+  "post_with_key_retried": {
+    "orders_created": 1,
+    "step": {
+      "at": "+0s",
+      "request": "POST /api/v1/orders",
+      "client": "alice",
+      "status": 201,
+      "served_by": "orders",
+      "note": "POST with an Idempotency-Key may be retried"
+    },
+    "upstream_calls": 3
+  },
+  "retries_metric": {
+    "orders retried": 1,
+    "users-v1 retried": 2
+  },
+  "timeout": {
+    "catalog_calls": 3,
+    "step": {
+      "at": "+0s",
+      "request": "GET /api/v1/catalog/sku-1",
+      "client": "anonymous",
+      "status": 504,
+      "reason": "timeout",
+      "note": "catalog hangs: 3 tries of 100 ms inside a 350 ms route budget"
+    }
+  }
+}

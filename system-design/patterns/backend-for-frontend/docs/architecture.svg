@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1060" viewBox="0 0 1800 1060" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Backend for Frontend: one API per client experience">
+<title>Backend for Frontend: one API per client experience</title>
+<rect x="0" y="0" width="1800" height="1060" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Backend for Frontend: one API per client experience</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">patterns/backend-for-frontend/ (Node.js 22, standard library). Each BFF is owned by its client team, stateless, and shapes the same four services for its own screens.</text>
+<rect x="20" y="130" width="310" height="830" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Clients</text>
+<rect x="40" y="180" width="270" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="175" y="224" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Phone app (v2)</text>
+<text x="175" y="248" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">120 ms RTT, 4 Mbit/s</text>
+<text x="175" y="271" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">few round trips, small JSON</text>
+<rect x="40" y="360" width="270" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="175" y="394" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Old app builds (v1)</text>
+<text x="175" y="418" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">still installed,</text>
+<text x="175" y="441" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">need the old shape</text>
+<rect x="40" y="560" width="270" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="175" y="604" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Browser (web app)</text>
+<text x="175" y="628" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">40 ms RTT, 50 Mbit/s</text>
+<text x="175" y="651" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">rich pages, SEO</text>
+<rect x="40" y="790" width="270" height="140" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="175" y="820" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">What each gets</text>
+<text x="175" y="844" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">phone home 1.8 KB</text>
+<text x="175" y="867" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">web home 16.4 KB</text>
+<text x="175" y="890" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">gateway home 53.1 KB</text>
+<text x="175" y="913" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">one round trip each</text>
+<rect x="370" y="130" width="930" height="390" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="388" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Mobile BFF (mobile team owns it, deploys it, pages for it)</text>
+<rect x="395" y="175" width="435" height="155" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="612.5" y="213" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Routes</text>
+<text x="612.5" y="237" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /mobile/v2/home?cursor= (10 cards, 6 fields)</text>
+<text x="612.5" y="260" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /mobile/v2/products/:id (one 750 px image)</text>
+<text x="612.5" y="283" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /mobile/v1/... kept for old builds</text>
+<text x="612.5" y="306" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">budget 800 ms, ETag and 304</text>
+<rect x="370" y="560" width="930" height="400" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="388" y="588" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Web BFF (web team owns it)</text>
+<rect x="395" y="605" width="435" height="155" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="612.5" y="643" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Routes</text>
+<text x="612.5" y="667" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /web/products?page= (24 cards, totals)</text>
+<text x="612.5" y="690" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /web/products/:id (gallery, 5 reviews)</text>
+<text x="612.5" y="713" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">POST /web/products/:id/reviews</text>
+<text x="612.5" y="736" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">budget 1000 ms, X-Consistency-Token</text>
+<text x="860" y="189" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">ServiceClient per downstream:</text>
+<rect x="860" y="205" width="142.5" height="29" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="931.3" y="224" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">per-request cache</text>
+<rect x="1075" y="205" width="138.7" height="29" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1144.4" y="224" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">shared TTL cache</text>
+<rect x="860" y="241" width="93.4" height="29" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="906.7" y="260" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">singleflight</text>
+<rect x="1075" y="241" width="141.3" height="29" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1145.7" y="260" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">DataLoader batch</text>
+<rect x="860" y="277" width="146.5" height="29" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="933.3" y="296" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">deadline + budget</text>
+<rect x="1075" y="277" width="154.8" height="29" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1152.4" y="296" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">bulkhead + breaker</text>
+<rect x="860" y="313" width="103.7" height="29" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="911.8" y="332" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">retry budget</text>
+<rect x="1075" y="313" width="119.6" height="29" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1134.8" y="332" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">contract check</text>
+<text x="860" y="619" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">ServiceClient per downstream:</text>
+<rect x="860" y="635" width="142.5" height="29" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="931.3" y="654" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">per-request cache</text>
+<rect x="1075" y="635" width="138.7" height="29" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1144.4" y="654" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">shared TTL cache</text>
+<rect x="860" y="671" width="93.4" height="29" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="906.7" y="690" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">singleflight</text>
+<rect x="1075" y="671" width="141.3" height="29" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1145.7" y="690" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">DataLoader batch</text>
+<rect x="860" y="707" width="146.5" height="29" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="933.3" y="726" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">deadline + budget</text>
+<rect x="1075" y="707" width="154.8" height="29" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1152.4" y="726" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">bulkhead + breaker</text>
+<rect x="860" y="743" width="103.7" height="29" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="911.8" y="762" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">retry budget</text>
+<rect x="1075" y="743" width="119.6" height="29" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1134.8" y="762" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">contract check</text>
+<rect x="395" y="360" width="880" height="130" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="835" y="396.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Sections of a screen</text>
+<text x="835" y="420.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">critical: product, price (failure = 504 / 502 at the deadline)</text>
+<text x="835" y="443.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">optional: rating, similar, for you (dropped and listed in "partial")</text>
+<text x="835" y="466.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">same code for both; what is critical is each team's choice</text>
+<rect x="395" y="790" width="880" height="130" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="835" y="826.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Sections of a screen</text>
+<text x="835" y="850.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">critical: product, price (failure = 504 / 502 at the deadline)</text>
+<text x="835" y="873.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">optional: rating, similar, for you (dropped and listed in "partial")</text>
+<text x="835" y="896.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">same code for both; what is critical is each team's choice</text>
+<rect x="1340" y="150" width="440" height="120" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1560" y="193.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Shared library</text>
+<text x="1560" y="217.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">shared/display.js 1.5.0: money,</text>
+<text x="1560" y="240.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">discount rule, cursors</text>
+<rect x="1340" y="300" width="440" height="660" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="1358" y="328" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Downstream services (fakes)</text>
+<rect x="1380" y="350" width="360" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1560" y="400" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">catalog</text>
+<text x="1560" y="424" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">list, batch get by ids</text>
+<rect x="1380" y="500" width="360" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1560" y="550" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">pricing</text>
+<text x="1560" y="574" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">batch get, set (versions)</text>
+<rect x="1380" y="650" width="360" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1560" y="700" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">reviews</text>
+<text x="1560" y="724" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">summaries, list, add</text>
+<rect x="1380" y="800" width="360" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1560" y="850" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">recommendations</text>
+<text x="1560" y="874" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">for user, similar (slow tail)</text>
+<polyline points="310,240 385,240" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="395,240 380.4,246.5 380.4,233.5" fill="#646e7d"/>
+<rect x="322" y="209" width="60.1" height="26" rx="6" fill="#ffffff"/>
+<text x="352" y="228" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">1 call</text>
+<polyline points="310,410 352,410 352,300 385,300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="395,300 380.4,306.5 380.4,293.5" fill="#646e7d"/>
+<polyline points="310,620 385,620" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="395,620 380.4,626.5 380.4,613.5" fill="#646e7d"/>
+<rect x="322" y="637" width="60.1" height="26" rx="6" fill="#ffffff"/>
+<text x="352" y="656" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">1 call</text>
+<polyline points="1300,405 1370,405" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1380,405 1365.4,411.5 1365.4,398.5" fill="#646e7d"/>
+<polyline points="1300,555 1370,555" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1380,555 1365.4,561.5 1365.4,548.5" fill="#646e7d"/>
+<polyline points="1300,705 1370,705" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1380,705 1365.4,711.5 1365.4,698.5" fill="#646e7d"/>
+<polyline points="1300,855 1370,855" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1380,855 1365.4,861.5 1365.4,848.5" fill="#646e7d"/>
+<polyline points="1300,260 1320,260 1320,210 1330,210" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1340,210 1325.4,216.5 1325.4,203.5" fill="#646e7d"/>
+<rect x="20" y="996" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1026" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1009" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">mobile BFF</text>
+<rect x="312.3" y="1009" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="354.3" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">web BFF</text>
+<rect x="460.3" y="1009" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="502.3" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">shared library</text>
+<rect x="657.3" y="1009" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="699.3" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">optional, slow service</text>
+<polyline points="924,1020 960,1020" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="970,1020 955.4,1026.5 955.4,1013.5" fill="#646e7d"/>
+<text x="982" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">request</text>
+<polyline points="1080.4,1020 1116.4,1020" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1126.4,1020 1111.8,1026.5 1111.8,1013.5" fill="#646e7d"/>
+<text x="1138.4" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">imports</text>
+</svg>

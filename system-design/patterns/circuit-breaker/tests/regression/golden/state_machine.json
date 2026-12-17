@@ -1,0 +1,163 @@
+{
+  "config": "last 10 calls, at least 5 calls, open at 50% failures, 2 probes, open 1 s doubling up to 8 s",
+  "counters": {
+    "successes": 6,
+    "failures": 9,
+    "slow": 0,
+    "rejected": 1,
+    "late": 1,
+    "opens": 3
+  },
+  "steps": [
+    {
+      "at_s": 0,
+      "action": "call",
+      "result": "ok",
+      "state": "closed"
+    },
+    {
+      "at_s": 0,
+      "action": "call",
+      "result": "ok",
+      "state": "closed"
+    },
+    {
+      "at_s": 0,
+      "action": "call",
+      "result": "ok",
+      "state": "closed"
+    },
+    {
+      "at_s": 0.01,
+      "action": "call",
+      "result": "failed",
+      "state": "closed"
+    },
+    {
+      "at_s": 0.02,
+      "action": "call",
+      "result": "failed",
+      "state": "closed"
+    },
+    {
+      "at_s": 0.03,
+      "action": "call",
+      "result": "failed",
+      "state": "open"
+    },
+    {
+      "at_s": 0.51,
+      "action": "call while open",
+      "result": "rejected",
+      "state": "open",
+      "retry_after_ms": 520
+    },
+    {
+      "at_s": 1.03,
+      "action": "probe 1 starts",
+      "result": "permitted",
+      "state": "half_open"
+    },
+    {
+      "at_s": 1.03,
+      "action": "third call while half-open",
+      "result": "ok (probe)",
+      "state": "half_open"
+    },
+    {
+      "at_s": 1.03,
+      "action": "answer of the slow call started while closed",
+      "result": "ignored (late)",
+      "state": "half_open"
+    },
+    {
+      "at_s": 1.03,
+      "action": "probe 1 answers",
+      "result": "failed",
+      "state": "open"
+    },
+    {
+      "at_s": 3.03,
+      "action": "probe",
+      "result": "ok (probe)",
+      "state": "half_open"
+    },
+    {
+      "at_s": 3.03,
+      "action": "probe",
+      "result": "ok (probe)",
+      "state": "closed"
+    },
+    {
+      "at_s": 3.13,
+      "action": "call",
+      "result": "failed",
+      "state": "closed"
+    },
+    {
+      "at_s": 3.23,
+      "action": "call",
+      "result": "failed",
+      "state": "closed"
+    },
+    {
+      "at_s": 3.33,
+      "action": "call",
+      "result": "failed",
+      "state": "closed"
+    },
+    {
+      "at_s": 3.43,
+      "action": "call",
+      "result": "failed",
+      "state": "closed"
+    },
+    {
+      "at_s": 3.53,
+      "action": "call",
+      "result": "failed",
+      "state": "open"
+    }
+  ],
+  "transitions": [
+    {
+      "at_s": 0.03,
+      "from": "closed",
+      "to": "open",
+      "reason": "failure_rate",
+      "open_for_ms": 1000
+    },
+    {
+      "at_s": 1.03,
+      "from": "open",
+      "to": "half_open",
+      "reason": "open_elapsed"
+    },
+    {
+      "at_s": 1.03,
+      "from": "half_open",
+      "to": "open",
+      "reason": "probe_failed",
+      "open_for_ms": 2000
+    },
+    {
+      "at_s": 3.03,
+      "from": "open",
+      "to": "half_open",
+      "reason": "open_elapsed"
+    },
+    {
+      "at_s": 3.03,
+      "from": "half_open",
+      "to": "closed",
+      "reason": "probes_passed"
+    },
+    {
+      "at_s": 3.53,
+      "from": "closed",
+      "to": "open",
+      "reason": "failure_rate",
+      "open_for_ms": 1000
+    }
+  ]
+}

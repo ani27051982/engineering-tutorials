@@ -11,6 +11,7 @@ on:
       - ".github/workflows/rust.yml"
       - "system-design/unique-id-generator/**"
       - "system-design/distributed-kv-store/**"
+      - "system-design/patterns/bulkhead/**"
   pull_request:
     paths:
       - "dsa/rust/**"
@@ -20,6 +21,7 @@ on:
       - ".github/workflows/rust.yml"
       - "system-design/unique-id-generator/**"
       - "system-design/distributed-kv-store/**"
+      - "system-design/patterns/bulkhead/**"
   workflow_dispatch:
 
 permissions:
@@ -37,6 +39,7 @@ jobs:
           - designpatterns/rust
           - system-design/unique-id-generator
           - system-design/distributed-kv-store
+          - system-design/patterns/bulkhead
     defaults:
       run:
         working-directory: ${{ matrix.project }}

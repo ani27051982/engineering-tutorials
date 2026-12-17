@@ -1,0 +1,57 @@
+{
+  "consumers": [
+    {
+      "applied": 2221,
+      "balances_correct": false,
+      "consumer": "naive (no dedupe)",
+      "deliveries": 2221,
+      "double_effects": 221,
+      "max_rows": 0,
+      "redelivered_early": 0,
+      "skipped_duplicates": 0
+    },
+    {
+      "applied": 2054,
+      "balances_correct": false,
+      "consumer": "dedupe table, window 10 s",
+      "deliveries": 2221,
+      "double_effects": 54,
+      "max_rows": 25,
+      "redelivered_early": 0,
+      "skipped_duplicates": 167
+    },
+    {
+      "applied": 2016,
+      "balances_correct": false,
+      "consumer": "dedupe table, window 5 min",
+      "deliveries": 2221,
+      "double_effects": 16,
+      "max_rows": 602,
+      "redelivered_early": 0,
+      "skipped_duplicates": 205
+    },
+    {
+      "applied": 2000,
+      "balances_correct": true,
+      "consumer": "dedupe table, window 1 h",
+      "deliveries": 2221,
+      "double_effects": 0,
+      "max_rows": 2000,
+      "redelivered_early": 0,
+      "skipped_duplicates": 221
+    },
+    {
+      "applied": 2000,
+      "balances_correct": true,
+      "consumer": "conditional update on the account's sequence",
+      "deliveries": 2221,
+      "double_effects": 0,
+      "max_rows": 20,
+      "redelivered_early": 24,
+      "skipped_duplicates": 221
+    }
+  ],
+  "deliveries": 2221,
+  "duplicates": 221,
+  "messages": 2000
+}

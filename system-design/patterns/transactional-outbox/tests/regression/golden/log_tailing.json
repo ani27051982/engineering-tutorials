@@ -1,0 +1,31 @@
+{
+  "crashBeforeStoringPosition" : {
+    "brokerDuplicates" : 3,
+    "consumerApplied" : 5,
+    "consumerDuplicatesSkipped" : 3,
+    "crash" : "simulated crash: cdc-1 after publishing, before storing the log position",
+    "publishedBeforeCrash" : 3,
+    "republishedAfterRestart" : 3
+  },
+  "cursorPollerBug" : {
+    "commitOrder" : [ "evt-2", "evt-1" ],
+    "cursorAfter" : 2,
+    "cursorPollerPublished" : [ "evt-2" ],
+    "lesson" : "WHERE id > :cursor skips evt-1 forever (its id was handed out before evt-2's but it committed after); scanning by status, or reading the log in commit order, does not",
+    "statusScanClaims" : [ "evt-1 o-1#1", "evt-2 o-2#1" ]
+  },
+  "firstStep" : {
+    "broker" : [ "evt-1 o-1#1 by cdc-1", "evt-2 o-1#2 by cdc-1" ],
+    "eventsPublished" : 2,
+    "recordsRead" : 10,
+    "slotPosition" : 10
+  },
+  "logOfTwoWrites" : [ "1 SEQUENCE outbox_id=1", "2 tx1 PUT orders/o-1", "3 tx1 PUT outbox/0000:000000000001", "4 tx1 DELETE outbox/0000:000000000001", "5 tx1 COMMIT", "6 SEQUENCE outbox_id=2", "7 tx2 PUT orders/o-1", "8 tx2 PUT outbox/0000:000000000002", "9 tx2 DELETE outbox/0000:000000000002", "10 tx2 COMMIT" ],
+  "outboxRowsInTable" : 0,
+  "slotPinsTheLog" : {
+    "lesson" : "a stopped reader keeps every log record since its position: alert on slot lag",
+    "walRecordsAfterCheckpointWhileCaughtUp" : 0,
+    "walRecordsAfterCheckpointWithReaderDown" : 2500,
+    "walRecordsAfterReaderCaughtUp" : 0
+  }
+}

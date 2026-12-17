@@ -14,7 +14,7 @@ LANG  ?=
 SELECTED := $(if $(LANG),$(LANG),$(LANGS))
 
 PROJECTS := $(foreach l,$(SELECTED),dsa/$(l) designpatterns/$(l))
-SYSTEM_DESIGN := $(sort $(dir $(wildcard system-design/*/Makefile)))
+SYSTEM_DESIGN := $(sort $(dir $(wildcard system-design/*/Makefile system-design/*/*/Makefile)))
 
 .PHONY: run-all test test-unit test-integration test-regression test-system-design test-frontend test-java test-spring fixtures list
 

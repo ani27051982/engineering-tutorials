@@ -13,6 +13,7 @@ on:
       - "system-design/chat-app/**"
       - "system-design/video-streaming/**"
       - "system-design/file-storage/**"
+      - "system-design/patterns/backend-for-frontend/**"
   pull_request:
     paths:
       - "dsa/nodejs/**"
@@ -24,6 +25,7 @@ on:
       - "system-design/chat-app/**"
       - "system-design/video-streaming/**"
       - "system-design/file-storage/**"
+      - "system-design/patterns/backend-for-frontend/**"
   workflow_dispatch:
 
 permissions:
@@ -43,6 +45,7 @@ jobs:
           - system-design/chat-app
           - system-design/video-streaming
           - system-design/file-storage
+          - system-design/patterns/backend-for-frontend
     defaults:
       run:
         working-directory: ${{ matrix.project }}

@@ -1,0 +1,59 @@
+{
+  "plainSkipLocked" : {
+    "broker" : [ "evt-2 o-1#2 by relay-Y", "evt-1 o-1#1 by relay-X", "evt-3 o-1#3 by relay-Y" ],
+    "inboxOutOfOrderApplies" : 0,
+    "inboxParked" : 1,
+    "lesson" : "without the per-aggregate rule o-1#2 overtook o-1#1; only the inbox's sequence check saved the consumer",
+    "naiveOutOfOrderApplies" : 3,
+    "relayX" : [ "evt-1 o-1#1" ],
+    "relayY" : [ "evt-2 o-1#2" ]
+  },
+  "steps" : [ {
+    "outbox" : [ "evt-1 o-1#1 OrderCreated", "evt-2 o-2#1 OrderCreated", "evt-3 o-1#2 OrderPaid", "evt-4 o-3#1 OrderCreated", "evt-5 o-1#3 OrderShipped" ],
+    "step" : "five writes, one transaction each"
+  }, {
+    "claimed" : [ "evt-1 o-1#1", "evt-2 o-2#1" ],
+    "step" : "relay-A claims (batch 2, lease 5 s)"
+  }, {
+    "claimed" : [ ],
+    "step" : "relay-C claims while an open claim transaction holds evt-4 (SKIP LOCKED)",
+    "why" : "evt-3 and evt-5 wait behind evt-1 (o-1 is claimed by relay-A); evt-4 is locked, so it is skipped instead of waited for"
+  }, {
+    "claimed" : [ "evt-4 o-3#1" ],
+    "step" : "relay-B claims"
+  }, {
+    "broker" : [ "evt-1 o-1#1 by relay-A", "evt-2 o-2#1 by relay-A" ],
+    "crash" : "simulated crash: relay-A after publishing, before marking rows sent",
+    "step" : "relay-A publishes, then crashes before marking its rows sent"
+  }, {
+    "markedSent" : 1,
+    "step" : "relay-B publishes and marks sent"
+  }, {
+    "claimed" : [ ],
+    "step" : "relay-C polls 1 s later",
+    "why" : "evt-1 and evt-2 are still leased by the dead relay-A, so o-1 and o-2 wait"
+  }, {
+    "polls" : [ {
+      "claimed" : [ "evt-1 o-1#1", "evt-2 o-2#1" ],
+      "markedSent" : 2
+    }, {
+      "claimed" : [ "evt-3 o-1#2", "evt-5 o-1#3" ],
+      "markedSent" : 2
+    } ],
+    "step" : "5 s later relay-A's leases have expired: relay-C takes over"
+  }, {
+    "broker" : [ "evt-1 o-1#1 by relay-A", "evt-2 o-2#1 by relay-A", "evt-4 o-3#1 by relay-B", "evt-1 o-1#1 by relay-C", "evt-2 o-2#1 by relay-C", "evt-3 o-1#2 by relay-C", "evt-5 o-1#3 by relay-C" ],
+    "brokerDuplicates" : 2,
+    "inbox" : {
+      "applied" : 5,
+      "duplicateApplies" : 0,
+      "duplicatesSkipped" : 2,
+      "outOfOrderApplies" : 0
+    },
+    "naive" : {
+      "applied" : 7,
+      "duplicateApplies" : 2
+    },
+    "step" : "consumers read the broker"
+  } ]
+}

@@ -1,0 +1,35 @@
+{
+  "catalog_while_payments_hung": "sku-1 in stock",
+  "payments": {
+    "after": {
+      "active": 0,
+      "completed": 5,
+      "queued": 0,
+      "rejected": 3
+    },
+    "completed_jobs": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "queue": 3,
+    "submissions": [
+      "accepted",
+      "accepted",
+      "accepted",
+      "accepted",
+      "accepted",
+      "rejected",
+      "rejected",
+      "rejected"
+    ],
+    "threads": 2,
+    "while_hung": {
+      "active": 2,
+      "queued": 3,
+      "rejected": 3
+    }
+  }
+}

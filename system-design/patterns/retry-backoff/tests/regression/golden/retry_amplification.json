@@ -1,0 +1,61 @@
+{
+  "requests": 1000,
+  "rows": [
+    {
+      "name": "1 layer(s), 3 attempts each",
+      "layers": 1,
+      "bottom_attempts_per_request_when_down": 3,
+      "success_pct_when_bottom_fails_10pct": 99.8,
+      "bottom_attempts_per_request_when_flaky": 1.13
+    },
+    {
+      "name": "2 layer(s), 3 attempts each",
+      "layers": 2,
+      "bottom_attempts_per_request_when_down": 9,
+      "success_pct_when_bottom_fails_10pct": 100,
+      "bottom_attempts_per_request_when_flaky": 1.13
+    },
+    {
+      "name": "3 layer(s), 3 attempts each",
+      "layers": 3,
+      "bottom_attempts_per_request_when_down": 27,
+      "success_pct_when_bottom_fails_10pct": 100,
+      "bottom_attempts_per_request_when_flaky": 1.13
+    },
+    {
+      "name": "4 layer(s), 3 attempts each",
+      "layers": 4,
+      "bottom_attempts_per_request_when_down": 81,
+      "success_pct_when_bottom_fails_10pct": 100,
+      "bottom_attempts_per_request_when_flaky": 1.13
+    },
+    {
+      "name": "5 layer(s), 3 attempts each",
+      "layers": 5,
+      "bottom_attempts_per_request_when_down": 243,
+      "success_pct_when_bottom_fails_10pct": 100,
+      "bottom_attempts_per_request_when_flaky": 1.13
+    },
+    {
+      "name": "3 layers, retry only at the top",
+      "layers": 3,
+      "bottom_attempts_per_request_when_down": 3,
+      "success_pct_when_bottom_fails_10pct": 99.8,
+      "bottom_attempts_per_request_when_flaky": 1.13
+    },
+    {
+      "name": "3 layers, 10% retry budget per layer",
+      "layers": 3,
+      "bottom_attempts_per_request_when_down": 1.33,
+      "success_pct_when_bottom_fails_10pct": 100,
+      "bottom_attempts_per_request_when_flaky": 1.13
+    },
+    {
+      "name": "3 layers, push-back when a layer gives up",
+      "layers": 3,
+      "bottom_attempts_per_request_when_down": 3,
+      "success_pct_when_bottom_fails_10pct": 99.8,
+      "bottom_attempts_per_request_when_flaky": 1.13
+    }
+  ]
+}

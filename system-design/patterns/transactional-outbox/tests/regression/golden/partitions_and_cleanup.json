@@ -1,0 +1,45 @@
+{
+  "afterRelay2Crashed" : {
+    "movedPartitions" : {
+      "10" : "relay-3 (epoch 2)",
+      "11" : "relay-3 (epoch 2)",
+      "6" : "relay-1 (epoch 2)",
+      "7" : "relay-1 (epoch 2)",
+      "8" : "relay-3 (epoch 2)",
+      "9" : "relay-3 (epoch 2)"
+    },
+    "owned" : {
+      "relay-1" : [ 0, 1, 2, 3, 4, 5, 6, 7 ],
+      "relay-3" : [ 8, 9, 10, 11, 12, 13, 14, 15 ]
+    }
+  },
+  "cleanup" : {
+    "lesson" : "without cleanup every poll pays for every event ever sent; with a 60 s retention the scan stays proportional to the backlog",
+    "rowsDeletedByCleanup" : 4000,
+    "rowsScannedByOneIdleRoundAfterCleanup" : 0,
+    "rowsScannedByOneIdleRoundBeforeCleanup" : 4000
+  },
+  "keySkew" : {
+    "evenShare" : 0.0625,
+    "events" : 4000,
+    "hottestOrder" : "o-1",
+    "hottestOrderEvents" : 645,
+    "hottestPartitionShare" : 0.201,
+    "lesson" : "one aggregate's events stay in one partition, so a hot order is a hot partition; more partitions do not split it",
+    "pendingPerPartition" : [ 200, 459, 122, 228, 269, 125, 134, 297, 804, 126, 233, 158, 122, 230, 367, 126 ]
+  },
+  "relay4Joins" : [ {
+    "relay-1" : [ 0, 1, 2, 3, 4, 5 ],
+    "relay-3" : [ 8, 9, 10, 11, 12, 13 ],
+    "relay-4" : [ 6, 7, 14, 15 ]
+  }, {
+    "relay-1" : [ 0, 1, 2, 3, 4, 5 ],
+    "relay-3" : [ 8, 9, 10, 11, 12, 13 ],
+    "relay-4" : [ 6, 7, 14, 15 ]
+  } ],
+  "threeRelays" : {
+    "relay-1" : [ 0, 1, 2, 3, 4, 5 ],
+    "relay-2" : [ 6, 7, 8, 9, 10, 11 ],
+    "relay-3" : [ 12, 13, 14, 15 ]
+  }
+}

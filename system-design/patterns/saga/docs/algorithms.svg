@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1270" viewBox="0 0 1800 1270" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="How the saga works: pivot, compensation, faults and isolation">
+<title>How the saga works: pivot, compensation, faults and isolation</title>
+<rect x="0" y="0" width="1800" height="1270" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">How the saga works: pivot, compensation, faults and isolation</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Numbers from the worked examples in patterns/saga/tests/regression/golden/ (make golden).</text>
+<rect x="20" y="140" width="870" height="500" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Orchestration: states, pivot and compensation</text>
+<rect x="40" y="200" width="114.4" height="34" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="97.2" y="222" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">RESERVING</text>
+<rect x="188.4" y="200" width="107.5" height="34" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="242.2" y="222" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">CHARGING</text>
+<rect x="329.9" y="200" width="99.4" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="379.6" y="222" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">SHIPPING</text>
+<rect x="463.3" y="200" width="128.4" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="527.5" y="222" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">COMMITTING</text>
+<rect x="625.7" y="200" width="120.4" height="34" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="685.9" y="222" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">COMPLETED</text>
+<polyline points="156.4,217 176.4,217" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="186.4,217 171.8,223.5 171.8,210.5" fill="#646e7d"/>
+<polyline points="297.9,217 317.9,217" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="327.9,217 313.3,223.5 313.3,210.5" fill="#646e7d"/>
+<polyline points="431.3,217 451.3,217" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="461.3,217 446.7,223.5 446.7,210.5" fill="#646e7d"/>
+<polyline points="593.7,217 613.7,217" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="623.7,217 609.1,223.5 609.1,210.5" fill="#646e7d"/>
+<text x="242.2" y="258" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">the pivot</text>
+<rect x="40" y="320" width="152.4" height="34" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="116.2" y="342" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">COMPENSATING</text>
+<rect x="232.4" y="320" width="144.7" height="34" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="304.7" y="342" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">COMPENSATED</text>
+<polyline points="194.4,337 220.4,337" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="230.4,337 215.8,343.5 215.8,330.5" fill="#646e7d"/>
+<polyline points="242.2,264 242.2,290 116.2,290 116.2,310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="116.2,320 109.7,305.4 122.7,305.4" fill="#646e7d"/>
+<text x="397" y="324" font-size="15" fill="#4b5563" xml:space="preserve">declined, out of stock, no answer from</text>
+<text x="397" y="346" font-size="15" fill="#4b5563" xml:space="preserve">inventory, or cancelled before the pivot</text>
+<text x="40" y="394" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Before the pivot every step can be undone, so a failure compensates.</text>
+<text x="40" y="416" font-size="15" fill="#4b5563" xml:space="preserve">After the pivot (the card is charged) the saga only goes forward: shipping and commit are</text>
+<text x="40" y="438" font-size="15" fill="#4b5563" xml:space="preserve">retried until they work, and a step that never works is flagged stuck for a person.</text>
+<text x="40" y="460" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Each step: write the new state to the log, then send the command with a timeout.</text>
+<text x="40" y="482" font-size="15" fill="#4b5563" xml:space="preserve">A retry resends the same command id, so the participant's inbox answers it again without</text>
+<text x="40" y="504" font-size="15" fill="#4b5563" xml:space="preserve">running it twice. A reply for an older command id is ignored as stale.</text>
+<text x="40" y="544" font-size="15" fill="#1f2937" xml:space="preserve">o-2: card declined after 39.8 ms, 6 messages, reservation RELEASED, charges 0</text>
+<text x="40" y="570" font-size="15" fill="#1f2937" xml:space="preserve">o-3: out of stock after 3.6 ms, 2 messages, reservation none, charges 0</text>
+<text x="40" y="604" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">Checked against the services: 0 inconsistent, stock imbalance 0.</text>
+<rect x="910" y="140" width="870" height="500" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">2. Choreography: services react to events</text>
+<rect x="930" y="190" width="135.4" height="32" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="997.7" y="211" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">ORDER_CREATED</text>
+<text x="1079.4" y="210" font-size="15" fill="#4b5563" xml:space="preserve">published by order service</text>
+<rect x="930" y="242" width="180.6" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1020.3" y="263" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">INVENTORY_RESERVED</text>
+<text x="1124.6" y="262" font-size="15" fill="#4b5563" xml:space="preserve">published by inventory</text>
+<polyline points="960,222 960,232" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="960,242 953.5,227.4 966.5,227.4" fill="#646e7d"/>
+<rect x="930" y="294" width="153.5" height="32" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1006.7" y="315" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">PAYMENT_CHARGED</text>
+<text x="1097.5" y="314" font-size="15" fill="#4b5563" xml:space="preserve">published by payment</text>
+<polyline points="960,274 960,284" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="960,294 953.5,279.4 966.5,279.4" fill="#646e7d"/>
+<rect x="930" y="346" width="153.5" height="32" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1006.7" y="367" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">SHIPPING_BOOKED</text>
+<text x="1097.5" y="366" font-size="15" fill="#4b5563" xml:space="preserve">published by shipping</text>
+<polyline points="960,326 960,336" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="960,346 953.5,331.4 966.5,331.4" fill="#646e7d"/>
+<rect x="930" y="398" width="207.7" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1033.8" y="419" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">RESERVATION_COMMITTED</text>
+<text x="1151.7" y="418" font-size="15" fill="#4b5563" xml:space="preserve">published by inventory</text>
+<polyline points="960,378 960,388" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="960,398 953.5,383.4 966.5,383.4" fill="#646e7d"/>
+<rect x="1440" y="242" width="162.5" height="32" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1521.2" y="263" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">PAYMENT_DECLINED</text>
+<rect x="1440" y="320" width="180.6" height="32" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1530.3" y="341" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">INVENTORY_RELEASED</text>
+<polyline points="1521.2,274 1528.4,310.2" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1530.3,320 1521.1,306.9 1533.9,304.4" fill="#646e7d"/>
+<polyline points="1310,258 1430,258" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1440,258 1425.4,264.5 1425.4,251.5" fill="#646e7d"/>
+<text x="1440" y="222" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">compensation path</text>
+<text x="930" y="474" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">No orchestrator: each service subscribes to the events it needs.</text>
+<text x="930" y="496" font-size="15" fill="#4b5563" xml:space="preserve">The order service tracks progress and re-publishes the last event when nothing moves.</text>
+<text x="930" y="518" font-size="15" fill="#4b5563" xml:space="preserve">o-4: shipping's copy of PAYMENT_CHARGED was lost; re-published at 634.9 ms; done in 649.8 ms.</text>
+<text x="930" y="550" font-size="15" fill="#1f2937" xml:space="preserve">Messages per saga, choreography vs orchestration: o-1 8 vs 8, o-2 6 vs 6, o-3 2 vs 2.</text>
+<text x="930" y="576" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">Consistency: 0 inconsistent.</text>
+<rect x="20" y="660" width="870" height="520" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="688" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Faults handled per step (faults_and_retries.json)</text>
+<rect x="40" y="705" width="141.7" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="110.8" y="724.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">o-1 COMPLETED</text>
+<text x="193.7" y="724" font-size="15" fill="#1f2937" xml:space="preserve">reserve duplicated, first charge reply lost</text>
+<text x="60" y="752" font-size="14" fill="#4b5563" xml:space="preserve">1 retry, 1121.0 ms</text>
+<rect x="40" y="771" width="141.7" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="110.8" y="790.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">o-2 COMPLETED</text>
+<text x="193.7" y="790" font-size="15" fill="#1f2937" xml:space="preserve">payment unavailable twice</text>
+<text x="60" y="818" font-size="14" fill="#4b5563" xml:space="preserve">2 retries, 335.3 ms</text>
+<rect x="40" y="837" width="141.7" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="110.8" y="856.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">o-3 COMPLETED</text>
+<text x="193.7" y="856" font-size="15" fill="#1f2937" xml:space="preserve">shipping unavailable four times (after the pivot)</text>
+<text x="60" y="884" font-size="14" fill="#4b5563" xml:space="preserve">4 retries, 1445.9 ms</text>
+<rect x="40" y="903" width="164.3" height="30" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="122.1" y="922.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">o-4 COMPENSATED</text>
+<text x="216.3" y="922" font-size="15" fill="#1f2937" xml:space="preserve">reserve held up 5 s on the bus</text>
+<text x="60" y="950" font-size="14" fill="#4b5563" xml:space="preserve">4 retries, 2428.9 ms</text>
+<rect x="40" y="969" width="182.3" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="131.1" y="988.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">o-5 SHIPPING (stuck)</text>
+<text x="234.3" y="988" font-size="15" fill="#1f2937" xml:space="preserve">address shipping can never book</text>
+<text x="60" y="1016" font-size="14" fill="#4b5563" xml:space="preserve">20 retries, still retrying at 60 s</text>
+<text x="40" y="1051" font-size="15" fill="#1f2937" xml:space="preserve">6 duplicates answered from inboxes, 6 stale replies ignored, 1 tombstone refused 1 late reserve, 1 saga</text>
+<text x="40" y="1073" font-size="15" fill="#1f2937" xml:space="preserve">flagged stuck.</text>
+<text x="40" y="1099" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">Retry storm, 200 sagas: busiest 10 ms has 200 shipping calls without jitter, 45 with equal jitter</text>
+<text x="40" y="1121" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">(321 windows instead of 5).</text>
+<rect x="910" y="660" width="870" height="520" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="688" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. No isolation between steps: countermeasures (isolation.json)</text>
+<text x="930" y="720" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Lost update: two sagas want the last unit</text>
+<rect x="930" y="735" width="203" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1031.5" y="753.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">blind read-modify-write</text>
+<text x="1145" y="753" font-size="15" fill="#1f2937" xml:space="preserve">sold 2, oversold 1</text>
+<rect x="930" y="773" width="139.5" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="999.7" y="791.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">versioned write</text>
+<text x="1081.5" y="791" font-size="15" fill="#1f2937" xml:space="preserve">sold 1, oversold 0</text>
+<rect x="930" y="811" width="168.7" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1014.3" y="829.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">conditional reserve</text>
+<text x="1110.7" y="829" font-size="15" fill="#1f2937" xml:space="preserve">sold 1, oversold 0</text>
+<text x="930" y="870" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Dirty read: a cancel sees the order PENDING</text>
+<rect x="930" y="885" width="39.8" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="949.9" y="903.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">c-1</text>
+<text x="981.8" y="903" font-size="15" fill="#1f2937" xml:space="preserve">semantic lock, cancel while reserving</text>
+<text x="981.8" y="924" font-size="14" fill="#4b5563" xml:space="preserve">WILL_CANCEL_BEFORE_PAYMENT: COMPENSATED, order REJECTED, charges 0</text>
+<rect x="930" y="945" width="39.8" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="949.9" y="963.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">c-2</text>
+<text x="981.8" y="963" font-size="15" fill="#1f2937" xml:space="preserve">semantic lock, cancel while charging</text>
+<text x="981.8" y="984" font-size="14" fill="#4b5563" xml:space="preserve">TOO_LATE_PAYMENT_STARTED: COMPLETED, order APPROVED, charges 1</text>
+<rect x="930" y="1005" width="39.8" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="949.9" y="1023.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">c-3</text>
+<text x="981.8" y="1023" font-size="15" fill="#1f2937" xml:space="preserve">no lock, cancel while charging</text>
+<text x="981.8" y="1044" font-size="14" fill="#4b5563" xml:space="preserve">CANCELLED_AT_ONCE: FAILED, order CANCELLED, charges 1</text>
+<text x="930" y="1083" font-size="15" fill="#4b5563" xml:space="preserve">Reserve is a conditional, commutative update; the PENDING reservation and the PENDING</text>
+<text x="930" y="1105" font-size="15" fill="#4b5563" xml:space="preserve">order are semantic locks: other sagas and a cancel see the saga is in flight.</text>
+<rect x="20" y="1206" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1236" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1219" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">done, consistent</text>
+<rect x="361.5" y="1219" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="403.5" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">pivot, compensation, bug</text>
+<rect x="663" y="1219" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="705" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">retriable</text>
+<rect x="811.1" y="1219" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="853.1" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">order service</text>
+<rect x="1001.3" y="1219" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1043.3" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">compensated</text>
+<polyline points="1195.6,1230 1231.6,1230" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1241.6,1230 1227,1236.5 1227,1223.5" fill="#646e7d"/>
+<text x="1253.6" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">next step</text>
+<polyline points="1368.2,1230 1404.2,1230" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1414.2,1230 1399.6,1236.5 1399.6,1223.5" fill="#646e7d"/>
+<text x="1426.2" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">failure before the pivot</text>
+</svg>

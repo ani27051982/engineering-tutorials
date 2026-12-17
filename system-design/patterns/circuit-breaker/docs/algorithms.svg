@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1320" viewBox="0 0 1800 1320" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Circuit breaker: states, windows, fallbacks, where the breaker lives">
+<title>Circuit breaker: states, windows, fallbacks, where the breaker lives</title>
+<rect x="0" y="0" width="1800" height="1320" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Circuit breaker: states, windows, fallbacks, where the breaker lives</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is read from patterns/circuit-breaker/tests/regression/golden/ (manual clock, scripted calls, no randomness).</text>
+<rect x="20" y="140" width="870" height="560" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">1. States and transitions (state_machine.json)</text>
+<text x="40" y="192" font-size="17" fill="#4b5563" xml:space="preserve">last 10 calls, at least 5 calls, open at 50% failures, 2 probes, open 1 s doubling up to 8 s.</text>
+<rect x="50" y="250" width="250" height="100" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="175" y="283" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">CLOSED</text>
+<text x="175" y="308" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">calls pass, outcomes</text>
+<text x="175" y="332" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">fill the window</text>
+<rect x="610" y="250" width="250" height="100" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="735" y="283" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">OPEN</text>
+<text x="735" y="308" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">calls rejected at once</text>
+<text x="735" y="332" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(fail fast)</text>
+<rect x="330" y="420" width="250" height="100" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="455" y="453" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HALF-OPEN</text>
+<text x="455" y="478" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">N probes pass,</text>
+<text x="455" y="502" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the rest rejected</text>
+<polyline points="300,280 600,280" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="610,280 595.4,286.5 595.4,273.5" fill="#646e7d"/>
+<rect x="325.9" y="251" width="258.2" height="22" rx="6" fill="#ffffff"/>
+<text x="455" y="267" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">failure or slow rate &gt;= threshold</text>
+<polyline points="735,350 735,470 590,470" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="580,470 594.6,463.5 594.6,476.5" fill="#646e7d"/>
+<rect x="671.9" y="434" width="126.3" height="22" rx="6" fill="#ffffff"/>
+<text x="735" y="450" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">open time over</text>
+<polyline points="330,470 175,470 175,360" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="175,350 181.5,364.6 168.5,364.6" fill="#646e7d"/>
+<rect x="188.9" y="434" width="102.2" height="22" rx="6" fill="#ffffff"/>
+<text x="240" y="450" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">probes pass</text>
+<polyline points="515,420 515,320 600,320" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="610,320 595.4,326.5 595.4,313.5" fill="#646e7d"/>
+<rect x="442.5" y="369" width="175" height="22" rx="6" fill="#ffffff"/>
+<text x="530" y="385" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">a probe fails: open x2</text>
+<text x="40" y="563" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Trace:</text>
+<text x="40" y="586" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">t=0.03 s  closed -&gt; open  (failure_rate, open 1000 ms)</text>
+<text x="40" y="607" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">t=1.03 s  open -&gt; half_open  (open_elapsed)</text>
+<text x="40" y="628" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">t=1.03 s  half_open -&gt; open  (probe_failed, open 2000 ms)</text>
+<text x="40" y="649" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">t=3.03 s  open -&gt; half_open  (open_elapsed)</text>
+<text x="40" y="670" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">t=3.03 s  half_open -&gt; closed  (probes_passed)</text>
+<text x="40" y="691" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">t=3.53 s  closed -&gt; open  (failure_rate, open 1000 ms)</text>
+<text x="620" y="562" font-size="15" fill="#4b5563" xml:space="preserve">late results ignored: 1</text>
+<text x="620" y="586" font-size="15" fill="#4b5563" xml:space="preserve">rejected calls: 1</text>
+<rect x="910" y="140" width="870" height="560" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">2. Count window versus time window (sliding_windows.json)</text>
+<text x="930" y="192" font-size="17" fill="#4b5563" xml:space="preserve">Low traffic: 10 failures in the first second, then 1 success every 2 s. Failure rate each window</text>
+<text x="930" y="216" font-size="17" fill="#4b5563" xml:space="preserve">reports:</text>
+<text x="930" y="251" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">time</text>
+<text x="1090" y="251" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">last 20 calls</text>
+<text x="1320" y="251" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">last 10 s</text>
+<text x="1550" y="251" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve"></text>
+<text x="930" y="281" font-size="16" fill="#1f2937" xml:space="preserve">t = 1 s</text>
+<rect x="1090" y="268" width="120" height="18" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1218" y="281.5" font-size="14" fill="#4b5563" xml:space="preserve">100% of 10</text>
+<rect x="1320" y="268" width="120" height="18" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1448" y="281.5" font-size="14" fill="#4b5563" xml:space="preserve">100% of 10</text>
+<text x="930" y="311" font-size="16" fill="#1f2937" xml:space="preserve">t = 5 s</text>
+<rect x="1090" y="298" width="100" height="18" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1198" y="311.5" font-size="14" fill="#4b5563" xml:space="preserve">83% of 12</text>
+<rect x="1320" y="298" width="100" height="18" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1428" y="311.5" font-size="14" fill="#4b5563" xml:space="preserve">83% of 12</text>
+<text x="930" y="341" font-size="16" fill="#1f2937" xml:space="preserve">t = 10 s</text>
+<rect x="1090" y="328" width="80" height="18" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1178" y="341.5" font-size="14" fill="#4b5563" xml:space="preserve">67% of 15</text>
+<rect x="1320" y="328" width="3" height="18" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1331" y="341.5" font-size="14" fill="#4b5563" xml:space="preserve">0% of 5</text>
+<text x="930" y="371" font-size="16" fill="#1f2937" xml:space="preserve">t = 15 s</text>
+<rect x="1090" y="358" width="70.6" height="18" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1168.6" y="371.5" font-size="14" fill="#4b5563" xml:space="preserve">59% of 17</text>
+<rect x="1320" y="358" width="3" height="18" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1331" y="371.5" font-size="14" fill="#4b5563" xml:space="preserve">0% of 5</text>
+<text x="930" y="401" font-size="16" fill="#1f2937" xml:space="preserve">t = 30 s</text>
+<rect x="1090" y="388" width="30" height="18" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1128" y="401.5" font-size="14" fill="#4b5563" xml:space="preserve">25% of 20</text>
+<rect x="1320" y="388" width="3" height="18" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1331" y="401.5" font-size="14" fill="#4b5563" xml:space="preserve">0% of 5</text>
+<text x="930" y="431" font-size="16" fill="#1f2937" xml:space="preserve">t = 60 s</text>
+<rect x="1090" y="418" width="3" height="18" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1101" y="431.5" font-size="14" fill="#4b5563" xml:space="preserve">0% of 20</text>
+<rect x="1320" y="418" width="3" height="18" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1331" y="431.5" font-size="14" fill="#4b5563" xml:space="preserve">0% of 5</text>
+<text x="930" y="477" font-size="16" fill="#4b5563" xml:space="preserve">The count window still says 59% failed 15 s after the burst; the time window forgot it after 10 s.</text>
+<text x="930" y="511" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">High traffic: 1,000 calls/s, healthy for 10 s, then 100% failures; threshold 50%</text>
+<rect x="930" y="530" width="3" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="941" y="548" font-size="15" fill="#4b5563" xml:space="preserve">count window (last 50 calls) opens after 0.025 s</text>
+<rect x="930" y="568" width="400" height="26" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1338" y="586" font-size="15" fill="#4b5563" xml:space="preserve">time window (10 s) after 5.0 s</text>
+<rect x="20" y="720" width="870" height="510" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="748" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Fallbacks and the stale read (fallbacks.json, max stale 60 s)</text>
+<text x="40" y="791" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">t</text>
+<text x="100" y="791" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">request</text>
+<text x="330" y="791" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">source</text>
+<text x="440" y="791" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">answer</text>
+<text x="40" y="828" font-size="15" fill="#1f2937" xml:space="preserve">0s</text>
+<text x="100" y="828" font-size="15" fill="#1f2937" xml:space="preserve">price sku-1</text>
+<rect x="330" y="810" width="70.8" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="365.4" y="828.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">primary</text>
+<text x="440" y="828" font-size="15" fill="#1f2937" xml:space="preserve">1999</text>
+<text x="40" y="862" font-size="15" fill="#1f2937" xml:space="preserve">5s</text>
+<text x="100" y="862" font-size="15" fill="#1f2937" xml:space="preserve">price sku-1</text>
+<rect x="330" y="844" width="57.5" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="358.7" y="862.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">cache</text>
+<text x="440" y="862" font-size="15" fill="#1f2937" xml:space="preserve">1999 (age 5 s)</text>
+<text x="40" y="896" font-size="15" fill="#1f2937" xml:space="preserve">10s</text>
+<text x="100" y="896" font-size="15" fill="#1f2937" xml:space="preserve">price sku-1</text>
+<rect x="330" y="878" width="57.5" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="358.7" y="896.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">cache</text>
+<text x="440" y="896" font-size="15" fill="#1f2937" xml:space="preserve">1999 (age 10 s)</text>
+<text x="40" y="930" font-size="15" fill="#1f2937" xml:space="preserve">10s</text>
+<text x="100" y="930" font-size="15" fill="#1f2937" xml:space="preserve">price sku-2</text>
+<rect x="330" y="912" width="50.9" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="355.5" y="930.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">none</text>
+<text x="440" y="930" font-size="15" fill="#1f2937" xml:space="preserve">breaker open, 503 to the caller</text>
+<text x="40" y="964" font-size="15" fill="#1f2937" xml:space="preserve">61s</text>
+<text x="100" y="964" font-size="15" fill="#1f2937" xml:space="preserve">price sku-1</text>
+<rect x="330" y="946" width="50.9" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="355.5" y="964.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">none</text>
+<text x="440" y="964" font-size="15" fill="#1f2937" xml:space="preserve">breaker open, 503 to the caller</text>
+<text x="40" y="998" font-size="15" fill="#1f2937" xml:space="preserve">61s</text>
+<text x="100" y="998" font-size="15" fill="#1f2937" xml:space="preserve">price missing-9</text>
+<rect x="330" y="980" width="50.9" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="355.5" y="998.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">none</text>
+<text x="440" y="998" font-size="15" fill="#1f2937" xml:space="preserve">404 not found</text>
+<text x="40" y="1032" font-size="15" fill="#1f2937" xml:space="preserve">61s</text>
+<text x="100" y="1032" font-size="15" fill="#1f2937" xml:space="preserve">price sku-1</text>
+<rect x="330" y="1014" width="70.8" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="365.4" y="1032.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">primary</text>
+<text x="440" y="1032" font-size="15" fill="#1f2937" xml:space="preserve">2499</text>
+<text x="40" y="1066" font-size="15" fill="#1f2937" xml:space="preserve">61s</text>
+<text x="100" y="1066" font-size="15" fill="#1f2937" xml:space="preserve">stock sku-1</text>
+<rect x="330" y="1048" width="65.2" height="28" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="362.6" y="1066.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">default</text>
+<text x="440" y="1066" font-size="15" fill="#1f2937" xml:space="preserve">unknown (confirmed at checkout)</text>
+<text x="40" y="1100" font-size="15" fill="#1f2937" xml:space="preserve">61s</text>
+<text x="100" y="1100" font-size="15" fill="#1f2937" xml:space="preserve">recs alice</text>
+<rect x="330" y="1082" width="83.1" height="28" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="371.6" y="1100.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">degraded</text>
+<text x="440" y="1100" font-size="15" fill="#1f2937" xml:space="preserve">popular: sku-1, sku-2, sku-3</text>
+<text x="40" y="1165" font-size="16" fill="#4b5563" xml:space="preserve">At t=10 s the price changed to 2499 but the cache answers 1999: an eventually consistent read,</text>
+<text x="40" y="1189" font-size="16" fill="#4b5563" xml:space="preserve">bounded to 60 s. A 404 is never replaced.</text>
+<rect x="910" y="720" width="870" height="510" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="928" y="748" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">4. Shared breaker, local breakers, outlier ejection</text>
+<text x="930" y="791" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">One instance of 10 has a broken path (shared_vs_local.json)</text>
+<text x="930" y="832" font-size="15" fill="#1f2937" xml:space="preserve">local breakers</text>
+<rect x="1080" y="814" width="19" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1107" y="830.5" font-size="14" fill="#4b5563" xml:space="preserve">20 failed</text>
+<rect x="1300" y="814" width="3" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1311" y="830.5" font-size="14" fill="#4b5563" xml:space="preserve">0 healthy calls rejected</text>
+<text x="930" y="868" font-size="15" fill="#1f2937" xml:space="preserve">shared, 50%</text>
+<rect x="1080" y="850" width="83" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1171" y="866.5" font-size="14" fill="#4b5563" xml:space="preserve">100 failed</text>
+<rect x="1300" y="850" width="3" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1311" y="866.5" font-size="14" fill="#4b5563" xml:space="preserve">0 healthy calls rejected</text>
+<text x="930" y="904" font-size="15" fill="#1f2937" xml:space="preserve">shared, 10%</text>
+<rect x="1080" y="886" width="4.6" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1092.6" y="902.5" font-size="14" fill="#4b5563" xml:space="preserve">2 failed</text>
+<rect x="1300" y="886" width="223.5" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1531.5" y="902.5" font-size="14" fill="#4b5563" xml:space="preserve">882 healthy calls rejected</text>
+<text x="930" y="940" font-size="15" fill="#4b5563" xml:space="preserve">Whole dependency down: local breakers let 200 calls fail (20 per instance), a shared one 20. Sharing helps</text>
+<text x="930" y="961" font-size="15" fill="#4b5563" xml:space="preserve">only here, and adds a store to every call.</text>
+<text x="930" y="997" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">5 hosts, host-3 fails every request (outlier_ejection.json)</text>
+<text x="930" y="1034" font-size="15" fill="#1f2937" xml:space="preserve">client breaker 50%</text>
+<rect x="1110" y="1016" width="103" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1221" y="1032.5" font-size="14" fill="#4b5563" xml:space="preserve">200 failed</text>
+<rect x="1330" y="1016" width="3" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1341" y="1032.5" font-size="14" fill="#4b5563" xml:space="preserve">0 healthy rejected</text>
+<text x="930" y="1070" font-size="15" fill="#1f2937" xml:space="preserve">client breaker 20%</text>
+<rect x="1110" y="1052" width="8.5" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1126.5" y="1068.5" font-size="14" fill="#4b5563" xml:space="preserve">11 failed</text>
+<rect x="1330" y="1052" width="194" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1532" y="1068.5" font-size="14" fill="#4b5563" xml:space="preserve">764 healthy rejected</text>
+<text x="930" y="1106" font-size="15" fill="#1f2937" xml:space="preserve">LB outlier ejection</text>
+<rect x="1110" y="1088" width="5.5" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1123.5" y="1104.5" font-size="14" fill="#4b5563" xml:space="preserve">5 failed</text>
+<rect x="1330" y="1088" width="3" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1341" y="1104.5" font-size="14" fill="#4b5563" xml:space="preserve">0 healthy rejected</text>
+<rect x="20" y="1256" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1286" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1269" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">closed / primary</text>
+<rect x="358.2" y="1269" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="400.2" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">open / failed</text>
+<rect x="542.5" y="1269" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="584.5" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">half-open / cache / rejected healthy</text>
+<rect x="934.3" y="1269" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="976.3" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">degraded</text>
+<rect x="1092.6" y="1269" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1134.6" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">default</text>
+<polyline points="1228,1280 1264,1280" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1274,1280 1259.3,1286.5 1259.3,1273.5" fill="#646e7d"/>
+<text x="1286" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">transition</text>
+</svg>

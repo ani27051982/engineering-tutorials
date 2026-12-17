@@ -1,0 +1,45 @@
+{
+  "key_reused_with_new_body": "idempotency key reused with a different request",
+  "lost_update": {
+    "put_with_if_match": {
+      "b_write_lost": false,
+      "final_value": "B",
+      "final_version": 3,
+      "steps": [
+        "A: PUT x=A If-Match 1 -\u003e version 2",
+        "B: PUT x=B If-Match 2 -\u003e version 3",
+        "A retry: PUT x=A If-Match 1 -\u003e 412 (now version 3)"
+      ]
+    },
+    "unconditional_put": {
+      "b_write_lost": true,
+      "final_value": "A",
+      "final_version": 4,
+      "steps": [
+        "A: PUT x=A -\u003e version 2",
+        "B: PUT x=B -\u003e version 3",
+        "A retry: PUT x=A -\u003e version 4"
+      ]
+    }
+  },
+  "orders": [
+    {
+      "name": "naive client: retries any 503, no key",
+      "attempts": 2,
+      "orders_created": 2,
+      "client_saw": "201 after 2 attempt(s)"
+    },
+    {
+      "name": "this policy: POST without a key is not retried",
+      "attempts": 1,
+      "orders_created": 1,
+      "client_saw": "503 after 1 attempt(s), outcome unknown to the client"
+    },
+    {
+      "name": "this policy: POST with Idempotency-Key",
+      "attempts": 2,
+      "orders_created": 1,
+      "client_saw": "201 after 2 attempt(s)"
+    }
+  ]
+}

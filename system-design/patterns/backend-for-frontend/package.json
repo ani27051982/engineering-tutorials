@@ -1,0 +1,22 @@
+{
+  "name": "tutorials-system-design-backend-for-frontend",
+  "version": "1.0.0",
+  "description": "Backend for Frontend at production scale: a mobile BFF and a web BFF over the same catalog, pricing, reviews and recommendations services, with fan-out under per-call deadlines and a request budget, partial responses, singleflight coalescing, DataLoader batching, short-lived caches, consumer contracts, versioned mobile routes, concurrency limits, keep-alive pools, and a load simulation against a generic gateway and direct client calls (Node.js, zero dependencies).",
+  "type": "module",
+  "private": true,
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "golden": "node scripts/generate-golden.js",
+    "load-test": "node scripts/load-test.js",
+    "scenarios": "node scripts/run-scenarios.js",
+    "test:unit": "node --test \"tests/unit/*.test.js\"",
+    "test:integration": "node --test \"tests/integration/*.test.js\"",
+    "test:regression": "node --test \"tests/regression/*.test.js\"",
+    "test": "node --test \"tests/unit/*.test.js\" \"tests/integration/*.test.js\" \"tests/regression/*.test.js\""
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,119 @@
+{
+  "setup" : "1 orchestrator, 4 partitions, quiet bus with 1.3 ms per hop; inventory 1 ms, payment 30 ms, shipping 10 ms; sku-1: 100 units, sku-rare: 1 unit",
+  "sagas" : [ {
+    "sagaId" : "saga-o-1",
+    "orderId" : "o-1",
+    "mode" : "orchestration",
+    "partition" : 0,
+    "owner" : "orch-1",
+    "fencingToken" : 1,
+    "state" : "COMPLETED",
+    "stuck" : false,
+    "attempts" : 0,
+    "reason" : null,
+    "durationMs" : 52.4,
+    "messages" : 8,
+    "order" : {
+      "status" : "APPROVED",
+      "cancelRequested" : false,
+      "sku" : "sku-1",
+      "qty" : 2,
+      "amountMinor" : 2500
+    },
+    "effects" : {
+      "reservation" : "COMMITTED",
+      "charges" : 1,
+      "shipments" : 1
+    },
+    "consistent" : true,
+    "history" : [ "      0.0 ms  order o-1 created PENDING (orchestration, partition 0)", "      0.0 ms  started -> RESERVING", "      0.0 ms  attempt 1: RESERVE_INVENTORY -> inventory (orch-1, token 1)", "      3.6 ms  reserved -> CHARGING", "      3.6 ms  attempt 1: CHARGE_PAYMENT -> payment (orch-1, token 1)", "     36.2 ms  charged ch_saga-o-1 -> SHIPPING", "     36.2 ms  attempt 1: BOOK_SHIPPING -> shipping (orch-1, token 1)", "     48.8 ms  booked shp_saga-o-1 -> COMMITTING", "     48.8 ms  attempt 1: COMMIT_RESERVATION -> inventory (orch-1, token 1)", "     52.4 ms  committed -> COMPLETED" ]
+  }, {
+    "sagaId" : "saga-o-2",
+    "orderId" : "o-2",
+    "mode" : "orchestration",
+    "partition" : 2,
+    "owner" : "orch-1",
+    "fencingToken" : 1,
+    "state" : "COMPENSATED",
+    "stuck" : false,
+    "attempts" : 0,
+    "reason" : "card declined",
+    "durationMs" : 39.8,
+    "messages" : 6,
+    "order" : {
+      "status" : "REJECTED",
+      "cancelRequested" : false,
+      "sku" : "sku-1",
+      "qty" : 1,
+      "amountMinor" : 900
+    },
+    "effects" : {
+      "reservation" : "RELEASED",
+      "charges" : 0,
+      "shipments" : 0
+    },
+    "consistent" : true,
+    "history" : [ "      0.0 ms  order o-2 created PENDING (orchestration, partition 2)", "      0.0 ms  started -> RESERVING", "      0.0 ms  attempt 1: RESERVE_INVENTORY -> inventory (orch-1, token 1)", "      3.6 ms  reserved -> CHARGING", "      3.6 ms  attempt 1: CHARGE_PAYMENT -> payment (orch-1, token 1)", "     36.2 ms  card declined -> COMPENSATING (card declined)", "     36.2 ms  attempt 1: RELEASE_INVENTORY -> inventory (orch-1, token 1)", "     39.8 ms  released -> COMPENSATED (card declined)" ]
+  }, {
+    "sagaId" : "saga-o-3",
+    "orderId" : "o-3",
+    "mode" : "orchestration",
+    "partition" : 1,
+    "owner" : "orch-1",
+    "fencingToken" : 1,
+    "state" : "COMPENSATED",
+    "stuck" : false,
+    "attempts" : 0,
+    "reason" : "out of stock",
+    "durationMs" : 3.6,
+    "messages" : 2,
+    "order" : {
+      "status" : "REJECTED",
+      "cancelRequested" : false,
+      "sku" : "sku-rare",
+      "qty" : 2,
+      "amountMinor" : 4000
+    },
+    "effects" : {
+      "reservation" : null,
+      "charges" : 0,
+      "shipments" : 0
+    },
+    "consistent" : true,
+    "history" : [ "      0.0 ms  order o-3 created PENDING (orchestration, partition 1)", "      0.0 ms  started -> RESERVING", "      0.0 ms  attempt 1: RESERVE_INVENTORY -> inventory (orch-1, token 1)", "      3.6 ms  out of stock -> COMPENSATED (out of stock)" ]
+  } ],
+  "messageTrailOfO1" : [ "     1.3 ms  deliver   inventory     RESERVE_INVENTORY saga-o-1/reserve", "     3.6 ms  deliver   orchestrator  REPLY OK to saga-o-1/reserve (reserved)", "     4.9 ms  deliver   payment       CHARGE_PAYMENT saga-o-1/charge", "    36.2 ms  deliver   orchestrator  REPLY OK to saga-o-1/charge (charged ch_saga-o-1)", "    37.5 ms  deliver   shipping      BOOK_SHIPPING saga-o-1/ship", "    48.8 ms  deliver   orchestrator  REPLY OK to saga-o-1/ship (booked shp_saga-o-1)", "    50.1 ms  deliver   inventory     COMMIT_RESERVATION saga-o-1/commit", "    52.4 ms  deliver   orchestrator  REPLY OK to saga-o-1/commit (committed)" ],
+  "stock" : {
+    "sku-1" : {
+      "initial" : 100,
+      "available" : 98,
+      "pending" : 0,
+      "committed" : 2
+    },
+    "sku-rare" : {
+      "initial" : 1,
+      "available" : 1,
+      "pending" : 0,
+      "committed" : 0
+    }
+  },
+  "deliveriesByKind" : {
+    "BOOK_SHIPPING" : 1,
+    "CHARGE_PAYMENT" : 2,
+    "COMMIT_RESERVATION" : 1,
+    "RELEASE_INVENTORY" : 1,
+    "REPLY" : 8,
+    "RESERVE_INVENTORY" : 3
+  },
+  "consistency" : {
+    "sagas" : 3,
+    "completed" : 1,
+    "compensated" : 2,
+    "failed" : 0,
+    "open" : 0,
+    "stuck" : 0,
+    "inconsistent" : 0,
+    "stockImbalance" : 0,
+    "examples" : [ ]
+  }
+}

@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1150" viewBox="0 0 1800 1150" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Running the BFFs at scale">
+<title>Running the BFFs at scale</title>
+<rect x="0" y="0" width="1800" height="1150" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Running the BFFs at scale</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Stateless instances, sharded shared caches with near caches for hot keys, concurrency limits per downstream, and the numbers that size the fleet.</text>
+<rect x="20" y="130" width="570" height="430" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Stateless instances (scaling.json)</text>
+<text x="40" y="192" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">i0</text>
+<rect x="90" y="175" width="300" height="24" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="398" y="191.5" font-size="14" fill="#4b5563" xml:space="preserve">121 screens</text>
+<text x="40" y="232" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">i1</text>
+<rect x="90" y="215" width="267.8" height="24" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="365.8" y="231.5" font-size="14" fill="#4b5563" xml:space="preserve">108 screens</text>
+<text x="40" y="272" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">i2</text>
+<rect x="90" y="255" width="119" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="217" y="271.5" font-size="14" fill="#4b5563" xml:space="preserve">48 screens (crashed)</text>
+<text x="40" y="312" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">i3</text>
+<rect x="90" y="295" width="57" height="24" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="155" y="311.5" font-size="14" fill="#4b5563" xml:space="preserve">23 screens</text>
+<text x="40" y="359" font-size="15" fill="#4b5563" xml:space="preserve">Least outstanding requests. screen 150 (1.5 s): one instance dies; 1</text>
+<text x="40" y="380" font-size="15" fill="#4b5563" xml:space="preserve">in-flight GET retried on another. screen 200 (2 s): a new instance</text>
+<text x="40" y="401" font-size="15" fill="#4b5563" xml:space="preserve">takes traffic at once. 300 ok, 0 failed.</text>
+<rect x="610" y="130" width="580" height="430" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="628" y="158" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">2. Shared cache shards and hot keys</text>
+<text x="630" y="189" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">20000 keys, 8 to 9 shards: keys that move</text>
+<rect x="630" y="210" width="44.8" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="682.8" y="227" font-size="15" fill="#4b5563" xml:space="preserve">consistent hashing 11.2%</text>
+<rect x="630" y="244" width="356" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="994" y="261" font-size="15" fill="#4b5563" xml:space="preserve">hash mod N 89%</text>
+<text x="630" y="314" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">20000 reads/s, Zipf 1.2, hottest p0001 = 22%</text>
+<rect x="630" y="335" width="330" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="968" y="352" font-size="15" fill="#4b5563" xml:space="preserve">busiest shard 5493/s</text>
+<rect x="630" y="369" width="88.6" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="726.6" y="386" font-size="15" fill="#4b5563" xml:space="preserve">with near cache 1475/s</text>
+<text x="630" y="429" font-size="15" fill="#4b5563" xml:space="preserve">7 hot keys detected; each of 12 BFF instances keeps them in a near</text>
+<text x="630" y="450" font-size="15" fill="#4b5563" xml:space="preserve">cache, so 9798 reads/s never reach a shard.</text>
+<rect x="1210" y="130" width="570" height="430" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="1228" y="158" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Protecting a slow downstream</text>
+<text x="1230" y="190" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">no limit</text>
+<text x="1230" y="221" font-size="14" fill="#1f2937" xml:space="preserve">screens partial</text>
+<rect x="1380" y="205" width="192" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1580" y="220.5" font-size="14" fill="#4b5563" xml:space="preserve">96%</text>
+<text x="1230" y="253" font-size="14" fill="#1f2937" xml:space="preserve">recs queue peak</text>
+<rect x="1380" y="237" width="198.3" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1586.3" y="252.5" font-size="14" fill="#4b5563" xml:space="preserve">119</text>
+<text x="1230" y="285" font-size="14" fill="#1f2937" xml:space="preserve">recs busy until</text>
+<rect x="1380" y="269" width="195.1" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1583.1" y="284.5" font-size="14" fill="#4b5563" xml:space="preserve">2536 ms</text>
+<text x="1230" y="330" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">limit 8 in flight, no queue</text>
+<text x="1230" y="361" font-size="14" fill="#1f2937" xml:space="preserve">screens partial</text>
+<rect x="1380" y="345" width="120" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1508" y="360.5" font-size="14" fill="#4b5563" xml:space="preserve">60%</text>
+<text x="1230" y="393" font-size="14" fill="#1f2937" xml:space="preserve">recs queue peak</text>
+<rect x="1380" y="377" width="3" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1391" y="392.5" font-size="14" fill="#4b5563" xml:space="preserve">0</text>
+<text x="1230" y="425" font-size="14" fill="#1f2937" xml:space="preserve">recs busy until</text>
+<rect x="1380" y="409" width="84" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1472" y="424.5" font-size="14" fill="#4b5563" xml:space="preserve">1092 ms</text>
+<text x="1230" y="469" font-size="15" fill="#4b5563" xml:space="preserve">A concurrency limit refuses fast instead of queueing: fewer screens</text>
+<text x="1230" y="490" font-size="15" fill="#4b5563" xml:space="preserve">lose the optional section, and the service recovers sooner.</text>
+<rect x="20" y="590" width="1170" height="470" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="618" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. Load test on a virtual clock (load_test.json)</text>
+<text x="40" y="644" font-size="15" fill="#4b5563" xml:space="preserve">2916 screens in 30 s; recommendations: 8% of calls 300 to 2500 ms slower</text>
+<text x="40" y="682" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">config</text>
+<text x="180" y="682" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">client</text>
+<text x="290" y="682" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">RT/screen</text>
+<text x="410" y="682" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">bytes</text>
+<text x="510" y="682" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">p50 ms</text>
+<text x="610" y="682" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 ms</text>
+<text x="720" y="682" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">calls/screen</text>
+<text x="860" y="682" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">partial %</text>
+<text x="970" y="682" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">errors %</text>
+<rect x="40" y="704" width="56" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="68" y="722.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">direct</text>
+<text x="180" y="722" font-size="15" fill="#1f2937" xml:space="preserve">mobile</text>
+<text x="290" y="722" font-size="15" fill="#1f2937" xml:space="preserve">6.46</text>
+<text x="410" y="722" font-size="15" fill="#1f2937" xml:space="preserve">16155</text>
+<text x="510" y="722" font-size="15" fill="#1f2937" xml:space="preserve">298.7</text>
+<text x="610" y="722" font-size="15" fill="#1f2937" xml:space="preserve">2566.8</text>
+<text x="720" y="722" font-size="15" fill="#1f2937" xml:space="preserve">6.45</text>
+<text x="860" y="722" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="970" y="722" font-size="15" fill="#1f2937" xml:space="preserve">0.9</text>
+<rect x="40" y="744" width="56" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="68" y="762.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">direct</text>
+<text x="180" y="762" font-size="15" fill="#1f2937" xml:space="preserve">web</text>
+<text x="290" y="762" font-size="15" fill="#1f2937" xml:space="preserve">7.42</text>
+<text x="410" y="762" font-size="15" fill="#1f2937" xml:space="preserve">39356</text>
+<text x="510" y="762" font-size="15" fill="#1f2937" xml:space="preserve">132.3</text>
+<text x="610" y="762" font-size="15" fill="#1f2937" xml:space="preserve">2484.3</text>
+<text x="720" y="762" font-size="15" fill="#1f2937" xml:space="preserve">7.41</text>
+<text x="860" y="762" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="970" y="762" font-size="15" fill="#1f2937" xml:space="preserve">1.3</text>
+<rect x="40" y="784" width="75.9" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="77.9" y="802.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">gateway</text>
+<text x="180" y="802" font-size="15" fill="#1f2937" xml:space="preserve">mobile</text>
+<text x="290" y="802" font-size="15" fill="#1f2937" xml:space="preserve">1</text>
+<text x="410" y="802" font-size="15" fill="#1f2937" xml:space="preserve">35824</text>
+<text x="510" y="802" font-size="15" fill="#1f2937" xml:space="preserve">268.4</text>
+<text x="610" y="802" font-size="15" fill="#1f2937" xml:space="preserve">1121</text>
+<text x="720" y="802" font-size="15" fill="#1f2937" xml:space="preserve">6.34</text>
+<text x="860" y="802" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="970" y="802" font-size="15" fill="#1f2937" xml:space="preserve">6.9</text>
+<rect x="40" y="824" width="75.9" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="77.9" y="842.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">gateway</text>
+<text x="180" y="842" font-size="15" fill="#1f2937" xml:space="preserve">web</text>
+<text x="290" y="842" font-size="15" fill="#1f2937" xml:space="preserve">1</text>
+<text x="410" y="842" font-size="15" fill="#1f2937" xml:space="preserve">36385</text>
+<text x="510" y="842" font-size="15" fill="#1f2937" xml:space="preserve">98.8</text>
+<text x="610" y="842" font-size="15" fill="#1f2937" xml:space="preserve">1040.1</text>
+<text x="720" y="842" font-size="15" fill="#1f2937" xml:space="preserve">6.35</text>
+<text x="860" y="842" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="970" y="842" font-size="15" fill="#1f2937" xml:space="preserve">6.2</text>
+<rect x="40" y="864" width="77.8" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="78.9" y="882.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">bff-naive</text>
+<text x="180" y="882" font-size="15" fill="#1f2937" xml:space="preserve">mobile</text>
+<text x="290" y="882" font-size="15" fill="#1f2937" xml:space="preserve">1</text>
+<text x="410" y="882" font-size="15" fill="#1f2937" xml:space="preserve">1661</text>
+<text x="510" y="882" font-size="15" fill="#1f2937" xml:space="preserve">176.5</text>
+<text x="610" y="882" font-size="15" fill="#1f2937" xml:space="preserve">273.6</text>
+<text x="720" y="882" font-size="15" fill="#1f2937" xml:space="preserve">20.63</text>
+<text x="860" y="882" font-size="15" fill="#1f2937" xml:space="preserve">8.9</text>
+<text x="970" y="882" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<rect x="40" y="904" width="77.8" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="78.9" y="922.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">bff-naive</text>
+<text x="180" y="922" font-size="15" fill="#1f2937" xml:space="preserve">web</text>
+<text x="290" y="922" font-size="15" fill="#1f2937" xml:space="preserve">1</text>
+<text x="410" y="922" font-size="15" fill="#1f2937" xml:space="preserve">12525</text>
+<text x="510" y="922" font-size="15" fill="#1f2937" xml:space="preserve">100.4</text>
+<text x="610" y="922" font-size="15" fill="#1f2937" xml:space="preserve">241.8</text>
+<text x="720" y="922" font-size="15" fill="#1f2937" xml:space="preserve">60.51</text>
+<text x="860" y="922" font-size="15" fill="#1f2937" xml:space="preserve">7.4</text>
+<text x="970" y="922" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<rect x="40" y="944" width="34.5" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="57.3" y="962.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">bff</text>
+<text x="180" y="962" font-size="15" fill="#1f2937" xml:space="preserve">mobile</text>
+<text x="290" y="962" font-size="15" fill="#1f2937" xml:space="preserve">1</text>
+<text x="410" y="962" font-size="15" fill="#1f2937" xml:space="preserve">1672</text>
+<text x="510" y="962" font-size="15" fill="#1f2937" xml:space="preserve">166.8</text>
+<text x="610" y="962" font-size="15" fill="#1f2937" xml:space="preserve">273.6</text>
+<text x="720" y="962" font-size="15" fill="#1f2937" xml:space="preserve">3.05</text>
+<text x="860" y="962" font-size="15" fill="#1f2937" xml:space="preserve">6.3</text>
+<text x="970" y="962" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<rect x="40" y="984" width="34.5" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="57.3" y="1002.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">bff</text>
+<text x="180" y="1002" font-size="15" fill="#1f2937" xml:space="preserve">web</text>
+<text x="290" y="1002" font-size="15" fill="#1f2937" xml:space="preserve">1</text>
+<text x="410" y="1002" font-size="15" fill="#1f2937" xml:space="preserve">12625</text>
+<text x="510" y="1002" font-size="15" fill="#1f2937" xml:space="preserve">88.5</text>
+<text x="610" y="1002" font-size="15" fill="#1f2937" xml:space="preserve">241.8</text>
+<text x="720" y="1002" font-size="15" fill="#1f2937" xml:space="preserve">3.92</text>
+<text x="860" y="1002" font-size="15" fill="#1f2937" xml:space="preserve">5.6</text>
+<text x="970" y="1002" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<rect x="1210" y="590" width="570" height="470" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1228" y="618" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">5. Capacity (capacity.json)</text>
+<text x="1230" y="644" font-size="15" fill="#4b5563" xml:space="preserve">20M daily users, 70% mobile, peak x3, 4 / 9 ms CPU per mobile / web</text>
+<text x="1230" y="665" font-size="15" fill="#4b5563" xml:space="preserve">screen, 60% target CPU.</text>
+<text x="1230" y="696" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1x: 24,653 screens/s at peak</text>
+<text x="1230" y="721" font-size="14" fill="#4b5563" xml:space="preserve">33 mobile + 20 web instances, 78,889 calls/s</text>
+<text x="1230" y="745" font-size="14" fill="#4b5563" xml:space="preserve">egress 98.7 MB/s (gateway shape 887.5)</text>
+<text x="1230" y="788" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">10x: 246,528 screens/s at peak</text>
+<text x="1230" y="813" font-size="14" fill="#4b5563" xml:space="preserve">325 mobile + 196 web instances, 788,889 calls/s</text>
+<text x="1230" y="837" font-size="14" fill="#4b5563" xml:space="preserve">egress 986.8 MB/s (gateway shape 8,875)</text>
+<text x="1230" y="880" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">100x: 2,465,278 screens/s at peak</text>
+<text x="1230" y="905" font-size="14" fill="#4b5563" xml:space="preserve">3241 mobile + 1954 web instances, 7,888,889 calls/s</text>
+<text x="1230" y="929" font-size="14" fill="#4b5563" xml:space="preserve">egress 9,868.1 MB/s (gateway shape 88,750)</text>
+<rect x="20" y="1086" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1116" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1099" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1116" font-size="18" fill="#4b5563" xml:space="preserve">BFF / good outcome</text>
+<rect x="392.6" y="1099" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="434.6" y="1116" font-size="18" fill="#4b5563" xml:space="preserve">unprotected</text>
+<rect x="574.5" y="1099" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="616.5" y="1116" font-size="18" fill="#4b5563" xml:space="preserve">failure or baseline cost</text>
+<rect x="851.7" y="1099" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="893.7" y="1116" font-size="18" fill="#4b5563" xml:space="preserve">gateway / naive</text>
+<rect x="1067.3" y="1099" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1109.3" y="1116" font-size="18" fill="#4b5563" xml:space="preserve">instance</text>
+</svg>
