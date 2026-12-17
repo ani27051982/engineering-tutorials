@@ -8,8 +8,8 @@ Rust and compare.
 | Section | What is inside | Organised by |
 |---|---|---|
 | [`dsa/`](dsa/) | 15 data structures and 74 algorithms in 15 categories | language, then `datastructures/<topic>/` or `algorithms/<category>/<algorithm>/` |
-| [`designpatterns/`](designpatterns/) | 12 GoF patterns and 5 microservices patterns | language, then category, then pattern |
-| [`system-design/`](system-design/) | 6 system-design patterns with diagrams and real-world examples | pattern (each uses the language that fits it) |
+| [`designpatterns/`](designpatterns/) | 23 GoF patterns and 27 microservices patterns | language, then category, then pattern |
+| [`system-design/`](system-design/) | 21 system-design patterns and case studies with diagrams and real-world examples | pattern (each uses the language that fits it) |
 | [`frontend/`](frontend/) | The same five-screen app in Angular 12 to 19, React 15 to 19 and Next.js 12 to 15, plus its API in NestJS 10 and 11 | framework, then version |
 
 Languages: **Java 21, Python 3, Node.js 22, Go, Rust, R**.
@@ -37,24 +37,36 @@ tutorials/
 │       └── tests/  (unit, integration, regression)
 ├── designpatterns/
 │   ├── README.md                     pattern catalogue
-│   ├── fixtures/regression/
+│   ├── contracts/                    one file per group of lessons: the exact behaviour of its fixtures
+│   ├── fixtures/regression/          golden cases shared by all six languages (42 files)
 │   └── java/ python/ nodejs/ go/ rust/ r/
-│       ├── creational/     singleton  factorymethod  builder  prototype
-│       ├── structural/     adapter  decorator  facade  proxy
-│       ├── behavioral/     strategy  observer  command  state
-│       ├── microservices/  apigateway  circuitbreaker  retry  saga  outbox
+│       ├── creational/     singleton  factorymethod  abstractfactory  builder  prototype
+│       ├── structural/     adapter  decorator  facade  proxy  bridge  composite  flyweight
+│       ├── behavioral/     strategy  observer  command  state  chainofresponsibility  iterator
+│       │                   mediator  memento  templatemethod  visitor  interpreter
+│       ├── microservices/  apigateway  servicediscovery  apicomposition  backendforfrontend  pubsub
+│       │                   circuitbreaker  retry  bulkhead  ratelimiter  timeout  fallback  healthcheck
+│       │                   saga  outbox  databaseperservice  cqrs  eventsourcing  idempotentconsumer
+│       │                   deadletterqueue  sidecar  stranglerfig  bluegreen  canary  featureflags
+│       │                   distributedtracing  logaggregation  correlationid
 │       └── tests/
 ├── system-design/
 │   ├── load-balancing/  (Go)        rate-limiting/  (Go)        url-shortener/  (Node.js)
-│   ├── caching/  (Python)           sharding/  (Python)         event-sourcing-cqrs/  (Java)
-│   └── tools/render_diagrams.py      regenerates every diagram image
+│   ├── unique-id-generator/  (Rust) caching/  (Python)          sharding/  (Python)
+│   ├── consistent-hashing/  (Go)    distributed-cache/  (Go)    distributed-kv-store/  (Rust)
+│   ├── leader-election/  (Go)       message-queue/  (Java)      event-sourcing-cqrs/  (Java)
+│   ├── notification-service/  (Python)  news-feed/  (Python)    search-autocomplete/  (Python)
+│   ├── web-crawler/  (Go)           chat-app/  (Node.js)        file-storage/  (Node.js)
+│   ├── video-streaming/  (Node.js)  ride-sharing/  (Java)       payment-system/  (Java)
+│   └── tools/render_diagrams.py      regenerates every diagram image (+ tools/diagrams/ modules)
 ├── frontend/
 │   ├── angular/v12 … v19   react/v15 … v19   nextjs/v12 … v15   nestjs/v10  v11
 │   ├── contracts/  shared/  fixtures/  e2e/  tools/    see frontend/README.md
 ├── tools/
 │   ├── generate_fixtures.py          writes every shared fixture file (DSA and design patterns)
 │   └── reference/                    reference implementations for the DSA catalogue:
-│                                     datastructures.py, algorithms_core.py, algorithms_more.py
+│                                     datastructures.py, algorithms_core.py, algorithms_more.py,
+│                                     and designpatterns_<group>.py for the newer design patterns
 ├── CONTRIBUTING.md                   the conventions every folder follows
 └── Makefile                          run everything from the root
 ```
@@ -93,17 +105,19 @@ when to use it" and the cost of each one.
 | Suite | What it proves |
 |---|---|
 | **Unit** | One topic on its own, including edge cases and error paths. |
-| **Integration** | Topics working together: graph BFS running on the tutorial queue, an API gateway calling a flaky service through retry and a circuit breaker (over real localhost HTTP in Java, Python, Node.js and Go), a saga that compensates through a facade, an outbox feeding an event bus. |
+| **Integration** | Topics working together: graph BFS running on the tutorial queue, an API gateway calling a flaky service through retry and a circuit breaker (over real localhost HTTP in Java, Python, Node.js and Go), a saga that compensates through a facade, an outbox feeding an event bus, a release pipeline through strangler fig, feature flag, canary and blue/green, one request traced and logged across three services. |
 | **Regression** | The shared JSON fixtures, which every language must match exactly, plus named tests for bugs that are easy to reintroduce (quick sort on sorted input, a circular queue that wraps and then grows, and so on). |
 
 The shared fixtures are the interesting part: plain reference implementations
 (`tools/generate_fixtures.py`, plus `tools/reference/datastructures.py`,
-`algorithms_core.py` and `algorithms_more.py` for the DSA catalogue) produce the
-expected results, `python3 tools/generate_fixtures.py` writes them to
+`algorithms_core.py` and `algorithms_more.py` for the DSA catalogue and
+`tools/reference/designpatterns_<group>.py` for the newer design patterns)
+produce the expected results, `python3 tools/generate_fixtures.py` writes them to
 `dsa/fixtures/regression/{datastructures,algorithms}/` and
 `designpatterns/fixtures/regression/`, and all six languages replay them. The
-contracts in [`dsa/contracts/`](dsa/contracts) spell out names, tie-breaks and
-error cases for every DSA fixture. If any language drifts from the others, its
+contracts in [`dsa/contracts/`](dsa/contracts) and
+[`designpatterns/contracts/`](designpatterns/contracts) spell out names,
+tie-breaks and error cases for the fixtures. If any language drifts from the others, its
 regression suite fails.
 
 ## Running the tests
@@ -135,7 +149,7 @@ make fixtures            # regenerate the shared fixtures after changing the ref
 | Python | Python 3.11+, `pip install pytest` | |
 | Node.js | Node 22 | no npm packages at all (`node:test`) |
 | Go | Go 1.22+ | standard library only |
-| Rust | stable toolchain | `serde_json` is a test-only dependency |
+| Rust | stable toolchain (1.82+) | `serde_json` is a test-only dependency |
 | R | R 4.x with `testthat`, `jsonlite`, `R6` | `install.packages(c("testthat", "jsonlite", "R6"))` |
 
 ## Continuous integration

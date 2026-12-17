@@ -1,6 +1,7 @@
 # Design patterns in R
 
-Classic GoF patterns and microservice resilience patterns, written in idiomatic R with
+Fifty patterns, twenty-three classic GoF patterns and twenty-seven microservice patterns
+(communication, resilience, data, deployment and observability), written in idiomatic R with
 [R6](https://r6.r-lib.org/) classes for stateful objects and plain functions (closures)
 everywhere else. Every pattern has its own folder with the code and a README; the same
 folder names exist in the Java, Python, Node.js, Go and Rust versions of this repo.
@@ -15,14 +16,21 @@ designpatterns/r/
 ├── creational/
 │   ├── singleton/             singleton.R      README.md
 │   ├── factorymethod/         factorymethod.R  README.md
+│   ├── abstractfactory/       abstractfactory.R  README.md
 │   ├── builder/               builder.R        README.md
 │   └── prototype/             prototype.R      README.md
 ├── structural/
-│   ├── adapter/  decorator/  facade/  proxy/
+│   ├── adapter/  decorator/  facade/  proxy/  bridge/  composite/  flyweight/
 ├── behavioral/
 │   ├── strategy/  observer/  command/  state/
+│   ├── chainofresponsibility/  iterator/  mediator/  memento/
+│   ├── templatemethod/  visitor/  interpreter/
 ├── microservices/
-│   ├── apigateway/  circuitbreaker/  retry/  saga/  outbox/
+│   ├── apigateway/  servicediscovery/  apicomposition/  backendforfrontend/  pubsub/
+│   ├── circuitbreaker/  retry/  bulkhead/  ratelimiter/  timeout/  fallback/  healthcheck/
+│   ├── saga/  outbox/  databaseperservice/  cqrs/  eventsourcing/  idempotentconsumer/  deadletterqueue/
+│   ├── sidecar/  stranglerfig/  bluegreen/  canary/  featureflags/
+│   ├── distributedtracing/  logaggregation/  correlationid/
 └── tests/
     ├── unit/                  test-<topic>.R, one per pattern
     ├── integration/           several patterns working together
@@ -53,7 +61,7 @@ make test               # all three
 ```
 
 or directly `Rscript run_tests.R unit`. Each run prints a summary such as
-`[unit] 106 tests, 286 expectations, 0 failed, 0 errored, 0 skipped, 0 warnings` and exits non-zero
+`[unit] 392 tests, 1276 expectations, 0 failed, 0 errored, 0 skipped, 0 warnings` and exits non-zero
 on any failure, error or warning, so `make` stops.
 
 To play with the code interactively:
@@ -95,8 +103,17 @@ so JSON arrays stay lists and `null` stays `NULL`.
 * **No threads, no HTTP server.** R runs R code on one thread, so the singleton needs no
   lock (parallel workers are separate processes). Base R has no HTTP server, so the API
   gateway is tested in-process only; the other languages add a localhost HTTP test.
-* **Time is injected.** Circuit breaker and caching proxy take a `clock()` function,
-  retry takes `sleep(ms)`; no test sleeps.
+* **Time is injected.** Circuit breaker, caching proxy and the other time-based
+  microservice lessons (rate limiter, timeout, health check, service discovery, pub/sub,
+  ...) take a `clock()` function, retry takes `sleep(ms)`; no test sleeps.
+* **Load order matters for a few files.** `sidecar.R`, `stranglerfig.R`, `bluegreen.R`
+  and `canary.R` use `http_response()` (and `stranglerfig.R` also `prefix_matches()`)
+  from `apigateway.R`, and `featureflags.R` uses `stable_bucket()` from `canary.R`;
+  `load_all.R` sources them in that order.
+* **Reserved words and strings.** `next` is reserved, so iterators use `next_item()`.
+  Sorting that must match the other languages uses `sort(method = "radix")` (byte order,
+  not the locale's), and validators anchor regular expressions with `\z` because PCRE's
+  `$` also matches before a final newline.
 
 ## Topics
 
@@ -104,21 +121,54 @@ so JSON arrays stay lists and `null` stays `NULL`.
 |---|---|---|---|
 | Creational | [Singleton](creational/singleton/README.md) | `singleton.R` | One `AppConfig` per process, lazy, test-only reset |
 | Creational | [Factory Method](creational/factorymethod/README.md) | `factorymethod.R` | Notifier by channel name; registry of constructors |
+| Creational | [Abstract Factory](creational/abstractfactory/README.md) | `abstractfactory.R` | `factory_for(theme)` returns a family whose widgets always match |
 | Creational | [Builder](creational/builder/README.md) | `builder.R` | Fluent `HttpRequestBuilder`, validation in `build()` |
 | Creational | [Prototype](creational/prototype/README.md) | `prototype.R` | Deep-copying documents; prototype registry |
 | Structural | [Adapter](structural/adapter/README.md) | `adapter.R` | Fahrenheit legacy sensor behind a Celsius interface |
 | Structural | [Decorator](structural/decorator/README.md) | `decorator.R` | Coffee add-ons that wrap a beverage |
 | Structural | [Facade](structural/facade/README.md) | `facade.R` | `place_order()` over inventory, payment, shipping |
 | Structural | [Proxy](structural/proxy/README.md) | `proxy.R` | Caching and access-control proxies |
+| Structural | [Bridge](structural/bridge/README.md) | `bridge.R` | Remotes over any `Device` (`Tv`, `Radio`) |
+| Structural | [Composite](structural/composite/README.md) | `composite.R` | `File` and `Directory` behind one `Node` class |
+| Structural | [Flyweight](structural/flyweight/README.md) | `flyweight.R` | `TreeFactory` shares `TreeType` objects; memory estimate |
 | Behavioral | [Strategy](behavioral/strategy/README.md) | `strategy.R` | Pricing rules as closures |
 | Behavioral | [Observer](behavioral/observer/README.md) | `observer.R` | In-process `EventBus` |
 | Behavioral | [Command](behavioral/command/README.md) | `command.R` | Editor commands with undo/redo |
 | Behavioral | [State](behavioral/state/README.md) | `state.R` | Order lifecycle, one class per state |
+| Behavioral | [Chain of Responsibility](behavioral/chainofresponsibility/README.md) | `chainofresponsibility.R` | Expense approval chain with the path walked |
+| Behavioral | [Iterator](behavioral/iterator/README.md) | `iterator.R` | Playlist iterators and a lazily paged API |
+| Behavioral | [Mediator](behavioral/mediator/README.md) | `mediator.R` | Chat room routing every message |
+| Behavioral | [Memento](behavioral/memento/README.md) | `memento.R` | Editor snapshots sealed with a key, bounded `History` |
+| Behavioral | [Template Method](behavioral/templatemethod/README.md) | `templatemethod.R` | `DataExporter$export()` fixes the steps; CSV and Markdown fill them in |
+| Behavioral | [Visitor](behavioral/visitor/README.md) | `visitor.R` | Tax, shipping and weight visitors over a cart |
+| Behavioral | [Interpreter](behavioral/interpreter/README.md) | `interpreter.R` | Arithmetic rules: tokenizer, parser, R6 expression tree |
 | Microservices | [API Gateway](microservices/apigateway/README.md) | `apigateway.R` | Longest-prefix routing, request ids, error mapping |
+| Microservices | [Service Discovery](microservices/servicediscovery/README.md) | `servicediscovery.R` | Registry, heartbeats + TTL, round-robin client |
+| Microservices | [API Composition](microservices/apicomposition/README.md) | `apicomposition.R` | Required/optional parts, partial responses |
+| Microservices | [Backend for Frontend](microservices/backendforfrontend/README.md) | `backendforfrontend.R` | Mobile vs web shaping of one catalog |
+| Microservices | [Publish-Subscribe](microservices/pubsub/README.md) | `pubsub.R` | Topics, wildcards, per-subscription queues, ack, redelivery |
 | Microservices | [Circuit Breaker](microservices/circuitbreaker/README.md) | `circuitbreaker.R` | CLOSED / OPEN / HALF_OPEN with injected clock |
 | Microservices | [Retry](microservices/retry/README.md) | `retry.R` | Capped exponential backoff, injected sleeper and jitter |
+| Microservices | [Bulkhead](microservices/bulkhead/README.md) | `bulkhead.R` | One pool of slots + FIFO queue per dependency, registry |
+| Microservices | [Rate Limiter](microservices/ratelimiter/README.md) | `ratelimiter.R` | Token bucket per API key, milli-tokens, overrides |
+| Microservices | [Timeout](microservices/timeout/README.md) | `timeout.R` | Time limiter and deadline propagation on a manual clock |
+| Microservices | [Fallback](microservices/fallback/README.md) | `fallback.R` | Primary → last known good → static default |
+| Microservices | [Health Check](microservices/healthcheck/README.md) | `healthcheck.R` | Liveness vs readiness, UP / DEGRADED / DOWN, TTL cache |
 | Microservices | [Saga](microservices/saga/README.md) | `saga.R` | Orchestrated steps with reverse compensation |
 | Microservices | [Outbox](microservices/outbox/README.md) | `outbox.R` | Atomic write + relay + idempotent consumer |
+| Microservices | [Database per Service](microservices/databaseperservice/README.md) | `databaseperservice.R` | Private stores; credit checked through the owner's API |
+| Microservices | [CQRS](microservices/cqrs/README.md) | `cqrs.R` | Write model, events, projected list view |
+| Microservices | [Event Sourcing](microservices/eventsourcing/README.md) | `eventsourcing.R` | Replayed bank account, optimistic concurrency |
+| Microservices | [Idempotent Consumer](microservices/idempotentconsumer/README.md) | `idempotentconsumer.R` | Id recorded with the effect, retention window |
+| Microservices | [Dead Letter Queue](microservices/deadletterqueue/README.md) | `deadletterqueue.R` | Bounded retries at the tail, DLQ, redrive |
+| Microservices | [Sidecar](microservices/sidecar/README.md) | `sidecar.R` | Auth, request ids, one GET retry and metrics in a proxy next to the app |
+| Microservices | [Strangler Fig](microservices/stranglerfig/README.md) | `stranglerfig.R` | Route-by-route migration with shadow mode and rollback |
+| Microservices | [Blue/Green](microservices/bluegreen/README.md) | `bluegreen.R` | Idle-side deploy, health check, atomic switch, instant rollback |
+| Microservices | [Canary](microservices/canary/README.md) | `canary.R` | FNV-1a buckets without 2^53 or `bitwXor` traps, staged rollout, auto rollback |
+| Microservices | [Feature Flags](microservices/featureflags/README.md) | `featureflags.R` | Fixed rule order, kill switch, percentage rollout, reasons |
+| Microservices | [Distributed Tracing](microservices/distributedtracing/README.md) | `distributedtracing.R` | Spans, W3C traceparent, trace tree and critical path |
+| Microservices | [Log Aggregation](microservices/logaggregation/README.md) | `logaggregation.R` | JSON + key=value lines into one record, dropped-line count, queries |
+| Microservices | [Correlation ID](microservices/correlationid/README.md) | `correlationid.R` | Validated X-Correlation-ID in every log line, call and response |
 
 ## Integration tests
 
@@ -130,3 +180,41 @@ so JSON arrays stay lists and `null` stays `NULL`.
 | `test-command-state.R` | Commands driving the order state machine, with undo/redo |
 | `test-coffee-shop-flow.R` | Decorator + Strategy (from the Singleton config) + Factory Method + Builder |
 | `test-gateway-proxy-adapter.R` | Gateway → caching / access-control proxies, and an adapted sensor (stands in for the HTTP test) |
+| `test-themed-file-browser.R` | Composite tree rendered by Abstract Factory widgets; an EventBus event switches the theme (an unknown theme error reaches the publisher) |
+| `test-remote-events.R` | Bridge remotes publish device status on the EventBus |
+| `test-forest-map.R` | Flyweight forests share one TreeFactory; exported as a Composite file tree |
+| `test-chain-iterator.R` | Approval chain walked with `ForwardIterator` / `FilterIterator` |
+| `test-chat-memento.R` | Chat drafts with undo (memento) sent through the `ChatRoom`; rejected sends restore the draft |
+| `test-memento-command.R` | `CommandHistory` driving snapshot-based commands on the memento `Editor` |
+| `test-cart-report-export.R` | Visitor tax and shipping per item exported as CSV and Markdown by the Template Method exporters |
+| `test-expression-rules.R` | Interpreter rules as Strategy closures, and per-kind shipping rules in a new Visitor |
+| `test-resilience-request-path.R` | Rate limiter → bulkhead → timeout (deadline) → fallback; saturated bulkhead makes readiness DEGRADED |
+| `test-fallback-circuitbreaker.R` | Fallback over retry → circuit breaker; the open breaker is a DEGRADED health component |
+| `test-order-flow-data-patterns.R` | Database per service → event sourcing → DLQ → idempotent consumer → CQRS view, with a duplicate and a poison message |
+| `test-outbox-dead-letter-queue.R` | Outbox relay → work queue with DLQ → idempotent consumer, with a lost ack and a blocked customer |
+| `test-bff-discovery-composition.R` | Gateway → mobile BFF → service discovery → API composition, `order.viewed` through pub/sub (in process) |
+| `test-release-pipeline.R` | Strangler fig → sidecar → feature flag → canary (automatic rollback, then 1..100 %) → blue/green cut-over and rollback |
+| `test-strangler-gateway-breaker.R` | Gateway → strangler router → circuit breaker: 502, 503 while open, rollback to legacy, re-migrate |
+| `test-observability-stack.R` | Correlation id + tracing + log aggregation across gateway → orders → payments |
+| `test-saga-observability.R` | Saga steps and compensations traced and logged with one correlation id |
+
+## Regression tests
+
+Every case in the 42 shared fixture files is replayed:
+
+* `test-fixture-<name>.R`, one file per fixture, for the original nine (decorator,
+  strategy, observer, command, state, apigateway, circuitbreaker, retry, saga) and for
+  abstractfactory, bridge, composite, flyweight, chainofresponsibility, iterator,
+  mediator, memento, templatemethod, visitor, interpreter, bulkhead, ratelimiter,
+  timeout, fallback, healthcheck, servicediscovery, apicomposition, backendforfrontend,
+  pubsub, distributedtracing, logaggregation and correlationid;
+* `test-fixture-microservices-data.R` (databaseperservice, cqrs, eventsourcing,
+  idempotentconsumer, deadletterqueue) and `test-fixture-deployment.R` (sidecar,
+  stranglerfig, bluegreen, canary, featureflags), one file per group.
+
+Named bug tests: `test-named-bugs.R` for the original lessons, then
+`test-named-bugs-gof1.R` (including the R-only bug "`paste0('dir/', character())`
+returned `'dir/'`"), `test-named-bugs-gof2.R`, `test-named-bugs-gof3.R`,
+`test-named-bugs-resilience.R`, `test-named-bugs-microservices-data.R`,
+`test-named-bugs-communication.R`, `test-named-bugs-deployment.R` and
+`test-observability-bugs.R`.

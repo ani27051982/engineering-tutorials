@@ -11,6 +11,10 @@ on:
       - ".github/workflows/go.yml"
       - "system-design/load-balancing/**"
       - "system-design/rate-limiting/**"
+      - "system-design/consistent-hashing/**"
+      - "system-design/distributed-cache/**"
+      - "system-design/leader-election/**"
+      - "system-design/web-crawler/**"
   pull_request:
     paths:
       - "dsa/go/**"
@@ -20,6 +24,10 @@ on:
       - ".github/workflows/go.yml"
       - "system-design/load-balancing/**"
       - "system-design/rate-limiting/**"
+      - "system-design/consistent-hashing/**"
+      - "system-design/distributed-cache/**"
+      - "system-design/leader-election/**"
+      - "system-design/web-crawler/**"
   workflow_dispatch:
 
 permissions:
@@ -37,6 +45,10 @@ jobs:
           - designpatterns/go
           - system-design/load-balancing
           - system-design/rate-limiting
+          - system-design/consistent-hashing
+          - system-design/distributed-cache
+          - system-design/leader-election
+          - system-design/web-crawler
     defaults:
       run:
         working-directory: ${{ matrix.project }}

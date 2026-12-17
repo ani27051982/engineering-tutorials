@@ -22,6 +22,7 @@ tutorials/
 │   │   ├── Makefile                       same four targets everywhere
 │   │   └── README.md
 ├── designpatterns/
+│   ├── contracts/*.md                    exact behaviour of every design-pattern fixture, one file per group
 │   ├── fixtures/regression/*.json
 │   └── java/ python/ nodejs/ go/ rust/ r/
 │       ├── creational/<pattern>/  structural/<pattern>/  behavioral/<pattern>/  microservices/<pattern>/
@@ -29,7 +30,8 @@ tutorials/
 ├── system-design/<pattern>/               one folder per pattern, language chosen per pattern
 └── tools/
     ├── generate_fixtures.py               writes every fixture file (python3 tools/generate_fixtures.py)
-    └── reference/*.py                     reference implementations for the DSA catalogue
+    └── reference/*.py                     reference implementations for the DSA catalogue and the
+                                           newer design-pattern groups (designpatterns_<group>.py)
 ```
 
 Folder names are lower case with no separators and are **identical in every
@@ -55,10 +57,10 @@ language**, so `dsa/go/datastructures/linkedlist` and
 | `dsa/*/algorithms/stringmatching` | `naive`, `kmp`, `rabinkarp`, `zalgorithm`, `manacher` |
 | `dsa/*/algorithms/bitmanipulation` | `countsetbits`, `poweroftwo`, `singlenumber`, `bitmasksubsets` |
 | `dsa/*/algorithms/math` | `gcdlcm`, `sieve`, `fastpower`, `modularinverse` |
-| `designpatterns/*/creational` | `singleton`, `factorymethod`, `builder`, `prototype` |
-| `designpatterns/*/structural` | `adapter`, `decorator`, `facade`, `proxy` |
-| `designpatterns/*/behavioral` | `strategy`, `observer`, `command`, `state` |
-| `designpatterns/*/microservices` | `apigateway`, `circuitbreaker`, `retry`, `saga`, `outbox` |
+| `designpatterns/*/creational` | `singleton`, `factorymethod`, `abstractfactory`, `builder`, `prototype` |
+| `designpatterns/*/structural` | `adapter`, `decorator`, `facade`, `proxy`, `bridge`, `composite`, `flyweight` |
+| `designpatterns/*/behavioral` | `strategy`, `observer`, `command`, `state`, `chainofresponsibility`, `iterator`, `mediator`, `memento`, `templatemethod`, `visitor`, `interpreter` |
+| `designpatterns/*/microservices` | communication: `apigateway`, `servicediscovery`, `apicomposition`, `backendforfrontend`, `pubsub`; resilience: `circuitbreaker`, `retry`, `bulkhead`, `ratelimiter`, `timeout`, `fallback`, `healthcheck`; data: `saga`, `outbox`, `databaseperservice`, `cqrs`, `eventsourcing`, `idempotentconsumer`, `deadletterqueue`; deployment: `sidecar`, `stranglerfig`, `bluegreen`, `canary`, `featureflags`; observability: `distributedtracing`, `logaggregation`, `correlationid` |
 
 ## 2. Every language folder has the same Makefile targets
 
@@ -114,7 +116,25 @@ holds the original reference implementations and merges in the modules in
 contract in `dsa/contracts/` (`datastructures.md`, `algorithms-core.md`,
 `algorithms-more.md`) that states names, input shapes, tie-breaks and which
 inputs are errors; when a contract and the generated fixture disagree, the
-fixture wins. To add or change a case:
+fixture wins.
+
+The design-pattern fixtures work the same way. The original nine
+(`decorator`, `strategy`, `observer`, `command`, `state`, `apigateway`,
+`circuitbreaker`, `retry`, `saga`) come from `tools/generate_fixtures.py`
+itself. Every later group of lessons has a module
+`tools/reference/designpatterns_<group>.py`, picked up automatically, and a
+contract `designpatterns/contracts/<group>.md`: `gof1` (abstract factory,
+bridge, composite, flyweight), `gof2` (chain of responsibility, iterator,
+mediator, memento), `gof3` (template method, visitor, interpreter),
+`microservices_resilience`, `microservices_data`,
+`microservices_communication`, `microservices_deployment` and
+`microservices_observability`. A group module may only add fixtures, never
+change an existing one. The microservice lessons are in-process and
+deterministic (clocks and sleepers are injected); `canary` and `featureflags`
+share one FNV-1a 32-bit stable hash, specified with known values in
+`designpatterns/contracts/microservices_deployment.md`.
+
+To add or change a case:
 
 1. edit the reference (and the contract if the behaviour changes);
 2. run `python3 tools/generate_fixtures.py` (or `make fixtures` from the root);

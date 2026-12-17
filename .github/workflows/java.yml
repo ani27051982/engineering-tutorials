@@ -10,6 +10,9 @@ on:
       - "designpatterns/fixtures/**"
       - ".github/workflows/java.yml"
       - "system-design/event-sourcing-cqrs/**"
+      - "system-design/message-queue/**"
+      - "system-design/ride-sharing/**"
+      - "system-design/payment-system/**"
   pull_request:
     paths:
       - "dsa/java/**"
@@ -18,6 +21,9 @@ on:
       - "designpatterns/fixtures/**"
       - ".github/workflows/java.yml"
       - "system-design/event-sourcing-cqrs/**"
+      - "system-design/message-queue/**"
+      - "system-design/ride-sharing/**"
+      - "system-design/payment-system/**"
   workflow_dispatch:
 
 permissions:
@@ -34,6 +40,9 @@ jobs:
           - dsa/java
           - designpatterns/java
           - system-design/event-sourcing-cqrs
+          - system-design/message-queue
+          - system-design/ride-sharing
+          - system-design/payment-system
     defaults:
       run:
         working-directory: ${{ matrix.project }}

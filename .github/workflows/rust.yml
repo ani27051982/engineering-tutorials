@@ -9,6 +9,8 @@ on:
       - "dsa/fixtures/**"
       - "designpatterns/fixtures/**"
       - ".github/workflows/rust.yml"
+      - "system-design/unique-id-generator/**"
+      - "system-design/distributed-kv-store/**"
   pull_request:
     paths:
       - "dsa/rust/**"
@@ -16,6 +18,8 @@ on:
       - "dsa/fixtures/**"
       - "designpatterns/fixtures/**"
       - ".github/workflows/rust.yml"
+      - "system-design/unique-id-generator/**"
+      - "system-design/distributed-kv-store/**"
   workflow_dispatch:
 
 permissions:
@@ -31,6 +35,8 @@ jobs:
         project:
           - dsa/rust
           - designpatterns/rust
+          - system-design/unique-id-generator
+          - system-design/distributed-kv-store
     defaults:
       run:
         working-directory: ${{ matrix.project }}

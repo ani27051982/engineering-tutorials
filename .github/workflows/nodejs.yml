@@ -10,6 +10,9 @@ on:
       - "designpatterns/fixtures/**"
       - ".github/workflows/nodejs.yml"
       - "system-design/url-shortener/**"
+      - "system-design/chat-app/**"
+      - "system-design/video-streaming/**"
+      - "system-design/file-storage/**"
   pull_request:
     paths:
       - "dsa/nodejs/**"
@@ -18,6 +21,9 @@ on:
       - "designpatterns/fixtures/**"
       - ".github/workflows/nodejs.yml"
       - "system-design/url-shortener/**"
+      - "system-design/chat-app/**"
+      - "system-design/video-streaming/**"
+      - "system-design/file-storage/**"
   workflow_dispatch:
 
 permissions:
@@ -34,6 +40,9 @@ jobs:
           - dsa/nodejs
           - designpatterns/nodejs
           - system-design/url-shortener
+          - system-design/chat-app
+          - system-design/video-streaming
+          - system-design/file-storage
     defaults:
       run:
         working-directory: ${{ matrix.project }}
