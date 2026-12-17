@@ -13,8 +13,9 @@ export interface JsonLogLine {
  * A `ConsoleLogger` in Nest 11's JSON mode that also keeps a copy of the
  * last line it printed, so the demo endpoint can show what was written.
  *
- * It reuses the logger's own protected helpers rather than rebuilding the
- * line, so what it returns is byte for byte what went to stdout.
+ * It keeps the very object the logger built for the line, instead of building
+ * a second one: two builds can land on different milliseconds, and then the
+ * copy's timestamp would not match what went to stdout.
  */
 export class CapturingJsonLogger extends ConsoleLogger {
   /** The last JSON line printed (without the newline). */
@@ -24,8 +25,10 @@ export class CapturingJsonLogger extends ConsoleLogger {
     super(context, { json: true, colors: false });
   }
 
-  protected printAsJson(message: unknown, options: { context: string; logLevel: LogLevel; writeStreamType?: 'stdout' | 'stderr'; errorStack?: unknown }): void {
-    this.lastLine = this.stringifyJsonLogObject(this.getJsonLogObject(message, options));
-    super.printAsJson(message, options);
+  protected getJsonLogObject(message: unknown, options: Parameters<ConsoleLogger['getJsonLogObject']>[1]) {
+    const logObject = super.getJsonLogObject(message, options);
+    // printAsJson stringifies this same object right after this call.
+    this.lastLine = this.stringifyJsonLogObject(logObject);
+    return logObject;
   }
 }
