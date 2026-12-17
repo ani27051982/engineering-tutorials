@@ -1,0 +1,232 @@
+{
+  "cases": [
+    {
+      "name": "duplicate delivery is skipped",
+      "retention_ms": 60000,
+      "ops": [
+        [
+          "handle",
+          "m1",
+          "acct-1:500"
+        ],
+        [
+          "handle",
+          "m1",
+          "acct-1:500"
+        ],
+        [
+          "handle",
+          "m2",
+          "acct-1:250"
+        ],
+        [
+          "balance",
+          "acct-1"
+        ],
+        [
+          "duplicates"
+        ],
+        [
+          "remembered"
+        ]
+      ],
+      "expected": [
+        true,
+        false,
+        true,
+        750,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "failed effect is rolled back and the redelivery is processed",
+      "retention_ms": 60000,
+      "ops": [
+        [
+          "handle",
+          "m1",
+          "a:500"
+        ],
+        [
+          "fail_next"
+        ],
+        [
+          "handle",
+          "m2",
+          "a:300"
+        ],
+        [
+          "balance",
+          "a"
+        ],
+        [
+          "remembered"
+        ],
+        [
+          "handle",
+          "m2",
+          "a:300"
+        ],
+        [
+          "balance",
+          "a"
+        ],
+        [
+          "handle",
+          "m2",
+          "a:300"
+        ],
+        [
+          "duplicates"
+        ]
+      ],
+      "expected": [
+        true,
+        null,
+        "error",
+        500,
+        1,
+        true,
+        800,
+        false,
+        1
+      ]
+    },
+    {
+      "name": "invalid message is never recorded",
+      "retention_ms": 60000,
+      "ops": [
+        [
+          "handle",
+          "m1",
+          "a:0"
+        ],
+        [
+          "handle",
+          "m1",
+          "a:0"
+        ],
+        [
+          "remembered"
+        ],
+        [
+          "balance",
+          "a"
+        ],
+        [
+          "duplicates"
+        ]
+      ],
+      "expected": [
+        "error",
+        "error",
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "ids are forgotten after the retention window",
+      "retention_ms": 1000,
+      "ops": [
+        [
+          "handle",
+          "m1",
+          "a:100"
+        ],
+        [
+          "advance",
+          999
+        ],
+        [
+          "handle",
+          "m1",
+          "a:100"
+        ],
+        [
+          "advance",
+          1
+        ],
+        [
+          "remembered"
+        ],
+        [
+          "handle",
+          "m1",
+          "a:100"
+        ],
+        [
+          "balance",
+          "a"
+        ]
+      ],
+      "expected": [
+        true,
+        null,
+        false,
+        null,
+        0,
+        true,
+        200
+      ]
+    },
+    {
+      "name": "retention keeps memory bounded",
+      "retention_ms": 100,
+      "ops": [
+        [
+          "handle",
+          "m1",
+          "a:1"
+        ],
+        [
+          "advance",
+          50
+        ],
+        [
+          "handle",
+          "m2",
+          "b:2"
+        ],
+        [
+          "remembered"
+        ],
+        [
+          "advance",
+          50
+        ],
+        [
+          "remembered"
+        ],
+        [
+          "advance",
+          50
+        ],
+        [
+          "remembered"
+        ],
+        [
+          "balance",
+          "a"
+        ],
+        [
+          "balance",
+          "b"
+        ]
+      ],
+      "expected": [
+        true,
+        null,
+        true,
+        2,
+        null,
+        1,
+        null,
+        0,
+        1,
+        2
+      ]
+    }
+  ]
+}

@@ -44,6 +44,11 @@ DESIGN_PATTERN_FILES <- c(
   "microservices/timeout/timeout.R",
   "microservices/fallback/fallback.R",
   "microservices/healthcheck/healthcheck.R"
+  "microservices/databaseperservice/databaseperservice.R",
+  "microservices/cqrs/cqrs.R",
+  "microservices/eventsourcing/eventsourcing.R",
+  "microservices/idempotentconsumer/idempotentconsumer.R",
+  "microservices/deadletterqueue/deadletterqueue.R"
 )
 
 # Folder containing this file. source() keeps the file name in a local

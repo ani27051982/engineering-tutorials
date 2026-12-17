@@ -1,0 +1,366 @@
+{
+  "cases": [
+    {
+      "name": "read side is stale until projected",
+      "ops": [
+        [
+          "create_product",
+          "p1",
+          "Mug",
+          "kitchen",
+          1200
+        ],
+        [
+          "list_category",
+          "kitchen"
+        ],
+        [
+          "lag"
+        ],
+        [
+          "project"
+        ],
+        [
+          "list_category",
+          "kitchen"
+        ],
+        [
+          "lag"
+        ]
+      ],
+      "expected": [
+        null,
+        [],
+        1,
+        1,
+        [
+          {
+            "sku": "p1",
+            "name": "Mug",
+            "price_cents": 1200,
+            "in_stock": false
+          }
+        ],
+        0
+      ]
+    },
+    {
+      "name": "price and stock changes reach the view on the next projection",
+      "ops": [
+        [
+          "create_product",
+          "p1",
+          "Mug",
+          "kitchen",
+          1200
+        ],
+        [
+          "project"
+        ],
+        [
+          "adjust_stock",
+          "p1",
+          5
+        ],
+        [
+          "change_price",
+          "p1",
+          999
+        ],
+        [
+          "list_category",
+          "kitchen"
+        ],
+        [
+          "lag"
+        ],
+        [
+          "project"
+        ],
+        [
+          "list_category",
+          "kitchen"
+        ],
+        [
+          "adjust_stock",
+          "p1",
+          -5
+        ],
+        [
+          "project"
+        ],
+        [
+          "list_category",
+          "kitchen"
+        ]
+      ],
+      "expected": [
+        null,
+        1,
+        null,
+        null,
+        [
+          {
+            "sku": "p1",
+            "name": "Mug",
+            "price_cents": 1200,
+            "in_stock": false
+          }
+        ],
+        2,
+        2,
+        [
+          {
+            "sku": "p1",
+            "name": "Mug",
+            "price_cents": 999,
+            "in_stock": true
+          }
+        ],
+        null,
+        1,
+        [
+          {
+            "sku": "p1",
+            "name": "Mug",
+            "price_cents": 999,
+            "in_stock": false
+          }
+        ]
+      ]
+    },
+    {
+      "name": "commands are validated by the write model",
+      "ops": [
+        [
+          "create_product",
+          "p1",
+          "Mug",
+          "kitchen",
+          0
+        ],
+        [
+          "create_product",
+          "p1",
+          "Mug",
+          "kitchen",
+          1200
+        ],
+        [
+          "create_product",
+          "p1",
+          "Cup",
+          "kitchen",
+          100
+        ],
+        [
+          "create_product",
+          "p2",
+          "",
+          "kitchen",
+          100
+        ],
+        [
+          "create_product",
+          "p3",
+          "Cup",
+          "",
+          100
+        ],
+        [
+          "change_price",
+          "p9",
+          100
+        ],
+        [
+          "change_price",
+          "p1",
+          -1
+        ],
+        [
+          "adjust_stock",
+          "p1",
+          -1
+        ],
+        [
+          "adjust_stock",
+          "p1",
+          0
+        ],
+        [
+          "adjust_stock",
+          "p9",
+          1
+        ],
+        [
+          "lag"
+        ],
+        [
+          "project"
+        ]
+      ],
+      "expected": [
+        "error",
+        null,
+        "error",
+        "error",
+        "error",
+        "error",
+        "error",
+        "error",
+        "error",
+        "error",
+        1,
+        1
+      ]
+    },
+    {
+      "name": "rows are grouped by category and sorted by sku",
+      "ops": [
+        [
+          "create_product",
+          "b2",
+          "Pan",
+          "kitchen",
+          2500
+        ],
+        [
+          "create_product",
+          "a1",
+          "Lamp",
+          "living",
+          4000
+        ],
+        [
+          "create_product",
+          "a3",
+          "Bowl",
+          "kitchen",
+          800
+        ],
+        [
+          "adjust_stock",
+          "a3",
+          2
+        ],
+        [
+          "project"
+        ],
+        [
+          "categories"
+        ],
+        [
+          "list_category",
+          "kitchen"
+        ],
+        [
+          "list_category",
+          "living"
+        ],
+        [
+          "list_category",
+          "garden"
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        4,
+        [
+          "kitchen",
+          "living"
+        ],
+        [
+          {
+            "sku": "a3",
+            "name": "Bowl",
+            "price_cents": 800,
+            "in_stock": true
+          },
+          {
+            "sku": "b2",
+            "name": "Pan",
+            "price_cents": 2500,
+            "in_stock": false
+          }
+        ],
+        [
+          {
+            "sku": "a1",
+            "name": "Lamp",
+            "price_cents": 4000,
+            "in_stock": false
+          }
+        ],
+        []
+      ]
+    },
+    {
+      "name": "projecting twice applies each event once",
+      "ops": [
+        [
+          "create_product",
+          "p1",
+          "Mug",
+          "kitchen",
+          1200
+        ],
+        [
+          "adjust_stock",
+          "p1",
+          3
+        ],
+        [
+          "project"
+        ],
+        [
+          "project"
+        ],
+        [
+          "adjust_stock",
+          "p1",
+          -3
+        ],
+        [
+          "adjust_stock",
+          "p1",
+          1
+        ],
+        [
+          "lag"
+        ],
+        [
+          "project"
+        ],
+        [
+          "lag"
+        ],
+        [
+          "list_category",
+          "kitchen"
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        2,
+        0,
+        null,
+        null,
+        2,
+        2,
+        0,
+        [
+          {
+            "sku": "p1",
+            "name": "Mug",
+            "price_cents": 1200,
+            "in_stock": true
+          }
+        ]
+      ]
+    }
+  ]
+}

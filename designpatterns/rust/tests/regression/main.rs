@@ -8,6 +8,9 @@
 //!   `resilience_bugs.rs` holds their named bug regressions.
 //! * `named_bugs.rs` holds one test per easy-to-reintroduce bug; each test
 //!   name says which bug it guards against.
+//! * `microservices_data_fixtures.rs` and `microservices_data_bugs.rs` do the
+//!   same for the microservices data patterns (database per service, CQRS,
+//!   event sourcing, idempotent consumer, dead letter queue).
 //!
 //! Run with `make test-regression` (`cargo test --test regression`).
 
@@ -19,6 +22,8 @@ mod gof2_fixtures;
 mod gof2_named_bugs;
 mod gof3_fixture_cases;
 mod gof3_named_bugs;
+mod microservices_data_bugs;
+mod microservices_data_fixtures;
 mod named_bugs;
 mod resilience_bugs;
 mod resilience_fixtures;

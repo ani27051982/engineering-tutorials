@@ -14,6 +14,8 @@
 //! | `themed_file_browser.rs` | composite + abstract factory + observer |
 //! | `remote_events.rs` | bridge + observer |
 //! | `forest_map.rs` | flyweight + composite |
+//! | `order_flow_data_patterns.rs` | database per service → event sourcing → dead letter queue → idempotent consumer → CQRS view |
+//! | `outbox_dead_letter_queue.rs` | outbox relay → work queue with dead letter queue → idempotent consumer |
 //!
 //! Run with `make test-integration` (`cargo test --test integration`).
 //! There is no localhost-HTTP test in Rust: the standard library has no HTTP
@@ -30,6 +32,8 @@ mod fallback_breaker;
 mod gateway_resilience;
 mod memento_command;
 mod order_flow;
+mod order_flow_data_patterns;
+mod outbox_dead_letter_queue;
 mod outbox_observer;
 mod remote_events;
 mod resilience_path;

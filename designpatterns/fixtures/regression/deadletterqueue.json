@@ -1,0 +1,335 @@
+{
+  "invalid_max_attempts": [
+    0,
+    -1
+  ],
+  "cases": [
+    {
+      "name": "poison message is dead-lettered and later messages still flow",
+      "max_attempts": 3,
+      "ops": [
+        [
+          "publish",
+          "m1",
+          "hello"
+        ],
+        [
+          "publish",
+          "m2",
+          "poison"
+        ],
+        [
+          "publish",
+          "m3",
+          "world"
+        ],
+        [
+          "drain"
+        ],
+        [
+          "dead_letters"
+        ],
+        [
+          "processed"
+        ],
+        [
+          "depth"
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        [
+          {
+            "id": "m1",
+            "outcome": "acked",
+            "attempt": 1
+          },
+          {
+            "id": "m2",
+            "outcome": "retried",
+            "attempt": 1
+          },
+          {
+            "id": "m3",
+            "outcome": "acked",
+            "attempt": 1
+          },
+          {
+            "id": "m2",
+            "outcome": "retried",
+            "attempt": 2
+          },
+          {
+            "id": "m2",
+            "outcome": "dead_lettered",
+            "attempt": 3
+          }
+        ],
+        [
+          {
+            "id": "m2",
+            "body": "poison",
+            "reason": "cannot process poison",
+            "attempts": 3
+          }
+        ],
+        [
+          "m1",
+          "m3"
+        ],
+        0
+      ]
+    },
+    {
+      "name": "transient failure succeeds within the attempt budget",
+      "max_attempts": 3,
+      "ops": [
+        [
+          "publish",
+          "m1",
+          "flaky:2"
+        ],
+        [
+          "publish",
+          "m2",
+          "hello"
+        ],
+        [
+          "drain"
+        ],
+        [
+          "dead_letters"
+        ],
+        [
+          "processed"
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        [
+          {
+            "id": "m1",
+            "outcome": "retried",
+            "attempt": 1
+          },
+          {
+            "id": "m2",
+            "outcome": "acked",
+            "attempt": 1
+          },
+          {
+            "id": "m1",
+            "outcome": "retried",
+            "attempt": 2
+          },
+          {
+            "id": "m1",
+            "outcome": "acked",
+            "attempt": 3
+          }
+        ],
+        [],
+        [
+          "m2",
+          "m1"
+        ]
+      ]
+    },
+    {
+      "name": "one attempt means no retries",
+      "max_attempts": 1,
+      "ops": [
+        [
+          "publish",
+          "m1",
+          "flaky:1"
+        ],
+        [
+          "process"
+        ],
+        [
+          "process"
+        ],
+        [
+          "dead_letters"
+        ],
+        [
+          "depth"
+        ]
+      ],
+      "expected": [
+        null,
+        {
+          "id": "m1",
+          "outcome": "dead_lettered",
+          "attempt": 1
+        },
+        null,
+        [
+          {
+            "id": "m1",
+            "body": "flaky:1",
+            "reason": "temporary failure",
+            "attempts": 1
+          }
+        ],
+        0
+      ]
+    },
+    {
+      "name": "redrive moves dead letters back after a fix",
+      "max_attempts": 2,
+      "ops": [
+        [
+          "publish",
+          "m1",
+          "poison-a"
+        ],
+        [
+          "publish",
+          "m2",
+          "poison-b"
+        ],
+        [
+          "drain"
+        ],
+        [
+          "redrive"
+        ],
+        [
+          "depth"
+        ],
+        [
+          "dead_letters"
+        ],
+        [
+          "drain"
+        ],
+        [
+          "deploy_fix"
+        ],
+        [
+          "redrive"
+        ],
+        [
+          "drain"
+        ],
+        [
+          "processed"
+        ],
+        [
+          "redrive"
+        ],
+        [
+          "dead_letters"
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        [
+          {
+            "id": "m1",
+            "outcome": "retried",
+            "attempt": 1
+          },
+          {
+            "id": "m2",
+            "outcome": "retried",
+            "attempt": 1
+          },
+          {
+            "id": "m1",
+            "outcome": "dead_lettered",
+            "attempt": 2
+          },
+          {
+            "id": "m2",
+            "outcome": "dead_lettered",
+            "attempt": 2
+          }
+        ],
+        2,
+        2,
+        [],
+        [
+          {
+            "id": "m1",
+            "outcome": "retried",
+            "attempt": 1
+          },
+          {
+            "id": "m2",
+            "outcome": "retried",
+            "attempt": 1
+          },
+          {
+            "id": "m1",
+            "outcome": "dead_lettered",
+            "attempt": 2
+          },
+          {
+            "id": "m2",
+            "outcome": "dead_lettered",
+            "attempt": 2
+          }
+        ],
+        null,
+        2,
+        [
+          {
+            "id": "m1",
+            "outcome": "acked",
+            "attempt": 1
+          },
+          {
+            "id": "m2",
+            "outcome": "acked",
+            "attempt": 1
+          }
+        ],
+        [
+          "m1",
+          "m2"
+        ],
+        0,
+        []
+      ]
+    },
+    {
+      "name": "empty queue",
+      "max_attempts": 3,
+      "ops": [
+        [
+          "process"
+        ],
+        [
+          "drain"
+        ],
+        [
+          "redrive"
+        ],
+        [
+          "depth"
+        ],
+        [
+          "dead_letters"
+        ],
+        [
+          "processed"
+        ]
+      ],
+      "expected": [
+        null,
+        [],
+        0,
+        0,
+        [],
+        []
+      ]
+    }
+  ]
+}
