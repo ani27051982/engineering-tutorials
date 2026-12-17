@@ -1,0 +1,11 @@
+== Lesson 4: transactions (h2) ==
+auto-commit on a new connection: true
+stock before: Effective Java 10, Refactoring 0
+moved 3 in one transaction -> Effective Java 7, Refactoring 3
+move 100 -> rolled back (22003 not enough stock in 978-0134685991) -> Effective Java 7, Refactoring 3
+move 2 to a missing book in a transaction -> rolled back -> Effective Java 7, Refactoring 3
+same move with auto-commit -> both updated: false, Effective Java 5, Refactoring 3 (2 copies lost)
+auto-commit restored after each transaction: true
+savepoint: inserted 2, rolled back to the savepoint, committed -> 5 books, last: Domain-Driven Design
+default isolation: READ_COMMITTED
+supported: READ_UNCOMMITTED, READ_COMMITTED, REPEATABLE_READ, SERIALIZABLE

@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Plain-Java JDBC tutorial (java/jdbc): talking to a relational database with nothing but
+  java.sql, one package per lesson under src/main/java/com/tutorials/jdbc, each with a runnable
+  demo. No Spring, no ORM: this is the layer Spring's JdbcTemplate and Hibernate sit on.
+
+  Author: Animesh Kumar Dubey
+
+  Build notes:
+  * Compile and test with the JDK named in .java-version (CI does exactly that).
+  * The default database is H2 in memory, so `make test` and `make run-all` need nothing
+    running. The same code runs on PostgreSQL, MySQL, Oracle and SQL Server with
+    DB=postgresql|mysql|oracle|sqlserver (environment variable) or -Ddb=... (system property);
+    see Databases.java and the README's "Databases" section.
+  * All five JDBC drivers are ordinary dependencies. A driver jar registers itself with
+    DriverManager through META-INF/services/java.sql.Driver (the ServiceLoader SPI), so no code
+    ever calls Class.forName. They are compile scope only because lesson 1 builds each vendor's
+    own DataSource class; an application that only uses a JDBC URL would put them in runtime scope.
+  * Tests use JUnit 5 and live under tests/, tagged "unit", "integration" or "regression";
+    tests that may run against a real database also carry the tag "database"
+    (`make test-db DB=postgresql`).
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.tutorials</groupId>
+  <artifactId>jdbc</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+  <name>JDBC: plain Java and a relational database</name>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <junit.version>5.11.4</junit.version>
+    <!-- Drivers: the current releases on Maven Central that run on Java 21. -->
+    <h2.version>2.5.252</h2.version>
+    <postgresql.version>42.7.15</postgresql.version>
+    <mysql.version>26.10.0</mysql.version>
+    <ojdbc.version>23.26.4.0.0</ojdbc.version>
+    <mssql.version>13.6.3.jre11</mssql.version>
+    <hikaricp.version>7.1.0</hikaricp.version>
+    <slf4j.version>2.0.20</slf4j.version>
+    <!-- Database for the tests: empty means "the DB environment variable, or H2".
+         `make test-db DB=oracle` passes -Ddb=oracle. -->
+    <db></db>
+  </properties>
+
+  <dependencies>
+    <!-- H2: pure-Java database, used in memory (jdbc:h2:mem:...) as the default. -->
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <version>${h2.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <version>${postgresql.version}</version>
+    </dependency>
+    <!-- MySQL Connector/J (the artifact moved from mysql:mysql-connector-java to com.mysql). -->
+    <dependency>
+      <groupId>com.mysql</groupId>
+      <artifactId>mysql-connector-j</artifactId>
+      <version>${mysql.version}</version>
+    </dependency>
+    <!-- ojdbc11 = Oracle's driver compiled for Java 11 and later (ojdbc17 targets Java 17+). -->
+    <dependency>
+      <groupId>com.oracle.database.jdbc</groupId>
+      <artifactId>ojdbc11</artifactId>
+      <version>${ojdbc.version}</version>
+    </dependency>
+    <!-- The .jre11 build is the Java 11+ flavour of Microsoft's driver. -->
+    <dependency>
+      <groupId>com.microsoft.sqlserver</groupId>
+      <artifactId>mssql-jdbc</artifactId>
+      <version>${mssql.version}</version>
+    </dependency>
+    <!-- Lesson 9: connection pool. -->
+    <dependency>
+      <groupId>com.zaxxer</groupId>
+      <artifactId>HikariCP</artifactId>
+      <version>${hikaricp.version}</version>
+    </dependency>
+    <!-- HikariCP logs through SLF4J. The API is pinned to the same version as the binding
+         (otherwise Maven picks HikariCP's older slf4j-api). slf4j-simple prints WARN and above
+         to stderr (src/main/resources/simplelogger.properties), which is where the leak warning
+         shows. -->
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-api</artifactId>
+      <version>${slf4j.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-simple</artifactId>
+      <version>${slf4j.version}</version>
+    </dependency>
+
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <testSourceDirectory>tests</testSourceDirectory>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+        <configuration>
+          <compilerArgs>
+            <arg>-Xlint:all</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.2</version>
+        <configuration>
+          <includes>
+            <include>**/*Test.java</include>
+          </includes>
+          <!-- Golden files are read relative to the module folder. -->
+          <workingDirectory>${project.basedir}</workingDirectory>
+          <trimStackTrace>false</trimStackTrace>
+          <systemPropertyVariables>
+            <!-- `make test-db DB=mysql` passes -Ddb=mysql; empty means "use the DB environment
+                 variable, or H2". -->
+            <db>${db}</db>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+      <!-- `make run` needs the dependency jars on the class path: this writes it to a file. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.8.1</version>
+      </plugin>
+    </plugins>
+  </build>
+</project>

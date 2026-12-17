@@ -1,0 +1,25 @@
+== Lesson 8: metadata (h2) ==
+DatabaseMetaData:
+  product: H2 2.5.252 (2026-09-23)
+  driver: H2 JDBC Driver 2.5.252 (2026-09-23)
+  JDBC version implemented by the driver: 4.3
+  identifier case: UPPER, quote string: "
+  transactions: true, savepoints: true, default isolation: READ_COMMITTED
+  batch updates: true, generated keys: true, stored procedures: false
+  tables named books: [BOOKS]
+  columns of books:
+    id BIGINT NOT NULL auto-increment
+    title CHARACTER VARYING(200) NOT NULL
+    author CHARACTER VARYING(100) NULL
+    isbn CHARACTER VARYING(20) NOT NULL
+    price DECIMAL(10,2) NULL
+    published DATE NULL
+    stock INTEGER NOT NULL
+  primary key: id
+  unique: isbn
+ResultSetMetaData of SELECT id, title, price, published, stock * price AS stock_value:
+  id: BIGINT -> java.lang.Long, not null
+  title: CHARACTER VARYING -> java.lang.String, not null
+  price: DECIMAL -> java.math.BigDecimal
+  published: DATE -> java.sql.Date
+  stock_value: NUMERIC -> java.math.BigDecimal

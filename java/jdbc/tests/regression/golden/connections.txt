@@ -1,0 +1,25 @@
+== Lesson 1: DriverManager vs DataSource (h2) ==
+drivers registered through META-INF/services/java.sql.Driver (no Class.forName):
+  com.microsoft.sqlserver.jdbc.SQLServerDriver
+  com.mysql.cj.jdbc.Driver
+  oracle.jdbc.OracleDriver
+  org.h2.Driver
+  org.postgresql.Driver
+JDBC URL forms (the prefix picks the driver):
+  h2          jdbc:h2:mem:<name>   (or jdbc:h2:file:<path>, jdbc:h2:tcp://<host>/<path>)
+  postgresql  jdbc:postgresql://<host>:5432/<database>?currentSchema=<schema>
+  mysql       jdbc:mysql://<host>:3306/<database>?<property>=<value>
+  oracle      jdbc:oracle:thin:@//<host>:1521/<service>
+  sqlserver   jdbc:sqlserver://<host>:1433;databaseName=<db>;encrypt=true
+  h2          handled by org.h2.Driver
+  postgresql  handled by org.postgresql.Driver
+  mysql       handled by com.mysql.cj.jdbc.Driver
+  oracle      handled by oracle.jdbc.OracleDriver
+  sqlserver   handled by com.microsoft.sqlserver.jdbc.SQLServerDriver
+DriverManager.getConnection(url, user, password): 4 books
+DataSource org.h2.jdbcx.JdbcDataSource: 4 books
+  in stock > 5: Effective Java
+  in stock > 5: Clean Code
+  connection valid: true
+closing order: closed ResultSet, closed PreparedStatement, closed Connection
+unknown URL -> SQLState 08001: No suitable driver found for jdbc:nosuchdb://localhost/books

@@ -1,0 +1,16 @@
+== Lesson 7: Criteria API with the JPA static metamodel ==
+genre = HISTORY: [Homo Deus, Sapiens]
+cb.construct(BookSummary...):
+  Java Concurrency in Practice by Brian Goetz (49.99)
+  Spring in Action by Craig Walls (49.99)
+  Effective Java by Joshua Bloch (45.00)
+  Java Puzzlers by Joshua Bloch (39.99)
+  High-Performance Java Persistence by Vlad Mihalcea (35.00)
+left join, publisher is null: [High-Performance Java Persistence]
+group by / having: Jane Austen: 2 books, avg 9.25; Joshua Bloch: 2 books, avg 42.50; Yuval Noah Harari: 2 books, avg 15.99
+page 1 (size 4): [Java Concurrency in Practice, Java Puzzlers, On the Origin of Species, Pride and Prejudice]
+search(genre=PROGRAMMING): [Effective Java, High-Performance Java Persistence, Java Concurrency in Practice, Java Puzzlers, Spring in Action]
+search(maxPrice=40, title~'java'): [High-Performance Java Persistence, Java Puzzlers]
+search(no filters): 10 books
+Hibernate 7 Restriction API, maxPrice=40, title~'java': [High-Performance Java Persistence, Java Puzzlers]
+CriteriaUpdate fiction -5.00: 2 rows

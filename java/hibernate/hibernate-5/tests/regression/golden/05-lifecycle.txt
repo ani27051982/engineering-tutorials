@@ -1,0 +1,12 @@
+== Lesson 5: entity lifecycle and the persistence context ==
+new: contains=false, id=null (transient)
+persist: contains=true, id assigned (managed)
+session closed, rename the detached object -> database still has 'Ursula K. Le Guin'
+merge: returns a different instance=true, database now has 'U. K. Le Guin'
+remove: contains=false (removed, DELETE at flush)
+after commit: find -> null
+dirty checking: setPrice() on a managed book, no update call -> 1 UPDATE at commit
+FlushMode.AUTO: query after a change sees it -> 1 match
+FlushMode.COMMIT: query after a change does not -> 0 matches
+first-level cache: same session: same instance=true, 1 SELECT; another session: 1 more SELECT
+persist(detached) -> javax.persistence.PersistenceException <- PersistentObjectException

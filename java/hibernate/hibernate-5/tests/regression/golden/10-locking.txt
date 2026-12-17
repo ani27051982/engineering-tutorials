@@ -1,0 +1,7 @@
+== Lesson 10: optimistic and pessimistic locking ==
+two sessions, same book: A's commit failed: OptimisticLockException <- StaleStateException; stored: 'Java Puzzlers' 29.99 version 1
+detached copy, stale version: merge of version 0 failed: OptimisticLockException <- StaleObjectStateException
+OPTIMISTIC_FORCE_INCREMENT without changes: version 0 -> 1
+PESSIMISTIC_WRITE: ... from book book0_ where book0_.id=? for update
+PESSIMISTIC_WRITE, lock.timeout=0: ... from book book0_ where book0_.id=? for update
+PESSIMISTIC_READ: ... from book book0_ where book0_.id=? for update

@@ -1,0 +1,22 @@
+== Lesson 3: ResultSet (h2) ==
+next() loop, getters by label and by index:
+  Effective Java / stock 10
+  Clean Code / stock 7
+NULL handling with wasNull():
+  Clean Code: 39.99
+  Untitled Draft: NULL (getDouble returned 0.0)
+mapped to records with a RowMapper:
+  Clean Code | Robert C. Martin | 978-0132350884 | 39.99 | 2008-08-01 | stock 7
+  Effective Java | Joshua Bloch | 978-0134685991 | 45.00 | 2018-01-06 | stock 10
+  Refactoring | Martin Fowler | 978-0134757599 | 47.25 | 2018-11-20 | stock 0
+scrollable / updatable support reported by the driver:
+  TYPE_FORWARD_ONLY: read-only yes, updatable yes
+  TYPE_SCROLL_INSENSITIVE: read-only yes, updatable yes
+  TYPE_SCROLL_SENSITIVE: read-only no, updatable no
+  asked for TYPE_SCROLL_INSENSITIVE/CONCUR_UPDATABLE, got TYPE_SCROLL_INSENSITIVE/CONCUR_UPDATABLE
+  last() -> row 5: Untitled Draft
+  absolute(2) -> Java Concurrency in Practice
+  previous() -> Effective Java
+  updateRow() on Clean Code
+  price of Clean Code now 29.99
+fetch size: read 5 rows, 2 per round trip

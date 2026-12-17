@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC
+        "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+        "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+<!--
+  Lesson 1: the classic way to configure Hibernate, read by new Configuration().configure().
+  Author: Animesh Kumar Dubey
+
+  This is the hibernate-configuration-3.0 DTD that Hibernate 3, 4 and 5 code uses. Hibernate
+  resolves the DTD from its own jar, so nothing is downloaded. Values here are the H2 defaults;
+  BootstrappingLesson overrides url, user, password and dialect when DB=... selects a real
+  database.
+-->
+<hibernate-configuration>
+  <session-factory>
+    <!-- Connection. Hibernate 5's native bootstrap reads the hibernate.connection.* names
+         (Hibernate 6 moved to the jakarta.persistence.jdbc.* names). -->
+    <property name="hibernate.connection.url">jdbc:h2:mem:bootstrap_xml;DB_CLOSE_DELAY=-1</property>
+    <property name="hibernate.connection.username">sa</property>
+    <property name="hibernate.connection.password"></property>
+    <!-- Hibernate's built-in pool is for tutorials and tests only (it logs warning HHH10001002). -->
+    <property name="hibernate.connection.pool_size">2</property>
+    <!-- Hibernate 5 dialects are versioned classes; set the one for your database. -->
+    <property name="hibernate.dialect">org.hibernate.dialect.H2Dialect</property>
+
+    <!-- create-drop: create the schema at start, drop it when the SessionFactory closes. -->
+    <property name="hibernate.hbm2ddl.auto">create-drop</property>
+
+    <!-- The second-level cache is lesson 9's subject. Hibernate picks the JCache region factory
+         by itself when hibernate-jcache is on the class path, so it is switched off here. -->
+    <property name="hibernate.cache.use_second_level_cache">false</property>
+
+    <!-- Every entity must be listed (or added with addAnnotatedClass); there is no class-path scan. -->
+    <mapping class="com.tutorials.hibernate5.model.Publisher"/>
+    <mapping class="com.tutorials.hibernate5.model.Author"/>
+    <mapping class="com.tutorials.hibernate5.model.Book"/>
+    <mapping class="com.tutorials.hibernate5.model.BookDetail"/>
+    <mapping class="com.tutorials.hibernate5.model.Tag"/>
+  </session-factory>
+</hibernate-configuration>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Lesson 1: the classic way to configure Hibernate, read by new Configuration().configure().
+  Author: Animesh Kumar Dubey
+
+  Hibernate 7 reads this XSD-based format (namespace below). Values here are the H2 defaults; BootstrappingLesson overrides
+  url, user and password when DB=... selects a real database.
+-->
+<hibernate-configuration xmlns="http://www.hibernate.org/xsd/orm/cfg">
+  <session-factory>
+    <!-- Connection, with the standard Jakarta Persistence names (hibernate.connection.url and
+         friends still work but are deprecated). No hibernate.dialect: it is detected from the
+         JDBC metadata. -->
+    <property name="jakarta.persistence.jdbc.url">jdbc:h2:mem:bootstrap_xml;DB_CLOSE_DELAY=-1</property>
+    <property name="jakarta.persistence.jdbc.user">sa</property>
+    <property name="jakarta.persistence.jdbc.password"></property>
+    <!-- Hibernate's built-in pool is for tutorials and tests only (it logs warning HHH10001002). -->
+    <property name="hibernate.connection.pool_size">2</property>
+
+    <!-- create-drop: create the schema at start, drop it when the SessionFactory closes. -->
+    <property name="hibernate.hbm2ddl.auto">create-drop</property>
+
+    <!-- The second-level cache is lesson 9's subject. Hibernate turns it on by itself when
+         hibernate-jcache is on the class path, so it is switched off explicitly here. -->
+    <property name="hibernate.cache.use_second_level_cache">false</property>
+
+    <!-- Every entity must be listed (or added with addAnnotatedClass); there is no class-path scan. -->
+    <mapping class="com.tutorials.hibernate7.model.Publisher"/>
+    <mapping class="com.tutorials.hibernate7.model.Author"/>
+    <mapping class="com.tutorials.hibernate7.model.Book"/>
+    <mapping class="com.tutorials.hibernate7.model.BookDetail"/>
+    <mapping class="com.tutorials.hibernate7.model.Tag"/>
+  </session-factory>
+</hibernate-configuration>

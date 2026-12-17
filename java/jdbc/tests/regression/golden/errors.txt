@@ -1,0 +1,17 @@
+== Lesson 10: error handling (h2) ==
+duplicate ISBN on h2:
+  exception: JdbcSQLIntegrityConstraintViolationException, is SQLIntegrityConstraintViolationException: true
+  SQLState 23505 (class 23), vendor code 23505, message names the constraint: true
+  isUniqueViolation: true
+unique-violation codes by database (SQLState, vendor code):
+  h2 23505/23505, postgresql 23505/0, mysql 23000/1062, oracle 23000/1 (ORA-00001), sqlserver 23000/2627 or 2601
+batch with a duplicate in the middle:
+  update counts: [1, -3, 1] (-3 = EXECUTE_FAILED; drivers differ on whether later rows still run)
+  chain: [JdbcBatchUpdateException 23505, JdbcSQLIntegrityConstraintViolationException 23505]
+  cause found by walking the chain is a unique violation: true
+retrying a transaction:
+  attempt 1 failed with SQLState 40001, retrying
+  attempt 2 failed with SQLState 40001, retrying
+  attempt 3 succeeded
+  result: 6 books
+  attempt 1 failed with SQLState 23505, not retryable

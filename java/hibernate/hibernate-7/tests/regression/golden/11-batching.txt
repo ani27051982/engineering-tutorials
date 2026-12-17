@@ -1,0 +1,10 @@
+== Lesson 11: batching ==
+hibernate.jdbc.batch_size=20, order_inserts, order_updates
+50 books, flush+clear every 20: 3 statement(s) on their own, 4 batch(es) with 51 rows; session held at most 21 entities
+50 books, never cleared: 2 statement(s) on their own, 4 batch(es) with 51 rows; session held at most 51 entities
+30 tags (IDENTITY ids): 30 statement(s) on their own, 0 batch(es) with 0 rows
+update 100 books in one flush: 1 statement(s) on their own, 5 batch(es) with 100 rows
+StatelessSession insert(), 30 books (not batched in Hibernate 7): 32 statement(s) on their own, 0 batch(es) with 0 rows
+StatelessSession insertMultiple(), 30 books: 2 statement(s) on their own, 2 batch(es) with 30 rows
+10 book+detail pairs, order_inserts=false: 3 statement(s) on their own, 21 batch(es) with 21 rows
+10 book+detail pairs, order_inserts=true: 3 statement(s) on their own, 3 batch(es) with 21 rows

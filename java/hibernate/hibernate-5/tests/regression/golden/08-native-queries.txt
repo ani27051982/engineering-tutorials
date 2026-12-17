@@ -1,0 +1,12 @@
+== Lesson 8: native SQL ==
+scalars (Object[]): [Homo Deus=16.99, Sapiens=14.99]
+entities (Book.class): [Java Concurrency in Practice (managed=true), Spring in Action (managed=true)]
+@ConstructorResult -> BookSummary:
+  Emma by Jane Austen (8.50)
+  Pride and Prejudice by Jane Austen (9.99)
+  On the Origin of Species by Charles Darwin (12.00)
+  Sapiens by Yuval Noah Harari (14.99)
+database-specific SQL on h2: select b.title, listagg(t.name, ',') within group (order by t.name) from book b join book_tag bt on bt.book_id = b.id join tag t on t.id = bt.tag_id where b.genre = 'PROGRAMMING' group by b.title order by b.title
+  -> [Effective Java: bestseller,java, High-Performance Java Persistence: java, Java Concurrency in Practice: bestseller,java, Java Puzzlers: java, Spring in Action: java]
+same as the HQL version (lesson 6): true
+doReturningWork, JDBC connection of the session: H2

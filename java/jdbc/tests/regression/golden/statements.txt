@@ -1,0 +1,16 @@
+== Lesson 2: Statement vs PreparedStatement (h2) ==
+normal input 'Clean Code':
+  Statement         -> [Clean Code]
+  PreparedStatement -> [Clean Code]
+crafted input x' OR '1'='1:
+  SQL built by concatenation: SELECT title FROM books WHERE title = 'x' OR '1'='1' ORDER BY id
+  Statement         -> 4 rows (every book leaked)
+  PreparedStatement -> 0 rows (compared as a value)
+title with an apostrophe:
+  Statement         -> SQL error, SQLState 42000 (the apostrophe ended the string literal)
+  PreparedStatement -> [Don't Make Me Think]
+setNull / setObject(LocalDate):
+  inserted with setNull for author, price, published -> Head First Design Patterns | (no author) | 978-0596007126 | (no price) | (no date) | stock 3
+  published 2006-01-01..2010-12-31 -> [Java Concurrency in Practice, Clean Code]
+  one prepared UPDATE run twice -> 2 rows
+  unknown ISBN -> 0 rows (no error, just 0)

@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Hibernate ORM 5 tutorial (java/hibernate/hibernate-5): plain Hibernate (its own SessionFactory,
+  no Spring) on the old javax.persistence API (JPA 2.2), one lesson per package under
+  src/main/java/com/tutorials/hibernate5, each with a runnable demo.
+
+  Author: Animesh Kumar Dubey
+
+  Build notes:
+  * Compile and test with the JDK named in .java-version (11). Hibernate 5.6 runs on Java 8 to 17;
+    11 is the oldest JDK this repository's tutorials use.
+  * 5.6.x is the last 5.x line and is end of life. It is here so you can read and maintain older
+    code, and to see what changed in 6 and 7 (see ../README.md).
+  * Hibernate 5 still lives in the org.hibernate group; 6 and 7 moved to org.hibernate.orm.
+  * H2 in memory is the default database, so `make test` and `make run-all` need nothing running.
+    The four real drivers are on the class path too; pick one with DB=postgresql|mysql|oracle|
+    sqlserver (environment) or -Ddb=... (system property).
+  * The JPA static metamodel (Book_, Author_, ...) is generated at compile time by
+    hibernate-jpamodelgen, an annotation processor; the Criteria lesson uses it.
+  * Tests live under tests/, tagged "unit", "integration", "regression" or "database"; the
+    Makefile picks one tag with -Dgroups=<tag>.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.tutorials</groupId>
+  <artifactId>hibernate-5</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+  <name>Hibernate ORM 5: plain Hibernate on javax.persistence (JPA 2.2)</name>
+
+  <properties>
+    <maven.compiler.release>11</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <hibernate.version>5.6.15.Final</hibernate.version>
+    <!-- JUnit 5.x: JUnit 6 needs Java 17. -->
+    <junit.version>5.14.5</junit.version>
+  </properties>
+
+  <dependencies>
+    <!-- Hibernate ORM itself; brings javax.persistence-api 2.2 and the JTA 1.2 API. -->
+    <dependency>
+      <groupId>org.hibernate</groupId>
+      <artifactId>hibernate-core</artifactId>
+      <version>${hibernate.version}</version>
+    </dependency>
+    <!-- Second-level cache (lesson 9): Hibernate's JCache (JSR-107) integration ... -->
+    <dependency>
+      <groupId>org.hibernate</groupId>
+      <artifactId>hibernate-jcache</artifactId>
+      <version>${hibernate.version}</version>
+    </dependency>
+    <!-- ... backed by Caffeine's JCache provider (in-process, no server). Caffeine 3 needs Java 11. -->
+    <dependency>
+      <groupId>com.github.ben-manes.caffeine</groupId>
+      <artifactId>jcache</artifactId>
+      <version>3.2.4</version>
+    </dependency>
+
+    <!-- JDBC drivers. H2 is the default (in memory); the others are used only with DB=... -->
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <version>2.4.240</version>
+    </dependency>
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <version>42.7.15</version>
+    </dependency>
+    <dependency>
+      <groupId>com.mysql</groupId>
+      <artifactId>mysql-connector-j</artifactId>
+      <version>9.7.0</version>
+    </dependency>
+    <!-- ojdbc11 is built for Java 11 (ojdbc17, used by the 6 and 7 modules, needs Java 17). -->
+    <dependency>
+      <groupId>com.oracle.database.jdbc</groupId>
+      <artifactId>ojdbc11</artifactId>
+      <version>23.26.4.0.0</version>
+    </dependency>
+    <dependency>
+      <groupId>com.microsoft.sqlserver</groupId>
+      <artifactId>mssql-jdbc</artifactId>
+      <version>13.6.3.jre11</version>
+    </dependency>
+
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <testSourceDirectory>tests</testSourceDirectory>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+        <configuration>
+          <compilerArgs>
+            <arg>-Xlint:all,-processing,-serial</arg>
+          </compilerArgs>
+          <!-- Generates Book_, Author_, ... (the JPA static metamodel) next to the entities. -->
+          <annotationProcessorPaths>
+            <path>
+              <groupId>org.hibernate</groupId>
+              <artifactId>hibernate-jpamodelgen</artifactId>
+              <version>${hibernate.version}</version>
+            </path>
+          </annotationProcessorPaths>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.2</version>
+        <configuration>
+          <includes>
+            <include>**/*Test.java</include>
+          </includes>
+          <!-- Golden files are read relative to the module folder. -->
+          <workingDirectory>${project.basedir}</workingDirectory>
+          <trimStackTrace>false</trimStackTrace>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

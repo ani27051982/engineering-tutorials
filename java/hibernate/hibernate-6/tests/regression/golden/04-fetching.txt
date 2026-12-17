@@ -1,0 +1,7 @@
+== Lesson 4: fetching ==
+author proxy initialized=false, getId() -> 3 after 1 statement, getName() -> Joshua Bloch after 2 statements
+N+1: load 7 authors, touch each author's books -> 8 statements
+join fetch -> 1 statement, 7 authors (no duplicates, no distinct needed in Hibernate 6)
+entity graph (fetchgraph hint) -> 1 statement
+touch a lazy collection after close -> org.hibernate.LazyInitializationException
+batch fetching (default_batch_fetch_size=3) -> 4 statements

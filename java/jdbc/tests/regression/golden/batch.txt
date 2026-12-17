@@ -1,0 +1,7 @@
+== Lesson 5: batch inserts (h2) ==
+1000 rows, executeBatch every 250 rows, one commit -> 1000 rows: 1000 x 1, all succeeded: true
+books now: 1004
+driver batch flag for h2: (none needed)
+3 rows with that flag -> 3 rows: 3 x 1, all succeeded: true
+generated keys from a batch of 3 -> 3 ids, consecutive: true
+books now: 10

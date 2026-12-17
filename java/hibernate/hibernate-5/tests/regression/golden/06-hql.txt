@@ -1,0 +1,16 @@
+== Lesson 6: HQL / JPQL ==
+named parameter, genre = HISTORY: [Homo Deus, Sapiens]
+positional parameter, price < 10: [Emma, Pride and Prejudice]
+select new BookSummary(...):
+  Java Concurrency in Practice by Brian Goetz (49.99)
+  Spring in Action by Craig Walls (49.99)
+  Effective Java by Joshua Bloch (45.00)
+  Java Puzzlers by Joshua Bloch (39.99)
+  High-Performance Java Persistence by Vlad Mihalcea (35.00)
+left join, no publisher: [High-Performance Java Persistence (Vlad Mihalcea)]
+group by / having count > 1: Jane Austen: 2 books, avg 9.25; Joshua Bloch: 2 books, avg 42.50; Yuval Noah Harari: 2 books, avg 15.99
+page 0 (size 4): [Effective Java, Emma, High-Performance Java Persistence, Homo Deus]
+page 1 (size 4): [Java Concurrency in Practice, Java Puzzlers, On the Origin of Species, Pride and Prejudice]
+tags per book (pairs grouped in Java; no listagg in Hibernate 5): [Effective Java: bestseller,java, High-Performance Java Persistence: java, Java Concurrency in Practice: bestseller,java, Java Puzzlers: java, Spring in Action: java]
+bulk update history +10%: 2 rows; loaded 'Sapiens' still says 14.99, after refresh 16.49
+bulk delete unused tags: 1 row

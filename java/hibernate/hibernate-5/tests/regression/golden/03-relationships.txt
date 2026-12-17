@@ -1,0 +1,10 @@
+== Lesson 3: relationships ==
+one-to-one (@MapsId): detail of 'Effective Java' has id 4 = book id 4, 412 pages
+one-to-many: Joshua Bloch wrote [Effective Java, Java Puzzlers]
+many-to-one: 'Effective Java' -> Joshua Bloch, published by Addison-Wesley
+many-to-many: 'Effective Java' tags [bestseller, java]
+cascade persist: one persist(author) saved 2 books
+only Author.books changed (mappedBy side): 'Sapiens' still by Yuval Noah Harari
+many-to-many: 'Sapiens' had 1 tag, owning side add -> 2, inverse side add -> 2 (ignored)
+orphanRemoval: removeBook('Homo Deus') -> books 12 -> 11
+cascade remove: remove(Craig Walls) -> books 11 -> 10

@@ -1,0 +1,10 @@
+== Lesson 9: caching ==
+first-level: two finds in one session -> 1 SELECT
+second-level, session A: 1 SELECT, L2 hits 0, misses 1, price 9.99
+second-level, session B: 0 SELECT, L2 hits 1, misses 0, price 9.99
+after an update through Hibernate (READ_WRITE keeps the entry current): 0 SELECT, L2 hits 1, misses 0, price 11.50
+after evictEntityData: 1 SELECT, L2 hits 0, misses 1, price 11.50
+query cache, first run: 2 books, 1 SELECT, query cache hits 0, misses 1
+query cache, second run: 2 books, 0 SELECT, query cache hits 1, misses 0
+after a bulk HQL update on book: query -> 2 books, 1 SELECT, query cache hits 0, misses 1
+after a bulk HQL update on book: find -> 1 SELECT, L2 hits 0, misses 1, price 11.50

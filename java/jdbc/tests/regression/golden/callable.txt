@@ -1,0 +1,10 @@
+== Lesson 7: CallableStatement (h2) ==
+routines created with:
+  DROP ALIAS IF EXISTS raise_price
+  DROP ALIAS IF EXISTS book_value
+  CREATE ALIAS raise_price FOR 'com.tutorials.jdbc.callable.CallableExample.raisePriceH2'
+  CREATE ALIAS book_value FOR 'com.tutorials.jdbc.callable.CallableExample.bookValueH2'
+book_value(Effective Java) before: 450.00
+{? = call raise_price(?, ?)}  (H2: no OUT parameters) +10% -> new price 49.50
+{? = call book_value(?)} after -> 495.00
+unknown procedure -> SQLException, SQLState 90022

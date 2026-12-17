@@ -1,0 +1,19 @@
+== Lesson 1: bootstrapping a SessionFactory (Hibernate 7.4) ==
+database: h2 (switch with DB=postgresql|mysql|oracle|sqlserver or -Ddb=...)
+-- way 1: hibernate.cfg.xml + Configuration
+entities: [Author, Book, BookDetail, Publisher, Tag]
+dialect: H2Dialect (detected from JDBC metadata; hibernate.dialect not set)
+round trip: saved and re-read 'Jane Austen'
+-- way 2: StandardServiceRegistryBuilder + MetadataSources
+entities: [Author, Book, BookDetail, Publisher, Tag]
+dialect: H2Dialect
+round trip: saved and re-read 'Jane Austen'
+-- schema management
+hbm2ddl.auto=create-drop created: [author, book, book_detail, book_tag, publisher, tag]
+after getSchemaManager().truncate(): 0 authors
+SessionFactory open: true (one per database, thread-safe)
+-- way 3 (Hibernate 7, JPA 3.2): HibernatePersistenceConfiguration
+entities: [Author, Book, BookDetail, Publisher, Tag]
+round trip: saved and re-read 'Jane Austen'
+hbm2ddl.auto=validate on an empty schema -> SchemaManagementException: Schema validation: missing table [author]
+Session: one per unit of work, never shared between threads

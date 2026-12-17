@@ -1,0 +1,11 @@
+== Lesson 2: entities and mapping ==
+dialect: H2Dialect
+persist 3 tags (IDENTITY): 3 statements ran at once (the INSERTs)
+persist author + 3 books (SEQUENCE): 3 statements before flush (sequence calls only, ids already known)
+flush: 4 INSERTs
+table book: [id bigint, added_at timestamp, genre character varying(20), isbn character varying(20), price numeric(8,2), published_on date, title character varying(200), version integer, author_id bigint, publisher_id bigint]
+table publisher (embedded Address): [id bigint, city character varying(60), country character varying(60), street character varying(100), name character varying(100)]
+table book_detail: [book_id bigint, keywords character varying(200), pages integer, summary character varying(1000)]
+stored values: [genre='PROGRAMMING', keywords='api,java']
+read back: Effective Java, genre PROGRAMMING, price 45.00, published 2017-01-01, added 2024-01-01T09:00:00Z
+detail id = book id: true, keywords [api, java]

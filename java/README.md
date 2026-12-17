@@ -35,6 +35,21 @@ Counts are test methods (a parameterised test counts once). Each folder's README
 feature table with JEP numbers and the status of every feature in that release: **Standard**,
 **Preview** (with which round), **Incubator**, or **JVM / tooling**.
 
+## Databases: JDBC and Hibernate
+
+These are not release folders: they teach database access from plain Java, with no Spring.
+Each runs on H2 in memory by default and on PostgreSQL, MySQL, Oracle and SQL Server with
+`make test-db DB=<db>` / `make run-all DB=<db>` (start them with `make -C ../databases up`).
+
+| Folder | What | Java |
+|---|---|---|
+| [`jdbc`](jdbc/README.md) | Plain JDBC in ten lessons: DriverManager vs DataSource, PreparedStatement and SQL injection, ResultSet, transactions and savepoints, batches, generated keys, CallableStatement, metadata, HikariCP, error codes | 21 |
+| [`hibernate`](hibernate/README.md) | Plain Hibernate ORM with its own SessionFactory, one module per major version: [`hibernate-5`](hibernate/hibernate-5/README.md) (5.6, javax), [`hibernate-6`](hibernate/hibernate-6/README.md) (6.6, Jakarta 3.1), [`hibernate-7`](hibernate/hibernate-7/README.md) (7.4, Jakarta 3.2); 11 lessons each | 11 / 17 / 21 |
+
+MongoDB and Redis from plain Java (sync driver, Jedis) are in
+[`../databases/connect/java`](../databases/connect/java). The same book example with Spring is in
+[`../spring`](../spring/README.md). CI: `jdbc.yml` and `hibernate.yml`.
+
 ## How every folder is laid out
 
 ```

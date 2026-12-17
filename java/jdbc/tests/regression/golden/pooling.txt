@@ -1,0 +1,8 @@
+== Lesson 9: connection pooling with HikariCP (h2) ==
+data source properties for h2: (none needed)
+pool: maximumPoolSize=3, minimumIdle=3, connectionTimeout=500 ms, leakDetectionThreshold=2000 ms
+24 queries on 8 threads -> distinct database sessions <= pool size 3: true (each physical connection reused)
+connections the pool keeps open: 3, in use now: 0
+all 3 borrowed, one more request -> SQLTransientConnectionException after 500 ms
+held one connection 2.3 s > 2 s threshold -> leak warning logged (see stderr), connection still valid: true
+pool closed: every physical connection closed
