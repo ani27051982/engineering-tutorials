@@ -1,0 +1,172 @@
+# Sidecar pattern: cross-cutting concerns in a proxy deployed next to the app.
+#
+# The application handler only knows its business. What every service needs
+# (a credential, a request id, a retry of failed reads, per-route metrics)
+# lives in a Sidecar that receives each request first, decorates it, calls the
+# app and records what happened. In Kubernetes the sidecar is a second
+# container in the same pod (Envoy, Linkerd's proxy); here it is an R6 object
+# wrapping a function, which keeps the idea and drops the networking.
+#
+# Because the concerns live outside the app, they change without touching it:
+# reconfigure() rotates the token or turns retries off while the very same app
+# function keeps serving.
+#
+# Uses http_response() from microservices/apigateway/apigateway.R (loaded
+# before this file). Rules: designpatterns/contracts/microservices_deployment.md
+# and fixtures/regression/sidecar.json.
+
+#' Header names, lower-case like the API gateway lesson.
+SIDECAR_REQUEST_ID_HEADER <- "x-request-id"
+#' @rdname SIDECAR_REQUEST_ID_HEADER
+AUTHORIZATION_HEADER <- "authorization"
+
+#' What the platform team controls, separately from the app.
+#'
+#' @param auth_token Credential sent as `authorization: Bearer <token>`;
+#'   `""` means no credential is added.
+#' @param retry_idempotent Retry a failed GET once.
+#' @return A list of class `sidecar_config`.
+SidecarConfig <- function(auth_token = "", retry_idempotent = TRUE) {
+  stopifnot(is.character(auth_token), length(auth_token) == 1,
+            is.logical(retry_idempotent), length(retry_idempotent) == 1)
+  structure(list(auth_token = auth_token, retry_idempotent = retry_idempotent),
+            class = "sidecar_config")
+}
+
+#' Value of a header, matching the name case-insensitively (a client may send
+#' "X-Request-Id" while the platform uses "x-request-id").
+#'
+#' @param headers Named list of headers (or NULL).
+#' @param name Header name.
+#' @return The first matching value, or NULL.
+header_value <- function(headers, name) {
+  hit <- which(tolower(names(headers)) == tolower(name))
+  if (length(hit) == 0) NULL else headers[[hit[[1]]]]
+}
+
+#' Headers without any spelling of `name`, so setting it never duplicates it.
+#'
+#' @param headers Named list of headers (or NULL).
+#' @param name Header name.
+#' @return Named list.
+without_header <- function(headers, name) {
+  if (length(headers) == 0) return(list())
+  headers[tolower(names(headers)) != tolower(name)]
+}
+
+#' A proxy that adds auth, request ids, one GET retry and metrics to an app.
+#'
+#' @examples
+#' app <- function(request) http_response(200L, request$headers$authorization)
+#' s <- Sidecar$new(app, SidecarConfig("s3cret"))
+#' s$handle(list(method = "GET", path = "/orders"))$body # "Bearer s3cret"
+Sidecar <- R6::R6Class(
+  "Sidecar",
+  public = list(
+    #' @description Wrap `app`; the app function itself is never modified.
+    #' @param app function(request) returning http_response().
+    #' @param config A SidecarConfig().
+    #' @param request_id_generator function() making ids for requests that
+    #'   arrive without one; default "req-1", "req-2", ... (advances only when
+    #'   an id is actually generated).
+    initialize = function(app, config = SidecarConfig(), request_id_generator = NULL) {
+      if (!is.function(app)) stop("app must be a function")
+      if (!inherits(config, "sidecar_config")) stop("config must come from SidecarConfig()")
+      if (is.null(request_id_generator)) {
+        counter <- 0L
+        request_id_generator <- function() {
+          counter <<- counter + 1L
+          paste0("req-", counter)
+        }
+      }
+      private$app <- app
+      private$current <- config
+      private$next_id <- request_id_generator
+      # Created here, not as field defaults, so instances never share them.
+      private$counts <- list()
+      private$lines <- character()
+    },
+
+    #' @description The configuration in force.
+    #' @return A SidecarConfig().
+    config = function() private$current,
+
+    #' @description Replace the configuration; only later requests see it.
+    #' @param config A SidecarConfig().
+    #' @return The sidecar, invisibly.
+    reconfigure = function(config) {
+      if (!inherits(config, "sidecar_config")) stop("config must come from SidecarConfig()")
+      private$current <- config
+      invisible(self)
+    },
+
+    #' @description Forward `request` to the app with the configured concerns.
+    #'   Never fails: an error from the app becomes `502 app error: <message>`.
+    #' @param request List with `path`, optional `method` (default "GET"),
+    #'   `headers` (named list) and `body`.
+    #' @return http_response() list carrying `x-request-id`.
+    handle = function(request) {
+      # Read the config once so one request never sees half of a reconfigure.
+      config <- private$current
+      method <- if (is.null(request$method)) "GET" else request$method
+      request_id <- header_value(request$headers, SIDECAR_REQUEST_ID_HEADER)
+      if (is.null(request_id) || !nzchar(request_id)) request_id <- private$next_id()
+
+      headers <- without_header(request$headers, SIDECAR_REQUEST_ID_HEADER)
+      headers[[SIDECAR_REQUEST_ID_HEADER]] <- request_id
+      if (nzchar(config$auth_token)) {
+        # The platform owns the credential, so it replaces whatever the caller sent.
+        headers <- without_header(headers, AUTHORIZATION_HEADER)
+        headers[[AUTHORIZATION_HEADER]] <- paste("Bearer", config$auth_token)
+      }
+      forwarded <- request
+      forwarded$headers <- headers
+
+      # Only GET is retried: it is safe and idempotent. Retrying a POST that
+      # failed after the app had already acted would do it twice.
+      max_attempts <- if (isTRUE(config$retry_idempotent) && identical(method, "GET")) 2L else 1L
+      attempts <- 0L
+      repeat {
+        attempts <- attempts + 1L
+        response <- private$call_app(forwarded)
+        if (response$status < 500L || attempts >= max_attempts) break
+      }
+
+      route <- paste(method, request$path)
+      old <- private$counts[[route]]
+      if (is.null(old)) old <- c(0L, 0L)
+      # Counted per request, not per attempt: a retried read is one request.
+      private$counts[[route]] <- old + c(1L, if (response$status >= 500L) 1L else 0L)
+      private$lines <- c(private$lines, sprintf("%s %s %s -> %d attempts=%d",
+                                                request_id, method, request$path,
+                                                response$status, attempts))
+      response$headers <- without_header(response$headers, SIDECAR_REQUEST_ID_HEADER)
+      response$headers[[SIDECAR_REQUEST_ID_HEADER]] <- request_id
+      response
+    },
+
+    #' @description Counters per "<METHOD> <path>", sorted by route.
+    #' @return List of list(route, count, errors).
+    metrics = function() {
+      # method = "radix" sorts by bytes, like the other languages, instead of
+      # by the current locale's collation.
+      routes <- sort(names(private$counts), method = "radix")
+      lapply(routes, function(r) {
+        list(route = r, count = private$counts[[r]][[1]], errors = private$counts[[r]][[2]])
+      })
+    },
+
+    #' @description One line per request: "<id> <METHOD> <path> -> <status> attempts=<n>".
+    #' @return Character vector, oldest first.
+    log = function() private$lines
+  ),
+  private = list(
+    app = NULL, current = NULL, next_id = NULL, counts = NULL, lines = NULL,
+
+    # The proxy must answer every request, so an app error becomes a 502.
+    call_app = function(request) {
+      tryCatch(private$app(request),
+               error = function(e) http_response(502L, paste("app error:", conditionMessage(e))))
+    }
+  )
+)

@@ -18,6 +18,14 @@
 
 mod communication_bugs;
 mod communication_fixtures;
+//! * `deployment_fixtures.rs` and `deployment_bugs.rs` do the same for the
+//!   deployment patterns (sidecar, strangler fig, blue/green, canary,
+//!   feature flags).
+//!
+//! Run with `make test-regression` (`cargo test --test regression`).
+
+mod deployment_bugs;
+mod deployment_fixtures;
 mod fixture_cases;
 mod fixtures;
 mod gof1_bugs;

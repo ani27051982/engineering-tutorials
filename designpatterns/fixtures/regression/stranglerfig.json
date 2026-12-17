@@ -1,0 +1,349 @@
+{
+  "cases": [
+    {
+      "name": "everything goes to legacy until a route is migrated",
+      "modern_differs": [],
+      "modern_fails": [],
+      "ops": [
+        [
+          "route",
+          "/orders/1"
+        ],
+        [
+          "handle",
+          "GET",
+          "/orders/1"
+        ],
+        [
+          "migrate",
+          "/orders"
+        ],
+        [
+          "route",
+          "/orders"
+        ],
+        [
+          "route",
+          "/orders/1"
+        ],
+        [
+          "route",
+          "/ordersx"
+        ],
+        [
+          "route",
+          "/users/1"
+        ],
+        [
+          "handle",
+          "GET",
+          "/orders/1"
+        ],
+        [
+          "handle",
+          "GET",
+          "/users/1"
+        ],
+        [
+          "routes"
+        ],
+        [
+          "modern_calls"
+        ]
+      ],
+      "expected": [
+        "legacy",
+        "200:ok:/orders/1",
+        null,
+        "modern",
+        "modern",
+        "legacy",
+        "legacy",
+        "200:ok:/orders/1",
+        "200:ok:/users/1",
+        [
+          "/orders=migrated"
+        ],
+        1
+      ]
+    },
+    {
+      "name": "migrate one route at a time and roll one back",
+      "modern_differs": [],
+      "modern_fails": [
+        "/users/9"
+      ],
+      "ops": [
+        [
+          "migrate",
+          "/orders"
+        ],
+        [
+          "migrate",
+          "/users"
+        ],
+        [
+          "routes"
+        ],
+        [
+          "handle",
+          "GET",
+          "/users/9"
+        ],
+        [
+          "rollback",
+          "/users"
+        ],
+        [
+          "handle",
+          "GET",
+          "/users/9"
+        ],
+        [
+          "route",
+          "/orders/3"
+        ],
+        [
+          "routes"
+        ],
+        [
+          "rollback",
+          "/users"
+        ],
+        [
+          "migrate",
+          "/orders"
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        [
+          "/orders=migrated",
+          "/users=migrated"
+        ],
+        "500:boom",
+        null,
+        "200:ok:/users/9",
+        "modern",
+        [
+          "/orders=migrated"
+        ],
+        "error",
+        "error"
+      ]
+    },
+    {
+      "name": "invalid prefixes are rejected",
+      "modern_differs": [],
+      "modern_fails": [],
+      "ops": [
+        [
+          "migrate",
+          "orders"
+        ],
+        [
+          "migrate",
+          "/orders/"
+        ],
+        [
+          "shadow",
+          ""
+        ],
+        [
+          "rollback",
+          "/nothing"
+        ],
+        [
+          "migrate",
+          "/"
+        ],
+        [
+          "route",
+          "/anything/at/all"
+        ],
+        [
+          "routes"
+        ]
+      ],
+      "expected": [
+        "error",
+        "error",
+        "error",
+        "error",
+        null,
+        "modern",
+        [
+          "/=migrated"
+        ]
+      ]
+    },
+    {
+      "name": "shadow mode records mismatches but answers from legacy",
+      "modern_differs": [
+        "/search/shoes"
+      ],
+      "modern_fails": [
+        "/search/hats"
+      ],
+      "ops": [
+        [
+          "shadow",
+          "/search"
+        ],
+        [
+          "route",
+          "/search/shoes"
+        ],
+        [
+          "handle",
+          "GET",
+          "/search/socks"
+        ],
+        [
+          "handle",
+          "GET",
+          "/search/shoes"
+        ],
+        [
+          "handle",
+          "GET",
+          "/search/hats"
+        ],
+        [
+          "mismatches"
+        ],
+        [
+          "modern_calls"
+        ],
+        [
+          "shadow",
+          "/search"
+        ]
+      ],
+      "expected": [
+        null,
+        "legacy",
+        "200:ok:/search/socks",
+        "200:ok:/search/shoes",
+        "200:ok:/search/hats",
+        [
+          "GET /search/shoes legacy=200:ok:/search/shoes modern=200:ok:/search/shoes:v2",
+          "GET /search/hats legacy=200:ok:/search/hats modern=500:boom"
+        ],
+        3,
+        "error"
+      ]
+    },
+    {
+      "name": "shadow never duplicates writes",
+      "modern_differs": [],
+      "modern_fails": [],
+      "ops": [
+        [
+          "shadow",
+          "/orders"
+        ],
+        [
+          "handle",
+          "POST",
+          "/orders"
+        ],
+        [
+          "handle",
+          "DELETE",
+          "/orders/1"
+        ],
+        [
+          "modern_calls"
+        ],
+        [
+          "handle",
+          "GET",
+          "/orders/1"
+        ],
+        [
+          "modern_calls"
+        ],
+        [
+          "mismatches"
+        ]
+      ],
+      "expected": [
+        null,
+        "200:ok:/orders",
+        "200:ok:/orders/1",
+        0,
+        "200:ok:/orders/1",
+        1,
+        []
+      ]
+    },
+    {
+      "name": "shadow then migrate, and the longest prefix wins",
+      "modern_differs": [],
+      "modern_fails": [],
+      "ops": [
+        [
+          "shadow",
+          "/orders"
+        ],
+        [
+          "migrate",
+          "/orders"
+        ],
+        [
+          "shadow",
+          "/orders"
+        ],
+        [
+          "shadow",
+          "/orders/export"
+        ],
+        [
+          "routes"
+        ],
+        [
+          "route",
+          "/orders/1"
+        ],
+        [
+          "route",
+          "/orders/export/csv"
+        ],
+        [
+          "handle",
+          "GET",
+          "/orders/export/csv"
+        ],
+        [
+          "modern_calls"
+        ],
+        [
+          "rollback",
+          "/orders/export"
+        ],
+        [
+          "route",
+          "/orders/export/csv"
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        "error",
+        null,
+        [
+          "/orders=migrated",
+          "/orders/export=shadow"
+        ],
+        "modern",
+        "legacy",
+        "200:ok:/orders/export/csv",
+        1,
+        null,
+        "modern"
+      ]
+    }
+  ]
+}

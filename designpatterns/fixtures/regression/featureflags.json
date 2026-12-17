@@ -1,0 +1,874 @@
+{
+  "reasons": [
+    "kill_switch",
+    "allowlist",
+    "denylist",
+    "rule",
+    "rollout",
+    "default",
+    "unknown_flag"
+  ],
+  "buckets": [
+    {
+      "flag": "new-checkout",
+      "user": "user-1",
+      "key": "new-checkout:user-1",
+      "fnv1a32": 1830874063,
+      "bucket": 63
+    },
+    {
+      "flag": "new-checkout",
+      "user": "user-2",
+      "key": "new-checkout:user-2",
+      "fnv1a32": 1847651682,
+      "bucket": 82
+    },
+    {
+      "flag": "new-checkout",
+      "user": "user-3",
+      "key": "new-checkout:user-3",
+      "fnv1a32": 1864429301,
+      "bucket": 1
+    },
+    {
+      "flag": "new-checkout",
+      "user": "user-4",
+      "key": "new-checkout:user-4",
+      "fnv1a32": 1746985968,
+      "bucket": 68
+    },
+    {
+      "flag": "dark-mode",
+      "user": "user-1",
+      "key": "dark-mode:user-1",
+      "fnv1a32": 2753539058,
+      "bucket": 58
+    },
+    {
+      "flag": "dark-mode",
+      "user": "user-2",
+      "key": "dark-mode:user-2",
+      "fnv1a32": 2736761439,
+      "bucket": 39
+    },
+    {
+      "flag": "dark-mode",
+      "user": "user-3",
+      "key": "dark-mode:user-3",
+      "fnv1a32": 2719983820,
+      "bucket": 20
+    },
+    {
+      "flag": "dark-mode",
+      "user": "user-4",
+      "key": "dark-mode:user-4",
+      "fnv1a32": 2703206201,
+      "bucket": 1
+    }
+  ],
+  "cases": [
+    {
+      "name": "rules are applied in a fixed order",
+      "flags": [
+        {
+          "name": "new-checkout",
+          "enabled": true,
+          "default_value": false,
+          "allowlist": [
+            "qa-1",
+            "both"
+          ],
+          "denylist": [
+            "vip-7",
+            "both"
+          ],
+          "rules": [
+            {
+              "attribute": "country",
+              "equals": "DE",
+              "value": true
+            },
+            {
+              "attribute": "plan",
+              "equals": "free",
+              "value": false
+            },
+            {
+              "attribute": "country",
+              "equals": "FR",
+              "value": false
+            }
+          ],
+          "rollout_percent": 30
+        }
+      ],
+      "ops": [
+        [
+          "evaluate",
+          "new-checkout",
+          "qa-1",
+          {
+            "country": "FR"
+          },
+          false
+        ],
+        [
+          "evaluate",
+          "new-checkout",
+          "both",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "new-checkout",
+          "vip-7",
+          {
+            "country": "DE"
+          },
+          false
+        ],
+        [
+          "evaluate",
+          "new-checkout",
+          "user-1",
+          {
+            "country": "DE",
+            "plan": "free"
+          },
+          false
+        ],
+        [
+          "evaluate",
+          "new-checkout",
+          "user-1",
+          {
+            "plan": "free",
+            "country": "DE"
+          },
+          false
+        ],
+        [
+          "evaluate",
+          "new-checkout",
+          "user-1",
+          {
+            "plan": "free"
+          },
+          false
+        ],
+        [
+          "evaluate",
+          "new-checkout",
+          "user-1",
+          {
+            "country": "FR"
+          },
+          false
+        ],
+        [
+          "evaluate",
+          "new-checkout",
+          "user-1",
+          {
+            "country": "de"
+          },
+          false
+        ],
+        [
+          "evaluate",
+          "new-checkout",
+          "user-1",
+          {
+            "country": "US"
+          },
+          true
+        ]
+      ],
+      "expected": [
+        {
+          "value": true,
+          "reason": "allowlist"
+        },
+        {
+          "value": true,
+          "reason": "allowlist"
+        },
+        {
+          "value": false,
+          "reason": "denylist"
+        },
+        {
+          "value": true,
+          "reason": "rule"
+        },
+        {
+          "value": true,
+          "reason": "rule"
+        },
+        {
+          "value": false,
+          "reason": "rule"
+        },
+        {
+          "value": false,
+          "reason": "rule"
+        },
+        {
+          "value": false,
+          "reason": "default"
+        },
+        {
+          "value": false,
+          "reason": "default"
+        }
+      ]
+    },
+    {
+      "name": "kill switch beats every other rule",
+      "flags": [
+        {
+          "name": "new-checkout",
+          "enabled": true,
+          "default_value": false,
+          "allowlist": [
+            "qa-1",
+            "both"
+          ],
+          "denylist": [
+            "vip-7",
+            "both"
+          ],
+          "rules": [
+            {
+              "attribute": "country",
+              "equals": "DE",
+              "value": true
+            },
+            {
+              "attribute": "plan",
+              "equals": "free",
+              "value": false
+            },
+            {
+              "attribute": "country",
+              "equals": "FR",
+              "value": false
+            }
+          ],
+          "rollout_percent": 30
+        }
+      ],
+      "ops": [
+        [
+          "evaluate",
+          "new-checkout",
+          "qa-1",
+          {},
+          false
+        ],
+        [
+          "kill",
+          "new-checkout"
+        ],
+        [
+          "evaluate",
+          "new-checkout",
+          "qa-1",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "new-checkout",
+          "user-1",
+          {
+            "country": "DE"
+          },
+          true
+        ],
+        [
+          "enable",
+          "new-checkout"
+        ],
+        [
+          "evaluate",
+          "new-checkout",
+          "qa-1",
+          {},
+          false
+        ],
+        [
+          "kill",
+          "missing"
+        ],
+        [
+          "enable",
+          "missing"
+        ]
+      ],
+      "expected": [
+        {
+          "value": true,
+          "reason": "allowlist"
+        },
+        null,
+        {
+          "value": false,
+          "reason": "kill_switch"
+        },
+        {
+          "value": false,
+          "reason": "kill_switch"
+        },
+        null,
+        {
+          "value": true,
+          "reason": "allowlist"
+        },
+        "error",
+        "error"
+      ]
+    },
+    {
+      "name": "percentage rollout uses the flag and user bucket",
+      "flags": [
+        {
+          "name": "new-checkout",
+          "enabled": true,
+          "default_value": false,
+          "allowlist": [],
+          "denylist": [],
+          "rules": [],
+          "rollout_percent": 30
+        },
+        {
+          "name": "dark-mode",
+          "enabled": true,
+          "default_value": false,
+          "allowlist": [],
+          "denylist": [],
+          "rules": [],
+          "rollout_percent": 30
+        }
+      ],
+      "ops": [
+        [
+          "evaluate",
+          "new-checkout",
+          "user-1",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "new-checkout",
+          "user-2",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "new-checkout",
+          "user-3",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "new-checkout",
+          "user-4",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "new-checkout",
+          "user-5",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "new-checkout",
+          "user-6",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "new-checkout",
+          "user-7",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "new-checkout",
+          "user-8",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "new-checkout",
+          "user-9",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "new-checkout",
+          "user-10",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "new-checkout",
+          "user-11",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "new-checkout",
+          "user-12",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "dark-mode",
+          "user-1",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "dark-mode",
+          "user-2",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "dark-mode",
+          "user-3",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "dark-mode",
+          "user-4",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "dark-mode",
+          "user-5",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "dark-mode",
+          "user-6",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "dark-mode",
+          "user-7",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "dark-mode",
+          "user-8",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "dark-mode",
+          "user-9",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "dark-mode",
+          "user-10",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "dark-mode",
+          "user-11",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "dark-mode",
+          "user-12",
+          {},
+          false
+        ]
+      ],
+      "expected": [
+        {
+          "value": false,
+          "reason": "default"
+        },
+        {
+          "value": false,
+          "reason": "default"
+        },
+        {
+          "value": true,
+          "reason": "rollout"
+        },
+        {
+          "value": false,
+          "reason": "default"
+        },
+        {
+          "value": false,
+          "reason": "default"
+        },
+        {
+          "value": true,
+          "reason": "rollout"
+        },
+        {
+          "value": true,
+          "reason": "rollout"
+        },
+        {
+          "value": false,
+          "reason": "default"
+        },
+        {
+          "value": true,
+          "reason": "rollout"
+        },
+        {
+          "value": true,
+          "reason": "rollout"
+        },
+        {
+          "value": false,
+          "reason": "default"
+        },
+        {
+          "value": false,
+          "reason": "default"
+        },
+        {
+          "value": false,
+          "reason": "default"
+        },
+        {
+          "value": false,
+          "reason": "default"
+        },
+        {
+          "value": true,
+          "reason": "rollout"
+        },
+        {
+          "value": true,
+          "reason": "rollout"
+        },
+        {
+          "value": false,
+          "reason": "default"
+        },
+        {
+          "value": false,
+          "reason": "default"
+        },
+        {
+          "value": false,
+          "reason": "default"
+        },
+        {
+          "value": true,
+          "reason": "rollout"
+        },
+        {
+          "value": true,
+          "reason": "rollout"
+        },
+        {
+          "value": false,
+          "reason": "default"
+        },
+        {
+          "value": false,
+          "reason": "default"
+        },
+        {
+          "value": false,
+          "reason": "default"
+        }
+      ]
+    },
+    {
+      "name": "rollout can be widened and narrowed",
+      "flags": [
+        {
+          "name": "search-v2",
+          "enabled": true,
+          "default_value": false,
+          "allowlist": [],
+          "denylist": [],
+          "rules": [],
+          "rollout_percent": 0
+        }
+      ],
+      "ops": [
+        [
+          "evaluate",
+          "search-v2",
+          "user-3",
+          {},
+          false
+        ],
+        [
+          "set_rollout",
+          "search-v2",
+          100
+        ],
+        [
+          "evaluate",
+          "search-v2",
+          "user-3",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "search-v2",
+          "",
+          {},
+          false
+        ],
+        [
+          "set_rollout",
+          "search-v2",
+          0
+        ],
+        [
+          "evaluate",
+          "search-v2",
+          "user-3",
+          {},
+          false
+        ],
+        [
+          "set_rollout",
+          "search-v2",
+          101
+        ],
+        [
+          "set_rollout",
+          "search-v2",
+          -1
+        ],
+        [
+          "set_rollout",
+          "nope",
+          5
+        ]
+      ],
+      "expected": [
+        {
+          "value": false,
+          "reason": "default"
+        },
+        null,
+        {
+          "value": true,
+          "reason": "rollout"
+        },
+        {
+          "value": false,
+          "reason": "default"
+        },
+        null,
+        {
+          "value": false,
+          "reason": "default"
+        },
+        "error",
+        "error",
+        "error"
+      ]
+    },
+    {
+      "name": "unknown flags return the caller default",
+      "flags": [],
+      "ops": [
+        [
+          "evaluate",
+          "ghost",
+          "user-1",
+          {},
+          true
+        ],
+        [
+          "evaluate",
+          "ghost",
+          "user-1",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "",
+          "",
+          {},
+          true
+        ]
+      ],
+      "expected": [
+        {
+          "value": true,
+          "reason": "unknown_flag"
+        },
+        {
+          "value": false,
+          "reason": "unknown_flag"
+        },
+        {
+          "value": true,
+          "reason": "unknown_flag"
+        }
+      ]
+    },
+    {
+      "name": "definitions are validated",
+      "flags": [
+        {
+          "name": "beta",
+          "enabled": true,
+          "default_value": true,
+          "allowlist": [],
+          "denylist": [],
+          "rules": [],
+          "rollout_percent": 0
+        }
+      ],
+      "ops": [
+        [
+          "define",
+          {
+            "name": "beta",
+            "enabled": true,
+            "default_value": false,
+            "allowlist": [],
+            "denylist": [],
+            "rules": [],
+            "rollout_percent": 0
+          }
+        ],
+        [
+          "define",
+          {
+            "name": "",
+            "enabled": true,
+            "default_value": false,
+            "allowlist": [],
+            "denylist": [],
+            "rules": [],
+            "rollout_percent": 0
+          }
+        ],
+        [
+          "define",
+          {
+            "name": "gamma",
+            "enabled": true,
+            "default_value": false,
+            "allowlist": [],
+            "denylist": [],
+            "rules": [],
+            "rollout_percent": 150
+          }
+        ],
+        [
+          "define",
+          {
+            "name": "gamma",
+            "enabled": true,
+            "default_value": false,
+            "allowlist": [],
+            "denylist": [
+              "user-2"
+            ],
+            "rules": [],
+            "rollout_percent": 100
+          }
+        ],
+        [
+          "evaluate",
+          "gamma",
+          "user-2",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "gamma",
+          "user-5",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "beta",
+          "user-5",
+          {},
+          false
+        ],
+        [
+          "evaluate",
+          "beta",
+          "",
+          {},
+          false
+        ]
+      ],
+      "expected": [
+        "error",
+        "error",
+        "error",
+        null,
+        {
+          "value": false,
+          "reason": "denylist"
+        },
+        {
+          "value": true,
+          "reason": "rollout"
+        },
+        {
+          "value": true,
+          "reason": "default"
+        },
+        {
+          "value": true,
+          "reason": "default"
+        }
+      ]
+    }
+  ]
+}

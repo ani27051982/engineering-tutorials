@@ -1,0 +1,314 @@
+{
+  "cases": [
+    {
+      "name": "deploy to idle, switch, roll back instantly",
+      "initial_version": "v1",
+      "unhealthy": [],
+      "ops": [
+        [
+          "live"
+        ],
+        [
+          "version",
+          "blue"
+        ],
+        [
+          "version",
+          "green"
+        ],
+        [
+          "serve",
+          "/orders"
+        ],
+        [
+          "deploy",
+          "v2"
+        ],
+        [
+          "version",
+          "green"
+        ],
+        [
+          "serve",
+          "/orders"
+        ],
+        [
+          "switch_over"
+        ],
+        [
+          "live"
+        ],
+        [
+          "serve",
+          "/orders"
+        ],
+        [
+          "rollback"
+        ],
+        [
+          "serve",
+          "/orders"
+        ],
+        [
+          "rollback"
+        ],
+        [
+          "serve",
+          "/orders"
+        ]
+      ],
+      "expected": [
+        "blue",
+        "v1",
+        "",
+        "v1",
+        "green",
+        "v2",
+        "v1",
+        "green",
+        "green",
+        "v2",
+        "blue",
+        "v1",
+        "green",
+        "v2"
+      ]
+    },
+    {
+      "name": "unhealthy environment is never switched to",
+      "initial_version": "v1",
+      "unhealthy": [
+        "v2"
+      ],
+      "ops": [
+        [
+          "deploy",
+          "v2"
+        ],
+        [
+          "switch_over"
+        ],
+        [
+          "live"
+        ],
+        [
+          "is_switching"
+        ],
+        [
+          "serve",
+          "/"
+        ],
+        [
+          "deploy",
+          "v3"
+        ],
+        [
+          "switch_over"
+        ],
+        [
+          "serve",
+          "/"
+        ]
+      ],
+      "expected": [
+        "green",
+        "error",
+        "blue",
+        false,
+        "v1",
+        "green",
+        "green",
+        "v3"
+      ]
+    },
+    {
+      "name": "two-phase switch blocks deploys while in progress",
+      "initial_version": "v1",
+      "unhealthy": [],
+      "ops": [
+        [
+          "deploy",
+          "v2"
+        ],
+        [
+          "begin_switch"
+        ],
+        [
+          "is_switching"
+        ],
+        [
+          "serve",
+          "/"
+        ],
+        [
+          "deploy",
+          "v3"
+        ],
+        [
+          "begin_switch"
+        ],
+        [
+          "rollback"
+        ],
+        [
+          "complete_switch"
+        ],
+        [
+          "serve",
+          "/"
+        ],
+        [
+          "is_switching"
+        ],
+        [
+          "complete_switch"
+        ]
+      ],
+      "expected": [
+        "green",
+        "green",
+        true,
+        "v1",
+        "error",
+        "error",
+        "error",
+        "green",
+        "v2",
+        false,
+        "error"
+      ]
+    },
+    {
+      "name": "abort keeps the old version live",
+      "initial_version": "v1",
+      "unhealthy": [],
+      "ops": [
+        [
+          "abort_switch"
+        ],
+        [
+          "deploy",
+          "v2"
+        ],
+        [
+          "begin_switch"
+        ],
+        [
+          "abort_switch"
+        ],
+        [
+          "is_switching"
+        ],
+        [
+          "live"
+        ],
+        [
+          "deploy",
+          "v2.1"
+        ],
+        [
+          "switch_over"
+        ],
+        [
+          "serve",
+          "/"
+        ]
+      ],
+      "expected": [
+        "error",
+        "green",
+        "green",
+        null,
+        false,
+        "blue",
+        "green",
+        "green",
+        "v2.1"
+      ]
+    },
+    {
+      "name": "nothing to switch to or roll back to",
+      "initial_version": "v1",
+      "unhealthy": [],
+      "ops": [
+        [
+          "switch_over"
+        ],
+        [
+          "begin_switch"
+        ],
+        [
+          "rollback"
+        ],
+        [
+          "version",
+          "purple"
+        ],
+        [
+          "live"
+        ]
+      ],
+      "expected": [
+        "error",
+        "error",
+        "error",
+        "error",
+        "blue"
+      ]
+    },
+    {
+      "name": "a new deploy overwrites the rollback target",
+      "initial_version": "v1",
+      "unhealthy": [],
+      "ops": [
+        [
+          "deploy",
+          "v2"
+        ],
+        [
+          "switch_over"
+        ],
+        [
+          "deploy",
+          "v3"
+        ],
+        [
+          "version",
+          "blue"
+        ],
+        [
+          "rollback"
+        ],
+        [
+          "switch_over"
+        ],
+        [
+          "live"
+        ],
+        [
+          "serve",
+          "/"
+        ],
+        [
+          "rollback"
+        ],
+        [
+          "serve",
+          "/"
+        ]
+      ],
+      "expected": [
+        "green",
+        "green",
+        "blue",
+        "v3",
+        "error",
+        "blue",
+        "blue",
+        "v3",
+        "green",
+        "v2"
+      ]
+    }
+  ]
+}

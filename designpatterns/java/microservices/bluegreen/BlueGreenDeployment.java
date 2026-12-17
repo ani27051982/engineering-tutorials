@@ -1,0 +1,225 @@
+package microservices.bluegreen;
+
+import java.util.Map;
+import microservices.apigateway.GatewayRequest;
+import microservices.apigateway.GatewayResponse;
+import microservices.apigateway.ServiceHandler;
+
+/**
+ * Two identical environments, one live, and an atomic switch between them: Blue/Green deployment.
+ *
+ * <p>A release deploys to the idle environment (users see nothing), {@link #beginSwitch()}
+ * health-checks it and refuses an unhealthy one, and {@link #completeSwitch()} flips the live
+ * pointer in one assignment. The old version keeps running on the other side, so
+ * {@link #rollback()} is instant and needs no health check. While a switch is in progress,
+ * deploying or starting another switch is an error and traffic stays on the old side.
+ *
+ * <p>Thread safety: every method is {@code synchronized}, so the flip is atomic for concurrent
+ * callers; the handlers themselves run outside the lock only in {@link #handle}.
+ */
+public final class BlueGreenDeployment implements ServiceHandler {
+
+    /** The environment that starts live. */
+    public static final String BLUE = "blue";
+    /** The environment that starts empty. */
+    public static final String GREEN = "green";
+
+    private record Deployment(String version, ServiceHandler handler) {
+    }
+
+    private final Map<String, Deployment[]> envs = Map.of(BLUE, new Deployment[1], GREEN, new Deployment[1]);
+    private final String healthPath;
+    private String live = BLUE;
+    private String rollbackTarget;
+    private boolean switching;
+
+    /**
+     * Blue live with the initial version, green empty, health checks on {@code /health}.
+     *
+     * @param initialVersion version running on blue
+     * @param initialHandler its handler
+     */
+    public BlueGreenDeployment(String initialVersion, ServiceHandler initialHandler) {
+        this(initialVersion, initialHandler, "/health");
+    }
+
+    /**
+     * Blue live with the initial version, green empty.
+     *
+     * @param initialVersion version running on blue
+     * @param initialHandler its handler
+     * @param healthPath path whose GET must answer 200 before a switch
+     */
+    public BlueGreenDeployment(String initialVersion, ServiceHandler initialHandler, String healthPath) {
+        envs.get(BLUE)[0] = new Deployment(initialVersion, initialHandler);
+        this.healthPath = healthPath;
+    }
+
+    private static String other(String env) {
+        return env.equals(BLUE) ? GREEN : BLUE;
+    }
+
+    /**
+     * The environment taking traffic.
+     *
+     * @return {@link #BLUE} or {@link #GREEN}
+     */
+    public synchronized String live() {
+        return live;
+    }
+
+    /**
+     * The other environment.
+     *
+     * @return {@link #BLUE} or {@link #GREEN}
+     */
+    public synchronized String idle() {
+        return other(live);
+    }
+
+    /**
+     * The version deployed to an environment.
+     *
+     * @param env {@link #BLUE} or {@link #GREEN}
+     * @return the version, or {@code ""} when empty
+     * @throws DeploymentException for an unknown environment name
+     */
+    public synchronized String versionOf(String env) {
+        Deployment[] slot = envs.get(env);
+        if (slot == null) {
+            throw new DeploymentException("unknown environment " + env);
+        }
+        return slot[0] == null ? "" : slot[0].version();
+    }
+
+    /**
+     * Whether a switch has begun and not yet completed or been aborted.
+     *
+     * @return true while switching
+     */
+    public synchronized boolean isSwitching() {
+        return switching;
+    }
+
+    /**
+     * Installs a version on the idle environment. This overwrites the rollback target.
+     *
+     * @param version version label
+     * @param handler its handler
+     * @return the idle environment's name
+     * @throws DeploymentException while a switch is in progress
+     */
+    public synchronized String deploy(String version, ServiceHandler handler) {
+        if (switching) {
+            throw new DeploymentException("a switch is in progress");
+        }
+        String target = idle();
+        envs.get(target)[0] = new Deployment(version, handler);
+        // The idle side was the rollback target; it now runs something else.
+        rollbackTarget = null;
+        return target;
+    }
+
+    private boolean healthy(Deployment deployment) {
+        try {
+            return deployment.handler().handle(GatewayRequest.get(healthPath)).status() == 200;
+        } catch (RuntimeException e) {
+            return false; // a crashing health check means unhealthy
+        }
+    }
+
+    /**
+     * Health-checks the idle environment and reserves the switch.
+     *
+     * @return the target environment's name
+     * @throws DeploymentException if switching already, the idle side is empty or unhealthy
+     */
+    public synchronized String beginSwitch() {
+        if (switching) {
+            throw new DeploymentException("a switch is already in progress");
+        }
+        String target = idle();
+        Deployment deployment = envs.get(target)[0];
+        if (deployment == null) {
+            throw new DeploymentException(target + " has nothing deployed");
+        }
+        if (!healthy(deployment)) {
+            throw new DeploymentException(target + " (" + deployment.version() + ") failed its health check");
+        }
+        switching = true;
+        return target;
+    }
+
+    /**
+     * Flips traffic to the reserved target in one assignment.
+     *
+     * @return the new live environment
+     * @throws DeploymentException if no switch is in progress
+     */
+    public synchronized String completeSwitch() {
+        if (!switching) {
+            throw new DeploymentException("no switch in progress");
+        }
+        rollbackTarget = live;
+        live = other(live);
+        switching = false;
+        return live;
+    }
+
+    /**
+     * Cancels a reserved switch; the live side never changed.
+     *
+     * @throws DeploymentException if no switch is in progress
+     */
+    public synchronized void abortSwitch() {
+        if (!switching) {
+            throw new DeploymentException("no switch in progress");
+        }
+        switching = false;
+    }
+
+    /**
+     * {@link #beginSwitch()} then {@link #completeSwitch()}.
+     *
+     * @return the new live environment
+     * @throws DeploymentException as {@link #beginSwitch()}
+     */
+    public synchronized String switchOver() {
+        beginSwitch();
+        return completeSwitch();
+    }
+
+    /**
+     * Sends traffic back to the previous environment at once, without a health check.
+     *
+     * @return the new live environment
+     * @throws DeploymentException while switching, or when there is no rollback target
+     */
+    public synchronized String rollback() {
+        if (switching) {
+            throw new DeploymentException("a switch is in progress");
+        }
+        if (rollbackTarget == null) {
+            throw new DeploymentException("nothing to roll back to");
+        }
+        String previous = live;
+        live = rollbackTarget;
+        rollbackTarget = previous;
+        return live;
+    }
+
+    /**
+     * Serves the request from the live environment.
+     *
+     * @param request the request
+     * @return the live version's response
+     */
+    @Override
+    public GatewayResponse handle(GatewayRequest request) {
+        ServiceHandler handler;
+        synchronized (this) {
+            handler = envs.get(live)[0].handler();
+        }
+        return handler.handle(request);
+    }
+}

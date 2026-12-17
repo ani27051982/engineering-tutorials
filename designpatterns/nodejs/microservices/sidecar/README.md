@@ -1,0 +1,90 @@
+# Sidecar
+
+**Put cross-cutting concerns in a proxy deployed next to the application, not in it.**
+The orders application handler knows only its business. A `Sidecar` receives
+every request first and adds what every service needs: a credential from
+configuration, a request id, one retry of a failed `GET`, and per-route
+metrics. Reconfiguring the sidecar changes those concerns while the very same
+application object keeps serving. In Kubernetes the sidecar is a second
+container in the pod (Envoy, the Linkerd proxy); here it is an object wrapping
+a handler, which keeps the idea and drops the networking.
+
+## How it works
+
+For each request the sidecar, in this order:
+
+1. keeps the caller's `x-request-id` (matched case-insensitively) or makes a
+   new one (`req-1`, `req-2`, ... by default; the generator can be injected);
+2. adds `authorization: Bearer <authToken>` when a token is configured,
+   replacing any `authorization` the caller sent, because the platform owns
+   that credential;
+3. calls the app, and calls it **once more** if the method is `GET`, retries
+   are on and the first answer was a failure (status >= 500 or a crash, which
+   becomes `502 app error: ...`). There is no pause between the two tries;
+4. stamps the request id on the response, counts the request (once, however
+   many attempts) and its final 5xx under `"<METHOD> <path>"`, and logs
+   `req-1 GET /orders -> 200 attempts=1`.
+
+`reconfigure` swaps the whole configuration for later requests. The behaviour
+is pinned by `designpatterns/fixtures/regression/sidecar.json`.
+
+## When to use it
+
+- Many services, possibly in different languages, need the same plumbing
+  (mTLS or tokens, tracing ids, retries, metrics) and you want it identical
+  and upgradable without rebuilding every service.
+- The platform team must change a concern (rotate a credential, turn retries
+  off during an incident) without a release of the application.
+- Legacy code you cannot change still has to join the service mesh.
+
+## Trade-offs
+
+- Pro: the app stays small and testable; concerns are upgraded in one place.
+- Pro: one implementation for every language in the fleet.
+- Con: one more hop and one more process per instance (latency, memory).
+- Con: the concerns are invisible from the app's code; debugging needs the
+  sidecar's log and metrics, which is why this one keeps both.
+- Con: a retry in the sidecar and another in the client multiply load; keep
+  exactly one layer responsible for retries.
+
+## Public API
+
+Module `microservices/sidecar/sidecar.js`; header names are lower case, as in
+the API gateway lesson.
+
+| Member | Meaning |
+|---|---|
+| `new SidecarConfig({authToken = '', retryIdempotent = true})` | Frozen config; `''` = no token |
+| `new Sidecar(app, config?, {idGenerator}?)` | Wraps the handler `app`; `idGenerator()` makes missing ids |
+| `await handle(request)` | Never rejects; a crash in the app becomes `502` |
+| `reconfigure(config)` / `config()` | Swap / read the configuration |
+| `metrics()` | `[{route, count, errors}]`, sorted by route (a copy) |
+| `log()` | One line per request (a copy) |
+| `AUTHORIZATION_HEADER` | `'authorization'` |
+
+## Usage
+
+```js
+import { Sidecar, SidecarConfig } from './microservices/sidecar/sidecar.js';
+
+const ordersApp = (request) => ({ status: 200, body: `orders for ${request.headers.authorization}` });
+
+const sidecar = new Sidecar(ordersApp, new SidecarConfig({ authToken: 's3cret' }));
+const response = await sidecar.handle({ method: 'GET', path: '/orders' });
+// response.body === 'orders for Bearer s3cret', response.headers['x-request-id'] === 'req-1'
+
+sidecar.reconfigure(new SidecarConfig({ authToken: 'rotated', retryIdempotent: false }));
+await sidecar.handle({ method: 'GET', path: '/orders' });       // same app, new token
+// sidecar.metrics() -> [{ route: 'GET /orders', count: 2, errors: 0 }]
+```
+
+## Common mistakes
+
+- Retrying non-idempotent methods: a `POST` that failed after the app acted
+  would create a second order. Only `GET` is retried here.
+- Counting attempts instead of requests in the metrics, which inflates both
+  traffic and error rate whenever the retry kicks in.
+- Letting the caller's `authorization` header win over the platform's.
+- Matching `x-request-id` case-sensitively, so `x-request-id` from a client is
+  ignored and the request ends up with two ids.
+- Letting a crash in the app escape the proxy: the sidecar must always answer.

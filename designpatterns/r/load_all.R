@@ -53,6 +53,11 @@ DESIGN_PATTERN_FILES <- c(
   "microservices/apicomposition/apicomposition.R",
   "microservices/backendforfrontend/backendforfrontend.R",
   "microservices/pubsub/pubsub.R"
+  "microservices/sidecar/sidecar.R",
+  "microservices/stranglerfig/stranglerfig.R",
+  "microservices/bluegreen/bluegreen.R",
+  "microservices/canary/canary.R",
+  "microservices/featureflags/featureflags.R"
 )
 
 # Folder containing this file. source() keeps the file name in a local

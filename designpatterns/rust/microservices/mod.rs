@@ -8,6 +8,8 @@
 //! an orchestrated saga and a transactional outbox, plus the communication
 //! patterns service discovery, API composition, backend for frontend and
 //! publish-subscribe.
+//! an orchestrated saga, a transactional outbox, and the deployment patterns
+//! sidecar, strangler fig, blue/green, canary release and feature flags.
 
 pub mod apicomposition;
 pub mod apigateway;
@@ -21,6 +23,10 @@ pub mod databaseperservice;
 pub mod deadletterqueue;
 pub mod eventsourcing;
 pub mod idempotentconsumer;
+pub mod bluegreen;
+pub mod canary;
+pub mod circuitbreaker;
+pub mod featureflags;
 pub mod outbox;
 pub mod ratelimiter;
 pub mod retry;
@@ -30,3 +36,5 @@ pub mod pubsub;
 pub mod retry;
 pub mod saga;
 pub mod servicediscovery;
+pub mod sidecar;
+pub mod stranglerfig;

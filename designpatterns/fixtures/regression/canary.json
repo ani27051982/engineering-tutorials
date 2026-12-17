@@ -1,0 +1,794 @@
+{
+  "stages": [
+    1,
+    5,
+    25,
+    50,
+    100
+  ],
+  "hashes": [
+    {
+      "key": "",
+      "fnv1a32": 2166136261,
+      "bucket": 61
+    },
+    {
+      "key": "a",
+      "fnv1a32": 3826002220,
+      "bucket": 20
+    },
+    {
+      "key": "foobar",
+      "fnv1a32": 3214735720,
+      "bucket": 20
+    },
+    {
+      "key": "user-1",
+      "fnv1a32": 4115888500,
+      "bucket": 0
+    },
+    {
+      "key": "user-2",
+      "fnv1a32": 4166221357,
+      "bucket": 57
+    },
+    {
+      "key": "user-42",
+      "fnv1a32": 39875499,
+      "bucket": 99
+    },
+    {
+      "key": "alice",
+      "fnv1a32": 2267157479,
+      "bucket": 79
+    },
+    {
+      "key": "bob",
+      "fnv1a32": 2261164244,
+      "bucket": 44
+    },
+    {
+      "key": "zo\u00eb",
+      "fnv1a32": 1125401212,
+      "bucket": 12
+    },
+    {
+      "key": "\u65e5\u672c",
+      "fnv1a32": 2670128721,
+      "bucket": 21
+    },
+    {
+      "key": "new-checkout:user-7",
+      "fnv1a32": 1797318825,
+      "bucket": 25
+    }
+  ],
+  "cases": [
+    {
+      "name": "staged promotion 1 5 25 50 100",
+      "config": {
+        "threshold_per_mille": 50,
+        "min_requests": 1
+      },
+      "canary_status": 200,
+      "ops": [
+        [
+          "state"
+        ],
+        [
+          "percent"
+        ],
+        [
+          "route",
+          "user-1"
+        ],
+        [
+          "promote"
+        ],
+        [
+          "state"
+        ],
+        [
+          "promote"
+        ],
+        [
+          "promote"
+        ],
+        [
+          "promote"
+        ],
+        [
+          "promote"
+        ],
+        [
+          "state"
+        ],
+        [
+          "route",
+          "user-1"
+        ],
+        [
+          "promote"
+        ],
+        [
+          "rollback"
+        ],
+        [
+          "state"
+        ],
+        [
+          "percent"
+        ],
+        [
+          "promote"
+        ]
+      ],
+      "expected": [
+        "PENDING",
+        0,
+        "stable",
+        1,
+        "RUNNING",
+        5,
+        25,
+        50,
+        100,
+        "COMPLETE",
+        "canary",
+        "error",
+        null,
+        "ROLLED_BACK",
+        0,
+        "error"
+      ]
+    },
+    {
+      "name": "a user keeps their version as the percentage grows",
+      "config": {
+        "threshold_per_mille": 50,
+        "min_requests": 1
+      },
+      "canary_status": 200,
+      "ops": [
+        [
+          "bucket",
+          "user-1"
+        ],
+        [
+          "bucket",
+          "user-2"
+        ],
+        [
+          "bucket",
+          "user-3"
+        ],
+        [
+          "bucket",
+          "user-4"
+        ],
+        [
+          "bucket",
+          "user-5"
+        ],
+        [
+          "bucket",
+          "user-6"
+        ],
+        [
+          "bucket",
+          "user-7"
+        ],
+        [
+          "bucket",
+          "user-8"
+        ],
+        [
+          "promote"
+        ],
+        [
+          "promote"
+        ],
+        [
+          "route",
+          "user-1"
+        ],
+        [
+          "route",
+          "user-2"
+        ],
+        [
+          "route",
+          "user-3"
+        ],
+        [
+          "route",
+          "user-4"
+        ],
+        [
+          "route",
+          "user-5"
+        ],
+        [
+          "route",
+          "user-6"
+        ],
+        [
+          "route",
+          "user-7"
+        ],
+        [
+          "route",
+          "user-8"
+        ],
+        [
+          "route",
+          "user-9"
+        ],
+        [
+          "route",
+          "user-10"
+        ],
+        [
+          "route",
+          "user-11"
+        ],
+        [
+          "route",
+          "user-12"
+        ],
+        [
+          "route",
+          "user-13"
+        ],
+        [
+          "route",
+          "user-14"
+        ],
+        [
+          "route",
+          "user-15"
+        ],
+        [
+          "route",
+          "user-16"
+        ],
+        [
+          "route",
+          "user-17"
+        ],
+        [
+          "route",
+          "user-18"
+        ],
+        [
+          "route",
+          "user-19"
+        ],
+        [
+          "route",
+          "user-20"
+        ],
+        [
+          "promote"
+        ],
+        [
+          "promote"
+        ],
+        [
+          "route",
+          "user-1"
+        ],
+        [
+          "route",
+          "user-2"
+        ],
+        [
+          "route",
+          "user-3"
+        ],
+        [
+          "route",
+          "user-4"
+        ],
+        [
+          "route",
+          "user-5"
+        ],
+        [
+          "route",
+          "user-6"
+        ],
+        [
+          "route",
+          "user-7"
+        ],
+        [
+          "route",
+          "user-8"
+        ],
+        [
+          "route",
+          "user-9"
+        ],
+        [
+          "route",
+          "user-10"
+        ],
+        [
+          "route",
+          "user-11"
+        ],
+        [
+          "route",
+          "user-12"
+        ],
+        [
+          "route",
+          "user-13"
+        ],
+        [
+          "route",
+          "user-14"
+        ],
+        [
+          "route",
+          "user-15"
+        ],
+        [
+          "route",
+          "user-16"
+        ],
+        [
+          "route",
+          "user-17"
+        ],
+        [
+          "route",
+          "user-18"
+        ],
+        [
+          "route",
+          "user-19"
+        ],
+        [
+          "route",
+          "user-20"
+        ]
+      ],
+      "expected": [
+        0,
+        57,
+        38,
+        43,
+        24,
+        81,
+        62,
+        67,
+        1,
+        5,
+        "canary",
+        "stable",
+        "stable",
+        "stable",
+        "stable",
+        "stable",
+        "stable",
+        "stable",
+        "stable",
+        "stable",
+        "stable",
+        "stable",
+        "stable",
+        "stable",
+        "stable",
+        "stable",
+        "stable",
+        "stable",
+        "stable",
+        "stable",
+        25,
+        50,
+        "canary",
+        "stable",
+        "canary",
+        "canary",
+        "canary",
+        "stable",
+        "stable",
+        "stable",
+        "canary",
+        "stable",
+        "canary",
+        "canary",
+        "canary",
+        "canary",
+        "canary",
+        "stable",
+        "stable",
+        "canary",
+        "stable",
+        "stable"
+      ]
+    },
+    {
+      "name": "error rate above the threshold rolls back to zero",
+      "config": {
+        "threshold_per_mille": 100,
+        "min_requests": 10
+      },
+      "canary_status": 200,
+      "ops": [
+        [
+          "promote"
+        ],
+        [
+          "promote"
+        ],
+        [
+          "record",
+          "canary",
+          true
+        ],
+        [
+          "record",
+          "canary",
+          true
+        ],
+        [
+          "record",
+          "canary",
+          true
+        ],
+        [
+          "record",
+          "canary",
+          true
+        ],
+        [
+          "record",
+          "canary",
+          true
+        ],
+        [
+          "record",
+          "canary",
+          true
+        ],
+        [
+          "record",
+          "canary",
+          true
+        ],
+        [
+          "record",
+          "canary",
+          true
+        ],
+        [
+          "record",
+          "canary",
+          false
+        ],
+        [
+          "state"
+        ],
+        [
+          "stage_metrics"
+        ],
+        [
+          "record",
+          "canary",
+          true
+        ],
+        [
+          "state"
+        ],
+        [
+          "record",
+          "canary",
+          false
+        ],
+        [
+          "state"
+        ],
+        [
+          "percent"
+        ],
+        [
+          "stage_metrics"
+        ],
+        [
+          "metrics",
+          "canary"
+        ],
+        [
+          "route",
+          "user-1"
+        ],
+        [
+          "promote"
+        ]
+      ],
+      "expected": [
+        1,
+        5,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "RUNNING",
+        [
+          9,
+          1
+        ],
+        null,
+        "RUNNING",
+        null,
+        "ROLLED_BACK",
+        0,
+        [
+          11,
+          2
+        ],
+        [
+          11,
+          2
+        ],
+        "stable",
+        "error"
+      ]
+    },
+    {
+      "name": "the rate is per stage and stable errors do not count",
+      "config": {
+        "threshold_per_mille": 250,
+        "min_requests": 4
+      },
+      "canary_status": 200,
+      "ops": [
+        [
+          "promote"
+        ],
+        [
+          "record",
+          "canary",
+          false
+        ],
+        [
+          "record",
+          "canary",
+          true
+        ],
+        [
+          "record",
+          "canary",
+          true
+        ],
+        [
+          "record",
+          "canary",
+          true
+        ],
+        [
+          "state"
+        ],
+        [
+          "stage_metrics"
+        ],
+        [
+          "promote"
+        ],
+        [
+          "stage_metrics"
+        ],
+        [
+          "record",
+          "stable",
+          false
+        ],
+        [
+          "record",
+          "stable",
+          false
+        ],
+        [
+          "metrics",
+          "stable"
+        ],
+        [
+          "record",
+          "canary",
+          false
+        ],
+        [
+          "record",
+          "canary",
+          false
+        ],
+        [
+          "record",
+          "canary",
+          true
+        ],
+        [
+          "record",
+          "canary",
+          true
+        ],
+        [
+          "state"
+        ],
+        [
+          "metrics",
+          "canary"
+        ],
+        [
+          "record",
+          "beta",
+          true
+        ],
+        [
+          "metrics",
+          "beta"
+        ]
+      ],
+      "expected": [
+        1,
+        null,
+        null,
+        null,
+        null,
+        "RUNNING",
+        [
+          4,
+          1
+        ],
+        5,
+        [
+          0,
+          0
+        ],
+        null,
+        null,
+        [
+          2,
+          2
+        ],
+        null,
+        null,
+        null,
+        null,
+        "ROLLED_BACK",
+        [
+          8,
+          3
+        ],
+        "error",
+        "error"
+      ]
+    },
+    {
+      "name": "serving through a broken canary triggers the rollback",
+      "config": {
+        "threshold_per_mille": 0,
+        "min_requests": 1
+      },
+      "canary_status": 503,
+      "ops": [
+        [
+          "promote"
+        ],
+        [
+          "promote"
+        ],
+        [
+          "serve",
+          "user-18"
+        ],
+        [
+          "serve",
+          "user-1"
+        ],
+        [
+          "state"
+        ],
+        [
+          "serve",
+          "user-1"
+        ],
+        [
+          "metrics",
+          "canary"
+        ],
+        [
+          "metrics",
+          "stable"
+        ]
+      ],
+      "expected": [
+        1,
+        5,
+        "stable:200",
+        "canary:503",
+        "ROLLED_BACK",
+        "stable:200",
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "complete release is no longer monitored",
+      "config": {
+        "threshold_per_mille": 0,
+        "min_requests": 1
+      },
+      "canary_status": 200,
+      "ops": [
+        [
+          "record",
+          "canary",
+          false
+        ],
+        [
+          "state"
+        ],
+        [
+          "promote"
+        ],
+        [
+          "promote"
+        ],
+        [
+          "promote"
+        ],
+        [
+          "promote"
+        ],
+        [
+          "promote"
+        ],
+        [
+          "record",
+          "canary",
+          false
+        ],
+        [
+          "state"
+        ],
+        [
+          "percent"
+        ],
+        [
+          "stage_metrics"
+        ]
+      ],
+      "expected": [
+        null,
+        "PENDING",
+        1,
+        5,
+        25,
+        50,
+        100,
+        null,
+        "COMPLETE",
+        100,
+        [
+          1,
+          1
+        ]
+      ]
+    }
+  ]
+}

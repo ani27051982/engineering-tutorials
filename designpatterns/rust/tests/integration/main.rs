@@ -17,6 +17,8 @@
 //! | `order_flow_data_patterns.rs` | database per service → event sourcing → dead letter queue → idempotent consumer → CQRS view |
 //! | `outbox_dead_letter_queue.rs` | outbox relay → work queue with dead letter queue → idempotent consumer |
 //! | `bff_discovery_composition.rs` | API gateway → mobile BFF → service discovery + API composition → pub/sub |
+//! | `release_pipeline.rs` | strangler fig → sidecar → feature flag → canary (auto rollback) → blue/green |
+//! | `strangler_gateway_breaker.rs` | API gateway → strangler fig → circuit breaker, then rollback to legacy |
 //!
 //! Run with `make test-integration` (`cargo test --test integration`).
 //! There is no localhost-HTTP test in Rust: the standard library has no HTTP
@@ -41,3 +43,6 @@ mod remote_events;
 mod resilience_path;
 mod saga_facade;
 mod themed_file_browser;
+mod release_pipeline;
+mod saga_facade;
+mod strangler_gateway_breaker;
