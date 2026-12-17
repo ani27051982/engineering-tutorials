@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="980" viewBox="0 0 1800 980" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Leader election: Raft terms, leases with fencing tokens, and bully">
+<title>Leader election: Raft terms, leases with fencing tokens, and bully</title>
+<rect x="0" y="0" width="1800" height="980" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Leader election: Raft terms, leases with fencing tokens, and bully</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">leader-election/ (Go). A simulated network (network.go) carries Raft messages; every node serves its own view at GET /status (status.go).</text>
+<rect x="20" y="150" width="980" height="710" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="178" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Raft cluster  (raft.go)  on a simulated network  (network.go)</text>
+<rect x="60" y="230" width="270" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="195" y="279.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Node 1</text>
+<text x="195" y="305.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">follower, term 3</text>
+<rect x="130" y="352" width="130" height="30" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="195" y="372.5" font-size="16" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">GET /status</text>
+<rect x="380" y="230" width="270" height="110" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="515" y="279.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Node 2</text>
+<text x="515" y="305.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">leader, term 3</text>
+<rect x="450" y="352" width="130" height="30" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="515" y="372.5" font-size="16" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">GET /status</text>
+<rect x="700" y="230" width="270" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="835" y="279.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Node 3</text>
+<text x="835" y="305.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">follower, term 3</text>
+<rect x="770" y="352" width="130" height="30" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="835" y="372.5" font-size="16" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">GET /status</text>
+<rect x="200" y="600" width="270" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="335" y="649.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Node 4</text>
+<text x="335" y="675.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">ex-leader: follower, term 5</text>
+<rect x="270" y="722" width="130" height="30" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="335" y="742.5" font-size="16" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">GET /status</text>
+<rect x="560" y="600" width="270" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="695" y="649.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Node 5</text>
+<text x="695" y="675.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">candidate, term 5</text>
+<rect x="630" y="722" width="130" height="30" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="695" y="742.5" font-size="16" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">GET /status</text>
+<polyline points="380,285 340,285" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="330,285 344.6,278.5 344.6,291.5" fill="#646e7d"/>
+<rect x="294.1" y="251" width="121.8" height="22" rx="6" fill="#ffffff"/>
+<text x="355" y="267" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">AppendEntries</text>
+<polyline points="650,285 690,285" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="700,285 685.4,291.5 685.4,278.5" fill="#646e7d"/>
+<rect x="614.1" y="251" width="121.8" height="22" rx="6" fill="#ffffff"/>
+<text x="675" y="267" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">AppendEntries</text>
+<polyline points="40,470 980,470" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="50" y="494" font-size="17" fill="#dc2626" xml:space="preserve">partition: {4, 5} cannot reach {1, 2, 3}</text>
+<polyline points="560,650 480,650" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="470,650 484.6,643.5 484.6,656.5" fill="#646e7d"/>
+<rect x="428.6" y="614" width="172.7" height="22" rx="6" fill="#ffffff"/>
+<text x="515" y="630" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">RequestVote (term 5)</text>
+<text x="40" y="806" font-size="17" fill="#4b5563" xml:space="preserve">The majority side elected node 2 in term 3. With CheckQuorum the old leader 4 stepped down; the minority</text>
+<text x="40" y="830" font-size="17" fill="#4b5563" xml:space="preserve">keeps timing out and raising its term, but can never collect 3 votes.</text>
+<rect x="1030" y="150" width="750" height="470" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="1048" y="178" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Leases + fencing  (lease.go)</text>
+<rect x="1060" y="200" width="220" height="100" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1170" y="245" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">LeaseNode A</text>
+<text x="1170" y="270" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">paused (GC), token 1</text>
+<rect x="1060" y="360" width="220" height="100" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1170" y="405" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">LeaseNode B</text>
+<text x="1170" y="430" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">holds lease, token 2</text>
+<rect x="1360" y="200" width="390" height="130" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1555" y="236.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">LockService</text>
+<text x="1555" y="262.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">Acquire / Renew / Release</text>
+<text x="1555" y="286.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">TTL 10 s, token += 1 per</text>
+<text x="1555" y="310.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">change of holder</text>
+<rect x="1360" y="400" width="390" height="180" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1555" y="449.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">FencedStorage</text>
+<text x="1555" y="475.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">remembers highest token</text>
+<text x="1555" y="499.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">token 2 write: accepted</text>
+<text x="1555" y="523.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">token 1 write: rejected</text>
+<text x="1555" y="547.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(UnfencedStorage accepts both)</text>
+<polyline points="1280,230 1350,230" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1360,230 1345.4,236.5 1345.4,223.5" fill="#646e7d"/>
+<rect x="1273.3" y="203" width="93.5" height="22" rx="6" fill="#ffffff"/>
+<text x="1320" y="219" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">renew fails</text>
+<polyline points="1280,380 1320,380 1320,300 1350,300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1360,300 1345.4,306.5 1345.4,293.5" fill="#646e7d"/>
+<rect x="1291" y="329" width="58.1" height="22" rx="6" fill="#ffffff"/>
+<text x="1320" y="345" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">renew</text>
+<polyline points="1280,440 1350,440" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1360,440 1345.4,446.5 1345.4,433.5" fill="#059669"/>
+<rect x="1262.2" y="459" width="115.5" height="22" rx="6" fill="#ffffff"/>
+<text x="1320" y="475" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">write, token 2</text>
+<polyline points="1170,300 1170,330 1040,330 1040,560 1350,560" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1360,560 1345.4,566.5 1345.4,553.5" fill="#dc2626"/>
+<rect x="1125.6" y="549" width="148.7" height="22" rx="6" fill="#ffffff"/>
+<text x="1200" y="565" font-size="15" fill="#dc2626" text-anchor="middle" xml:space="preserve">late write, token 1</text>
+<rect x="1030" y="640" width="750" height="220" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="1048" y="668" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Bully  (bully.go)</text>
+<text x="1050" y="696" font-size="17" fill="#1f2937" xml:space="preserve">ELECTION to every higher ID; no ANSWER before the timeout means 'I win'; then</text>
+<text x="1050" y="720" font-size="17" fill="#1f2937" xml:space="preserve">COORDINATOR to all. The highest live ID leads.</text>
+<text x="1050" y="776" font-size="17" fill="#dc2626" xml:space="preserve">No terms: during a partition each side elects its own leader (3 and 5).</text>
+<rect x="20" y="916" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="946" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="929" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="946" font-size="18" fill="#4b5563" xml:space="preserve">current leader / lease holder</text>
+<rect x="468.3" y="929" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="510.3" y="946" font-size="18" fill="#4b5563" xml:space="preserve">stale leader</text>
+<rect x="646.5" y="929" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="688.5" y="946" font-size="18" fill="#4b5563" xml:space="preserve">follower</text>
+<rect x="790.1" y="929" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="832.1" y="946" font-size="18" fill="#4b5563" xml:space="preserve">lock service</text>
+<rect x="968.7" y="929" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1010.7" y="946" font-size="18" fill="#4b5563" xml:space="preserve">storage</text>
+<polyline points="1109,940 1145,940" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1155,940 1140.4,946.5 1140.4,933.5" fill="#646e7d"/>
+<text x="1167" y="946" font-size="18" fill="#4b5563" xml:space="preserve">message</text>
+<polyline points="1277.9,940 1313.9,940" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1323.9,940 1309.3,946.5 1309.3,933.5" fill="#646e7d"/>
+<text x="1335.9" y="946" font-size="18" fill="#4b5563" xml:space="preserve">fails / blocked</text>
+</svg>

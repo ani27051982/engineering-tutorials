@@ -1,0 +1,111 @@
+{
+  "after_e_fails": {
+    "key-0": [
+      "b",
+      "d",
+      "c"
+    ],
+    "key-1": [
+      "b",
+      "d",
+      "a"
+    ],
+    "key-2": [
+      "d",
+      "c",
+      "b"
+    ],
+    "key-3": [
+      "d",
+      "a",
+      "c"
+    ],
+    "key-4": [
+      "d",
+      "a",
+      "c"
+    ],
+    "key-5": [
+      "a",
+      "b",
+      "d"
+    ],
+    "key-6": [
+      "a",
+      "d",
+      "b"
+    ],
+    "key-7": [
+      "b",
+      "c",
+      "a"
+    ],
+    "key-8": [
+      "d",
+      "a",
+      "c"
+    ],
+    "key-9": [
+      "d",
+      "a",
+      "c"
+    ]
+  },
+  "distinct_walk_duplicate_keys": 0,
+  "keys_checked": 10000,
+  "naive_walk_duplicate_keys": 5131,
+  "preference_lists": {
+    "key-0": [
+      "b",
+      "d",
+      "c"
+    ],
+    "key-1": [
+      "b",
+      "d",
+      "e"
+    ],
+    "key-2": [
+      "d",
+      "e",
+      "c"
+    ],
+    "key-3": [
+      "e",
+      "d",
+      "a"
+    ],
+    "key-4": [
+      "d",
+      "a",
+      "c"
+    ],
+    "key-5": [
+      "a",
+      "b",
+      "e"
+    ],
+    "key-6": [
+      "a",
+      "e",
+      "d"
+    ],
+    "key-7": [
+      "e",
+      "b",
+      "c"
+    ],
+    "key-8": [
+      "d",
+      "a",
+      "e"
+    ],
+    "key-9": [
+      "d",
+      "a",
+      "c"
+    ]
+  },
+  "replication_factor": 3,
+  "vnodes": 160
+}

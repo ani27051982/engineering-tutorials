@@ -1,0 +1,48 @@
+{
+  "distinct_keys": {
+    "bounded_loads": {
+      "a": 311,
+      "b": 221,
+      "c": 156,
+      "d": 312
+    },
+    "bounded_max": 312,
+    "displaced": 71,
+    "final_capacity": 313,
+    "plain_loads": {
+      "a": 366,
+      "b": 183,
+      "c": 133,
+      "d": 318
+    },
+    "plain_max": 366,
+    "requests": 1000
+  },
+  "factor_permille": 1250,
+  "hot_key": {
+    "bounded_loads": {
+      "a": 313,
+      "b": 313,
+      "c": 116,
+      "d": 258
+    },
+    "bounded_max": 313,
+    "displaced": 254,
+    "final_capacity": 313,
+    "plain_loads": {
+      "a": 217,
+      "b": 514,
+      "c": 80,
+      "d": 189
+    },
+    "plain_max": 514,
+    "requests": 1000
+  },
+  "nodes": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "vnodes": 10
+}

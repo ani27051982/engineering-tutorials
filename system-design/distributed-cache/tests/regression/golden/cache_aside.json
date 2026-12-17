@@ -1,0 +1,36 @@
+{
+  "db_latency_ms": 5,
+  "distinct_keys_read": 197,
+  "no_cache_db_time_ms": 10000,
+  "nodes": 3,
+  "reads": 2000,
+  "replication": 2,
+  "rows_in_db": 200,
+  "ttl_ms": 60000,
+  "with_cache": [
+    {
+      "db_reads": 1588,
+      "db_time_ms": 7940,
+      "hit_permille": 206,
+      "hits": 412,
+      "misses": 1588,
+      "node_capacity": 5
+    },
+    {
+      "db_reads": 1166,
+      "db_time_ms": 5830,
+      "hit_permille": 417,
+      "hits": 834,
+      "misses": 1166,
+      "node_capacity": 20
+    },
+    {
+      "db_reads": 202,
+      "db_time_ms": 1010,
+      "hit_permille": 899,
+      "hits": 1798,
+      "misses": 202,
+      "node_capacity": 100
+    }
+  ]
+}

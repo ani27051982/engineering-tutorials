@@ -1,0 +1,55 @@
+{
+  "add_e_to_abcd": {
+    "hash_mod_n": {
+      "keys": 10000,
+      "moved": 7955,
+      "moved_permille": 795,
+      "between_survivors": 5947
+    },
+    "jump": {
+      "keys": 10000,
+      "moved": 2005,
+      "moved_permille": 200,
+      "between_survivors": 0
+    },
+    "rendezvous": {
+      "keys": 10000,
+      "moved": 2003,
+      "moved_permille": 200,
+      "between_survivors": 0
+    },
+    "ring_160": {
+      "keys": 10000,
+      "moved": 1994,
+      "moved_permille": 199,
+      "between_survivors": 0
+    }
+  },
+  "keys": 10000,
+  "remove_b_from_abcd": {
+    "hash_mod_n": {
+      "keys": 10000,
+      "moved": 7512,
+      "moved_permille": 751,
+      "between_survivors": 5014
+    },
+    "jump_renumbered": {
+      "keys": 10000,
+      "moved": 6658,
+      "moved_permille": 665,
+      "between_survivors": 4140
+    },
+    "rendezvous": {
+      "keys": 10000,
+      "moved": 2510,
+      "moved_permille": 251,
+      "between_survivors": 0
+    },
+    "ring_160": {
+      "keys": 10000,
+      "moved": 2396,
+      "moved_permille": 239,
+      "between_survivors": 0
+    }
+  }
+}

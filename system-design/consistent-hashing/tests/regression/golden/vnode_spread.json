@@ -1,0 +1,113 @@
+{
+  "keys": 10000,
+  "nodes": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "rows": [
+    {
+      "counts": {
+        "a": 2022,
+        "b": 3373,
+        "c": 4218,
+        "d": 387
+      },
+      "max_over_mean_permille": 1687,
+      "min_over_mean_permille": 154,
+      "ring_share_ppm": {
+        "a": 204296,
+        "b": 332753,
+        "c": 425252,
+        "d": 37698
+      },
+      "vnodes": 1
+    },
+    {
+      "counts": {
+        "a": 3383,
+        "b": 2000,
+        "c": 1239,
+        "d": 3378
+      },
+      "max_over_mean_permille": 1353,
+      "min_over_mean_permille": 495,
+      "ring_share_ppm": {
+        "a": 332510,
+        "b": 200470,
+        "c": 128162,
+        "d": 338856
+      },
+      "vnodes": 10
+    },
+    {
+      "counts": {
+        "a": 2727,
+        "b": 1996,
+        "c": 2499,
+        "d": 2778
+      },
+      "max_over_mean_permille": 1111,
+      "min_over_mean_permille": 798,
+      "ring_share_ppm": {
+        "a": 273842,
+        "b": 201263,
+        "c": 253223,
+        "d": 271670
+      },
+      "vnodes": 50
+    },
+    {
+      "counts": {
+        "a": 2572,
+        "b": 2594,
+        "c": 2360,
+        "d": 2474
+      },
+      "max_over_mean_permille": 1037,
+      "min_over_mean_permille": 944,
+      "ring_share_ppm": {
+        "a": 259254,
+        "b": 257217,
+        "c": 239661,
+        "d": 243866
+      },
+      "vnodes": 100
+    },
+    {
+      "counts": {
+        "a": 2469,
+        "b": 2495,
+        "c": 2700,
+        "d": 2336
+      },
+      "max_over_mean_permille": 1080,
+      "min_over_mean_permille": 934,
+      "ring_share_ppm": {
+        "a": 244815,
+        "b": 245511,
+        "c": 273893,
+        "d": 235779
+      },
+      "vnodes": 200
+    },
+    {
+      "counts": {
+        "a": 2530,
+        "b": 2514,
+        "c": 2384,
+        "d": 2572
+      },
+      "max_over_mean_permille": 1028,
+      "min_over_mean_permille": 953,
+      "ring_share_ppm": {
+        "a": 256804,
+        "b": 246800,
+        "c": 239499,
+        "d": 256895
+      },
+      "vnodes": 500
+    }
+  ]
+}

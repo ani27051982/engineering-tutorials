@@ -1,0 +1,52 @@
+{
+  "lease": [
+    {
+      "request": "GET /status",
+      "response": "{\"id\":\"A\",\"leader\":true,\"token\":1,\"lock_holder\":\"A\",\"lease_expires_in_ms\":6000}",
+      "status": 200
+    },
+    {
+      "request": "GET /status",
+      "response": "{\"id\":\"B\",\"leader\":false,\"token\":0,\"lock_holder\":\"A\",\"lease_expires_in_ms\":6000}",
+      "status": 200
+    }
+  ],
+  "raft": [
+    {
+      "request": "GET /status",
+      "response": "{\"id\":1,\"up\":true,\"role\":\"follower\",\"term\":1,\"voted_for\":4,\"leader\":4,\"tick\":28}",
+      "status": 200
+    },
+    {
+      "request": "GET /status",
+      "response": "{\"id\":2,\"up\":true,\"role\":\"follower\",\"term\":1,\"voted_for\":4,\"leader\":4,\"tick\":28}",
+      "status": 200
+    },
+    {
+      "request": "GET /status",
+      "response": "{\"id\":3,\"up\":true,\"role\":\"follower\",\"term\":1,\"voted_for\":4,\"leader\":4,\"tick\":28}",
+      "status": 200
+    },
+    {
+      "request": "GET /status",
+      "response": "{\"id\":4,\"up\":true,\"role\":\"leader\",\"term\":1,\"voted_for\":4,\"leader\":4,\"tick\":28}",
+      "status": 200
+    },
+    {
+      "request": "GET /status",
+      "response": "{\"id\":5,\"up\":true,\"role\":\"follower\",\"term\":1,\"voted_for\":4,\"leader\":4,\"tick\":28}",
+      "status": 200
+    },
+    {
+      "request": "GET /healthz",
+      "response": "ok",
+      "status": 200
+    },
+    {
+      "request": "GET /nope",
+      "response": "404 page not found",
+      "status": 404
+    }
+  ],
+  "raft_tick": 28
+}

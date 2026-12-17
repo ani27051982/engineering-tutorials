@@ -1,0 +1,46 @@
+{
+  "election_timeout": "15-30 ticks",
+  "heartbeat": 5,
+  "rows": [
+    {
+      "drop_permille": 0,
+      "elected": 50,
+      "max_ticks_to_leader": 40,
+      "mean_term_of_first_leader_x10": 10,
+      "mean_ticks_to_leader_x10": 225,
+      "seeds": 50,
+      "terms_with_two_leaders": 0,
+      "terms_won_over_all_seeds": 50
+    },
+    {
+      "drop_permille": 100,
+      "elected": 50,
+      "max_ticks_to_leader": 46,
+      "mean_term_of_first_leader_x10": 11,
+      "mean_ticks_to_leader_x10": 243,
+      "seeds": 50,
+      "terms_with_two_leaders": 0,
+      "terms_won_over_all_seeds": 58
+    },
+    {
+      "drop_permille": 300,
+      "elected": 50,
+      "max_ticks_to_leader": 125,
+      "mean_term_of_first_leader_x10": 17,
+      "mean_ticks_to_leader_x10": 360,
+      "seeds": 50,
+      "terms_with_two_leaders": 0,
+      "terms_won_over_all_seeds": 220
+    },
+    {
+      "drop_permille": 500,
+      "elected": 50,
+      "max_ticks_to_leader": 349,
+      "mean_term_of_first_leader_x10": 40,
+      "mean_ticks_to_leader_x10": 789,
+      "seeds": 50,
+      "terms_with_two_leaders": 0,
+      "terms_won_over_all_seeds": 247
+    }
+  ]
+}

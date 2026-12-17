@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="960" viewBox="0 0 1800 960" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Distributed cache: sharded, replicated nodes with a near cache">
+<title>Distributed cache: sharded, replicated nodes with a near cache</title>
+<rect x="0" y="0" width="1800" height="960" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Distributed cache: sharded, replicated nodes with a near cache</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">distributed-cache/ (Go). The application reads through CacheAside; the Client shards keys over HTTP nodes with consistent hashing.</text>
+<rect x="30" y="190" width="200" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="130" y="239" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Application</text>
+<text x="130" y="267" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">Get / Update</text>
+<rect x="30" y="640" width="200" height="140" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="130" y="677" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">SlowDB</text>
+<text x="130" y="705" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">5 ms per call</text>
+<text x="130" y="732" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">(fake), row</text>
+<text x="130" y="759" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">versions</text>
+<rect x="280" y="150" width="720" height="670" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="298" y="178" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Application process</text>
+<rect x="320" y="200" width="640" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="640" y="235.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">CacheAside  (cacheaside.go)</text>
+<text x="640" y="263.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">read cache -&gt; miss -&gt; read DB -&gt; fill with row version</text>
+<text x="640" y="290.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">update: write DB, then tombstone</text>
+<rect x="320" y="380" width="380" height="180" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="510" y="423.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Client  (client.go)</text>
+<text x="510" y="451.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">ring: 160 vnodes per node</text>
+<text x="510" y="478.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">replication factor 2</text>
+<text x="510" y="505.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">write all, read first live</text>
+<text x="510" y="532.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">failover on node down</text>
+<rect x="740" y="380" width="220" height="180" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="850" y="423.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Near cache</text>
+<text x="850" y="451.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">nearcache.go</text>
+<text x="850" y="478.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">hot keys only</text>
+<text x="850" y="505.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">revalidate after 5 s</text>
+<text x="850" y="532.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">with If-None-Match</text>
+<rect x="320" y="650" width="380" height="130" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="510" y="682" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Versions</text>
+<text x="510" y="710" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">Counter for Set, or the</text>
+<text x="510" y="737" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">database row version</text>
+<text x="510" y="764" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">for fills</text>
+<rect x="740" y="650" width="220" height="130" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="850" y="682" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Clock</text>
+<text x="850" y="710" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">FakeClock in tests:</text>
+<text x="850" y="737" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">TTLs, revalidation,</text>
+<text x="850" y="764" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">DB latency</text>
+<rect x="1100" y="160" width="340" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1270" y="206.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Node a</text>
+<text x="1270" y="232.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">Store: LRU + TTL</text>
+<text x="1270" y="258.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">127.0.0.1:port</text>
+<rect x="1100" y="335" width="340" height="130" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1270" y="381.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Node b  (down)</text>
+<text x="1270" y="407.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">Store: LRU + TTL</text>
+<text x="1270" y="433.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">503 -&gt; failover</text>
+<rect x="1100" y="510" width="340" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1270" y="556.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Node c</text>
+<text x="1270" y="582.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">Store: LRU + TTL</text>
+<text x="1270" y="608.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">127.0.0.1:port</text>
+<rect x="1520" y="160" width="260" height="480" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1650" y="277.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Node HTTP API</text>
+<text x="1650" y="304.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">node.go</text>
+<text x="1650" y="330.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve"></text>
+<text x="1650" y="356.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /cache/{key}</text>
+<text x="1650" y="382.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">  ETag: "v5"</text>
+<text x="1650" y="408.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">  304 if unchanged</text>
+<text x="1650" y="434.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">PUT ?version=&amp;ttl_ms=</text>
+<text x="1650" y="460.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">  409 if stale</text>
+<text x="1650" y="486.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">DELETE ?version=</text>
+<text x="1650" y="512.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /stats</text>
+<text x="1650" y="538.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /healthz</text>
+<polyline points="230,245 310,245" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="320,245 305.4,251.5 305.4,238.5" fill="#646e7d"/>
+<polyline points="320,285 258,285 258,710 240,710" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="230,710 244.6,703.5 244.6,716.5" fill="#0d9488"/>
+<rect x="176.8" y="457" width="162.3" height="26" rx="6" fill="#ffffff"/>
+<text x="258" y="476" font-size="18" fill="#0d9488" text-anchor="middle" xml:space="preserve">on miss / update</text>
+<polyline points="640,310 640,370" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="640,380 633.5,365.4 646.5,365.4" fill="#646e7d"/>
+<rect x="537" y="332" width="205.9" height="26" rx="6" fill="#ffffff"/>
+<text x="640" y="351" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">Get / SetAt / DeleteAt</text>
+<polyline points="710,470 730,470" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="740,470 725.4,476.5 725.4,463.5" fill="#646e7d"/>
+<polygon points="700,470 714.6,463.5 714.6,476.5" fill="#646e7d"/>
+<polyline points="510,560 510,605 1060,605 1060,225 1090,225" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1100,225 1085.4,231.5 1085.4,218.5" fill="#646e7d"/>
+<rect x="831" y="592" width="58.1" height="26" rx="6" fill="#ffffff"/>
+<text x="860" y="611" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">HTTP</text>
+<polyline points="1060,400 1090,400" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1100,400 1085.4,406.5 1085.4,393.5" fill="#dc2626"/>
+<polyline points="1060,575 1090,575" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1100,575 1085.4,581.5 1085.4,568.5" fill="#646e7d"/>
+<polyline points="1440,575 1480,575 1480,400 1510,400" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1520,400 1505.4,406.5 1505.4,393.5" fill="#646e7d"/>
+<rect x="20" y="896" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="926" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="909" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="926" font-size="18" fill="#4b5563" xml:space="preserve">client side</text>
+<rect x="304.5" y="909" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="346.5" y="926" font-size="18" fill="#4b5563" xml:space="preserve">near cache</text>
+<rect x="476.4" y="909" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="518.4" y="926" font-size="18" fill="#4b5563" xml:space="preserve">cache node</text>
+<rect x="652.4" y="909" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="694.4" y="926" font-size="18" fill="#4b5563" xml:space="preserve">node down</text>
+<rect x="823.6" y="909" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="865.6" y="926" font-size="18" fill="#4b5563" xml:space="preserve">database</text>
+<rect x="979" y="909" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1021" y="926" font-size="18" fill="#4b5563" xml:space="preserve">support</text>
+<polyline points="1120.1,920 1156.1,920" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1166.1,920 1151.5,926.5 1151.5,913.5" fill="#646e7d"/>
+<text x="1178.1" y="926" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1239.1,920 1275.1,920" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1285.1,920 1270.5,926.5 1270.5,913.5" fill="#646e7d"/>
+<text x="1297.1" y="926" font-size="18" fill="#4b5563" xml:space="preserve">serves</text>
+</svg>

@@ -1,0 +1,152 @@
+{
+  "jump_buckets_for_1_to_8": {
+    "key-0": [
+      0,
+      1,
+      1,
+      3,
+      3,
+      3,
+      3,
+      7
+    ],
+    "key-1": [
+      0,
+      0,
+      2,
+      2,
+      2,
+      2,
+      6,
+      6
+    ],
+    "key-2": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "key-3": [
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      6,
+      6
+    ],
+    "key-4": [
+      0,
+      1,
+      1,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "key-5": [
+      0,
+      0,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "key-6": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "key-7": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "max_over_mean_permille_10000": {
+    "hash_mod_n": 1022,
+    "jump": 1007,
+    "rendezvous": 1031,
+    "ring_160": 1063
+  },
+  "nodes": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "owners": {
+    "key-0": {
+      "hash_mod_n": "b",
+      "jump": "d",
+      "rendezvous": "b",
+      "ring_160": "b"
+    },
+    "key-1": {
+      "hash_mod_n": "d",
+      "jump": "c",
+      "rendezvous": "b",
+      "ring_160": "b"
+    },
+    "key-2": {
+      "hash_mod_n": "b",
+      "jump": "a",
+      "rendezvous": "c",
+      "ring_160": "d"
+    },
+    "key-3": {
+      "hash_mod_n": "b",
+      "jump": "b",
+      "rendezvous": "b",
+      "ring_160": "d"
+    },
+    "key-4": {
+      "hash_mod_n": "b",
+      "jump": "d",
+      "rendezvous": "c",
+      "ring_160": "d"
+    },
+    "key-5": {
+      "hash_mod_n": "c",
+      "jump": "c",
+      "rendezvous": "b",
+      "ring_160": "a"
+    },
+    "key-6": {
+      "hash_mod_n": "c",
+      "jump": "a",
+      "rendezvous": "a",
+      "ring_160": "a"
+    },
+    "key-7": {
+      "hash_mod_n": "c",
+      "jump": "a",
+      "rendezvous": "c",
+      "ring_160": "b"
+    }
+  },
+  "rendezvous_scores_key_0": {
+    "a": "8597143b0bd0b5f8",
+    "b": "e33137301fb2315f",
+    "c": "13cbd8089f359775",
+    "d": "2750042af0cf8795"
+  }
+}

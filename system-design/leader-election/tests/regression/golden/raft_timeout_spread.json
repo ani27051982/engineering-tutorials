@@ -1,0 +1,36 @@
+{
+  "rows": [
+    {
+      "elected_within_2000_ticks": 0,
+      "mean_term_of_first_leader_x10": 0,
+      "mean_ticks_to_leader_x10": 0,
+      "seeds": 50,
+      "timeout_max": 16,
+      "timeout_min": 15
+    },
+    {
+      "elected_within_2000_ticks": 50,
+      "mean_term_of_first_leader_x10": 27,
+      "mean_ticks_to_leader_x10": 451,
+      "seeds": 50,
+      "timeout_max": 17,
+      "timeout_min": 15
+    },
+    {
+      "elected_within_2000_ticks": 50,
+      "mean_term_of_first_leader_x10": 14,
+      "mean_ticks_to_leader_x10": 261,
+      "seeds": 50,
+      "timeout_max": 20,
+      "timeout_min": 15
+    },
+    {
+      "elected_within_2000_ticks": 50,
+      "mean_term_of_first_leader_x10": 10,
+      "mean_ticks_to_leader_x10": 225,
+      "seeds": 50,
+      "timeout_max": 30,
+      "timeout_min": 15
+    }
+  ]
+}

@@ -1,0 +1,499 @@
+{
+  "with_check_quorum": {
+    "check_quorum": true,
+    "events": [
+      {
+        "tick": 16,
+        "node": 4,
+        "kind": "candidate",
+        "term": 1,
+        "detail": "election timeout"
+      },
+      {
+        "tick": 17,
+        "node": 1,
+        "kind": "vote",
+        "term": 1,
+        "detail": "for 4"
+      },
+      {
+        "tick": 17,
+        "node": 2,
+        "kind": "vote",
+        "term": 1,
+        "detail": "for 4"
+      },
+      {
+        "tick": 18,
+        "node": 3,
+        "kind": "vote",
+        "term": 1,
+        "detail": "for 4"
+      },
+      {
+        "tick": 18,
+        "node": 5,
+        "kind": "vote",
+        "term": 1,
+        "detail": "for 4"
+      },
+      {
+        "tick": 18,
+        "node": 4,
+        "kind": "leader",
+        "term": 1,
+        "detail": "3 votes"
+      },
+      {
+        "tick": 38,
+        "node": 0,
+        "kind": "partition",
+        "term": 0,
+        "detail": "[[4 5] [1 2 3]]"
+      },
+      {
+        "tick": 50,
+        "node": 2,
+        "kind": "candidate",
+        "term": 2,
+        "detail": "election timeout"
+      },
+      {
+        "tick": 50,
+        "node": 3,
+        "kind": "candidate",
+        "term": 2,
+        "detail": "election timeout"
+      },
+      {
+        "tick": 51,
+        "node": 1,
+        "kind": "vote",
+        "term": 2,
+        "detail": "for 3"
+      },
+      {
+        "tick": 53,
+        "node": 4,
+        "kind": "step-down",
+        "term": 1,
+        "detail": "lost quorum: heard from 2 of 5"
+      },
+      {
+        "tick": 66,
+        "node": 5,
+        "kind": "candidate",
+        "term": 2,
+        "detail": "election timeout"
+      },
+      {
+        "tick": 68,
+        "node": 4,
+        "kind": "vote",
+        "term": 2,
+        "detail": "for 5"
+      },
+      {
+        "tick": 72,
+        "node": 2,
+        "kind": "candidate",
+        "term": 3,
+        "detail": "election timeout"
+      },
+      {
+        "tick": 74,
+        "node": 1,
+        "kind": "vote",
+        "term": 3,
+        "detail": "for 2"
+      },
+      {
+        "tick": 74,
+        "node": 3,
+        "kind": "step-down",
+        "term": 3,
+        "detail": "saw term 3 \u003e 2"
+      },
+      {
+        "tick": 74,
+        "node": 3,
+        "kind": "vote",
+        "term": 3,
+        "detail": "for 2"
+      },
+      {
+        "tick": 77,
+        "node": 2,
+        "kind": "leader",
+        "term": 3,
+        "detail": "3 votes"
+      },
+      {
+        "tick": 81,
+        "node": 5,
+        "kind": "candidate",
+        "term": 3,
+        "detail": "election timeout"
+      },
+      {
+        "tick": 84,
+        "node": 4,
+        "kind": "vote",
+        "term": 3,
+        "detail": "for 5"
+      },
+      {
+        "tick": 101,
+        "node": 5,
+        "kind": "candidate",
+        "term": 4,
+        "detail": "election timeout"
+      },
+      {
+        "tick": 103,
+        "node": 4,
+        "kind": "vote",
+        "term": 4,
+        "detail": "for 5"
+      },
+      {
+        "tick": 120,
+        "node": 5,
+        "kind": "candidate",
+        "term": 5,
+        "detail": "election timeout"
+      },
+      {
+        "tick": 121,
+        "node": 4,
+        "kind": "vote",
+        "term": 5,
+        "detail": "for 5"
+      },
+      {
+        "tick": 138,
+        "node": 0,
+        "kind": "heal",
+        "term": 0
+      },
+      {
+        "tick": 146,
+        "node": 2,
+        "kind": "step-down",
+        "term": 5,
+        "detail": "saw term 5 \u003e 3"
+      },
+      {
+        "tick": 146,
+        "node": 5,
+        "kind": "candidate",
+        "term": 6,
+        "detail": "election timeout"
+      },
+      {
+        "tick": 148,
+        "node": 2,
+        "kind": "vote",
+        "term": 6,
+        "detail": "for 5"
+      },
+      {
+        "tick": 148,
+        "node": 3,
+        "kind": "vote",
+        "term": 6,
+        "detail": "for 5"
+      },
+      {
+        "tick": 148,
+        "node": 4,
+        "kind": "vote",
+        "term": 6,
+        "detail": "for 5"
+      },
+      {
+        "tick": 149,
+        "node": 1,
+        "kind": "vote",
+        "term": 6,
+        "detail": "for 5"
+      },
+      {
+        "tick": 150,
+        "node": 5,
+        "kind": "leader",
+        "term": 6,
+        "detail": "3 votes"
+      }
+    ],
+    "final_leader": 5,
+    "final_term": 6,
+    "leaders_by_term": {
+      "1": [
+        4
+      ],
+      "3": [
+        2
+      ],
+      "6": [
+        5
+      ]
+    },
+    "leaders_during_split": {
+      "2": 3
+    },
+    "majority": [
+      1,
+      2,
+      3
+    ],
+    "minority": [
+      4,
+      5
+    ],
+    "old_leader": 4,
+    "old_term": 1,
+    "statuses_during_split": [
+      {
+        "id": 1,
+        "up": true,
+        "role": "follower",
+        "term": 3,
+        "voted_for": 2,
+        "leader": 2,
+        "tick": 138
+      },
+      {
+        "id": 2,
+        "up": true,
+        "role": "leader",
+        "term": 3,
+        "voted_for": 2,
+        "leader": 2,
+        "tick": 138
+      },
+      {
+        "id": 3,
+        "up": true,
+        "role": "follower",
+        "term": 3,
+        "voted_for": 2,
+        "leader": 2,
+        "tick": 138
+      },
+      {
+        "id": 4,
+        "up": true,
+        "role": "follower",
+        "term": 5,
+        "voted_for": 5,
+        "leader": 0,
+        "tick": 138
+      },
+      {
+        "id": 5,
+        "up": true,
+        "role": "candidate",
+        "term": 5,
+        "voted_for": 5,
+        "leader": 0,
+        "tick": 138
+      }
+    ]
+  },
+  "without_check_quorum": {
+    "check_quorum": false,
+    "events": [
+      {
+        "tick": 16,
+        "node": 4,
+        "kind": "candidate",
+        "term": 1,
+        "detail": "election timeout"
+      },
+      {
+        "tick": 17,
+        "node": 1,
+        "kind": "vote",
+        "term": 1,
+        "detail": "for 4"
+      },
+      {
+        "tick": 17,
+        "node": 2,
+        "kind": "vote",
+        "term": 1,
+        "detail": "for 4"
+      },
+      {
+        "tick": 18,
+        "node": 3,
+        "kind": "vote",
+        "term": 1,
+        "detail": "for 4"
+      },
+      {
+        "tick": 18,
+        "node": 5,
+        "kind": "vote",
+        "term": 1,
+        "detail": "for 4"
+      },
+      {
+        "tick": 18,
+        "node": 4,
+        "kind": "leader",
+        "term": 1,
+        "detail": "3 votes"
+      },
+      {
+        "tick": 38,
+        "node": 0,
+        "kind": "partition",
+        "term": 0,
+        "detail": "[[4 5] [1 2 3]]"
+      },
+      {
+        "tick": 50,
+        "node": 2,
+        "kind": "candidate",
+        "term": 2,
+        "detail": "election timeout"
+      },
+      {
+        "tick": 50,
+        "node": 3,
+        "kind": "candidate",
+        "term": 2,
+        "detail": "election timeout"
+      },
+      {
+        "tick": 51,
+        "node": 1,
+        "kind": "vote",
+        "term": 2,
+        "detail": "for 3"
+      },
+      {
+        "tick": 72,
+        "node": 2,
+        "kind": "candidate",
+        "term": 3,
+        "detail": "election timeout"
+      },
+      {
+        "tick": 75,
+        "node": 1,
+        "kind": "vote",
+        "term": 3,
+        "detail": "for 2"
+      },
+      {
+        "tick": 75,
+        "node": 3,
+        "kind": "step-down",
+        "term": 3,
+        "detail": "saw term 3 \u003e 2"
+      },
+      {
+        "tick": 75,
+        "node": 3,
+        "kind": "vote",
+        "term": 3,
+        "detail": "for 2"
+      },
+      {
+        "tick": 78,
+        "node": 2,
+        "kind": "leader",
+        "term": 3,
+        "detail": "3 votes"
+      },
+      {
+        "tick": 138,
+        "node": 0,
+        "kind": "heal",
+        "term": 0
+      },
+      {
+        "tick": 144,
+        "node": 4,
+        "kind": "step-down",
+        "term": 3,
+        "detail": "saw term 3 \u003e 1"
+      }
+    ],
+    "final_leader": 2,
+    "final_term": 3,
+    "leaders_by_term": {
+      "1": [
+        4
+      ],
+      "3": [
+        2
+      ]
+    },
+    "leaders_during_split": {
+      "2": 3,
+      "4": 1
+    },
+    "majority": [
+      1,
+      2,
+      3
+    ],
+    "minority": [
+      4,
+      5
+    ],
+    "old_leader": 4,
+    "old_term": 1,
+    "statuses_during_split": [
+      {
+        "id": 1,
+        "up": true,
+        "role": "follower",
+        "term": 3,
+        "voted_for": 2,
+        "leader": 2,
+        "tick": 138
+      },
+      {
+        "id": 2,
+        "up": true,
+        "role": "leader",
+        "term": 3,
+        "voted_for": 2,
+        "leader": 2,
+        "tick": 138
+      },
+      {
+        "id": 3,
+        "up": true,
+        "role": "follower",
+        "term": 3,
+        "voted_for": 2,
+        "leader": 2,
+        "tick": 138
+      },
+      {
+        "id": 4,
+        "up": true,
+        "role": "leader",
+        "term": 1,
+        "voted_for": 4,
+        "leader": 4,
+        "tick": 138
+      },
+      {
+        "id": 5,
+        "up": true,
+        "role": "follower",
+        "term": 1,
+        "voted_for": 4,
+        "leader": 4,
+        "tick": 138
+      }
+    ]
+  }
+}

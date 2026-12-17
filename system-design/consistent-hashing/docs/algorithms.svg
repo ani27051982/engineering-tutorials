@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1360" viewBox="0 0 1800 1360" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Consistent hashing: the ring, virtual nodes, key movement and bounded load">
+<title>Consistent hashing: the ring, virtual nodes, key movement and bounded load</title>
+<rect x="0" y="0" width="1800" height="1360" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Consistent hashing: the ring, virtual nodes, key movement and bounded load</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Ring computed with the rules of ring.go; every measured number is read from tests/regression/golden/*.json.</text>
+<rect x="20" y="140" width="860" height="620" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">1. Lookup and replicas on the ring</text>
+<text x="40" y="192" font-size="17" fill="#4b5563" xml:space="preserve">4 nodes x 3 virtual nodes (the code uses 160), replication factor 3</text>
+<circle cx="290" cy="440" r="190" fill="none" stroke="#cbd0d8" stroke-width="4"/>
+<polyline points="305,599.3 301,599.6 296.9,599.8 292.9,600 288.8,600 284.8,599.9 280.7,599.7 276.6,599.4 272.6,599.1 268.6,598.6 264.6,598 260.6,597.3 256.6,596.5 252.6,595.6 248.7,594.6 244.8,593.5 240.9,592.3 237,591 233.2,589.6 229.4,588.1 225.7,586.5 222,584.8 218.4,583.1 214.7,581.2 211.2,579.2 207.7,577.2 204.2,575.1 200.8,572.8 197.5,570.5 194.2,568.1 191,565.7 187.8,563.1 184.7,560.5 181.7,557.8 178.7,555 175.9,552.1 173.1,549.2 170.3,546.2 167.7,543.1 165.1,540 162.6,536.8 160.2,533.5 157.8,530.2 155.6,526.8 153.4,523.4 151.4,519.9 149.4,516.3 147.5,512.7 145.7,509.1 144,505.4 142.4,501.7 140.9,497.9 139.4,494.1 138.1,490.3 136.9,486.4 135.7,482.5 134.7,478.6 133.8,474.6 133,470.6 132.2,466.7 131.6,462.6 131.1,458.6 130.7,454.6 130.3,450.5 130.1,446.5 130,442.4 130,438.3 130.1,434.3 130.3,430.2 130.6,426.2 131,422.1 131.5,418.1 132.1,414.1 132.8,410.1 133.6,406.1 134.5,402.2 135.5,398.2 136.7,394.3 137.9,390.4 139.2,386.6 140.6,382.8 142.1,379 143.7,375.3 145.4,371.6 147.1,367.9 149,364.3 151,360.8 153,357.3 155.2,353.8 157.4,350.4 159.7,347.1 162.1,343.8 164.6,340.6 160.9,345.2" fill="none" stroke="#1f2937" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="167.2,337.5 163,352.9 152.9,344.7" fill="#1f2937"/>
+<circle cx="386.1" cy="276.1" r="9" fill="#7c3aed"/>
+<circle cx="421.5" cy="302.9" r="9" fill="#0d9488"/>
+<circle cx="427" cy="308.3" r="9" fill="#d97706"/>
+<circle cx="478.5" cy="463.9" r="9" fill="#2563eb"/>
+<circle cx="475" cy="483.1" r="9" fill="#7c3aed"/>
+<circle cx="468.5" cy="505.2" r="9" fill="#7c3aed"/>
+<circle cx="459.7" cy="525.4" r="9" fill="#0d9488"/>
+<circle cx="144.5" cy="317.8" r="9" fill="#d97706"/>
+<circle cx="256.2" cy="627" r="13" fill="#2563eb" stroke="#ffffff" stroke-width="2.5"/>
+<circle cx="208.6" cy="611.7" r="13" fill="#d97706" stroke="#ffffff" stroke-width="2.5"/>
+<circle cx="147.8" cy="566" r="13" fill="#2563eb" stroke="#ffffff" stroke-width="2.5"/>
+<circle cx="144.1" cy="318.2" r="13" fill="#0d9488" stroke="#ffffff" stroke-width="2.5"/>
+<text x="249.8" y="667.9" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">a#0</text>
+<text x="193.2" y="649.7" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">b#2</text>
+<text x="120.8" y="595.4" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">a#1</text>
+<text x="116.5" y="300.7" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">d#1</text>
+<circle cx="307.9" cy="629.2" r="10" fill="#ffffff" stroke="#1f2937" stroke-width="3"/>
+<text x="311.2" y="670.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">user-42</text>
+<text x="290" y="431.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">2^32 positions</text>
+<text x="290" y="457.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">clockwise</text>
+<text x="590" y="237" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Walk clockwise from</text>
+<text x="590" y="263" font-size="18" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">Hash32("user-42")</text>
+<text x="590" y="291" font-size="18" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">= 2,083,131,798</text>
+<rect x="590" y="320" width="61.5" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="620.8" y="342.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">a#0</text>
+<text x="680" y="342" font-size="17" fill="#1f2937" xml:space="preserve">-&gt; replica 1</text>
+<rect x="590" y="364" width="62.2" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="621.1" y="386.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">b#2</text>
+<text x="680" y="386" font-size="17" fill="#1f2937" xml:space="preserve">-&gt; replica 2</text>
+<rect x="590" y="408" width="61.5" height="34" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="620.8" y="430.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">a#1</text>
+<text x="680" y="430" font-size="17" fill="#dc2626" xml:space="preserve">skip: same machine</text>
+<rect x="590" y="452" width="62.2" height="34" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="621.1" y="474.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">d#1</text>
+<text x="680" y="474" font-size="17" fill="#1f2937" xml:space="preserve">-&gt; replica 3</text>
+<text x="590" y="519" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Replicas = a, b, d</text>
+<text x="40" y="722" font-size="17" fill="#4b5563" xml:space="preserve">Taking the next 3 virtual nodes instead would put two copies on one machine for 5,131 of</text>
+<text x="40" y="746" font-size="17" fill="#4b5563" xml:space="preserve">10,000 keys (replication.json).</text>
+<rect x="900" y="140" width="880" height="620" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="918" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">2. More virtual nodes, more even load</text>
+<text x="920" y="192" font-size="17" fill="#4b5563" xml:space="preserve">10,000 keys on 4 nodes: idlest and busiest node, as a share of the mean (vnode_spread.json)</text>
+<polyline points="1080,230 1080,622" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1080" y="641.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">0.0x</text>
+<polyline points="1224.4,230 1224.4,622" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1224.4" y="641.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">0.5x</text>
+<polyline points="1368.9,230 1368.9,622" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1368.9" y="641.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">1.0x</text>
+<polyline points="1513.3,230 1513.3,622" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1513.3" y="641.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">1.5x</text>
+<polyline points="1368.9,230 1368.9,622" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="920" y="271" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">1 vnode</text>
+<rect x="1124.5" y="250" width="442.9" height="30" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1577.4" y="270" font-size="17" fill="#4b5563" xml:space="preserve">0.15x - 1.69x</text>
+<text x="920" y="333" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">10 vnodes</text>
+<rect x="1223" y="312" width="247.9" height="30" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1480.9" y="332" font-size="17" fill="#4b5563" xml:space="preserve">0.49x - 1.35x</text>
+<text x="920" y="395" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">50 vnodes</text>
+<rect x="1310.5" y="374" width="90.4" height="30" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1411" y="394" font-size="17" fill="#4b5563" xml:space="preserve">0.80x - 1.11x</text>
+<text x="920" y="457" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">100 vnodes</text>
+<rect x="1352.7" y="436" width="26.9" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1389.6" y="456" font-size="17" fill="#4b5563" xml:space="preserve">0.94x - 1.04x</text>
+<text x="920" y="519" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">200 vnodes</text>
+<rect x="1349.8" y="498" width="42.2" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1402" y="518" font-size="17" fill="#4b5563" xml:space="preserve">0.93x - 1.08x</text>
+<text x="920" y="581" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">500 vnodes</text>
+<rect x="1355.3" y="560" width="21.7" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1387" y="580" font-size="17" fill="#4b5563" xml:space="preserve">0.95x - 1.03x</text>
+<text x="920" y="676" font-size="17" fill="#4b5563" xml:space="preserve">With one point per node the ring's arcs are wildly unequal; hundreds of points per node average</text>
+<text x="920" y="700" font-size="17" fill="#4b5563" xml:space="preserve">the arcs out. The dashed line is a perfect 1.00x.</text>
+<rect x="20" y="780" width="860" height="490" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="808" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Keys moved when the cluster changes</text>
+<text x="40" y="832" font-size="17" fill="#4b5563" xml:space="preserve">10,000 keys; hatched part = moved between two surviving nodes (pure waste)</text>
+<text x="40" y="873" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">add e to a,b,c,d</text>
+<text x="60" y="907" font-size="17" fill="#1f2937" xml:space="preserve">hash mod N</text>
+<rect x="250" y="888" width="405.7" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<polyline points="256,912 266,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="268,912 278,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="280,912 290,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="292,912 302,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="304,912 314,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="316,912 326,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="328,912 338,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="340,912 350,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="352,912 362,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="364,912 374,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="376,912 386,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="388,912 398,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="400,912 410,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="412,912 422,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="424,912 434,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="436,912 446,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="448,912 458,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="460,912 470,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="472,912 482,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="484,912 494,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="496,912 506,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="508,912 518,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="520,912 530,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="532,912 542,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="544,912 554,890" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="665.7" y="907" font-size="17" fill="#4b5563" xml:space="preserve">7,955 (79.5%)</text>
+<text x="60" y="943" font-size="17" fill="#1f2937" xml:space="preserve">ring, 160 vnodes</text>
+<rect x="250" y="924" width="101.7" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="361.7" y="943" font-size="17" fill="#4b5563" xml:space="preserve">1,994 (19.9%)</text>
+<text x="60" y="979" font-size="17" fill="#1f2937" xml:space="preserve">rendezvous</text>
+<rect x="250" y="960" width="102.2" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="362.2" y="979" font-size="17" fill="#4b5563" xml:space="preserve">2,003 (20.0%)</text>
+<text x="60" y="1015" font-size="17" fill="#1f2937" xml:space="preserve">jump hash</text>
+<rect x="250" y="996" width="102.3" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="362.3" y="1015" font-size="17" fill="#4b5563" xml:space="preserve">2,005 (20.0%)</text>
+<text x="40" y="1059" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">remove b</text>
+<text x="60" y="1093" font-size="17" fill="#1f2937" xml:space="preserve">hash mod N</text>
+<rect x="250" y="1074" width="383.1" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<polyline points="256,1098 266,1076" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="268,1098 278,1076" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="280,1098 290,1076" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="292,1098 302,1076" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="304,1098 314,1076" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="316,1098 326,1076" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="328,1098 338,1076" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="340,1098 350,1076" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="352,1098 362,1076" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="364,1098 374,1076" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="376,1098 386,1076" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="388,1098 398,1076" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="400,1098 410,1076" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="412,1098 422,1076" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="424,1098 434,1076" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="436,1098 446,1076" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="448,1098 458,1076" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="460,1098 470,1076" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="472,1098 482,1076" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="484,1098 494,1076" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="496,1098 506,1076" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="643.1" y="1093" font-size="17" fill="#4b5563" xml:space="preserve">7,512 (75.1%)</text>
+<text x="60" y="1129" font-size="17" fill="#1f2937" xml:space="preserve">ring, 160 vnodes</text>
+<rect x="250" y="1110" width="122.2" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="382.2" y="1129" font-size="17" fill="#4b5563" xml:space="preserve">2,396 (23.9%)</text>
+<text x="60" y="1165" font-size="17" fill="#1f2937" xml:space="preserve">rendezvous</text>
+<rect x="250" y="1146" width="128" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="388" y="1165" font-size="17" fill="#4b5563" xml:space="preserve">2,510 (25.1%)</text>
+<text x="60" y="1201" font-size="17" fill="#1f2937" xml:space="preserve">jump (renumbered)</text>
+<rect x="250" y="1182" width="339.6" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<polyline points="256,1206 266,1184" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="268,1206 278,1184" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="280,1206 290,1184" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="292,1206 302,1184" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="304,1206 314,1184" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="316,1206 326,1184" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="328,1206 338,1184" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="340,1206 350,1184" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="352,1206 362,1184" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="364,1206 374,1184" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="376,1206 386,1184" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="388,1206 398,1184" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="400,1206 410,1184" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="412,1206 422,1184" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="424,1206 434,1184" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="436,1206 446,1184" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="448,1206 458,1184" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="599.6" y="1201" font-size="17" fill="#4b5563" xml:space="preserve">6,658 (66.5%)</text>
+<rect x="900" y="780" width="880" height="490" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="918" y="808" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. Bounded load: a hot key cannot sink one node</text>
+<text x="920" y="832" font-size="17" fill="#4b5563" xml:space="preserve">1,000 requests, 40% for one key, 10 vnodes, factor 1.25 (bounded_load.json)</text>
+<rect x="1010" y="1104.1" width="54" height="95.9" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1037" y="1093.6" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">217</text>
+<rect x="1072" y="1061.6" width="54" height="138.4" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1099" y="1051.1" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">313</text>
+<text x="1068" y="1223.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node a</text>
+<rect x="1190" y="972.7" width="54" height="227.3" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1217" y="962.2" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">514</text>
+<rect x="1252" y="1061.6" width="54" height="138.4" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1279" y="1051.1" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">313</text>
+<text x="1248" y="1223.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node b</text>
+<rect x="1370" y="1164.6" width="54" height="35.4" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1397" y="1154.1" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">80</text>
+<rect x="1432" y="1148.7" width="54" height="51.3" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1459" y="1138.2" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">116</text>
+<text x="1428" y="1223.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node c</text>
+<rect x="1550" y="1116.4" width="54" height="83.6" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1577" y="1105.9" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">189</text>
+<rect x="1612" y="1085.9" width="54" height="114.1" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1639" y="1075.4" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">258</text>
+<text x="1608" y="1223.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node d</text>
+<polyline points="980,1061.6 1730,1061.6" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<rect x="1584" y="1029.6" width="80.4" height="25" rx="6" fill="#ffffff"/>
+<text x="1590" y="1047.6" font-size="17" fill="#dc2626" xml:space="preserve">cap 313</text>
+<rect x="920" y="852" width="30" height="22" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="958" y="867" font-size="16" fill="#4b5563" xml:space="preserve">plain ring</text>
+<rect x="1070" y="852" width="30" height="22" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1108" y="867" font-size="16" fill="#4b5563" xml:space="preserve">bounded: 254 requests walked on to the next node</text>
+<rect x="20" y="1296" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1326" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1309" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1326" font-size="18" fill="#4b5563" xml:space="preserve">node a</text>
+<rect x="274.1" y="1309" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="316.1" y="1326" font-size="18" fill="#4b5563" xml:space="preserve">node b</text>
+<rect x="408.2" y="1309" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="450.2" y="1326" font-size="18" fill="#4b5563" xml:space="preserve">node c</text>
+<rect x="540.7" y="1309" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="582.7" y="1326" font-size="18" fill="#4b5563" xml:space="preserve">node d</text>
+<rect x="674.8" y="1309" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="716.8" y="1326" font-size="18" fill="#4b5563" xml:space="preserve">good / perfect</text>
+<rect x="873.5" y="1309" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="915.5" y="1326" font-size="18" fill="#4b5563" xml:space="preserve">bad or a cap</text>
+<polyline points="1058.3,1320 1094.3,1320" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1104.3,1320 1089.7,1326.5 1089.7,1313.5" fill="#646e7d"/>
+<text x="1116.3" y="1326" font-size="18" fill="#4b5563" xml:space="preserve">clockwise walk</text>
+</svg>

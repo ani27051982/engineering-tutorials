@@ -1,0 +1,22 @@
+{
+  "keys": 300,
+  "keys_with_both_replicas_on_b_c": 99,
+  "partial_writes_while_b_down": 62,
+  "read_all_b_and_c_down": {
+    "errors": 99,
+    "failovers": 285,
+    "hits": 201
+  },
+  "read_all_b_down": {
+    "errors": 0,
+    "failovers": 86,
+    "hits": 300
+  },
+  "read_all_healthy": {
+    "errors": 0,
+    "failovers": 0,
+    "hits": 300
+  },
+  "stale_reads_after_b_returns": 22,
+  "writes_while_b_down": 100
+}

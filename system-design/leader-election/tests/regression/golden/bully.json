@@ -1,0 +1,112 @@
+{
+  "crash_5_started_by_2": {
+    "leader": 4,
+    "messages": [
+      {
+        "from": 2,
+        "to": 3,
+        "kind": "ELECTION",
+        "delivered": true
+      },
+      {
+        "from": 3,
+        "to": 2,
+        "kind": "ANSWER",
+        "delivered": true
+      },
+      {
+        "from": 2,
+        "to": 4,
+        "kind": "ELECTION",
+        "delivered": true
+      },
+      {
+        "from": 4,
+        "to": 2,
+        "kind": "ANSWER",
+        "delivered": true
+      },
+      {
+        "from": 2,
+        "to": 5,
+        "kind": "ELECTION",
+        "delivered": false
+      },
+      {
+        "from": 3,
+        "to": 4,
+        "kind": "ELECTION",
+        "delivered": true
+      },
+      {
+        "from": 4,
+        "to": 3,
+        "kind": "ANSWER",
+        "delivered": true
+      },
+      {
+        "from": 3,
+        "to": 5,
+        "kind": "ELECTION",
+        "delivered": false
+      },
+      {
+        "from": 4,
+        "to": 5,
+        "kind": "ELECTION",
+        "delivered": false
+      },
+      {
+        "from": 4,
+        "to": 1,
+        "kind": "COORDINATOR",
+        "delivered": true
+      },
+      {
+        "from": 4,
+        "to": 2,
+        "kind": "COORDINATOR",
+        "delivered": true
+      },
+      {
+        "from": 4,
+        "to": 3,
+        "kind": "COORDINATOR",
+        "delivered": true
+      },
+      {
+        "from": 4,
+        "to": 5,
+        "kind": "COORDINATOR",
+        "delivered": false
+      }
+    ],
+    "timeouts": 1
+  },
+  "leaders_during_split": [
+    3,
+    5
+  ],
+  "nodes": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "partition_side_123": {
+    "leader": 3,
+    "messages": 16,
+    "timeouts": 1
+  },
+  "partition_side_45": {
+    "leader": 5,
+    "messages": 6,
+    "timeouts": 1
+  },
+  "recover_5": {
+    "leader": 5,
+    "messages": 4,
+    "timeouts": 1
+  }
+}

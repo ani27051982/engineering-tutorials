@@ -1,0 +1,102 @@
+{
+  "client_a_stats": {
+    "gets": 10,
+    "hits": 4,
+    "misses": 0,
+    "near_hits": 5,
+    "revalidations": 2,
+    "not_modified": 1,
+    "failovers": 0,
+    "errors": 0,
+    "writes": 0,
+    "partial_writes": 0
+  },
+  "config": {
+    "capacity": 4,
+    "hot_after": 3,
+    "revalidate_after_ms": 5000
+  },
+  "owner_reads_with_near": 4,
+  "owner_reads_without": 100,
+  "read_interval_ms": 100,
+  "reads_of_hot_key": 100,
+  "timeline": [
+    {
+      "at_ms": 0,
+      "who": "A",
+      "op": "get hot",
+      "value": "v1",
+      "source": "cluster"
+    },
+    {
+      "at_ms": 100,
+      "who": "A",
+      "op": "get hot",
+      "value": "v1",
+      "source": "cluster"
+    },
+    {
+      "at_ms": 200,
+      "who": "A",
+      "op": "get hot",
+      "value": "v1",
+      "source": "cluster"
+    },
+    {
+      "at_ms": 300,
+      "who": "A",
+      "op": "get hot",
+      "value": "v1",
+      "source": "near cache"
+    },
+    {
+      "at_ms": 1000,
+      "who": "A",
+      "op": "get hot",
+      "value": "v1",
+      "source": "near cache"
+    },
+    {
+      "at_ms": 2000,
+      "who": "B",
+      "op": "set hot",
+      "value": "v2",
+      "source": "cluster"
+    },
+    {
+      "at_ms": 3000,
+      "who": "A",
+      "op": "get hot",
+      "value": "v1",
+      "source": "near cache"
+    },
+    {
+      "at_ms": 5200,
+      "who": "A",
+      "op": "get hot",
+      "value": "v2",
+      "source": "revalidated: new version"
+    },
+    {
+      "at_ms": 5300,
+      "who": "A",
+      "op": "get hot",
+      "value": "v2",
+      "source": "near cache"
+    },
+    {
+      "at_ms": 10300,
+      "who": "A",
+      "op": "get hot",
+      "value": "v2",
+      "source": "revalidated: 304 not modified"
+    },
+    {
+      "at_ms": 10400,
+      "who": "A",
+      "op": "get hot",
+      "value": "v2",
+      "source": "near cache"
+    }
+  ]
+}

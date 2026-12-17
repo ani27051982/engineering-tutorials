@@ -1,0 +1,74 @@
+[
+  {
+    "body": "",
+    "request": "GET /route/user-42",
+    "response": "{\"key\":\"user-42\",\"hash\":2083131798,\"node\":\"b\",\"replicas\":[\"b\",\"c\"]}",
+    "status": 200
+  },
+  {
+    "body": "",
+    "request": "GET /route/user-42?replicas=3",
+    "response": "{\"key\":\"user-42\",\"hash\":2083131798,\"node\":\"b\",\"replicas\":[\"b\",\"c\",\"a\"]}",
+    "status": 200
+  },
+  {
+    "body": "",
+    "request": "GET /route/user-42?replicas=4",
+    "response": "{\"error\":\"chash: fewer nodes than requested replicas\"}",
+    "status": 400
+  },
+  {
+    "body": "",
+    "request": "GET /route/user-42?replicas=zero",
+    "response": "{\"error\":\"replicas must be a positive integer\"}",
+    "status": 400
+  },
+  {
+    "body": "{\"name\":\"d\"}",
+    "request": "POST /nodes",
+    "response": "{\"nodes\":[\"a\",\"b\",\"c\",\"d\"],\"vnodes\":160,\"share_ppm\":{\"a\":263077,\"b\":236002,\"c\":269561,\"d\":231358}}",
+    "status": 201
+  },
+  {
+    "body": "{\"name\":\"d\"}",
+    "request": "POST /nodes",
+    "response": "{\"error\":\"node already present: d\"}",
+    "status": 409
+  },
+  {
+    "body": "{}",
+    "request": "POST /nodes",
+    "response": "{\"error\":\"body must be {\\\"name\\\": \\\"\\u003cnode\\u003e\\\"}\"}",
+    "status": 400
+  },
+  {
+    "body": "",
+    "request": "GET /route/user-42?replicas=4",
+    "response": "{\"key\":\"user-42\",\"hash\":2083131798,\"node\":\"d\",\"replicas\":[\"d\",\"b\",\"c\",\"a\"]}",
+    "status": 200
+  },
+  {
+    "body": "",
+    "request": "DELETE /nodes/b",
+    "response": "",
+    "status": 204
+  },
+  {
+    "body": "",
+    "request": "DELETE /nodes/b",
+    "response": "{\"error\":\"no such node: b\"}",
+    "status": 404
+  },
+  {
+    "body": "",
+    "request": "GET /route/user-42",
+    "response": "{\"key\":\"user-42\",\"hash\":2083131798,\"node\":\"d\",\"replicas\":[\"d\",\"c\"]}",
+    "status": 200
+  },
+  {
+    "body": "",
+    "request": "GET /nodes",
+    "response": "{\"nodes\":[\"a\",\"c\",\"d\"],\"vnodes\":160,\"share_ppm\":{\"a\":328633,\"c\":334669,\"d\":336697}}",
+    "status": 200
+  }
+]

@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1400" viewBox="0 0 1800 1400" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Distributed cache: placement, failover, the near cache and cache-aside">
+<title>Distributed cache: placement, failover, the near cache and cache-aside</title>
+<rect x="0" y="0" width="1800" height="1400" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Distributed cache: placement, failover, the near cache and cache-aside</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is read from distributed-cache/tests/regression/golden/*.json.</text>
+<rect x="20" y="140" width="860" height="580" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Each key on 2 of 3 nodes</text>
+<text x="40" y="192" font-size="17" fill="#4b5563" xml:space="preserve">replication 2, first keys of sharding.json (primary first)</text>
+<text x="40" y="237" font-size="18" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">key-0</text>
+<rect x="160" y="214" width="123.1" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="221.5" y="236.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">b  primary</text>
+<rect x="297.1" y="214" width="101.2" height="34" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="347.7" y="236.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">c  replica</text>
+<text x="40" y="283" font-size="18" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">key-1</text>
+<rect x="160" y="260" width="123.1" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="221.5" y="282.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">b  primary</text>
+<rect x="297.1" y="260" width="102.3" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="348.2" y="282.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">a  replica</text>
+<text x="40" y="329" font-size="18" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">key-2</text>
+<rect x="160" y="306" width="121" height="34" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="220.5" y="328.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">c  primary</text>
+<rect x="295" y="306" width="102.7" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="346.3" y="328.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">b  replica</text>
+<text x="40" y="375" font-size="18" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">key-3</text>
+<rect x="160" y="352" width="122.4" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="221.2" y="374.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">a  primary</text>
+<rect x="296.4" y="352" width="101.2" height="34" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="347" y="374.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">c  replica</text>
+<text x="40" y="421" font-size="18" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">key-4</text>
+<rect x="160" y="398" width="122.4" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="221.2" y="420.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">a  primary</text>
+<rect x="296.4" y="398" width="101.2" height="34" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="347" y="420.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">c  replica</text>
+<text x="40" y="467" font-size="18" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">key-5</text>
+<rect x="160" y="444" width="122.4" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="221.2" y="466.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">a  primary</text>
+<rect x="296.4" y="444" width="102.7" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="347.7" y="466.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">b  replica</text>
+<text x="40" y="521" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">3,000 keys written:</text>
+<text x="40" y="565" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">node a</text>
+<rect x="140" y="544" width="420" height="28" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="570" y="564" font-size="17" fill="#4b5563" xml:space="preserve">2,043 stored, 1,073 as primary</text>
+<text x="40" y="605" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">node b</text>
+<rect x="140" y="584" width="395.1" height="28" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="570" y="604" font-size="17" fill="#4b5563" xml:space="preserve">1,922 stored, 874 as primary</text>
+<text x="40" y="645" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">node c</text>
+<rect x="140" y="624" width="418.4" height="28" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="570" y="644" font-size="17" fill="#4b5563" xml:space="preserve">2,035 stored, 1,053 as primary</text>
+<text x="40" y="690" font-size="17" fill="#4b5563" xml:space="preserve">Every node holds about 2/3 of the keys: twice the memory buys surviving any one node.</text>
+<rect x="900" y="140" width="880" height="580" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="918" y="168" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">2. Reads when nodes go down</text>
+<text x="920" y="192" font-size="17" fill="#4b5563" xml:space="preserve">300 keys written to a, b, c; then read them all again (failover.json)</text>
+<text x="920" y="248" font-size="19" fill="#1f2937" font-weight="bold" xml:space="preserve">all healthy</text>
+<rect x="1100" y="228" width="560" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1100" y="284" font-size="17" fill="#4b5563" xml:space="preserve">300 hits, 0 errors, 0 replicas skipped</text>
+<text x="920" y="348" font-size="19" fill="#1f2937" font-weight="bold" xml:space="preserve">b down</text>
+<rect x="1100" y="328" width="560" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1100" y="384" font-size="17" fill="#4b5563" xml:space="preserve">300 hits, 0 errors, 86 replicas skipped</text>
+<text x="920" y="448" font-size="19" fill="#1f2937" font-weight="bold" xml:space="preserve">b and c down</text>
+<rect x="1100" y="428" width="375.2" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="1475.2" y="428" width="184.8" height="30" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1100" y="484" font-size="17" fill="#4b5563" xml:space="preserve">201 hits, 99 errors, 285 replicas skipped</text>
+<text x="920" y="546" font-size="17" fill="#4b5563" xml:space="preserve">With b and c both down, the 99 keys whose two replicas are exactly b and c have no copy left: the</text>
+<text x="920" y="570" font-size="17" fill="#4b5563" xml:space="preserve">errors.</text>
+<text x="920" y="604" font-size="17" fill="#4b5563" xml:space="preserve">Writes while b is down reach one replica (62 of 100 were partial). When b returns with its old data,</text>
+<text x="920" y="628" font-size="17" fill="#4b5563" xml:space="preserve">22 reads return the old value: no read repair, so TTLs must stay short.</text>
+<rect x="20" y="740" width="1080" height="570" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="768" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Near cache: a hot key in client A, updated by client B</text>
+<text x="40" y="792" font-size="17" fill="#4b5563" xml:space="preserve">hot after 3 reads, revalidate after 5 s (near_cache.json)</text>
+<text x="40" y="836" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">  0.0 s</text>
+<text x="150" y="836" font-size="17" fill="#1f2937" xml:space="preserve">A: get hot</text>
+<rect x="340" y="816" width="120.8" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="400.4" y="836.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1  (cluster)</text>
+<text x="40" y="876" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">  0.1 s</text>
+<text x="150" y="876" font-size="17" fill="#1f2937" xml:space="preserve">A: get hot</text>
+<rect x="340" y="856" width="120.8" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="400.4" y="876.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1  (cluster)</text>
+<text x="40" y="916" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">  0.2 s</text>
+<text x="150" y="916" font-size="17" fill="#1f2937" xml:space="preserve">A: get hot</text>
+<rect x="340" y="896" width="120.8" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="400.4" y="916.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1  (cluster)</text>
+<text x="40" y="956" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">  0.3 s</text>
+<text x="150" y="956" font-size="17" fill="#1f2937" xml:space="preserve">A: get hot</text>
+<rect x="340" y="936" width="155.2" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="417.6" y="956.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1  (near cache)</text>
+<text x="40" y="996" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">  1.0 s</text>
+<text x="150" y="996" font-size="17" fill="#1f2937" xml:space="preserve">A: get hot</text>
+<rect x="340" y="976" width="155.2" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="417.6" y="996.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1  (near cache)</text>
+<text x="40" y="1036" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">  2.0 s</text>
+<text x="150" y="1036" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">B: set hot</text>
+<rect x="340" y="1016" width="120.8" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="400.4" y="1036.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2  (cluster)</text>
+<text x="40" y="1076" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">  3.0 s</text>
+<text x="150" y="1076" font-size="17" fill="#1f2937" xml:space="preserve">A: get hot</text>
+<rect x="340" y="1056" width="155.2" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="417.6" y="1076.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1  (near cache)</text>
+<text x="40" y="1116" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">  5.2 s</text>
+<text x="150" y="1116" font-size="17" fill="#1f2937" xml:space="preserve">A: get hot</text>
+<rect x="340" y="1096" width="264.1" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="472.1" y="1116.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2  (revalidated: new version)</text>
+<text x="40" y="1156" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">  5.3 s</text>
+<text x="150" y="1156" font-size="17" fill="#1f2937" xml:space="preserve">A: get hot</text>
+<rect x="340" y="1136" width="155.2" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="417.6" y="1156.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2  (near cache)</text>
+<text x="40" y="1196" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve"> 10.3 s</text>
+<text x="150" y="1196" font-size="17" fill="#1f2937" xml:space="preserve">A: get hot</text>
+<rect x="340" y="1176" width="304.4" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="492.2" y="1196.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2  (revalidated: 304 not modified)</text>
+<text x="40" y="1236" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve"> 10.4 s</text>
+<text x="150" y="1236" font-size="17" fill="#1f2937" xml:space="preserve">A: get hot</text>
+<rect x="340" y="1216" width="155.2" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="417.6" y="1236.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2  (near cache)</text>
+<text x="790" y="833" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Client A, 10 reads:</text>
+<text x="790" y="868" font-size="17" fill="#4b5563" xml:space="preserve">5  near-cache hits</text>
+<text x="790" y="898" font-size="17" fill="#4b5563" xml:space="preserve">4  cluster hits</text>
+<text x="790" y="928" font-size="17" fill="#4b5563" xml:space="preserve">2  revalidations</text>
+<text x="790" y="958" font-size="17" fill="#4b5563" xml:space="preserve">1  304 not modified</text>
+<text x="790" y="1017" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">100 reads of the hot key</text>
+<text x="790" y="1047" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">reaching its owner node:</text>
+<rect x="790" y="1070" width="280" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="790" y="1120" font-size="17" fill="#4b5563" xml:space="preserve">100 without a near cache</text>
+<rect x="790" y="1140" width="11.2" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="790" y="1190" font-size="17" fill="#4b5563" xml:space="preserve">4 with it</text>
+<text x="40" y="1278" font-size="17" fill="#4b5563" xml:space="preserve">A keeps serving v1 for up to 5 s after B's write: the staleness bought with the speed.</text>
+<rect x="1120" y="740" width="660" height="570" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1138" y="768" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. Cache-aside in front of a slow DB</text>
+<text x="1140" y="792" font-size="17" fill="#4b5563" xml:space="preserve">2,000 skewed reads over 200 rows, 5 ms per DB call</text>
+<text x="1140" y="816" font-size="17" fill="#4b5563" xml:space="preserve">(cache_aside.json)</text>
+<text x="1140" y="867" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">no cache</text>
+<rect x="1300" y="848" width="300" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1300" y="898" font-size="17" fill="#4b5563" xml:space="preserve">10.0 s in the database</text>
+<text x="1140" y="957" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">5 per node</text>
+<rect x="1300" y="938" width="238.2" height="28" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1300" y="988" font-size="17" fill="#4b5563" xml:space="preserve">20.6% hits, 7.94 s in DB</text>
+<text x="1140" y="1047" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">20 per node</text>
+<rect x="1300" y="1028" width="174.9" height="28" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1300" y="1078" font-size="17" fill="#4b5563" xml:space="preserve">41.7% hits, 5.83 s in DB</text>
+<text x="1140" y="1137" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">100 per node</text>
+<rect x="1300" y="1118" width="30.3" height="28" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1300" y="1168" font-size="17" fill="#4b5563" xml:space="preserve">89.9% hits, 1.01 s in DB</text>
+<text x="1140" y="1226" font-size="17" fill="#4b5563" xml:space="preserve">Bar = time spent in the database. With room for 100 entries per node</text>
+<text x="1140" y="1250" font-size="17" fill="#4b5563" xml:space="preserve">the hot keys fit, and ~90% of reads never reach the database.</text>
+<rect x="20" y="1336" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1366" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1349" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">node a / cluster</text>
+<rect x="352.9" y="1349" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="394.9" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">node b / near cache</text>
+<rect x="604.4" y="1349" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="646.4" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">node c</text>
+<rect x="736.9" y="1349" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="778.9" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">hit / revalidated</text>
+<rect x="951.7" y="1349" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="993.7" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">304 not modified</text>
+<rect x="1177.8" y="1349" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1219.8" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">DB time</text>
+<rect x="1322.3" y="1349" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1364.3" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">error, miss, or B</text>
+</svg>

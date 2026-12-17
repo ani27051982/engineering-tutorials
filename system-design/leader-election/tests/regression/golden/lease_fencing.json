@@ -1,0 +1,191 @@
+{
+  "fenced": {
+    "a_token": 1,
+    "b_token": 2,
+    "final_value": "B-1",
+    "timeline": [
+      {
+        "a_thinks_leader": true,
+        "b_thinks_leader": false,
+        "error": "",
+        "lock_holder": "A",
+        "t_s": 0,
+        "what": "A acquires token 1, B is refused"
+      },
+      {
+        "a_thinks_leader": true,
+        "b_thinks_leader": false,
+        "error": "",
+        "lock_holder": "A",
+        "t_s": 0,
+        "what": "A writes leader=A-1"
+      },
+      {
+        "a_thinks_leader": true,
+        "b_thinks_leader": false,
+        "error": "",
+        "lock_holder": "A",
+        "t_s": 5,
+        "what": "A renews"
+      },
+      {
+        "a_thinks_leader": true,
+        "b_thinks_leader": false,
+        "error": "",
+        "lock_holder": "A",
+        "t_s": 6,
+        "what": "A checks IsLeader, then pauses 15 s"
+      },
+      {
+        "a_thinks_leader": false,
+        "b_thinks_leader": true,
+        "error": "",
+        "lock_holder": "B",
+        "t_s": 16,
+        "what": "B acquires token 2"
+      },
+      {
+        "a_thinks_leader": false,
+        "b_thinks_leader": true,
+        "error": "",
+        "lock_holder": "B",
+        "t_s": 16,
+        "what": "B writes leader=B-1"
+      },
+      {
+        "a_thinks_leader": false,
+        "b_thinks_leader": true,
+        "error": "election: write fenced off: token is older than the newest seen",
+        "lock_holder": "B",
+        "t_s": 21,
+        "what": "A wakes and writes leader=A-2 (late)"
+      },
+      {
+        "a_thinks_leader": false,
+        "b_thinks_leader": true,
+        "error": "",
+        "lock_holder": "B",
+        "t_s": 21,
+        "what": "A steps: renew fails, acquire refused"
+      }
+    ],
+    "writes": [
+      {
+        "writer": "A",
+        "token": 1,
+        "key": "leader",
+        "value": "A-1",
+        "accepted": true
+      },
+      {
+        "writer": "B",
+        "token": 2,
+        "key": "leader",
+        "value": "B-1",
+        "accepted": true
+      },
+      {
+        "writer": "A",
+        "token": 1,
+        "key": "leader",
+        "value": "A-2 (late)",
+        "accepted": false
+      }
+    ]
+  },
+  "ttl_s": 10,
+  "unfenced": {
+    "a_token": 1,
+    "b_token": 2,
+    "final_value": "A-2 (late)",
+    "timeline": [
+      {
+        "a_thinks_leader": true,
+        "b_thinks_leader": false,
+        "error": "",
+        "lock_holder": "A",
+        "t_s": 0,
+        "what": "A acquires token 1, B is refused"
+      },
+      {
+        "a_thinks_leader": true,
+        "b_thinks_leader": false,
+        "error": "",
+        "lock_holder": "A",
+        "t_s": 0,
+        "what": "A writes leader=A-1"
+      },
+      {
+        "a_thinks_leader": true,
+        "b_thinks_leader": false,
+        "error": "",
+        "lock_holder": "A",
+        "t_s": 5,
+        "what": "A renews"
+      },
+      {
+        "a_thinks_leader": true,
+        "b_thinks_leader": false,
+        "error": "",
+        "lock_holder": "A",
+        "t_s": 6,
+        "what": "A checks IsLeader, then pauses 15 s"
+      },
+      {
+        "a_thinks_leader": false,
+        "b_thinks_leader": true,
+        "error": "",
+        "lock_holder": "B",
+        "t_s": 16,
+        "what": "B acquires token 2"
+      },
+      {
+        "a_thinks_leader": false,
+        "b_thinks_leader": true,
+        "error": "",
+        "lock_holder": "B",
+        "t_s": 16,
+        "what": "B writes leader=B-1"
+      },
+      {
+        "a_thinks_leader": false,
+        "b_thinks_leader": true,
+        "error": "",
+        "lock_holder": "B",
+        "t_s": 21,
+        "what": "A wakes and writes leader=A-2 (late)"
+      },
+      {
+        "a_thinks_leader": false,
+        "b_thinks_leader": true,
+        "error": "",
+        "lock_holder": "B",
+        "t_s": 21,
+        "what": "A steps: renew fails, acquire refused"
+      }
+    ],
+    "writes": [
+      {
+        "writer": "A",
+        "token": 1,
+        "key": "leader",
+        "value": "A-1",
+        "accepted": true
+      },
+      {
+        "writer": "B",
+        "token": 2,
+        "key": "leader",
+        "value": "B-1",
+        "accepted": true
+      },
+      {
+        "writer": "A",
+        "token": 1,
+        "key": "leader",
+        "value": "A-2 (late)",
+        "accepted": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+[
+  {
+    "body": "",
+    "etag": "",
+    "if_none_match": "",
+    "request": "GET /cache/user:1",
+    "response": "404 page not found",
+    "status": 404
+  },
+  {
+    "body": "Ada",
+    "etag": "",
+    "if_none_match": "",
+    "request": "PUT /cache/user:1?version=5\u0026ttl_ms=60000",
+    "response": "",
+    "status": 204
+  },
+  {
+    "body": "",
+    "etag": "\"v5\"",
+    "if_none_match": "",
+    "request": "GET /cache/user:1",
+    "response": "Ada",
+    "status": 200
+  },
+  {
+    "body": "",
+    "etag": "\"v5\"",
+    "if_none_match": "\"v5\"",
+    "request": "GET /cache/user:1",
+    "response": "",
+    "status": 304
+  },
+  {
+    "body": "",
+    "etag": "\"v5\"",
+    "if_none_match": "\"v4\"",
+    "request": "GET /cache/user:1",
+    "response": "Ada",
+    "status": 200
+  },
+  {
+    "body": "stale",
+    "etag": "",
+    "if_none_match": "",
+    "request": "PUT /cache/user:1?version=4",
+    "response": "stale version",
+    "status": 409
+  },
+  {
+    "body": "no version",
+    "etag": "",
+    "if_none_match": "",
+    "request": "PUT /cache/user:1",
+    "response": "version must be a positive integer",
+    "status": 400
+  },
+  {
+    "body": "bad ttl",
+    "etag": "",
+    "if_none_match": "",
+    "request": "PUT /cache/user:1?version=6\u0026ttl_ms=-1",
+    "response": "ttl_ms must be a non-negative integer",
+    "status": 400
+  },
+  {
+    "body": "",
+    "etag": "",
+    "if_none_match": "",
+    "request": "DELETE /cache/user:1?version=7",
+    "response": "",
+    "status": 204
+  },
+  {
+    "body": "",
+    "etag": "",
+    "if_none_match": "",
+    "request": "GET /cache/user:1",
+    "response": "404 page not found",
+    "status": 404
+  },
+  {
+    "body": "",
+    "etag": "",
+    "if_none_match": "",
+    "request": "GET /stats",
+    "response": "{\"hits\":3,\"misses\":2,\"evictions\":0,\"expirations\":0,\"stale_writes\":1,\"keys\":1}",
+    "status": 200
+  },
+  {
+    "body": "",
+    "etag": "",
+    "if_none_match": "",
+    "request": "GET /healthz",
+    "response": "ok",
+    "status": 200
+  }
+]

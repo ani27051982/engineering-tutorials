@@ -1,0 +1,163 @@
+{
+  "config": {
+    "election_timeout_min": 15,
+    "election_timeout_max": 30,
+    "heartbeat_interval": 5,
+    "check_quorum": true
+  },
+  "events_after_crash": [
+    {
+      "tick": 38,
+      "node": 4,
+      "kind": "crash",
+      "term": 1
+    },
+    {
+      "tick": 62,
+      "node": 2,
+      "kind": "candidate",
+      "term": 2,
+      "detail": "election timeout"
+    },
+    {
+      "tick": 63,
+      "node": 1,
+      "kind": "vote",
+      "term": 2,
+      "detail": "for 2"
+    },
+    {
+      "tick": 63,
+      "node": 5,
+      "kind": "vote",
+      "term": 2,
+      "detail": "for 2"
+    },
+    {
+      "tick": 65,
+      "node": 3,
+      "kind": "vote",
+      "term": 2,
+      "detail": "for 2"
+    },
+    {
+      "tick": 66,
+      "node": 2,
+      "kind": "leader",
+      "term": 2,
+      "detail": "3 votes"
+    }
+  ],
+  "first_election_events": [
+    {
+      "tick": 16,
+      "node": 4,
+      "kind": "candidate",
+      "term": 1,
+      "detail": "election timeout"
+    },
+    {
+      "tick": 17,
+      "node": 1,
+      "kind": "vote",
+      "term": 1,
+      "detail": "for 4"
+    },
+    {
+      "tick": 17,
+      "node": 2,
+      "kind": "vote",
+      "term": 1,
+      "detail": "for 4"
+    },
+    {
+      "tick": 18,
+      "node": 3,
+      "kind": "vote",
+      "term": 1,
+      "detail": "for 4"
+    },
+    {
+      "tick": 18,
+      "node": 5,
+      "kind": "vote",
+      "term": 1,
+      "detail": "for 4"
+    },
+    {
+      "tick": 18,
+      "node": 4,
+      "kind": "leader",
+      "term": 1,
+      "detail": "3 votes"
+    }
+  ],
+  "first_leader": 4,
+  "first_leader_tick": 18,
+  "first_term": 1,
+  "leaders_by_term": {
+    "1": [
+      4
+    ],
+    "2": [
+      2
+    ]
+  },
+  "net": {
+    "sent": 107,
+    "delivered": 102,
+    "dropped": 0,
+    "blocked": 0
+  },
+  "reelection_ticks": 28,
+  "second_leader": 2,
+  "second_term": 2,
+  "seed": 1,
+  "statuses_after_restart": [
+    {
+      "id": 1,
+      "up": true,
+      "role": "follower",
+      "term": 2,
+      "voted_for": 2,
+      "leader": 2,
+      "tick": 96
+    },
+    {
+      "id": 2,
+      "up": true,
+      "role": "leader",
+      "term": 2,
+      "voted_for": 2,
+      "leader": 2,
+      "tick": 96
+    },
+    {
+      "id": 3,
+      "up": true,
+      "role": "follower",
+      "term": 2,
+      "voted_for": 2,
+      "leader": 2,
+      "tick": 96
+    },
+    {
+      "id": 4,
+      "up": true,
+      "role": "follower",
+      "term": 2,
+      "voted_for": 0,
+      "leader": 2,
+      "tick": 96
+    },
+    {
+      "id": 5,
+      "up": true,
+      "role": "follower",
+      "term": 2,
+      "voted_for": 2,
+      "leader": 2,
+      "tick": 96
+    }
+  ]
+}

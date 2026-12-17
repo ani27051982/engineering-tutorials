@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="900" viewBox="0 0 1800 900" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Consistent hashing: a ring of virtual nodes behind a router">
+<title>Consistent hashing: a ring of virtual nodes behind a router</title>
+<rect x="0" y="0" width="1800" height="900" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Consistent hashing: a ring of virtual nodes behind a router</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">consistent-hashing/ (Go). Router (router.go) answers 'which node owns this key?' from a Ring (ring.go); the alternatives share one Locator interface.</text>
+<rect x="30" y="200" width="220" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="140" y="244" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Service</text>
+<text x="140" y="272" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">embeds the Ring</text>
+<rect x="30" y="360" width="220" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="140" y="404" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Other language</text>
+<text x="140" y="432" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">asks over HTTP</text>
+<rect x="30" y="520" width="220" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="140" y="564" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Operator</text>
+<text x="140" y="592" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST, DELETE /nodes</text>
+<rect x="300" y="150" width="820" height="630" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="318" y="178" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Router process  (cmd/router, router.go)</text>
+<rect x="340" y="200" width="420" height="160" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="550" y="247" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Router (HTTP)</text>
+<text x="550" y="275" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /route/{key}?replicas=N</text>
+<text x="550" y="302" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /nodes   POST /nodes</text>
+<text x="550" y="329" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">DELETE /nodes/{name}</text>
+<rect x="340" y="430" width="420" height="170" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="550" y="482" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Ring  (ring.go)</text>
+<text x="550" y="510" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">160 virtual nodes per node</text>
+<text x="550" y="537" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">Get: first point clockwise</text>
+<text x="550" y="564" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">Replicas: next N distinct nodes</text>
+<rect x="340" y="650" width="420" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="550" y="694" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Hash32  (hash.go)</text>
+<text x="550" y="722" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">FNV-1a + murmur3 finaliser</text>
+<rect x="810" y="200" width="280" height="105" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="950" y="246.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">BoundedLoad</text>
+<text x="950" y="272.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">bounded.go: capacity factor</text>
+<rect x="810" y="335" width="280" height="105" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="950" y="381.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Rendezvous (HRW)</text>
+<text x="950" y="407.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">rendezvous.go</text>
+<rect x="810" y="470" width="280" height="105" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="950" y="516.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Jump hash</text>
+<text x="950" y="542.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">jump.go: numbered buckets</text>
+<rect x="810" y="605" width="280" height="105" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="950" y="651.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Hash mod N</text>
+<text x="950" y="677.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">movement.go: the baseline</text>
+<rect x="1250" y="170" width="250" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1375" y="209" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Node a</text>
+<text x="1375" y="235" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">owns ~25% of the ring</text>
+<rect x="1250" y="290" width="250" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1375" y="329" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Node b</text>
+<text x="1375" y="355" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">owns ~25%</text>
+<rect x="1250" y="410" width="250" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1375" y="449" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Node c</text>
+<text x="1375" y="475" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">owns ~25%</text>
+<rect x="1250" y="530" width="250" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1375" y="569" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Node d</text>
+<text x="1375" y="595" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">owns ~25%</text>
+<rect x="1250" y="650" width="250" height="100" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1375" y="694" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Node e (joining)</text>
+<text x="1375" y="720" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">takes ~1/5 of keys</text>
+<rect x="1560" y="330" width="220" height="230" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1670" y="398.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Membership</text>
+<text x="1670" y="426.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">ZooKeeper, etcd,</text>
+<text x="1670" y="453.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">Consul or</text>
+<text x="1670" y="480.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">gossip in</text>
+<text x="1670" y="507.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">production</text>
+<polyline points="250,250 330,250" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="340,250 325.4,256.5 325.4,243.5" fill="#646e7d"/>
+<rect x="259.1" y="219" width="71.7" height="26" rx="6" fill="#ffffff"/>
+<text x="295" y="238" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">lookup</text>
+<polyline points="250,410 300,410 300,300 330,300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="340,300 325.4,306.5 325.4,293.5" fill="#646e7d"/>
+<polyline points="250,570 318,570 318,340 330,340" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="340,340 325.4,346.5 325.4,333.5" fill="#646e7d"/>
+<polyline points="550,360 550,420" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="550,430 543.5,415.4 556.5,415.4" fill="#646e7d"/>
+<rect x="471.5" y="382" width="156.9" height="26" rx="6" fill="#ffffff"/>
+<text x="550" y="401" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">Replicas(key, N)</text>
+<polyline points="550,650 550,610" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="550,600 556.5,614.6 543.5,614.6" fill="#646e7d"/>
+<polyline points="760,515 785,515 785,252.5 800,252.5" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="810,252.5 795.4,259 795.4,246" fill="#646e7d"/>
+<polyline points="785,252.5 785,387.5 800,387.5" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="810,387.5 795.4,394 795.4,381" fill="#646e7d"/>
+<polyline points="785,252.5 785,522.5 800,522.5" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="810,522.5 795.4,529 795.4,516" fill="#646e7d"/>
+<polyline points="785,252.5 785,657.5 800,657.5" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="810,657.5 795.4,664 795.4,651" fill="#646e7d"/>
+<polyline points="1120,280 1180,280 1180,215 1240,215" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1250,215 1235.4,221.5 1235.4,208.5" fill="#646e7d"/>
+<rect x="1124.3" y="177" width="121.5" height="26" rx="6" fill="#ffffff"/>
+<text x="1185" y="196" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">key -&gt; node</text>
+<polyline points="1180,215 1180,335 1240,335" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1250,335 1235.4,341.5 1235.4,328.5" fill="#646e7d"/>
+<polyline points="1180,215 1180,455 1240,455" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1250,455 1235.4,461.5 1235.4,448.5" fill="#646e7d"/>
+<polyline points="1180,215 1180,575 1240,575" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1250,575 1235.4,581.5 1235.4,568.5" fill="#646e7d"/>
+<polyline points="1180,575 1180,700 1240,700" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1250,700 1235.4,706.5 1235.4,693.5" fill="#0d9488"/>
+<polyline points="1560,445 1530,445 1530,820 550,820 550,800" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="550,790 556.5,804.6 543.5,804.6" fill="#646e7d"/>
+<rect x="991.3" y="807" width="97.4" height="26" rx="6" fill="#ffffff"/>
+<text x="1040" y="826" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">members</text>
+<rect x="20" y="836" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="866" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="849" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="866" font-size="18" fill="#4b5563" xml:space="preserve">HTTP API</text>
+<rect x="292.8" y="849" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="334.8" y="866" font-size="18" fill="#4b5563" xml:space="preserve">the ring</text>
+<rect x="435.2" y="849" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="477.2" y="866" font-size="18" fill="#4b5563" xml:space="preserve">alternatives / helpers</text>
+<rect x="698.4" y="849" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="740.4" y="866" font-size="18" fill="#4b5563" xml:space="preserve">cache or storage node</text>
+<rect x="972.6" y="849" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1014.6" y="866" font-size="18" fill="#4b5563" xml:space="preserve">change / production</text>
+<polyline points="1225,860 1261,860" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1271,860 1256.4,866.5 1256.4,853.5" fill="#646e7d"/>
+<text x="1283" y="866" font-size="18" fill="#4b5563" xml:space="preserve">request</text>
+<polyline points="1381.4,860 1417.4,860" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1427.4,860 1412.8,866.5 1412.8,853.5" fill="#646e7d"/>
+<text x="1439.4" y="866" font-size="18" fill="#4b5563" xml:space="preserve">implements Locator / data</text>
+</svg>

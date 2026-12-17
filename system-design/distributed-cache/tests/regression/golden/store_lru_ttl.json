@@ -1,0 +1,103 @@
+{
+  "capacity": 3,
+  "stats": {
+    "hits": 4,
+    "misses": 3,
+    "evictions": 1,
+    "expirations": 2,
+    "stale_writes": 2,
+    "keys": 2
+  },
+  "steps": [
+    {
+      "at_ms": 0,
+      "op": "set a=1 v1 ttl 10s",
+      "result": "applied=true",
+      "keys_mru_first": "a"
+    },
+    {
+      "at_ms": 0,
+      "op": "set b=2 v2 no ttl",
+      "result": "applied=true",
+      "keys_mru_first": "b,a"
+    },
+    {
+      "at_ms": 0,
+      "op": "set c=3 v3 no ttl",
+      "result": "applied=true",
+      "keys_mru_first": "c,b,a"
+    },
+    {
+      "at_ms": 1000,
+      "op": "get a",
+      "result": "hit 1 v1",
+      "keys_mru_first": "a,c,b"
+    },
+    {
+      "at_ms": 2000,
+      "op": "set d=4 v4 (evicts LRU b)",
+      "result": "applied=true",
+      "keys_mru_first": "d,a,c"
+    },
+    {
+      "at_ms": 2000,
+      "op": "get b",
+      "result": "miss",
+      "keys_mru_first": "d,a,c"
+    },
+    {
+      "at_ms": 9999,
+      "op": "get a",
+      "result": "hit 1 v1",
+      "keys_mru_first": "a,d,c"
+    },
+    {
+      "at_ms": 10000,
+      "op": "get a (ttl over)",
+      "result": "miss",
+      "keys_mru_first": "d,c"
+    },
+    {
+      "at_ms": 11000,
+      "op": "set c=old v2 (stale)",
+      "result": "applied=false",
+      "keys_mru_first": "d,c"
+    },
+    {
+      "at_ms": 11000,
+      "op": "get c",
+      "result": "hit 3 v3",
+      "keys_mru_first": "c,d"
+    },
+    {
+      "at_ms": 12000,
+      "op": "delete c v5 (tombstone 30s)",
+      "result": "applied=true",
+      "keys_mru_first": "c,d"
+    },
+    {
+      "at_ms": 12000,
+      "op": "set c=late v4 (older than delete)",
+      "result": "applied=false",
+      "keys_mru_first": "c,d"
+    },
+    {
+      "at_ms": 12000,
+      "op": "get c",
+      "result": "miss",
+      "keys_mru_first": "c,d"
+    },
+    {
+      "at_ms": 42000,
+      "op": "set c=new v6 (after tombstone)",
+      "result": "applied=true",
+      "keys_mru_first": "c,d"
+    },
+    {
+      "at_ms": 42000,
+      "op": "get c",
+      "result": "hit new v6",
+      "keys_mru_first": "c,d"
+    }
+  ]
+}
