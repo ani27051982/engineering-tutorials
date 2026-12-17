@@ -24,6 +24,10 @@ import java.time.Clock;
  * @param commands   command handler
  * @param projection read model
  *
+ * <p>This wiring delivers events to the projection synchronously, inside the append, so
+ * reads are immediately consistent. {@link ScaledBankApplication} is the at-scale
+ * wiring (partitioned store, asynchronous read model), and {@link #main} runs that one.
+ *
  * @author Animesh Kumar Dubey
  */
 public record BankApplication(InMemoryEventStore store, SnapshotStore snapshots, AccountRepository repository,
@@ -56,15 +60,25 @@ public record BankApplication(InMemoryEventStore store, SnapshotStore snapshots,
         return new BankHttpServer(port, commands, projection, store);
     }
 
+    /** The port {@code make run} serves on. */
+    public static final int PORT = 18012;
+
     /**
-     * Runs the API on port 8082 until the process is stopped.
+     * Runs the at-scale wiring ({@link ScaledBankApplication}: 4 partitions, asynchronous
+     * read model, {@code /metrics}) on port 18012 until the process is stopped. Each request
+     * writes one JSON log line to standard output.
      *
-     * @param args ignored
+     * @param args optional: port (default 18012) and partitions (default 4)
      * @throws IOException if the port cannot be bound
      */
     public static void main(String[] args) throws IOException {
-        BankHttpServer server = create(Clock.systemUTC(), 10).httpServer(8082);
+        int port = args.length > 0 ? Integer.parseInt(args[0]) : PORT;
+        int partitions = args.length > 1 ? Integer.parseInt(args[1]) : 4;
+        ScaledBankApplication app = ScaledBankApplication.create(Clock.systemUTC(), 10, partitions);
+        app.startWorker();
+        BankHttpServer server = app.httpServer(port, System.out::println);
         server.start();
-        System.out.println("bank API on http://127.0.0.1:8082/accounts (Ctrl-C to stop)");
+        System.out.println("bank API on http://127.0.0.1:" + port + "/accounts, metrics on /metrics, "
+                + partitions + " partitions (Ctrl-C to stop)");
     }
 }

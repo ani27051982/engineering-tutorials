@@ -1,13 +1,20 @@
-// Command demo runs a five-node Raft election in real time and serves each
-// node's status over HTTP.
+// Command demo runs a five-node Raft cluster in real time: leader
+// election, log replication into a key-value store, snapshots, and an HTTP
+// server per node with /status, /metrics and a /kv API.
 //
-//	go run ./cmd/demo                      # nodes on 127.0.0.1:8081-8085
-//	curl 127.0.0.1:8081/status
+//	go run ./cmd/demo                       # node 1 on 127.0.0.1:18010
+//	curl 127.0.0.1:18010/status
+//	curl 127.0.0.1:18010/metrics
+//	curl -X PUT -d blue 127.0.0.1:18010/kv/color   # 421 + X-Raft-Leader if node 1 is not the leader
 //
-// One tick is 10 ms, so the election timeout is 150-300 ms and heartbeats
-// go out every 50 ms. Every few seconds the demo crashes the current
-// leader (and restarts the node it crashed before), so you can watch a new
-// election through the status endpoints. Press Ctrl-C to stop.
+// Node 1 listens on -addr (default 127.0.0.1:18010). Nodes 2 to 5 listen on
+// port 0 (a free port the OS picks) and their addresses are printed at
+// start. One tick is 10 ms, so the election timeout is 150-300 ms and
+// heartbeats go out every 50 ms. A background writer commits one counter
+// write every -write-every, and every -crash-every the demo crashes the
+// current leader (and restarts the node it crashed before), so you can
+// watch elections, log repair and catch-up through the endpoints. Each
+// /kv request writes one JSON log line to stderr. Press Ctrl-C to stop.
 //
 // Author: Animesh Kumar Dubey
 package main
@@ -16,29 +23,45 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"log/slog"
+	"net"
 	"net/http"
+	"os"
 	"time"
 
 	election "tutorials/system-design/leader-election"
 )
 
 func main() {
-	basePort := flag.Int("base-port", 8081, "node i listens on base-port+i-1")
+	addr := flag.String("addr", "127.0.0.1:18010", "listen address of node 1 (nodes 2-5 use port 0)")
 	seed := flag.Uint64("seed", 1, "seed for timeouts and network delays")
 	crashEvery := flag.Duration("crash-every", 5*time.Second, "crash the leader this often (0 = never)")
+	writeEvery := flag.Duration("write-every", 200*time.Millisecond, "background writer period (0 = no writes)")
 	tick := flag.Duration("tick", 10*time.Millisecond, "real time per simulated tick")
 	flag.Parse()
 
 	ids := []int{1, 2, 3, 4, 5}
-	c, err := election.NewCluster(ids, election.DefaultRaftConfig(), election.NetConfig{MinDelay: 1, MaxDelay: 3}, *seed)
+	c, err := election.NewCluster(ids, election.ReplicationConfig(), election.NetConfig{MinDelay: 1, MaxDelay: 3}, *seed)
 	if err != nil {
 		log.Fatal(err)
 	}
+	c.SetTickDuration(*tick)
+	logger := slog.New(slog.NewJSONHandler(os.Stderr, nil))
 	for _, id := range ids {
-		addr := fmt.Sprintf("127.0.0.1:%d", *basePort+id-1)
-		h := election.RaftStatusHandler(c, id)
-		go func() { log.Fatal(http.ListenAndServe(addr, h)) }()
-		log.Printf("node %d status at http://%s/status", id, addr)
+		listen := "127.0.0.1:0"
+		if id == 1 {
+			listen = *addr
+		}
+		ln, err := net.Listen("tcp", listen)
+		if err != nil {
+			log.Fatal(err)
+		}
+		h := election.NewNodeServer(c, id, election.NodeServerOptions{Timeout: 2 * time.Second, Logger: logger})
+		go func() { log.Fatal(http.Serve(ln, h)) }()
+		log.Printf("node %d at http://%s (/status /metrics /kv/{key})", id, ln.Addr())
+	}
+	if *writeEvery > 0 {
+		go writer(c, *writeEvery)
 	}
 
 	ticker := time.NewTicker(*tick)
@@ -49,8 +72,9 @@ func main() {
 		c.Tick()
 		events := c.Events()
 		for _, e := range events[seen:] {
-			if e.Kind == "leader" || e.Kind == "step-down" || e.Kind == "crash" || e.Kind == "restart" {
-				log.Printf("tick %4d  node %d  %-9s term %d  %s", e.Tick, e.Node, e.Kind, e.Term, e.Detail)
+			switch e.Kind {
+			case "leader", "step-down", "crash", "restart", "truncate", "snapshot", "install-snapshot":
+				log.Printf("tick %5d  node %d  %-16s term %d  %s", e.Tick, e.Node, e.Kind, e.Term, e.Detail)
 			}
 		}
 		seen = len(events)
@@ -59,9 +83,37 @@ func main() {
 				if crashed != 0 {
 					c.Restart(crashed)
 				}
+				log.Printf("crashing leader %d at commit index %d", id, c.Status(id).CommitIndex)
 				c.Crash(id)
 				crashed = id
 				lastCrash = time.Now()
+			}
+		}
+	}
+}
+
+// writer proposes counter=1, counter=2, ... to whichever node leads, each
+// with client "demo-writer" and its own sequence number, retrying a write
+// until it commits, so every value is applied exactly once.
+func writer(c *election.Cluster, every time.Duration) {
+	for seq := uint64(1); ; seq++ {
+		time.Sleep(every)
+		cmd := election.Command{Kind: "put", Key: "counter", Value: fmt.Sprint(seq), Client: "demo-writer", Seq: seq}
+		for {
+			id, _, ok := c.Leader()
+			if !ok {
+				time.Sleep(every)
+				continue
+			}
+			p, err := c.Propose(id, cmd)
+			if err != nil {
+				time.Sleep(every)
+				continue
+			}
+			if c.WaitUntil(2*time.Second, func() bool { d, _ := p.Result(); return d }) {
+				if _, err := p.Result(); err == nil {
+					break
+				}
 			}
 		}
 	}

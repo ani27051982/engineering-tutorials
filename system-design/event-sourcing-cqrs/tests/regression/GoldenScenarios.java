@@ -50,6 +50,7 @@ final class GoldenScenarios {
         scenarios.put("optimistic_concurrency", GoldenScenarios::optimisticConcurrency);
         scenarios.put("replay_states", GoldenScenarios::replayStates);
         scenarios.put("snapshot_costs", GoldenScenarios::snapshotCosts);
+        scenarios.putAll(AdvancedGoldenScenarios.all());
         return scenarios;
     }
 

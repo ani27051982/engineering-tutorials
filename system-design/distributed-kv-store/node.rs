@@ -13,18 +13,29 @@
 //!
 //! A delete is a version too, a *tombstone* (`value: None`). Removing the
 //! key instead would let an out-of-date replica bring it back through read
-//! repair or anti-entropy. Real stores purge tombstones after a grace
-//! period longer than any replica can stay away; this lesson keeps them.
+//! repair or anti-entropy. Tombstones are purged by the storage engine's
+//! compaction once a grace period longer than any replica can stay away
+//! has passed (see [`crate::engine`]).
 //!
 //! **Hints** are writes a node accepted on behalf of a replica that was
 //! down (hinted handoff). They are kept apart from the node's own data, are
 //! not served to reads, and are delivered when the intended node is back.
 //!
+//! **Storage.** Each node keeps its data in its own LSM storage engine
+//! ([`crate::engine`]): a write appends the key's new sibling set to the
+//! write-ahead log and the memtable, flushes become SSTables, and
+//! compaction merges them. A crash ([`Node::crash`]) loses the memtable;
+//! the restart replays the log, so every acknowledged write survives
+//! (unless group commit was configured, see the engine docs). Hints live in
+//! memory here; a real node keeps them in a separate hint log on disk.
+//! The engine purges tombstones after its grace period (10 days by
+//! default, never reached in the examples, which keep virtual time at 0).
+//!
 //! Author: Animesh Kumar Dubey
 
+use crate::engine::{Engine, EngineConfig, Recovery};
 use crate::hash::hash64;
 use crate::vclock::VClock;
-use std::collections::BTreeMap;
 
 /// One version of a value: the value (`None` for a delete) and its clock.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -130,18 +141,27 @@ pub struct Hint {
 pub struct Node {
     name: String,
     up: bool,
-    data: BTreeMap<String, Vec<Versioned>>,
+    crashed: bool,
+    engine: Engine,
     hints: Vec<Hint>,
+    last_recovery: Option<Recovery>,
 }
 
 impl Node {
-    /// An empty node that is up.
+    /// An empty node that is up, with the default storage engine.
     pub fn new(name: &str) -> Self {
+        Node::with_storage(name, EngineConfig::default())
+    }
+
+    /// An empty node that is up, with this storage engine configuration.
+    pub fn with_storage(name: &str, cfg: EngineConfig) -> Self {
         Node {
             name: name.to_string(),
             up: true,
-            data: BTreeMap::new(),
+            crashed: false,
+            engine: Engine::new(cfg),
             hints: Vec::new(),
+            last_recovery: None,
         }
     }
 
@@ -155,53 +175,109 @@ impl Node {
         self.up
     }
 
-    /// Crash or recover the node. A crash keeps the data (it is on disk);
-    /// see [`Node::wipe`] for losing it.
+    /// Stop or restart the node. Stopping keeps everything (a clean
+    /// shutdown or a network partition: the data is on disk). Restarting a
+    /// node that [crashed](Node::crash) first replays its write-ahead log.
     pub fn set_up(&mut self, up: bool) {
+        if up && self.crashed {
+            self.last_recovery = Some(self.engine.recover());
+            self.crashed = false;
+        }
         self.up = up;
+    }
+
+    /// The process dies: the node goes down and its memtable is lost. The
+    /// WAL keeps what was synced plus `keep_unsynced` bytes (a value that
+    /// cuts a record is a torn write). [`Node::set_up`] recovers it.
+    pub fn crash(&mut self, keep_unsynced: usize) {
+        self.engine.crash(keep_unsynced);
+        self.crashed = true;
+        self.up = false;
+    }
+
+    /// The process dies while logging a write of `v` to `key`: only
+    /// `persisted` bytes of the log record reach the disk.
+    pub fn crash_during_store(&mut self, key: &str, v: Versioned, persisted: usize) {
+        let mut set = self.versions(key);
+        add_version(&mut set, v);
+        self.engine.crash_during_put(key, set, persisted);
+        self.crashed = true;
+        self.up = false;
+    }
+
+    /// Whether the node crashed and has not restarted yet.
+    pub fn crashed(&self) -> bool {
+        self.crashed
+    }
+
+    /// What the last restart after a crash found in the WAL.
+    pub fn last_recovery(&self) -> Option<&Recovery> {
+        self.last_recovery.as_ref()
     }
 
     /// Lose every key and hint (a replaced disk). Anti-entropy rebuilds it.
     pub fn wipe(&mut self) {
-        self.data.clear();
+        self.engine = Engine::new(self.engine.config().clone());
         self.hints.clear();
+        self.crashed = false;
     }
 
-    /// Store one version of `key` (see the module docs for the rule).
+    /// Store one version of `key` (see the module docs for the rule). The
+    /// new sibling set is written to the storage engine only if it changed.
     pub fn store(&mut self, key: &str, v: Versioned) -> StoreOutcome {
-        add_version(self.data.entry(key.to_string()).or_default(), v)
+        let mut set = self.versions(key);
+        let out = add_version(&mut set, v);
+        if let StoreOutcome::Stored { .. } = out {
+            self.engine.put(key, set);
+        }
+        out
     }
 
     /// The versions held for `key` (empty if none).
     pub fn versions(&self, key: &str) -> Vec<Versioned> {
-        self.data.get(key).cloned().unwrap_or_default()
+        self.engine.get(key).unwrap_or_default()
     }
 
     /// The highest counter `coordinator` has in any held version of `key`.
     /// A coordinator starts its next write above it so that a write sent
     /// without a context can never be mistaken for an old version.
     pub fn counter_for(&self, key: &str, coordinator: &str) -> u64 {
-        self.data.get(key).map_or(0, |vs| {
-            vs.iter()
-                .map(|v| v.clock.get(coordinator))
-                .max()
-                .unwrap_or(0)
-        })
+        self.versions(key)
+            .iter()
+            .map(|v| v.clock.get(coordinator))
+            .max()
+            .unwrap_or(0)
     }
 
-    /// Keys held, in order.
-    pub fn keys(&self) -> impl Iterator<Item = &String> {
-        self.data.keys()
+    /// Keys held (tombstones included), in order.
+    pub fn keys(&self) -> Vec<String> {
+        self.engine.keys()
     }
 
     /// Number of keys held (tombstones included).
     pub fn len(&self) -> usize {
-        self.data.len()
+        self.engine.keys().len()
     }
 
     /// Whether the node holds no keys.
     pub fn is_empty(&self) -> bool {
-        self.data.is_empty()
+        self.len() == 0
+    }
+
+    /// The storage engine (stats, tables, amplification).
+    pub fn engine(&self) -> &Engine {
+        &self.engine
+    }
+
+    /// The storage engine, mutably (time, compaction, failure injection).
+    pub fn engine_mut(&mut self) -> &mut Engine {
+        &mut self.engine
+    }
+
+    /// Drop every key for which `keep` is false (cleanup after the node
+    /// stops replicating some ranges). Returns the entries dropped.
+    pub fn retain_keys(&mut self, keep: impl FnMut(&str) -> bool) -> usize {
+        self.engine.retain(keep)
     }
 
     /// Keep a write for `for_node`, which is down.
@@ -336,7 +412,7 @@ mod tests {
         assert_eq!(taken.len(), 2);
         assert_eq!(n.hints().len(), 1);
         assert_eq!(n.hints()[0].for_node, "c");
-        assert_eq!((n.len(), n.keys().count()), (1, 1));
+        assert_eq!((n.len(), n.keys().len()), (1, 1));
         n.set_up(false);
         assert!(!n.is_up());
         n.wipe();

@@ -1,0 +1,37 @@
+{
+  "b_weight_2_to_1": {
+    "keys_moved_elsewhere": 0,
+    "keys_moved_off_b": 1053
+  },
+  "ideal_counts": {
+    "a": 1250,
+    "b": 2500,
+    "c": 1250,
+    "d": 5000
+  },
+  "keys": 10000,
+  "ring_counts": {
+    "a": 1197,
+    "b": 2517,
+    "c": 1324,
+    "d": 4962
+  },
+  "ring_share_ppm": {
+    "a": 137217,
+    "b": 138984,
+    "c": 151177,
+    "d": 572621
+  },
+  "weighted_rendezvous_counts": {
+    "a": 1281,
+    "b": 2549,
+    "c": 1247,
+    "d": 4923
+  },
+  "weights": {
+    "a": 1,
+    "b": 2,
+    "c": 1,
+    "d": 4
+  }
+}

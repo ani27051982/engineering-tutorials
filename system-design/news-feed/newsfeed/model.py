@@ -76,8 +76,27 @@ class PostStore:
         return post
 
     def get(self, post_id: int) -> Post | None:
-        """Return the post with this ID, or None."""
+        """Return the post with this ID, or None (never existed, or deleted)."""
         return self._posts.get(post_id)
+
+    def delete(self, post_id: int) -> Post | None:
+        """Delete a post; return it, or None if there was no such post.
+
+        The store is the source of truth, so after this call no read path
+        can show the post again: cached feeds may still hold its ID for a
+        while (the removal fan-out is asynchronous in
+        :class:`newsfeed.scaled.ScaledFeed`), but every read *hydrates* IDs
+        through :meth:`get`, which now returns None. Deleting is therefore
+        immediately visible even though cache clean-up is eventual.
+        """
+        post = self._posts.pop(post_id, None)
+        if post is None:
+            return None
+        timeline = self._timelines[post.author]
+        i = bisect.bisect_left(timeline, post.key(), key=Post.key)
+        if i < len(timeline) and timeline[i].post_id == post_id:
+            del timeline[i]
+        return post
 
     def recent(self, author: str, limit: int, as_of: int | None = None) -> list[Post]:
         """The author's ``limit`` newest posts made at or before ``as_of``, newest first.

@@ -122,7 +122,7 @@ type AsideStats struct {
 // The cache is an optimisation, never a dependency: if the cluster cannot
 // be reached, reads fall through to the database.
 type CacheAside struct {
-	cache *Client
+	cache Cache
 	db    *SlowDB
 	ttl   time.Duration
 
@@ -131,7 +131,9 @@ type CacheAside struct {
 }
 
 // NewCacheAside puts cache in front of db, caching loaded values for ttl.
-func NewCacheAside(cache *Client, db *SlowDB, ttl time.Duration) *CacheAside {
+// cache is a *Client (client-side replication) or a *ClusterClient
+// (server-side replication with a coordinator).
+func NewCacheAside(cache Cache, db *SlowDB, ttl time.Duration) *CacheAside {
 	return &CacheAside{cache: cache, db: db, ttl: ttl}
 }
 

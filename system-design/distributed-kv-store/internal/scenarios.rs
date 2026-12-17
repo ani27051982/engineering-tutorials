@@ -7,9 +7,16 @@
 //!
 //! Author: Animesh Kumar Dubey
 
-use kvstore::cluster::{Cluster, Config, ReadReport, SyncReport, WriteReport};
+use kvstore::cluster::{Cluster, Config, Consistency, ReadReport, SyncReport, WriteReport};
+use kvstore::engine::{Engine, EngineConfig};
+use kvstore::failure::{evaluate, Detector, DetectorRun, PhiAccrual, TimeoutDetector};
 use kvstore::hash::hash_str;
+use kvstore::loadsim::{
+    simulate, standard_configs, standard_storage_benches, storage_bench, SimReport, StorageReport,
+};
+use kvstore::node::Versioned;
 use kvstore::ring::Ring;
+use kvstore::rng::{SplitMix64, Zipf};
 use kvstore::vclock::{Causality, VClock};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -26,6 +33,11 @@ pub fn all() -> Vec<(&'static str, Value)> {
         ("hinted_handoff", hinted_handoff()),
         ("read_repair", read_repair()),
         ("anti_entropy", anti_entropy()),
+        ("storage_engine", storage_engine()),
+        ("consistency", consistency()),
+        ("failure_detector", failure_detector()),
+        ("rebalance", rebalance()),
+        ("load_test", load_test()),
     ]
 }
 
@@ -366,5 +378,420 @@ pub fn anti_entropy() -> Value {
         "wiped_node": {"node": "d", "keys_before": held, "keys_after_sweep": fresh.node("d").unwrap().len(),
                        "keys_sent": total(&rebuild, |r| if r.a == "d" || r.b == "d" { r.repaired_keys.len() } else { 0 })},
         "leaf_count_trade_off_a_vs_c": by_depth,
+    })
+}
+
+fn version(value: &str, n: u64) -> Versioned {
+    Versioned::new(value, VClock::from_entries(&[("a", n)]))
+}
+
+fn values(e: &Engine, key: &str) -> Vec<Option<String>> {
+    e.get(key)
+        .unwrap_or_default()
+        .into_iter()
+        .map(|v| v.value)
+        .collect()
+}
+
+/// One node's storage engine: crash recovery from the WAL (fsync every
+/// write, group commit, a torn last record, a flipped bit), and tombstones
+/// kept until the grace period ends.
+pub fn storage_engine() -> Value {
+    // A memtable that never fills, so everything lives in the WAL.
+    let roomy = EngineConfig {
+        memtable_bytes: 1 << 20,
+        ..EngineConfig::default()
+    };
+    let five = |cfg: &EngineConfig| {
+        let mut e = Engine::new(cfg.clone());
+        for i in 1..=5 {
+            e.put(&format!("k{i}"), vec![version(&format!("v{i}"), i)]);
+        }
+        e
+    };
+    let survivors = |e: &Engine| {
+        (1..=5)
+            .filter(|i| e.get(&format!("k{i}")).is_some())
+            .count()
+    };
+    let damage = |r: &kvstore::engine::Recovery| r.damage.map(|d| d.name());
+
+    let mut every = five(&roomy);
+    let wal_bytes = every.wal_bytes();
+    every.crash(0);
+    let in_memory_after_crash = survivors(&every);
+    let r = every.recover();
+    let fsync_every_write = json!({"wal_sync_every": 1, "writes": 5, "wal_bytes": wal_bytes,
+        "keys_readable_after_crash_before_replay": in_memory_after_crash,
+        "replayed": r.replayed, "dropped_bytes": r.dropped_bytes, "damage": damage(&r),
+        "keys_readable_after_recovery": survivors(&every)});
+
+    let grouped_cfg = EngineConfig {
+        wal_sync_every: 4,
+        ..roomy.clone()
+    };
+    let mut grouped = five(&grouped_cfg);
+    let syncs = grouped.stats();
+    grouped.crash(0);
+    let r = grouped.recover();
+    let group_commit = json!({"wal_sync_every": 4, "writes": 5, "replayed": r.replayed,
+        "keys_readable_after_recovery": survivors(&grouped), "acknowledged_but_lost": 5 - survivors(&grouped),
+        "wal_bytes_written": syncs.wal_bytes});
+
+    let mut torn = five(&roomy);
+    torn.crash_during_put("k6", vec![version("v6", 6)], 10);
+    let r = torn.recover();
+    let torn_json = json!({"crash": "during the 6th append, 10 bytes of its record reached the disk",
+        "replayed": r.replayed, "dropped_bytes": r.dropped_bytes, "damage": damage(&r),
+        "keys_readable_after_recovery": survivors(&torn), "k6": values(&torn, "k6")});
+    // The engine still works after the cut: the next write lands after k5.
+    torn.put("k6", vec![version("v6", 6)]);
+    torn.crash(0);
+    let again = torn.recover();
+
+    let mut flipped = five(&roomy);
+    let last = flipped.wal_bytes() - 3;
+    flipped.wal_mut().flip_bit(last);
+    flipped.crash(0);
+    let r = flipped.recover();
+    let flipped_json = json!({"flipped_byte": last, "replayed": r.replayed, "dropped_bytes": r.dropped_bytes,
+        "damage": damage(&r), "keys_readable_after_recovery": survivors(&flipped)});
+
+    // Tombstones: a 1,000 ms grace period.
+    let cfg = EngineConfig {
+        memtable_bytes: 1 << 20,
+        gc_grace_ms: 1_000,
+        ..EngineConfig::default()
+    };
+    let mut e = Engine::new(cfg);
+    e.put("cart:9", vec![version("socks", 1)]);
+    e.flush();
+    e.set_now(100);
+    e.put(
+        "cart:9",
+        vec![Versioned::tombstone(VClock::from_entries(&[("a", 2)]))],
+    );
+    e.flush();
+    let tables_before = e.table_count();
+    e.set_now(600);
+    e.major_compact();
+    let within_grace = json!({"now_ms": 600, "entries_for_key": e.scan().contains_key("cart:9"),
+        "tombstones_purged": e.stats().tombstones_purged, "read": values(&e, "cart:9")});
+    e.set_now(1_200);
+    e.major_compact();
+    let after_grace = json!({"now_ms": 1_200, "entries_for_key": e.scan().contains_key("cart:9"),
+        "tombstones_purged": e.stats().tombstones_purged, "read": values(&e, "cart:9")});
+
+    json!({
+        "crash_recovery": {
+            "fsync_every_write": fsync_every_write,
+            "group_commit": group_commit,
+            "torn_last_record": torn_json,
+            "write_after_torn_recovery": {"replayed": again.replayed, "damage": damage(&again)},
+            "flipped_bit_in_last_record": flipped_json,
+        },
+        "tombstone_grace": {"gc_grace_ms": 1_000, "deleted_at_ms": 100, "tables_before_compaction": tables_before,
+                            "within_grace": within_grace, "after_grace": after_grace},
+    })
+}
+
+/// Per-request consistency levels: which (R, W) pairs can read a value
+/// older than an acknowledged write, and what ALL costs when a replica is
+/// down.
+pub fn consistency() -> Value {
+    let key = "user:42";
+    let levels = [Consistency::One, Consistency::Quorum, Consistency::All];
+    let mut grid = Vec::new();
+    for &w in &levels {
+        for &r in &levels {
+            let mut c = cluster(Config {
+                read_repair: false,
+                ..Config::default()
+            });
+            let prefs = c.preference_list(key);
+            let v1 = c
+                .put_at(key, "v1", &VClock::new(), Consistency::All)
+                .unwrap();
+            // v2 is acknowledged by W replicas. The others have not got
+            // their copy yet (in flight). Worst case for the reader: the
+            // copies that landed are on the replicas it asks last.
+            let p = c
+                .prepare_write(&prefs[0], key, Some("v2"), &v1.clock)
+                .unwrap();
+            let wn = w.replicas(3);
+            for t in p.targets.iter().rev().take(wn) {
+                c.deliver(key, t, &p.version);
+            }
+            let read = c.get_at(key, r).unwrap();
+            let rn = r.replicas(3);
+            grid.push(json!({"write": w.name(), "read": r.name(), "w": wn, "r": rn, "r_plus_w_gt_n": rn + wn > 3,
+                             "write_landed_on": p.targets.iter().rev().take(wn).map(|t| t.node.clone()).collect::<Vec<_>>(),
+                             "read_asked": read.answered_by, "read_values": read.values(),
+                             "stale": !read.values().contains(&"v2")}));
+        }
+    }
+
+    // One replica of the key is down.
+    let mut c = cluster(Config::default());
+    let prefs = c.preference_list(key);
+    c.put_at(key, "v1", &VClock::new(), Consistency::All)
+        .unwrap();
+    c.fail(&prefs[1]).unwrap();
+    let outcome = |r: Result<String, kvstore::cluster::KvError>| match r {
+        Ok(s) => json!({"ok": true, "detail": s}),
+        Err(e) => json!({"ok": false, "detail": e.to_string()}),
+    };
+    let mut one_down = Vec::new();
+    for &l in &levels {
+        let ctx = c.get_at(key, Consistency::One).unwrap().context;
+        let w = c.put_at(key, "v2", &ctx, l).map(|w| {
+            format!(
+                "{} acks ({} home, {} hinted)",
+                w.acks,
+                w.written.len(),
+                w.hinted.len()
+            )
+        });
+        let r = c
+            .get_at(key, l)
+            .map(|r| format!("{} replies", r.answered_by.len()));
+        one_down.push(json!({"level": l.name(), "write": outcome(w), "read": outcome(r)}));
+    }
+    json!({"key": key, "n": 3, "preference_list": prefs, "stale_read_grid": grid,
+           "one_replica_down": {"down": prefs[1], "results": one_down}})
+}
+
+fn run_json(r: &DetectorRun) -> Value {
+    json!({"detector": r.name, "false_suspicions": r.false_suspicions,
+           "false_suspicion_ms": r.false_suspicion_ms, "detection_ms": r.detection_ms})
+}
+
+/// The heartbeat trace of the failure-detector comparison: a beat every
+/// 100 ms with 0 to 30 ms of delay, a 600 ms pause (a GC stall) at 2 s, a
+/// congested network from 4 s to 7 s (every other beat lost), a crash at
+/// 9 s.
+pub fn heartbeat_trace() -> (Vec<u64>, u64, u64) {
+    let mut rng = SplitMix64::new(11);
+    let mut beats = Vec::new();
+    for i in 0..90u64 {
+        let sent = i * 100;
+        let delay = rng.below(31);
+        if (2_000..2_600).contains(&sent) || ((4_000..7_000).contains(&sent) && i % 2 == 1) {
+            continue;
+        }
+        beats.push(sent + delay);
+    }
+    beats.sort_unstable();
+    (beats, 9_000, 12_000)
+}
+
+/// Timeout detectors against phi accrual on one trace, and what the
+/// detector's verdict does to writes (lost copies until it suspects,
+/// hints after).
+pub fn failure_detector() -> Value {
+    let (beats, crash_ms, end_ms) = heartbeat_trace();
+    let mut detectors: Vec<Box<dyn Detector>> = vec![
+        Box::new(TimeoutDetector::new(300)),
+        Box::new(TimeoutDetector::new(1_000)),
+        Box::new(PhiAccrual::new(5.0, 1_000, 100)),
+        Box::new(PhiAccrual::cassandra(100)),
+    ];
+    let runs: Vec<Value> = detectors
+        .iter_mut()
+        .map(|d| run_json(&evaluate(d.as_mut(), &beats, crash_ms, end_ms)))
+        .collect();
+    let mut phi = PhiAccrual::cassandra(100);
+    let mut phi_timeline = Vec::new();
+    let mut next = 0;
+    for t in (0..=end_ms).step_by(100) {
+        while next < beats.len() && beats[next] <= t {
+            phi.heartbeat(beats[next]);
+            next += 1;
+        }
+        phi_timeline.push(json!([t, (phi.phi(t) * 100.0).round() / 100.0]));
+    }
+
+    // The coordinator routes by the detector's verdict, not the truth.
+    let mut c = cluster(Config::default());
+    c.use_failure_detector(true);
+    let on_c: Vec<String> = keys(200)
+        .into_iter()
+        .filter(|k| c.preference_list(k).contains(&"c".to_string()))
+        .take(20)
+        .collect();
+    c.fail("c").unwrap();
+    let mut before = json!({});
+    let mut after = json!({});
+    for (phase, out) in [("before", &mut before), ("after", &mut after)] {
+        if phase == "after" {
+            c.set_suspected("c", true).unwrap();
+        }
+        let (mut ok, mut lost, mut hinted) = (0, 0, 0);
+        for k in &on_c[if phase == "before" { 0..10 } else { 10..20 }] {
+            if let Ok(w) = c.put(k, phase, &VClock::new()) {
+                ok += 1;
+                hinted += w.hinted.len();
+                lost += w.missed.len();
+            }
+        }
+        *out =
+            json!({"writes": 10, "acknowledged": ok, "copies_lost": lost, "copies_hinted": hinted});
+    }
+    c.recover("c").unwrap();
+    let handoff_while_suspected = c.handoff().len();
+    c.set_suspected("c", false).unwrap();
+    let delivered = c.handoff().len();
+    let missing_before_sweep = on_c
+        .iter()
+        .filter(|k| c.node("c").unwrap().versions(k).is_empty())
+        .count();
+    let sweep: usize = c
+        .anti_entropy_all()
+        .iter()
+        .map(|r| r.repaired_keys.len())
+        .sum();
+    let missing_after_sweep = on_c
+        .iter()
+        .filter(|k| c.node("c").unwrap().versions(k).is_empty())
+        .count();
+    json!({
+        "trace": {"heartbeat_ms": 100, "beats": beats.len(), "pause_ms": [2_000, 2_600],
+                  "congested_ms": [4_000, 7_000], "crash_ms": crash_ms, "end_ms": end_ms},
+        "detectors": runs,
+        "phi_8_silence_to_suspect_ms": PhiAccrual::cassandra(100).silence_to_suspect_ms().round(),
+        "phi_timeline": phi_timeline,
+        "routing": {"node": "c", "writes_before_suspicion": before, "writes_after_suspicion": after,
+                    "handoff_while_still_suspected": handoff_while_suspected,
+                    "hints_delivered_after_trusted_again": delivered,
+                    "keys_missing_on_c_before_anti_entropy": missing_before_sweep,
+                    "anti_entropy_repaired": sweep,
+                    "keys_missing_on_c_after_anti_entropy": missing_after_sweep},
+    })
+}
+
+/// Requests per node when every request touches the key's 3 replicas.
+fn load_share(ring: &Ring, keys: &[String]) -> Value {
+    let mut per: BTreeMap<String, u64> = ring.nodes().iter().map(|n| (n.to_string(), 0)).collect();
+    for k in keys {
+        for n in ring.preference_list(k, 3) {
+            *per.entry(n).or_default() += 1;
+        }
+    }
+    let busiest = *per.values().max().unwrap();
+    let mean = per.values().sum::<u64>() / per.len() as u64;
+    json!({"per_node": per, "busiest_pct_of_requests": busiest * 100 / keys.len() as u64,
+           "busiest_over_mean_pct": busiest * 100 / mean})
+}
+
+/// Membership changes (a node joins, a node leaves) and hot keys.
+pub fn rebalance() -> Value {
+    let mut c = cluster(Config::default());
+    let all = keys(1_000);
+    for k in &all {
+        c.put(k, "v1", &VClock::new()).unwrap();
+    }
+    let report = |r: &kvstore::cluster::RebalanceReport| {
+        json!({"node": r.node, "keys_streamed": r.keys_streamed, "keys_dropped": r.keys_dropped,
+               "before": r.before, "after": r.after})
+    };
+    let readable = |c: &mut Cluster| {
+        all.iter()
+            .filter(|k| c.get(k).map(|r| r.values() == ["v1"]).unwrap_or(false))
+            .count()
+    };
+    let copies = |c: &Cluster| c.nodes().map(|n| n.len()).sum::<usize>();
+    let join = c.add_node("f").unwrap();
+    let after_join = json!({"readable": readable(&mut c), "copies": copies(&c)});
+    let leave = c.remove_node("b").unwrap();
+    let after_leave = json!({"readable": readable(&mut c), "copies": copies(&c)});
+
+    // Hot keys: 100,000 requests over 1,000 Zipf keys.
+    let ring = Ring::with_nodes(64, &NODES);
+    let names: Vec<String> = (0..30).map(|i| format!("n{i:02}")).collect();
+    let big = Ring::with_nodes(64, &names.iter().map(String::as_str).collect::<Vec<_>>());
+    let busiest_over_mean =
+        |r: &Ring, ks: &[String]| load_share(r, ks)["busiest_over_mean_pct"].clone();
+    let zipf = Zipf::new(1_000);
+    let mut rng = SplitMix64::new(5);
+    let requests: Vec<String> = (0..100_000)
+        .map(|_| format!("key-{:04}", zipf.sample(&mut rng)))
+        .collect();
+    let hottest = requests.iter().filter(|k| *k == "key-0000").count();
+    let uniform: Vec<String> = (0..100_000)
+        .map(|_| format!("key-{:04}", rng.below(1_000)))
+        .collect();
+    // Mitigation: split each of the 10 hottest keys into 16 sub-keys
+    // ("key-0000#0" .. "#15"); a request picks one (a read of a counter
+    // would sum them, a cache would hold 16 copies).
+    let split: Vec<String> = requests
+        .iter()
+        .map(|k| {
+            let rank: usize = k[4..].parse().unwrap();
+            if rank < 10 {
+                format!("{k}#{}", rng.below(16))
+            } else {
+                k.clone()
+            }
+        })
+        .collect();
+    json!({
+        "keys": 1_000,
+        "add_node": report(&join), "after_add": after_join,
+        "remove_node": report(&leave), "after_remove": after_leave,
+        "hot_keys": {
+            "requests": 100_000, "zipf_keys": 1_000,
+            "hottest_key_share_pct": hottest as f64 / 1_000.0,
+            "hottest_key_replicas": ring.preference_list("key-0000", 3),
+            "uniform": load_share(&ring, &uniform),
+            "zipf": load_share(&ring, &requests),
+            "zipf_top_10_split_16_ways": load_share(&ring, &split),
+            "thirty_nodes": {"zipf": busiest_over_mean(&big, &requests),
+                             "zipf_top_10_split_16_ways": busiest_over_mean(&big, &split)},
+        },
+    })
+}
+
+fn sim_json(r: &SimReport) -> Value {
+    json!({"name": r.name, "r": r.r, "w": r.w, "requests": r.requests, "reads": r.reads, "writes": r.writes,
+           "ok_reads": r.ok_reads, "ok_writes": r.ok_writes, "failed": r.failed, "unavailable": r.unavailable,
+           "retries": r.retries, "ok_per_s": r.ok_per_s, "error_pct": (r.error_rate() * 10_000.0).round() / 100.0,
+           "stale_reads": r.stale_reads, "stale_pct": (r.stale_rate() * 10_000.0).round() / 100.0,
+           "read_p50_us": r.read_p50_us, "read_p95_us": r.read_p95_us, "read_p99_us": r.read_p99_us,
+           "write_p50_us": r.write_p50_us, "write_p95_us": r.write_p95_us, "write_p99_us": r.write_p99_us,
+           "lost_copies": r.lost_copies, "hints_stored": r.hints_stored, "hints_delivered": r.hints_delivered,
+           "detection_ms": r.detection_ms, "rejoin_ms": r.rejoin_ms, "false_suspicions": r.false_suspicions,
+           "wal_replayed": r.wal_replayed, "replica_ops_per_s": r.replica_ops_per_s,
+           "busiest_node_pct": r.busiest_node_pct, "read_repairs": r.read_repairs,
+           "divergent_keys": r.divergent_keys, "anti_entropy_repaired": r.anti_entropy_repaired,
+           "converged": r.converged, "write_amp_x100": r.write_amp_x100})
+}
+
+fn storage_json(r: &StorageReport) -> Value {
+    json!({"name": r.name, "user_bytes": r.user_bytes, "disk_bytes_written": r.disk_bytes_written,
+           "write_amp_x100": r.write_amp_x100, "table_write_amp_x100": r.table_write_amp_x100,
+           "read_amp_x100": r.read_amp_x100, "tables_checked_x100": r.tables_checked_x100,
+           "space_amp_x100": r.space_amp_x100, "compactions": r.compactions,
+           "tombstones_purged": r.tombstones_purged, "tables_per_level": r.tables_per_level,
+           "table_bytes": r.table_bytes, "live_bytes": r.live_bytes})
+}
+
+/// What `make load-test` prints, minus the real HTTP run: the virtual-clock
+/// cluster simulation for each R/W setting and the storage-engine
+/// benchmark for each compaction style.
+pub fn load_test() -> Value {
+    let configs = standard_configs();
+    let c0 = &configs[0];
+    let o = c0
+        .outage
+        .as_ref()
+        .expect("the standard configs crash a node");
+    json!({
+        "workload": {"duration_ms": c0.workload.duration_ms, "ops_per_s": c0.workload.ops_per_s,
+                     "read_pct": c0.workload.read_pct, "keys": c0.workload.keys, "seed": c0.workload.seed,
+                     "outage": {"node": o.node, "crash_ms": o.crash_ms, "recover_ms": o.recover_ms},
+                     "timeout_ms": c0.timeout_ms, "retries": c0.retries, "heartbeat_ms": c0.heartbeat_ms,
+                     "phi_threshold": c0.phi_threshold, "slow_node": c0.network.slow_node},
+        "simulation": configs.iter().map(|c| sim_json(&simulate(c))).collect::<Vec<_>>(),
+        "storage": standard_storage_benches().iter().map(|b| storage_json(&storage_bench(b))).collect::<Vec<_>>(),
     })
 }

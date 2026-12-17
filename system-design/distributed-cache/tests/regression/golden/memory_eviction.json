@@ -1,0 +1,104 @@
+{
+  "big_values": [
+    {
+      "chunk_bytes": 103496,
+      "stored": true,
+      "value_kib": 100,
+      "waste_pct": 1
+    },
+    {
+      "chunk_bytes": 315872,
+      "stored": true,
+      "value_kib": 300,
+      "waste_pct": 2.7
+    },
+    {
+      "chunk_bytes": 1048576,
+      "stored": true,
+      "value_kib": 700,
+      "waste_pct": 31.6
+    },
+    {
+      "chunk_bytes": 0,
+      "error": "too_large",
+      "stored": false,
+      "value_kib": 2048
+    }
+  ],
+  "calcification": [
+    {
+      "automove": false,
+      "classes": [
+        {
+          "chunk_bytes": 192,
+          "pages": 16,
+          "used_chunks": 5456,
+          "items": 5456,
+          "evictions": 7301
+        }
+      ],
+      "page_moves": 0,
+      "phase2_hit_ratio_pct": 0,
+      "phase2_refused_writes": 50000
+    },
+    {
+      "automove": true,
+      "classes": [
+        {
+          "chunk_bytes": 1184,
+          "pages": 16,
+          "used_chunks": 880,
+          "items": 880,
+          "evictions": 4401
+        }
+      ],
+      "page_moves": 16,
+      "phase2_hit_ratio_pct": 89.4,
+      "phase2_refused_writes": 0
+    }
+  ],
+  "hit_ratio_by_memory": [
+    {
+      "evictions": 29462,
+      "fragmentation_pct": 10.8,
+      "hit_ratio_pct": 83.7,
+      "keys_held": 3062,
+      "max_bytes": 1048576,
+      "memory_vs_working": 17,
+      "size_classes_in_use": 5
+    },
+    {
+      "evictions": 15988,
+      "fragmentation_pct": 10.9,
+      "hit_ratio_pct": 89,
+      "keys_held": 6090,
+      "max_bytes": 2097152,
+      "memory_vs_working": 34.1,
+      "size_classes_in_use": 5
+    },
+    {
+      "evictions": 2448,
+      "fragmentation_pct": 10.8,
+      "hit_ratio_pct": 92.6,
+      "keys_held": 12256,
+      "max_bytes": 4194304,
+      "memory_vs_working": 68.2,
+      "size_classes_in_use": 5
+    },
+    {
+      "evictions": 0,
+      "fragmentation_pct": 10.8,
+      "hit_ratio_pct": 92.9,
+      "keys_held": 14224,
+      "max_bytes": 8388608,
+      "memory_vs_working": 136.4,
+      "size_classes_in_use": 5
+    }
+  ],
+  "keys": 20000,
+  "page_bytes": 65536,
+  "reads": 200000,
+  "value_bytes": "100 to 399",
+  "working_set_bytes": 6151572,
+  "zipf_s": 1.1
+}

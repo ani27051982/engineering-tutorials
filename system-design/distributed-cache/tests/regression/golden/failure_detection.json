@@ -1,0 +1,34 @@
+{
+  "fanout": 2,
+  "members": 9,
+  "round_ms": 200,
+  "rows": [
+    {
+      "dead_after_ms": 600,
+      "loss_30_pct_false_dead_rounds": 19,
+      "loss_30_pct_false_suspect_rounds": 360,
+      "loss_60_pct_false_dead_rounds": 1583,
+      "loss_60_pct_false_suspect_rounds": 5066,
+      "mean_detection_ms": 633,
+      "suspect_after_ms": 300
+    },
+    {
+      "dead_after_ms": 2000,
+      "loss_30_pct_false_dead_rounds": 0,
+      "loss_30_pct_false_suspect_rounds": 1,
+      "loss_60_pct_false_dead_rounds": 0,
+      "loss_60_pct_false_suspect_rounds": 114,
+      "mean_detection_ms": 2055,
+      "suspect_after_ms": 1000
+    },
+    {
+      "dead_after_ms": 5000,
+      "loss_30_pct_false_dead_rounds": 0,
+      "loss_30_pct_false_suspect_rounds": 0,
+      "loss_60_pct_false_dead_rounds": 0,
+      "loss_60_pct_false_suspect_rounds": 0,
+      "mean_detection_ms": 5055,
+      "suspect_after_ms": 2500
+    }
+  ]
+}

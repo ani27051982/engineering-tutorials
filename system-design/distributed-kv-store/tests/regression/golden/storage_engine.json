@@ -1,0 +1,60 @@
+{
+  "crash_recovery": {
+    "flipped_bit_in_last_record": {
+      "damage": "checksum",
+      "dropped_bytes": 48,
+      "flipped_byte": 237,
+      "keys_readable_after_recovery": 4,
+      "replayed": 4
+    },
+    "fsync_every_write": {
+      "damage": null,
+      "dropped_bytes": 0,
+      "keys_readable_after_crash_before_replay": 0,
+      "keys_readable_after_recovery": 5,
+      "replayed": 5,
+      "wal_bytes": 240,
+      "wal_sync_every": 1,
+      "writes": 5
+    },
+    "group_commit": {
+      "acknowledged_but_lost": 1,
+      "keys_readable_after_recovery": 4,
+      "replayed": 4,
+      "wal_bytes_written": 240,
+      "wal_sync_every": 4,
+      "writes": 5
+    },
+    "torn_last_record": {
+      "crash": "during the 6th append, 10 bytes of its record reached the disk",
+      "damage": "torn",
+      "dropped_bytes": 10,
+      "k6": [],
+      "keys_readable_after_recovery": 5,
+      "replayed": 5
+    },
+    "write_after_torn_recovery": {
+      "damage": null,
+      "replayed": 6
+    }
+  },
+  "tombstone_grace": {
+    "after_grace": {
+      "entries_for_key": false,
+      "now_ms": 1200,
+      "read": [],
+      "tombstones_purged": 1
+    },
+    "deleted_at_ms": 100,
+    "gc_grace_ms": 1000,
+    "tables_before_compaction": 2,
+    "within_grace": {
+      "entries_for_key": true,
+      "now_ms": 600,
+      "read": [
+        null
+      ],
+      "tombstones_purged": 0
+    }
+  }
+}

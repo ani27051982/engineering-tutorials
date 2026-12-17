@@ -1,0 +1,54 @@
+{
+  "rebalance" : [ {
+    "eventsPerPartitionAfter" : [ 2065, 1988, 1986, 2001, 1960 ],
+    "from" : 4,
+    "slotsMoved" : 51,
+    "streams" : 10000,
+    "streamsMovedWithHashModN" : 8021,
+    "streamsMovedWithSlots" : 1960,
+    "to" : 5
+  }, {
+    "eventsPerPartitionAfter" : [ 1285, 1257, 1262, 1255, 1234, 1213, 1255, 1239 ],
+    "from" : 4,
+    "slotsMoved" : 128,
+    "streams" : 10000,
+    "streamsMovedWithHashModN" : 5002,
+    "streamsMovedWithSlots" : 4941,
+    "to" : 8
+  }, {
+    "eventsPerPartitionAfter" : [ 626, 593, 591, 595, 591, 595, 576, 583, 587, 594, 591, 580, 592, 594, 594, 579, 539 ],
+    "from" : 16,
+    "slotsMoved" : 15,
+    "streams" : 10000,
+    "streamsMovedWithHashModN" : 9425,
+    "streamsMovedWithSlots" : 539,
+    "to" : 17
+  } ],
+  "routing4" : {
+    "acc-ada" : {
+      "partition" : 3,
+      "slot" : 43
+    },
+    "acc-bob" : {
+      "partition" : 0,
+      "slot" : 68
+    },
+    "acc-cy" : {
+      "partition" : 1,
+      "slot" : 97
+    },
+    "acc-dee" : {
+      "partition" : 1,
+      "slot" : 181
+    },
+    "acc-eve" : {
+      "partition" : 1,
+      "slot" : 21
+    },
+    "acc-fay" : {
+      "partition" : 3,
+      "slot" : 211
+    }
+  },
+  "watermark" : [ "acc-ada (partition 3) reserves position 1, not published yet", "acc-bob (partition 0) appends position 2 and publishes it", "watermark 0: readAll(0) returns []", "a reader ignoring the watermark sees [2] and checkpoints 2", "acc-ada publishes: watermark 2, readAll(0) returns [1, 2]", "the naive reader continues after 2: [], so position 1 is never read" ]
+}

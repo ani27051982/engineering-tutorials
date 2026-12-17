@@ -7,6 +7,8 @@
 //!
 //! Run it only when a behaviour change is intended, then review the diff:
 //! the whole point of golden files is that changes are visible.
+//!
+//! Author: Animesh Kumar Dubey
 
 #[path = "../../internal/scenarios.rs"]
 mod scenarios;

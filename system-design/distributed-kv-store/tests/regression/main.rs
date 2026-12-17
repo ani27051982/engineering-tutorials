@@ -6,7 +6,9 @@
 //!    same scripts. A difference means behaviour changed; if the change is
 //!    intended, regenerate and review the diff.
 //! 2. **Named bug regressions** ([`named_bugs`]): one test per bug that is
-//!    easy to reintroduce; the test name says which bug.
+//!    easy to reintroduce; the test name says which bug. The storage
+//!    engine, consistency-level, failure-detector and rebalancing bugs are
+//!    in [`named_bugs_deeper`].
 //!
 //! Run with `make test-regression` or `cargo test --test regression`.
 //!
@@ -17,3 +19,4 @@ mod scenarios;
 
 mod golden_files;
 mod named_bugs;
+mod named_bugs_deeper;

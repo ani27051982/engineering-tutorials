@@ -1,0 +1,44 @@
+{
+  "currentVersions" : {
+    "AccountOpened" : 2,
+    "MoneyDeposited" : 3,
+    "MoneyWithdrawn" : 1,
+    "TransferCredited" : 1,
+    "TransferDebited" : 1,
+    "TransferRefunded" : 1
+  },
+  "events" : [ {
+    "currentJson" : "{\"accountId\":\"acc-old\",\"owner\":\"Ada\"}",
+    "storedJson" : "{\"id\":\"acc-old\",\"name\":\"Ada\"}",
+    "storedVersion" : 1,
+    "type" : "AccountOpened"
+  }, {
+    "currentJson" : "{\"accountId\":\"acc-old\",\"amountCents\":1250}",
+    "storedJson" : "{\"account\":\"acc-old\",\"amount\":\"12.50\"}",
+    "storedVersion" : 1,
+    "type" : "MoneyDeposited"
+  }, {
+    "currentJson" : "{\"accountId\":\"acc-old\",\"amountCents\":29}",
+    "storedJson" : "{\"account\":\"acc-old\",\"amount\":\"0.29\"}",
+    "storedVersion" : 1,
+    "type" : "MoneyDeposited"
+  }, {
+    "currentJson" : "{\"accountId\":\"acc-old\",\"amountCents\":1000}",
+    "storedJson" : "{\"account\":\"acc-old\",\"amountCents\":1000}",
+    "storedVersion" : 2,
+    "type" : "MoneyDeposited"
+  }, {
+    "currentJson" : "{\"accountId\":\"acc-old\",\"amountCents\":479}",
+    "storedJson" : "{\"accountId\":\"acc-old\",\"amountCents\":479}",
+    "storedVersion" : 1,
+    "type" : "MoneyWithdrawn"
+  }, {
+    "currentJson" : "{\"accountId\":\"acc-old\",\"amountCents\":5}",
+    "storedJson" : "{\"accountId\":\"acc-old\",\"amountCents\":5}",
+    "storedVersion" : 3,
+    "type" : "MoneyDeposited"
+  } ],
+  "replayedBalanceCents" : 1805,
+  "replayedOwner" : "Ada",
+  "upcastSteps" : 6
+}

@@ -1,0 +1,89 @@
+{
+  "one_hot_key_16": {
+    "empty_partitions": 0,
+    "max": 53155,
+    "max_over_mean": 8.505,
+    "mean": 6250.0,
+    "messages": 100000,
+    "min": 3012,
+    "partitions": 16
+  },
+  "partition_of": {
+    "ana": 12,
+    "bo": 12,
+    "campaign:7": 12,
+    "cy": 0,
+    "u42": 15
+  },
+  "partitions_needed": {
+    "5000": 8,
+    "50000": 64,
+    "500000": 512
+  },
+  "rebalance_64_partitions": {
+    "range": [
+      {
+        "generation": 2,
+        "max_load": 13,
+        "min_load": 12,
+        "moved": 30,
+        "workers": 5
+      },
+      {
+        "generation": 3,
+        "max_load": 8,
+        "min_load": 8,
+        "moved": 53,
+        "workers": 8
+      },
+      {
+        "generation": 4,
+        "max_load": 10,
+        "min_load": 9,
+        "moved": 19,
+        "workers": 7
+      }
+    ],
+    "sticky": [
+      {
+        "generation": 2,
+        "max_load": 13,
+        "min_load": 12,
+        "moved": 12,
+        "workers": 5
+      },
+      {
+        "generation": 3,
+        "max_load": 8,
+        "min_load": 8,
+        "moved": 24,
+        "workers": 8
+      },
+      {
+        "generation": 4,
+        "max_load": 10,
+        "min_load": 9,
+        "moved": 8,
+        "workers": 7
+      }
+    ]
+  },
+  "uniform_16": {
+    "empty_partitions": 0,
+    "max": 6299,
+    "max_over_mean": 1.008,
+    "mean": 6250.0,
+    "messages": 100000,
+    "min": 6168,
+    "partitions": 16
+  },
+  "uniform_256": {
+    "empty_partitions": 0,
+    "max": 443,
+    "max_over_mean": 1.134,
+    "mean": 390.62,
+    "messages": 100000,
+    "min": 351,
+    "partitions": 256
+  }
+}

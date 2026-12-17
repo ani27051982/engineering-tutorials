@@ -19,6 +19,11 @@ New posts are not lost: the client sees them the next time it loads page 1
 (pull to refresh). The cursor is encoded as opaque URL-safe text so clients
 do not build their own and the server can change the format later.
 
+The cursor also remembers whether page 1 was ranked by recency alone
+(``recency_only``, set when the ranking pipeline fell back because the
+feature store was slow). Later pages then use the same ranking, so a page
+sequence never mixes two orders, which would repeat or skip posts.
+
 One honest limit: a cursor freezes time, not affinity. If the reader likes a
 post's author mid-scroll, that author's other posts move up and can be seen
 twice or missed; feeds that need perfect stability store the ranked list per
@@ -43,23 +48,28 @@ class Cursor:
     as_of: int
     score: int
     post_id: int
+    recency_only: bool = False
 
     def encode(self) -> str:
-        """Opaque, URL-safe text form."""
-        raw = f"{self.as_of}:{self.score}:{self.post_id}".encode()
-        return base64.urlsafe_b64encode(raw).decode().rstrip("=")
+        """Opaque, URL-safe text form (unchanged from the 3-field format when ranking was full)."""
+        raw = f"{self.as_of}:{self.score}:{self.post_id}" + (":r" if self.recency_only else "")
+        return base64.urlsafe_b64encode(raw.encode()).decode().rstrip("=")
 
     @classmethod
     def decode(cls, text: str) -> Cursor:
         """Parse :meth:`encode` output; raise ``ValueError`` on anything else."""
         try:
             raw = base64.urlsafe_b64decode(text + "=" * (-len(text) % 4)).decode()
-            as_of, score, post_id = (int(part) for part in raw.split(":"))
+            parts = raw.split(":")
+            recency_only = len(parts) == 4
+            if recency_only and parts.pop() != "r":
+                raise ValueError("unknown cursor flag")
+            as_of, score, post_id = (int(part) for part in parts)
         except (binascii.Error, UnicodeDecodeError, ValueError) as err:
             raise ValueError(f"malformed cursor {text!r}") from err
         if as_of < 0 or score < 0 or post_id < 1:
             raise ValueError(f"malformed cursor {text!r}")
-        return cls(as_of, score, post_id)
+        return cls(as_of, score, post_id, recency_only)
 
     def precedes(self, item: ScoredPost) -> bool:
         """True if ``item`` comes strictly after this cursor in feed order."""
@@ -73,13 +83,16 @@ class Page:
     items: list[ScoredPost]
     next_cursor: str | None  # None on the last page
     as_of: int
+    ranking: str = "full"  # or "recency_fallback" when the ranker was degraded
 
     def as_dict(self) -> dict:
         """JSON-friendly form."""
-        return {"items": [i.as_dict() for i in self.items], "next_cursor": self.next_cursor, "as_of": self.as_of}
+        return {"items": [i.as_dict() for i in self.items], "next_cursor": self.next_cursor, "as_of": self.as_of,
+                "ranking": self.ranking}
 
 
-def cursor_page(ranked: list[ScoredPost], limit: int, after: Cursor | None, as_of: int) -> Page:
+def cursor_page(ranked: list[ScoredPost], limit: int, after: Cursor | None, as_of: int,
+                recency_only: bool = False) -> Page:
     """Take the page after ``after`` from a list already ranked at ``as_of``.
 
     ``ranked`` must be sorted by :meth:`ScoredPost.sort_key` and contain only
@@ -90,8 +103,8 @@ def cursor_page(ranked: list[ScoredPost], limit: int, after: Cursor | None, as_o
     items = ranked if after is None else [r for r in ranked if after.precedes(r)]
     page = items[:limit]
     more = len(items) > limit
-    nxt = Cursor(as_of, page[-1].score, page[-1].post.post_id).encode() if page and more else None
-    return Page(page, nxt, as_of)
+    nxt = Cursor(as_of, page[-1].score, page[-1].post.post_id, recency_only).encode() if page and more else None
+    return Page(page, nxt, as_of, "recency_fallback" if recency_only else "full")
 
 
 def offset_page(ranked: list[ScoredPost], limit: int, offset: int) -> list[ScoredPost]:

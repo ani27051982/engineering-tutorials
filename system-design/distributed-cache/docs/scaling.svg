@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1380" viewBox="0 0 1800 1380" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Distributed cache at scale: replication, memory, failure detection">
+<title>Distributed cache at scale: replication, memory, failure detection</title>
+<rect x="0" y="0" width="1800" height="1380" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Distributed cache at scale: replication, memory, failure detection</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Numbers read from distributed-cache/tests/regression/golden/: the virtual-clock load test, slab memory pressure, gossip detection and failover.</text>
+<rect x="20" y="140" width="870" height="560" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Load test: replication factor and mode (load_test_simulation.json)</text>
+<text x="40" y="192" font-size="17" fill="#4b5563" xml:space="preserve">4,000 Zipf reads/s + 100 updates/s for 40 s over 20,000 keys; n2 crashes at 10.05 s, n5 joins at</text>
+<text x="40" y="216" font-size="17" fill="#4b5563" xml:space="preserve">25 s. Database: 1,200 queries/s at most. Virtual clock.</text>
+<text x="40" y="273" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">busiest database second</text>
+<text x="470" y="273" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 latency, all requests</text>
+<text x="40" y="300" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">RF 1, cold join: 89.70% hits</text>
+<rect x="40" y="312" width="300" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="348" y="331.5" font-size="16" fill="#4b5563" xml:space="preserve">1,200 q/s</text>
+<rect x="470" y="312" width="260" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="738" y="331.5" font-size="16" fill="#4b5563" xml:space="preserve">90 ms</text>
+<text x="40" y="360" font-size="15" fill="#4b5563" xml:space="preserve">errors 1,337, stale reads 0</text>
+<text x="40" y="388" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">RF 2 async, cold join: 92.53% hits</text>
+<rect x="40" y="400" width="130.2" height="28" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="178.2" y="419.5" font-size="16" fill="#4b5563" xml:space="preserve">521 q/s</text>
+<rect x="470" y="400" width="145.5" height="28" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="623.5" y="419.5" font-size="16" fill="#4b5563" xml:space="preserve">50 ms</text>
+<text x="40" y="448" font-size="15" fill="#4b5563" xml:space="preserve">errors 0, stale reads 14</text>
+<text x="40" y="476" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">RF 2 sync, cold join: 92.57% hits</text>
+<rect x="40" y="488" width="149" height="28" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="197" y="507.5" font-size="16" fill="#4b5563" xml:space="preserve">596 q/s</text>
+<rect x="470" y="488" width="145.6" height="28" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="623.6" y="507.5" font-size="16" fill="#4b5563" xml:space="preserve">50 ms</text>
+<text x="40" y="536" font-size="15" fill="#4b5563" xml:space="preserve">errors 0, stale reads 0</text>
+<text x="40" y="564" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">RF 2 async, warm join: 93.39% hits</text>
+<rect x="40" y="576" width="122.8" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="170.8" y="595.5" font-size="16" fill="#4b5563" xml:space="preserve">491 q/s</text>
+<rect x="470" y="576" width="145.5" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="623.5" y="595.5" font-size="16" fill="#4b5563" xml:space="preserve">50 ms</text>
+<text x="40" y="624" font-size="15" fill="#4b5563" xml:space="preserve">errors 0, stale reads 14</text>
+<text x="40" y="659" font-size="16" fill="#4b5563" xml:space="preserve">RF 1: the crashed node's keys all miss at once and the database refuses 1,337 requests. RF 2: replicas</text>
+<text x="40" y="683" font-size="16" fill="#4b5563" xml:space="preserve">serve them; async loses the queued updates (14 stale reads), sync loses 0.</text>
+<rect x="910" y="140" width="870" height="560" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">2. Database queries per second over the run</text>
+<text x="930" y="192" font-size="17" fill="#4b5563" xml:space="preserve">The cache's job is to keep this line low. The dashed line is what the database can serve; above it</text>
+<text x="930" y="216" font-size="17" fill="#4b5563" xml:space="preserve">requests are refused.</text>
+<polyline points="1000,600 1750,600" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1000,260 1000,600" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="990" y="605" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="990" y="500.4" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">400</text>
+<text x="990" y="395.8" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">800</text>
+<text x="990" y="291.2" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">1,200</text>
+<polyline points="1000,600 1000,606" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1000" y="625" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">0 s</text>
+<polyline points="1187.5,600 1187.5,606" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1187.5" y="625" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
+<polyline points="1375,600 1375,606" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1375" y="625" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">20 s</text>
+<polyline points="1562.5,600 1562.5,606" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1562.5" y="625" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">30 s</text>
+<polyline points="1750,600 1750,606" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1750" y="625" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">40 s</text>
+<polyline points="1000,286.2 1750,286.2" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1188.4,260 1188.4,600" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="1194.4" y="248" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">n2 crashes</text>
+<polyline points="1468.8,260 1468.8,600" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="1474.8" y="248" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">n5 joins</text>
+<polyline points="1009.4,473.9 1028.1,476.3 1046.9,469.5 1065.6,479.2 1084.4,483.4 1103.1,495.9 1121.9,491.5 1140.6,487 1159.4,490.2 1178.1,490.2 1196.9,288.2 1215.6,286.2 1234.4,425.6 1253.1,443.6 1271.9,459.6 1290.6,477.3 1309.4,473.4 1328.1,484.1 1346.9,497.7 1365.6,501.4 1384.4,478.6 1403.1,494.1 1421.9,493.6 1440.6,511.1 1459.4,495.4 1478.1,447.5 1496.9,458.8 1515.6,468.7 1534.4,479.2 1553.1,472.1 1571.9,495.4 1590.6,505.8 1609.4,498.5 1628.1,494.6 1646.9,501.4 1665.6,503 1684.4,491.7 1703.1,493.3 1721.9,520.2 1740.6,505.3" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1009.4,480.2 1028.1,471.6 1046.9,472.9 1065.6,477.9 1084.4,481.5 1103.1,485.4 1121.9,488.3 1140.6,484.7 1159.4,495.9 1178.1,499.6 1196.9,496.2 1215.6,501.9 1234.4,493.6 1253.1,489.6 1271.9,499.6 1290.6,503.5 1309.4,503.8 1328.1,509.5 1346.9,508.2 1365.6,507.7 1384.4,511.9 1403.1,505.6 1421.9,505.3 1440.6,515.8 1459.4,515 1478.1,463.7 1496.9,468.4 1515.6,489.9 1534.4,480.5 1553.1,488.6 1571.9,490.4 1590.6,500.1 1609.4,506.4 1628.1,492 1646.9,494.9 1665.6,502.2 1684.4,501.9 1703.1,513.4 1721.9,511.3 1740.6,520" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1009.4,478.9 1028.1,480.7 1046.9,475.8 1065.6,488.6 1084.4,477.1 1103.1,495.9 1121.9,493 1140.6,485.7 1159.4,492 1178.1,495.6 1196.9,501.1 1215.6,495.6 1234.4,490.2 1253.1,495.1 1271.9,503.5 1290.6,502.4 1309.4,502.2 1328.1,516 1346.9,504.3 1365.6,506.1 1384.4,507.7 1403.1,516.3 1421.9,507.4 1440.6,523.1 1459.4,515.3 1478.1,444.1 1496.9,472.4 1515.6,478.9 1534.4,479.4 1553.1,490.9 1571.9,493 1590.6,495.9 1609.4,496.7 1628.1,508.7 1646.9,500.1 1665.6,504 1684.4,506.9 1703.1,523.4 1721.9,513.4 1740.6,495.9" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1009.4,480.2 1028.1,471.6 1046.9,472.9 1065.6,477.9 1084.4,481.5 1103.1,485.4 1121.9,488.3 1140.6,484.7 1159.4,495.9 1178.1,499.6 1196.9,496.2 1215.6,501.9 1234.4,493.6 1253.1,489.6 1271.9,499.6 1290.6,503.5 1309.4,503.8 1328.1,509.5 1346.9,508.2 1365.6,507.7 1384.4,511.9 1403.1,505.6 1421.9,505.3 1440.6,515.8 1459.4,515 1478.1,515.5 1496.9,508.7 1515.6,516.3 1534.4,514.5 1553.1,504 1571.9,513.4 1590.6,522.1 1609.4,518.4 1628.1,518.7 1646.9,518.9 1665.6,518.9 1684.4,519.7 1703.1,519.7 1721.9,527 1740.6,533.3" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="930" y="655" font-size="16" fill="#4b5563" xml:space="preserve">After the join: cold peak 521 q/s, warm peak 367 q/s (6,315 entries handed to the new node first).</text>
+<rect x="20" y="720" width="870" height="570" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="748" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Memory pressure on the slab store (memory_eviction.json)</text>
+<text x="40" y="772" font-size="17" fill="#4b5563" xml:space="preserve">200,000 Zipf reads over 20,000 keys of 100 to 399 bytes (working set 6.15 MB), 64 KiB pages,</text>
+<text x="40" y="796" font-size="17" fill="#4b5563" xml:space="preserve">size classes x1.25.</text>
+<text x="40" y="835" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">hit ratio by memory per node</text>
+<text x="40" y="871" font-size="16" fill="#1f2937" xml:space="preserve">1 MiB (17%)</text>
+<rect x="190" y="852" width="150.7" height="28" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="348.7" y="871.5" font-size="16" fill="#4b5563" xml:space="preserve">83.7%, 29,462 evicted</text>
+<text x="40" y="915" font-size="16" fill="#1f2937" xml:space="preserve">2 MiB (34%)</text>
+<rect x="190" y="896" width="160.2" height="28" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="358.2" y="915.5" font-size="16" fill="#4b5563" xml:space="preserve">89.0%, 15,988 evicted</text>
+<text x="40" y="959" font-size="16" fill="#1f2937" xml:space="preserve">4 MiB (68%)</text>
+<rect x="190" y="940" width="166.7" height="28" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="364.7" y="959.5" font-size="16" fill="#4b5563" xml:space="preserve">92.6%, 2,448 evicted</text>
+<text x="40" y="1003" font-size="16" fill="#1f2937" xml:space="preserve">8 MiB (136%)</text>
+<rect x="190" y="984" width="167.2" height="28" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="365.2" y="1003.5" font-size="16" fill="#4b5563" xml:space="preserve">92.9%, 0 evicted</text>
+<text x="40" y="1047" font-size="16" fill="#4b5563" xml:space="preserve">Chunk rounding wastes about 11% of memory.</text>
+<text x="600" y="835" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">sizes shift: 100 B -&gt; 1 KB</text>
+<text x="600" y="867" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">no automove</text>
+<rect x="600" y="878" width="3" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="611" y="896.5" font-size="16" fill="#4b5563" xml:space="preserve">0.0% hits, 50,000 refused</text>
+<text x="600" y="937" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">with automove</text>
+<rect x="600" y="948" width="98.3" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="706.3" y="966.5" font-size="16" fill="#4b5563" xml:space="preserve">89.4% hits, 0 refused</text>
+<text x="600" y="1017" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">value size -&gt; memory</text>
+<text x="600" y="1049" font-size="16" fill="#4b5563" xml:space="preserve">100 KiB -&gt; 101 KiB (1% waste)</text>
+<text x="600" y="1075" font-size="16" fill="#4b5563" xml:space="preserve">300 KiB -&gt; 308 KiB (2.7% waste)</text>
+<text x="600" y="1101" font-size="16" fill="#4b5563" xml:space="preserve">700 KiB -&gt; 1024 KiB (31.6% waste)</text>
+<text x="600" y="1127" font-size="16" fill="#4b5563" xml:space="preserve">2048 KiB -&gt; refused (too_large)</text>
+<text x="40" y="1179" font-size="16" fill="#4b5563" xml:space="preserve">Without moving pages between classes, memory filled by small items cannot hold the new size: every</text>
+<text x="40" y="1203" font-size="16" fill="#4b5563" xml:space="preserve">write is refused and nothing hits. Automove takes the page whose oldest item is oldest.</text>
+<rect x="910" y="720" width="870" height="570" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="748" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. Detecting failure, and what a failover can lose</text>
+<text x="930" y="772" font-size="17" fill="#4b5563" xml:space="preserve">Gossip among 9 nodes every 200 ms, fanout 2, dead = a majority of observers heard nothing for</text>
+<text x="930" y="796" font-size="17" fill="#4b5563" xml:space="preserve">the timeout. False 'dead' rounds over 10 minutes of packet loss:</text>
+<text x="930" y="858" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">dead after</text>
+<text x="1170" y="858" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">detected in</text>
+<text x="1380" y="858" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">30% loss</text>
+<text x="1580" y="858" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">60% loss</text>
+<text x="930" y="891" font-size="16" fill="#1f2937" xml:space="preserve">0.6 s</text>
+<text x="1170" y="891" font-size="16" fill="#1f2937" xml:space="preserve">633 ms</text>
+<text x="1380" y="891" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">19</text>
+<text x="1580" y="891" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">1,583</text>
+<text x="930" y="923" font-size="16" fill="#1f2937" xml:space="preserve">2 s</text>
+<text x="1170" y="923" font-size="16" fill="#1f2937" xml:space="preserve">2,055 ms</text>
+<text x="1380" y="923" font-size="16" fill="#059669" xml:space="preserve">0</text>
+<text x="1580" y="923" font-size="16" fill="#059669" xml:space="preserve">0</text>
+<text x="930" y="955" font-size="16" fill="#1f2937" xml:space="preserve">5 s</text>
+<text x="1170" y="955" font-size="16" fill="#1f2937" xml:space="preserve">5,055 ms</text>
+<text x="1380" y="955" font-size="16" fill="#059669" xml:space="preserve">0</text>
+<text x="1580" y="955" font-size="16" fill="#059669" xml:space="preserve">0</text>
+<text x="930" y="1017" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Primary crashes with an update not yet replicated</text>
+<text x="930" y="1049" font-size="16" fill="#dc2626" xml:space="preserve">async: the promoted replica answers version 1, the database has 2 (stale read)</text>
+<text x="930" y="1079" font-size="16" fill="#059669" xml:space="preserve">sync: the replica already had the invalidation, so the read is a miss and refills version 2</text>
+<text x="930" y="1127" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Old primary cut off but still running</text>
+<text x="930" y="1159" font-size="16" fill="#059669" xml:space="preserve">epoch + lease fencing: refused the write, client retried 1 time on the new primary</text>
+<text x="930" y="1189" font-size="16" fill="#dc2626" xml:space="preserve">no fencing: two primaries; the old one's flush overwrote the new primary's write</text>
+<text x="930" y="1225" font-size="16" fill="#4b5563" xml:space="preserve">The 1.5 s lease ends before the 2 s dead timeout, so the old primary stops accepting writes before</text>
+<text x="930" y="1249" font-size="16" fill="#4b5563" xml:space="preserve">anyone is promoted.</text>
+<rect x="20" y="1316" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1346" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1329" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="182.5" y="1346" font-size="18" fill="#4b5563" xml:space="preserve">RF 1 / no fencing / refused</text>
+<rect x="449.9" y="1329" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="491.9" y="1346" font-size="18" fill="#4b5563" xml:space="preserve">RF 2 async</text>
+<rect x="620" y="1329" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="662" y="1346" font-size="18" fill="#4b5563" xml:space="preserve">RF 2 sync</text>
+<rect x="779.1" y="1329" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="821.1" y="1346" font-size="18" fill="#4b5563" xml:space="preserve">RF 2 async, warm join / fenced</text>
+<rect x="1127.9" y="1329" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1169.9" y="1346" font-size="18" fill="#4b5563" xml:space="preserve">memory</text>
+</svg>

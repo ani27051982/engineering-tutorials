@@ -1,5 +1,8 @@
 """Deterministic scenarios shared by the golden-file generator and its test.
 
+The last three (partitioning, receipts and breakers, the load simulation) are the
+"Going deeper" numbers: the README tables and the scaling diagram read them.
+
 ``generate_golden.py`` writes each scenario to ``golden/<name>.json`` and
 ``test_golden.py`` recomputes and compares. A change to back-off timing, queue
 order, quiet-hours arithmetic or template wording shows up as a JSON diff:
@@ -23,6 +26,10 @@ from notifications import (
     UserProfile,
     sample_registry,
 )
+from notifications.partitioning import ConsumerGroup, partition_for, partitions_needed, skew_report
+from notifications.providers import CircuitBreaker
+from notifications.receipts import ReceiptTracker
+from notifications.simulation import run_all
 
 MIN = 60_000
 HOUR = 60 * MIN
@@ -147,6 +154,60 @@ def template_renders():
     return out
 
 
+def partitioning():
+    """Where keys land, how skewed it is, and what a rebalance moves (sticky vs range)."""
+    users = [f"u{n}" for n in range(100_000)]
+    hot = users[:50_000] + ["celebrity"] * 50_000  # one key is half the traffic
+    moves = {}
+    for strategy in ("sticky", "range"):
+        group = ConsumerGroup(64)
+        group.rebalance([f"w{i}" for i in range(4)], strategy)
+        steps = []
+        for workers in ([f"w{i}" for i in range(5)], [f"w{i}" for i in range(8)],
+                        [f"w{i}" for i in range(8) if i != 3]):
+            steps.append({"workers": len(workers), **group.rebalance(workers, strategy)})
+        moves[strategy] = steps
+    return {
+        "partition_of": {k: partition_for(k, 16) for k in ("ana", "bo", "cy", "u42", "campaign:7")},
+        "uniform_16": skew_report(users, 16),
+        "uniform_256": skew_report(users, 256),
+        "one_hot_key_16": skew_report(hot, 16),
+        "rebalance_64_partitions": moves,
+        "partitions_needed": {str(peak): partitions_needed(peak, 2_000) for peak in (5_000, 50_000, 500_000)},
+    }
+
+
+def receipts_and_breakers():
+    """Callback outcomes for a scripted, out-of-order sequence, and a breaker's state timeline."""
+    callbacks = [("SM2", "delivered", 900, "a"), ("SM1", "sent", 100, "b"), ("SM1", "sent", 100, "b"),
+                 ("SM1", "delivered", 800, "c"), ("SM2", "sent", 150, "d"), ("SM3", "read", 2_000, "e"),
+                 ("SM1", "sent", 120, "f")]
+    merged = {}
+    for merge in ("max", "last"):
+        t = ReceiptTracker(merge)
+        t.register_send("n1:sms", "sms", "SM1", 0)
+        t.register_send("n2:sms", "sms", "SM2", 0)
+        results = [t.on_callback("sms", mid, status, at, cb) for mid, status, at, cb in callbacks]
+        t.register_send("n3:sms", "sms", "SM3", 50)  # its callback arrived before this record
+        merged[merge] = {"results": results, "final": {k: t.status(k) for k in ("n1:sms", "n2:sms", "n3:sms")},
+                         "counts": dict(sorted(t.counts.items()))}
+    breaker = CircuitBreaker(failure_ratio=0.5, window=10, min_calls=5, open_ms=1_000, half_open_probes=2)
+    timeline = []
+    script = [(t, False) for t in range(0, 60, 10)] + [(1_100, True), (1_150, False), (2_200, True),
+                                                         (2_250, True), (2_300, True)]
+    for t, ok in script:
+        allowed = breaker.allow(t)
+        if allowed:
+            (breaker.record_success if ok else breaker.record_failure)(t)
+        timeline.append({"t_ms": t, "allowed": allowed, "ok": ok if allowed else None, "state": breaker.state(t)})
+    return {"receipts": merged, "breaker": timeline, "breaker_transitions": breaker.transitions}
+
+
+def load_simulation():
+    """The whole ``make load-test`` simulation: three tables' numbers (virtual clock, seeded)."""
+    return run_all()
+
+
 #: name -> function; one golden file per entry.
 SCENARIOS = {
     "backoff_schedule": backoff_schedule,
@@ -154,4 +215,7 @@ SCENARIOS = {
     "retry_timeline": retry_timeline,
     "delivery_day": delivery_day,
     "template_renders": template_renders,
+    "partitioning": partitioning,
+    "receipts_and_breakers": receipts_and_breakers,
+    "load_simulation": load_simulation,
 }

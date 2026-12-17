@@ -3,8 +3,12 @@ package com.tutorials.eventsourcing.projection;
 import com.tutorials.eventsourcing.domain.AccountOpened;
 import com.tutorials.eventsourcing.domain.MoneyDeposited;
 import com.tutorials.eventsourcing.domain.MoneyWithdrawn;
+import com.tutorials.eventsourcing.domain.TransferCredited;
+import com.tutorials.eventsourcing.domain.TransferDebited;
+import com.tutorials.eventsourcing.domain.TransferRefunded;
 import com.tutorials.eventsourcing.store.EventStore;
 import com.tutorials.eventsourcing.store.StoredEvent;
+import java.time.Duration;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -26,15 +30,26 @@ import java.util.function.Consumer;
  * applied: events at or below it are ignored (idempotency), and a gap triggers a
  * catch-up read from the store before the new event is applied.
  *
+ * <p>A second, independent guard makes the rows themselves idempotent: every row keeps
+ * the stream version it reflects, and an event whose version is not newer than the row's
+ * is skipped. That is what protects the read model when the position is lost but the
+ * rows are not: a projection worker that crashed after updating rows and before saving
+ * its checkpoint restarts from the older checkpoint ({@link #resumeFrom}) and is handed
+ * the same events again (see {@code bugWorkerCrashBetweenRowWriteAndCheckpointDoubleCounted}).
+ *
+ * <p>{@link #awaitPosition} lets a caller wait for its own write to show up
+ * (read-your-writes) when events are delivered asynchronously.
+ *
  * @author Animesh Kumar Dubey
  */
-public final class AccountSummaryProjection implements Consumer<StoredEvent> {
+public final class AccountSummaryProjection implements Consumer<StoredEvent>, AccountQueries {
 
     private final EventStore store;
     private final Map<String, AccountSummary> rows = new ConcurrentHashMap<>();
     private long lastPosition;
     private long totalDepositedCents;
     private long totalWithdrawnCents;
+    private long skippedDuplicates;
 
     /**
      * Creates an empty projection.
@@ -80,21 +95,67 @@ public final class AccountSummaryProjection implements Consumer<StoredEvent> {
         catchUp();
     }
 
+    /**
+     * The projection process restarted: it lost its in-memory position, but its rows are
+     * durable (in production they live in a database). It continues from the checkpoint
+     * the subscription saved, which may be behind the rows.
+     *
+     * @param checkpoint the saved position to continue from
+     */
+    public synchronized void resumeFrom(long checkpoint) {
+        lastPosition = checkpoint;
+    }
+
     private void applyInOrder(StoredEvent stored) {
         String id = stored.streamId();
-        switch (stored.event()) {
-            case AccountOpened e -> rows.put(id,
-                    new AccountSummary(id, e.owner(), 0, 0, stored.version(), stored.recordedAt()));
-            case MoneyDeposited e -> {
-                totalDepositedCents += e.amountCents();
-                rows.computeIfPresent(id, (k, row) -> transaction(row, e.amountCents(), stored));
-            }
-            case MoneyWithdrawn e -> {
-                totalWithdrawnCents += e.amountCents();
-                rows.computeIfPresent(id, (k, row) -> transaction(row, -e.amountCents(), stored));
+        AccountSummary existing = rows.get(id);
+        if (existing != null && stored.version() <= existing.version()) {
+            // The row already includes this event: a redelivery after a restart.
+            skippedDuplicates++;
+        } else {
+            switch (stored.event()) {
+                case AccountOpened e -> rows.put(id,
+                        new AccountSummary(id, e.owner(), 0, 0, stored.version(), stored.recordedAt()));
+                case MoneyDeposited e -> {
+                    totalDepositedCents += e.amountCents();
+                    rows.computeIfPresent(id, (k, row) -> transaction(row, e.amountCents(), stored));
+                }
+                case MoneyWithdrawn e -> {
+                    totalWithdrawnCents += e.amountCents();
+                    rows.computeIfPresent(id, (k, row) -> transaction(row, -e.amountCents(), stored));
+                }
+                case TransferDebited e -> rows.computeIfPresent(id, (k, row) -> transaction(row, -e.amountCents(), stored));
+                case TransferCredited e -> rows.computeIfPresent(id, (k, row) -> transaction(row, e.amountCents(), stored));
+                case TransferRefunded e -> rows.computeIfPresent(id, (k, row) -> transaction(row, e.amountCents(), stored));
             }
         }
         lastPosition = stored.globalPosition();
+        notifyAll(); // wake readers waiting in awaitPosition
+    }
+
+    @Override
+    public synchronized boolean awaitPosition(long position, Duration timeout) throws InterruptedException {
+        long deadline = System.nanoTime() + timeout.toNanos();
+        while (lastPosition < position) {
+            long leftMs = (deadline - System.nanoTime()) / 1_000_000;
+            if (leftMs <= 0) {
+                return false;
+            }
+            wait(leftMs);
+        }
+        return true;
+    }
+
+    /**
+     * @return how far the read model is behind the store, in events
+     */
+    public long lag() {
+        return Math.max(0, store.headPosition() - lastPosition());
+    }
+
+    /** @return events skipped because their row already had them (redeliveries) */
+    public synchronized long skippedDuplicates() {
+        return skippedDuplicates;
     }
 
     private static AccountSummary transaction(AccountSummary row, long deltaCents, StoredEvent stored) {
@@ -104,15 +165,12 @@ public final class AccountSummaryProjection implements Consumer<StoredEvent> {
 
     // ---- queries: no business rules, no event store access, just reads ----
 
-    /**
-     * @param accountId the account
-     * @return its summary, if the projection has seen it opened
-     */
+    @Override
     public Optional<AccountSummary> find(String accountId) {
         return Optional.ofNullable(rows.get(accountId));
     }
 
-    /** @return every summary, sorted by account id */
+    @Override
     public List<AccountSummary> all() {
         return rows.values().stream().sorted(Comparator.comparing(AccountSummary::accountId)).toList();
     }
@@ -129,7 +187,7 @@ public final class AccountSummaryProjection implements Consumer<StoredEvent> {
                 .toList();
     }
 
-    /** @return the global position of the last applied event */
+    @Override
     public synchronized long lastPosition() {
         return lastPosition;
     }

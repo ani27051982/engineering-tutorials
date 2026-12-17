@@ -1,0 +1,22 @@
+{
+  "afterRestart" : {
+    "balance" : 4500,
+    "correctTotal" : 4500,
+    "naiveTotal" : 6200,
+    "redelivered" : 2,
+    "skippedByRowVersion" : 2,
+    "startsAt" : 8
+  },
+  "beforeCrash" : {
+    "balance" : 4500,
+    "handled" : 10,
+    "inMemoryPosition" : 10,
+    "naiveTotal" : 4500,
+    "savedCheckpoint" : 8
+  },
+  "poisonEvent" : {
+    "finalPosition" : 10,
+    "handledPerPoll" : [ 3, 0, 7, 0 ],
+    "parkedPositions" : [ 4 ]
+  }
+}

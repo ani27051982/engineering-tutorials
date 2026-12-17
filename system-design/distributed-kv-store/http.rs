@@ -169,6 +169,16 @@ impl Response {
         }
     }
 
+    /// A plain-text response with an explicit Content-Type (for example the
+    /// Prometheus exposition format on `/metrics`).
+    pub fn text(status: u16, content_type: &str, body: String) -> Self {
+        Response {
+            status,
+            headers: vec![("Content-Type".to_string(), content_type.to_string())],
+            body,
+        }
+    }
+
     /// A JSON error body `{"error": "..."}`.
     pub fn error(status: u16, message: &str) -> Self {
         Self::json(status, format!("{{\"error\":{}}}", json_string(message)))
@@ -197,14 +207,21 @@ pub fn reason(status: u16) -> &'static str {
     }
 }
 
-/// Write `resp` and close the exchange (`Connection: close`).
+/// Write `resp` and close the exchange (`Connection: close`). The
+/// Content-Type is `application/json` unless the response sets its own.
 pub fn write_response(stream: &mut TcpStream, resp: &Response) -> io::Result<()> {
-    let mut out = format!(
-        "HTTP/1.1 {} {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n",
-        resp.status,
-        reason(resp.status),
+    let mut out = format!("HTTP/1.1 {} {}\r\n", resp.status, reason(resp.status));
+    if !resp
+        .headers
+        .iter()
+        .any(|(k, _)| k.eq_ignore_ascii_case("content-type"))
+    {
+        out.push_str("Content-Type: application/json\r\n");
+    }
+    out.push_str(&format!(
+        "Content-Length: {}\r\nConnection: close\r\n",
         resp.body.len()
-    );
+    ));
     for (k, v) in &resp.headers {
         out.push_str(&format!("{k}: {v}\r\n"));
     }
@@ -432,5 +449,7 @@ mod tests {
         for s in [200, 201, 204, 400, 404, 405, 409, 500, 503, 418] {
             assert!(!reason(s).is_empty());
         }
+        let t = Response::text(200, "text/plain", "x".into());
+        assert_eq!(t.headers[0].1, "text/plain");
     }
 }

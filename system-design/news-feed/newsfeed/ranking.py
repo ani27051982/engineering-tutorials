@@ -91,14 +91,21 @@ class FeedRanker:
         self.horizon_minutes = horizon_minutes
         self.max_affinity = max_affinity
 
-    def score(self, reader: str, post: Post, as_of: int) -> ScoredPost:
-        """Score one post for ``reader`` as seen at time ``as_of``."""
+    def score(self, reader: str, post: Post, as_of: int, features: dict[str, int] | None = None) -> ScoredPost:
+        """Score one post for ``reader`` as seen at time ``as_of``.
+
+        ``features`` (author -> interactions) replaces the affinity lookup
+        when the caller already fetched them (the ranking pipeline does, with
+        a timeout); an author missing from it has affinity 0.
+        """
         # A post from the future (clock skew between servers) counts as brand new, not as negative age.
         age_minutes = max(0, (as_of - post.created_at) // MINUTE_MS)
         recency = max(0, self.horizon_minutes - age_minutes)
-        affinity = min(self.max_affinity, self.affinity.interactions(reader, post.author))
+        raw = self.affinity.interactions(reader, post.author) if features is None else features.get(post.author, 0)
+        affinity = min(self.max_affinity, raw)
         return ScoredPost(post, recency + self.affinity_weight * affinity, recency, affinity)
 
-    def rank(self, reader: str, posts: list[Post], as_of: int) -> list[ScoredPost]:
-        """All ``posts`` scored and sorted, best first."""
-        return sorted((self.score(reader, p, as_of) for p in posts), key=ScoredPost.sort_key)
+    def rank(self, reader: str, posts: list[Post], as_of: int,
+             features: dict[str, int] | None = None) -> list[ScoredPost]:
+        """All ``posts`` scored and sorted, best first. ``features={}`` ranks by recency alone."""
+        return sorted((self.score(reader, p, as_of, features) for p in posts), key=ScoredPost.sort_key)

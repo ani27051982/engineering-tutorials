@@ -1,0 +1,112 @@
+{
+  "partition": [
+    {
+      "fencing": true,
+      "old_primary_accepted_a_write_after_promotion": false,
+      "promoted_primary_write_overwritten": false,
+      "stale_client_retries": 1,
+      "steps": [
+        {
+          "at_ms": 0,
+          "result": "ok",
+          "step": "a is primary of the key at epoch 1, then is cut off from the coordinator"
+        },
+        {
+          "at_ms": 1500,
+          "result": "primary lease expired",
+          "step": "a's lease (1.5 s) runs out; a write to a with the old map"
+        },
+        {
+          "at_ms": 2000,
+          "result": "ok",
+          "step": "2 s: detector says dead; coordinator publishes epoch 2, b promoted"
+        },
+        {
+          "at_ms": 2000,
+          "result": "ok",
+          "step": "a client with the new map writes v3 to b"
+        },
+        {
+          "at_ms": 2000,
+          "result": "ok after 1 retries; a holds \"v1\", b holds \"v4 via a\"",
+          "step": "a client with the old map writes v4"
+        },
+        {
+          "at_ms": 2000,
+          "result": "0 entries applied; b holds \"v4 via a\"",
+          "step": "a flushes its async replication queue to b"
+        },
+        {
+          "at_ms": 2000,
+          "result": "a holds 0 keys",
+          "step": "the partition heals and a receives the new map"
+        }
+      ]
+    },
+    {
+      "fencing": false,
+      "old_primary_accepted_a_write_after_promotion": true,
+      "promoted_primary_write_overwritten": true,
+      "stale_client_retries": 0,
+      "steps": [
+        {
+          "at_ms": 0,
+          "result": "ok",
+          "step": "a is primary of the key at epoch 1, then is cut off from the coordinator"
+        },
+        {
+          "at_ms": 1500,
+          "result": "ok",
+          "step": "a's lease (1.5 s) runs out; a write to a with the old map"
+        },
+        {
+          "at_ms": 2000,
+          "result": "ok",
+          "step": "2 s: detector says dead; coordinator publishes epoch 2, b promoted"
+        },
+        {
+          "at_ms": 2000,
+          "result": "ok",
+          "step": "a client with the new map writes v3 to b"
+        },
+        {
+          "at_ms": 2000,
+          "result": "ok after 0 retries; a holds \"v4 via a\", b holds \"v3 via b\"",
+          "step": "a client with the old map writes v4"
+        },
+        {
+          "at_ms": 2000,
+          "result": "2 entries applied; b holds \"v4 via a\"",
+          "step": "a flushes its async replication queue to b"
+        },
+        {
+          "at_ms": 2000,
+          "result": "a holds 0 keys",
+          "step": "the partition heals and a receives the new map"
+        }
+      ]
+    }
+  ],
+  "primary_crash": [
+    {
+      "database_version": 2,
+      "epoch_after_failover": 2,
+      "mode": "async",
+      "new_primary": "b",
+      "outbox_at_crash": 1,
+      "read_after_failover": "hit",
+      "stale_read": true,
+      "version_read": 1
+    },
+    {
+      "database_version": 2,
+      "epoch_after_failover": 2,
+      "mode": "sync",
+      "new_primary": "b",
+      "outbox_at_crash": 0,
+      "read_after_failover": "miss",
+      "stale_read": false,
+      "version_read": 0
+    }
+  ]
+}

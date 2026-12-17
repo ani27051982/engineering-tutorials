@@ -1,0 +1,42 @@
+{
+  "with_prevote": {
+    "counters_of_isolated": {
+      "elections_started": 0,
+      "prevotes_started": 14,
+      "became_leader": 0,
+      "leader_changes_seen": 2,
+      "snapshots_taken": 0,
+      "snapshots_sent": 0,
+      "entries_truncated": 0
+    },
+    "elections_after_heal": 0,
+    "isolated": 5,
+    "isolated_role": "pre-candidate",
+    "isolated_term_after_300_ticks": 1,
+    "leader_after_heal": 4,
+    "leader_before": 4,
+    "pre_vote": true,
+    "term_after_heal": 1,
+    "term_before": 1
+  },
+  "without_prevote": {
+    "counters_of_isolated": {
+      "elections_started": 15,
+      "prevotes_started": 0,
+      "became_leader": 1,
+      "leader_changes_seen": 1,
+      "snapshots_taken": 0,
+      "snapshots_sent": 0,
+      "entries_truncated": 0
+    },
+    "elections_after_heal": 1,
+    "isolated": 5,
+    "isolated_role": "candidate",
+    "isolated_term_after_300_ticks": 15,
+    "leader_after_heal": 5,
+    "leader_before": 4,
+    "pre_vote": false,
+    "term_after_heal": 16,
+    "term_before": 1
+  }
+}

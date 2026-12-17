@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1370" viewBox="0 0 1800 1370" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Leader election at scale: replication, reads, PreVote, Multi-Raft">
+<title>Leader election at scale: replication, reads, PreVote, Multi-Raft</title>
+<rect x="0" y="0" width="1800" height="1370" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Leader election at scale: replication, reads, PreVote, Multi-Raft</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Numbers read from leader-election/tests/regression/golden/: the virtual-clock load test, the read modes, a rejoining node and leader rebalancing.</text>
+<rect x="20" y="140" width="870" height="620" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Replicated writes: 3, 5, 7 nodes (load_test_simulation.json)</text>
+<text x="40" y="192" font-size="17" fill="#4b5563" xml:space="preserve">1,000 writes/s for 30 s, election timeout 150-300 ms, network 1-3 ms. The bottom three rows</text>
+<text x="40" y="216" font-size="17" fill="#4b5563" xml:space="preserve">drop 5% of messages and crash the leader at 10 s. Virtual clock: same numbers every run.</text>
+<text x="40" y="279" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 commit latency</text>
+<text x="480" y="279" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">msgs per commit, write downtime</text>
+<text x="40" y="313" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">3 nodes</text>
+<rect x="40" y="322" width="17.1" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="65.1" y="340.5" font-size="16" fill="#4b5563" xml:space="preserve">7.7 ms</text>
+<rect x="480" y="322" width="66.5" height="26" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="554.5" y="340.5" font-size="16" fill="#4b5563" xml:space="preserve">2.69</text>
+<text x="40" y="371" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">5 nodes</text>
+<rect x="40" y="380" width="16.3" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="64.3" y="398.5" font-size="16" fill="#4b5563" xml:space="preserve">7.3 ms</text>
+<rect x="480" y="380" width="133.5" height="26" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="621.5" y="398.5" font-size="16" fill="#4b5563" xml:space="preserve">5.40</text>
+<text x="40" y="429" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">7 nodes</text>
+<rect x="40" y="438" width="15.5" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="63.5" y="456.5" font-size="16" fill="#4b5563" xml:space="preserve">7.0 ms</text>
+<rect x="480" y="438" width="200" height="26" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="688" y="456.5" font-size="16" fill="#4b5563" xml:space="preserve">8.09</text>
+<text x="40" y="487" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">3 nodes, 5% loss, leader crash</text>
+<rect x="40" y="496" width="236.4" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="284.4" y="514.5" font-size="16" fill="#4b5563" xml:space="preserve">106.5 ms</text>
+<rect x="480" y="496" width="56.1" height="26" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="544.1" y="514.5" font-size="16" fill="#4b5563" xml:space="preserve">2.27, down 367 ms</text>
+<text x="40" y="545" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">5 nodes, 5% loss, leader crash</text>
+<rect x="40" y="554" width="195.2" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="243.2" y="572.5" font-size="16" fill="#4b5563" xml:space="preserve">88.0 ms</text>
+<rect x="480" y="554" width="122.4" height="26" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="610.4" y="572.5" font-size="16" fill="#4b5563" xml:space="preserve">4.95, down 346 ms</text>
+<text x="40" y="603" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">7 nodes, 5% loss, leader crash</text>
+<rect x="40" y="612" width="280" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="328" y="630.5" font-size="16" fill="#4b5563" xml:space="preserve">126.2 ms</text>
+<rect x="480" y="612" width="189.6" height="26" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="677.6" y="630.5" font-size="16" fill="#4b5563" xml:space="preserve">7.67, down 400 ms</text>
+<text x="40" y="677" font-size="16" fill="#4b5563" xml:space="preserve">Every config commits about 1000/s with 0 failed writes and 0 safety violations. A crash costs about</text>
+<text x="40" y="700" font-size="16" fill="#4b5563" xml:space="preserve">one election timeout of downtime; the p99 is the writes caught in it.</text>
+<rect x="910" y="140" width="870" height="620" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Four ways to read: which can be stale? (raft_reads.json)</text>
+<text x="930" y="192" font-size="17" fill="#4b5563" xml:space="preserve">x starts at 1; a read is stale when it returns less than the latest committed value. Red: stale.</text>
+<text x="930" y="216" font-size="17" fill="#4b5563" xml:space="preserve">Green: correct. Gray: refused with an error (safe).</text>
+<rect x="930" y="250" width="830" height="56" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="944" y="272" font-size="17" fill="#dc2626" font-weight="bold" xml:space="preserve">follower</text>
+<text x="1110" y="271" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">returned 1, latest committed is 2</text>
+<text x="944" y="295" font-size="14" fill="#4b5563" xml:space="preserve">follower cut off, majority wrote x=2</text>
+<rect x="930" y="312" width="830" height="56" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="944" y="334" font-size="17" fill="#059669" font-weight="bold" xml:space="preserve">linearizable</text>
+<text x="1110" y="333" font-size="16" fill="#059669" font-weight="bold" xml:space="preserve">returned 2, latest committed is 2</text>
+<text x="944" y="357" font-size="14" fill="#4b5563" xml:space="preserve">follower cut off, majority wrote x=2</text>
+<rect x="930" y="374" width="830" height="56" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="944" y="396" font-size="17" fill="#dc2626" font-weight="bold" xml:space="preserve">leader-local</text>
+<text x="1110" y="395" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">returned 1, latest committed is 2</text>
+<text x="944" y="419" font-size="14" fill="#4b5563" xml:space="preserve">old leader cut off, unaware (no CheckQuorum); new leader wrote x=2</text>
+<rect x="930" y="436" width="830" height="56" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="944" y="458" font-size="17" fill="#6b7280" font-weight="bold" xml:space="preserve">lease</text>
+<text x="1110" y="457" font-size="16" fill="#6b7280" font-weight="bold" xml:space="preserve">refused: leader lease expired</text>
+<text x="944" y="481" font-size="14" fill="#4b5563" xml:space="preserve">old leader cut off, unaware (no CheckQuorum); new leader wrote x=2</text>
+<rect x="930" y="498" width="830" height="56" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="944" y="520" font-size="17" fill="#6b7280" font-weight="bold" xml:space="preserve">linearizable</text>
+<text x="1110" y="519" font-size="16" fill="#6b7280" font-weight="bold" xml:space="preserve">refused: read timed out</text>
+<text x="944" y="543" font-size="14" fill="#4b5563" xml:space="preserve">old leader cut off, unaware (no CheckQuorum); new leader wrote x=2</text>
+<rect x="930" y="560" width="830" height="56" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="944" y="582" font-size="17" fill="#dc2626" font-weight="bold" xml:space="preserve">lease</text>
+<text x="1110" y="581" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">returned 1, latest committed is 2</text>
+<text x="944" y="605" font-size="14" fill="#4b5563" xml:space="preserve">lease race without PreVote: follower 5 elected while the old leader's lease runs</text>
+<rect x="930" y="622" width="830" height="56" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="944" y="644" font-size="17" fill="#059669" font-weight="bold" xml:space="preserve">lease</text>
+<text x="1110" y="643" font-size="16" fill="#059669" font-weight="bold" xml:space="preserve">returned 1, latest committed is 1</text>
+<text x="944" y="667" font-size="14" fill="#4b5563" xml:space="preserve">lease race with PreVote: the same timing, voters refuse while they hear the old leader</text>
+<text x="930" y="705" font-size="16" fill="#4b5563" xml:space="preserve">Only ReadIndex (linearizable) is never stale. A lease read is safe only with PreVote and a bounded</text>
+<text x="930" y="728" font-size="16" fill="#4b5563" xml:space="preserve">clock drift: the last row is the same race with PreVote on.</text>
+<rect x="20" y="780" width="870" height="500" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="808" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">3. A node rejoins after a partition (raft_prevote.json)</text>
+<text x="40" y="832" font-size="17" fill="#4b5563" xml:space="preserve">Node 5 is cut off for 300 ticks while leader 4 keeps serving term 1, then the partition heals.</text>
+<text x="40" y="908" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">without PreVote</text>
+<rect x="40" y="924" width="420" height="30" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="468" y="944.5" font-size="16" fill="#4b5563" xml:space="preserve">isolated node's term: 15</text>
+<text x="40" y="981" font-size="16" fill="#4b5563" xml:space="preserve">elections started 15, pre-votes 0, role while cut off: candidate</text>
+<text x="40" y="1009" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">after the heal: term 16, leader 5, 1 election(s)</text>
+<text x="40" y="1078" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">with PreVote</text>
+<rect x="40" y="1094" width="28" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="76" y="1114.5" font-size="16" fill="#4b5563" xml:space="preserve">isolated node's term: 1</text>
+<text x="40" y="1151" font-size="16" fill="#4b5563" xml:space="preserve">elections started 0, pre-votes 14, role while cut off: pre-candidate</text>
+<text x="40" y="1179" font-size="16" fill="#059669" font-weight="bold" xml:space="preserve">after the heal: term 1, leader 4, 0 election(s)</text>
+<text x="40" y="1251" font-size="16" fill="#4b5563" xml:space="preserve">PreVote asks 'could I win?' before raising the term, so the healthy leader keeps its term.</text>
+<rect x="910" y="780" width="870" height="500" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="928" y="808" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. Multi-Raft: moving leaders off a hot node (multi_raft.json)</text>
+<text x="930" y="832" font-size="17" fill="#4b5563" xml:space="preserve">12 Raft groups on 3 nodes, keys hashed to groups, 3,000 writes per phase with 30% on one hot</text>
+<text x="930" y="856" font-size="17" fill="#4b5563" xml:space="preserve">key (group 11 gets 1,019). Leaders do all the write work.</text>
+<text x="930" y="930" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">initial</text>
+<rect x="1140" y="910" width="234" height="34" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1257" y="932" font-size="15" fill="#2563eb" font-weight="bold" text-anchor="middle" xml:space="preserve">n1 1,170</text>
+<rect x="1374" y="910" width="30.6" height="34" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<rect x="1404.6" y="910" width="335.4" height="34" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1572.3" y="932" font-size="15" fill="#0d9488" font-weight="bold" text-anchor="middle" xml:space="preserve">n3 1,677</text>
+<text x="1140" y="966" font-size="15" fill="#4b5563" xml:space="preserve">busiest node 55.9% of writes</text>
+<text x="930" y="1038" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">balanced</text>
+<text x="930" y="1061" font-size="16" fill="#4b5563" xml:space="preserve">by leader count</text>
+<rect x="1140" y="1018" width="154" height="34" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1217" y="1040" font-size="15" fill="#2563eb" font-weight="bold" text-anchor="middle" xml:space="preserve">n1 770</text>
+<rect x="1294" y="1018" width="314.4" height="34" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1451.2" y="1040" font-size="15" fill="#d97706" font-weight="bold" text-anchor="middle" xml:space="preserve">n2 1,572</text>
+<rect x="1608.4" y="1018" width="131.6" height="34" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1674.2" y="1040" font-size="15" fill="#0d9488" font-weight="bold" text-anchor="middle" xml:space="preserve">n3 658</text>
+<text x="1140" y="1074" font-size="15" fill="#4b5563" xml:space="preserve">busiest node 52.4% of writes, 3 transfers in 27 ticks</text>
+<text x="930" y="1146" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">balanced</text>
+<text x="930" y="1169" font-size="16" fill="#4b5563" xml:space="preserve">by measured load</text>
+<rect x="1140" y="1126" width="190" height="34" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1235" y="1148" font-size="15" fill="#2563eb" font-weight="bold" text-anchor="middle" xml:space="preserve">n1 950</text>
+<rect x="1330" y="1126" width="203.8" height="34" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1431.9" y="1148" font-size="15" fill="#d97706" font-weight="bold" text-anchor="middle" xml:space="preserve">n2 1,019</text>
+<rect x="1533.8" y="1126" width="206.2" height="34" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1636.9" y="1148" font-size="15" fill="#0d9488" font-weight="bold" text-anchor="middle" xml:space="preserve">n3 1,031</text>
+<text x="1140" y="1182" font-size="15" fill="#4b5563" xml:space="preserve">busiest node 34.3% of writes, 4 transfers in 45 ticks</text>
+<text x="930" y="1251" font-size="16" fill="#4b5563" xml:space="preserve">Equal leader counts are not equal load: only measured load isolates the hot group.</text>
+<rect x="20" y="1306" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1336" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1319" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1336" font-size="18" fill="#4b5563" xml:space="preserve">healthy / correct</text>
+<rect x="360.7" y="1319" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="402.7" y="1336" font-size="18" fill="#4b5563" xml:space="preserve">crash or stale</text>
+<rect x="555.2" y="1319" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="597.2" y="1336" font-size="18" fill="#4b5563" xml:space="preserve">refused</text>
+<rect x="694.9" y="1319" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="736.9" y="1336" font-size="18" fill="#4b5563" xml:space="preserve">messages</text>
+<rect x="857.2" y="1319" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="899.2" y="1336" font-size="18" fill="#4b5563" xml:space="preserve">node 1</text>
+<rect x="991.2" y="1319" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1033.2" y="1336" font-size="18" fill="#4b5563" xml:space="preserve">node 2</text>
+<rect x="1125.3" y="1319" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1167.3" y="1336" font-size="18" fill="#4b5563" xml:space="preserve">node 3</text>
+</svg>

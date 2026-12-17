@@ -7,6 +7,8 @@ package election
 import (
 	"encoding/json"
 	"net/http/httptest"
+	"strconv"
+	"strings"
 	"testing"
 	"time"
 )
@@ -54,5 +56,31 @@ func TestLeaseStatusHandler(t *testing.T) {
 	_ = json.Unmarshal(rec.Body.Bytes(), &s)
 	if !s.Leader || s.Holder != "A" || s.ExpireMs != 1000 {
 		t.Fatalf("%+v", s)
+	}
+}
+
+func TestRaftStatusHandlerServesMetrics(t *testing.T) {
+	c := newReplCluster(t, five, true, 0, 1)
+	put(t, c, "a", "1")
+	leader, term := elect(t, c)
+	rec := httptest.NewRecorder()
+	RaftStatusHandler(c, leader).ServeHTTP(rec, httptest.NewRequest("GET", "/metrics", nil))
+	body := rec.Body.String()
+	for _, want := range []string{
+		"# TYPE raft_term gauge\nraft_term " + strconv.Itoa(term) + "\n",
+		`raft_role{role="leader"} 1`,
+		`raft_role{role="follower"} 0`,
+		"raft_commit_index 2\n",
+		"raft_became_leader_total 1\n",
+		"# TYPE raft_elections_started_total counter",
+		"# TYPE raft_append_rtt_seconds histogram",
+		`raft_commit_latency_seconds_count 2`, // the no-op and the put
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("missing %q in\n%s", want, body)
+		}
+	}
+	if !strings.HasPrefix(rec.Header().Get("Content-Type"), "text/plain") {
+		t.Fatal(rec.Header())
 	}
 }

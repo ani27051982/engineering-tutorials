@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1320" viewBox="0 0 1800 1320" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Consistent hashing at scale: schemes, hot keys, live membership changes">
+<title>Consistent hashing at scale: schemes, hot keys, live membership changes</title>
+<rect x="0" y="0" width="1800" height="1320" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Consistent hashing at scale: schemes, hot keys, live membership changes</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Numbers read from consistent-hashing/tests/regression/golden/: the virtual-clock load test, the hot-key comparison, membership and zone scenarios.</text>
+<rect x="20" y="140" width="870" height="540" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Four schemes, one workload (load_test_simulation.json)</text>
+<text x="40" y="192" font-size="17" fill="#4b5563" xml:space="preserve">5,500 req/s for 30 s, 50,000 Zipf keys, 5 nodes of 2,000 req/s. Node f joins at 10 s with a cold</text>
+<text x="40" y="216" font-size="17" fill="#4b5563" xml:space="preserve">cache, node c crashes at 20 s.</text>
+<text x="40" y="267" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 latency (250 ms timeout)</text>
+<text x="470" y="267" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">keys moved when c crashes</text>
+<text x="40" y="304" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">ring, 160 vnodes</text>
+<text x="470" y="303" font-size="16" fill="#4b5563" xml:space="preserve">max/mean load 1.74</text>
+<rect x="40" y="316" width="240" height="30" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="288" y="336.5" font-size="16" fill="#4b5563" xml:space="preserve">246 ms</text>
+<rect x="470" y="316" width="68.7" height="30" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="546.7" y="336.5" font-size="16" fill="#4b5563" xml:space="preserve">8,690 (17%)</text>
+<text x="40" y="386" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">ring + bounded load 1.25</text>
+<text x="470" y="385" font-size="16" fill="#4b5563" xml:space="preserve">max/mean load 1.29</text>
+<rect x="40" y="398" width="14.4" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="62.4" y="418.5" font-size="16" fill="#4b5563" xml:space="preserve">15 ms</text>
+<rect x="470" y="398" width="68.7" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="546.7" y="418.5" font-size="16" fill="#4b5563" xml:space="preserve">8,690 (17%)</text>
+<text x="40" y="468" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">rendezvous (HRW)</text>
+<text x="470" y="467" font-size="16" fill="#4b5563" xml:space="preserve">max/mean load 1.51</text>
+<rect x="40" y="480" width="159.8" height="30" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="207.8" y="500.5" font-size="16" fill="#4b5563" xml:space="preserve">164 ms</text>
+<rect x="470" y="480" width="66" height="30" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="544" y="500.5" font-size="16" fill="#4b5563" xml:space="preserve">8,354 (17%)</text>
+<text x="40" y="550" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">jump hash</text>
+<text x="470" y="549" font-size="16" fill="#4b5563" xml:space="preserve">max/mean load 1.67</text>
+<rect x="40" y="562" width="250" height="30" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="298" y="582.5" font-size="16" fill="#4b5563" xml:space="preserve">256 ms</text>
+<rect x="470" y="562" width="250" height="30" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="728" y="582.5" font-size="16" fill="#4b5563" xml:space="preserve">31,624 (63%)</text>
+<text x="40" y="635" font-size="16" fill="#4b5563" xml:space="preserve">Jump hash cannot drop a middle bucket: renumbering moves 31,624 keys and keeps p99 at the</text>
+<text x="40" y="659" font-size="16" fill="#4b5563" xml:space="preserve">timeout to the end (2.97% errors).</text>
+<rect x="910" y="140" width="870" height="540" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">2. p99 latency second by second (per_second_p99_ms)</text>
+<text x="930" y="192" font-size="17" fill="#4b5563" xml:space="preserve">Requests that arrived in each second. The ring's hot node sits near its capacity; the crash adds</text>
+<text x="930" y="216" font-size="17" fill="#4b5563" xml:space="preserve">load and cold keys.</text>
+<polyline points="1000,590 1740,590" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1000,300 1000,590" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="994,590 1000,590" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="988" y="594" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<polyline points="994,478.5 1000,478.5" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="988" y="482.5" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">100</text>
+<polyline points="994,366.9 1000,366.9" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="988" y="370.9" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">200</text>
+<text x="930" y="278" font-size="15" fill="#4b5563" xml:space="preserve">p99 ms</text>
+<polyline points="1000,590 1000,596" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1000" y="615" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">0 s</text>
+<polyline points="1123.3,590 1123.3,596" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1123.3" y="615" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">5 s</text>
+<polyline points="1246.7,590 1246.7,596" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1246.7" y="615" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
+<polyline points="1370,590 1370,596" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1370" y="615" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">15 s</text>
+<polyline points="1493.3,590 1493.3,596" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1493.3" y="615" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">20 s</text>
+<polyline points="1616.7,590 1616.7,596" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1616.7" y="615" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">25 s</text>
+<polyline points="1740,590 1740,596" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1740" y="615" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">30 s</text>
+<polyline points="1246.7,292 1246.7,590" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="1252.7" y="284" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">f joins</text>
+<polyline points="1493.3,292 1493.3,590" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="1499.3" y="284" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">c crashes</text>
+<polyline points="1012.3,505.1 1037,527.4 1061.7,543.6 1086.3,504.2 1111,487.9 1135.7,470 1160.3,477.3 1185,371.4 1209.7,358.7 1234.3,332.5 1259,300.9 1283.7,300.2 1308.3,302 1333,319.3 1357.7,356 1382.3,407.5 1407,521.5 1431.7,565.7 1456.3,574.4 1481,573.9 1505.7,517.7 1530.3,507.7 1555,527.6 1579.7,515.8 1604.3,530.8 1629,558.7 1653.7,563.9 1678.3,566.4 1703,569.5 1727.7,567.7" fill="none" stroke="#6b7280" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1012.3,570 1037,572.9 1061.7,573.5 1086.3,572.9 1111,573.7 1135.7,574.2 1160.3,573.6 1185,574.3 1209.7,574.5 1234.3,574.5 1259,573.5 1283.7,574.2 1308.3,574.3 1333,573.9 1357.7,574.3 1382.3,574.7 1407,574.8 1431.7,574.5 1456.3,574.6 1481,574.7 1505.7,572 1530.3,572.9 1555,572 1579.7,573.6 1604.3,572.7 1629,573.5 1653.7,573.3 1678.3,573.8 1703,573.8 1727.7,573.5" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1012.3,578.3 1037,579.1 1061.7,579.1 1086.3,578.3 1111,578.8 1135.7,578.4 1160.3,576.3 1185,578.1 1209.7,578.3 1234.3,577.6 1259,343.8 1283.7,310.5 1308.3,392.6 1333,568.1 1357.7,561.8 1382.3,571.5 1407,573.2 1431.7,569.1 1456.3,572.6 1481,572.3 1505.7,549.7 1530.3,552.9 1555,566 1579.7,566.9 1604.3,563.9 1629,567.6 1653.7,571.6 1678.3,572.6 1703,571.6 1727.7,571.3" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1012.3,577.1 1037,576.2 1061.7,575.6 1086.3,569.4 1111,576.7 1135.7,576.4 1160.3,573.2 1185,570.3 1209.7,577.2 1234.3,577.4 1259,471.4 1283.7,503.6 1308.3,572.4 1333,574.2 1357.7,574.2 1382.3,574.6 1407,574.8 1431.7,574.9 1456.3,576.2 1481,575.5 1505.7,300 1530.3,300 1555,300 1579.7,300 1604.3,300 1629,300 1653.7,300 1678.3,302 1703,300 1727.7,300.2" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="930,640 960,640" fill="none" stroke="#6b7280" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="968" y="644" font-size="15" fill="#4b5563" xml:space="preserve">ring, 160 vnodes</text>
+<polyline points="1116.4,640 1146.4,640" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1154.4" y="644" font-size="15" fill="#4b5563" xml:space="preserve">ring + bounded load 1.25</text>
+<polyline points="1368.8,640 1398.8,640" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1406.8" y="644" font-size="15" fill="#4b5563" xml:space="preserve">rendezvous (HRW)</text>
+<polyline points="1567.8,640 1597.8,640" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1605.8" y="644" font-size="15" fill="#4b5563" xml:space="preserve">jump hash</text>
+<rect x="20" y="700" width="870" height="536" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="728" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. One hot key, four answers (hot_key_simulation.json)</text>
+<text x="40" y="752" font-size="17" fill="#4b5563" xml:space="preserve">Same workload with 5% writes, no membership change. The hottest key alone is 13.9% of all</text>
+<text x="40" y="776" font-size="17" fill="#4b5563" xml:space="preserve">requests; a 64-counter top-k found it exactly.</text>
+<text x="40" y="827" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">busiest node over the mean (1.00 = perfect)</text>
+<text x="40" y="864" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">ring, no mitigation</text>
+<text x="470" y="863" font-size="16" fill="#4b5563" xml:space="preserve">p99 249 ms, 1.00 work per request</text>
+<rect x="40" y="876" width="440" height="30" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="488" y="896.5" font-size="16" fill="#4b5563" xml:space="preserve">1.84x</text>
+<text x="40" y="950" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">bounded load 1.25</text>
+<text x="470" y="949" font-size="16" fill="#4b5563" xml:space="preserve">p99 14 ms, 1.00 work per request</text>
+<rect x="40" y="962" width="135" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="183" y="982.5" font-size="16" fill="#4b5563" xml:space="preserve">1.23x</text>
+<text x="40" y="1036" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">key salting (8 copies)</text>
+<text x="470" y="1035" font-size="16" fill="#4b5563" xml:space="preserve">p99 14 ms, 1.12 work per request</text>
+<rect x="40" y="1048" width="135" height="30" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="183" y="1068.5" font-size="16" fill="#4b5563" xml:space="preserve">1.23x</text>
+<text x="40" y="1122" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">read replicas (3)</text>
+<text x="470" y="1121" font-size="16" fill="#4b5563" xml:space="preserve">p99 11 ms, 1.10 work per request</text>
+<rect x="40" y="1134" width="160" height="30" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="208" y="1154.5" font-size="16" fill="#4b5563" xml:space="preserve">1.28x</text>
+<text x="40" y="1207" font-size="16" fill="#4b5563" xml:space="preserve">Bounded load needs no change to the data but sends 46,632 requests to a second node (9,190 cache</text>
+<text x="40" y="1231" font-size="16" fill="#4b5563" xml:space="preserve">misses).</text>
+<rect x="910" y="700" width="870" height="536" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="928" y="728" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. Membership changes and failure domains</text>
+<text x="930" y="752" font-size="17" fill="#4b5563" xml:space="preserve">2,000 keys on 4 nodes, 2 copies each unless noted (membership_live.json); zones: 9 nodes in 3</text>
+<text x="930" y="776" font-size="17" fill="#4b5563" xml:space="preserve">zones, 3 copies of 10,000 keys (zone_placement.json).</text>
+<text x="930" y="830" font-size="16" fill="#1f2937" xml:space="preserve">Join: stream data, then take reads</text>
+<rect x="1310" y="808" width="450" height="36" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1325" y="831.5" font-size="16" fill="#059669" xml:space="preserve">0 missing, 700 copies streamed</text>
+<text x="930" y="877" font-size="16" fill="#1f2937" xml:space="preserve">Join: take reads before the data</text>
+<rect x="1310" y="855" width="450" height="36" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1325" y="878.5" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">375 reads missing</text>
+<text x="930" y="924" font-size="16" fill="#1f2937" xml:space="preserve">Old-ring client, no version check</text>
+<rect x="1310" y="902" width="450" height="36" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1325" y="925.5" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">375 updates lost</text>
+<text x="930" y="971" font-size="16" fill="#1f2937" xml:space="preserve">Old-ring client, version check</text>
+<rect x="1310" y="949" width="450" height="36" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1325" y="972.5" font-size="16" fill="#059669" xml:space="preserve">0 lost, 1 redirect</text>
+<text x="930" y="1018" font-size="16" fill="#1f2937" xml:space="preserve">Graceful leave of b</text>
+<rect x="1310" y="996" width="450" height="36" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1325" y="1019.5" font-size="16" fill="#059669" xml:space="preserve">0 missing, 902 copies handed over</text>
+<text x="930" y="1065" font-size="16" fill="#1f2937" xml:space="preserve">Crash of b, 1 copy per key</text>
+<rect x="1310" y="1043" width="450" height="36" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1325" y="1066.5" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">462 keys lost</text>
+<text x="930" y="1112" font-size="16" fill="#1f2937" xml:space="preserve">Crash of b, 2 copies per key</text>
+<rect x="1310" y="1090" width="450" height="36" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1325" y="1113.5" font-size="16" fill="#059669" xml:space="preserve">0 lost, 902 re-replicated</text>
+<text x="930" y="1159" font-size="16" fill="#1f2937" xml:space="preserve">Zone down, copies on distinct nodes</text>
+<rect x="1310" y="1137" width="450" height="36" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1325" y="1160.5" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">108 keys lost</text>
+<text x="930" y="1206" font-size="16" fill="#1f2937" xml:space="preserve">Zone down, copies in distinct zones</text>
+<rect x="1310" y="1184" width="450" height="36" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1325" y="1207.5" font-size="16" fill="#059669" xml:space="preserve">0 lost, all keep 2 copies</text>
+<rect x="20" y="1256" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1286" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1269" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">ring / no mitigation</text>
+<rect x="384.9" y="1269" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="426.9" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">bounded load / safe outcome</text>
+<rect x="720.3" y="1269" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="762.3" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">rendezvous</text>
+<rect x="896.2" y="1269" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="938.2" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">jump hash / data lost</text>
+<rect x="1158.7" y="1269" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1200.7" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">key salting</text>
+<rect x="1328.2" y="1269" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1370.2" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">read replicas</text>
+</svg>

@@ -61,6 +61,33 @@ public interface EventStore {
     List<StoredEvent> readAll(long afterPosition);
 
     /**
+     * Reads at most {@code maxCount} events of the global stream after a position: what a
+     * catch-up subscription or a projection rebuild reads, one batch at a time.
+     *
+     * @param afterPosition only events with {@code globalPosition > afterPosition}
+     * @param maxCount      the batch size, at least 1
+     * @return matching events, oldest first
+     */
+    default List<StoredEvent> readAll(long afterPosition, int maxCount) {
+        if (maxCount < 1) {
+            throw new IllegalArgumentException("maxCount must be at least 1");
+        }
+        List<StoredEvent> all = readAll(afterPosition);
+        return all.size() <= maxCount ? all : List.copyOf(all.subList(0, maxCount));
+    }
+
+    /**
+     * The newest global position a reader can safely see: every event at or below it is
+     * stored and readable. Projection lag is this minus the projection's position.
+     *
+     * @return the head of the global stream, 0 when empty
+     */
+    default long headPosition() {
+        List<StoredEvent> all = readAll(0);
+        return all.isEmpty() ? 0 : all.getLast().globalPosition();
+    }
+
+    /**
      * @param streamId the stream
      * @return its current version (number of events), 0 if it does not exist
      */
@@ -73,4 +100,13 @@ public interface EventStore {
      * @param listener called once per stored event
      */
     void subscribe(Consumer<StoredEvent> listener);
+
+    /**
+     * Stops calling a listener registered with {@link #subscribe}. Stores that cannot
+     * unsubscribe ignore the call.
+     *
+     * @param listener the listener to remove
+     */
+    default void unsubscribe(Consumer<StoredEvent> listener) {
+    }
 }

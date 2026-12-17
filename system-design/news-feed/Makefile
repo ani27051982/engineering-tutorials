@@ -1,8 +1,9 @@
-# Same four targets as every other folder in the repo (see CONTRIBUTING.md).
+# Same targets as every other folder in the repo (see CONTRIBUTING.md), plus load-test.
+# Author: Animesh Kumar Dubey
 PYTHON ?= python3
 PYTEST = $(PYTHON) -m pytest
 
-.PHONY: test test-unit test-integration test-regression golden run run-all
+.PHONY: test test-unit test-integration test-regression golden run run-all load-test
 
 test: test-unit test-integration test-regression
 
@@ -20,10 +21,35 @@ test-regression:
 golden:
 	$(PYTHON) -m tests.regression.generate_golden
 
-# Start the news-feed API on 127.0.0.1:8085 (Ctrl-C to stop).
+# Start the news-feed API (scaled fan-out, /metrics) on 127.0.0.1:18014 (Ctrl-C to stop).
 run:
 	$(PYTHON) -m newsfeed.http_api
 
-# Run every demo that finishes on its own (the server from `make run` is not one).
+# (a) deterministic virtual-clock simulation (also in golden/load_simulation.json),
+# (b) a short real HTTP run on a free port that checks correctness only.
+load-test:
+	$(PYTHON) -m newsfeed.loadtest
+
+# Run the demo that finishes on its own (the push / pull / hybrid workload),
+# then check that the server from `make run` starts and answers GET /metrics.
+SERVE_CMD = $(PYTHON) -m newsfeed.http_api
+SERVE_URL = http://127.0.0.1:18014/metrics
+
+# Smoke check: start the server in the background, wait up to 20 s for
+# SERVE_URL to answer 2xx on loopback, print OK, then stop it (the trap kills
+# it however the recipe ends). It refuses to start if something already
+# answers on that address, so it never checks the wrong server.
 run-all:
 	$(PYTHON) -m newsfeed.workload
+	@pid=; \
+	trap 'if [ -n "$$pid" ]; then kill $$pid 2>/dev/null; wait $$pid 2>/dev/null; fi' EXIT; \
+	if curl -s -o /dev/null --max-time 2 "$(SERVE_URL)"; then \
+	  echo "run-all: something already answers on $(SERVE_URL); stop it first" >&2; exit 1; \
+	fi; \
+	$(SERVE_CMD) & pid=$$!; \
+	i=0; while [ $$i -lt 40 ]; do \
+	  if curl -fs -o /dev/null --max-time 2 "$(SERVE_URL)"; then echo "OK: the server answered $(SERVE_URL)"; exit 0; fi; \
+	  kill -0 $$pid 2>/dev/null || { echo "run-all: the server exited before answering $(SERVE_URL)" >&2; exit 1; }; \
+	  sleep 0.5; i=$$((i+1)); \
+	done; \
+	echo "run-all: no answer from $(SERVE_URL) within 20 s" >&2; exit 1

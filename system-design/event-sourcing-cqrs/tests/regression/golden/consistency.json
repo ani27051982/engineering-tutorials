@@ -1,0 +1,15 @@
+{
+  "readYourWrites" : [ "deposit 500 committed at position 3, version 3", "plain read (eventual): balance 1000, version 2, read model at position 2 (stale)", "read-your-writes with minPosition 3 and the worker stopped: timed out (HTTP 504), never stale", "worker applies the event: balance 1500, version 3, read model at position 3" ],
+  "rebuild" : {
+    "balanceAfterSwitch" : 1835,
+    "balanceBeforeRebuild" : 1800,
+    "batches" : 7,
+    "eventsReplayed" : 333,
+    "finalPosition" : 338,
+    "headAtStart" : 303,
+    "liveCommandsDuringRebuild" : 35,
+    "readModelGeneration" : 2,
+    "storeHead" : 338,
+    "switchedAtPosition" : 333
+  }
+}

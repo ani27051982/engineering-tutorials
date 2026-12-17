@@ -1,0 +1,176 @@
+{
+  "steps": [
+    {
+      "after_drain": {
+        "cached_entries": {
+          "ana": 1,
+          "bo": 1,
+          "cy": 1,
+          "dee": 0
+        },
+        "feeds": {
+          "ana": [
+            "p1"
+          ],
+          "bo": [
+            "p1"
+          ],
+          "cy": [
+            "p1"
+          ],
+          "dee": []
+        },
+        "tasks_applied": 2
+      },
+      "before_drain": {
+        "cached_entries": {
+          "ana": 1,
+          "bo": 0,
+          "cy": 0,
+          "dee": 0
+        },
+        "feeds": {
+          "ana": [
+            "p1"
+          ],
+          "bo": [],
+          "cy": [],
+          "dee": []
+        },
+        "queue_depth": 2
+      },
+      "step": "ana publishes p1"
+    },
+    {
+      "after_drain": {
+        "cached_entries": {
+          "ana": 1,
+          "bo": 1,
+          "cy": 1,
+          "dee": 1
+        },
+        "feeds": {
+          "ana": [
+            "p1"
+          ],
+          "bo": [
+            "p1"
+          ],
+          "cy": [
+            "p1"
+          ],
+          "dee": [
+            "p1"
+          ]
+        },
+        "tasks_applied": 1
+      },
+      "before_drain": {
+        "cached_entries": {
+          "ana": 1,
+          "bo": 1,
+          "cy": 1,
+          "dee": 0
+        },
+        "feeds": {
+          "ana": [
+            "p1"
+          ],
+          "bo": [
+            "p1"
+          ],
+          "cy": [
+            "p1"
+          ],
+          "dee": []
+        },
+        "queue_depth": 1
+      },
+      "step": "dee follows ana"
+    },
+    {
+      "after_drain": {
+        "cached_entries": {
+          "ana": 1,
+          "bo": 0,
+          "cy": 1,
+          "dee": 1
+        },
+        "feeds": {
+          "ana": [
+            "p1"
+          ],
+          "bo": [],
+          "cy": [
+            "p1"
+          ],
+          "dee": [
+            "p1"
+          ]
+        },
+        "tasks_applied": 0
+      },
+      "before_drain": {
+        "cached_entries": {
+          "ana": 1,
+          "bo": 0,
+          "cy": 1,
+          "dee": 1
+        },
+        "feeds": {
+          "ana": [
+            "p1"
+          ],
+          "bo": [],
+          "cy": [
+            "p1"
+          ],
+          "dee": [
+            "p1"
+          ]
+        },
+        "queue_depth": 0
+      },
+      "step": "bo unfollows ana"
+    },
+    {
+      "after_drain": {
+        "cached_entries": {
+          "ana": 0,
+          "bo": 0,
+          "cy": 0,
+          "dee": 0
+        },
+        "feeds": {
+          "ana": [],
+          "bo": [],
+          "cy": [],
+          "dee": []
+        },
+        "tasks_applied": 2
+      },
+      "before_drain": {
+        "cached_entries": {
+          "ana": 0,
+          "bo": 0,
+          "cy": 1,
+          "dee": 1
+        },
+        "feeds": {
+          "ana": [],
+          "bo": [],
+          "cy": [],
+          "dee": []
+        },
+        "queue_depth": 2
+      },
+      "step": "ana deletes p1"
+    }
+  ],
+  "users": [
+    "ana",
+    "bo",
+    "cy",
+    "dee"
+  ]
+}

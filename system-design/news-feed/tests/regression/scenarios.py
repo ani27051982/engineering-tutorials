@@ -23,6 +23,8 @@ from newsfeed import (
     SequentialIds,
     offset_page,
 )
+from newsfeed.service import scaled_fanout
+from newsfeed.simulation import run_all
 from newsfeed.workload import comparison, threshold_sweep
 
 MIN = 60_000
@@ -134,6 +136,45 @@ def pagination_script():
     }
 
 
+def consistency_window():
+    """The async fan-out step by step: what each user sees before and after the queue drains."""
+    clock = FakeClock(START)
+    svc = NewsFeedService(clock, fanout_factory=scaled_fanout(celebrity_threshold=100, batch_size=1),
+                          auto_drain=False)
+    users = ("ana", "bo", "cy", "dee")
+    for fan in ("bo", "cy"):
+        svc.follow(fan, "ana")
+    svc.session_start("dee")
+    svc.drain()
+
+    def view():
+        return {u: [i.post.text for i in svc.feed(u).items] for u in users}
+
+    steps = []
+
+    def step(name, action):
+        clock.advance(MIN)
+        action()
+        before = {"queue_depth": svc.fanout.queue.depth(), "feeds": view(),
+                  "cached_entries": {u: svc.fanout.cache.length(u) for u in users}}
+        tasks = svc.drain()
+        after = {"tasks_applied": tasks, "feeds": view(),
+                 "cached_entries": {u: svc.fanout.cache.length(u) for u in users}}
+        steps.append({"step": name, "before_drain": before, "after_drain": after})
+
+    posts = {}
+    step("ana publishes p1", lambda: posts.setdefault("p1", svc.publish("ana", "p1")))
+    step("dee follows ana", lambda: svc.follow("dee", "ana"))
+    step("bo unfollows ana", lambda: svc.unfollow("bo", "ana"))
+    step("ana deletes p1", lambda: svc.delete_post(posts["p1"].post_id, "ana"))
+    return {"users": list(users), "steps": steps}
+
+
+def load_simulation():
+    """``make load-test`` part 1: push vs pull vs hybrid, operating the hybrid, slow features."""
+    return run_all()
+
+
 #: name -> function; one golden file per entry.
 SCENARIOS = {
     "fanout_costs": fanout_costs,
@@ -141,4 +182,6 @@ SCENARIOS = {
     "hybrid_script": hybrid_script,
     "ranking_example": ranking_example,
     "pagination_script": pagination_script,
+    "consistency_window": consistency_window,
+    "load_simulation": load_simulation,
 }

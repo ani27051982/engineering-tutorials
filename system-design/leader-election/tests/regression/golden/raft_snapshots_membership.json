@@ -1,0 +1,128 @@
+{
+  "membership": [
+    {
+      "change": "add 4",
+      "error": "",
+      "keys_on_new_node": 2,
+      "members": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "second_change_while_pending": "election: a membership change is still uncommitted"
+    },
+    {
+      "change": "add 5",
+      "error": "",
+      "keys_on_new_node": 3,
+      "members": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "second_change_while_pending": "election: a membership change is still uncommitted"
+    },
+    {
+      "change": "remove leader 3",
+      "members": [
+        1,
+        2,
+        4,
+        5
+      ],
+      "new_leader": 1,
+      "new_term": 2,
+      "old_term": 1
+    }
+  ],
+  "snapshots": {
+    "events": [
+      {
+        "tick": 326,
+        "node": 1,
+        "kind": "snapshot",
+        "term": 1,
+        "detail": "at index 50, dropped 50 entries, 40 keys"
+      },
+      {
+        "tick": 327,
+        "node": 3,
+        "kind": "install-snapshot",
+        "term": 1,
+        "detail": "index 50 from 1"
+      },
+      {
+        "tick": 623,
+        "node": 1,
+        "kind": "snapshot",
+        "term": 1,
+        "detail": "at index 100, dropped 50 entries, 40 keys"
+      },
+      {
+        "tick": 924,
+        "node": 1,
+        "kind": "snapshot",
+        "term": 1,
+        "detail": "at index 150, dropped 50 entries, 40 keys"
+      },
+      {
+        "tick": 1222,
+        "node": 1,
+        "kind": "snapshot",
+        "term": 1,
+        "detail": "at index 200, dropped 50 entries, 40 keys"
+      },
+      {
+        "tick": 1408,
+        "node": 2,
+        "kind": "install-snapshot",
+        "term": 1,
+        "detail": "index 200 from 1"
+      }
+    ],
+    "keys_on_slow_follower": 40,
+    "leader": 1,
+    "leader_counters": {
+      "elections_started": 1,
+      "prevotes_started": 1,
+      "became_leader": 1,
+      "leader_changes_seen": 0,
+      "snapshots_taken": 4,
+      "snapshots_sent": 74,
+      "entries_truncated": 0
+    },
+    "leader_log_entries_kept": 31,
+    "leader_status": {
+      "id": 1,
+      "up": true,
+      "role": "leader",
+      "term": 1,
+      "voted_for": 1,
+      "leader": 1,
+      "tick": 1402,
+      "last_log_index": 231,
+      "commit_index": 231,
+      "last_applied": 231,
+      "snapshot_index": 200
+    },
+    "slow_follower": 2,
+    "slow_follower_after": {
+      "id": 2,
+      "up": true,
+      "role": "follower",
+      "term": 1,
+      "voted_for": 1,
+      "leader": 1,
+      "tick": 1414,
+      "last_log_index": 231,
+      "commit_index": 231,
+      "last_applied": 231,
+      "snapshot_index": 200
+    },
+    "snapshot_every": 50,
+    "writes": 230
+  }
+}

@@ -18,9 +18,10 @@ import (
 // Golden maps a golden-file name (without .json) to the value stored in it.
 type Golden map[string]any
 
-// All runs every scenario.
+// All runs every scenario, the basic ones below and the advanced ones in
+// advanced.go.
 func All() Golden {
-	return Golden{
+	g := Golden{
 		"vnode_spread":  VNodeSpread(),
 		"key_movement":  KeyMovement(),
 		"replication":   Replication(),
@@ -28,6 +29,10 @@ func All() Golden {
 		"alternatives":  Alternatives(),
 		"router_script": RouterScript(),
 	}
+	for k, v := range Advanced() {
+		g[k] = v
+	}
+	return g
 }
 
 // Keys returns n keys "key-0" ... "key-(n-1)", the workload of every

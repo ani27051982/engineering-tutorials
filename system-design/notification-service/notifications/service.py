@@ -19,6 +19,15 @@ production the API and the workers are separate processes connected by a
 durable queue; here they share memory so the whole pipeline is testable with
 a fake clock.
 
+Each accepted send is registered in ``receipts`` (a
+:class:`~notifications.receipts.ReceiptTracker`) under the dedup key
+``"<notification id>:<channel>"``, so provider callbacks posted to
+``/receipts`` can move it to delivered or read. ``observers`` are called with
+``(job, now)`` after each successful send; the HTTP layer uses that hook for
+its latency histogram. A provider may be a
+:class:`~notifications.providers.RoutedProvider` (several real providers
+behind one channel, with breakers and failover); the service does not notice.
+
 Author: Animesh Kumar Dubey
 """
 
@@ -33,6 +42,7 @@ from notifications.clock import Clock, SequentialIds, SystemClock
 from notifications.dedup import DAY_MS, IdempotencyStore, fingerprint
 from notifications.delivery import DeadLetterQueue, DeliveryJob, DeliveryQueue, RetryPolicy
 from notifications.preferences import PreferenceStore
+from notifications.receipts import ReceiptTracker, dedup_key
 from notifications.templates import TemplateError, TemplateRegistry
 from notifications.throttling import RateLimiter, quiet_hours_end
 
@@ -66,6 +76,11 @@ class NotificationService:
         self._notification_ids = SequentialIds("n")
         self._job_ids = SequentialIds("j")
         self._notifications: dict[str, dict] = {}
+        # Delivery receipts by dedup key (notification id + channel), fed by provider callbacks
+        # (POST /receipts); see receipts.py. Kept apart from the record so its shape stays stable.
+        self.receipts = ReceiptTracker()
+        # Called as fn(job, sent_at_ms) after each successful send (metrics, logs).
+        self.observers: list[Callable[[DeliveryJob, int], None]] = []
         # One lock makes "check idempotency key, then remember it" atomic, and keeps a
         # notification's record consistent while the worker updates it.
         self._lock = threading.RLock()
@@ -161,7 +176,7 @@ class NotificationService:
         try:
             if provider is None:
                 raise ProviderError(f"no provider for {job.message.channel}", permanent=True)
-            provider.send(job.message)
+            provider_message_id = provider.send(job.message)
         except ProviderError as err:
             job.errors.append({"at": now, "error": str(err), "permanent": err.permanent})
             if self.retry.should_retry(job.attempts, err.permanent):
@@ -173,6 +188,12 @@ class NotificationService:
                 self._update(job, status="dead_lettered", ready_at=None, last_error=str(err))
         else:
             self._update(job, status="sent", sent_at=now, ready_at=None)
+            # Receipts are matched on (channel, provider message id): one webhook URL per channel.
+            channel = job.message.channel.value
+            self.receipts.register_send(dedup_key(job.message.notification_id, channel), channel,
+                                        provider_message_id or f"{channel}-{job.job_id}", now)
+            for observe in self.observers:
+                observe(job, now)
 
     def _update(self, job: DeliveryJob, **fields) -> None:
         with self._lock:

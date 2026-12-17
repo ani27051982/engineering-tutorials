@@ -21,6 +21,7 @@ from newsfeed.fanout_read import PullFeed
 from newsfeed.fanout_write import PushFeed
 from newsfeed.hybrid import HybridFeed
 from newsfeed.model import FollowGraph, PostStore
+from newsfeed.scaled import ScaledFeed
 from newsfeed.strategy import FeedStrategy
 
 
@@ -76,13 +77,19 @@ def events(w: Workload) -> list[tuple[str, ...]]:
 
 
 def make_strategy(name: str, store: PostStore, graph: FollowGraph, threshold: int | None = None) -> FeedStrategy:
-    """Build ``push``, ``pull`` or ``hybrid`` (with ``threshold``) over a shared store and graph."""
+    """Build ``push``, ``pull``, ``hybrid`` or ``scaled`` (with ``threshold``) over a shared store and graph.
+
+    ``scaled`` is the hybrid with a sharded timeline cache and an async fan-out
+    queue (:mod:`newsfeed.scaled`); :func:`run` drains its queue before every read.
+    """
     if name == "push":
         return PushFeed(store, graph, cache_size=10_000)
     if name == "pull":
         return PullFeed(store, graph)
     if name == "hybrid":
         return HybridFeed(store, graph, celebrity_threshold=threshold or 1_000, cache_size=10_000)
+    if name == "scaled":
+        return ScaledFeed(store, graph, celebrity_threshold=threshold or 1_000, max_len=10_000, batch_size=50)
     raise ValueError(f"unknown strategy {name!r}")
 
 
@@ -104,6 +111,8 @@ def run(name: str, w: Workload = Workload(), threshold: int | None = None) -> di
             clock.advance(1_000)
             strategy.on_publish(store.publish(event[1], f"post by {event[1]}"))
         else:
+            if isinstance(strategy, ScaledFeed):
+                strategy.drain()  # let the fan-out catch up: the read is after the window
             feed = strategy.read(event[1], w.feed_limit)
             digest.update((",".join(str(p.post_id) for p in feed) + ";").encode())
     counters = strategy.counters.as_dict()

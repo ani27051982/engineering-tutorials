@@ -1,8 +1,10 @@
 package com.tutorials.eventsourcing.domain;
 
 import com.tutorials.eventsourcing.snapshot.Snapshot;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Example 1: the bank account aggregate.
@@ -35,6 +37,7 @@ public final class BankAccount {
     private long balanceCents;
     private long version;
     private boolean opened;
+    private final Set<String> transferRefs = new HashSet<>();
 
     private BankAccount(String id) {
         this.id = Objects.requireNonNull(id, "id");
@@ -76,6 +79,7 @@ public final class BankAccount {
         account.balanceCents = snapshot.balanceCents();
         account.version = snapshot.version();
         account.opened = snapshot.version() > 0;
+        account.transferRefs.addAll(snapshot.transferRefs());
         return account;
     }
 
@@ -85,7 +89,7 @@ public final class BankAccount {
      * @return the snapshot at {@link #version()}
      */
     public Snapshot toSnapshot() {
-        return new Snapshot(id, version, owner, balanceCents);
+        return new Snapshot(id, version, owner, balanceCents, transferRefs);
     }
 
     // ---- decide: validate a command and return the resulting events ----
@@ -140,6 +144,77 @@ public final class BankAccount {
         return List.of(new MoneyWithdrawn(id, amountCents));
     }
 
+    // ---- transfers: one step each, driven by the TransferProcessManager ----
+    //
+    // Each step is idempotent: the process manager may send the same command twice
+    // (it crashed after sending, or the event that triggered it was redelivered), so
+    // the account remembers which transfer steps it already applied and answers a
+    // repeat with no events instead of moving the money again.
+
+    /**
+     * Decides the debit that starts a transfer.
+     *
+     * @param transferId  correlation and idempotency key
+     * @param toAccountId the target account (must differ from this one)
+     * @param amountCents positive amount in cents
+     * @return one {@link TransferDebited}, or no events if this debit was already applied
+     * @throws DomainException if not open, invalid amount or target, or insufficient funds
+     */
+    public List<AccountEvent> debitForTransfer(String transferId, String toAccountId, long amountCents) {
+        requireOpen();
+        requirePositive(amountCents);
+        if (transferRefs.contains("debit:" + transferId)) {
+            return List.of();
+        }
+        if (toAccountId == null || toAccountId.equals(id)) {
+            throw new DomainException(DomainException.Reason.INVALID_ARGUMENT, "cannot transfer to the same account");
+        }
+        if (amountCents > balanceCents) {
+            throw new DomainException(DomainException.Reason.INSUFFICIENT_FUNDS,
+                    "balance " + balanceCents + " is less than " + amountCents);
+        }
+        return List.of(new TransferDebited(id, transferId, toAccountId, amountCents));
+    }
+
+    /**
+     * Decides the credit that completes a transfer.
+     *
+     * @param transferId    correlation and idempotency key
+     * @param fromAccountId the source account
+     * @param amountCents   positive amount in cents
+     * @return one {@link TransferCredited}, or no events if this credit was already applied
+     * @throws DomainException if this account does not exist (the process manager then compensates)
+     */
+    public List<AccountEvent> creditForTransfer(String transferId, String fromAccountId, long amountCents) {
+        requireOpen();
+        requirePositive(amountCents);
+        if (transferRefs.contains("credit:" + transferId)) {
+            return List.of();
+        }
+        return List.of(new TransferCredited(id, transferId, fromAccountId, amountCents));
+    }
+
+    /**
+     * Decides the compensation of a failed transfer: give the debited money back.
+     *
+     * @param transferId  the failed transfer
+     * @param amountCents the amount that was debited
+     * @return one {@link TransferRefunded}, or no events if already refunded
+     * @throws DomainException if this account never debited that transfer
+     */
+    public List<AccountEvent> refundTransfer(String transferId, long amountCents) {
+        requireOpen();
+        requirePositive(amountCents);
+        if (transferRefs.contains("refund:" + transferId)) {
+            return List.of();
+        }
+        if (!transferRefs.contains("debit:" + transferId)) {
+            throw new DomainException(DomainException.Reason.INVALID_ARGUMENT,
+                    "transfer " + transferId + " was never debited from " + id);
+        }
+        return List.of(new TransferRefunded(id, transferId, amountCents));
+    }
+
     private void requireOpen() {
         if (!opened) {
             throw new DomainException(DomainException.Reason.NOT_FOUND, "account " + id + " does not exist");
@@ -171,6 +246,18 @@ public final class BankAccount {
             }
             case MoneyDeposited e -> balanceCents += e.amountCents();
             case MoneyWithdrawn e -> balanceCents -= e.amountCents();
+            case TransferDebited e -> {
+                balanceCents -= e.amountCents();
+                transferRefs.add("debit:" + e.transferId());
+            }
+            case TransferCredited e -> {
+                balanceCents += e.amountCents();
+                transferRefs.add("credit:" + e.transferId());
+            }
+            case TransferRefunded e -> {
+                balanceCents += e.amountCents();
+                transferRefs.add("refund:" + e.transferId());
+            }
         }
         version++;
     }
@@ -193,6 +280,11 @@ public final class BankAccount {
     /** @return number of events applied so far */
     public long version() {
         return version;
+    }
+
+    /** @return the transfer steps already applied, such as {@code debit:t1} */
+    public Set<String> transferRefs() {
+        return Set.copyOf(transferRefs);
     }
 
     /** @return true once {@link AccountOpened} has been applied */

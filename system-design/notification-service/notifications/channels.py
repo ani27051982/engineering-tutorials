@@ -102,8 +102,8 @@ class FakeProvider:
         with self._lock:
             self._fail_next += n
 
-    def send(self, message: Message) -> None:
-        """Deliver (record) ``message`` or raise :class:`ProviderError`."""
+    def send(self, message: Message) -> str:
+        """Deliver (record) ``message`` and return the provider's message id, or raise :class:`ProviderError`."""
         with self._lock:
             self.attempts += 1
             if message.channel != self.channel:
@@ -116,3 +116,6 @@ class FakeProvider:
                 self._fail_next -= 1
                 raise ProviderError(f"{self.channel} provider timed out")
             self.sent.append({"at": self.clock.now_ms(), **message.as_dict()})
+            # Real providers answer with their own id (a Twilio SID, an SES MessageId); delivery
+            # receipts refer to it. The record above stays as it was.
+            return f"{getattr(self, 'name', self.channel.value)}-{len(self.sent)}"

@@ -1,0 +1,355 @@
+"""Several providers per channel: health-based routing, circuit breakers, failover and 429s.
+
+Example 5 retries one provider per channel. Real deployments keep two or
+more per channel (two SMS gateways, a second email provider, FCM and a
+direct APNs connection) because every provider has outages, regional carrier
+problems and rate limits. This module decides, for each attempt, *which*
+provider gets it:
+
+* :class:`CircuitBreaker` (closed, open, half-open). It watches the last
+  ``window`` calls; when at least ``min_calls`` were made and the failure
+  share reaches ``failure_ratio`` it *opens*: calls are refused at once for
+  ``open_ms`` instead of each one waiting for a connect timeout. Then it
+  lets ``half_open_probes`` trial calls through; if they all succeed it
+  closes, if one fails it opens again.
+* :class:`ProviderRouter` keeps a health score per provider (an EWMA of
+  successes), a per-provider **concurrency limit** (in-flight calls, the
+  usual limit of an HTTP/2 connection pool or the provider contract), a
+  share of that limit that bulk traffic may use (so a campaign can never
+  take the last slot an OTP needs), and a ``Retry-After`` cool-down. It
+  picks among the providers that are allowed right now with a smooth
+  weighted round-robin on ``weight x health``: the cheaper primary takes most
+  traffic while healthy, and the share drains away from a provider that
+  starts failing even before its breaker opens.
+* **429 Too Many Requests** is not a failure of the provider: it is healthy
+  and asks us to slow down. The router marks it *cooling* until
+  ``Retry-After`` has passed and routes elsewhere; the breaker is not
+  charged, so throttling never opens a breaker.
+* :class:`RoutedProvider` puts several providers behind the one ``send``
+  interface of :class:`~notifications.channels.FakeProvider`, so
+  :class:`~notifications.service.NotificationService` gets failover without
+  any change: a definite failure on one provider is retried on the next one
+  inside the same attempt.
+
+Failover is only safe when the failed attempt *definitely* did not reach the
+user (connection refused, a 5xx before acceptance, a 429). A read timeout is
+ambiguous: the provider may have sent the message. The pipeline
+(:mod:`notifications.pipeline`) handles that case by retrying on the same
+provider with the same dedup key, or waiting for a delivery receipt before
+failing over; see :mod:`notifications.receipts`.
+
+Author: Animesh Kumar Dubey
+"""
+
+from __future__ import annotations
+
+import threading
+from collections import deque
+from dataclasses import dataclass, field
+
+from notifications.channels import Channel, FakeProvider, Message, ProviderError
+from notifications.clock import Clock
+
+CLOSED, OPEN, HALF_OPEN = "closed", "open", "half_open"
+#: Numeric breaker state for a gauge: 0 closed, 1 half-open, 2 open.
+STATE_VALUE = {CLOSED: 0, HALF_OPEN: 1, OPEN: 2}
+
+
+class ProviderRateLimited(ProviderError):
+    """HTTP 429 from a provider, with the ``Retry-After`` it asked for (milliseconds)."""
+
+    def __init__(self, message: str, retry_after_ms: int) -> None:
+        """A transient error that also says how long to stay away."""
+        super().__init__(message, permanent=False)
+        self.retry_after_ms = retry_after_ms
+
+
+class CircuitBreaker:
+    """Failure-rate breaker over a sliding window of calls, on an injected time."""
+
+    def __init__(self, failure_ratio: float = 0.5, window: int = 20, min_calls: int = 10,
+                 open_ms: float = 5_000, half_open_probes: int = 3) -> None:
+        """Open when ``failure_ratio`` of the last ``window`` calls (at least ``min_calls``) failed."""
+        if not 0 < failure_ratio <= 1 or min_calls < 1 or window < min_calls or half_open_probes < 1:
+            raise ValueError("invalid breaker settings")
+        self.failure_ratio = failure_ratio
+        self.window = window
+        self.min_calls = min_calls
+        self.open_ms = open_ms
+        self.half_open_probes = half_open_probes
+        self._calls: deque[bool] = deque(maxlen=window)  # True = failure
+        self._state = CLOSED
+        self._opened_at = 0.0
+        self._probes_in_flight = 0
+        self._probe_successes = 0
+        self.transitions: list[tuple[float, str]] = []  # (time, new state), for logs and the load test
+        self.rejected = 0
+
+    def state(self, now: float) -> str:
+        """Current state; an open breaker becomes half-open once ``open_ms`` has passed."""
+        if self._state == OPEN and now >= self._opened_at + self.open_ms:
+            self._move(HALF_OPEN, now)
+            self._probes_in_flight = 0
+            self._probe_successes = 0
+        return self._state
+
+    def would_allow(self, now: float) -> bool:
+        """True if a call may go out now (no side effects)."""
+        s = self.state(now)
+        return s == CLOSED or (s == HALF_OPEN and self._probes_in_flight < self.half_open_probes)
+
+    def allow(self, now: float) -> bool:
+        """Ask to make a call; in half-open this takes one of the probe slots."""
+        if not self.would_allow(now):
+            self.rejected += 1
+            return False
+        if self._state == HALF_OPEN:
+            self._probes_in_flight += 1
+        return True
+
+    def record_success(self, now: float) -> None:
+        """A call that was allowed succeeded."""
+        if self._state == HALF_OPEN:
+            self._probes_in_flight -= 1
+            self._probe_successes += 1
+            if self._probe_successes >= self.half_open_probes:
+                self._calls.clear()
+                self._move(CLOSED, now)
+            return
+        self._calls.append(False)
+
+    def record_failure(self, now: float) -> None:
+        """A call that was allowed failed (5xx, refused, timed out; not a 429)."""
+        if self._state == HALF_OPEN:
+            self._probes_in_flight -= 1
+            self._trip(now)
+            return
+        if self._state == OPEN:
+            return  # a call that started before the breaker opened
+        self._calls.append(True)
+        if len(self._calls) >= self.min_calls and sum(self._calls) / len(self._calls) >= self.failure_ratio:
+            self._trip(now)
+
+    def retry_at(self, now: float) -> float | None:
+        """When an open breaker will let a probe through, or None if it is not open."""
+        return self._opened_at + self.open_ms if self.state(now) == OPEN else None
+
+    def _trip(self, now: float) -> None:
+        self._opened_at = now
+        self._calls.clear()
+        self._move(OPEN, now)
+
+    def _move(self, state: str, now: float) -> None:
+        if state != self._state:
+            self._state = state
+            self.transitions.append((now, state))
+
+
+@dataclass
+class ProviderState:
+    """Routing state of one provider."""
+
+    name: str
+    weight: float = 1.0
+    max_in_flight: int = 32
+    bulk_share: float = 1.0  # share of max_in_flight bulk traffic may use
+    breaker: CircuitBreaker | None = None
+    health: float = 1.0  # EWMA of success (1) and failure (0)
+    in_flight: int = 0
+    bulk_in_flight: int = 0
+    cooling_until: float = 0.0
+    current: float = 0.0  # smooth weighted round-robin state
+    calls: int = 0
+    failures: int = 0
+    throttled: int = 0
+    rejected_full: int = 0
+    stats: dict = field(default_factory=dict)
+
+    def bulk_limit(self) -> int:
+        """In-flight calls bulk traffic may hold (at least one)."""
+        return max(1, int(self.max_in_flight * self.bulk_share))
+
+
+class ProviderRouter:
+    """Picks a provider per attempt: breaker, cool-down and concurrency first, then weight x health."""
+
+    def __init__(self, providers: list[ProviderState], health_alpha: float = 0.1, min_health: float = 0.05) -> None:
+        """``providers`` in preference order (ties in the round-robin go to the earlier one)."""
+        if not providers or len({p.name for p in providers}) != len(providers):
+            raise ValueError("providers need unique names")
+        self.providers = {p.name: p for p in providers}
+        self._order = [p.name for p in providers]
+        self.health_alpha = health_alpha
+        self.min_health = min_health
+
+    def available(self, name: str, now: float, bulk: bool = False) -> bool:
+        """True if ``name`` may take one more call now (no side effects)."""
+        p = self.providers[name]
+        if p.cooling_until > now or p.in_flight >= p.max_in_flight:
+            return False
+        if bulk and p.bulk_in_flight >= p.bulk_limit():
+            return False
+        return p.breaker is None or p.breaker.would_allow(now)
+
+    def acquire(self, now: float, bulk: bool = False, only: str | None = None,
+                exclude: frozenset[str] = frozenset()) -> str | None:
+        """Reserve a slot on the best provider (or on ``only``); None if none can take a call now."""
+        names = [only] if only is not None else [n for n in self._order if n not in exclude]
+        ready = [n for n in names if self.available(n, now, bulk)]
+        if not ready:
+            for n in names:
+                p = self.providers[n]
+                if p.in_flight >= p.max_in_flight or (bulk and p.bulk_in_flight >= p.bulk_limit()):
+                    p.rejected_full += 1
+            return None
+        # Smooth weighted round-robin (nginx): add each effective weight, pick the largest,
+        # subtract the total from the winner. Deterministic and evenly interleaved.
+        eff = {n: self.providers[n].weight * max(self.min_health, self.providers[n].health) for n in ready}
+        total = sum(eff.values())
+        for n in ready:
+            self.providers[n].current += eff[n]
+        best = max(ready, key=lambda n: (self.providers[n].current, -self._order.index(n)))
+        self.providers[best].current -= total
+        p = self.providers[best]
+        if p.breaker is not None and not p.breaker.allow(now):
+            return None  # cannot happen after available(); kept for safety
+        p.in_flight += 1
+        p.calls += 1
+        if bulk:
+            p.bulk_in_flight += 1
+        return best
+
+    def release(self, name: str, now: float, outcome: str, bulk: bool = False,
+                retry_after_ms: float = 0.0) -> None:
+        """Return the slot and learn from the outcome: ``ok``, ``error``, ``ambiguous`` or ``throttled``."""
+        p = self.providers[name]
+        p.in_flight -= 1
+        if bulk:
+            p.bulk_in_flight -= 1
+        a = self.health_alpha
+        if outcome == "ok":
+            p.health += a * (1.0 - p.health)
+            if p.breaker is not None:
+                p.breaker.record_success(now)
+        elif outcome in ("error", "ambiguous"):
+            p.failures += 1
+            p.health -= a * p.health
+            if p.breaker is not None:
+                p.breaker.record_failure(now)
+        elif outcome == "throttled":
+            # Healthy but asking us to slow down: cool off, never charge the breaker.
+            p.throttled += 1
+            p.cooling_until = max(p.cooling_until, now + retry_after_ms)
+            if p.breaker is not None and p.breaker.state(now) == HALF_OPEN:
+                p.breaker.record_success(now)  # the probe reached a live provider
+        else:
+            raise ValueError(f"unknown outcome {outcome!r}")
+
+    def next_change_at(self, now: float) -> float | None:
+        """Earliest future time a provider leaves its cool-down or its breaker half-opens."""
+        times = []
+        for p in self.providers.values():
+            if p.cooling_until > now:
+                times.append(p.cooling_until)
+            if p.breaker is not None:
+                t = p.breaker.retry_at(now)
+                if t is not None:
+                    times.append(t)
+        return min(times) if times else None
+
+    def snapshot(self, now: float) -> dict:
+        """Per provider: state, health, in-flight and counters (JSON-friendly)."""
+        return {n: {
+            "breaker": p.breaker.state(now) if p.breaker is not None else "none",
+            "health": round(p.health, 3),
+            "in_flight": p.in_flight,
+            "calls": p.calls,
+            "failures": p.failures,
+            "throttled": p.throttled,
+        } for n, p in self.providers.items()}
+
+
+class ScriptedProvider(FakeProvider):
+    """A :class:`FakeProvider` that can also answer 429 with a ``Retry-After``."""
+
+    def __init__(self, channel: Channel, clock: Clock, name: str = "") -> None:
+        """Like FakeProvider, with a name for routing."""
+        super().__init__(channel, clock)
+        self.name = name or channel.value
+        self._throttle_next = 0
+        self._retry_after_ms = 1_000
+
+    def throttle_next(self, n: int, retry_after_ms: int = 1_000) -> None:
+        """Make the next ``n`` attempts answer 429 with ``retry_after_ms``."""
+        with self._lock:
+            self._throttle_next += n
+            self._retry_after_ms = retry_after_ms
+
+    def send(self, message: Message) -> str:
+        """429 first if scripted, otherwise the FakeProvider behaviour."""
+        with self._lock:
+            if self._throttle_next:
+                self._throttle_next -= 1
+                self.attempts += 1
+                raise ProviderRateLimited(f"{self.name}: 429 Too Many Requests", self._retry_after_ms)
+        return super().send(message)
+
+
+class RoutedProvider:
+    """Several providers for one channel behind the single ``send`` interface the service expects."""
+
+    def __init__(self, channel: Channel, providers: list[ScriptedProvider], router: ProviderRouter,
+                 clock: Clock) -> None:
+        """``providers`` by name must match the router's providers."""
+        self.channel = channel
+        self.clock = clock
+        self.router = router
+        self.by_name = {p.name: p for p in providers}
+        if set(self.by_name) != set(router.providers):
+            raise ValueError("router and providers disagree")
+        self.routed: dict[str, int] = dict.fromkeys(self.by_name, 0)
+        self.last_provider: str | None = None  # who accepted the last message (for receipts)
+        self._lock = threading.Lock()
+
+    @property
+    def sent(self) -> list[dict]:
+        """Every message any of the providers accepted."""
+        return [s for p in self.by_name.values() for s in p.sent]
+
+    @property
+    def attempts(self) -> int:
+        """Calls made to any of the providers."""
+        return sum(p.attempts for p in self.by_name.values())
+
+    def send(self, message: Message) -> str:
+        """Try providers in routing order until one accepts; return its message id.
+
+        Fails over on definite errors only (5xx before acceptance, 429); a
+        permanent error (invalid number) is raised at once.
+        """
+        tried: set[str] = set()
+        errors: list[str] = []
+        with self._lock:
+            while True:
+                now = self.clock.now_ms()
+                name = self.router.acquire(now, exclude=frozenset(tried))
+                if name is None:
+                    break
+                tried.add(name)
+                try:
+                    message_id = self.by_name[name].send(message)
+                except ProviderRateLimited as err:
+                    self.router.release(name, now, "throttled", retry_after_ms=err.retry_after_ms)
+                    errors.append(str(err))
+                except ProviderError as err:
+                    if err.permanent:  # an invalid number is invalid on every gateway
+                        self.router.release(name, now, "ok")
+                        raise
+                    self.router.release(name, now, "error")
+                    errors.append(f"{name}: {err}")
+                else:
+                    self.router.release(name, now, "ok")
+                    self.routed[name] += 1
+                    self.last_provider = name
+                    return message_id
+        raise ProviderError("no provider accepted: " + ("; ".join(errors) or "all unavailable"))

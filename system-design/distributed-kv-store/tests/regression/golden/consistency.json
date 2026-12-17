@@ -1,0 +1,220 @@
+{
+  "key": "user:42",
+  "n": 3,
+  "one_replica_down": {
+    "down": "c",
+    "results": [
+      {
+        "level": "one",
+        "read": {
+          "detail": "1 replies",
+          "ok": true
+        },
+        "write": {
+          "detail": "3 acks (2 home, 1 hinted)",
+          "ok": true
+        }
+      },
+      {
+        "level": "quorum",
+        "read": {
+          "detail": "2 replies",
+          "ok": true
+        },
+        "write": {
+          "detail": "3 acks (2 home, 1 hinted)",
+          "ok": true
+        }
+      },
+      {
+        "level": "all",
+        "read": {
+          "detail": "read quorum not met: needed 3, got 2",
+          "ok": false
+        },
+        "write": {
+          "detail": "3 acks (2 home, 1 hinted)",
+          "ok": true
+        }
+      }
+    ]
+  },
+  "preference_list": [
+    "d",
+    "c",
+    "b"
+  ],
+  "stale_read_grid": [
+    {
+      "r": 1,
+      "r_plus_w_gt_n": false,
+      "read": "one",
+      "read_asked": [
+        "d"
+      ],
+      "read_values": [
+        "v1"
+      ],
+      "stale": true,
+      "w": 1,
+      "write": "one",
+      "write_landed_on": [
+        "b"
+      ]
+    },
+    {
+      "r": 2,
+      "r_plus_w_gt_n": false,
+      "read": "quorum",
+      "read_asked": [
+        "d",
+        "c"
+      ],
+      "read_values": [
+        "v1"
+      ],
+      "stale": true,
+      "w": 1,
+      "write": "one",
+      "write_landed_on": [
+        "b"
+      ]
+    },
+    {
+      "r": 3,
+      "r_plus_w_gt_n": true,
+      "read": "all",
+      "read_asked": [
+        "d",
+        "c",
+        "b"
+      ],
+      "read_values": [
+        "v2"
+      ],
+      "stale": false,
+      "w": 1,
+      "write": "one",
+      "write_landed_on": [
+        "b"
+      ]
+    },
+    {
+      "r": 1,
+      "r_plus_w_gt_n": false,
+      "read": "one",
+      "read_asked": [
+        "d"
+      ],
+      "read_values": [
+        "v1"
+      ],
+      "stale": true,
+      "w": 2,
+      "write": "quorum",
+      "write_landed_on": [
+        "b",
+        "c"
+      ]
+    },
+    {
+      "r": 2,
+      "r_plus_w_gt_n": true,
+      "read": "quorum",
+      "read_asked": [
+        "d",
+        "c"
+      ],
+      "read_values": [
+        "v2"
+      ],
+      "stale": false,
+      "w": 2,
+      "write": "quorum",
+      "write_landed_on": [
+        "b",
+        "c"
+      ]
+    },
+    {
+      "r": 3,
+      "r_plus_w_gt_n": true,
+      "read": "all",
+      "read_asked": [
+        "d",
+        "c",
+        "b"
+      ],
+      "read_values": [
+        "v2"
+      ],
+      "stale": false,
+      "w": 2,
+      "write": "quorum",
+      "write_landed_on": [
+        "b",
+        "c"
+      ]
+    },
+    {
+      "r": 1,
+      "r_plus_w_gt_n": true,
+      "read": "one",
+      "read_asked": [
+        "d"
+      ],
+      "read_values": [
+        "v2"
+      ],
+      "stale": false,
+      "w": 3,
+      "write": "all",
+      "write_landed_on": [
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
+      "r": 2,
+      "r_plus_w_gt_n": true,
+      "read": "quorum",
+      "read_asked": [
+        "d",
+        "c"
+      ],
+      "read_values": [
+        "v2"
+      ],
+      "stale": false,
+      "w": 3,
+      "write": "all",
+      "write_landed_on": [
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
+      "r": 3,
+      "r_plus_w_gt_n": true,
+      "read": "all",
+      "read_asked": [
+        "d",
+        "c",
+        "b"
+      ],
+      "read_values": [
+        "v2"
+      ],
+      "stale": false,
+      "w": 3,
+      "write": "all",
+      "write_landed_on": [
+        "b",
+        "c",
+        "d"
+      ]
+    }
+  ]
+}

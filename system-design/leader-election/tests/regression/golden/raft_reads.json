@@ -1,0 +1,79 @@
+{
+  "rows": [
+    {
+      "error": "",
+      "latest_committed": "2",
+      "mode": "follower",
+      "node": 5,
+      "situation": "follower cut off, majority wrote x=2",
+      "stale": true,
+      "tick": 40,
+      "value": "1"
+    },
+    {
+      "error": "",
+      "latest_committed": "2",
+      "mode": "linearizable",
+      "node": 4,
+      "situation": "follower cut off, majority wrote x=2",
+      "stale": false,
+      "tick": 45,
+      "value": "2"
+    },
+    {
+      "error": "",
+      "latest_committed": "2",
+      "mode": "leader-local",
+      "node": 4,
+      "situation": "old leader cut off, unaware (no CheckQuorum); new leader wrote x=2",
+      "stale": true,
+      "tick": 235,
+      "value": "1"
+    },
+    {
+      "error": "election: leader lease expired",
+      "latest_committed": "2",
+      "mode": "lease",
+      "node": 4,
+      "situation": "old leader cut off, unaware (no CheckQuorum); new leader wrote x=2",
+      "stale": false,
+      "tick": 235,
+      "value": ""
+    },
+    {
+      "error": "election: read timed out",
+      "latest_committed": "2",
+      "mode": "linearizable",
+      "node": 4,
+      "situation": "old leader cut off, unaware (no CheckQuorum); new leader wrote x=2",
+      "stale": false,
+      "tick": 335,
+      "value": ""
+    },
+    {
+      "error": "",
+      "latest_committed": "2",
+      "mode": "lease",
+      "node": 4,
+      "situation": "lease race without PreVote: follower 5 elected while the old leader's lease runs",
+      "stale": true,
+      "tick": 83,
+      "value": "1"
+    },
+    {
+      "error": "",
+      "latest_committed": "1",
+      "mode": "lease",
+      "node": 4,
+      "situation": "lease race with PreVote: the same timing, voters refuse while they hear the old leader",
+      "stale": false,
+      "tick": 87,
+      "value": "1"
+    }
+  ],
+  "stale_answers_by_mode": {
+    "follower": 1,
+    "leader-local": 1,
+    "lease": 1
+  }
+}

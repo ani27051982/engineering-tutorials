@@ -72,6 +72,11 @@ public final class CommandHandler {
                 throw new ConcurrencyException(command.accountId(), command.expectedVersion(), account.version());
             }
             List<AccountEvent> decided = decide(account, command);
+            if (decided.isEmpty()) {
+                // An idempotent repeat (a transfer step already applied): nothing to
+                // write, and the caller learns the current version.
+                return new CommandResult(account.id(), account.version(), List.of(), attempt);
+            }
             try {
                 List<StoredEvent> stored = repository.save(account, decided);
                 return new CommandResult(account.id(), account.version(), stored, attempt);
@@ -95,6 +100,10 @@ public final class CommandHandler {
             case Command.OpenAccount c -> account.open(c.owner());
             case Command.Deposit c -> account.deposit(c.amountCents());
             case Command.Withdraw c -> account.withdraw(c.amountCents());
+            case Command.DebitForTransfer c -> account.debitForTransfer(c.transferId(), c.toAccountId(), c.amountCents());
+            case Command.CreditForTransfer c -> account.creditForTransfer(c.transferId(), c.fromAccountId(),
+                    c.amountCents());
+            case Command.RefundTransfer c -> account.refundTransfer(c.transferId(), c.amountCents());
         };
     }
 }

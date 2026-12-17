@@ -1,0 +1,58 @@
+{
+  "crash_b_rf1": {
+    "copies_streamed": 0,
+    "failovers_before_detection": 0,
+    "keys_under_replicated": 462,
+    "keys_under_replicated_after_stream": 462,
+    "reads_missing_after_removal": 462,
+    "reads_missing_before_detection": 462
+  },
+  "crash_b_rf2": {
+    "copies_streamed": 902,
+    "failovers_before_detection": 462,
+    "keys_under_replicated": 902,
+    "keys_under_replicated_after_stream": 0,
+    "reads_missing_after_removal": 0,
+    "reads_missing_before_detection": 0
+  },
+  "graceful_leave_b": {
+    "copies_streamed": 902,
+    "keys_under_replicated": 0,
+    "reads_missing_after": 0,
+    "reads_missing_during": 0
+  },
+  "join_reads_before_streaming": {
+    "reads_missing": 375,
+    "reads_missing_after_stream": 0,
+    "reads_wrong": 0
+  },
+  "join_with_streaming": {
+    "copies_streamed": 700,
+    "keys_e_now_serves": 783,
+    "reads_missing": 0,
+    "reads_wrong": 0,
+    "stale_copies_cleaned_up": 783,
+    "version_active": 3,
+    "version_joining": 2,
+    "writes_during_join": 200
+  },
+  "keys": 2000,
+  "nodes": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "stale_client_with_version_check": {
+    "lost_updates": 0,
+    "reads_missing": 0,
+    "redirects": 1,
+    "stale_client_version_after": 3
+  },
+  "stale_client_without_version_check": {
+    "lost_updates": 375,
+    "reads_missing": 0,
+    "redirects": 0,
+    "stale_client_version_after": 1
+  }
+}

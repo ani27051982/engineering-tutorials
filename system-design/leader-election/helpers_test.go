@@ -5,6 +5,7 @@
 package election
 
 import (
+	"math/rand/v2"
 	"testing"
 	"time"
 )
@@ -48,3 +49,5 @@ func assertElectionSafety(t *testing.T, c *Cluster) {
 		}
 	}
 }
+
+func newTestRand(seed uint64) *rand.Rand { return rand.New(rand.NewPCG(seed, 99)) }

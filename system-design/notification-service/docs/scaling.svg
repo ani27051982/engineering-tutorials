@@ -1,0 +1,385 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1290" viewBox="0 0 1800 1290" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Notification service at scale: lanes, failover, exactly-once, fan-out">
+<title>Notification service at scale: lanes, failover, exactly-once, fan-out</title>
+<rect x="0" y="0" width="1800" height="1290" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Notification service at scale: lanes, failover, exactly-once, fan-out</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Numbers read from notification-service/tests/regression/golden/: the virtual-clock load test (make load-test), seeded, the same on every machine.</text>
+<rect x="20" y="140" width="870" height="510" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. OTPs during a 1M-user campaign and an SMS outage (load_simulation.json)</text>
+<text x="40" y="191" font-size="16" fill="#4b5563" xml:space="preserve">50 OTP/s + 150 order updates/s for 120 s; campaign from 10 s; sms-a down 20 to 60 s</text>
+<text x="40" y="217" font-size="16" fill="#4b5563" xml:space="preserve">OTP p99, accept to provider acceptance (log scale). Virtual clock, seeded.</text>
+<polyline points="330,248 330,560" fill="none" stroke="#646e7d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="330" y="580.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">100 ms</text>
+<polyline points="506.7,248 506.7,560" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="506.7" y="580.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">1 s</text>
+<polyline points="683.3,248 683.3,560" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="683.3" y="580.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
+<polyline points="860,248 860,560" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="860" y="580.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">100 s</text>
+<text x="40" y="274" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1. one FIFO, shared workers</text>
+<text x="62" y="296" font-size="15" fill="#4b5563" xml:space="preserve">1 provider per channel</text>
+<rect x="330" y="262" width="477.4" height="26" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="799.4" y="279" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">50.4 s</text>
+<text x="338" y="307" font-size="14" fill="#4b5563" xml:space="preserve">campaign 33.6 s, prov. err 15.9%, dups 0, order viol. 294</text>
+<text x="40" y="356" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">2. priority lanes, a pool</text>
+<text x="62" y="378" font-size="15" fill="#4b5563" xml:space="preserve">per channel, 1 provider</text>
+<rect x="330" y="344" width="464" height="26" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="786" y="361" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">42.3 s</text>
+<text x="338" y="389" font-size="14" fill="#4b5563" xml:space="preserve">campaign 50.2 s, prov. err 0.7%, dups 0, order viol. 0</text>
+<text x="40" y="438" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">3. + 2 providers, failover</text>
+<text x="62" y="460" font-size="15" fill="#4b5563" xml:space="preserve">no circuit breakers</text>
+<rect x="330" y="426" width="151.2" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="489.2" y="443" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">717 ms</text>
+<text x="338" y="471" font-size="14" fill="#4b5563" xml:space="preserve">campaign 50.3 s, prov. err 1.6%, dups 0, order viol. 0</text>
+<text x="40" y="520" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4. + circuit breakers</text>
+<text x="62" y="542" font-size="15" fill="#4b5563" xml:space="preserve">(the full design)</text>
+<rect x="330" y="508" width="104.2" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="442.2" y="525" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">389 ms</text>
+<text x="338" y="553" font-size="14" fill="#4b5563" xml:space="preserve">campaign 50.3 s, prov. err 0.6%, dups 0, order viol. 0</text>
+<text x="40" y="610" font-size="15" fill="#4b5563" xml:space="preserve">Full design: 980,000 campaign pushes at 19,471/s (target 20,000/s), OTP p99 389 ms,</text>
+<text x="40" y="634" font-size="15" fill="#4b5563" xml:space="preserve">zero duplicates and zero ordering violations. One FIFO puts OTPs behind campaign batches.</text>
+<rect x="910" y="140" width="870" height="510" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">2. SMS calls per 2 s window while sms-a is down (load_simulation.json)</text>
+<text x="930" y="191" font-size="16" fill="#4b5563" xml:space="preserve">Up: accepted by sms-a (blue) and sms-b (green). Down: failed calls to sms-a, each</text>
+<text x="930" y="215" font-size="16" fill="#4b5563" xml:space="preserve">one a 500 ms connect timeout some OTP waited out before failing over.</text>
+<text x="960" y="247" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">without breakers: 284 failed calls to sms-a during the outage, OTP p99 717 ms</text>
+<rect x="961" y="317" width="11.2" height="48" rx="1" fill="#2563eb"/>
+<rect x="961" y="301.2" width="11.2" height="15.8" rx="1" fill="#059669"/>
+<rect x="974.2" y="313.2" width="11.2" height="51.8" rx="1" fill="#2563eb"/>
+<rect x="974.2" y="296" width="11.2" height="17.2" rx="1" fill="#059669"/>
+<rect x="987.3" y="312.5" width="11.2" height="52.5" rx="1" fill="#2563eb"/>
+<rect x="987.3" y="295.2" width="11.2" height="17.2" rx="1" fill="#059669"/>
+<rect x="1000.5" y="316.2" width="11.2" height="48.8" rx="1" fill="#2563eb"/>
+<rect x="1000.5" y="300.5" width="11.2" height="15.8" rx="1" fill="#059669"/>
+<rect x="1013.7" y="303.5" width="11.2" height="61.5" rx="1" fill="#2563eb"/>
+<rect x="1013.7" y="282.5" width="11.2" height="21" rx="1" fill="#059669"/>
+<rect x="1026.8" y="310.2" width="11.2" height="54.8" rx="1" fill="#2563eb"/>
+<rect x="1026.8" y="292.2" width="11.2" height="18" rx="1" fill="#059669"/>
+<rect x="1040" y="312.5" width="11.2" height="52.5" rx="1" fill="#2563eb"/>
+<rect x="1040" y="294.5" width="11.2" height="18" rx="1" fill="#059669"/>
+<rect x="1053.2" y="317" width="11.2" height="48" rx="1" fill="#2563eb"/>
+<rect x="1053.2" y="301.2" width="11.2" height="15.8" rx="1" fill="#059669"/>
+<rect x="1066.3" y="311" width="11.2" height="54" rx="1" fill="#2563eb"/>
+<rect x="1066.3" y="292.2" width="11.2" height="18.8" rx="1" fill="#059669"/>
+<rect x="1079.5" y="306.5" width="11.2" height="58.5" rx="1" fill="#2563eb"/>
+<rect x="1079.5" y="286.2" width="11.2" height="20.2" rx="1" fill="#059669"/>
+<rect x="1079.5" y="365" width="11.2" height="0.8" rx="1" fill="#dc2626"/>
+<rect x="1092.7" y="362" width="11.2" height="3" rx="1" fill="#2563eb"/>
+<rect x="1092.7" y="293" width="11.2" height="69" rx="1" fill="#059669"/>
+<rect x="1092.7" y="365" width="11.2" height="27" rx="1" fill="#dc2626"/>
+<rect x="1105.8" y="302" width="11.2" height="63" rx="1" fill="#059669"/>
+<rect x="1105.8" y="365" width="11.2" height="9" rx="1" fill="#dc2626"/>
+<rect x="1119" y="301.2" width="11.2" height="63.8" rx="1" fill="#059669"/>
+<rect x="1119" y="365" width="11.2" height="9" rx="1" fill="#dc2626"/>
+<rect x="1132.2" y="297.5" width="11.2" height="67.5" rx="1" fill="#059669"/>
+<rect x="1132.2" y="365" width="11.2" height="8.2" rx="1" fill="#dc2626"/>
+<rect x="1145.3" y="296.8" width="11.2" height="68.2" rx="1" fill="#059669"/>
+<rect x="1145.3" y="365" width="11.2" height="9" rx="1" fill="#dc2626"/>
+<rect x="1158.5" y="292.2" width="11.2" height="72.8" rx="1" fill="#059669"/>
+<rect x="1158.5" y="365" width="11.2" height="8.2" rx="1" fill="#dc2626"/>
+<rect x="1171.7" y="298.2" width="11.2" height="66.8" rx="1" fill="#059669"/>
+<rect x="1171.7" y="365" width="11.2" height="9.8" rx="1" fill="#dc2626"/>
+<rect x="1184.8" y="287.8" width="11.2" height="77.2" rx="1" fill="#059669"/>
+<rect x="1184.8" y="365" width="11.2" height="10.5" rx="1" fill="#dc2626"/>
+<rect x="1198" y="288.5" width="11.2" height="76.5" rx="1" fill="#059669"/>
+<rect x="1198" y="365" width="11.2" height="9.8" rx="1" fill="#dc2626"/>
+<rect x="1211.2" y="299.8" width="11.2" height="65.2" rx="1" fill="#059669"/>
+<rect x="1211.2" y="365" width="11.2" height="9.8" rx="1" fill="#dc2626"/>
+<rect x="1224.3" y="282.5" width="11.2" height="82.5" rx="1" fill="#059669"/>
+<rect x="1224.3" y="365" width="11.2" height="9.8" rx="1" fill="#dc2626"/>
+<rect x="1237.5" y="267.5" width="11.2" height="97.5" rx="1" fill="#059669"/>
+<rect x="1237.5" y="365" width="11.2" height="13.5" rx="1" fill="#dc2626"/>
+<rect x="1250.7" y="292.2" width="11.2" height="72.8" rx="1" fill="#059669"/>
+<rect x="1250.7" y="365" width="11.2" height="10.5" rx="1" fill="#dc2626"/>
+<rect x="1263.8" y="291.5" width="11.2" height="73.5" rx="1" fill="#059669"/>
+<rect x="1263.8" y="365" width="11.2" height="9" rx="1" fill="#dc2626"/>
+<rect x="1277" y="291.5" width="11.2" height="73.5" rx="1" fill="#059669"/>
+<rect x="1277" y="365" width="11.2" height="10.5" rx="1" fill="#dc2626"/>
+<rect x="1290.2" y="290" width="11.2" height="75" rx="1" fill="#059669"/>
+<rect x="1290.2" y="365" width="11.2" height="9.8" rx="1" fill="#dc2626"/>
+<rect x="1303.3" y="281" width="11.2" height="84" rx="1" fill="#059669"/>
+<rect x="1303.3" y="365" width="11.2" height="10.5" rx="1" fill="#dc2626"/>
+<rect x="1316.5" y="291.5" width="11.2" height="73.5" rx="1" fill="#059669"/>
+<rect x="1316.5" y="365" width="11.2" height="9.8" rx="1" fill="#dc2626"/>
+<rect x="1329.7" y="289.2" width="11.2" height="75.8" rx="1" fill="#059669"/>
+<rect x="1329.7" y="365" width="11.2" height="10.5" rx="1" fill="#dc2626"/>
+<rect x="1342.8" y="288.5" width="11.2" height="76.5" rx="1" fill="#059669"/>
+<rect x="1342.8" y="365" width="11.2" height="9" rx="1" fill="#dc2626"/>
+<rect x="1356" y="327.5" width="11.2" height="37.5" rx="1" fill="#2563eb"/>
+<rect x="1356" y="287.8" width="11.2" height="39.8" rx="1" fill="#059669"/>
+<rect x="1356" y="365" width="11.2" height="3" rx="1" fill="#dc2626"/>
+<rect x="1369.2" y="312.5" width="11.2" height="52.5" rx="1" fill="#2563eb"/>
+<rect x="1369.2" y="296" width="11.2" height="16.5" rx="1" fill="#059669"/>
+<rect x="1369.2" y="365" width="11.2" height="0.8" rx="1" fill="#dc2626"/>
+<rect x="1382.3" y="305.8" width="11.2" height="59.2" rx="1" fill="#2563eb"/>
+<rect x="1382.3" y="287" width="11.2" height="18.8" rx="1" fill="#059669"/>
+<rect x="1395.5" y="309.5" width="11.2" height="55.5" rx="1" fill="#2563eb"/>
+<rect x="1395.5" y="290.8" width="11.2" height="18.8" rx="1" fill="#059669"/>
+<rect x="1408.7" y="317.8" width="11.2" height="47.2" rx="1" fill="#2563eb"/>
+<rect x="1408.7" y="301.2" width="11.2" height="16.5" rx="1" fill="#059669"/>
+<rect x="1421.8" y="302.8" width="11.2" height="62.2" rx="1" fill="#2563eb"/>
+<rect x="1421.8" y="282.5" width="11.2" height="20.2" rx="1" fill="#059669"/>
+<rect x="1435" y="310.2" width="11.2" height="54.8" rx="1" fill="#2563eb"/>
+<rect x="1435" y="292.2" width="11.2" height="18" rx="1" fill="#059669"/>
+<rect x="1448.2" y="311.8" width="11.2" height="53.2" rx="1" fill="#2563eb"/>
+<rect x="1448.2" y="293.8" width="11.2" height="18" rx="1" fill="#059669"/>
+<rect x="1461.3" y="303.5" width="11.2" height="61.5" rx="1" fill="#2563eb"/>
+<rect x="1461.3" y="283.2" width="11.2" height="20.2" rx="1" fill="#059669"/>
+<rect x="1474.5" y="306.5" width="11.2" height="58.5" rx="1" fill="#2563eb"/>
+<rect x="1474.5" y="286.2" width="11.2" height="20.2" rx="1" fill="#059669"/>
+<rect x="1474.5" y="365" width="11.2" height="0.8" rx="1" fill="#dc2626"/>
+<rect x="1487.7" y="313.2" width="11.2" height="51.8" rx="1" fill="#2563eb"/>
+<rect x="1487.7" y="296" width="11.2" height="17.2" rx="1" fill="#059669"/>
+<rect x="1500.8" y="302" width="11.2" height="63" rx="1" fill="#2563eb"/>
+<rect x="1500.8" y="280.2" width="11.2" height="21.8" rx="1" fill="#059669"/>
+<rect x="1514" y="304.2" width="11.2" height="60.8" rx="1" fill="#2563eb"/>
+<rect x="1514" y="284.8" width="11.2" height="19.5" rx="1" fill="#059669"/>
+<rect x="1527.2" y="317.8" width="11.2" height="47.2" rx="1" fill="#2563eb"/>
+<rect x="1527.2" y="301.2" width="11.2" height="16.5" rx="1" fill="#059669"/>
+<rect x="1540.3" y="314.8" width="11.2" height="50.2" rx="1" fill="#2563eb"/>
+<rect x="1540.3" y="298.2" width="11.2" height="16.5" rx="1" fill="#059669"/>
+<rect x="1553.5" y="307.2" width="11.2" height="57.8" rx="1" fill="#2563eb"/>
+<rect x="1553.5" y="285.5" width="11.2" height="21.8" rx="1" fill="#059669"/>
+<rect x="1553.5" y="365" width="11.2" height="0.8" rx="1" fill="#dc2626"/>
+<rect x="1566.7" y="309.5" width="11.2" height="55.5" rx="1" fill="#2563eb"/>
+<rect x="1566.7" y="291.5" width="11.2" height="18" rx="1" fill="#059669"/>
+<rect x="1566.7" y="365" width="11.2" height="0.8" rx="1" fill="#dc2626"/>
+<rect x="1579.8" y="313.2" width="11.2" height="51.8" rx="1" fill="#2563eb"/>
+<rect x="1579.8" y="297.5" width="11.2" height="15.8" rx="1" fill="#059669"/>
+<rect x="1593" y="298.2" width="11.2" height="66.8" rx="1" fill="#2563eb"/>
+<rect x="1593" y="275" width="11.2" height="23.2" rx="1" fill="#059669"/>
+<rect x="1606.2" y="305.8" width="11.2" height="59.2" rx="1" fill="#2563eb"/>
+<rect x="1606.2" y="285.5" width="11.2" height="20.2" rx="1" fill="#059669"/>
+<rect x="1619.3" y="297.5" width="11.2" height="67.5" rx="1" fill="#2563eb"/>
+<rect x="1619.3" y="275" width="11.2" height="22.5" rx="1" fill="#059669"/>
+<rect x="1619.3" y="365" width="11.2" height="0.8" rx="1" fill="#dc2626"/>
+<rect x="1632.5" y="307.2" width="11.2" height="57.8" rx="1" fill="#2563eb"/>
+<rect x="1632.5" y="287.8" width="11.2" height="19.5" rx="1" fill="#059669"/>
+<rect x="1645.7" y="308.8" width="11.2" height="56.2" rx="1" fill="#2563eb"/>
+<rect x="1645.7" y="290.8" width="11.2" height="18" rx="1" fill="#059669"/>
+<rect x="1658.8" y="307.2" width="11.2" height="57.8" rx="1" fill="#2563eb"/>
+<rect x="1658.8" y="287.8" width="11.2" height="19.5" rx="1" fill="#059669"/>
+<rect x="1672" y="326" width="11.2" height="39" rx="1" fill="#2563eb"/>
+<rect x="1672" y="312.5" width="11.2" height="13.5" rx="1" fill="#059669"/>
+<rect x="1685.2" y="312.5" width="11.2" height="52.5" rx="1" fill="#2563eb"/>
+<rect x="1685.2" y="293" width="11.2" height="19.5" rx="1" fill="#059669"/>
+<rect x="1685.2" y="365" width="11.2" height="3" rx="1" fill="#dc2626"/>
+<rect x="1698.3" y="320.8" width="11.2" height="44.2" rx="1" fill="#2563eb"/>
+<rect x="1698.3" y="304.2" width="11.2" height="16.5" rx="1" fill="#059669"/>
+<rect x="1711.5" y="308" width="11.2" height="57" rx="1" fill="#2563eb"/>
+<rect x="1711.5" y="289.2" width="11.2" height="18.8" rx="1" fill="#059669"/>
+<rect x="1724.7" y="313.2" width="11.2" height="51.8" rx="1" fill="#2563eb"/>
+<rect x="1724.7" y="295.2" width="11.2" height="18" rx="1" fill="#059669"/>
+<rect x="1737.8" y="310.2" width="11.2" height="54.8" rx="1" fill="#2563eb"/>
+<rect x="1737.8" y="293" width="11.2" height="17.2" rx="1" fill="#059669"/>
+<polyline points="960,365 1750,365" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1091.7,261 1091.7,401" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1355,261 1355,401" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="960" y="447" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">with circuit breakers: 26 failed calls to sms-a during the outage, OTP p99 389 ms</text>
+<rect x="961" y="517" width="11.2" height="48" rx="1" fill="#2563eb"/>
+<rect x="961" y="501.2" width="11.2" height="15.8" rx="1" fill="#059669"/>
+<rect x="974.2" y="513.2" width="11.2" height="51.8" rx="1" fill="#2563eb"/>
+<rect x="974.2" y="496" width="11.2" height="17.2" rx="1" fill="#059669"/>
+<rect x="987.3" y="512.5" width="11.2" height="52.5" rx="1" fill="#2563eb"/>
+<rect x="987.3" y="495.2" width="11.2" height="17.2" rx="1" fill="#059669"/>
+<rect x="1000.5" y="516.2" width="11.2" height="48.8" rx="1" fill="#2563eb"/>
+<rect x="1000.5" y="500.5" width="11.2" height="15.8" rx="1" fill="#059669"/>
+<rect x="1013.7" y="503.5" width="11.2" height="61.5" rx="1" fill="#2563eb"/>
+<rect x="1013.7" y="482.5" width="11.2" height="21" rx="1" fill="#059669"/>
+<rect x="1026.8" y="510.2" width="11.2" height="54.8" rx="1" fill="#2563eb"/>
+<rect x="1026.8" y="492.2" width="11.2" height="18" rx="1" fill="#059669"/>
+<rect x="1040" y="512.5" width="11.2" height="52.5" rx="1" fill="#2563eb"/>
+<rect x="1040" y="494.5" width="11.2" height="18" rx="1" fill="#059669"/>
+<rect x="1053.2" y="517" width="11.2" height="48" rx="1" fill="#2563eb"/>
+<rect x="1053.2" y="501.2" width="11.2" height="15.8" rx="1" fill="#059669"/>
+<rect x="1066.3" y="511" width="11.2" height="54" rx="1" fill="#2563eb"/>
+<rect x="1066.3" y="492.2" width="11.2" height="18.8" rx="1" fill="#059669"/>
+<rect x="1079.5" y="506.5" width="11.2" height="58.5" rx="1" fill="#2563eb"/>
+<rect x="1079.5" y="486.2" width="11.2" height="20.2" rx="1" fill="#059669"/>
+<rect x="1079.5" y="565" width="11.2" height="0.8" rx="1" fill="#dc2626"/>
+<rect x="1092.7" y="562" width="11.2" height="3" rx="1" fill="#2563eb"/>
+<rect x="1092.7" y="492.2" width="11.2" height="69.8" rx="1" fill="#059669"/>
+<rect x="1092.7" y="565" width="11.2" height="17.2" rx="1" fill="#dc2626"/>
+<rect x="1105.8" y="502" width="11.2" height="63" rx="1" fill="#059669"/>
+<rect x="1119" y="498.2" width="11.2" height="66.8" rx="1" fill="#059669"/>
+<rect x="1132.2" y="499.8" width="11.2" height="65.2" rx="1" fill="#059669"/>
+<rect x="1145.3" y="494.5" width="11.2" height="70.5" rx="1" fill="#059669"/>
+<rect x="1158.5" y="492.2" width="11.2" height="72.8" rx="1" fill="#059669"/>
+<rect x="1158.5" y="565" width="11.2" height="0.8" rx="1" fill="#dc2626"/>
+<rect x="1171.7" y="499" width="11.2" height="66" rx="1" fill="#059669"/>
+<rect x="1184.8" y="488.5" width="11.2" height="76.5" rx="1" fill="#059669"/>
+<rect x="1198" y="485.5" width="11.2" height="79.5" rx="1" fill="#059669"/>
+<rect x="1211.2" y="501.2" width="11.2" height="63.8" rx="1" fill="#059669"/>
+<rect x="1224.3" y="483.2" width="11.2" height="81.8" rx="1" fill="#059669"/>
+<rect x="1224.3" y="565" width="11.2" height="0.8" rx="1" fill="#dc2626"/>
+<rect x="1237.5" y="467.5" width="11.2" height="97.5" rx="1" fill="#059669"/>
+<rect x="1250.7" y="492.2" width="11.2" height="72.8" rx="1" fill="#059669"/>
+<rect x="1263.8" y="491.5" width="11.2" height="73.5" rx="1" fill="#059669"/>
+<rect x="1277" y="491.5" width="11.2" height="73.5" rx="1" fill="#059669"/>
+<rect x="1290.2" y="489.2" width="11.2" height="75.8" rx="1" fill="#059669"/>
+<rect x="1303.3" y="480.2" width="11.2" height="84.8" rx="1" fill="#059669"/>
+<rect x="1303.3" y="565" width="11.2" height="0.8" rx="1" fill="#dc2626"/>
+<rect x="1316.5" y="492.2" width="11.2" height="72.8" rx="1" fill="#059669"/>
+<rect x="1329.7" y="490.8" width="11.2" height="74.2" rx="1" fill="#059669"/>
+<rect x="1342.8" y="487" width="11.2" height="78" rx="1" fill="#059669"/>
+<rect x="1356" y="493" width="11.2" height="72" rx="1" fill="#059669"/>
+<rect x="1369.2" y="546.2" width="11.2" height="18.8" rx="1" fill="#2563eb"/>
+<rect x="1369.2" y="497.5" width="11.2" height="48.8" rx="1" fill="#059669"/>
+<rect x="1382.3" y="505" width="11.2" height="60" rx="1" fill="#2563eb"/>
+<rect x="1382.3" y="484" width="11.2" height="21" rx="1" fill="#059669"/>
+<rect x="1382.3" y="565" width="11.2" height="0.8" rx="1" fill="#dc2626"/>
+<rect x="1395.5" y="509.5" width="11.2" height="55.5" rx="1" fill="#2563eb"/>
+<rect x="1395.5" y="491.5" width="11.2" height="18" rx="1" fill="#059669"/>
+<rect x="1408.7" y="516.2" width="11.2" height="48.8" rx="1" fill="#2563eb"/>
+<rect x="1408.7" y="499.8" width="11.2" height="16.5" rx="1" fill="#059669"/>
+<rect x="1421.8" y="502.8" width="11.2" height="62.2" rx="1" fill="#2563eb"/>
+<rect x="1421.8" y="482.5" width="11.2" height="20.2" rx="1" fill="#059669"/>
+<rect x="1435" y="511" width="11.2" height="54" rx="1" fill="#2563eb"/>
+<rect x="1435" y="492.2" width="11.2" height="18.8" rx="1" fill="#059669"/>
+<rect x="1448.2" y="511.8" width="11.2" height="53.2" rx="1" fill="#2563eb"/>
+<rect x="1448.2" y="493.8" width="11.2" height="18" rx="1" fill="#059669"/>
+<rect x="1461.3" y="504.2" width="11.2" height="60.8" rx="1" fill="#2563eb"/>
+<rect x="1461.3" y="484.8" width="11.2" height="19.5" rx="1" fill="#059669"/>
+<rect x="1474.5" y="505" width="11.2" height="60" rx="1" fill="#2563eb"/>
+<rect x="1474.5" y="484.8" width="11.2" height="20.2" rx="1" fill="#059669"/>
+<rect x="1487.7" y="514.8" width="11.2" height="50.2" rx="1" fill="#2563eb"/>
+<rect x="1487.7" y="496" width="11.2" height="18.8" rx="1" fill="#059669"/>
+<rect x="1487.7" y="565" width="11.2" height="0.8" rx="1" fill="#dc2626"/>
+<rect x="1500.8" y="502.8" width="11.2" height="62.2" rx="1" fill="#2563eb"/>
+<rect x="1500.8" y="481.8" width="11.2" height="21" rx="1" fill="#059669"/>
+<rect x="1514" y="504.2" width="11.2" height="60.8" rx="1" fill="#2563eb"/>
+<rect x="1514" y="485.5" width="11.2" height="18.8" rx="1" fill="#059669"/>
+<rect x="1527.2" y="517.8" width="11.2" height="47.2" rx="1" fill="#2563eb"/>
+<rect x="1527.2" y="501.2" width="11.2" height="16.5" rx="1" fill="#059669"/>
+<rect x="1540.3" y="513.2" width="11.2" height="51.8" rx="1" fill="#2563eb"/>
+<rect x="1540.3" y="496" width="11.2" height="17.2" rx="1" fill="#059669"/>
+<rect x="1553.5" y="503.5" width="11.2" height="61.5" rx="1" fill="#2563eb"/>
+<rect x="1553.5" y="484" width="11.2" height="19.5" rx="1" fill="#059669"/>
+<rect x="1566.7" y="511.8" width="11.2" height="53.2" rx="1" fill="#2563eb"/>
+<rect x="1566.7" y="493" width="11.2" height="18.8" rx="1" fill="#059669"/>
+<rect x="1566.7" y="565" width="11.2" height="0.8" rx="1" fill="#dc2626"/>
+<rect x="1579.8" y="517.8" width="11.2" height="47.2" rx="1" fill="#2563eb"/>
+<rect x="1579.8" y="500.5" width="11.2" height="17.2" rx="1" fill="#059669"/>
+<rect x="1579.8" y="565" width="11.2" height="0.8" rx="1" fill="#dc2626"/>
+<rect x="1593" y="495.2" width="11.2" height="69.8" rx="1" fill="#2563eb"/>
+<rect x="1593" y="472" width="11.2" height="23.2" rx="1" fill="#059669"/>
+<rect x="1606.2" y="505.8" width="11.2" height="59.2" rx="1" fill="#2563eb"/>
+<rect x="1606.2" y="486.2" width="11.2" height="19.5" rx="1" fill="#059669"/>
+<rect x="1619.3" y="498.2" width="11.2" height="66.8" rx="1" fill="#2563eb"/>
+<rect x="1619.3" y="475.8" width="11.2" height="22.5" rx="1" fill="#059669"/>
+<rect x="1632.5" y="507.2" width="11.2" height="57.8" rx="1" fill="#2563eb"/>
+<rect x="1632.5" y="487.8" width="11.2" height="19.5" rx="1" fill="#059669"/>
+<rect x="1632.5" y="565" width="11.2" height="0.8" rx="1" fill="#dc2626"/>
+<rect x="1645.7" y="508" width="11.2" height="57" rx="1" fill="#2563eb"/>
+<rect x="1645.7" y="489.2" width="11.2" height="18.8" rx="1" fill="#059669"/>
+<rect x="1658.8" y="507.2" width="11.2" height="57.8" rx="1" fill="#2563eb"/>
+<rect x="1658.8" y="487.8" width="11.2" height="19.5" rx="1" fill="#059669"/>
+<rect x="1672" y="525.2" width="11.2" height="39.8" rx="1" fill="#2563eb"/>
+<rect x="1672" y="512.5" width="11.2" height="12.8" rx="1" fill="#059669"/>
+<rect x="1685.2" y="511" width="11.2" height="54" rx="1" fill="#2563eb"/>
+<rect x="1685.2" y="493" width="11.2" height="18" rx="1" fill="#059669"/>
+<rect x="1698.3" y="521.5" width="11.2" height="43.5" rx="1" fill="#2563eb"/>
+<rect x="1698.3" y="505" width="11.2" height="16.5" rx="1" fill="#059669"/>
+<rect x="1698.3" y="565" width="11.2" height="1.5" rx="1" fill="#dc2626"/>
+<rect x="1711.5" y="509.5" width="11.2" height="55.5" rx="1" fill="#2563eb"/>
+<rect x="1711.5" y="488.5" width="11.2" height="21" rx="1" fill="#059669"/>
+<rect x="1711.5" y="565" width="11.2" height="1.5" rx="1" fill="#dc2626"/>
+<rect x="1724.7" y="513.2" width="11.2" height="51.8" rx="1" fill="#2563eb"/>
+<rect x="1724.7" y="496.8" width="11.2" height="16.5" rx="1" fill="#059669"/>
+<rect x="1737.8" y="511" width="11.2" height="54" rx="1" fill="#2563eb"/>
+<rect x="1737.8" y="492.2" width="11.2" height="18.8" rx="1" fill="#059669"/>
+<polyline points="960,565 1750,565" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1091.7,461 1091.7,601" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1355,461 1355,601" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="960" y="608.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">0 s</text>
+<text x="1091.7" y="608.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">20 s</text>
+<text x="1223.3" y="608.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">40 s</text>
+<text x="1355" y="608.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">60 s</text>
+<text x="1486.7" y="608.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">80 s</text>
+<text x="1618.3" y="608.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">100 s</text>
+<text x="1750" y="608.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">120 s</text>
+<text x="1330" y="633" font-size="14" fill="#d97706" xml:space="preserve">dashed: sms-a outage start and end</text>
+<rect x="20" y="680" width="870" height="510" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="708" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Exactly-once effect: remove one piece at a time (load_simulation.json)</text>
+<text x="40" y="731" font-size="16" fill="#4b5563" xml:space="preserve">5,857 messages in 30 s with 63 worker crashes after the provider accepted and 119 read timeouts</text>
+<text x="40" y="774" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">design</text>
+<text x="350" y="774" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">duplicates</text>
+<text x="480" y="774" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">order viol.</text>
+<text x="600" y="774" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">final status</text>
+<text x="40" y="810" font-size="15" fill="#1f2937" xml:space="preserve">full design</text>
+<text x="350" y="810" font-size="15" fill="#059669" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="480" y="810" font-size="15" fill="#059669" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="600" y="810" font-size="15" fill="#4b5563" xml:space="preserve">delivered 5,857</text>
+<text x="40" y="848" font-size="15" fill="#1f2937" xml:space="preserve">no per-user ordering</text>
+<text x="350" y="848" font-size="15" fill="#059669" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="480" y="848" font-size="15" fill="#dc2626" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">34</text>
+<text x="600" y="848" font-size="15" fill="#4b5563" xml:space="preserve">delivered 5,857</text>
+<text x="40" y="886" font-size="15" fill="#1f2937" xml:space="preserve">no dedup keys, retry anywhere</text>
+<text x="350" y="886" font-size="15" fill="#dc2626" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">132</text>
+<text x="480" y="886" font-size="15" fill="#059669" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="600" y="886" font-size="15" fill="#4b5563" xml:space="preserve">delivered 5,857</text>
+<text x="40" y="924" font-size="15" fill="#1f2937" xml:space="preserve">receipts merged last-writer-wins</text>
+<text x="350" y="924" font-size="15" fill="#059669" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="480" y="924" font-size="15" fill="#059669" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="600" y="924" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">delivered 4,444, sent 1,413</text>
+<text x="40" y="974" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Late callbacks: a "sent" arriving after "delivered" for the same message.</text>
+<text x="40" y="1014" font-size="15" fill="#1f2937" xml:space="preserve">merge by rank (kept)</text>
+<rect x="270" y="996" width="118.7" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="329.3" y="1016" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">n1: delivered</text>
+<rect x="398.7" y="996" width="118.7" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="458" y="1016" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">n2: delivered</text>
+<rect x="527.3" y="996" width="82.6" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="568.6" y="1016" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">n3: read</text>
+<text x="40" y="1058" font-size="15" fill="#1f2937" xml:space="preserve">last writer wins</text>
+<rect x="270" y="1040" width="81.3" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="310.6" y="1060" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">n1: sent</text>
+<rect x="361.3" y="1040" width="81.3" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="401.9" y="1060" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">n2: sent</text>
+<rect x="452.6" y="1040" width="82.6" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="493.9" y="1060" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">n3: read</text>
+<text x="40" y="1108" font-size="15" fill="#4b5563" xml:space="preserve">Every attempt carries the dedup key "&lt;notification&gt;:&lt;channel&gt;" (campaigns: "&lt;campaign&gt;:&lt;batch&gt;"),</text>
+<text x="40" y="1132" font-size="15" fill="#4b5563" xml:space="preserve">written to the attempt log before the call; a retry after a crash or timeout reconciles</text>
+<text x="40" y="1156" font-size="15" fill="#4b5563" xml:space="preserve">with receipts first and reuses the key, so the provider drops the repeat.</text>
+<rect x="910" y="680" width="870" height="510" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="928" y="708" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. Fan-out scales with partitions and workers (load_simulation.json)</text>
+<text x="930" y="731" font-size="16" fill="#4b5563" xml:space="preserve">The 1M-user campaign alone, provider rate limits off: completion time per pool size</text>
+<text x="930" y="774" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4 partitions, 1 worker</text>
+<rect x="1230" y="756" width="420" height="30" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1658" y="775" font-size="15" fill="#1f2937" xml:space="preserve">49.4 s (20k/s)</text>
+<text x="930" y="826" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">16 partitions, 4 workers</text>
+<rect x="1230" y="808" width="108.8" height="30" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1346.8" y="827" font-size="15" fill="#1f2937" xml:space="preserve">12.8 s (77k/s)</text>
+<text x="930" y="878" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">64 partitions, 16 workers</text>
+<rect x="1230" y="860" width="56.3" height="30" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1294.3" y="879" font-size="15" fill="#1f2937" xml:space="preserve">6.6 s (148k/s)</text>
+<text x="930" y="932" font-size="15" fill="#4b5563" xml:space="preserve">Each run: 2,003 provider calls (500 recipients a batch), 0 duplicates.</text>
+<text x="930" y="974" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Rebalancing 64 partitions: partitions that change owner</text>
+<text x="930" y="1004" font-size="15" fill="#4b5563" xml:space="preserve">workers</text>
+<text x="1180" y="1004" font-size="15" fill="#4b5563" xml:space="preserve">4 to 5</text>
+<text x="1330" y="1004" font-size="15" fill="#4b5563" xml:space="preserve">5 to 8</text>
+<text x="1480" y="1004" font-size="15" fill="#4b5563" xml:space="preserve">8 to 7</text>
+<text x="930" y="1032" font-size="15" fill="#1f2937" xml:space="preserve">sticky assignment</text>
+<text x="1180" y="1032" font-size="15" fill="#059669" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">12 moved</text>
+<text x="1330" y="1032" font-size="15" fill="#059669" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">24 moved</text>
+<text x="1480" y="1032" font-size="15" fill="#059669" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">8 moved</text>
+<text x="930" y="1062" font-size="15" fill="#1f2937" xml:space="preserve">range assignment</text>
+<text x="1180" y="1062" font-size="15" fill="#d97706" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">30 moved</text>
+<text x="1330" y="1062" font-size="15" fill="#d97706" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">53 moved</text>
+<text x="1480" y="1062" font-size="15" fill="#d97706" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">19 moved</text>
+<text x="930" y="1106" font-size="15" fill="#4b5563" xml:space="preserve">Skew over 16 partitions: 100,000 distinct users give max/mean 1.01;</text>
+<text x="930" y="1130" font-size="15" fill="#4b5563" xml:space="preserve">one key with half the traffic gives 8.5. A hot user blocks only itself</text>
+<text x="930" y="1154" font-size="15" fill="#4b5563" xml:space="preserve">(per-key queues), but its partition's worker carries the load.</text>
+<rect x="20" y="1226" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1256" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1239" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1256" font-size="18" fill="#4b5563" xml:space="preserve">sms-a accepted</text>
+<rect x="354.9" y="1239" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="396.9" y="1256" font-size="18" fill="#4b5563" xml:space="preserve">sms-b accepted / good</text>
+<rect x="632" y="1239" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="674" y="1256" font-size="18" fill="#4b5563" xml:space="preserve">failed / bad</text>
+<rect x="805.3" y="1239" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="847.3" y="1256" font-size="18" fill="#4b5563" xml:space="preserve">consistency</text>
+<rect x="983.5" y="1239" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1025.5" y="1256" font-size="18" fill="#4b5563" xml:space="preserve">fan-out</text>
+<rect x="1120.5" y="1239" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1162.5" y="1256" font-size="18" fill="#4b5563" xml:space="preserve">outage / range moves</text>
+</svg>

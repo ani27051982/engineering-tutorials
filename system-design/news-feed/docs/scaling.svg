@@ -1,0 +1,280 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1720" viewBox="0 0 1800 1720" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="News feed at scale: fan-out cost, operations, degradation, consistency">
+<title>News feed at scale: fan-out cost, operations, degradation, consistency</title>
+<rect x="0" y="0" width="1800" height="1720" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">News feed at scale: fan-out cost, operations, degradation, consistency</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Numbers read from news-feed/tests/regression/golden/: a seeded power-law social graph replayed on a virtual clock, and a scripted consistency scenario.</text>
+<rect x="20" y="140" width="870" height="520" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Push vs pull vs hybrid (load_simulation.json)</text>
+<text x="40" y="191" font-size="16" fill="#4b5563" xml:space="preserve">2,000 users, 61,051 follows (power law, max 1,636 followers), 200 posts/s, 500 reads/s</text>
+<text x="40" y="247" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">cache writes/s</text>
+<rect x="270" y="206" width="470" height="21" rx="3" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="748" y="220" font-size="14" fill="#4b5563" xml:space="preserve">83,930</text>
+<polyline points="270,231 270,252" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="278" y="245" font-size="14" fill="#4b5563" xml:space="preserve">0</text>
+<rect x="270" y="256" width="132.2" height="21" rx="3" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+<text x="410.2" y="270" font-size="14" fill="#4b5563" xml:space="preserve">23,608</text>
+<text x="40" y="327" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">feed read p99</text>
+<rect x="270" y="286" width="256.6" height="21" rx="3" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="534.6" y="300" font-size="14" fill="#4b5563" xml:space="preserve">7.6 ms</text>
+<rect x="270" y="311" width="470" height="21" rx="3" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="748" y="325" font-size="14" fill="#4b5563" xml:space="preserve">14.0 ms</text>
+<rect x="270" y="336" width="315.8" height="21" rx="3" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+<text x="593.8" y="350" font-size="14" fill="#4b5563" xml:space="preserve">9.4 ms</text>
+<text x="40" y="407" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">freshness lag p99</text>
+<rect x="270" y="366" width="470" height="21" rx="3" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="748" y="380" font-size="14" fill="#4b5563" xml:space="preserve">299.3 ms</text>
+<polyline points="270,391 270,412" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="278" y="405" font-size="14" fill="#4b5563" xml:space="preserve">0.0 ms</text>
+<rect x="270" y="416" width="33.7" height="21" rx="3" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+<text x="311.7" y="430" font-size="14" fill="#4b5563" xml:space="preserve">21.5 ms</text>
+<text x="40" y="487" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">timeline memory</text>
+<rect x="270" y="446" width="470" height="21" rx="3" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="748" y="460" font-size="14" fill="#4b5563" xml:space="preserve">3.07 MB</text>
+<polyline points="270,471 270,492" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="278" y="485" font-size="14" fill="#4b5563" xml:space="preserve">0.00 MB</text>
+<rect x="270" y="496" width="270.6" height="21" rx="3" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+<text x="548.6" y="510" font-size="14" fill="#4b5563" xml:space="preserve">1.76 MB</text>
+<text x="40" y="567" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">post store reads/s</text>
+<polyline points="270,526 270,547" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="278" y="540" font-size="14" fill="#4b5563" xml:space="preserve">0</text>
+<rect x="270" y="551" width="470" height="21" rx="3" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="748" y="565" font-size="14" fill="#4b5563" xml:space="preserve">17,303</text>
+<rect x="270" y="576" width="58.6" height="21" rx="3" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+<text x="336.6" y="590" font-size="14" fill="#4b5563" xml:space="preserve">2,158</text>
+<text x="40" y="636" font-size="15" fill="#4b5563" xml:space="preserve">Bars per metric, in order push, pull, hybrid (threshold 800 followers). Shorter is better on every row.</text>
+<rect x="910" y="140" width="870" height="520" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Celebrity threshold chosen from measured cost</text>
+<text x="930" y="191" font-size="16" fill="#4b5563" xml:space="preserve">Cores = (feed writes x 20 us + celebrity timeline reads x 250 us) / time, counted on the same events</text>
+<polyline points="1010,545 1740,545" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="998" y="550" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">0.0</text>
+<polyline points="1010,486 1740,486" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="998" y="491" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">0.5</text>
+<polyline points="1010,427 1740,427" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="998" y="432" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">1.0</text>
+<polyline points="1010,368 1740,368" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="998" y="373" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">1.5</text>
+<polyline points="1010,309 1740,309" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="998" y="314" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">2.0</text>
+<polyline points="1010,250 1740,250" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="998" y="255" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">2.5</text>
+<polyline points="1010,545 1010,551" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1010" y="570" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">10</text>
+<polyline points="1101.2,545 1101.2,551" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1101.2" y="570" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">25</text>
+<polyline points="1192.5,545 1192.5,551" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1192.5" y="570" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">50</text>
+<polyline points="1283.8,545 1283.8,551" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1283.8" y="570" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">100</text>
+<polyline points="1375,545 1375,551" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1375" y="570" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">200</text>
+<polyline points="1466.2,545 1466.2,551" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1466.2" y="570" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">400</text>
+<polyline points="1557.5,545 1557.5,551" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1557.5" y="570" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">800</text>
+<polyline points="1648.8,545 1648.8,551" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1648.8" y="570" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">1,600</text>
+<polyline points="1740,545 1740,551" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1740" y="570" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">all push</text>
+<text x="1375" y="596" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">celebrity threshold (followers); authors at or above it are pulled</text>
+<polyline points="1010,544.7 1101.2,543.4 1192.5,541.6 1283.8,538.5 1375,532.9 1466.2,520.2 1557.5,489.4 1648.8,409.9 1740,350.5" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1010" cy="544.7" r="4.5" fill="#2563eb"/>
+<circle cx="1101.2" cy="543.4" r="4.5" fill="#2563eb"/>
+<circle cx="1192.5" cy="541.6" r="4.5" fill="#2563eb"/>
+<circle cx="1283.8" cy="538.5" r="4.5" fill="#2563eb"/>
+<circle cx="1375" cy="532.9" r="4.5" fill="#2563eb"/>
+<circle cx="1466.2" cy="520.2" r="4.5" fill="#2563eb"/>
+<circle cx="1557.5" cy="489.4" r="4.5" fill="#2563eb"/>
+<circle cx="1648.8" cy="409.9" r="4.5" fill="#2563eb"/>
+<circle cx="1740" cy="350.5" r="4.5" fill="#2563eb"/>
+<polyline points="1010,281.1 1101.2,295.4 1192.5,316.1 1283.8,347.6 1375,388.7 1466.2,432.3 1557.5,483.3 1648.8,532.6 1740,545" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1010" cy="281.1" r="4.5" fill="#7c3aed"/>
+<circle cx="1101.2" cy="295.4" r="4.5" fill="#7c3aed"/>
+<circle cx="1192.5" cy="316.1" r="4.5" fill="#7c3aed"/>
+<circle cx="1283.8" cy="347.6" r="4.5" fill="#7c3aed"/>
+<circle cx="1375" cy="388.7" r="4.5" fill="#7c3aed"/>
+<circle cx="1466.2" cy="432.3" r="4.5" fill="#7c3aed"/>
+<circle cx="1557.5" cy="483.3" r="4.5" fill="#7c3aed"/>
+<circle cx="1648.8" cy="532.6" r="4.5" fill="#7c3aed"/>
+<circle cx="1740" cy="545" r="4.5" fill="#7c3aed"/>
+<polyline points="1010,280.8 1101.2,293.9 1192.5,312.7 1283.8,341.1 1375,376.6 1466.2,407.5 1557.5,427.7 1648.8,397.5 1740,350.5" fill="none" stroke="#d97706" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1010" cy="280.8" r="4.5" fill="#d97706"/>
+<circle cx="1101.2" cy="293.9" r="4.5" fill="#d97706"/>
+<circle cx="1192.5" cy="312.7" r="4.5" fill="#d97706"/>
+<circle cx="1283.8" cy="341.1" r="4.5" fill="#d97706"/>
+<circle cx="1375" cy="376.6" r="4.5" fill="#d97706"/>
+<circle cx="1466.2" cy="407.5" r="4.5" fill="#d97706"/>
+<circle cx="1557.5" cy="427.7" r="4.5" fill="#d97706"/>
+<circle cx="1648.8" cy="397.5" r="4.5" fill="#d97706"/>
+<circle cx="1740" cy="350.5" r="4.5" fill="#d97706"/>
+<circle cx="1557.5" cy="427.7" r="10" fill="none" stroke="#059669" stroke-width="3.5"/>
+<rect x="1437.6" y="446.7" width="239.9" height="22" rx="6" fill="#ffffff"/>
+<text x="1557.5" y="462.7" font-size="15" fill="#059669" font-weight="bold" text-anchor="middle" xml:space="preserve">minimum: 800 (0.99 cores)</text>
+<rect x="1310" y="246" width="93.6" height="28" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1356.8" y="265" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">write cost</text>
+<rect x="1413.6" y="246" width="89.7" height="28" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1458.4" y="265" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">read cost</text>
+<rect x="1513.2" y="246" width="90.2" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1558.3" y="265" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">total cost</text>
+<text x="930" y="636" font-size="15" fill="#4b5563" xml:space="preserve">Too low: reads merge many pulled timelines. Too high: one big author's post means thousands of writes.</text>
+<rect x="20" y="680" width="870" height="520" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="708" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">3. Cache and queue operations (hybrid)</text>
+<text x="40" y="730" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Configuration</text>
+<text x="370" y="730" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">read p99</text>
+<text x="480" y="730" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">lag p99</text>
+<text x="600" y="730" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">misses</text>
+<text x="700" y="730" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">memory</text>
+<text x="800" y="730" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">store r/s</text>
+<text x="40" y="760" font-size="15" fill="#1f2937" xml:space="preserve">hybrid baseline</text>
+<text x="370" y="760" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">9.4 ms</text>
+<text x="480" y="760" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">21 ms</text>
+<text x="600" y="760" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="700" y="760" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1.76 MB</text>
+<text x="800" y="760" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2,158</text>
+<text x="40" y="788" font-size="15" fill="#1f2937" xml:space="preserve">active users only (TTL 2 s)</text>
+<text x="370" y="788" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">13.1 ms</text>
+<text x="480" y="788" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">16 ms</text>
+<text x="600" y="788" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1,339</text>
+<text x="700" y="788" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0.42 MB</text>
+<text x="800" y="788" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">6,879</text>
+<text x="40" y="816" font-size="15" fill="#1f2937" xml:space="preserve">+ warm-up on app open</text>
+<text x="370" y="816" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">10.0 ms</text>
+<text x="480" y="816" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">17 ms</text>
+<text x="600" y="816" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">68</text>
+<text x="700" y="816" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0.42 MB</text>
+<text x="800" y="816" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">6,700</text>
+<text x="40" y="844" font-size="15" fill="#1f2937" xml:space="preserve">1 of 8 shards lost at 5 s</text>
+<text x="370" y="844" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">10.0 ms</text>
+<text x="480" y="844" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">21 ms</text>
+<text x="600" y="844" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">80</text>
+<text x="700" y="844" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1.63 MB</text>
+<text x="800" y="844" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2,579</text>
+<text x="40" y="872" font-size="15" fill="#1f2937" xml:space="preserve">slow writes, unbounded queue</text>
+<text x="370" y="872" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">9.6 ms</text>
+<text x="480" y="872" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">6,226 ms</text>
+<text x="600" y="872" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="700" y="872" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1.76 MB</text>
+<text x="800" y="872" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2,158</text>
+<text x="40" y="900" font-size="15" fill="#1f2937" xml:space="preserve">slow writes, 20 per partition</text>
+<text x="370" y="900" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">9.8 ms</text>
+<text x="480" y="900" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">406 ms</text>
+<text x="600" y="900" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="700" y="900" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1.36 MB</text>
+<text x="800" y="900" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">3,406</text>
+<text x="40" y="928" font-size="15" fill="#1f2937" xml:space="preserve">hot celebrities cached 250 ms</text>
+<text x="370" y="928" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">8.2 ms</text>
+<text x="480" y="928" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">21 ms</text>
+<text x="600" y="928" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="700" y="928" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1.76 MB</text>
+<text x="800" y="928" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">38</text>
+<text x="40" y="982" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Freshness lag p99, log scale (1 ms to 10 s), when fan-out writes slow down:</text>
+<polyline points="290,996 290,1120" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="290" y="1138.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">1 ms</text>
+<polyline points="407.5,996 407.5,1120" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="407.5" y="1138.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 ms</text>
+<polyline points="525,996 525,1120" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="525" y="1138.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">100 ms</text>
+<polyline points="642.5,996 642.5,1120" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="642.5" y="1138.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">1 s</text>
+<polyline points="760,996 760,1120" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="760" y="1138.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
+<text x="40" y="1019" font-size="15" fill="#1f2937" xml:space="preserve">baseline (4 workers)</text>
+<rect x="290" y="1000" width="156.5" height="28" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="454.5" y="1019" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">21 ms</text>
+<text x="40" y="1059" font-size="15" fill="#1f2937" xml:space="preserve">unbounded queue</text>
+<rect x="290" y="1040" width="445.8" height="28" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="743.8" y="1059" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">6,226 ms</text>
+<text x="40" y="1099" font-size="15" fill="#1f2937" xml:space="preserve">20 tasks per partition</text>
+<rect x="290" y="1080" width="306.5" height="28" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="604.5" y="1099" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">406 ms</text>
+<text x="40" y="1176" font-size="15" fill="#4b5563" xml:space="preserve">A full partition spills the author to the pull path (2 posts here) instead of growing the queue.</text>
+<rect x="910" y="680" width="870" height="520" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="708" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. Ranking when the feature store is slow or down</text>
+<text x="930" y="731" font-size="16" fill="#4b5563" xml:space="preserve">Feed read p99 against a 100 ms client deadline; a timed-out read falls back to recency ranking</text>
+<polyline points="1502.7,766 1502.7,1134" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="1496.7" y="774" font-size="15" fill="#dc2626" text-anchor="end" xml:space="preserve">deadline 100 ms</text>
+<text x="930" y="805" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">feature store: 3% slow calls, no timeout</text>
+<rect x="930" y="816" width="572.7" height="30" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1492.7" y="835" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">p99 100.0 ms</text>
+<text x="1590" y="826" font-size="15" fill="#dc2626" xml:space="preserve">errors 3.0%</text>
+<text x="1590" y="848" font-size="15" fill="#4b5563" xml:space="preserve">degraded 0.0%</text>
+<text x="930" y="901" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">3% slow calls, 30 ms timeout + recency fallback</text>
+<rect x="930" y="912" width="187.3" height="30" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1127.3" y="931" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 32.7 ms</text>
+<text x="1590" y="922" font-size="15" fill="#4b5563" xml:space="preserve">errors 0.0%</text>
+<text x="1590" y="944" font-size="15" fill="#d97706" xml:space="preserve">degraded 3.0%</text>
+<text x="930" y="997" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">store down 2 s, timeout only</text>
+<rect x="930" y="1008" width="194.1" height="30" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1134.1" y="1027" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 33.9 ms</text>
+<text x="1590" y="1018" font-size="15" fill="#4b5563" xml:space="preserve">errors 0.0%</text>
+<text x="1590" y="1040" font-size="15" fill="#d97706" xml:space="preserve">degraded 25.7%</text>
+<text x="930" y="1093" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">store down 2 s, timeout + circuit breaker</text>
+<rect x="930" y="1104" width="54.4" height="30" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="994.4" y="1123" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 9.5 ms</text>
+<text x="1590" y="1114" font-size="15" fill="#4b5563" xml:space="preserve">errors 0.0%</text>
+<text x="1590" y="1136" font-size="15" fill="#d97706" xml:space="preserve">degraded 25.9%</text>
+<text x="930" y="1176" font-size="15" fill="#4b5563" xml:space="preserve">The breaker stops paying the timeout while the store is down: same fallback, fast answers.</text>
+<rect x="20" y="1220" width="1760" height="400" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="1248" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">5. The consistency window, step by step (consistency_window.json)</text>
+<text x="40" y="1271" font-size="16" fill="#4b5563" xml:space="preserve">Each cell is one user's feed before the fan-out queue drains, then after. Amber cells changed only after the drain.</text>
+<text x="40" y="1310" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Step</text>
+<text x="400" y="1310" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">queued tasks</text>
+<text x="690" y="1310" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ana's feed</text>
+<text x="990" y="1310" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">bo's feed</text>
+<text x="1290" y="1310" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">cy's feed</text>
+<text x="1590" y="1310" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">dee's feed</text>
+<text x="40" y="1355" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">ana publishes p1</text>
+<text x="400" y="1355" font-size="16" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2</text>
+<rect x="560" y="1330" width="260" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="690" y="1357" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">p1</text>
+<rect x="860" y="1330" width="260" height="44" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="990" y="1357" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">empty then p1</text>
+<rect x="1160" y="1330" width="260" height="44" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1290" y="1357" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">empty then p1</text>
+<rect x="1460" y="1330" width="260" height="44" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1590" y="1357" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">empty</text>
+<text x="40" y="1417" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">dee follows ana</text>
+<text x="400" y="1417" font-size="16" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1</text>
+<rect x="560" y="1392" width="260" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="690" y="1419" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">p1</text>
+<rect x="860" y="1392" width="260" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="990" y="1419" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">p1</text>
+<rect x="1160" y="1392" width="260" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1290" y="1419" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">p1</text>
+<rect x="1460" y="1392" width="260" height="44" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1590" y="1419" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">empty then p1</text>
+<text x="40" y="1479" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">bo unfollows ana</text>
+<text x="400" y="1479" font-size="16" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<rect x="560" y="1454" width="260" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="690" y="1481" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">p1</text>
+<rect x="860" y="1454" width="260" height="44" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="990" y="1481" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">empty</text>
+<rect x="1160" y="1454" width="260" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1290" y="1481" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">p1</text>
+<rect x="1460" y="1454" width="260" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1590" y="1481" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">p1</text>
+<text x="40" y="1541" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">ana deletes p1</text>
+<text x="400" y="1541" font-size="16" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2</text>
+<rect x="560" y="1516" width="260" height="44" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="690" y="1543" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">empty</text>
+<rect x="860" y="1516" width="260" height="44" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="990" y="1543" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">empty</text>
+<rect x="1160" y="1516" width="260" height="44" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1290" y="1543" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">empty</text>
+<rect x="1460" y="1516" width="260" height="44" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1590" y="1543" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">empty</text>
+<text x="40" y="1596" font-size="15" fill="#4b5563" xml:space="preserve">Author: read-your-writes. Followers and a new follower: eventual (queue). Unfollow and delete: immediate, because reads re-check the graph and the post store.</text>
+<rect x="20" y="1656" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1686" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1669" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1686" font-size="18" fill="#4b5563" xml:space="preserve">push / write cost</text>
+<rect x="361.9" y="1669" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="403.9" y="1686" font-size="18" fill="#4b5563" xml:space="preserve">pull / read cost</text>
+<rect x="567.8" y="1669" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="609.8" y="1686" font-size="18" fill="#4b5563" xml:space="preserve">hybrid</text>
+<rect x="697.2" y="1669" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="739.2" y="1686" font-size="18" fill="#4b5563" xml:space="preserve">total cost / degraded / eventual</text>
+<rect x="1053.4" y="1669" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1095.4" y="1686" font-size="18" fill="#4b5563" xml:space="preserve">minimum / healthy</text>
+<rect x="1295.9" y="1669" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1337.9" y="1686" font-size="18" fill="#4b5563" xml:space="preserve">over deadline / unbounded</text>
+</svg>

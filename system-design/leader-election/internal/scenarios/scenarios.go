@@ -20,9 +20,10 @@ import (
 // Golden maps a golden-file name (without .json) to the value stored in it.
 type Golden map[string]any
 
-// All runs every scenario.
+// All runs every scenario: the election examples here and the advanced
+// ones in advanced.go.
 func All() Golden {
-	return Golden{
+	g := Golden{
 		"bully":               Bully(),
 		"raft_first_election": RaftFirstElection(),
 		"raft_partition":      RaftPartition(),
@@ -31,6 +32,10 @@ func All() Golden {
 		"lease_fencing":       LeaseFencing(),
 		"status_http":         StatusHTTP(),
 	}
+	for k, v := range Advanced() {
+		g[k] = v
+	}
+	return g
 }
 
 // FiveNodes are the node IDs of every Raft and bully experiment.

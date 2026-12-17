@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/url"
@@ -71,6 +72,16 @@ type NodeAPI interface {
 //	DELETE /cache/{key}?version=V           204 tombstoned, 409 stale version
 //	GET    /stats                           store counters as JSON
 //	GET    /healthz                         200 ok (503 while down)
+//	GET    /metrics                         Prometheus text format
+//
+// and, in cluster mode (replication.go):
+//
+//	PUT    /cache/{key}?version=V&ttl_ms=T&epoch=E   primary write, replicated
+//	DELETE /cache/{key}?version=V&epoch=E            primary delete, replicated
+//	POST   /cluster/replicate                        replicated entries (X-Dcache-Epoch header)
+//	PUT    /cluster/map?lease_ms=L                   new map from the coordinator, lease renewal
+//	GET    /cluster/map                              the node's current map
+//	POST   /cluster/handoff?to=NAME&limit=N          warm a joining node (body: the next map)
 type Node struct {
 	// Name identifies the node on the client's hash ring.
 	Name string
@@ -79,6 +90,10 @@ type Node struct {
 	tombstoneTTL time.Duration
 	down         atomic.Bool
 	mux          *http.ServeMux
+	cluster      clusterState
+	metrics      *NodeMetrics
+	logger       atomic.Pointer[slog.Logger]
+	reqSeq       atomic.Uint64
 
 	mu   sync.Mutex
 	srv  *http.Server
@@ -92,7 +107,14 @@ const DefaultTombstoneTTL = time.Minute
 
 // NewNode creates a node whose store holds capacity entries.
 func NewNode(name string, capacity int, clock Clock) *Node {
-	n := &Node{Name: name, store: NewStore(capacity, clock), tombstoneTTL: DefaultTombstoneTTL, mux: http.NewServeMux()}
+	return NewNodeWithStore(name, NewStore(capacity, clock))
+}
+
+// NewNodeWithStore creates a node around a store, for example a
+// memory-bounded one from NewMemoryStore.
+func NewNodeWithStore(name string, store *Store) *Node {
+	n := &Node{Name: name, store: store, tombstoneTTL: DefaultTombstoneTTL, mux: http.NewServeMux()}
+	n.metrics = newNodeMetrics(n)
 	n.mux.HandleFunc("GET /cache/{key}", n.handleGet)
 	n.mux.HandleFunc("PUT /cache/{key}", n.handlePut)
 	n.mux.HandleFunc("DELETE /cache/{key}", n.handleDelete)
@@ -107,8 +129,26 @@ func NewNode(name string, capacity int, clock Clock) *Node {
 		}
 		_, _ = io.WriteString(w, "ok\n")
 	})
+	n.mux.HandleFunc("GET /metrics", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/plain; version=0.0.4")
+		n.metrics.Registry.WritePrometheus(w)
+	})
+	n.mux.HandleFunc("POST /cluster/replicate", n.handleReplicate)
+	n.mux.HandleFunc("PUT /cluster/map", n.handlePutMap)
+	n.mux.HandleFunc("GET /cluster/map", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(n.Map())
+	})
+	n.mux.HandleFunc("POST /cluster/handoff", n.handleHandOff)
 	return n
 }
+
+// Metrics returns the node's metrics (served at GET /metrics).
+func (n *Node) Metrics() *NodeMetrics { return n.metrics }
+
+// SetLogger turns on one structured log line per HTTP request (nil turns
+// it off again).
+func (n *Node) SetLogger(l *slog.Logger) { n.logger.Store(l) }
 
 // Store exposes the node's store (for tests and stats).
 func (n *Node) Store() *Store { return n.store }
@@ -127,10 +167,13 @@ func (n *Node) Get(key string, ifVersion uint64) (GetResult, error) {
 	e, ok := n.store.Get(key)
 	switch {
 	case !ok:
+		n.countOp("get", "miss")
 		return GetResult{Status: Miss}, nil
 	case ifVersion != 0 && ifVersion == e.Version:
+		n.countOp("get", "not_modified")
 		return GetResult{Status: NotModified, Version: e.Version}, nil
 	}
+	n.countOp("get", "hit")
 	return GetResult{Status: Hit, Value: e.Value, Version: e.Version}, nil
 }
 
@@ -139,7 +182,15 @@ func (n *Node) Set(key, value string, version uint64, ttl time.Duration) (bool, 
 	if n.down.Load() {
 		return false, ErrNodeDown
 	}
-	return n.store.Set(key, value, version, ttl), nil
+	err := n.store.Put(key, value, version, ttl)
+	n.countOp("set", errorLabel(err))
+	switch {
+	case err == nil:
+		return true, nil
+	case errors.Is(err, ErrStaleVersion):
+		return false, nil
+	}
+	return false, err
 }
 
 // Delete implements NodeAPI in process.
@@ -147,16 +198,32 @@ func (n *Node) Delete(key string, version uint64) (bool, error) {
 	if n.down.Load() {
 		return false, ErrNodeDown
 	}
-	return n.store.Delete(key, version, n.tombstoneTTL), nil
+	ok := n.store.Delete(key, version, n.tombstoneTTL)
+	if ok {
+		n.countOp("delete", "ok")
+	} else {
+		n.countOp("delete", "stale")
+	}
+	return ok, nil
 }
 
-// ServeHTTP implements http.Handler.
+// ServeHTTP implements http.Handler. Every request gets a request id
+// (the caller's X-Request-Id, or a new one), echoed in the response,
+// counted in the metrics and written to the structured log.
 func (n *Node) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	if n.down.Load() {
-		http.Error(w, "node down", http.StatusServiceUnavailable)
-		return
+	start := time.Now()
+	id := r.Header.Get("X-Request-Id")
+	if id == "" {
+		id = fmt.Sprintf("%s-%08d", n.Name, n.reqSeq.Add(1))
 	}
-	n.mux.ServeHTTP(w, r)
+	w.Header().Set("X-Request-Id", id)
+	rec := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
+	if n.down.Load() {
+		http.Error(rec, "node down", http.StatusServiceUnavailable)
+	} else {
+		n.mux.ServeHTTP(rec, r)
+	}
+	n.observeHTTP(r, rec.status, time.Since(start), id)
 }
 
 func etag(version uint64) string { return `"v` + strconv.FormatUint(version, 10) + `"` }
@@ -212,10 +279,22 @@ func (n *Node) handlePut(w http.ResponseWriter, r *http.Request) {
 	}
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, MaxValueBytes))
 	if err != nil {
-		http.Error(w, "value too large", http.StatusRequestEntityTooLarge)
+		writeError(w, fmt.Errorf("%w: body over %d bytes", ErrTooLarge, MaxValueBytes))
 		return
 	}
-	applied, _ := n.Set(r.PathValue("key"), string(body), version, ttl)
+	if epoch, ok := epochParam(r); ok {
+		if err := n.ClusterSet(r.PathValue("key"), string(body), version, ttl, epoch); err != nil {
+			writeError(w, err)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	applied, err := n.Set(r.PathValue("key"), string(body), version, ttl)
+	if err != nil {
+		writeError(w, err)
+		return
+	}
 	if !applied {
 		http.Error(w, "stale version", http.StatusConflict)
 		return
@@ -226,6 +305,14 @@ func (n *Node) handlePut(w http.ResponseWriter, r *http.Request) {
 func (n *Node) handleDelete(w http.ResponseWriter, r *http.Request) {
 	version, ok := versionParam(w, r)
 	if !ok {
+		return
+	}
+	if epoch, ok := epochParam(r); ok {
+		if err := n.ClusterDelete(r.PathValue("key"), version, epoch); err != nil {
+			writeError(w, err)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
 		return
 	}
 	if applied, _ := n.Delete(r.PathValue("key"), version); !applied {
@@ -278,6 +365,16 @@ func (n *Node) Stop() error {
 	return err
 }
 
+// sharedTransport keeps more idle connections per node than Go's default
+// of 2, so concurrent clients reuse connections instead of opening (and
+// leaving in TIME_WAIT) a new one for most requests.
+var sharedTransport = func() *http.Transport {
+	t := http.DefaultTransport.(*http.Transport).Clone()
+	t.MaxIdleConns = 256
+	t.MaxIdleConnsPerHost = 64
+	return t
+}()
+
 // HTTPNode is the client side of a remote Node.
 type HTTPNode struct {
 	base   string
@@ -290,7 +387,7 @@ type HTTPNode struct {
 // have gone to the database instead.
 func NewHTTPNode(baseURL string, client *http.Client) *HTTPNode {
 	if client == nil {
-		client = &http.Client{Timeout: 2 * time.Second}
+		client = &http.Client{Timeout: 2 * time.Second, Transport: sharedTransport}
 	}
 	return &HTTPNode{base: strings.TrimRight(baseURL, "/"), client: client}
 }
@@ -313,6 +410,9 @@ func (h *HTTPNode) do(req *http.Request) (*http.Response, []byte, error) {
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return nil, nil, fmt.Errorf("%w: %v", ErrNodeDown, err)
+	}
+	if label := resp.Header.Get(errorHeader); label != "" {
+		return resp, body, fmt.Errorf("%w (HTTP %d: %s)", labelError(label), resp.StatusCode, strings.TrimSpace(string(body)))
 	}
 	if resp.StatusCode >= 500 {
 		return nil, nil, fmt.Errorf("%w: status %d", ErrNodeDown, resp.StatusCode)
@@ -344,6 +444,9 @@ func (h *HTTPNode) Get(key string, ifVersion uint64) (GetResult, error) {
 func (h *HTTPNode) write(method, key, value string, q url.Values) (bool, error) {
 	req, _ := http.NewRequest(method, h.url(key, q), strings.NewReader(value))
 	resp, _, err := h.do(req)
+	if errors.Is(err, ErrStaleVersion) {
+		return false, nil
+	}
 	if err != nil {
 		return false, err
 	}

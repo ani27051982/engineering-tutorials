@@ -1,0 +1,138 @@
+{
+  "breaker": [
+    {
+      "allowed": true,
+      "ok": false,
+      "state": "closed",
+      "t_ms": 0
+    },
+    {
+      "allowed": true,
+      "ok": false,
+      "state": "closed",
+      "t_ms": 10
+    },
+    {
+      "allowed": true,
+      "ok": false,
+      "state": "closed",
+      "t_ms": 20
+    },
+    {
+      "allowed": true,
+      "ok": false,
+      "state": "closed",
+      "t_ms": 30
+    },
+    {
+      "allowed": true,
+      "ok": false,
+      "state": "open",
+      "t_ms": 40
+    },
+    {
+      "allowed": false,
+      "ok": null,
+      "state": "open",
+      "t_ms": 50
+    },
+    {
+      "allowed": true,
+      "ok": true,
+      "state": "half_open",
+      "t_ms": 1100
+    },
+    {
+      "allowed": true,
+      "ok": false,
+      "state": "open",
+      "t_ms": 1150
+    },
+    {
+      "allowed": true,
+      "ok": true,
+      "state": "half_open",
+      "t_ms": 2200
+    },
+    {
+      "allowed": true,
+      "ok": true,
+      "state": "closed",
+      "t_ms": 2250
+    },
+    {
+      "allowed": true,
+      "ok": true,
+      "state": "closed",
+      "t_ms": 2300
+    }
+  ],
+  "breaker_transitions": [
+    [
+      40,
+      "open"
+    ],
+    [
+      1100,
+      "half_open"
+    ],
+    [
+      1150,
+      "open"
+    ],
+    [
+      2200,
+      "half_open"
+    ],
+    [
+      2250,
+      "closed"
+    ]
+  ],
+  "receipts": {
+    "last": {
+      "counts": {
+        "applied": 6,
+        "duplicate": 1,
+        "parked": 1,
+        "stale": 0
+      },
+      "final": {
+        "n1:sms": "sent",
+        "n2:sms": "sent",
+        "n3:sms": "read"
+      },
+      "results": [
+        "applied",
+        "applied",
+        "duplicate",
+        "applied",
+        "applied",
+        "parked",
+        "applied"
+      ]
+    },
+    "max": {
+      "counts": {
+        "applied": 4,
+        "duplicate": 1,
+        "parked": 1,
+        "stale": 2
+      },
+      "final": {
+        "n1:sms": "delivered",
+        "n2:sms": "delivered",
+        "n3:sms": "read"
+      },
+      "results": [
+        "applied",
+        "applied",
+        "duplicate",
+        "applied",
+        "stale",
+        "parked",
+        "stale"
+      ]
+    }
+  }
+}

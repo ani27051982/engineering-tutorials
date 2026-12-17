@@ -11,6 +11,7 @@ package regression
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -231,5 +232,208 @@ func TestRegression_ReleaseDoesNotRewindTokens(t *testing.T) {
 	_ = s.Write("B", b.Token, "k", "b")
 	if err := s.Write("A", a.Token, "k", "a"); !errors.Is(err, election.ErrFenced) {
 		t.Fatal("old holder's write accepted")
+	}
+}
+
+// ---- Regressions of the replication half (raftlog.go, reads.go, snapshot.go,
+// membership.go). ----
+
+func replCluster(t *testing.T, ids []int, cfg election.RaftConfig, seed uint64) *election.Cluster {
+	t.Helper()
+	c, err := election.NewCluster(ids, cfg, election.NetConfig{MinDelay: 1, MaxDelay: 3}, seed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c
+}
+
+func ready(c *election.Cluster) func() bool {
+	return func() bool { id, _, ok := c.Leader(); return ok && c.Ready(id) }
+}
+
+func mustPut(t *testing.T, c *election.Cluster, cmd election.Command) *election.Proposal {
+	t.Helper()
+	if !c.RunUntil(2000, ready(c)) {
+		t.Fatal("no ready leader")
+	}
+	id, _, _ := c.Leader()
+	p, err := c.Propose(id, cmd)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if done, err := c.Await(p, 300); !done || err != nil {
+		t.Fatalf("%+v: %v %v", cmd, done, err)
+	}
+	return p
+}
+
+// Bug: a proposal was reported committed as soon as *some* entry at its
+// index was applied. After a deposed leader's log was repaired, the index
+// held another leader's entry, and the client was told its write
+// succeeded although it was thrown away.
+func TestRegression_OverwrittenProposalWasReportedCommitted(t *testing.T) {
+	cfg := election.ReplicationConfig()
+	cfg.CheckQuorum = false
+	c := replCluster(t, scenarios.FiveNodes, cfg, 1)
+	mustPut(t, c, election.Command{Kind: "put", Key: "x", Value: "1"})
+	old, _, _ := c.Leader()
+	c.Partition([]int{old})
+	stale, _ := c.Propose(old, election.Command{Kind: "put", Key: "x", Value: "lost"})
+	c.Run(300)
+	nl, _, _ := c.Leader()
+	p, _ := c.Propose(nl, election.Command{Kind: "put", Key: "x", Value: "2"})
+	c.Await(p, 100)
+	c.Heal()
+	c.Run(200)
+	if done, err := stale.Result(); !done || !errors.Is(err, election.ErrLost) {
+		t.Fatalf("stale proposal: done=%v err=%v", done, err)
+	}
+	if v := c.StateMachine(old)["x"]; v != "2" {
+		t.Fatalf("x=%q on the old leader", v)
+	}
+}
+
+// Bug: a follower set its commit index to the leader's without the
+// min(leaderCommit, last new entry) rule. A heartbeat that matched at an
+// early index then committed a stale tail of a deposed leader's entries.
+// Seen with a lagging old leader rejoining while the new leader's commit
+// index was ahead.
+func TestRegression_FollowerCommittedAStaleTail(t *testing.T) {
+	for seed := uint64(1); seed <= 10; seed++ {
+		cfg := election.ReplicationConfig()
+		cfg.CheckQuorum = false
+		c := replCluster(t, scenarios.FiveNodes, cfg, seed)
+		mustPut(t, c, election.Command{Kind: "put", Key: "x", Value: "1"})
+		old, _, _ := c.Leader()
+		c.Partition([]int{old})
+		for i := 0; i < 5; i++ {
+			_, _ = c.Propose(old, election.Command{Kind: "put", Key: "x", Value: fmt.Sprint("stale-", i)})
+		}
+		c.Run(300)
+		for i := 0; i < 10; i++ {
+			mustPut(t, c, election.Command{Kind: "put", Key: "y", Value: fmt.Sprint(i)})
+		}
+		c.Heal()
+		c.Run(300)
+		for _, e := range c.Events() {
+			if e.Kind == "safety-violation" {
+				t.Fatalf("seed %d: %+v", seed, e)
+			}
+		}
+		if v := c.StateMachine(old)["x"]; v != "1" {
+			t.Fatalf("seed %d: old leader applied x=%q", seed, v)
+		}
+	}
+}
+
+// Bug: snapshots kept the key-value data but not the client sessions, so
+// after compaction (or a restart from a snapshot) a client's retry of an
+// old write was applied a second time and overwrote a newer value.
+func TestRegression_SnapshotKeepsClientSessions(t *testing.T) {
+	cfg := election.ReplicationConfig()
+	cfg.SnapshotEvery = 5
+	c := replCluster(t, scenarios.FiveNodes, cfg, 2)
+	retry := election.Command{Kind: "put", Key: "x", Value: "old", Client: "alice", Seq: 1}
+	mustPut(t, c, retry)
+	mustPut(t, c, election.Command{Kind: "put", Key: "x", Value: "new", Client: "bob", Seq: 1})
+	for i := 0; i < 10; i++ {
+		mustPut(t, c, election.Command{Kind: "put", Key: fmt.Sprint("pad", i), Value: "v"})
+	}
+	for _, id := range scenarios.FiveNodes {
+		c.Crash(id)
+		c.Restart(id)
+	}
+	p := mustPut(t, c, retry) // alice's client retries its first write late
+	if !p.Duplicate() {
+		t.Fatal("retry was applied again")
+	}
+	l, _, _ := c.Leader()
+	if v := c.StateMachine(l)["x"]; v != "new" {
+		t.Fatalf("x=%q", v)
+	}
+}
+
+// Bug: a restarted node forgot when it last heard from a leader and
+// granted pre-votes at once. A follower could then be elected right after
+// the leader failed, while the old leader's lease was still valid, and
+// lease reads became unsafe. A restarted node now waits a full election
+// timeout before it grants a pre-vote.
+func TestRegression_RestartedNodeGrantsNoPreVoteForAnElectionTimeout(t *testing.T) {
+	for seed := uint64(1); seed <= 20; seed++ {
+		cfg := election.ReplicationConfig()
+		c := replCluster(t, []int{1, 2, 3}, cfg, seed)
+		mustPut(t, c, election.Command{Kind: "put", Key: "x", Value: "1"})
+		l, _, _ := c.Leader()
+		f1, f2 := l%3+1, (l+1)%3+1
+		c.Crash(f1)
+		c.Run(50)
+		// Cut the leader off and restart f1 just before f2 times out: f2
+		// needs f1's pre-vote, and f1 has only just come back.
+		c.Partition([]int{l})
+		c.RunUntil(100, func() bool { return c.Now() >= c.ElectionDeadline(f2)-3 })
+		c.Restart(f1)
+		restart := c.Now()
+		c.RunUntil(300, func() bool { id, _, ok := c.Leader(); return ok && id != l })
+		for _, e := range c.Events() {
+			if e.Kind == "leader" && e.Tick > restart && e.Tick-restart < cfg.ElectionTimeoutMin {
+				t.Fatalf("seed %d: node %d elected %d ticks after a restart", seed, e.Node, e.Tick-restart)
+			}
+		}
+	}
+}
+
+// Bug: AddServer did not check for a pending change, so two changes went
+// into the log back to back and old and new majorities could be disjoint.
+func TestRegression_SecondMembershipChangeIsRefusedUntilTheFirstCommits(t *testing.T) {
+	c := replCluster(t, []int{1, 2, 3}, election.ReplicationConfig(), 1)
+	mustPut(t, c, election.Command{Kind: "put", Key: "a", Value: "1"})
+	if _, err := c.AddServer(4); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.AddServer(5); !errors.Is(err, election.ErrConfigChangeInProgress) {
+		t.Fatalf("second change: %v", err)
+	}
+	if _, err := c.RemoveServer(1); !errors.Is(err, election.ErrConfigChangeInProgress) {
+		t.Fatalf("removal during a change: %v", err)
+	}
+}
+
+// Bug: a leader cut off from the majority served "linearizable" reads
+// from its own state without confirming it still led, returning values
+// the new leader had already overwritten.
+func TestRegression_ReadIndexOnACutOffLeaderNeverAnswers(t *testing.T) {
+	cfg := election.ReplicationConfig()
+	cfg.CheckQuorum = false
+	c := replCluster(t, scenarios.FiveNodes, cfg, 1)
+	mustPut(t, c, election.Command{Kind: "put", Key: "x", Value: "1"})
+	old, _, _ := c.Leader()
+	c.Partition([]int{old})
+	c.Run(200)
+	nl, _, _ := c.Leader()
+	p, _ := c.Propose(nl, election.Command{Kind: "put", Key: "x", Value: "2"})
+	c.Await(p, 100)
+	if r := c.ReadNow(old, "x", election.ReadLinearizable, 200); r.Err == "" {
+		t.Fatalf("cut-off leader answered %+v", r)
+	}
+}
+
+// Bug: the leader sent a full snapshot with every heartbeat to a follower
+// that needed one, including a crashed follower: hundreds of copies of
+// the whole state. It now sends one per election timeout until acked.
+func TestRegression_SnapshotIsNotResentWithEveryHeartbeat(t *testing.T) {
+	cfg := election.ReplicationConfig()
+	cfg.SnapshotEvery = 10
+	c := replCluster(t, scenarios.FiveNodes, cfg, 3)
+	c.RunUntil(2000, ready(c))
+	l, _, _ := c.Leader()
+	c.Crash(l%5 + 1)
+	for i := 0; i < 30; i++ {
+		mustPut(t, c, election.Command{Kind: "put", Key: fmt.Sprint("k", i), Value: "v"})
+	}
+	before, start := c.Counters(l).SnapshotsSent, c.Now()
+	c.Run(300) // 60 heartbeats
+	sent := c.Counters(l).SnapshotsSent - before
+	if max := (c.Now()-start)/cfg.ElectionTimeoutMin + 1; sent > max {
+		t.Fatalf("%d snapshots in %d ticks to a dead follower (at most %d)", sent, c.Now()-start, max)
 	}
 }

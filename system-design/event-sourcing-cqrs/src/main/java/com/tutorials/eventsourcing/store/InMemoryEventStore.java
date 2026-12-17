@@ -104,8 +104,27 @@ public final class InMemoryEventStore implements EventStore {
     }
 
     @Override
+    public synchronized List<StoredEvent> readAll(long afterPosition, int maxCount) {
+        if (maxCount < 1) {
+            throw new IllegalArgumentException("maxCount must be at least 1");
+        }
+        int from = (int) Math.min(Math.max(afterPosition, 0), log.size());
+        return List.copyOf(log.subList(from, (int) Math.min(log.size(), (long) from + maxCount)));
+    }
+
+    @Override
+    public synchronized long headPosition() {
+        return log.size();
+    }
+
+    @Override
     public void subscribe(Consumer<StoredEvent> listener) {
         subscribers.add(Objects.requireNonNull(listener, "listener"));
+    }
+
+    @Override
+    public void unsubscribe(Consumer<StoredEvent> listener) {
+        subscribers.remove(listener);
     }
 
     /** @return how many times a subscriber threw while being notified */

@@ -1,0 +1,105 @@
+{
+  "distinct_nodes": {
+    "keys_with_two_copies_in_one_rack": 2305,
+    "keys_with_two_copies_in_one_zone": 6729,
+    "z1_outage_keys_lost": 108,
+    "z1_outage_keys_with_one_copy": 1912,
+    "z1_outage_keys_with_two_copies": 5639
+  },
+  "distinct_racks": {
+    "keys_with_two_copies_in_one_rack": 0,
+    "keys_with_two_copies_in_one_zone": 5751,
+    "z1_outage_keys_lost": 0,
+    "z1_outage_keys_with_one_copy": 1818,
+    "z1_outage_keys_with_two_copies": 6304
+  },
+  "distinct_zones": {
+    "keys_with_two_copies_in_one_rack": 0,
+    "keys_with_two_copies_in_one_zone": 0,
+    "z1_outage_keys_lost": 0,
+    "z1_outage_keys_with_one_copy": 0,
+    "z1_outage_keys_with_two_copies": 10000
+  },
+  "examples": {
+    "key-0 node": [
+      "f",
+      "b",
+      "d"
+    ],
+    "key-0 zone": [
+      "f",
+      "b",
+      "g"
+    ],
+    "key-1 node": [
+      "b",
+      "h",
+      "d"
+    ],
+    "key-1 zone": [
+      "b",
+      "h",
+      "d"
+    ],
+    "key-2 node": [
+      "d",
+      "e",
+      "h"
+    ],
+    "key-2 zone": [
+      "d",
+      "h",
+      "c"
+    ]
+  },
+  "four_copies_in_zones": "chash: fewer failure domains than requested replicas",
+  "keys": 10000,
+  "nodes": [
+    {
+      "name": "a",
+      "zone": "z1",
+      "rack": "r1"
+    },
+    {
+      "name": "b",
+      "zone": "z1",
+      "rack": "r1"
+    },
+    {
+      "name": "c",
+      "zone": "z1",
+      "rack": "r2"
+    },
+    {
+      "name": "d",
+      "zone": "z2",
+      "rack": "r1"
+    },
+    {
+      "name": "e",
+      "zone": "z2",
+      "rack": "r1"
+    },
+    {
+      "name": "f",
+      "zone": "z2",
+      "rack": "r2"
+    },
+    {
+      "name": "g",
+      "zone": "z3",
+      "rack": "r1"
+    },
+    {
+      "name": "h",
+      "zone": "z3",
+      "rack": "r1"
+    },
+    {
+      "name": "i",
+      "zone": "z3",
+      "rack": "r2"
+    }
+  ],
+  "replication_factor": 3
+}

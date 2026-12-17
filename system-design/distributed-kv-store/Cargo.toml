@@ -3,7 +3,7 @@ name = "distributed-kv-store"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.82"
-description = "Teaching implementation of a Dynamo-style key-value store: consistent hashing, replication, quorums, vector clocks, hinted handoff, read repair and Merkle-tree anti-entropy"
+description = "Teaching implementation of a Dynamo-style key-value store: consistent hashing, replication, tunable consistency, vector clocks, hinted handoff driven by a phi-accrual detector, read repair, Merkle-tree anti-entropy and an LSM storage engine per node"
 publish = false
 
 # The library lives at the folder root (not in src/), like dsa/rust and like
@@ -12,7 +12,7 @@ publish = false
 name = "kvstore"
 path = "lib.rs"
 
-# The HTTP front end: `cargo run --bin kvserver -- --addr 127.0.0.1:8080`.
+# The HTTP front end: `cargo run --bin kvserver -- --addr 127.0.0.1:18009`.
 [[bin]]
 name = "kvserver"
 path = "cmd/kvserver/main.rs"
@@ -22,6 +22,12 @@ path = "cmd/kvserver/main.rs"
 [[example]]
 name = "golden"
 path = "cmd/golden/main.rs"
+
+# The load test (`make load-test`): the cluster simulation, the storage
+# benchmark and a real HTTP run.
+[[example]]
+name = "loadtest"
+path = "cmd/loadtest/main.rs"
 
 [[test]]
 name = "integration"

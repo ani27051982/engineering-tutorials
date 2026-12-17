@@ -43,12 +43,20 @@ type point struct {
 // they all move to the new node. When it leaves, only its keys move, and
 // because its points are scattered they spread over all remaining nodes.
 //
+// Nodes can carry a weight (a node with weight 2 gets twice the virtual
+// nodes and so about twice the keys) and a zone and rack, used by
+// ReplicasAcross to keep copies of a key in different failure domains
+// (weighted.go). Every change bumps Version, so clients and servers can tell
+// whether they computed an answer from the same membership.
+//
 // Ring is safe for concurrent use.
 type Ring struct {
-	mu     sync.RWMutex
-	vnodes int
-	points []point // sorted by (hash, node)
-	nodes  map[string]bool
+	mu      sync.RWMutex
+	vnodes  int
+	points  []point // sorted by (hash, node)
+	nodes   map[string]bool
+	specs   map[string]Node
+	version uint64
 }
 
 // NewRing creates a ring with vnodes virtual nodes per physical node and
@@ -58,11 +66,20 @@ func NewRing(vnodes int, nodes ...string) *Ring {
 	if vnodes < 1 {
 		vnodes = 1
 	}
-	r := &Ring{vnodes: vnodes, nodes: map[string]bool{}}
+	r := &Ring{vnodes: vnodes, nodes: map[string]bool{}, specs: map[string]Node{}}
 	for _, n := range nodes {
 		_ = r.Add(n)
 	}
+	r.version = 1 // version 1 is the initial membership, whatever its size
 	return r
+}
+
+// Version returns the membership version: 1 after NewRing, then one more
+// for every successful Add, AddNode, SetWeight or Remove.
+func (r *Ring) Version() uint64 {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	return r.version
 }
 
 // VNodes returns the number of virtual nodes per physical node.
@@ -73,16 +90,39 @@ func (r *Ring) VNodes() int { return r.vnodes }
 // Checking and adding under one lock is what lets the router answer 409
 // to exactly one of two racing requests to add the same node.
 func (r *Ring) Add(node string) error {
-	if node == "" {
+	return r.AddNode(Node{Name: node})
+}
+
+// AddNode places a node with a weight, zone and rack on the ring. A weight
+// of 0 means 1; weights above MaxWeight are refused (ErrBadWeight). The
+// node gets vnodes x weight points named "<node>#0", "<node>#1", ..., so a
+// weight-1 node sits exactly where Add would put it.
+func (r *Ring) AddNode(n Node) error {
+	if n.Name == "" {
 		return ErrBadNodeName
+	}
+	if n.Weight == 0 {
+		n.Weight = 1
+	}
+	if n.Weight < 0 || n.Weight > MaxWeight {
+		return ErrBadWeight
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if r.nodes[node] {
+	if r.nodes[n.Name] {
 		return ErrDuplicateNode
 	}
-	r.nodes[node] = true
-	for i := 0; i < r.vnodes; i++ {
+	r.nodes[n.Name] = true
+	r.specs[n.Name] = n
+	r.addPoints(n.Name, 0, r.vnodes*n.Weight)
+	r.version++
+	return nil
+}
+
+// addPoints adds points "<node>#from" .. "<node>#(to-1)" and re-sorts.
+// Callers hold the write lock.
+func (r *Ring) addPoints(node string, from, to int) {
+	for i := from; i < to; i++ {
 		r.points = append(r.points, point{Hash32(node + "#" + strconv.Itoa(i)), node})
 	}
 	// Sorting by node name as well as hash makes the owner of a (rare)
@@ -94,7 +134,6 @@ func (r *Ring) Add(node string) error {
 		}
 		return r.points[i].node < r.points[j].node
 	})
-	return nil
 }
 
 // Remove takes node off the ring and reports whether it was there.
@@ -105,6 +144,7 @@ func (r *Ring) Remove(node string) bool {
 		return false
 	}
 	delete(r.nodes, node)
+	delete(r.specs, node)
 	kept := r.points[:0]
 	for _, p := range r.points {
 		if p.node != node {
@@ -112,6 +152,7 @@ func (r *Ring) Remove(node string) bool {
 		}
 	}
 	r.points = kept
+	r.version++
 	return true
 }
 

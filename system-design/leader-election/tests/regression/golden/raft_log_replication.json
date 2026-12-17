@@ -1,0 +1,166 @@
+{
+  "committed_survives": {
+    "crash_rounds": [
+      {
+        "crashed_leader": 4,
+        "crashed_term": 1,
+        "linearizable_read": "100",
+        "new_leader": 5,
+        "new_term": 2,
+        "ticks_to_new_leader": 34
+      },
+      {
+        "crashed_leader": 5,
+        "crashed_term": 2,
+        "linearizable_read": "100",
+        "new_leader": 3,
+        "new_term": 3,
+        "ticks_to_new_leader": 34
+      }
+    ],
+    "first_write": {
+      "done": true,
+      "done_at": 29,
+      "error": "",
+      "index": 2,
+      "node": 4,
+      "term": 1
+    },
+    "identical_on_all_five": true,
+    "restarted": [
+      4,
+      5
+    ],
+    "state_machine": {
+      "after-crash-0": "ok",
+      "after-crash-1": "ok",
+      "balance": "100"
+    },
+    "statuses": [
+      {
+        "id": 1,
+        "up": true,
+        "role": "follower",
+        "term": 3,
+        "voted_for": 3,
+        "leader": 3,
+        "tick": 117,
+        "last_log_index": 6,
+        "commit_index": 6,
+        "last_applied": 6
+      },
+      {
+        "id": 2,
+        "up": true,
+        "role": "follower",
+        "term": 3,
+        "voted_for": 3,
+        "leader": 3,
+        "tick": 117,
+        "last_log_index": 6,
+        "commit_index": 6,
+        "last_applied": 6
+      },
+      {
+        "id": 3,
+        "up": true,
+        "role": "leader",
+        "term": 3,
+        "voted_for": 3,
+        "leader": 3,
+        "tick": 117,
+        "last_log_index": 6,
+        "commit_index": 6,
+        "last_applied": 6
+      },
+      {
+        "id": 4,
+        "up": true,
+        "role": "follower",
+        "term": 3,
+        "voted_for": 0,
+        "leader": 3,
+        "tick": 117,
+        "last_log_index": 6,
+        "commit_index": 6,
+        "last_applied": 6
+      },
+      {
+        "id": 5,
+        "up": true,
+        "role": "follower",
+        "term": 3,
+        "voted_for": 0,
+        "leader": 3,
+        "tick": 117,
+        "last_log_index": 6,
+        "commit_index": 6,
+        "last_applied": 6
+      }
+    ]
+  },
+  "uncommitted_overwritten": {
+    "fresh_proposal": {
+      "done": true,
+      "done_at": 335,
+      "error": "",
+      "index": 4,
+      "node": 5,
+      "term": 2
+    },
+    "new_leader": 5,
+    "new_leader_log": [
+      "1:t1:noop",
+      "2:t1:put x=committed",
+      "3:t2:noop",
+      "4:t2:put x=fresh"
+    ],
+    "new_term": 2,
+    "old_leader": 4,
+    "old_leader_log_after": [
+      "1:t1:noop",
+      "2:t1:put x=committed",
+      "3:t2:noop",
+      "4:t2:put x=fresh"
+    ],
+    "old_leader_log_while_cut": [
+      "1:t1:noop",
+      "2:t1:put x=committed",
+      "3:t1:put x=never-committed"
+    ],
+    "old_term": 1,
+    "repair_events": [
+      {
+        "tick": 339,
+        "node": 4,
+        "kind": "step-down",
+        "term": 2,
+        "detail": "saw term 2 \u003e 1"
+      },
+      {
+        "tick": 342,
+        "node": 4,
+        "kind": "truncate",
+        "term": 2,
+        "detail": "dropped 1 uncommitted entries from index 3"
+      }
+    ],
+    "stale_proposal_after": {
+      "done": true,
+      "done_at": 342,
+      "error": "election: entry overwritten by a newer leader, not committed",
+      "index": 3,
+      "node": 4,
+      "term": 1
+    },
+    "stale_proposal_while_cut": {
+      "done": false,
+      "done_at": 0,
+      "error": "",
+      "index": 3,
+      "node": 4,
+      "term": 1
+    },
+    "x_on_old_leader_after": "fresh"
+  }
+}

@@ -6,6 +6,7 @@
 package dcache
 
 import (
+	"errors"
 	"sync"
 	"time"
 )
@@ -34,7 +35,45 @@ type StoreStats struct {
 	Expirations int `json:"expirations"`
 	StaleWrites int `json:"stale_writes"`
 	Keys        int `json:"keys"`
+
+	// The fields below are only set by a memory-bounded store
+	// (NewMemoryStore); omitempty keeps the entry-count store's JSON as
+	// it always was.
+
+	// MaxBytes is the configured memory limit.
+	MaxBytes int64 `json:"max_bytes,omitempty"`
+	// ItemBytes is what the stored items need (keys, values, headers).
+	ItemBytes int64 `json:"item_bytes,omitempty"`
+	// ChunkBytes is what they actually occupy after rounding up to their
+	// class's chunk size; ChunkBytes - ItemBytes is internal fragmentation.
+	ChunkBytes int64 `json:"chunk_bytes,omitempty"`
+	// PagesAssigned is how many pages size classes have taken.
+	PagesAssigned int64 `json:"pages_assigned,omitempty"`
+	// PageMoves counts pages reassigned between classes (Automove).
+	PageMoves int `json:"page_moves,omitempty"`
+	// Rejected counts writes refused as too large or out of memory.
+	Rejected int `json:"rejected,omitempty"`
 }
+
+// entryTable is where a Store keeps its entries: an entry-count LRU
+// (NewStore) or memcached-style slab classes bounded by bytes
+// (NewMemoryStore).
+type entryTable interface {
+	get(key string) (Entry, bool)
+	peek(key string) (Entry, bool)
+	// put stores e and returns how many other entries it evicted.
+	put(key string, e Entry) (int, error)
+	remove(key string) bool
+	len() int
+	keys() []string
+	reset()
+}
+
+// countTable adapts the plain LRU to entryTable.
+type countTable struct{ *lru[Entry] }
+
+func (c countTable) put(key string, e Entry) (int, error) { return c.lru.put(key, e), nil }
+func (c countTable) reset()                               { *c.lru = *newLRU[Entry](c.capacity) }
 
 // Store is the in-memory store of one cache node: an LRU bounded by entry
 // count, with a TTL per entry and versioned writes.
@@ -48,7 +87,7 @@ type StoreStats struct {
 type Store struct {
 	mu    sync.Mutex
 	clock Clock
-	data  *lru[Entry]
+	data  entryTable
 	stats StoreStats
 }
 
@@ -58,7 +97,18 @@ func NewStore(capacity int, clock Clock) *Store {
 	if clock == nil {
 		clock = SystemClock{}
 	}
-	return &Store{clock: clock, data: newLRU[Entry](capacity)}
+	return &Store{clock: clock, data: countTable{newLRU[Entry](capacity)}}
+}
+
+// NewMemoryStore creates a store bounded by bytes with memcached-style slab
+// classes (see MemoryConfig). Use it when values vary in size: an entry
+// count says nothing about memory once one value is 100 bytes and another
+// 500 KB.
+func NewMemoryStore(cfg MemoryConfig, clock Clock) *Store {
+	if clock == nil {
+		clock = SystemClock{}
+	}
+	return &Store{clock: clock, data: newSlabTable(cfg)}
 }
 
 func (s *Store) expired(e Entry) bool {
@@ -103,6 +153,12 @@ func (s *Store) Get(key string) (Entry, bool) {
 // write). An equal version is accepted again, so a retried write is
 // harmless.
 func (s *Store) Set(key, value string, version uint64, ttl time.Duration) bool {
+	return s.write(key, Entry{Value: value, Version: version}, ttl) == nil
+}
+
+// Put is Set with the reason for a refusal: ErrStaleVersion, ErrTooLarge
+// or ErrOutOfMemory (the last two only from a memory-bounded store).
+func (s *Store) Put(key, value string, version uint64, ttl time.Duration) error {
 	return s.write(key, Entry{Value: value, Version: version}, ttl)
 }
 
@@ -110,28 +166,87 @@ func (s *Store) Set(key, value string, version uint64, ttl time.Duration) bool {
 // (it should outlive the longest delay a replica write can have). It
 // returns false for a stale delete.
 func (s *Store) Delete(key string, version uint64, tombstoneTTL time.Duration) bool {
-	return s.write(key, Entry{Version: version, Deleted: true}, tombstoneTTL)
+	return s.write(key, Entry{Version: version, Deleted: true}, tombstoneTTL) == nil
 }
 
-func (s *Store) write(key string, e Entry, ttl time.Duration) bool {
+// Apply stores an entry exactly as given (value or tombstone, with its
+// absolute expiry), subject to the same version check. Replication and
+// rebalancing use it to copy entries between nodes without resetting
+// their TTLs.
+func (s *Store) Apply(key string, e Entry) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if old, ok := s.lookup(key, false); ok && old.Version > e.Version {
-		s.stats.StaleWrites++
-		return false
+	if !e.ExpiresAt.IsZero() && !s.clock.Now().Before(e.ExpiresAt) {
+		return nil // already expired: nothing to copy
 	}
+	return s.putLocked(key, e)
+}
+
+func (s *Store) write(key string, e Entry, ttl time.Duration) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if ttl > 0 {
 		e.ExpiresAt = s.clock.Now().Add(ttl)
 	}
-	s.stats.Evictions += s.data.put(key, e)
-	return true
+	return s.putLocked(key, e)
+}
+
+func (s *Store) putLocked(key string, e Entry) error {
+	if old, ok := s.lookup(key, false); ok && old.Version > e.Version {
+		s.stats.StaleWrites++
+		return ErrStaleVersion
+	}
+	n, err := s.data.put(key, e)
+	s.stats.Evictions += n
+	return err
+}
+
+// Snapshot returns the live entries (tombstones included), most recently
+// used first, at most limit of them (0 = all). Rebalancing streams a
+// snapshot to a joining node, hottest keys first.
+func (s *Store) Snapshot(limit int) []KeyEntry {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := []KeyEntry{}
+	for _, k := range s.data.keys() {
+		if limit > 0 && len(out) >= limit {
+			break
+		}
+		if e, ok := s.data.peek(k); ok && !s.expired(e) {
+			out = append(out, KeyEntry{Key: k, Entry: e})
+		}
+	}
+	return out
+}
+
+// KeyEntry is one entry with its key, as Snapshot returns it.
+type KeyEntry struct {
+	Key   string
+	Entry Entry
+}
+
+// SlabClasses describes the size classes that hold pages (nil for an
+// entry-count store).
+func (s *Store) SlabClasses() []SlabClassStats {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if t, ok := s.data.(*slabTable); ok {
+		return t.classStats()
+	}
+	return nil
+}
+
+// IsRefusal reports whether err is a store refusing an item (too large or
+// out of memory) rather than a node failure.
+func IsRefusal(err error) bool {
+	return errors.Is(err, ErrTooLarge) || errors.Is(err, ErrOutOfMemory)
 }
 
 // Wipe empties the store, as a process restart would.
 func (s *Store) Wipe() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.data = newLRU[Entry](s.data.capacity)
+	s.data.reset()
 }
 
 // Stats returns a snapshot of the counters.
@@ -140,6 +255,9 @@ func (s *Store) Stats() StoreStats {
 	defer s.mu.Unlock()
 	st := s.stats
 	st.Keys = s.data.len()
+	if t, ok := s.data.(*slabTable); ok {
+		t.memStats(&st)
+	}
 	return st
 }
 

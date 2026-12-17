@@ -32,6 +32,11 @@ func All() Golden {
 		"failover":         Failover(),
 		"near_cache":       NearCache(),
 		"cache_aside":      CacheAside(),
+		// The advanced scenarios (advanced.go).
+		"load_test_simulation": LoadTestSimulation(),
+		"memory_eviction":      MemoryEviction(),
+		"failure_detection":    FailureDetection(),
+		"replication_failover": ReplicationFailover(),
 	}
 }
 

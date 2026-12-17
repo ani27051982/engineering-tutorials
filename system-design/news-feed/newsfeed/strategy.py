@@ -86,6 +86,14 @@ class FeedStrategy(ABC):
     def on_unfollow(self, follower: str, followee: str) -> None:
         """Called after the graph lost ``follower -> followee``."""
 
+    def on_delete(self, post: Post, followers: list[str]) -> None:
+        """Called after ``post`` was deleted from the store (``followers`` of its author at that moment).
+
+        The default does nothing: every read hydrates cached IDs through the
+        store, so a deleted post is skipped anyway and its stale ID simply
+        ages out of the bounded cache.
+        """
+
     @abstractmethod
     def read(self, user: str, limit: int, as_of: int | None = None) -> list[Post]:
         """Return ``user``'s newest ``limit`` feed posts made at or before ``as_of``."""
@@ -135,7 +143,8 @@ class FeedCache:
     def remove_author(self, user: str, author: str) -> int:
         """Drop every cached post by ``author`` from ``user``'s cache; return how many."""
         feed = self._feeds.get(user, [])
-        kept = [k for k in feed if self.store.get(k[1]).author != author]
+        # A deleted post (get -> None) is dropped too: it can never be shown again.
+        kept = [k for k in feed if (p := self.store.get(k[1])) is not None and p.author != author]
         removed = len(feed) - len(kept)
         if feed:
             self._feeds[user] = kept
@@ -148,7 +157,10 @@ class FeedCache:
         for created_at, post_id in reversed(self._feeds.get(user, [])):
             if as_of is not None and created_at > as_of:
                 continue
-            out.append(self.store.get(post_id))
+            post = self.store.get(post_id)
+            if post is None:
+                continue  # deleted since it was pushed: hydration filters it out
+            out.append(post)
             if len(out) == limit:
                 break
         return out

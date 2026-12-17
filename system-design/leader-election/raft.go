@@ -1,5 +1,7 @@
-// Tick-driven simulation of Raft leader election with randomized timeouts, vote
-// requests, heartbeats, term tracking and network partitions.
+// Tick-driven simulation of Raft: leader election with randomized timeouts,
+// PreVote, vote requests, heartbeats, term tracking and network partitions.
+// Log replication, reads, snapshots and membership changes build on this
+// core in raftlog.go, reads.go, snapshot.go and membership.go.
 //
 // Author: Animesh Kumar Dubey
 
@@ -10,6 +12,7 @@ import (
 	"math/rand/v2"
 	"sort"
 	"sync"
+	"time"
 )
 
 // Role is a Raft node's role.
@@ -23,10 +26,16 @@ const (
 	Candidate
 	// Leader: won a majority of votes in its term; sends heartbeats.
 	Leader
+	// PreCandidate: with PreVote on, a node whose timer fired first asks
+	// whether it could win, without raising its term. Only a yes from a
+	// majority turns it into a real Candidate.
+	PreCandidate
 )
 
 // String implements fmt.Stringer.
-func (r Role) String() string { return [...]string{"follower", "candidate", "leader"}[r] }
+func (r Role) String() string {
+	return [...]string{"follower", "candidate", "leader", "pre-candidate"}[r]
+}
 
 // RaftConfig holds the timing of a Raft cluster, in ticks. With one tick
 // read as 10 ms, the defaults are the Raft paper's 150-300 ms election
@@ -47,21 +56,53 @@ type RaftConfig struct {
 	// majority within ElectionTimeoutMin (an extension used by etcd). Off,
 	// a leader cut off in a minority keeps believing it leads.
 	CheckQuorum bool `json:"check_quorum"`
+	// PreVote adds a round before every election (Raft thesis 9.6): the
+	// node asks "would you vote for me in term T+1?" and raises its term
+	// only if a majority says yes. A voter says no while it has heard from
+	// a leader within ElectionTimeoutMin. A node coming back from a
+	// partition can then no longer depose a healthy leader, and leader
+	// lease reads become safe (reads.go).
+	PreVote bool `json:"pre_vote,omitempty"`
+	// LeaderNoOp makes a new leader append an empty entry of its own term.
+	// Raft only counts replicas for entries of the current term, so until
+	// one commits the leader cannot commit (or serve reads at) anything
+	// left by earlier leaders.
+	LeaderNoOp bool `json:"leader_noop,omitempty"`
+	// MaxEntriesPerMessage caps how many log entries one AppendEntries
+	// carries (0 means 64).
+	MaxEntriesPerMessage int `json:"max_entries_per_message,omitempty"`
+	// SnapshotEvery makes each node snapshot its state machine and drop
+	// its log prefix once this many applied entries have built up since
+	// the last snapshot (0 means never). See snapshot.go.
+	SnapshotEvery int `json:"snapshot_every,omitempty"`
 }
 
 // DefaultRaftConfig returns 15-30 tick election timeouts, a 5 tick
-// heartbeat and CheckQuorum on.
+// heartbeat and CheckQuorum on: the election-only setting of the first
+// examples.
 func DefaultRaftConfig() RaftConfig {
 	return RaftConfig{ElectionTimeoutMin: 15, ElectionTimeoutMax: 30, HeartbeatInterval: 5, CheckQuorum: true}
 }
 
-// RequestVote is sent by a candidate to ask for a vote in Term.
-//
-// Full Raft also sends the index and term of the candidate's last log
-// entry, and a voter refuses a candidate whose log is behind its own. This
-// lesson replicates no log, so every candidate is equally up to date and
-// that check is left out; the election rules are otherwise the paper's.
-type RequestVote struct{ Term, Candidate int }
+// ReplicationConfig is DefaultRaftConfig plus what a replicated key-value
+// store needs: a no-op entry per new leader, PreVote and a snapshot every
+// 1,000 entries.
+func ReplicationConfig() RaftConfig {
+	cfg := DefaultRaftConfig()
+	cfg.PreVote = true
+	cfg.LeaderNoOp = true
+	cfg.SnapshotEvery = 1000
+	return cfg
+}
+
+// RequestVote is sent by a candidate to ask for a vote in Term. A voter
+// refuses a candidate whose log is behind its own (LastLogTerm first, then
+// LastLogIndex): that is what guarantees a new leader holds every
+// committed entry (Leader Completeness, Raft paper section 5.4).
+type RequestVote struct {
+	Term, Candidate           int
+	LastLogIndex, LastLogTerm int
+}
 
 // RequestVoteReply answers a RequestVote.
 type RequestVoteReply struct {
@@ -70,16 +111,45 @@ type RequestVoteReply struct {
 	Voter   int
 }
 
-// AppendEntries is the leader's heartbeat (this lesson replicates no log,
-// so the entries are always empty).
-type AppendEntries struct{ Term, Leader int }
+// PreVoteRequest asks "would you vote for me in Term?" without changing
+// anybody's term.
+type PreVoteRequest struct {
+	Term, Candidate           int
+	LastLogIndex, LastLogTerm int
+}
 
-// AppendEntriesReply answers a heartbeat; Success is false when the
-// sender's term is stale.
-type AppendEntriesReply struct {
+// PreVoteReply answers a PreVoteRequest. Term is the proposed term when
+// granted, otherwise the voter's own term.
+type PreVoteReply struct {
 	Term    int
-	Success bool
-	From    int
+	Granted bool
+	Voter   int
+}
+
+// AppendEntries is the leader's heartbeat and replication message. With
+// no entries it is a heartbeat. The follower accepts it only if its log
+// has an entry at PrevLogIndex with PrevLogTerm (the consistency check).
+type AppendEntries struct {
+	Term, Leader int
+	PrevLogIndex int
+	PrevLogTerm  int
+	Entries      []Entry
+	LeaderCommit int
+	// SentAt is the leader's tick when it sent the message; the reply
+	// echoes it. It measures round trips and backs ReadIndex and leases.
+	SentAt int
+}
+
+// AppendEntriesReply answers AppendEntries (and InstallSnapshot). Success
+// is false when the sender's term is stale or the consistency check
+// failed; then ConflictIndex tells the leader where to back up to.
+type AppendEntriesReply struct {
+	Term          int
+	Success       bool
+	From          int
+	MatchIndex    int
+	ConflictIndex int
+	SentAt        int
 }
 
 // Event is one notable step in a cluster's history.
@@ -91,20 +161,38 @@ type Event struct {
 	Detail string `json:"detail,omitempty"`
 }
 
+// nodeStats are a node's counters and latency histograms, read by
+// /metrics (metrics.go). Latencies are kept in ticks.
+type nodeStats struct {
+	electionsStarted int
+	preVotesStarted  int
+	becameLeader     int
+	leaderChanges    int // times the leader this node follows changed
+	snapshotsTaken   int
+	snapshotsSent    int
+	entriesTruncated int
+	appendRTT        *Histogram // leader: AppendEntries round trip, ticks
+	commitLatency    *Histogram // leader: Propose to applied, ticks
+}
+
+// TickBuckets are histogram bounds in ticks.
+var TickBuckets = []float64{1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 50, 100, 200, 500}
+
 // raftNode is one participant. Its fields are touched only by the Cluster
 // that owns it, under the Cluster's lock.
 type raftNode struct {
-	id    int
-	peers []int
-	cfg   RaftConfig
-	rng   *rand.Rand
-	up    bool
+	id  int
+	cfg RaftConfig
+	rng *rand.Rand
+	up  bool
 
 	// Persistent state: Raft writes these to disk before answering any
 	// message, so they survive a crash. Forgetting votedFor across a
 	// restart would let a node vote twice in one term.
 	term     int
 	votedFor int // 0 = nobody this term
+	log      raftLog
+	snapshot Snapshot // the state machine at log.snapIndex
 
 	// Volatile state.
 	role             Role
@@ -114,24 +202,83 @@ type raftNode struct {
 	nextHeartbeat    int
 	leaderSince      int
 	lastAck          map[int]int // leader only: last tick each peer acked
+	lastHeard        int         // last tick a valid leader message arrived
+	members          []int       // sorted; the latest configuration in the log
+	commitIndex      int
+	lastApplied      int
+	kv               *KV
+
+	// Leader-only replication state.
+	nextIndex   map[int]int
+	matchIndex  map[int]int
+	ackSent     map[int]int // highest SentAt each peer acknowledged in this term
+	snapSentAt  map[int]int // when each peer was last sent a snapshot
+	dirty       bool        // entries appended since the last send
+	readWanted  bool        // a read is waiting for a fresh heartbeat round
+	pending     map[int]*Proposal
+	reads       []*Read
+	transferTo  int
+	transferEnd int
+	timeoutSent bool
+
+	stats nodeStats
 }
 
-func (n *raftNode) majority() int { return (len(n.peers)+1)/2 + 1 }
+func (n *raftNode) isMember(id int) bool {
+	i := sort.SearchInts(n.members, id)
+	return i < len(n.members) && n.members[i] == id
+}
+
+// peers are the other members of the node's current configuration, in ID
+// order, so every send happens in a fixed order.
+func (n *raftNode) peers() []int {
+	out := make([]int, 0, len(n.members))
+	for _, p := range n.members {
+		if p != n.id {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+func (n *raftNode) majority() int { return len(n.members)/2 + 1 }
+
+// countVotes counts the granted votes that come from current members.
+func (n *raftNode) countVotes() int {
+	k := 0
+	for v := range n.votes {
+		if n.isMember(v) {
+			k++
+		}
+	}
+	return k
+}
 
 func (n *raftNode) resetElectionTimer(now int) {
 	n.electionDeadline = now + n.cfg.ElectionTimeoutMin + n.rng.IntN(n.cfg.ElectionTimeoutMax-n.cfg.ElectionTimeoutMin)
 }
 
+// logUpToDate reports whether a candidate's log is at least as up to date
+// as n's (Raft paper section 5.4.1).
+func (n *raftNode) logUpToDate(lastIndex, lastTerm int) bool {
+	if lastTerm != n.log.lastTerm() {
+		return lastTerm > n.log.lastTerm()
+	}
+	return lastIndex >= n.log.lastIndex()
+}
+
 // Cluster is a set of Raft nodes on a simulated network, advanced one tick
 // at a time. It records every election, vote and change of leader.
 //
-// Safety property checked by the tests: in every term at most one node
-// becomes leader (Election Safety, Raft paper section 5.2). It holds
-// because a node votes at most once per term and a leader needs a
-// majority, and any two majorities share a node.
+// Safety properties checked by the tests: in every term at most one node
+// becomes leader (Election Safety, Raft paper section 5.2), and once an
+// entry is committed every later leader has it (Leader Completeness, 5.4).
+// The first holds because a node votes at most once per term and a leader
+// needs a majority, and any two majorities share a node; the second
+// because that shared node refuses candidates whose log is behind.
 //
-// Cluster is safe for concurrent use: HTTP status handlers may read it
-// while another goroutine ticks it.
+// Cluster is safe for concurrent use: HTTP handlers may read it and
+// propose writes while another goroutine ticks it.
 type Cluster struct {
 	mu      sync.Mutex
 	now     int
@@ -141,6 +288,9 @@ type Cluster struct {
 	net     *Network
 	events  []Event
 	leaders map[int][]int // term -> nodes that became leader in it
+	seed    uint64
+	tickDur time.Duration
+	tickCh  chan struct{} // closed at the end of the next Tick, see TickChan
 }
 
 // NewCluster creates nodes with the given IDs (positive, distinct), a
@@ -162,32 +312,86 @@ func NewCluster(ids []int, cfg RaftConfig, netCfg NetConfig, seed uint64) (*Clus
 	if len(sorted) == 0 {
 		return nil, fmt.Errorf("election: a cluster needs at least one node")
 	}
-	c := &Cluster{cfg: cfg, ids: sorted, nodes: map[int]*raftNode{}, leaders: map[int][]int{},
-		net: NewNetwork(netCfg, rand.New(rand.NewPCG(seed, 0)))}
+	c := &Cluster{cfg: cfg, ids: sorted, nodes: map[int]*raftNode{}, leaders: map[int][]int{}, seed: seed,
+		tickDur: 10 * time.Millisecond, net: NewNetwork(netCfg, rand.New(rand.NewPCG(seed, 0)))}
 	for _, id := range sorted {
-		var peers []int
-		for _, p := range sorted {
-			if p != id {
-				peers = append(peers, p)
-			}
-		}
-		// Each node has its own stream so one node's draws never shift
-		// another's: removing a node from a test does not reshuffle the rest.
-		n := &raftNode{id: id, peers: peers, cfg: cfg, up: true, rng: rand.New(rand.NewPCG(seed, uint64(id)))}
+		n := c.newNode(id, sorted)
 		n.resetElectionTimer(0)
 		c.nodes[id] = n
 	}
 	return c, nil
 }
 
+// newNode builds a node whose initial configuration is members (nil for a
+// node that joins later and learns its configuration from the leader).
+func (c *Cluster) newNode(id int, members []int) *raftNode {
+	// Each node has its own stream so one node's draws never shift
+	// another's: removing a node from a test does not reshuffle the rest.
+	n := &raftNode{id: id, cfg: c.cfg, up: true, rng: rand.New(rand.NewPCG(c.seed, uint64(id))),
+		members: append([]int(nil), members...), kv: NewKV(), pending: map[int]*Proposal{}}
+	n.snapshot = Snapshot{Members: append([]int(nil), members...), Data: map[string]string{}, Sessions: map[string]uint64{}}
+	n.stats.appendRTT = NewHistogram("raft_append_rtt_ticks", "", TickBuckets)
+	n.stats.commitLatency = NewHistogram("raft_commit_latency_ticks", "", TickBuckets)
+	return n
+}
+
+// SetTickDuration says how long one tick is in real time. It only changes
+// how /metrics converts ticks to seconds (default 10 ms).
+func (c *Cluster) SetTickDuration(d time.Duration) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.tickDur = d
+}
+
+// TickDuration returns the real time one tick stands for.
+func (c *Cluster) TickDuration() time.Duration {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.tickDur
+}
+
 // IDs returns the node IDs in order.
-func (c *Cluster) IDs() []int { return append([]int(nil), c.ids...) }
+func (c *Cluster) IDs() []int {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return append([]int(nil), c.ids...)
+}
 
 // Now returns the current tick.
 func (c *Cluster) Now() int {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return c.now
+}
+
+// TickChan returns a channel that is closed when the next Tick ends. A
+// goroutine serving HTTP waits on it instead of polling.
+func (c *Cluster) TickChan() <-chan struct{} {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.tickCh == nil {
+		c.tickCh = make(chan struct{})
+	}
+	return c.tickCh
+}
+
+// WaitUntil blocks until cond returns true or timeout passes, checking
+// after every tick; another goroutine must be ticking the cluster. cond
+// may call any Cluster method.
+func (c *Cluster) WaitUntil(timeout time.Duration, cond func() bool) bool {
+	timer := time.NewTimer(timeout)
+	defer timer.Stop()
+	for {
+		ch := c.TickChan()
+		if cond() {
+			return true
+		}
+		select {
+		case <-ch:
+		case <-timer.C:
+			return cond()
+		}
+	}
 }
 
 func (c *Cluster) record(node int, kind string, term int, detail string) {
@@ -201,7 +405,7 @@ func (c *Cluster) Tick() {
 	defer c.mu.Unlock()
 	c.now++
 	for _, e := range c.net.Deliver(c.now) {
-		if n := c.nodes[e.To]; n.up {
+		if n := c.nodes[e.To]; n != nil && n.up {
 			c.handle(n, e.From, e.Payload)
 		}
 	}
@@ -209,6 +413,10 @@ func (c *Cluster) Tick() {
 		if n := c.nodes[id]; n.up {
 			c.timers(n)
 		}
+	}
+	if c.tickCh != nil {
+		close(c.tickCh)
+		c.tickCh = nil
 	}
 }
 
@@ -236,26 +444,67 @@ func (c *Cluster) send(from, to int, payload any) { c.net.Send(from, to, payload
 func (c *Cluster) timers(n *raftNode) {
 	if n.role == Leader {
 		if n.cfg.CheckQuorum && c.now-n.leaderSince >= n.cfg.ElectionTimeoutMin {
-			heard := 1 // itself
-			for _, p := range n.peers {
+			heard := 0
+			if n.isMember(n.id) {
+				heard = 1 // itself
+			}
+			for _, p := range n.peers() {
 				if t, ok := n.lastAck[p]; ok && c.now-t < n.cfg.ElectionTimeoutMin {
 					heard++
 				}
 			}
 			if heard < n.majority() {
-				n.role, n.leader = Follower, 0
-				n.resetElectionTimer(c.now)
-				c.record(n.id, "step-down", n.term, fmt.Sprintf("lost quorum: heard from %d of %d", heard, len(n.peers)+1))
+				c.stepDown(n)
+				c.record(n.id, "step-down", n.term, fmt.Sprintf("lost quorum: heard from %d of %d", heard, len(n.members)))
 				return
 			}
 		}
-		if c.now >= n.nextHeartbeat {
-			c.heartbeat(n)
+		if n.transferTo != 0 && c.now >= n.transferEnd {
+			c.record(n.id, "transfer-aborted", n.term, fmt.Sprintf("to %d", n.transferTo))
+			n.transferTo = 0
 		}
+		if c.now >= n.nextHeartbeat || n.readWanted {
+			c.heartbeat(n)
+		} else if n.dirty {
+			c.replicate(n)
+		}
+		c.serveReads(n)
 		return
 	}
 	if c.now >= n.electionDeadline {
+		if !n.isMember(n.id) {
+			// Not (or no longer) in the configuration: never campaign.
+			n.resetElectionTimer(c.now)
+			return
+		}
+		if n.cfg.PreVote {
+			c.startPreVote(n)
+		} else {
+			c.startElection(n)
+		}
+	}
+}
+
+// stepDown turns a leader into a follower and fails its leader-only work.
+func (c *Cluster) stepDown(n *raftNode) {
+	n.role, n.leader = Follower, 0
+	n.resetElectionTimer(c.now)
+	c.dropLeaderState(n)
+}
+
+func (c *Cluster) startPreVote(n *raftNode) {
+	n.role = PreCandidate
+	n.leader = 0
+	n.votes = map[int]bool{n.id: true}
+	n.resetElectionTimer(c.now)
+	n.stats.preVotesStarted++
+	c.record(n.id, "pre-candidate", n.term, fmt.Sprintf("asks for term %d", n.term+1))
+	if n.countVotes() >= n.majority() {
 		c.startElection(n)
+		return
+	}
+	for _, p := range n.peers() {
+		c.send(n.id, p, PreVoteRequest{Term: n.term + 1, Candidate: n.id, LastLogIndex: n.log.lastIndex(), LastLogTerm: n.log.lastTerm()})
 	}
 }
 
@@ -266,13 +515,14 @@ func (c *Cluster) startElection(n *raftNode) {
 	n.leader = 0
 	n.votes = map[int]bool{n.id: true}
 	n.resetElectionTimer(c.now)
+	n.stats.electionsStarted++
 	c.record(n.id, "candidate", n.term, "election timeout")
-	if len(n.votes) >= n.majority() { // a one-node cluster
+	if n.countVotes() >= n.majority() { // a one-node cluster
 		c.becomeLeader(n)
 		return
 	}
-	for _, p := range n.peers {
-		c.send(n.id, p, RequestVote{Term: n.term, Candidate: n.id})
+	for _, p := range n.peers() {
+		c.send(n.id, p, RequestVote{Term: n.term, Candidate: n.id, LastLogIndex: n.log.lastIndex(), LastLogTerm: n.log.lastTerm()})
 	}
 }
 
@@ -281,15 +531,33 @@ func (c *Cluster) becomeLeader(n *raftNode) {
 	n.leader = n.id
 	n.leaderSince = c.now
 	n.lastAck = map[int]int{}
+	n.ackSent = map[int]int{}
+	n.snapSentAt = map[int]int{}
+	n.nextIndex = map[int]int{}
+	n.matchIndex = map[int]int{}
+	for _, p := range n.peers() {
+		n.nextIndex[p] = n.log.lastIndex() + 1
+	}
+	n.stats.becameLeader++
 	c.leaders[n.term] = append(c.leaders[n.term], n.id)
 	c.record(n.id, "leader", n.term, fmt.Sprintf("%d votes", len(n.votes)))
+	if n.cfg.LeaderNoOp {
+		c.appendLocal(n, Command{Kind: "noop"})
+	}
 	c.heartbeat(n) // announce at once, before anyone else times out
 }
 
+// heartbeat sends AppendEntries to every peer. It also re-sends whatever a
+// peer has not acknowledged yet, which repairs lost messages.
 func (c *Cluster) heartbeat(n *raftNode) {
-	for _, p := range n.peers {
-		c.send(n.id, p, AppendEntries{Term: n.term, Leader: n.id})
+	for _, p := range n.peers() {
+		if m := n.matchIndex[p] + 1; m < n.nextIndex[p] {
+			n.nextIndex[p] = m
+		}
+		c.sendAppend(n, p)
 	}
+	n.dirty = false
+	n.readWanted = false
 	n.nextHeartbeat = c.now + n.cfg.HeartbeatInterval
 }
 
@@ -309,6 +577,7 @@ func (c *Cluster) observeTerm(n *raftNode, term int) {
 		// would start an election in the very tick it stepped down and
 		// fight the node that just deposed it.
 		n.resetElectionTimer(c.now)
+		c.dropLeaderState(n)
 	}
 	n.term = term
 	n.votedFor = 0
@@ -316,11 +585,50 @@ func (c *Cluster) observeTerm(n *raftNode, term int) {
 	n.leader = 0
 }
 
+// followLeader records a valid message from the leader of n's term.
+func (c *Cluster) followLeader(n *raftNode, leader int) {
+	if n.role == Candidate || n.role == PreCandidate {
+		c.record(n.id, "step-down", n.term, fmt.Sprintf("leader %d won the term", leader))
+	}
+	if n.leader != leader {
+		n.stats.leaderChanges++
+	}
+	n.role = Follower
+	n.leader = leader
+	n.lastHeard = c.now
+	n.resetElectionTimer(c.now)
+}
+
 func (c *Cluster) handle(n *raftNode, from int, payload any) {
 	switch m := payload.(type) {
+	case PreVoteRequest:
+		// No observeTerm: a pre-vote changes nobody's term. A node that
+		// heard from a leader within ElectionTimeoutMin says no, so a node
+		// returning from a partition cannot start an election that would
+		// depose a healthy leader. (It says no even if that leader has
+		// since stepped down: leader leases rely on this window.)
+		heardRecently := n.role == Leader || c.now-n.lastHeard < n.cfg.ElectionTimeoutMin
+		grant := m.Term > n.term && !heardRecently && n.logUpToDate(m.LastLogIndex, m.LastLogTerm)
+		term := n.term
+		if grant {
+			term = m.Term
+		}
+		c.send(n.id, from, PreVoteReply{Term: term, Granted: grant, Voter: n.id})
+	case PreVoteReply:
+		if !m.Granted {
+			c.observeTerm(n, m.Term)
+			return
+		}
+		if n.role == PreCandidate && m.Term == n.term+1 {
+			n.votes[m.Voter] = true
+			if n.countVotes() >= n.majority() {
+				c.startElection(n)
+			}
+		}
 	case RequestVote:
 		c.observeTerm(n, m.Term)
-		grant := m.Term == n.term && (n.votedFor == 0 || n.votedFor == m.Candidate)
+		grant := m.Term == n.term && (n.votedFor == 0 || n.votedFor == m.Candidate) &&
+			n.logUpToDate(m.LastLogIndex, m.LastLogTerm)
 		if grant {
 			n.votedFor = m.Candidate
 			// Granting a vote resets the timer, so a follower that just
@@ -333,7 +641,7 @@ func (c *Cluster) handle(n *raftNode, from int, payload any) {
 		c.observeTerm(n, m.Term)
 		if n.role == Candidate && m.Term == n.term && m.Granted {
 			n.votes[m.Voter] = true
-			if len(n.votes) >= n.majority() {
+			if n.countVotes() >= n.majority() {
 				c.becomeLeader(n)
 			}
 		}
@@ -341,7 +649,7 @@ func (c *Cluster) handle(n *raftNode, from int, payload any) {
 		c.observeTerm(n, m.Term)
 		if m.Term < n.term {
 			// Tell the stale leader about the newer term so it steps down.
-			c.send(n.id, from, AppendEntriesReply{Term: n.term, Success: false, From: n.id})
+			c.send(n.id, from, AppendEntriesReply{Term: n.term, Success: false, From: n.id, SentAt: m.SentAt})
 			return
 		}
 		if n.role == Leader {
@@ -350,18 +658,27 @@ func (c *Cluster) handle(n *raftNode, from int, payload any) {
 			c.record(n.id, "safety-violation", n.term, fmt.Sprintf("heartbeat from %d in my term", m.Leader))
 			return
 		}
-		if n.role == Candidate {
-			c.record(n.id, "step-down", n.term, fmt.Sprintf("leader %d won the term", m.Leader))
-		}
-		n.role = Follower
-		n.leader = m.Leader
-		n.resetElectionTimer(c.now)
-		c.send(n.id, from, AppendEntriesReply{Term: n.term, Success: true, From: n.id})
+		c.followLeader(n, m.Leader)
+		c.send(n.id, from, c.handleAppend(n, m))
 	case AppendEntriesReply:
 		c.observeTerm(n, m.Term)
-		if n.role == Leader && m.Term == n.term && m.Success {
-			n.lastAck[m.From] = c.now
+		if n.role == Leader && m.Term == n.term {
+			c.handleAppendReply(n, m)
 		}
+	case InstallSnapshot:
+		c.observeTerm(n, m.Term)
+		if m.Term < n.term {
+			c.send(n.id, from, AppendEntriesReply{Term: n.term, From: n.id, SentAt: m.SentAt})
+			return
+		}
+		if n.role == Leader {
+			c.record(n.id, "safety-violation", n.term, fmt.Sprintf("snapshot from %d in my term", m.Leader))
+			return
+		}
+		c.followLeader(n, m.Leader)
+		c.send(n.id, from, c.handleInstallSnapshot(n, m))
+	case TimeoutNow:
+		c.handleTimeoutNow(n, m)
 	}
 }
 
@@ -394,12 +711,15 @@ func (c *Cluster) Crash(id int) {
 	defer c.mu.Unlock()
 	if n, ok := c.nodes[id]; ok && n.up {
 		n.up = false
+		c.dropLeaderState(n)
 		c.record(id, "crash", n.term, "")
 	}
 }
 
-// Restart brings a crashed node back. Its persistent state (term and
-// vote) survives; its volatile state starts over as a follower.
+// Restart brings a crashed node back. Its persistent state (term, vote,
+// log and snapshot) survives; its volatile state starts over as a
+// follower, and the state machine is rebuilt from the snapshot and then
+// from the log as the node learns the commit index again.
 func (c *Cluster) Restart(id int) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -409,19 +729,31 @@ func (c *Cluster) Restart(id int) {
 	}
 	n.up = true
 	n.role, n.leader, n.votes, n.lastAck = Follower, 0, nil, nil
+	// A restarted node has no idea when it last heard from a leader, so it
+	// assumes "just now": it grants no pre-vote for a full election
+	// timeout, which keeps leader leases safe across restarts.
+	n.lastHeard = c.now
+	n.commitIndex, n.lastApplied = n.log.snapIndex, n.log.snapIndex
+	n.kv = n.snapshot.restore()
+	n.members = n.configAt(n.log.lastIndex())
 	n.resetElectionTimer(c.now)
 	c.record(id, "restart", n.term, "")
 }
 
-// NodeStatus is one node's view of the cluster.
+// NodeStatus is one node's view of the cluster. The log fields are left
+// out of the JSON while they are zero (an election-only cluster).
 type NodeStatus struct {
-	ID       int    `json:"id"`
-	Up       bool   `json:"up"`
-	Role     string `json:"role"`
-	Term     int    `json:"term"`
-	VotedFor int    `json:"voted_for"`
-	Leader   int    `json:"leader"`
-	Tick     int    `json:"tick"`
+	ID            int    `json:"id"`
+	Up            bool   `json:"up"`
+	Role          string `json:"role"`
+	Term          int    `json:"term"`
+	VotedFor      int    `json:"voted_for"`
+	Leader        int    `json:"leader"`
+	Tick          int    `json:"tick"`
+	LastLogIndex  int    `json:"last_log_index,omitempty"`
+	CommitIndex   int    `json:"commit_index,omitempty"`
+	LastApplied   int    `json:"last_applied,omitempty"`
+	SnapshotIndex int    `json:"snapshot_index,omitempty"`
 }
 
 // Status returns the view of node id (zero value if unknown).
@@ -432,13 +764,14 @@ func (c *Cluster) Status(id int) NodeStatus {
 	if !ok {
 		return NodeStatus{}
 	}
-	return NodeStatus{ID: id, Up: n.up, Role: n.role.String(), Term: n.term, VotedFor: n.votedFor, Leader: n.leader, Tick: c.now}
+	return NodeStatus{ID: id, Up: n.up, Role: n.role.String(), Term: n.term, VotedFor: n.votedFor, Leader: n.leader, Tick: c.now,
+		LastLogIndex: n.log.lastIndex(), CommitIndex: n.commitIndex, LastApplied: n.lastApplied, SnapshotIndex: n.log.snapIndex}
 }
 
 // Statuses returns every node's view, in ID order.
 func (c *Cluster) Statuses() []NodeStatus {
-	out := make([]NodeStatus, 0, len(c.ids))
-	for _, id := range c.ids {
+	out := []NodeStatus{}
+	for _, id := range c.IDs() {
 		out = append(out, c.Status(id))
 	}
 	return out
