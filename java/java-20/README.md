@@ -125,8 +125,8 @@ return switch (json) {               // Json is sealed: no default needed
 after compilation throws `MatchException` (it used to be `IncompatibleClassChangeError`); type
 arguments of generic record patterns are inferred in `case` labels too
 (`case Result.Ok(var value)` for a `Result<String>`); the label grammar was simplified.
-javac 20.0.2 crashes when such an inferred `var` takes the record's type variable inside a
-`switch`, so the examples write those types out (`case Result.Ok<String>(String value)`).
+javac 20.0.2 crashes on a nested pattern over a generic record component inside a `switch`, so
+the examples match the record and call its accessor there (`case Result.Ok<String> ok`).
 Parenthesized patterns still exist in Java 20 but were removed in 21, so they are not used here.
 
 **Common mistakes.** An unguarded case before the guarded case of the same type (compile error:

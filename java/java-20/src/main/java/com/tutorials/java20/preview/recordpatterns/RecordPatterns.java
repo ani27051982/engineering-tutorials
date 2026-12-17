@@ -80,10 +80,11 @@ public final class RecordPatterns {
             case Line(Point(var x1, var y1), Point(var x2, var y2)) when y1 == y2 -> "a horizontal line";
             case Line l -> "a slanted line";
             case Point(var x, var y) -> "a point at " + x + "," + y;
-            case Box<?>(String s) -> "a box with the text " + s;
-            // Object, not var: on a Box<?> a nested "var" takes the wildcard's captured type,
-            // and javac 20.0.2 crashes compiling that in a switch (fixed in JDK 21).
-            case Box<?>(Object other) -> "a box with " + other;
+            // On JDK 21 these two read "case Box<?>(String s)" and "case Box<?>(var other)". javac
+            // 20.0.2 crashes on a nested pattern over a generic component in a switch, so here the
+            // case takes the whole box and tests its content in the guard instead.
+            case Box<?> box when box.content() instanceof String s -> "a box with the text " + s;
+            case Box<?> box -> "a box with " + box.content();
             default -> "something else";
         };
     }

@@ -22,7 +22,7 @@ import java.util.TreeMap;
  *   <li>the grammar for switch labels was simplified;</li>
  *   <li>type arguments of generic record patterns are inferred in switches too
  *       ({@code case Result.Ok(var value)} for a {@code Result<String>}); {@link #unwrap}
- *       spells the types out because javac 20.0.2 crashes on that form (fixed in JDK 21).</li>
+ *       avoids that form because javac 20.0.2 crashes on it (fixed in JDK 21).</li>
  * </ul>
  * Preview: compile and run with {@code --enable-preview} on JDK 20. Final in Java 21.
  *
@@ -142,13 +142,13 @@ public final class JsonRenderer {
     /**
      * Exhaustive switch over a generic sealed type. The language lets you write
      * {@code case Result.Ok(var value)} and infers {@code Result.Ok<String>}, but javac 20.0.2
-     * crashes compiling a {@code var} whose type is the record's type variable, so here the
-     * type arguments and the component type are written out. Both forms work on JDK 21.
+     * crashes on a nested pattern over a generic component in a switch, so here the cases match
+     * the record type and call its accessor. Both forms work on JDK 21.
      */
     public static String unwrap(Result<String> result) {
         return switch (result) {
-            case Result.Ok<String>(String value) -> "ok: " + value;
-            case Result.Err<String>(String message) -> "error: " + message;
+            case Result.Ok<String> ok -> "ok: " + ok.value();
+            case Result.Err<String> err -> "error: " + err.message();
         };
     }
 
