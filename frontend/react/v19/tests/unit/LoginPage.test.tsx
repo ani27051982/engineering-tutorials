@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { renderRoutes } from '../helpers/renderApp';
 import { createAuthService, type AuthService } from '../../src/auth/authService';
 import { LoginPage } from '../../src/auth/LoginPage';
@@ -42,7 +42,9 @@ describe('LoginPage', () => {
     expect(screen.getByTestId('password-error')).toHaveTextContent('Password must be at least 8 characters');
     expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true');
     // ref passed as a prop to TextField: focus moves to the first invalid field.
-    expect(screen.getByLabelText('Email')).toHaveFocus();
+    // The move happens in a useEffect, which can run just after the errors are
+    // painted, so wait for it rather than checking in the same tick.
+    await waitFor(() => expect(screen.getByLabelText('Email')).toHaveFocus());
     expect(signIn).not.toHaveBeenCalled();
   });
 
