@@ -1,0 +1,47 @@
+{
+  "count_by_status": [
+    [24, 17, 2, 17, 2]
+  ],
+  "count_else_zero_bug": [
+    [24, 2, 2]
+  ],
+  "revenue_pivot": [
+    [2024, 5570, null, 390, 5570, 5570],
+    [2025, null, 750, null, 0, 0]
+  ],
+  "average_trap": [
+    [116000, 116000, 29000]
+  ],
+  "filter_any_aggregate": [
+    ["Germany", "Harbor Tools", "[5]", "[5,null]"],
+    ["India", "Ganga Textiles, Indigo Cafe", "[2]", "[2,null,null,null]"],
+    ["Norway", null, null, "[null]"],
+    ["UK", "Juniper Health", "[1]", "[1,null,null]"]
+  ],
+  "median_filtered": [
+    [120000, 112500]
+  ],
+  "window_filter": [
+    ["2025-01-01", "North", 120, 120],
+    ["2025-01-01", "South", 90, 120],
+    ["2025-01-02", "North", 135, 255],
+    ["2025-01-02", "South", 95, 255],
+    ["2025-01-03", "North", 110, 365],
+    ["2025-01-03", "South", 100, 365],
+    ["2025-01-04", "South", 80, 365],
+    ["2025-01-05", "South", 85, 365]
+  ],
+  "cancel_ratio": [
+    [3, 3, 1, 0.33],
+    [4, 2, 1, 0.5]
+  ],
+  "filter_vs_where": [
+    ["Books", 2],
+    ["Electronics", 0],
+    ["Home", 2]
+  ],
+  "where_drops_groups": [
+    ["Books", 2],
+    ["Home", 2]
+  ]
+}

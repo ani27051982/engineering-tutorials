@@ -1,0 +1,36 @@
+{
+  "after_upsert": [
+    [1, "SQL Pocket Guide", 27, "Y"],
+    [3, "Mechanical Keyboard", 120, "Y"],
+    [9, "Monitor Arm", 80, "N"],
+    [10, "Webcam", 65, "Y"],
+    [11, "Laptop Stand", 60, "Y"]
+  ],
+  "rows_merged": [
+    ["full upsert", 4]
+  ],
+  "update_only_merge": [
+    [1, 29.7],
+    [2, 49.5]
+  ],
+  "single_row_upsert": [
+    [13, "Cable Kit", 18]
+  ],
+  "deduplicated_source": [
+    [1, 29],
+    [10, 65],
+    [11, 60]
+  ],
+  "good_rows_merged": [
+    [3, 125],
+    [5, 40],
+    [15, 12]
+  ],
+  "error_rows_logged": [
+    [2290, "U", "price_fix run 1", "5", "0"],
+    [2290, "I", "price_fix run 1", "14", "0"]
+  ],
+  "error_log_survives_rollback": [
+    [120, 2]
+  ]
+}

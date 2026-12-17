@@ -1,0 +1,93 @@
+{
+  "basic_cte": [
+    ["Sales", 3, 118333.33],
+    ["Data", 4, 117500],
+    ["Platform", 5, 116000],
+    ["Finance", 3, 115000]
+  ],
+  "multiple_ctes": [
+    ["Evergreen Labs", 1840],
+    ["Bharat Traders", 1345],
+    ["Acme Retail", 935],
+    ["Harbor Tools", 770]
+  ],
+  "cte_referenced_twice": [
+    [6, 5],
+    [1, 1],
+    [2, 1]
+  ],
+  "org_chart": [
+    [1, "Asha", 1, "Asha"],
+    [2, "Vikram", 2, "Asha > Vikram"],
+    [5, "Meera", 3, "Asha > Vikram > Meera"],
+    [7, "Priya", 4, "Asha > Vikram > Meera > Priya"],
+    [19, "Fatima", 5, "Asha > Vikram > Meera > Priya > Fatima"],
+    [8, "Arjun", 4, "Asha > Vikram > Meera > Arjun"],
+    [9, "Sara", 4, "Asha > Vikram > Meera > Sara"],
+    [6, "Tom", 3, "Asha > Vikram > Tom"],
+    [10, "Leo", 4, "Asha > Vikram > Tom > Leo"],
+    [11, "Nina", 4, "Asha > Vikram > Tom > Nina"],
+    [12, "Omar", 4, "Asha > Vikram > Tom > Omar"],
+    [3, "Claire", 2, "Asha > Claire"],
+    [13, "Emma", 3, "Asha > Claire > Emma"],
+    [14, "Ravi", 3, "Asha > Claire > Ravi"],
+    [15, "Julia", 3, "Asha > Claire > Julia"],
+    [16, "Ken", 4, "Asha > Claire > Julia > Ken"],
+    [4, "Rahul", 2, "Asha > Rahul"],
+    [17, "Anita", 3, "Asha > Rahul > Anita"],
+    [18, "David", 3, "Asha > Rahul > David"],
+    [20, "Hugo", 2, "Asha > Hugo"]
+  ],
+  "management_chain": [
+    [0, 19, "Fatima"],
+    [1, 7, "Priya"],
+    [2, 5, "Meera"],
+    [3, 2, "Vikram"],
+    [4, 1, "Asha"]
+  ],
+  "department_tree": [
+    [1, "Head Office", 0],
+    [2, "Engineering", 1],
+    [6, "Platform", 2],
+    [7, "Data", 2],
+    [3, "Sales", 1],
+    [4, "Marketing", 2],
+    [5, "Finance", 1],
+    [8, "Legal", 0]
+  ],
+  "subtree_headcount": [
+    [1, "Head Office", 19],
+    [2, "Engineering", 10],
+    [3, "Sales", 5],
+    [4, "Marketing", 2],
+    [5, "Finance", 3],
+    [6, "Platform", 5],
+    [7, "Data", 4],
+    [8, "Legal", 0]
+  ],
+  "fill_missing_days": [
+    ["2025-01-01", 120, "reported"],
+    ["2025-01-02", 135, "reported"],
+    ["2025-01-03", 110, "reported"],
+    ["2025-01-04", 0, "missing"],
+    ["2025-01-05", 0, "missing"],
+    ["2025-01-06", 150, "reported"],
+    ["2025-01-07", 160, "reported"],
+    ["2025-01-08", 140, "reported"],
+    ["2025-01-09", 0, "missing"],
+    ["2025-01-10", 175, "reported"],
+    ["2025-01-11", 180, "reported"],
+    ["2025-01-12", 165, "reported"],
+    ["2025-01-13", 190, "reported"],
+    ["2025-01-14", 200, "reported"]
+  ],
+  "count_to_200": [
+    [200, 20100]
+  ],
+  "cycle_detection": [
+    [1, 0, "N"],
+    [2, 1, "N"],
+    [3, 2, "N"],
+    [1, 3, "Y"]
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "range_rows_per_partition": [
+    ["p2024h1", 11, "2024-01-15", "2024-06-27"],
+    ["p2024h2", 8, "2024-07-08", "2024-12-12"],
+    ["p2025", 5, "2025-01-06", "2025-03-01"]
+  ],
+  "pruned_query_result": [
+    [5]
+  ],
+  "range_after_add_and_drop": [
+    ["p2024h2", 8, "2024-07-08", "2024-12-12"],
+    ["p2025", 5, "2025-01-06", "2025-03-01"],
+    ["p2026", 1, "2026-02-01", "2026-02-01"]
+  ],
+  "list_rows_per_partition": [
+    ["p_europe", 3],
+    ["p_india", 4],
+    ["p_uk", 3]
+  ],
+  "hash_summary": [
+    [4, 37]
+  ],
+  "hash_one_partition_per_key": [
+    [1]
+  ],
+  "partitioned_tables": [
+    ["customers_part", "LIST", 3],
+    ["items_hash", "HASH", 4],
+    ["orders_part", "RANGE", 3]
+  ]
+}

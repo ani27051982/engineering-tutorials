@@ -1,0 +1,12 @@
+{
+  "like_case_sensitivity": [
+    [1, "Asha"],
+    [8, "Arjun"],
+    [17, "Anita"]
+  ],
+  "nulls_default_order": [
+    [20, "Hugo", null],
+    [16, "Ken", 4],
+    [18, "David", 5]
+  ]
+}

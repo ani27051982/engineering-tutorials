@@ -1,0 +1,62 @@
+{
+  "sales_by_region": [
+    ["2025-01-01", 120, 90],
+    ["2025-01-02", 135, 95],
+    ["2025-01-03", 110, 100],
+    ["2025-01-04", null, 80],
+    ["2025-01-05", null, 85]
+  ],
+  "status_by_year": [
+    [2024, 17, 0, 0, 2, 19],
+    [2025, 0, 3, 2, 0, 5]
+  ],
+  "status_by_year_native": [
+    [2024, 17, 0, 0, 2],
+    [2025, 0, 3, 2, 0]
+  ],
+  "revenue_by_quarter": [
+    ["Books", 310, 115, 0, 190],
+    ["Electronics", 400, 760, 340, 320],
+    ["Home", 1080, 635, 530, 1280]
+  ],
+  "pivot_column_list": [
+    ["cancelled, delivered, pending, shipped"]
+  ],
+  "unpivot_union_all": [
+    ["North", "Q1", 1000],
+    ["North", "Q2", 1100],
+    ["North", "Q3", 1200],
+    ["North", "Q4", 1500],
+    ["South", "Q1", 800],
+    ["South", "Q2", 850],
+    ["South", "Q3", 900],
+    ["South", "Q4", null]
+  ],
+  "unpivot_keep_nulls": [
+    ["North", "Q1", 1000],
+    ["North", "Q2", 1100],
+    ["North", "Q3", 1200],
+    ["North", "Q4", 1500],
+    ["South", "Q1", 800],
+    ["South", "Q2", 850],
+    ["South", "Q3", 900],
+    ["South", "Q4", null]
+  ],
+  "unpivot_drop_nulls": [
+    ["North", "Q1", 1000],
+    ["North", "Q2", 1100],
+    ["North", "Q3", 1200],
+    ["North", "Q4", 1500],
+    ["South", "Q1", 800],
+    ["South", "Q2", 850],
+    ["South", "Q3", 900]
+  ],
+  "round_trip": [
+    ["North", 1000, 1100, 1200, 1500],
+    ["South", 800, 850, 900, null]
+  ],
+  "dynamic_pivot": [
+    [2024, 2, 17, 0, 0],
+    [2025, 0, 0, 2, 3]
+  ]
+}

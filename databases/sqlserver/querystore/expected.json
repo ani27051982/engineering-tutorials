@@ -1,0 +1,26 @@
+{
+  "query_store_options": [
+    ["READ_WRITE", "READ_WRITE", "ALL", 15, 100, "AUTO"]
+  ],
+  "report_query": [
+    ["Germany", 4, 2610],
+    ["India", 10, 2225],
+    ["UK", 8, 1400],
+    ["Norway", 2, 475]
+  ],
+  "parameterised_query_captured": [
+    [1, 1, 3]
+  ],
+  "plan_forced": [
+    [1, 0, "MANUAL"]
+  ],
+  "forced_plan_same_result": [
+    [5]
+  ],
+  "query_store_hint": [
+    ["OPTION (MAXDOP 1)", 0]
+  ],
+  "undone": [
+    [0, 0]
+  ]
+}

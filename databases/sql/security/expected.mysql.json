@@ -1,0 +1,12 @@
+{
+  "definer_view_as_login": [
+    [9, "Root: server notes"]
+  ],
+  "definer_view_catalog": [
+    ["v_my_notes", "DEFINER", "CASCADED"]
+  ],
+  "definer_view_grants": [
+    ["t_sec_reader", "v_my_notes", "INSERT"],
+    ["t_sec_reader", "v_my_notes", "SELECT"]
+  ]
+}

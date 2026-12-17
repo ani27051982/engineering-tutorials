@@ -1,0 +1,113 @@
+{
+  "and_before_or": [
+    [5, "Meera", 6, 150000],
+    [6, "Tom", 7, 150000],
+    [7, "Priya", 6, 120000],
+    [8, "Arjun", 6, 120000],
+    [9, "Sara", 6, 95000],
+    [10, "Leo", 7, 110000],
+    [11, "Nina", 7, 115000],
+    [19, "Fatima", 6, 95000]
+  ],
+  "with_parentheses": [
+    [5, "Meera", 6, 150000],
+    [6, "Tom", 7, 150000],
+    [7, "Priya", 6, 120000],
+    [8, "Arjun", 6, 120000],
+    [10, "Leo", 7, 110000],
+    [11, "Nina", 7, 115000]
+  ],
+  "in_and_between": [
+    [7, "Priya", "Senior Engineer", "2019-01-07"],
+    [8, "Arjun", "Senior Engineer", "2019-06-24"],
+    [13, "Emma", "Account Executive", "2019-08-12"],
+    [15, "Julia", "Marketing Lead", "2019-10-21"]
+  ],
+  "like_wildcards": [
+    [5, "USB-C Hub"],
+    [6, "Standing Desk"],
+    [7, "Desk Lamp"]
+  ],
+  "like_escape": [
+    ["SALEX2025", "yes", "no", "no"],
+    ["50OFF", "no", "no", "no"],
+    ["50%OFF", "no", "no", "yes"],
+    ["SALE_2025", "yes", "yes", "no"]
+  ],
+  "like_case_sensitivity": [],
+  "like_lowercase": [
+    [1, "Asha"],
+    [8, "Arjun"],
+    [17, "Anita"]
+  ],
+  "equals_null_vs_is_null": [
+    [0, 1]
+  ],
+  "not_equal_drops_nulls": [
+    [20, 5, 14, 15]
+  ],
+  "nulls_default_order": [
+    [16, "Ken", 4],
+    [18, "David", 5],
+    [20, "Hugo", null]
+  ],
+  "nulls_first_explicit": [
+    [20, "Hugo", null],
+    [16, "Ken", 4],
+    [18, "David", 5]
+  ],
+  "nulls_last_portable": [
+    [16, "Ken", 4],
+    [18, "David", 5],
+    [20, "Hugo", null]
+  ],
+  "distinct_values": [
+    ["Germany"],
+    ["India"],
+    ["Norway"],
+    ["UK"]
+  ],
+  "distinct_rows": [
+    [20, 15, 17]
+  ],
+  "top_3_salaries": [
+    [1, "Asha", 250000],
+    [2, "Vikram", 210000],
+    [4, "Rahul", 190000]
+  ],
+  "second_page": [
+    [3, "Claire", 180000],
+    [5, "Meera", 150000],
+    [6, "Tom", 150000]
+  ],
+  "top_5_with_ties": [
+    ["Asha", 250000],
+    ["Vikram", 210000],
+    ["Rahul", 190000],
+    ["Claire", 180000],
+    ["Meera", 150000],
+    ["Tom", 150000]
+  ],
+  "case_expressions": [
+    [1, "Asha", "Other", "high", null],
+    [5, "Meera", "Platform", "high", null],
+    [9, "Sara", "Platform", "standard", null],
+    [11, "Nina", "Data", "medium", null],
+    [20, "Hugo", "Other", "standard", "no department"]
+  ],
+  "coalesce_nullif": [
+    ["autumn", 0, 3, null],
+    ["spring", 200, 200, 5],
+    ["summer", 0, 0, null]
+  ],
+  "string_functions": [
+    [1, "Asha Rao", "RAO", "AR", "example.com", 4, "CEO", "padded"],
+    [7, "Priya Shah", "SHAH", "PS", "example.com", 5, "Senior Eng.", "padded"],
+    [12, "Omar Ali", "ALI", "OA", "example.com", 4, "Eng.", "padded"]
+  ],
+  "date_functions": [
+    [1, "2024-01-15", 2024, 1, "2024-01-01", "2024-02-14", 411, "2024-01"],
+    [4, "2024-02-11", 2024, 2, "2024-02-01", "2024-03-12", 384, "2024-02"],
+    [20, "2025-01-06", 2025, 1, "2025-01-01", "2025-02-05", 54, "2025-01"]
+  ]
+}

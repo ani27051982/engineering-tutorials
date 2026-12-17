@@ -1,0 +1,39 @@
+== 1. connect and close
+  connected to database t_connect_python as root@%
+  server major version: 8.4
+  autocommit by default: False
+  closed after the with block: True
+== 2. parameterised queries
+  first insert returned id 1
+  executemany inserted 3 more
+  title with a quote, as a parameter: 1 row
+  string formatting builds: SELECT id FROM books WHERE title = 'x' OR '1'='1'
+    -> 4 rows: every book leaked (SQL injection)
+  parameterised, same input: 0 rows
+== 3. rows into dataclasses
+  #3 Hacker's Delight by Henry S. Warren (2012) 49.99
+  #2 Designing Data-Intensive Applications by Martin Kleppmann (2017) 39.99
+  #1 Effective Java by Joshua Bloch (2018) 45.00
+  #4 Fluent Python by Luciano Ramalho (2022) 59.99
+  Book(isbn='9781449373320', title='Designing Data-Intensive Applications', author='Martin Kleppmann', year=2017, price=Decimal('39.99'), id=2)
+== 4. transactions
+  batch with a duplicate rolled back: still 4 books
+  clean batch committed: now 6 books
+  note: the failed batch still used AUTO_INCREMENT values, so ids have a gap
+== 5. error handling
+  IntegrityError: code 1062, Duplicate entry '9780134685991' for key 'books.books_isbn_key'
+  is_unique_violation: True
+  second insert failed with a duplicate
+  inside the transaction the first insert survived: 7 books
+  after rollback: 6 books
+== 6. connection pool (SQLAlchemy QueuePool)
+  5 borrows were served by at most 2 server sessions: True
+  borrowing a third with pool_size=2: sqlalchemy.exc.TimeoutError
+== 7. SQLAlchemy Core
+  compiled SQL: SELECT books.title, books.year FROM books WHERE books.year >= %(year_1)s ORDER BY books.year, books.id
+  bound separately: {'year_1': 2017}
+  2017 Designing Data-Intensive Applications
+  2018 Effective Java
+  2018 Refactoring
+  2019 The Pragmatic Programmer
+  2022 Fluent Python

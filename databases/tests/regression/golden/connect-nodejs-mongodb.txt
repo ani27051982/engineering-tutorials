@@ -1,0 +1,28 @@
+== 1. connect and close
+  ping: 1
+  server major version: 8
+  replica set: rs0 (transactions need one)
+== 2. filters from user input
+  insertMany inserted 3 more
+  title with a quote, as a value: 1 document
+  untrusted object as the filter value: { title: {"$ne":null} }
+    -> 4 documents: every book leaked (operator injection)
+  checked and wrapped in $eq: rejected (title must be a string, got object)
+  regex from user text is escaped: 0 matches for '.*'
+== 3. documents into a class
+  Hacker's Delight by Henry S. Warren (2012) 49.99
+  Designing Data-Intensive Applications by Martin Kleppmann (2017) 39.99
+  Effective Java by Joshua Bloch (2018) 45.00
+  Fluent Python by Luciano Ramalho (2022) 59.99
+  Book(isbn='9781449373320', title='Designing Data-Intensive Applications', author='Martin Kleppmann', year=2017, price='39.99', id=null)
+  price is stored as Decimal128: 39.99
+== 4. transactions
+  batch with a duplicate aborted: still 4 books
+  clean batch committed: now 6 books
+== 5. error handling
+  MongoServerError: code 11000, index {"isbn":1}
+  isUniqueViolation: true
+  insertMany({ordered: false}): MongoBulkWriteError, codes [11000, 11000], isUniqueViolation: true
+== 6. connection pool
+  maxPoolSize: 2
+  20 concurrent reads, one client: 20 answered

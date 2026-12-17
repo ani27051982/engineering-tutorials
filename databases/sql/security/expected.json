@@ -1,0 +1,27 @@
+{
+  "roles_created": [
+    ["t_sec_alice", "user"],
+    ["t_sec_app", "user"],
+    ["t_sec_bob", "user"],
+    ["t_sec_reader", "role"],
+    ["t_sec_writer", "role"]
+  ],
+  "role_membership": [
+    ["t_sec_alice", "t_sec_reader"],
+    ["t_sec_app", "t_sec_reader"],
+    ["t_sec_app", "t_sec_writer"],
+    ["t_sec_bob", "t_sec_reader"]
+  ],
+  "table_grants": [
+    ["t_sec_reader", "departments", "SELECT"],
+    ["t_sec_writer", "orders", "INSERT"],
+    ["t_sec_writer", "orders", "SELECT"]
+  ],
+  "column_grants": [
+    ["t_sec_reader", "employees", "dept_id", "SELECT"],
+    ["t_sec_reader", "employees", "emp_id", "SELECT"],
+    ["t_sec_reader", "employees", "first_name", "SELECT"],
+    ["t_sec_reader", "employees", "last_name", "SELECT"],
+    ["t_sec_writer", "orders", "status", "UPDATE"]
+  ]
+}

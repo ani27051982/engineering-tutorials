@@ -1,0 +1,30 @@
+{
+  "total_for_city_7": [
+    ["West", 21600, 400]
+  ],
+  "total_for_city_7_indexed": [
+    ["West", 21600, 400]
+  ],
+  "december_sales_store_7": [
+    [33, 1782]
+  ],
+  "hinted_count": [
+    [33]
+  ],
+  "join_order_same_result": [
+    ["West", 400]
+  ],
+  "set_var_hint": [
+    [888]
+  ],
+  "index_visibility": [
+    ["idx_sales_date", "YES"],
+    ["idx_sales_store", "NO"]
+  ],
+  "count_store_7": [
+    [400]
+  ],
+  "histogram_exists": [
+    ["amount", "equi-height", "16"]
+  ]
+}

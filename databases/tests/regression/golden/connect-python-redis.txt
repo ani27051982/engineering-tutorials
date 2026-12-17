@@ -1,0 +1,28 @@
+== 1. connect and close
+  ping: True
+  server major version: 7
+== 2. arguments, not text
+  added 4 books with one cached Lua script (KEYS and ARGV)
+  quotes, CRLF and a fake FLUSHALL survive as a plain value: True
+  Lua built from text: return redis.call('HSET', KEYS[1], 'note', 'Hacker's Delight')
+    -> the quote in Hacker's breaks the script: Error compiling script (new function)
+== 3. hashes into dataclasses
+  Hacker's Delight by Henry S. Warren (2012) 49.99
+  Designing Data-Intensive Applications by Martin Kleppmann (2017) 39.99
+  Effective Java by Joshua Bloch (2018) 45.00
+  Fluent Python by Luciano Ramalho (2022) 59.99
+  Book(isbn='9781449373320', title='Designing Data-Intensive Applications', author='Martin Kleppmann', year=2017, price=Decimal('39.99'))
+  raw field types: ['str']
+  missing key: None
+== 4. transactions
+  MULTI/EXEC replies [5, 1, 5, 1]: now 6 books
+  EXEC with a failing command: hash value is not an integer; the HSET before it stayed: price 44.00
+  WATCH + MULTI raised a price to 64.99
+  concurrent write between WATCH and EXEC: WatchError, price stays 1.00
+== 5. error handling
+  duplicate isbn 9780134685991 refused by the script: DuplicateBook
+  ResponseError: WRONGTYPE
+== 6. connection pools
+  10 commands through a pool of 2: 10 answered
+  ConnectionPool, all 2 in use: MaxConnectionsError: Too many connections
+  BlockingConnectionPool waits 0.2 s, then: ConnectionError: No connection available.

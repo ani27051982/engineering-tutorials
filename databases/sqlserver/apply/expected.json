@@ -1,0 +1,73 @@
+{
+  "top_2_orders_cross": [
+    ["Acme Retail", 23, "2025-02-17"],
+    ["Acme Retail", 17, "2024-11-05"],
+    ["Bharat Traders", 19, "2024-12-12"],
+    ["Bharat Traders", 13, "2024-08-19"],
+    ["Cedar Books", 24, "2025-03-01"],
+    ["Cedar Books", 11, "2024-06-27"],
+    ["Delta Foods", 15, "2024-09-30"],
+    ["Delta Foods", 5, "2024-03-05"],
+    ["Evergreen Labs", 16, "2024-10-14"],
+    ["Evergreen Labs", 7, "2024-04-09"],
+    ["Fjord Design", 18, "2024-11-29"],
+    ["Fjord Design", 8, "2024-04-22"],
+    ["Ganga Textiles", 20, "2025-01-06"],
+    ["Ganga Textiles", 10, "2024-06-03"],
+    ["Harbor Tools", 21, "2025-01-21"],
+    ["Harbor Tools", 12, "2024-07-08"],
+    ["Indigo Cafe", 22, "2025-02-03"],
+    ["Indigo Cafe", 14, "2024-09-02"]
+  ],
+  "top_2_orders_outer": [
+    ["Acme Retail", 23, "2025-02-17"],
+    ["Acme Retail", 17, "2024-11-05"],
+    ["Cedar Books", 24, "2025-03-01"],
+    ["Cedar Books", 11, "2024-06-27"],
+    ["Juniper Health", null, null]
+  ],
+  "apply_inline_tvf": [
+    ["Bharat Traders", 4, 1345, "2024-12-12"],
+    ["Ganga Textiles", 2, 330, "2025-01-06"],
+    ["Indigo Cafe", 2, 305, "2025-02-03"],
+    ["Delta Foods", 1, 205, "2024-03-05"]
+  ],
+  "apply_as_let": [
+    ["Priya", 120000, 10000, "high"],
+    ["Arjun", 120000, 10000, "high"],
+    ["Nina", 115000, 9583.33, "normal"],
+    ["Leo", 110000, 9166.67, "normal"]
+  ],
+  "values_unpivot": [
+    ["Indigo Cafe", "signup", "2024-06-01"],
+    ["Indigo Cafe", "first order", "2024-09-02"],
+    ["Indigo Cafe", "last order", "2025-02-03"],
+    ["Juniper Health", "first order", null],
+    ["Juniper Health", "last order", null],
+    ["Juniper Health", "signup", "2024-11-25"]
+  ],
+  "openjson_default": [
+    [2, "channel", 1],
+    [2, "coupon", 1],
+    [2, "customer", 1],
+    [2, "lines", 4]
+  ],
+  "openjson_lines": [
+    [1, "Acme Retail", null, "KB-MECH", 1, 120],
+    [1, "Acme Retail", null, "SQL-PG", 2, 50],
+    [2, "Indigo Cafe", "WELCOME", "LAMP", 3, 105]
+  ],
+  "openjson_outer": [
+    [1, 2, 170],
+    [2, 1, 105],
+    [3, 0, 0]
+  ],
+  "string_split_apply": [
+    [1, 1, "books"],
+    [1, 2, "sql"],
+    [1, 3, "bestseller"],
+    [3, 1, "electronics"],
+    [3, 2, "keyboard"],
+    [6, 1, "home"]
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "json_vs_jsonb": [
+    ["{\"b\": 1, \"a\": 2, \"a\": 3}", "{\"a\": 3, \"b\": 1}", 1]
+  ],
+  "access_operators": [
+    ["Mechanical Keyboard", "{\"years\":2}", "2", "44", "black"],
+    ["Noise Cancelling Headphones", "{\"years\":2}", "2", null, "black"],
+    ["USB-C Hub", null, null, null, "grey"],
+    ["Standing Desk", "{\"years\":5}", "5", "140", null],
+    ["Desk Lamp", null, null, null, "black"],
+    ["Office Chair", "{\"years\":3}", "3", null, "black"],
+    ["Monitor Arm", null, null, null, "silver"],
+    ["Webcam", null, null, null, "black"]
+  ],
+  "cast_before_compare": [
+    ["Designing Data Systems", 560]
+  ],
+  "containment": [
+    [3],
+    [4]
+  ],
+  "key_exists": [
+    [3, 1, 0, 0, 0],
+    [4, 1, 1, 0, 1],
+    [5, 1, 1, 0, 0],
+    [6, 0, 0, 1, null],
+    [7, 0, 0, 0, 0],
+    [8, 0, 0, 1, 0],
+    [9, 0, 0, 1, 1]
+  ],
+  "colors_as_rows": [
+    ["black", 5],
+    ["grey", 2],
+    ["silver", 2],
+    ["white", 1]
+  ],
+  "build_json": [
+    ["Books", "[{\"id\":1,\"price\":25.0},{\"id\":2,\"price\":45.0}]"],
+    ["Electronics", "[{\"id\":3,\"price\":120.0},{\"id\":4,\"price\":200.0},{\"id\":5,\"price\":40.0},{\"id\":10,\"price\":70.0}]"],
+    ["Home", "[{\"id\":6,\"price\":350.0},{\"id\":7,\"price\":35.0},{\"id\":8,\"price\":250.0},{\"id\":9,\"price\":80.0}]"]
+  ],
+  "after_updates": [
+    [4, "{\"battery_hours\":30,\"brand\":\"Hush\",\"colors\":[\"black\",\"silver\"],\"warranty\":{\"years\":3},\"wireless\":true}"],
+    [7, "{\"bulb\":\"LED 9W\",\"dimmable\":true,\"material\":\"steel\",\"warranty\":{\"years\":1}}"],
+    [8, "{\"adjustable\":true,\"colors\":[\"navy\",\"black\",\"grey\"],\"material\":\"mesh\",\"warranty\":{\"years\":3}}"]
+  ],
+  "jsonb_set_missing_parent": [
+    ["{\"a\":1}", "{\"a\":1,\"b\":{\"c\":2}}"]
+  ],
+  "path_query": [
+    [3, "black"],
+    [4, "black"],
+    [4, "silver"],
+    [9, "silver"]
+  ],
+  "path_with_vars": [
+    [4, 3],
+    [6, 5],
+    [8, 3]
+  ],
+  "path_operators": [
+    [4],
+    [6]
+  ],
+  "lax_mode": [
+    ["[]", "[2]"]
+  ],
+  "index_opclasses": [
+    ["product_specs_gin_default", "gin", "jsonb_ops"],
+    ["product_specs_gin_path", "gin", "jsonb_path_ops"]
+  ],
+  "brand_lookup": [
+    [4, "Hush"],
+    [10, "Lensly"]
+  ]
+}

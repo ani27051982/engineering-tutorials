@@ -1,0 +1,33 @@
+== 1. connect and close
+  connected to pluggable database FREEPDB1 as SYSTEM
+  server major version: 23
+  thin mode (no Oracle Client needed): true
+  autoCommit by default: false
+  closed in finally: close() resolved
+== 2. bind variables
+  first insert returned id 1
+  executeMany inserted 3 more
+  title with a quote, as a bind variable: 1 row
+  string concatenation builds: SELECT id FROM t_connect_nodejs_books WHERE title = 'x' OR '1'='1'
+    -> 4 rows: every book leaked (SQL injection)
+  bind variable, same input: 0 rows
+== 3. rows into a class
+  #3 Hacker's Delight by Henry S. Warren (2012) 49.99
+  #2 Designing Data-Intensive Applications by Martin Kleppmann (2017) 39.99
+  #1 Effective Java by Joshua Bloch (2018) 45
+  #4 Fluent Python by Luciano Ramalho (2022) 59.99
+  Book(isbn='9781449373320', title='Designing Data-Intensive Applications', author='Martin Kleppmann', year=2017, price='39.99', id=2)
+  without the handler NUMBER(6,2) is a number; with it a string: '39.99'
+== 4. transactions
+  batch with a duplicate rolled back: still 4 books
+  clean batch committed: now 6 books
+  note: the failed batch still used identity values, so ids have a gap
+== 5. error handling
+  errorNum 1: ORA-00001: unique constraint (SYSTEM.T_CONNECT_NODEJS_BOOKS_ISBN_KEY) violated on table SYSTEM.T_CONNECT_NODEJS_BOOKS columns (ISBN)
+  isUniqueViolation: true
+  second insert failed with a duplicate
+  inside the transaction the first insert survived: 7 books
+  after rollback: 6 books
+== 6. connection pool (oracledb.createPool)
+  5 borrows were served by at most 2 server sessions: true
+  borrowing a third with poolMax=2: NJS-040

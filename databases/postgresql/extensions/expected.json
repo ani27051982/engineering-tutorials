@@ -1,0 +1,46 @@
+{
+  "present_in_this_image": [
+    ["pgcrypto", 1],
+    ["pg_stat_statements", 1],
+    ["pg_trgm", 1],
+    ["postgis", 0],
+    ["timescaledb", 0],
+    ["vector", 1]
+  ],
+  "installed_here": [
+    ["pg_trgm", 1],
+    ["pgcrypto", 1]
+  ],
+  "extension_members": [
+    ["gin_trgm_ops", "gin"],
+    ["gist_trgm_ops", "gist"]
+  ],
+  "trigrams": [
+    ["[\"  d\",\" de\",\"des\",\"esk\",\"sk \"]", 0.55, 0]
+  ],
+  "fuzzy_product_search": [
+    ["Mechanical Keyboard", 0.58]
+  ],
+  "word_similarity": [
+    ["Noise Cancelling Headphones", 0.31, 0.9]
+  ],
+  "ilike_contains": [
+    [6, "Standing Desk"],
+    [7, "Desk Lamp"]
+  ],
+  "digests": [
+    ["2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824", "5d41402abc4b2a76b9719d911017c592", "98e7ffb964bb5a3f902db1fc101a5baa98b6f2cd56858210c9d70f26ac762fc7"]
+  ],
+  "uuid_shape": [
+    [36, "4", 1, 1]
+  ],
+  "password_check": [
+    ["asha", "$2a$08$", 1, 0]
+  ],
+  "pgp_round_trip": [
+    ["card ending 4242"]
+  ],
+  "after_drop": [
+    ["pgcrypto"]
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "nextval_currval": [
+    [1000]
+  ],
+  "currval_repeats": [
+    [1000]
+  ],
+  "nextval_once_per_row": [
+    [1010, 1010]
+  ],
+  "nextval_per_row": [
+    [1020],
+    [1030],
+    [1040]
+  ],
+  "gaps": [
+    [1050, 1],
+    [1080, 3]
+  ],
+  "sequence_settings": [
+    ["AUDIT_SEQ", 1, 1, 0, "Y", "N"],
+    ["INVOICE_SEQ", 1, 10, 20, "N", "N"],
+    ["ORDER_SEQ", 1, 1, 1000, "N", "N"]
+  ],
+  "cycle": [
+    [1],
+    [2],
+    [3],
+    [1],
+    [2]
+  ],
+  "default_nextval": [
+    [1, 20],
+    [2, 21],
+    [500, 22]
+  ],
+  "identity_values": [
+    ["always", 1, "first"],
+    ["always", 2, "second"],
+    ["by default", 1, "generated"],
+    ["by default", 42, "explicit"],
+    ["on null", 7, "explicit"],
+    ["on null", 100, "generated"],
+    ["on null", 105, "null becomes generated"]
+  ],
+  "identity_dictionary": [
+    ["TICKETS_ALWAYS", "ID", "ALWAYS", "NO", "starts at 1"],
+    ["TICKETS_DEFAULT", "ID", "BY DEFAULT", "NO", "starts at 1"],
+    ["TICKETS_ON_NULL", "ID", "BY DEFAULT", "YES", "starts at 100"]
+  ],
+  "start_with_limit_value": [
+    [1, "sql"],
+    [2, "oracle"],
+    [3, "plsql"],
+    [4, "indexes"]
+  ]
+}

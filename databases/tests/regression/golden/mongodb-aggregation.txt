@@ -1,0 +1,82 @@
+
+== $group: orders per status ==
+  {"_id": "cancelled", "orders": 2}
+  {"_id": "delivered", "orders": 17}
+  {"_id": "pending", "orders": 2}
+  {"_id": "shipped", "orders": 3}
+
+== $set + $project: first 4 orders with a computed total ==
+  {"status": "delivered", "total": 170, "order_id": 1, "lines": 2}
+  {"status": "delivered", "total": 205, "order_id": 2, "lines": 2}
+  {"status": "delivered", "total": 200, "order_id": 3, "lines": 1}
+  {"status": "cancelled", "total": 350, "order_id": 4, "lines": 1}
+
+== $group with $sum/$avg/$push/$addToSet: per customer (not cancelled) ==
+  {"_id": 5, "orders": 2, "revenue": 1840, "avg_order": 920.0, "order_ids": [7, 16], "statuses": ["delivered"]}
+  {"_id": 2, "orders": 4, "revenue": 1345, "avg_order": 336.25, "order_ids": [2, 6, 13, 19], "statuses": ["delivered"]}
+  {"_id": 1, "orders": 5, "revenue": 935, "avg_order": 187.0, "order_ids": [1, 3, 9, 17, 23], "statuses": ["delivered", "pending"]}
+  {"_id": 8, "orders": 2, "revenue": 770, "avg_order": 385.0, "order_ids": [12, 21], "statuses": ["delivered", "shipped"]}
+  {"_id": 6, "orders": 2, "revenue": 475, "avg_order": 237.5, "order_ids": [8, 18], "statuses": ["delivered"]}
+  {"_id": 7, "orders": 2, "revenue": 330, "avg_order": 165.0, "order_ids": [10, 20], "statuses": ["delivered", "shipped"]}
+  {"_id": 9, "orders": 2, "revenue": 305, "avg_order": 152.5, "order_ids": [14, 22], "statuses": ["delivered", "shipped"]}
+  {"_id": 4, "orders": 1, "revenue": 205, "avg_order": 205.0, "order_ids": [5], "statuses": ["delivered"]}
+  {"_id": 3, "orders": 2, "revenue": 115, "avg_order": 57.5, "order_ids": [11, 24], "statuses": ["delivered", "pending"]}
+
+== $unwind: units sold per product ==
+  {"_id": 1, "units": 13}
+  {"_id": 7, "units": 11}
+  {"_id": 2, "units": 8}
+  {"_id": 5, "units": 7}
+  {"_id": 9, "units": 7}
+  {"_id": 4, "units": 6}
+  {"_id": 3, "units": 5}
+  {"_id": 8, "units": 5}
+  {"_id": 6, "units": 4}
+
+== $lookup: revenue per category ==
+  {"_id": "Home", "revenue": 3575, "products": 4}
+  {"_id": "Electronics", "revenue": 2060, "products": 3}
+  {"_id": "Books", "revenue": 685, "products": 2}
+
+== $sort + $limit: top 3 products by revenue ==
+  {"revenue": 1380, "product": "Standing Desk"}
+  {"revenue": 1250, "product": "Office Chair"}
+  {"revenue": 1180, "product": "Noise Cancelling Headphones"}
+
+== pipeline $lookup: delivered orders in 2024 per customer ==
+  {"name": "Acme Retail", "delivered": 4}
+  {"name": "Bharat Traders", "delivered": 4}
+  {"name": "Cedar Books", "delivered": 1}
+  {"name": "Delta Foods", "delivered": 1}
+  {"name": "Evergreen Labs", "delivered": 2}
+  {"name": "Fjord Design", "delivered": 2}
+  {"name": "Ganga Textiles", "delivered": 1}
+  {"name": "Harbor Tools", "delivered": 1}
+  {"name": "Indigo Cafe", "delivered": 1}
+  {"name": "Juniper Health", "delivered": 0}
+
+== anti-join: customers with no orders ==
+  {"name": "Juniper Health"}
+
+== $facet: three summaries in one pass ==
+  {"by_year": [{"_id": 2024, "orders": 19}, {"_id": 2025, "orders": 5}], "by_status": [{"_id": "delivered", "count": 17}, {"_id": "shipped", "count": 3}, {"_id": "cancelled", "count": 2}, {"_id": "pending", "count": 2}], "largest": [{"_id": 16, "total": 1200}]}
+
+== $bucket: orders by total ==
+  {"_id": 0, "orders": 5, "ids": [11, 18, 20, 22, 24]}
+  {"_id": 100, "orders": 9, "ids": [1, 2, 3, 5, 9, 13, 14, 17, 23]}
+  {"_id": 250, "orders": 5, "ids": [8, 10, 12, 19, 21]}
+  {"_id": "500+", "orders": 3, "ids": [6, 7, 16]}
+
+== $count: orders of 500 or more ==
+  {"big_orders": 3}
+
+== $count when nothing matches (no document at all) ==
+
+== $out and $merge ==
+$out customer_summary documents: 9
+$merge monthly_sales documents: 15 | after running it again: 15
+  {"_id": "2024-11", "revenue": 290, "orders": 2}
+  {"_id": "2024-12", "revenue": 300, "orders": 1, "target": 500}
+  {"_id": "2025-01", "revenue": 410, "orders": 2, "target": 450}
+  {"_id": "2025-02", "revenue": 295, "orders": 2}
+  {"_id": "2025-03", "revenue": 45, "orders": 1}

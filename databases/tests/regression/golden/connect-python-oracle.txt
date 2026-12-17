@@ -1,0 +1,39 @@
+== 1. connect and close
+  connected to pluggable database FREEPDB1 as SYSTEM
+  server major version: 23
+  thin mode (no Oracle Client needed): True
+  autocommit by default: False
+== 2. bind variables
+  first insert returned id 1
+  executemany inserted 3 more
+  title with a quote, as a bind variable: 1 row
+  string formatting builds: SELECT id FROM t_connect_python_books WHERE title = 'x' OR '1'='1'
+    -> 4 rows: every book leaked (SQL injection)
+  bind variable, same input: 0 rows
+== 3. rows into dataclasses
+  #3 Hacker's Delight by Henry S. Warren (2012) 49.99
+  #2 Designing Data-Intensive Applications by Martin Kleppmann (2017) 39.99
+  #1 Effective Java by Joshua Bloch (2018) 45
+  #4 Fluent Python by Luciano Ramalho (2022) 59.99
+  Book(isbn='9781449373320', title='Designing Data-Intensive Applications', author='Martin Kleppmann', year=2017, price=Decimal('39.99'), id=2)
+== 4. transactions
+  batch with a duplicate rolled back: still 4 books
+  clean batch committed: now 6 books
+  note: the failed batch still used identity values, so ids have a gap
+== 5. error handling
+  IntegrityError: ORA-00001, code 1
+  is_unique_violation: True
+  second insert failed with a duplicate
+  inside the transaction the first insert survived: 7 books
+  after rollback: 6 books
+== 6. connection pool (oracledb.create_pool)
+  5 borrows were served by at most 2 server sessions: True
+  borrowing a third with max=2: DPY-4005
+== 7. SQLAlchemy Core
+  compiled SQL: SELECT t_connect_python_books.title, t_connect_python_books.year FROM t_connect_python_books WHERE t_connect_python_books.year >= :year_1 ORDER BY t_connect_python_books.year, t_connect_python_books.id
+  bound separately: {'year_1': 2017}
+  2017 Designing Data-Intensive Applications
+  2018 Effective Java
+  2018 Refactoring
+  2019 The Pragmatic Programmer
+  2022 Fluent Python

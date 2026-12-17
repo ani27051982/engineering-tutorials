@@ -1,0 +1,76 @@
+# MongoDB tutorials in databases/: every lesson runs against a real MongoDB container, then the
+# Python, Node.js and Java connect lessons run against it too.
+# Author: Animesh Kumar Dubey
+#
+# The database starts from databases/docker-compose.yml (the same file you use locally), and
+# docker compose --wait blocks until its healthcheck passes.
+name: MongoDB
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "databases/mongodb/**"
+      - "databases/connect/**"
+      - "databases/tests/**"
+      - "databases/tools/**"
+      - "databases/docker-compose.yml"
+      - "databases/requirements.txt"
+      - "databases/Makefile"
+      - ".github/workflows/mongodb.yml"
+  pull_request:
+    paths:
+      - "databases/mongodb/**"
+      - "databases/connect/**"
+      - "databases/tests/**"
+      - "databases/tools/**"
+      - "databases/docker-compose.yml"
+      - "databases/requirements.txt"
+      - "databases/Makefile"
+      - ".github/workflows/mongodb.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: MongoDB
+    runs-on: ubuntu-24.04
+    env:
+      DBS: mongodb
+    defaults:
+      run:
+        working-directory: databases
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start MongoDB
+        run: docker compose up -d --wait mongodb
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: databases/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: databases/connect/nodejs/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Install Python drivers
+        run: pip install -r requirements.txt
+      - name: Unit tests
+        run: make test-unit PYTHON=python
+      - name: Integration tests (every lesson runs)
+        run: make test-integration PYTHON=python
+      - name: Regression tests (results match expected.json and golden files)
+        run: make test-regression PYTHON=python
+      - name: Connect lessons (Python, Node.js, Java)
+        run: make test-connect PYTHON=python
+      - name: Database logs
+        if: failure()
+        run: docker compose logs --tail 200 mongodb

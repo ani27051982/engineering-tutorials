@@ -1,0 +1,37 @@
+== 1. connect and close
+  ping: 1.0
+  server major version: 8
+  replica set: rs0 (transactions need one)
+== 2. CRUD with the POJO codec
+  insertMany inserted 3 more
+  find(byTitle) -> Book[isbn=9780321842688, title=Hacker's Delight, author=Henry S. Warren, year=2012, price=49.99]
+  updateOne $inc price by 1.01: modified 1, now 41.00
+  price is stored as Decimal128
+  deleteOne: deleted 1, then re-inserted
+== 3. filters
+  and(gte year 2015, lt price 50):
+    Designing Data-Intensive Applications by Martin Kleppmann (2017) 41.00
+    Effective Java by Joshua Bloch (2018) 45.00
+  in author [Joshua Bloch, Luciano Ramalho]: 2 books
+  regex from user text, quoted: 0 matches for '.*'
+  JSON built from text: {"title": {"$ne": null}, "$comment": ""}
+    -> 4 books: every book leaked (operator injection)
+  Filters.eq with the same input: {"title": "', title: {$ne: null}, $comment: '"} -> 0 books
+== 4. aggregation
+  stage {"$match": {"year": {"$gte": 2000}}}
+  stage {"$group": {"_id": {"$subtract": ["$year", {"$mod": ["$year", 10]}]}, "books": {"$sum": 1}, "avgPrice": {"$avg": "$price"}}}
+  stage {"$project": {"_id": 0, "decade": "$_id", "books": 1, "avgPrice": {"$round": ["$avgPrice", 2]}}}
+  stage {"$sort": {"decade": 1}}
+  2010s: books 3, average price 45.33
+  2020s: books 1, average price 59.99
+== 5. transactions
+  batch with a duplicate aborted: still 4 books
+  clean batch committed: now 6 books
+== 6. error handling
+  MongoWriteException: code 11000, category DUPLICATE_KEY
+  isUniqueViolation: true
+  insertMany(ordered=false): MongoBulkWriteException, codes [11000, 11000], isUniqueViolation: true
+== 7. connection pool
+  maxSize: 2
+  20 virtual threads, one client: 20 reads answered
+  connections the pool opened: at most 2: true

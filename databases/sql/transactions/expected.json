@@ -1,0 +1,53 @@
+{
+  "after_transfer": [
+    [1, 700],
+    [2, 800]
+  ],
+  "own_uncommitted_change": [
+    [0]
+  ],
+  "after_rollback": [
+    [700]
+  ],
+  "after_failed_transfer": [
+    [1, 700],
+    [2, 800]
+  ],
+  "after_savepoint": [
+    [1, 600],
+    [2, 900]
+  ],
+  "b_before_commit": [
+    [600]
+  ],
+  "b_after_commit": [
+    [550]
+  ],
+  "read_committed_first_read": [
+    [550]
+  ],
+  "read_committed_second_read": [
+    [600]
+  ],
+  "snapshot_first_read": [
+    [600]
+  ],
+  "snapshot_second_read": [
+    [600]
+  ],
+  "snapshot_after_commit": [
+    [500]
+  ],
+  "a_locks_job_1": [
+    [1]
+  ],
+  "b_skips_locked_rows": [
+    [2],
+    [3],
+    [4]
+  ],
+  "final_state": [
+    [1, 500, "running"],
+    [2, 900, "queued"]
+  ]
+}

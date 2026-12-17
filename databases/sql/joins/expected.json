@@ -1,0 +1,98 @@
+{
+  "inner_join": [
+    [3, "Claire", "Sales"],
+    [13, "Emma", "Sales"],
+    [14, "Ravi", "Sales"],
+    [15, "Julia", "Marketing"],
+    [16, "Ken", "Marketing"]
+  ],
+  "inner_join_counts": [
+    [20, 19]
+  ],
+  "left_join": [
+    [5, "Finance", "Rahul"],
+    [5, "Finance", "Anita"],
+    [5, "Finance", "David"],
+    [8, "Legal", null]
+  ],
+  "right_join": [
+    [5, "Finance", "Rahul"],
+    [5, "Finance", "Anita"],
+    [5, "Finance", "David"],
+    [8, "Legal", null]
+  ],
+  "full_outer_join": [
+    ["Hugo", null],
+    [null, "Legal"]
+  ],
+  "full_outer_join_count": [
+    [21]
+  ],
+  "cross_join": [
+    ["North", "Books"],
+    ["North", "Electronics"],
+    ["North", "Home"],
+    ["South", "Books"],
+    ["South", "Electronics"],
+    ["South", "Home"]
+  ],
+  "self_join": [
+    [1, "Asha", null],
+    [2, "Vikram", "Asha"],
+    [5, "Meera", "Vikram"],
+    [9, "Sara", "Meera"],
+    [16, "Ken", "Julia"]
+  ],
+  "three_table_join": [
+    [7, "Evergreen Labs", "Mechanical Keyboard", 2, 240],
+    [7, "Evergreen Labs", "Noise Cancelling Headphones", 2, 400]
+  ],
+  "semi_join_exists": [
+    [1, "Acme Retail"],
+    [3, "Cedar Books"],
+    [7, "Ganga Textiles"],
+    [8, "Harbor Tools"],
+    [9, "Indigo Cafe"]
+  ],
+  "semi_join_in": [
+    [1, "Acme Retail"],
+    [3, "Cedar Books"],
+    [7, "Ganga Textiles"],
+    [8, "Harbor Tools"],
+    [9, "Indigo Cafe"]
+  ],
+  "join_duplicates": [
+    [24, 9]
+  ],
+  "anti_join_not_exists": [
+    [8, "Legal"]
+  ],
+  "anti_join_left_join": [
+    [8, "Legal"]
+  ],
+  "anti_join_not_in_null_trap": [],
+  "anti_join_not_in_fixed": [
+    [8, "Legal"]
+  ],
+  "filter_in_on": [
+    [1, "Head Office", "Asha"],
+    [2, "Engineering", "Vikram"],
+    [3, "Sales", "Claire"],
+    [4, "Marketing", null],
+    [5, "Finance", "Rahul"],
+    [6, "Platform", null],
+    [7, "Data", null],
+    [8, "Legal", null]
+  ],
+  "filter_in_where": [
+    [1, "Head Office", "Asha"],
+    [2, "Engineering", "Vikram"],
+    [3, "Sales", "Claire"],
+    [5, "Finance", "Rahul"]
+  ],
+  "non_equi_join": [
+    ["B1", 3],
+    ["B2", 9],
+    ["B3", 8]
+  ]
+}

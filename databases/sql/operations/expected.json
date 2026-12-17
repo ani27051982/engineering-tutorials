@@ -1,0 +1,23 @@
+{
+  "safety_copy_matches": [
+    [500, 500, 251500, 251500]
+  ],
+  "after_accidental_delete": [
+    [250, 126000]
+  ],
+  "after_restore_from_copy": [
+    [500, 251500, 250]
+  ],
+  "stats_row_estimate": [
+    [500]
+  ],
+  "stats_distinct_priorities": [
+    [4]
+  ],
+  "stats_histogram": [
+    [1, 0.1],
+    [2, 0.15],
+    [3, 0.25],
+    [4, 0.5]
+  ]
+}

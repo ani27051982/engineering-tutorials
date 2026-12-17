@@ -1,0 +1,92 @@
+
+== $rank / $denseRank / $documentNumber: customers by orders ==
+  {"_id": 1, "orders": 5, "rank": 1, "dense_rank": 1, "row_number": 1}
+  {"_id": 2, "orders": 4, "rank": 2, "dense_rank": 2, "row_number": 2}
+  {"_id": 3, "orders": 2, "rank": 3, "dense_rank": 3, "row_number": 3}
+  {"_id": 5, "orders": 2, "rank": 3, "dense_rank": 3, "row_number": 4}
+  {"_id": 6, "orders": 2, "rank": 3, "dense_rank": 3, "row_number": 5}
+  {"_id": 7, "orders": 2, "rank": 3, "dense_rank": 3, "row_number": 6}
+  {"_id": 8, "orders": 2, "rank": 3, "dense_rank": 3, "row_number": 7}
+  {"_id": 9, "orders": 2, "rank": 3, "dense_rank": 3, "row_number": 8}
+  {"_id": 4, "orders": 1, "rank": 9, "dense_rank": 4, "row_number": 9}
+
+== partitionBy + $match rank 1: biggest order per customer ==
+  {"customer_id": 1, "total": 200, "order_id": 3}
+  {"customer_id": 1, "total": 200, "order_id": 17}
+  {"customer_id": 1, "total": 200, "order_id": 23}
+  {"customer_id": 2, "total": 660, "order_id": 6}
+  {"customer_id": 3, "total": 70, "order_id": 11}
+  {"customer_id": 4, "total": 205, "order_id": 5}
+  {"customer_id": 5, "total": 1200, "order_id": 16}
+  {"customer_id": 6, "total": 385, "order_id": 8}
+  {"customer_id": 7, "total": 250, "order_id": 10}
+  {"customer_id": 8, "total": 440, "order_id": 12}
+  {"customer_id": 9, "total": 210, "order_id": 14}
+
+== $topN in $group: two biggest orders per customer ==
+  {"_id": 1, "top": [3, 17]}
+  {"_id": 2, "top": [6, 19]}
+  {"_id": 3, "top": [11, 24]}
+  {"_id": 4, "top": [5]}
+  {"_id": 5, "top": [16, 7]}
+  {"_id": 6, "top": [8, 18]}
+  {"_id": 7, "top": [10, 20]}
+  {"_id": 8, "top": [12, 21]}
+  {"_id": 9, "top": [14, 22]}
+
+== running total per customer (customers 1 and 2) ==
+  {"customer_id": 1, "total": 170, "running": 170, "nth": 1, "pct_of_customer": 18.2, "order_id": 1}
+  {"customer_id": 1, "total": 200, "running": 370, "nth": 2, "pct_of_customer": 21.4, "order_id": 3}
+  {"customer_id": 1, "total": 165, "running": 535, "nth": 3, "pct_of_customer": 17.6, "order_id": 9}
+  {"customer_id": 1, "total": 200, "running": 735, "nth": 4, "pct_of_customer": 21.4, "order_id": 17}
+  {"customer_id": 1, "total": 200, "running": 935, "nth": 5, "pct_of_customer": 21.4, "order_id": 23}
+  {"customer_id": 2, "total": 205, "running": 205, "nth": 1, "pct_of_customer": 15.2, "order_id": 2}
+  {"customer_id": 2, "total": 660, "running": 865, "nth": 2, "pct_of_customer": 49.1, "order_id": 6}
+  {"customer_id": 2, "total": 180, "running": 1045, "nth": 3, "pct_of_customer": 13.4, "order_id": 13}
+  {"customer_id": 2, "total": 300, "running": 1345, "nth": 4, "pct_of_customer": 22.3, "order_id": 19}
+
+== documents vs range window: 3-row and 3-day sums, North ==
+  {"amount": 120, "last_3_rows": 120, "last_3_days": 120, "day": 1}
+  {"amount": 135, "last_3_rows": 255, "last_3_days": 255, "day": 2}
+  {"amount": 110, "last_3_rows": 365, "last_3_days": 365, "day": 3}
+  {"amount": 150, "last_3_rows": 395, "last_3_days": 150, "day": 6}
+  {"amount": 160, "last_3_rows": 420, "last_3_days": 310, "day": 7}
+  {"amount": 140, "last_3_rows": 450, "last_3_days": 450, "day": 8}
+  {"amount": 175, "last_3_rows": 475, "last_3_days": 315, "day": 10}
+  {"amount": 180, "last_3_rows": 495, "last_3_days": 355, "day": 11}
+  {"amount": 165, "last_3_rows": 520, "last_3_days": 520, "day": 12}
+  {"amount": 190, "last_3_rows": 535, "last_3_days": 535, "day": 13}
+  {"amount": 200, "last_3_rows": 555, "last_3_days": 555, "day": 14}
+
+== $shift (LAG/LEAD) and moving averages, North ==
+  {"amount": 120, "prev": null, "next": 135, "moving_avg_3": 120.0, "centered_avg_3": 127.5, "change": null, "day": 1}
+  {"amount": 135, "prev": 120, "next": 110, "moving_avg_3": 127.5, "centered_avg_3": 121.67, "change": 15, "day": 2}
+  {"amount": 110, "prev": 135, "next": 150, "moving_avg_3": 121.67, "centered_avg_3": 131.67, "change": -25, "day": 3}
+  {"amount": 150, "prev": 110, "next": 160, "moving_avg_3": 131.67, "centered_avg_3": 140.0, "change": 40, "day": 6}
+  {"amount": 160, "prev": 150, "next": 140, "moving_avg_3": 140.0, "centered_avg_3": 150.0, "change": 10, "day": 7}
+  {"amount": 140, "prev": 160, "next": 175, "moving_avg_3": 150.0, "centered_avg_3": 158.33, "change": -20, "day": 8}
+  {"amount": 175, "prev": 140, "next": 180, "moving_avg_3": 158.33, "centered_avg_3": 165.0, "change": 35, "day": 10}
+  {"amount": 180, "prev": 175, "next": 165, "moving_avg_3": 165.0, "centered_avg_3": 173.33, "change": 5, "day": 11}
+  {"amount": 165, "prev": 180, "next": 190, "moving_avg_3": 173.33, "centered_avg_3": 178.33, "change": -15, "day": 12}
+  {"amount": 190, "prev": 165, "next": 200, "moving_avg_3": 178.33, "centered_avg_3": 185.0, "change": 25, "day": 13}
+  {"amount": 200, "prev": 190, "next": null, "moving_avg_3": 185.0, "centered_avg_3": 195.0, "change": 10, "day": 14}
+
+== rank regions within each day: days each region sold most ==
+  {"_id": "North", "days_won": 11}
+  {"_id": "South", "days_won": 3}
+
+== $densify + $fill: North with the missing days carried forward ==
+  {"amount": 120, "filled": false, "day": 1}
+  {"amount": 135, "filled": false, "day": 2}
+  {"amount": 110, "filled": false, "day": 3}
+  {"amount": 110, "filled": true, "day": 4}
+  {"amount": 110, "filled": true, "day": 5}
+  {"amount": 150, "filled": false, "day": 6}
+  {"amount": 160, "filled": false, "day": 7}
+  {"amount": 140, "filled": false, "day": 8}
+  {"amount": 140, "filled": true, "day": 9}
+  {"amount": 175, "filled": false, "day": 10}
+  {"amount": 180, "filled": false, "day": 11}
+  {"amount": 165, "filled": false, "day": 12}
+  {"amount": 190, "filled": false, "day": 13}
+  {"amount": 200, "filled": false, "day": 14}

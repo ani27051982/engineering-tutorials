@@ -1,0 +1,39 @@
+== Pub/sub ==
+PUBLISH news (1 subscriber): 1
+PUBLISH sport (nobody listens): 0
+received: [('message', 'chan:news', 'hello')]
+
+== Pattern subscriptions ==
+pmessage: pattern=chan:orders:* channel=chan:orders:eu data='order from eu'
+pmessage: pattern=chan:orders:* channel=chan:orders:us data='order from us'
+pmessage: pattern=chan:orders:* channel=chan:orders:eu data='order from eu'
+anything else arrived: []
+
+== Messages published before subscribing are lost ==
+PUBLISH with no subscriber reaches: 0
+a subscriber that joins afterwards gets: []
+
+== Callback handler in a background thread ==
+handler received, in publish order: ['e0', 'e1', 'e2']
+
+== Streams with a consumer group ==
+XGROUP CREATE ... MKSTREAM: True
+again (BUSYGROUP): False
+worker-a XREADGROUP > COUNT 2: ['1-0', '2-0']
+worker-a XACK 1-0: 1 | then crashes holding 2-0
+worker-b XREADGROUP > : ['3-0', '4-0', '5-0'] (each entry goes to ONE consumer)
+worker-b XACK all: 3
+XACK again counts 0: 0
+XPENDING summary: pending 1 min 2-0 max 2-0 consumers [('worker-a', 1)]
+XPENDING details: [('2-0', 'worker-a', 1)]
+
+== Recovering a crashed consumer ==
+XCLAIM with min-idle 60000 ms (too fresh, nothing): []
+XCLAIM with min-idle 20 ms: ['2-0']
+now pending: [('2-0', 'worker-b', 2)] (delivered twice: handlers must be idempotent)
+worker-b re-reads its own pending with id 0: ['2-0']
+worker-a reads ['6-0', '7-0', '8-0'] and crashes again
+XAUTOCLAIM by worker-b: cursor 0-0 | claimed ['6-0', '7-0'] | deleted ['8-0']
+now pending: [('6-0', 'worker-b', 2), ('7-0', 'worker-b', 2)]
+XINFO GROUPS: {'name': 'billing', 'consumers': 2, 'pending': 0, 'last-delivered-id': '8-0', 'lag': 0}
+XINFO CONSUMERS: [('worker-a', 0), ('worker-b', 0)]

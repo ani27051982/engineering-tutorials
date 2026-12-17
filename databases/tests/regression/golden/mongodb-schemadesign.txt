@@ -1,0 +1,52 @@
+== one-to-few: embed ==
+shipping city via $elemMatch projection: {"addresses": [{"kind": "shipping", "city": "Croydon", "country": "UK"}]}
+
+== one-to-many: reference the parent ==
+orders of customer 2: [2, 6, 13]
+$lookup join: [{"_id": 2, "name": "Bharat Traders", "order_ids": [2, 6, 13]}]
+
+== many-to-many: array of references ==
+products from supplier 3: ['Desk Lamp', 'Monitor Arm']
+  {"name": "Gadget Works", "products": ["Desk Lamp", "Mechanical Keyboard", "Monitor Arm"]}
+  {"name": "Home Makers", "products": ["Desk Lamp", "Monitor Arm"]}
+  {"name": "Paper Co", "products": ["SQL Pocket Guide"]}
+
+== subset pattern: newest reviews inside the product ==
+review_count: 5 | all reviews: 5
+recent_reviews: [["2025-05-01", "too short"], ["2025-04-01", "love it"], ["2025-03-01", "fine"]]
+
+== extended reference: copy the fields the order page needs ==
+order 11: {"_id": 11, "customer": {"_id": 3, "name": "Cedar Books", "city": "Manchester"}, "items": [{"product_id": 2, "quantity": 1}]}
+rename the customer, orders updated: 3
+order 11 customer now: {"_id": 3, "name": "Cedar Books Ltd", "city": "Manchester"}
+
+== bucket pattern: at most 7 readings per document ==
+  {"region": "North", "count": 7, "first": "2025-01-01", "last": "2025-01-10", "total": 990}
+  {"region": "North", "count": 4, "first": "2025-01-11", "last": "2025-01-14", "total": 735}
+  {"region": "South", "count": 7, "first": "2025-01-01", "last": "2025-01-07", "total": 665}
+  {"region": "South", "count": 7, "first": "2025-01-08", "last": "2025-01-14", "total": 885}
+documents: 4 instead of 25
+native time series collection type: timeseries | options: {"timeField": "ts", "metaField": "region", "granularity": "hours", "bucketMaxSpanSeconds": 2592000}
+totals from the time series: [{"_id": "North", "total": 1725}, {"_id": "South", "total": 1550}]
+
+== computed pattern: maintain totals on write ==
+customer 4 stats: {"order_count": 2, "total_spent": 245}
+
+== the 16 MiB document limit ==
+server maxBsonObjectSize: 16777216
+BSON size of the customer with addresses: 172 bytes
+insert a 16 MiB + 1 byte string: rejected by the server: WriteError code 10334
+insert a 16 MiB + 100 KB string: rejected by pymongo: DocumentTooLarge
+
+== $jsonSchema validation ==
+valid document problems: []
+invalid document -> WriteError 121 (DocumentValidationFailure):
+   name: minLength (specified string length was not satisfied)
+   email: pattern (regular expression did not match)
+   tier: enum (value was not found in enum)
+   credit_limit: minimum (comparison failed)
+   address.country: required
+missing required fields: ['address: required', 'email: required']
+bypass_document_validation=True inserted it anyway: 1
+validationAction=warn accepts and only logs: []
+collection options now: strict warn

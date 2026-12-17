@@ -1,0 +1,37 @@
+== watch() with a pipeline filter and updateLookup ==
+  insert | orders _id=100 | full={'_id': 100, 'customer_id': 1, 'status': 'pending', 'total': 200}
+  update | orders _id=100 | set={'status': 'shipped'} | unset=['total'] | full=None
+  delete | orders _id=100
+
+== filter on the document ==
+  insert | orders _id=111 | full={'_id': 111, 'total': 900}
+  update | orders _id=110 | set={'total': 650}
+
+== resume after a token ==
+consumed 121 then stopped; token saved: True
+resumed, got: [122, 123, 124]
+
+== start at an operation time ==
+events from that time on (inclusive): [130, 131]
+
+== pre-images: the document before the change ==
+  update | orders _id=140 | set={'status': 'shipped'} | before={'_id': 140, 'status': 'pending'}
+  delete | orders _id=140 | before={'_id': 140, 'status': 'shipped'}
+
+== db.watch(): every collection in the database ==
+namespaces: ['audit:2', 'orders:150']
+
+== vector similarity with $reduce/$zip ==
+query 'learn databases':
+   {'name': 'SQL Pocket Guide', 'score': 0.999}
+   {'name': 'Designing Data Systems', 'score': 0.9839}
+   {'name': 'USB-C Hub', 'score': 0.445}
+query 'desk setup', top 3:
+   {'name': 'Standing Desk', 'score': 0.9709}
+   {'name': 'Office Chair', 'score': 0.9702}
+   {'name': 'Monitor Arm', 'score': 0.9352}
+query 'desk setup', Electronics only (pre-filter):
+   {'name': 'Mechanical Keyboard', 'score': 0.5426}
+   {'name': 'USB-C Hub', 'score': 0.4003}
+Python cosine for Standing Desk agrees: 0.9709
+$vectorSearch on this mongod -> SearchNotEnabled (needs Atlas or a mongot search process)

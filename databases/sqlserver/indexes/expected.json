@@ -1,0 +1,68 @@
+{
+  "heap": [
+    [0, "HEAP"]
+  ],
+  "clustered": [
+    [1, "pk_sales_rowstore", "CLUSTERED", 1]
+  ],
+  "lookup_query": [
+    [100, 26750]
+  ],
+  "covered_query": [
+    [100, 26750, "2024-12-31"]
+  ],
+  "index_columns": [
+    ["ix_sales_customer", "customer_id", 1, 0],
+    ["ix_sales_customer_covering", "customer_id", 1, 0],
+    ["ix_sales_customer_covering", "amount", 0, 1],
+    ["ix_sales_customer_covering", "sale_date", 0, 1]
+  ],
+  "filtered_index_catalog": [
+    ["ix_sales_returned", 1, "([state]='returned')"]
+  ],
+  "filtered_index_query": [
+    [250, 111325]
+  ],
+  "unique_when_present": [
+    [1, "a@example.com"],
+    [2, null],
+    [3, null],
+    [4, "b@example.com"]
+  ],
+  "fragmentation_compared": [
+    ["guid_keys", "heavily fragmented"],
+    ["identity_keys", "in order"]
+  ],
+  "after_rebuild": [
+    ["guid_keys", "in order"]
+  ],
+  "columnstore_rowgroups": [
+    ["COMPRESSED", 50000]
+  ],
+  "columnstore_aggregate": [
+    [1, 5000, 2477500],
+    [2, 5000, 2512500],
+    [3, 5000, 2497500],
+    [4, 5000, 2482500],
+    [5, 5000, 2517500],
+    [6, 5000, 2502500],
+    [7, 5000, 2487500],
+    [8, 5000, 2522500],
+    [9, 5000, 2507500],
+    [10, 5000, 2492500]
+  ],
+  "index_types": [
+    ["sales_columnstore", "cci_sales", "CLUSTERED COLUMNSTORE"],
+    ["sales_rowstore", "pk_sales_rowstore", "CLUSTERED"],
+    ["sales_rowstore", "ix_sales_customer", "NONCLUSTERED"],
+    ["sales_rowstore", "ix_sales_customer_covering", "NONCLUSTERED"],
+    ["sales_rowstore", "ix_sales_returned", "NONCLUSTERED"],
+    ["sales_rowstore", "ncci_sales_rowstore", "NONCLUSTERED COLUMNSTORE"]
+  ],
+  "ncci_aggregate": [
+    [1, 12466, 6233540],
+    [2, 12467, 6230929.5],
+    [3, 12555, 6280146.5],
+    [4, 12512, 6255384]
+  ]
+}

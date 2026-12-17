@@ -1,0 +1,32 @@
+== 1. connect and close
+  connected to database t_connect_nodejs as sa
+  server major version: 16 (16 = SQL Server 2022)
+  pool connected: true
+  closed in finally: connected = false
+== 2. parameterised queries
+  first insert returned id 1
+  prepared statement inserted 3 more
+  title with a quote, as a parameter: 1 row
+  string concatenation builds: SELECT id FROM dbo.books WHERE title = 'x' OR '1'='1'
+    -> 4 rows: every book leaked (SQL injection)
+  parameterised, same input: 0 rows
+== 3. rows into a class
+  #3 Hacker's Delight by Henry S. Warren (2012) 49.99
+  #2 Designing Data-Intensive Applications by Martin Kleppmann (2017) 39.99
+  #1 Effective Java by Joshua Bloch (2018) 45.00
+  #4 Fluent Python by Luciano Ramalho (2022) 59.99
+  Book(isbn='9781449373320', title='Designing Data-Intensive Applications', author='Martin Kleppmann', year=2017, price='39.99', id=2)
+  raw DECIMAL(6,2) from tedious: number 45 (the .00 is gone: it is a float)
+== 4. transactions
+  batch with a duplicate rolled back: still 4 books
+  clean batch committed: now 6 books
+  note: the failed batch still used IDENTITY values, so ids have a gap
+== 5. error handling
+  RequestError: number 2627, Violation of UNIQUE KEY constraint 'books_isbn_key'.
+  isUniqueViolation: true
+  XACT_ABORT OFF: transaction still open, books visible inside it: 7
+  XACT_ABORT ON: the server rolled back the whole transaction, books: 6
+  after rollback: 6 books
+== 6. connection pool (mssql ConnectionPool)
+  5 requests were served by at most 2 server sessions: true
+  a request while both are busy: TimeoutError: Failed to acquire a connection from the pool

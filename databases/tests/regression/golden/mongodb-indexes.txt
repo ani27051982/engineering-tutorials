@@ -1,0 +1,49 @@
+== single field ==
+customer_id, no index:       COLLSCAN
+customer_id, with index:     FETCH > IXSCAN
+_id is always indexed:       EXPRESS_IXSCAN
+a range also uses the index: FETCH > IXSCAN
+
+== compound index and the ESR rule ==
+key order for equality status, sort order_date, range total: ['status', 'order_date', 'total']
+ESR index {status, order_date, total}: FETCH > IXSCAN
+ERS index {status, total, order_date}: FETCH > SORT > IXSCAN
+same rows either way, newest first: [19, 17, 16, 14, 12, 10, 8, 7, 6, 5, 3, 2]
+prefix rule: status alone can use esr:  FETCH > IXSCAN
+covered query (index has every field):  PROJECTION_COVERED > IXSCAN
+
+== multikey index on an array ==
+items.product_id = 4: FETCH > IXSCAN | isMultiKey: True
+compound on two fields of the SAME array: allowed
+a document with two indexed arrays (parallel arrays) -> WriteError code 171
+
+== text index ==
+'desk': [('Standing Desk', 8.1), ('Desk Lamp', 8.1), ('USB-C Hub', 0.6), ('Monitor Arm', 0.6), ('Mechanical Keyboard', 0.58)]
+'desk -lamp' (exclude a word): [('Standing Desk', 8.1), ('USB-C Hub', 0.6), ('Monitor Arm', 0.6), ('Mechanical Keyboard', 0.58)]
+'"standing desk"' (a phrase): [('Standing Desk', 16.2)]
+'chairs' (stemmed to chair): [('Office Chair', 8.12)]
+'board' (no partial words, so not Keyboard): []
+plan: TEXT_MATCH > FETCH > IXSCAN
+
+== TTL index ==
+spec: {"key": {"last_seen": 1}, "expireAfterSeconds": 3600}
+expire at an exact time per document: {"key": {"expire_at": 1}, "expireAfterSeconds": 0}
+changed in place with collMod: {"key": {"last_seen": 1}, "expireAfterSeconds": 7200}
+
+== unique and partial indexes ==
+case-insensitive unique email -> DuplicateKeyError code 11000
+plain unique on loyalty_card fails to build, duplicate key: {'loyalty_card': None}
+partial unique: customers without a card allowed: 3
+partial index used when the filter implies it: FETCH > IXSCAN electronics_by_price
+not used when it does not:                    COLLSCAN
+
+== hidden index ==
+customer_id index hidden:   COLLSCAN
+customer_id index unhidden: FETCH > IXSCAN
+
+== every index on orders ==
+  _id_: {'_id': 1}
+  customer_id_1: {'customer_id': 1}
+  esr: {'status': 1, 'order_date': -1, 'total': 1}
+  items.product_id_1: {'items.product_id': 1}
+  items.product_id_1_items.quantity_1: {'items.product_id': 1, 'items.quantity': 1}

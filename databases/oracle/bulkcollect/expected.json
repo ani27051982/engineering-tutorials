@@ -1,0 +1,40 @@
+{
+  "both_copies_complete": [
+    [20000, 20000]
+  ],
+  "limit_last_batch": [
+    ["exit on %NOTFOUND first: 18000 rows in 6 batches"],
+    ["exit on empty batch: 20000 rows in 7 batches"]
+  ],
+  "collect_records": [
+    ["dept 99: 0 rows, no exception"],
+    ["Tom Engineering Manager"],
+    ["Leo Data Engineer"],
+    ["Nina Data Scientist"],
+    ["Omar Engineer"]
+  ],
+  "forall_rowcounts": [
+    ["S1 updated 2"],
+    ["S3 updated 2"],
+    ["S9 updated 0"],
+    ["deleted 4 rows, ids returned in one collection"]
+  ],
+  "save_exceptions": [
+    ["2 rows failed"],
+    ["row 2 (S1) ORA-02290"],
+    ["row 4 (S0) ORA-00001"]
+  ],
+  "good_rows_kept": [
+    ["S0", 100],
+    ["S2", 200],
+    ["S3", 300]
+  ],
+  "indices_of": [
+    ["inserted 3 of 3 remaining elements"]
+  ],
+  "sparse_rows": [
+    [100101],
+    [100103],
+    [100105]
+  ]
+}

@@ -1,0 +1,61 @@
+== Strings ==
+SET NX on a new key: True
+SET NX again (key exists): False
+SET XX on a missing key: False
+SET ... GET returns the old value: blue -> now red
+SET without KEEPTTL dropped the TTL, TTL is now: -1
+INCR three times: 3 (stored as a string, counted as a 64-bit integer)
+INCR on 'asha' fails: value is not an integer or out of range
+binary value survives: True STRLEN 9
+
+== Hashes ==
+HSET new fields: 3
+HSET again (all updates, nothing new): 0
+HINCRBY points +5: 15
+HGETALL: {'city': 'Delhi', 'name': 'Asha', 'points': '15'}
+HEXPIRE session 600s (1 = set): [1] HTTL in (0, 600]: True
+HEXPIREAT in the past (2 = deleted now): 2 fields left: ['city', 'name', 'points']
+HTTL of a field without a TTL is -1, of a missing field -2: [-1, -2]
+
+== Lists as a queue ==
+LPUSH 3 jobs, length: 3
+LRANGE 0 -1 (head first): ['job3', 'job2', 'job1']
+RPOP gives the oldest: job1
+LMOVE into processing: job2 | queue: ['job3'] | processing: ['job2']
+after LREM the empty list is gone, EXISTS: 0
+
+== Sets ==
+SCARD tom (kafka added twice): 3
+SINTER: ['kafka', 'redis']
+SUNION: ['kafka', 'mongodb', 'postgres', 'redis']
+SDIFF: ['postgres']
+SISMEMBER asha redis: True
+
+== Sorted sets ==
+ZRANGE 0 -1 WITHSCORES: [('cache', 0.8), ('api', 12.5), ('auth', 25.0), ('db', 40.0)]
+ZRANGE 10 30 BYSCORE: [('api', 12.5), ('auth', 25.0)]
+ZRANGE (12.5 30 BYSCORE (exclusive low): [('auth', 25.0)]
+ZRANK db (0-based, lowest first): 3 | ZREVRANK db: 0
+
+== Streams ==
+XLEN: 4
+XRANGE - + COUNT 2: [('1-0', {'user': 'asha', 'action': 'login'}), ('2-0', {'user': 'asha', 'action': 'view'})]
+XADD with an older id fails: The ID specified in XADD is equal or smaller than the target stream top item
+XTRIM MAXLEN 2 removed: 2 | left: ['3-0', '4-0']
+
+== Bitmaps and HyperLogLog ==
+BITCOUNT active users: 3 | GETBIT 5: 1 | GETBIT 6: 0
+PFCOUNT of 10000 distinct within 2%: True | memory is at most 12 KB whatever the count
+
+== Keyspace ==
+TYPE config:mode: string
+TYPE user:1: hash
+TYPE jobs: list
+TYPE likes:asha: set
+TYPE latency: zset
+TYPE events: stream
+TYPE visitors: string
+OBJECT ENCODING of the small hash: listpackex (listpack: compact until 128 fields; 'ex' because a field had a TTL)
+TTL no expiry -> -1: -1 | missing key -> -2: -2 | with EX 100 in (0, 100]: True
+SCAN MATCH likes:*: ['likes:asha', 'likes:tom']
+SCAN ... TYPE zset: ['latency']

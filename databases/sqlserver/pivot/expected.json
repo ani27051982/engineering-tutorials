@@ -1,0 +1,52 @@
+{
+  "pivot_quarters": [
+    ["Books", 310, 115, null, 190],
+    ["Electronics", 400, 760, 300, 320],
+    ["Home", 730, 635, 530, 1280]
+  ],
+  "pivot_extra_column_trap": [
+    [24]
+  ],
+  "pivot_countries_with_zeros": [
+    ["Germany", 0, 760, 1850, 2610],
+    ["India", 385, 540, 1260, 2185],
+    ["UK", 210, 760, 80, 1050],
+    ["Norway", 90, 0, 385, 475]
+  ],
+  "conditional_aggregation": [
+    ["Germany", 0, 760, 1850, 4],
+    ["India", 385, 540, 1260, 9],
+    ["UK", 210, 760, 80, 7],
+    ["Norway", 90, 0, 385, 2]
+  ],
+  "unpivot": [
+    ["Books", "Q1", 310],
+    ["Books", "Q2", 115],
+    ["Books", "Q4", 190],
+    ["Electronics", "Q1", 400],
+    ["Electronics", "Q2", 760],
+    ["Electronics", "Q3", 300],
+    ["Electronics", "Q4", 320],
+    ["Home", "Q1", 730],
+    ["Home", "Q2", 635],
+    ["Home", "Q3", 530],
+    ["Home", "Q4", 1280]
+  ],
+  "unpivot_with_values_keeps_nulls": [
+    ["Books", "Q1", 310],
+    ["Books", "Q2", 115],
+    ["Books", "Q3", null],
+    ["Books", "Q4", 190]
+  ],
+  "dynamic_pivot": [
+    [2024, 615, 1780, 3175],
+    [2025, 70, 280, 400]
+  ],
+  "generated_column_list": [
+    ["[Books], [Electronics], [Home]"]
+  ],
+  "dynamic_pivot_new_column": [
+    [2024, 615, 1780, 3175, null],
+    [2025, 70, 280, 400, 300]
+  ]
+}

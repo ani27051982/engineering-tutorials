@@ -1,0 +1,77 @@
+{
+  "union_counts": [
+    [10, 18, 4]
+  ],
+  "union_all_labelled": [
+    ["customer", "Bengaluru"],
+    ["office", "Bengaluru"],
+    ["office", "Bengaluru"],
+    ["customer", "Kolkata"],
+    ["customer", "Mumbai"],
+    ["office", "Mumbai"],
+    ["customer", "Pune"],
+    ["office", "Pune"]
+  ],
+  "intersect_cities": [
+    ["Bengaluru"],
+    ["London"],
+    ["Mumbai"],
+    ["Pune"]
+  ],
+  "except_cities": [
+    ["Berlin"],
+    ["Hamburg"],
+    ["Kolkata"],
+    ["Leeds"],
+    ["Manchester"],
+    ["Oslo"]
+  ],
+  "never_ordered": [
+    [10]
+  ],
+  "intersect_all": [
+    ["Bengaluru"],
+    ["London"],
+    ["Mumbai"],
+    ["Pune"]
+  ],
+  "except_all": [
+    ["Bengaluru"],
+    ["London"],
+    ["London"],
+    ["London"]
+  ],
+  "precedence_unparenthesised": [
+    ["Bengaluru"],
+    ["Leeds"],
+    ["London"],
+    ["Manchester"],
+    ["Mumbai"],
+    ["Pune"]
+  ],
+  "precedence_parenthesised": [
+    ["Bengaluru"],
+    ["Leeds"],
+    ["London"],
+    ["Manchester"],
+    ["Mumbai"],
+    ["Pune"]
+  ],
+  "nulls_in_intersect": [
+    [null]
+  ],
+  "nulls_in_join": [
+    [0]
+  ],
+  "nulls_in_union": [
+    ["x"],
+    ["y"],
+    [null]
+  ],
+  "explicit_cast": [
+    ["1"],
+    ["2"],
+    ["London"],
+    ["Mumbai"]
+  ]
+}

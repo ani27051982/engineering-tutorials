@@ -1,0 +1,45 @@
+{
+  "defaults_filled_in": [
+    ["BK-001", 0, 1, "today", "no default: NULL"],
+    ["EL-003", 0, 1, "today", "no default: NULL"],
+    ["HM-007", 0, 1, "today", "no default: NULL"]
+  ],
+  "exact_vs_float": [
+    [10, 1, "equal", "not equal"]
+  ],
+  "literal_arithmetic": [
+    ["equal", "not equal"]
+  ],
+  "decimal_rounds_on_store": [
+    ["rounds up", 2.35],
+    ["rounds down", 2.34]
+  ],
+  "string_lengths": [
+    ["café", 4, 5]
+  ],
+  "empty_string": [
+    ["empty string is a value"]
+  ],
+  "date_arithmetic": [
+    ["2024-02-29", 2, "2024-02-29"]
+  ],
+  "fractional_seconds_round": [
+    ["2025-01-02"]
+  ],
+  "time_zone_conversion": [
+    ["2025-03-30 02:30:00", "2025-01-15 14:30:00"]
+  ],
+  "boolean_filter": [
+    ["dark_mode", 1],
+    ["new_checkout", 1]
+  ],
+  "text_vs_number_order": [
+    ["as text 10 < 9", "as numbers 10 > 9"]
+  ],
+  "quoted_number_ok": [
+    [7, "Priya"]
+  ],
+  "integer_division": [
+    [3, 3.5]
+  ]
+}

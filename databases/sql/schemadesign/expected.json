@@ -1,0 +1,89 @@
+{
+  "stored_copies": [
+    ["ALG201", 2],
+    ["DB101", 3],
+    ["MATH110", 1],
+    ["NET150", 2]
+  ],
+  "update_anomaly": [
+    ["DB101", 2]
+  ],
+  "normalized_row_counts": [
+    ["advisors", 2],
+    ["courses", 4],
+    ["enrolments", 8],
+    ["students", 4]
+  ],
+  "rebuilt_sheet": [
+    [1001, "Ana", "Dr Gupta", "ALG201", "Algorithms", 4, "B"],
+    [1001, "Ana", "Dr Gupta", "DB101", "Database Systems", 4, "A"],
+    [1002, "Ben", "Dr Gupta", "DB101", "Database Systems", 4, "B"],
+    [1002, "Ben", "Dr Gupta", "NET150", "Networks", 3, "A"],
+    [1003, "Chen", "Dr Okafor", "ALG201", "Algorithms", 4, "A"],
+    [1003, "Chen", "Dr Okafor", "DB101", "Database Systems", 4, "C"],
+    [1003, "Chen", "Dr Okafor", "MATH110", "Linear Algebra", 3, "B"],
+    [1004, "Dina", "Dr Okafor", "NET150", "Networks", 3, null]
+  ],
+  "defaults_applied": [
+    [1004, "DB101", "active", "filled"],
+    [1004, "NET150", "active", "filled"]
+  ],
+  "nothing_changed": [
+    [2, 4, 9]
+  ],
+  "after_cascade": [
+    [1001, 2],
+    [1002, 2],
+    [1003, 3]
+  ],
+  "after_set_null": [
+    [1001, "Ana", "Dr Gupta"],
+    [1002, "Ben", "Dr Gupta"],
+    [1003, "Chen", null]
+  ],
+  "courses_per_student": [
+    ["Ana", 2, 8],
+    ["Ben", 2, 7],
+    ["Chen", 3, 11]
+  ],
+  "students_per_course": [
+    ["ALG201", 2],
+    ["DB101", 3],
+    ["MATH110", 1],
+    ["NET150", 1]
+  ],
+  "constraint_summary": [
+    ["advisors", "PRIMARY KEY", 1],
+    ["advisors", "UNIQUE", 1],
+    ["courses", "CHECK", 1],
+    ["courses", "PRIMARY KEY", 1],
+    ["enrolments", "CHECK", 1],
+    ["enrolments", "FOREIGN KEY", 2],
+    ["enrolments", "PRIMARY KEY", 1],
+    ["students", "FOREIGN KEY", 1],
+    ["students", "PRIMARY KEY", 1]
+  ],
+  "named_constraints": [
+    ["advisors", "uq_advisors_phone", "UNIQUE"],
+    ["courses", "ck_courses_credits", "CHECK"],
+    ["enrolments", "ck_enrolments_grade", "CHECK"],
+    ["enrolments", "fk_enrolments_course", "FOREIGN KEY"],
+    ["enrolments", "fk_enrolments_student", "FOREIGN KEY"],
+    ["students", "fk_students_advisor", "FOREIGN KEY"]
+  ],
+  "foreign_key_rules": [
+    ["enrolments", "fk_enrolments_course", "courses", "NO ACTION"],
+    ["enrolments", "fk_enrolments_student", "students", "CASCADE"],
+    ["students", "fk_students_advisor", "advisors", "SET NULL"]
+  ],
+  "nullable_columns": [
+    ["enrolments", "course_code", "NO"],
+    ["enrolments", "enrolled_on", "NO"],
+    ["enrolments", "grade", "YES"],
+    ["enrolments", "status", "NO"],
+    ["enrolments", "student_id", "NO"],
+    ["students", "advisor_id", "YES"],
+    ["students", "student_id", "NO"],
+    ["students", "student_name", "NO"]
+  ]
+}

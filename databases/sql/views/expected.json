@@ -1,0 +1,47 @@
+{
+  "directory": [
+    ["Tom", "Baker", "Data", "Pune"],
+    ["Leo", "Martin", "Data", "Pune"],
+    ["Nina", "Patel", "Data", "Pune"],
+    ["Omar", "Ali", "Data", "Pune"],
+    ["Hugo", "Silva", null, null]
+  ],
+  "raise_through_view": [
+    [9, "Sara", 100000]
+  ],
+  "disappearing_row": [
+    [0, 1]
+  ],
+  "books_after_check_option": [
+    [1, "SQL Pocket Guide", 25],
+    [2, "Designing Data Systems", 45],
+    [13, "SQL Cookbook", 50]
+  ],
+  "category_summary": [
+    ["Books", 3, 25],
+    ["Electronics", 4, 40],
+    ["Home", 5, 35]
+  ],
+  "mv_initial": [
+    ["Books", 685, 10],
+    ["Electronics", 2100, 13],
+    ["Home", 3925, 14]
+  ],
+  "mv_before_refresh": [
+    ["Books", 685, 10],
+    ["Electronics", 2100, 13],
+    ["Home", 3925, 14]
+  ],
+  "mv_after_refresh": [
+    ["Books", 685, 10],
+    ["Electronics", 2340, 14],
+    ["Home", 3925, 14]
+  ],
+  "views_catalog": [
+    ["v_books", "no"],
+    ["v_books_checked", "yes"],
+    ["v_category_summary", "no"],
+    ["v_employee_directory", "no"],
+    ["v_engineering", "no"]
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "variables": [
+    ["Sara 95000 -> 104500"],
+    ["unassigned is null: yes"]
+  ],
+  "rowtype": [
+    ["Platform in Bengaluru, parent 2"]
+  ],
+  "if_case": [
+    ["Asha: top, board"],
+    ["Priya: senior, engineering"],
+    ["Ken: standard, other"]
+  ],
+  "loops": [
+    ["basic loop sum 1..10 = 55"],
+    ["while: first power of 3 >= 100 = 243"],
+    ["for reverse without 3 = 5421"]
+  ],
+  "cursors": [
+    ["explicit: Tom Nina Leo Omar (4 rows)"],
+    ["cursor for loop: Meera Priya Arjun Sara Fatima"],
+    ["update touched 3 rows"]
+  ],
+  "predefined_exceptions": [
+    ["no_data_found, sqlcode 100"],
+    ["too_many_rows, sqlcode -1422"],
+    ["others: ORA-01476: divisor is equal to zero"]
+  ],
+  "user_errors": [
+    ["user-defined, sqlcode 1"],
+    ["-20001: ORA-20001: Salary 60000 is below the floor"],
+    ["named ORA-02291 caught"]
+  ],
+  "unhandled_rolled_back": [
+    [0]
+  ],
+  "package_from_sql": [
+    [5, "Meera", 150000, 22500],
+    [16, "Ken", 77000, 3850],
+    [20, "Hugo", 65000, 3250]
+  ],
+  "package_state": [
+    ["raises given this session: 2"],
+    ["and after one more call: 3"]
+  ],
+  "dbms_output_buffer": [
+    ["buffered: hello from PL/SQL"],
+    ["buffered: second line"]
+  ]
+}

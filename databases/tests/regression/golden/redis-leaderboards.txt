@@ -1,0 +1,33 @@
+== Scores with ZINCRBY ==
+ZCARD players: 7 | ZSCORE tom: 55.0
+
+== Top 5 (ZRANGE 0 4 REV WITHSCORES) ==
+1. priya  90
+2. meera  70
+3. zoe    55
+4. tom    55
+5. asha   55
+
+== Ranks ==
+rank of meera (ZREVRANK + 1): 2
+rank of nobody: None
+players around tom (radius 1):
+  3. zoe    55
+  4. tom    55
+  5. asha   55
+players around priya (top of the board, radius 2): ['priya', 'meera', 'zoe']
+
+== Ties ==
+ascending, equal scores A..Z: ['dave', 'alice', 'bob', 'carol']
+descending (REV), equal scores Z..A: ['carol', 'bob', 'alice', 'dave']
+ZREVRANK of alice, bob, carol: [3, 2, 1]
+competition rank of alice, bob, carol, dave: [1, 1, 1, 4]
+time as tie-breaker, earliest first: [('carol', 100), ('alice', 100), ('bob', 100), ('dave', 90)]
+
+== Time windows with ZUNIONSTORE ==
+ZUNIONSTORE SUM, members: 4
+weekly top: [('zoe', 50), ('tom', 45), ('meera', 45), ('asha', 40)]
+AGGREGATE MAX (best single day): [('zoe', 50), ('tom', 40), ('asha', 30), ('meera', 25)]
+WEIGHTS 0.25 0.5 1 (recent days count more): [('zoe', 50.0), ('meera', 35.0), ('asha', 17.5), ('tom', 15.0)]
+ZINTER of the last two days (played on both, scores summed): [('meera', 45)]
+ZREM ravi, ZCARD now: 6 | page 2 (ranks 4-6): ['tom', 'asha', 'arjun']

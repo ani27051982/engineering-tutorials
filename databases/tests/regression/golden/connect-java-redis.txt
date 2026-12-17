@@ -1,0 +1,30 @@
+== 1. connect and close
+  ping: PONG
+  server major version: 7
+  pool: active 1 while borrowed
+  pool: active 0 after close(), idle 1
+== 2. arguments, not text
+  added 4 books with one Lua script (KEYS and ARGV)
+  quotes, CRLF and a fake FLUSHALL survive as a plain value: true
+  Lua built from text: return redis.call('HSET', KEYS[1], 'note', 'Hacker's Delight')
+    -> the quote in Hacker's breaks the script: ERR Error compiling script (new function)
+== 3. hashes into a record
+  Hacker's Delight by Henry S. Warren (2012) 49.99
+  Designing Data-Intensive Applications by Martin Kleppmann (2017) 39.99
+  Effective Java by Joshua Bloch (2018) 45.00
+  Fluent Python by Luciano Ramalho (2022) 59.99
+  Book[isbn=9781449373320, title=Designing Data-Intensive Applications, author=Martin Kleppmann, year=2017, price=39.99]
+  raw hash: [String]
+  missing key: null
+== 4. transactions
+  MULTI/EXEC replies [5, 1, 5, 1]: now 6 books
+  EXEC with a failing command: ERR hash value is not an integer; the HSET before it stayed: price 44.00
+  WATCH + MULTI raised a price to 64.99
+  concurrent write between WATCH and EXEC: exec() returned null, price stays 1.00
+== 5. error handling
+  duplicate isbn 9780134685991 refused by the script: DuplicateBookException
+  JedisDataException: WRONGTYPE
+== 6. pools
+  JedisPool maxTotal=2, both borrowed: JedisException: Could not get a resource from the pool (cause: NoSuchElementException)
+  after they are returned: PONG
+  RedisClient (no borrow/return): PONG, books 6

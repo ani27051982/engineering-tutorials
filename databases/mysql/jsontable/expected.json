@@ -1,0 +1,64 @@
+{
+  "one_row_per_document": [
+    [1, 1, "web", "buyer@acme.example"],
+    [2, 2, "app", null],
+    [3, 5, "web", "orders@evergreen.example"],
+    [4, 9, null, null]
+  ],
+  "one_row_per_item": [
+    [1, 1, "SQL Pocket Guide", 2, 25],
+    [1, 3, "Mechanical Keyboard", 1, 120],
+    [3, 4, "Noise Cancelling Headphones", 2, 200],
+    [3, 5, "USB-C Hub", 3, 40],
+    [3, 10, "Webcam", 0, 70]
+  ],
+  "nested_path_ordinality": [
+    [1, 1, 1, 1, null],
+    [1, 1, 2, 3, null],
+    [2, 2, 1, 6, "red"],
+    [3, 5, 1, 4, null],
+    [3, 5, 2, 10, null],
+    [3, 5, 3, 5, null],
+    [4, 9, null, null, null]
+  ],
+  "sibling_nested_paths": [
+    [4, null],
+    [5, null],
+    [10, null],
+    [null, "SPRING"],
+    [null, "VIP"]
+  ],
+  "empty_and_error": [
+    [3, "web", 1, 2, 2],
+    [3, "web", 1, 3, 3],
+    [3, "web", 1, null, 1],
+    [4, "unknown", 0, null, null]
+  ],
+  "json_parameter_as_rows": [
+    [2, "Designing Data Systems"],
+    [7, "Desk Lamp"],
+    [9, "Monitor Arm"]
+  ],
+  "revenue_per_channel": [
+    ["app", 350, 1],
+    ["web", 760, 5]
+  ],
+  "member_of": [
+    [3],
+    [4]
+  ],
+  "contains_and_overlaps": [
+    [1, 0, 1],
+    [2, 0, 1],
+    [3, 1, 0],
+    [4, 0, 0]
+  ],
+  "indexed_search": [
+    [1],
+    [3]
+  ],
+  "index_expressions": [
+    ["idx_coupons", "cast(json_extract(`doc`,_utf8mb4\\'$.coupons\\') as char(20) array)"],
+    ["idx_tags", "cast(json_extract(`doc`,_utf8mb4\\'$.tags\\') as char(20) array)"]
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "subscripts_and_length": [
+    [1, "books", "[\"sql\",\"beginner\"]", null, 3, 3],
+    [4, "electronics", "[\"audio\",\"travel\"]", null, 2, 2],
+    [7, "furniture", "[\"lighting\"]", null, 0, null]
+  ],
+  "any_element": [
+    [6],
+    [8]
+  ],
+  "all_elements": [
+    [1, "[5,4,5]"],
+    [2, "[5,5,4,5]"],
+    [4, "[5,5]"],
+    [6, "[5,4]"],
+    [7, "[]"],
+    [8, "[4,4,5]"],
+    [9, "[4]"]
+  ],
+  "all_with_null": [
+    [1, null, 1]
+  ],
+  "unnest_with_ordinality": [
+    [3, "electronics", 1],
+    [3, "keyboard", 2],
+    [3, "office", 3],
+    [6, "furniture", 1],
+    [6, "office", 2],
+    [6, "ergonomic", 3]
+  ],
+  "zip_arrays": [
+    ["a", 10],
+    ["b", 20],
+    ["c", null]
+  ],
+  "average_rating": [
+    [4, 5, 2],
+    [2, 4.75, 4],
+    [1, 4.67, 3],
+    [6, 4.5, 2],
+    [8, 4.33, 3],
+    [3, 4, 3],
+    [9, 4, 1],
+    [10, 3.5, 2],
+    [5, 3, 3],
+    [7, null, 0]
+  ],
+  "array_agg_ordered": [
+    ["Acme Retail", "[23,17,9,3,1]", "[\"delivered\",\"pending\"]"],
+    ["Bharat Traders", "[19,13,6,2]", "[\"delivered\"]"],
+    ["Cedar Books", "[24,11,4]", "[\"cancelled\",\"delivered\",\"pending\"]"]
+  ],
+  "containment_overlap": [
+    [3, 0, 0, 0],
+    [4, 0, 0, 1],
+    [5, 0, 0, 0],
+    [6, 1, 1, 0],
+    [7, 0, 1, 0],
+    [8, 1, 1, 0],
+    [9, 0, 1, 0],
+    [10, 0, 0, 1]
+  ],
+  "after_updates": [
+    [2, "[\"books\",\"databases\",\"architecture\",\"bestseller\"]", "[5,5,4,5]", 4],
+    [4, "[\"electronics\",\"audio\",\"travel\",\"bestseller\"]", "[5,5]", 4],
+    [5, "[\"electronics\"]", "[3,2,4]", null],
+    [7, "[\"furniture\",\"lighting\"]", "[5,5]", null]
+  ],
+  "rewrite_any_as_containment": [
+    [6],
+    [8]
+  ],
+  "products_per_tag": [
+    ["office", 5, "[3,6,8,9,10]"],
+    ["electronics", 4, "[3,4,5,10]"],
+    ["furniture", 4, "[6,7,8,9]"]
+  ],
+  "two_dimensional": [
+    [3, "[1:3][1:2]"]
+  ]
+}

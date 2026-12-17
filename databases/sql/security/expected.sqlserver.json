@@ -1,0 +1,31 @@
+{
+  "privilege_tests": [
+    [1, "employees.first_name SELECT", 1],
+    [2, "employees.salary SELECT", 0],
+    [3, "employees SELECT (every column)", 0],
+    [4, "orders.status UPDATE", 1],
+    [5, "orders DELETE", 0]
+  ],
+  "as_app_reads_allowed_columns": [
+    ["t_sec_app", "Tom", "Baker"],
+    ["t_sec_app", "Leo", "Martin"],
+    ["t_sec_app", "Nina", "Patel"],
+    ["t_sec_app", "Omar", "Ali"]
+  ],
+  "as_app_update_result": [
+    [20, "delivered"],
+    [24, "pending"]
+  ],
+  "rls_alice_sees": [
+    [1, "Alice: roadmap"],
+    [2, "Alice: hiring plan"]
+  ],
+  "rls_bob_sees": [
+    [3, "Bob: budget"],
+    [4, "Bob: vendor list"]
+  ],
+  "rls_owner_sees_all": [
+    ["t_sec_alice", 3],
+    ["t_sec_bob", 2]
+  ]
+}

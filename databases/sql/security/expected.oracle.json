@@ -1,0 +1,26 @@
+{
+  "table_grants": [
+    ["t_sec_reader", "departments", "SELECT"],
+    ["t_sec_reader", "v_employee_public", "SELECT"],
+    ["t_sec_writer", "orders", "INSERT"],
+    ["t_sec_writer", "orders", "SELECT"]
+  ],
+  "column_grants": [
+    ["t_sec_writer", "orders", "status", "UPDATE"]
+  ],
+  "schema_privileges": [
+    ["t_sec_reader", "SELECT ANY TABLE"]
+  ],
+  "rls_alice_sees": [
+    [1, "Alice: roadmap"],
+    [2, "Alice: hiring plan"]
+  ],
+  "rls_bob_sees": [
+    [3, "Bob: budget"],
+    [4, "Bob: vendor list"]
+  ],
+  "rls_owner_sees_all": [
+    ["t_sec_alice", 3],
+    ["t_sec_bob", 2]
+  ]
+}

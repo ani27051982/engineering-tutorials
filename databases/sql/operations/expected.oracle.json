@@ -1,0 +1,11 @@
+{
+  "datapump_export": [
+    ["COMPLETED"]
+  ],
+  "stale_after_changes": [
+    ["YES"]
+  ],
+  "fresh_after_gather": [
+    ["NO"]
+  ]
+}

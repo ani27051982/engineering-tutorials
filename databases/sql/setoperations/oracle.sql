@@ -1,0 +1,149 @@
+-- Set operations: UNION, UNION ALL, INTERSECT, EXCEPT and their ALL forms (Oracle)
+-- Author: Animesh Kumar Dubey
+--
+-- Run it: make run LESSON=sql/setoperations DB=oracle   (from databases/)
+-- By hand: sqlplus user/pass@//localhost/FREEPDB1 @../seed/oracle.sql, then @oracle.sql.
+--
+-- A set operation stacks the results of two queries vertically (a join puts columns side
+-- by side). UNION = in either, INTERSECT = in both, EXCEPT = in the first but not the
+-- second (Oracle's traditional name is MINUS; EXCEPT is accepted since 21c, as are the
+-- ALL forms). Without ALL they work on SETS (duplicates removed); with ALL on multisets
+-- (duplicates counted). Running example: the cities our customers are in, against the
+-- locations of our offices (departments.location, where London appears four times).
+
+-- 1. UNION removes duplicates, UNION ALL keeps every row. UNION even removes duplicates
+--    that come from ONE side only: the third count unions the office list with an empty
+--    query and still gets 4 distinct cities, not 8 rows. UNION ALL needs no sort or hash
+--    to find duplicates, so prefer it whenever duplicates are impossible or wanted.
+-- check: union_counts
+SELECT (SELECT COUNT(*) FROM (SELECT city FROM customers UNION     SELECT location FROM departments) u) AS union_rows,
+       (SELECT COUNT(*) FROM (SELECT city FROM customers UNION ALL SELECT location FROM departments) u) AS union_all_rows,
+       (SELECT COUNT(*) FROM (SELECT location FROM departments UNION SELECT city FROM customers WHERE 1 = 0) u) AS offices_deduplicated;
+
+-- 2. One ORDER BY at the very end sorts the WHOLE result. The column names come from the
+--    first query (city), and they are what ORDER BY may refer to. A literal column tells
+--    the rows apart, and turns duplicates across the two sides into distinct rows.
+-- check: union_all_labelled
+SELECT 'customer' AS source, city FROM customers WHERE country = 'India'
+UNION ALL
+SELECT 'office', location FROM departments WHERE location <> 'London'
+ORDER BY city, source;
+
+-- 3. INTERSECT: cities that have both a customer and an office.
+-- check: intersect_cities
+SELECT city FROM customers
+INTERSECT
+SELECT location FROM departments
+ORDER BY city;
+
+-- 4. MINUS: cities with customers but no office. MINUS is Oracle's name for EXCEPT and
+--    the only one before 21c; 21c and later accept EXCEPT too (pattern 5).
+-- check: except_cities
+SELECT city FROM customers
+MINUS
+SELECT location FROM departments
+ORDER BY city;
+
+-- 5. EXCEPT on keys is the "anti-join" for whole rows: products that were never ordered.
+--    NOT EXISTS does the same and can return the other columns too.
+-- check: never_ordered
+SELECT product_id FROM products
+EXCEPT
+SELECT product_id FROM order_items
+ORDER BY product_id;
+
+-- 6. The ALL forms keep multiplicity. The office list has London 4 times, Bengaluru 2,
+--    Mumbai 1, Pune 1; the customer list has each of those once.
+--    INTERSECT ALL keeps min(count left, count right) copies of each value;
+--    EXCEPT ALL (or MINUS ALL) keeps count left - count right copies (never below zero).
+--    Both are new in Oracle 21c.
+-- check: intersect_all
+SELECT location FROM departments
+INTERSECT ALL
+SELECT city FROM customers
+ORDER BY location;
+
+-- check: except_all
+SELECT location FROM departments
+EXCEPT ALL
+SELECT city FROM customers
+ORDER BY location;
+
+-- 7. Precedence: in standard SQL (PostgreSQL, MySQL, SQL Server) INTERSECT binds tighter
+--    than UNION and EXCEPT, so this would be UK cities UNION (Indian cities INTERSECT
+--    offices): 6 cities. Oracle gives all set operators the SAME precedence and runs them
+--    left to right: (UK UNION India) INTERSECT offices = 4 cities. This check is recorded
+--    separately in expected.oracle.json. Parentheses make the intent explicit everywhere.
+-- check: precedence_unparenthesised
+SELECT city FROM customers WHERE country = 'UK'
+UNION
+SELECT city FROM customers WHERE country = 'India'
+INTERSECT
+SELECT location FROM departments
+ORDER BY city;
+
+-- check: precedence_parenthesised
+SELECT city FROM customers WHERE country = 'UK'
+UNION
+(SELECT city FROM customers WHERE country = 'India'
+ INTERSECT
+ SELECT location FROM departments)
+ORDER BY city;
+
+-- 8. NULLs compare as EQUAL in set operations (they are "not distinct"), although
+--    NULL = NULL is not true in a WHERE or a join. INTERSECT finds the shared NULL, the
+--    equality join does not, and UNION keeps a single NULL.
+CREATE TABLE codes_a (code VARCHAR(5));
+CREATE TABLE codes_b (code VARCHAR(5));
+INSERT INTO codes_a VALUES ('x'), (NULL);
+INSERT INTO codes_b VALUES (NULL), ('y');
+COMMIT;
+
+-- check: nulls_in_intersect
+SELECT code FROM codes_a
+INTERSECT
+SELECT code FROM codes_b;
+
+-- check: nulls_in_join
+SELECT COUNT(*) AS matches
+FROM codes_a a
+JOIN codes_b b ON a.code = b.code;
+
+-- NULLs sort first in some databases and last in others, so a CASE pins them last.
+-- The ORDER BY of a compound query may only name result columns, not expressions
+-- (PostgreSQL, Oracle and SQL Server refuse the CASE there), so the UNION goes in a subquery.
+-- check: nulls_in_union
+SELECT code
+FROM (SELECT code FROM codes_a
+      UNION
+      SELECT code FROM codes_b) u
+ORDER BY CASE WHEN code IS NULL THEN 1 ELSE 0 END, code;
+
+-- 9. The rules: both queries must return the same NUMBER of columns, and each column pair
+--    must have compatible types. A different column count fails in every database.
+-- expect-error
+SELECT city, country FROM customers
+UNION
+SELECT location FROM departments;
+
+-- A text column against an integer column fails in PostgreSQL, Oracle (ORA-01790) and
+-- SQL Server (MySQL silently converts both to text instead).
+-- expect-error
+SELECT customer_id FROM customers
+UNION
+SELECT city FROM customers;
+
+-- The fix is an explicit CAST, so the result type is your choice, not the optimiser's.
+-- check: explicit_cast
+SELECT CAST(customer_id AS VARCHAR2(20)) AS label FROM customers WHERE customer_id <= 2
+UNION ALL
+SELECT city FROM customers WHERE customer_id <= 2
+ORDER BY label;
+
+-- 10. ORDER BY belongs to the whole compound query, never to one branch. An ORDER BY in
+--     the middle is a syntax error everywhere. (To sort or limit one branch, put it in
+--     parentheses or a subquery with its own FETCH FIRST n ROWS ONLY.)
+-- expect-error
+SELECT city FROM customers ORDER BY city
+UNION
+SELECT location FROM departments;

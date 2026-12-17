@@ -1,0 +1,44 @@
+{
+  "output_action": [
+    ["UPDATE", 1, 25, 27],
+    ["UPDATE", 3, 120, 120],
+    ["DELETE", 4, 200, null],
+    ["DELETE", 5, 40, null],
+    ["DELETE", 10, 70, null],
+    ["INSERT", 11, null, 60],
+    ["INSERT", 12, null, 15]
+  ],
+  "after_sync": [
+    [1, "Books", 27, null],
+    [2, "Books", 45, null],
+    [3, "Electronics", 120, "new model"],
+    [6, "Home", 350, null],
+    [7, "Home", 35, null],
+    [8, "Home", 250, null],
+    [9, "Home", 80, null],
+    [11, "Home", 60, null],
+    [12, "Books", 15, "ebook"]
+  ],
+  "action_summary": [
+    ["INSERT", 1],
+    ["UPDATE", 1]
+  ],
+  "filter_in_on_deletes_too_much": [
+    ["Home", 4]
+  ],
+  "filter_with_cte": [
+    ["Books", 3, 87],
+    ["Electronics", 1, 125],
+    ["Home", 4, 715]
+  ],
+  "upserts": [
+    [13, "Home", 99],
+    [14, "Books", 32],
+    [15, "Home", 49]
+  ],
+  "merge_rowcount": [
+    ["filter in ON", 10],
+    ["filter with CTE", 6],
+    ["full sync", 7]
+  ]
+}

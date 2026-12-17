@@ -1,0 +1,49 @@
+{
+  "local_temp": [
+    [2, 1, 210000],
+    [6, 5, 580000],
+    [7, 4, 470000]
+  ],
+  "lives_in_tempdb": [
+    ["yes", "padded name"]
+  ],
+  "global_temp_other_session": [
+    ["Acme Retail"],
+    ["Cedar Books"],
+    ["Juniper Health"]
+  ],
+  "rollback_ignores_table_variable": [
+    [1, 0]
+  ],
+  "temp_table_outlives_batch": [
+    [0]
+  ],
+  "filter_temp": [
+    [7]
+  ],
+  "auto_created_stats": [
+    [1]
+  ],
+  "compatibility_level": [
+    [160]
+  ],
+  "temp_table_in_nested_proc": [
+    [4, "Rahul", 9500],
+    [17, "Anita", 4000],
+    [18, "David", 3750]
+  ],
+  "dropped_after_proc": [
+    ["dropped"]
+  ],
+  "cte_evaluated_per_reference": [
+    ["different"]
+  ],
+  "temp_table_evaluated_once": [
+    ["same"]
+  ],
+  "collate_database_default": [
+    [1, "Asha"],
+    [2, "Vikram"],
+    [3, "Claire"]
+  ]
+}

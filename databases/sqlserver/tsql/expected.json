@@ -1,0 +1,34 @@
+{
+  "variables": [
+    ["Sara 95000.00 -> 104500.00"],
+    ["several rows, SELECT keeps the last: Fatima"],
+    ["no rows, SELECT keeps the old value: Fatima"],
+    ["no rows, SET makes it NULL: NULL"]
+  ],
+  "control_flow": [
+    ["odd numbers below 8: 1 3 5 7 sum 16"],
+    ["no department: Hugo"]
+  ],
+  "try_catch": [
+    ["error 2627, severity 14"],
+    ["error 8134: Divide by zero error encountered."],
+    ["error 50001: Department 42 does not exist"]
+  ],
+  "transfer_atomic": [
+    [1, 70, 0],
+    [2, 80, 0]
+  ],
+  "compile_errors": [
+    ["one level down: error 208"]
+  ],
+  "table_valued_parameter": [
+    [3, "Claire", "VP Sales"],
+    [11, "Nina", "Data Scientist"],
+    [17, "Anita", "Accountant"]
+  ],
+  "dynamic_sql": [
+    ["concatenated input matched 10 customers"],
+    ["parameterised input matched 0 customers"],
+    ["distinct country: 4"]
+  ]
+}

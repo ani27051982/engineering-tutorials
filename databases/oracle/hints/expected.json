@@ -1,0 +1,47 @@
+{
+  "table_statistics": [
+    ["BIG_CUSTOMERS", 500],
+    ["SALES_FACTS", 50000]
+  ],
+  "column_statistics": [
+    ["CUSTOMER_ID", 500],
+    ["PRODUCT_ID", 10]
+  ],
+  "total_customer_42": [
+    [100, 26750]
+  ],
+  "total_with_full_hint": [
+    [100, 26750]
+  ],
+  "total_with_index_hint": [
+    [25000, 12475000]
+  ],
+  "join_nested_loops": [
+    ["key", 1000, 488500]
+  ],
+  "join_hash": [
+    ["key", 1000, 488500],
+    ["standard", 49000, 24511500]
+  ],
+  "totals_per_product": [
+    [1, 5000, 2477500],
+    [2, 5000, 2512500],
+    [3, 5000, 2497500],
+    [4, 5000, 2482500],
+    [5, 5000, 2517500],
+    [6, 5000, 2502500],
+    [7, 5000, 2487500],
+    [8, 5000, 2522500],
+    [9, 5000, 2507500],
+    [10, 5000, 2492500]
+  ],
+  "actual_run": [
+    [1000]
+  ],
+  "histogram": [
+    ["SEGMENT", 2, "FREQUENCY"]
+  ],
+  "actual_run_after_histogram": [
+    [1000]
+  ]
+}

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Connect lessons, Java (databases/connect/java): how a Java 21 application talks to MongoDB
+  (the official sync driver) and to Redis (Jedis). One package per database under
+  src/main/java/com/tutorials/connect, each class with demo(PrintStream) and a runnable main.
+
+  SQL databases from Java (plain JDBC with HikariCP, Hibernate/JPA, Spring) live in the Java and
+  Spring tutorials: see README.md for the links.
+
+  Author: Animesh Kumar Dubey
+
+  Build notes:
+  * Compile and test with JDK 21 (.java-version). The release flag makes javac reject newer APIs.
+  * Tests use JUnit 5 and live under tests/, tagged "unit", "integration" or "regression"; the
+    Makefile picks one tag with -Dgroups=<tag>. Integration and regression tests need the
+    databases from ../../docker-compose.yml and are skipped (not failed) for a database that is
+    not in the DBS environment variable.
+  * slf4j-nop: Jedis logs through SLF4J and the MongoDB driver uses SLF4J when it is present.
+    Without a provider SLF4J prints a warning on every run; a real application would use
+    Logback or Log4j 2 here instead.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.tutorials</groupId>
+  <artifactId>databases-connect</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+  <name>Connecting Java to MongoDB and Redis</name>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <junit.version>5.11.4</junit.version>
+    <mongodb.version>5.17.0</mongodb.version>
+    <jedis.version>8.1.0</jedis.version>
+    <slf4j.version>2.0.17</slf4j.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.mongodb</groupId>
+      <artifactId>mongodb-driver-sync</artifactId>
+      <version>${mongodb.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>redis.clients</groupId>
+      <artifactId>jedis</artifactId>
+      <version>${jedis.version}</version>
+    </dependency>
+    <dependency>
+      <!-- Pinned: Jedis brings slf4j-api 1.7, which cannot find a 2.x provider such as slf4j-nop. -->
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-api</artifactId>
+      <version>${slf4j.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-nop</artifactId>
+      <version>${slf4j.version}</version>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <testSourceDirectory>tests</testSourceDirectory>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+        <configuration>
+          <compilerArgs>
+            <arg>-Xlint:all</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.2</version>
+        <configuration>
+          <includes>
+            <include>**/*Test.java</include>
+          </includes>
+          <!-- Golden files are read relative to the module folder. -->
+          <workingDirectory>${project.basedir}</workingDirectory>
+          <trimStackTrace>false</trimStackTrace>
+        </configuration>
+      </plugin>
+      <plugin>
+        <!-- `make run` asks it for the runtime class path (target/classpath.txt). -->
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.8.1</version>
+      </plugin>
+    </plugins>
+  </build>
+</project>

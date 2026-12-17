@@ -1,0 +1,47 @@
+== Fixed window: 3 requests per 10 s ==
+t=   0: allowed=True  count=1
+t=   1: allowed=True  count=2
+t=   2: allowed=True  count=3
+t=   3: allowed=False count=4
+t= 9.9: allowed=False count=5
+t=  10: allowed=True  count=1  (new window, new key)
+the window key has a TTL: True
+boundary burst, tom at t=7..12: [True, True, True, True, True, True] -> 6 requests in 6 s with a limit of 3 per 10 s
+
+== Sliding window log: 3 requests per 10 000 ms ==
+t=     0 ms: allowed=True  in window=1
+t=  1000 ms: allowed=True  in window=2
+t=  2000 ms: allowed=True  in window=3
+t=  3000 ms: allowed=False in window=3
+t= 10500 ms: allowed=True  in window=3
+t= 11000 ms: allowed=True  in window=3
+t= 12100 ms: allowed=True  in window=3
+entries kept in the sorted set: 3
+
+== Token bucket: capacity 5, refill 2 tokens/s ==
+t=     0 ms cost 1: allowed=True  tokens left=4
+t=     0 ms cost 1: allowed=True  tokens left=3
+t=     0 ms cost 1: allowed=True  tokens left=2
+t=     0 ms cost 1: allowed=True  tokens left=1
+t=     0 ms cost 1: allowed=True  tokens left=0
+t=     0 ms cost 1: allowed=False tokens left=0
+t=   500 ms cost 1: allowed=True  tokens left=0
+t=  2000 ms cost 1: allowed=True  tokens left=2
+t=  2000 ms cost 4: allowed=False tokens left=2
+t=  2250 ms cost 1: allowed=True  tokens left=1.5
+t= 10000 ms cost 1: allowed=True  tokens left=4
+bucket hash fields: ['tokens', 'ts']
+
+== Distributed lock ==
+A acquires: True
+B acquires while A holds it: None
+B releases with the wrong token: False | lock still A's: True
+A extends its lease: True
+A releases: True | releasing twice: False
+
+== Lock expiry gotcha ==
+lease expired, B acquires: True
+A wakes up; safe release refuses (not A's any more): False
+A naive DEL would delete B's lock, keys deleted: 1
+lock key exists after the naive DEL: 0 (B is now unprotected)
+fencing tokens for A then B: 1 2 -> storage rejects A's late write with 1

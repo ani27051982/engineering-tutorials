@@ -1,0 +1,79 @@
+{
+  "extract_scalars": [
+    [1, "SQL Pocket Guide", 25, "paperback", null],
+    [2, "Mechanical Keyboard", 120, null, null],
+    [3, "Desk Lamp", 35.5, null, null],
+    [4, "Webcam", 70, null, "true"]
+  ],
+  "json_value_standard": [
+    [1, 40],
+    [2, 15],
+    [3, 0],
+    [4, 8]
+  ],
+  "nested_filter": [
+    [1, "SQL Pocket Guide"],
+    [3, "Desk Lamp"]
+  ],
+  "numeric_filter": [
+    [2, "Mechanical Keyboard"],
+    [4, "Webcam"]
+  ],
+  "tags_unnested": [
+    [1, 1, "sql"],
+    [1, 2, "reference"],
+    [2, 1, "hardware"],
+    [2, 2, "usb"],
+    [3, 1, "home"],
+    [4, 1, "hardware"],
+    [4, 2, "usb"],
+    [4, 3, "video"]
+  ],
+  "tag_counts": [
+    ["hardware", 2],
+    ["usb", 2],
+    ["home", 1],
+    ["reference", 1],
+    ["sql", 1],
+    ["video", 1]
+  ],
+  "contains_usb": [
+    [2],
+    [4]
+  ],
+  "array_lengths": [
+    [1, 2],
+    [2, 2],
+    [3, 1],
+    [4, 3]
+  ],
+  "json_table_rows": [
+    [1, "SQL Pocket Guide", "London", 40],
+    [2, "Mechanical Keyboard", "Pune", 15],
+    [3, "Desk Lamp", "London", 0],
+    [4, "Webcam", "Berlin", 8]
+  ],
+  "json_table_nested": [
+    [4, "hardware"],
+    [4, "usb"],
+    [4, "video"]
+  ],
+  "built_json": [
+    [6, "Platform", 5, 1],
+    [7, "Data", 4, 1]
+  ],
+  "built_json_roundtrip": [
+    ["Leo", 110000],
+    ["Nina", 115000],
+    ["Omar", 95000],
+    ["Tom", 150000]
+  ],
+  "after_update": [
+    [3, 25, "true", null],
+    [4, 8, null, null]
+  ],
+  "containment_query": [
+    [1],
+    [3]
+  ]
+}

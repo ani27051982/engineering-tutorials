@@ -1,0 +1,26 @@
+{
+  "name": "tutorials-databases-connect-nodejs",
+  "version": "1.0.0",
+  "description": "How a Node.js application connects to PostgreSQL, MySQL, Oracle, SQL Server, MongoDB and Redis. Author: Animesh Kumar Dubey",
+  "author": "Animesh Kumar Dubey",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "test:unit": "node --test tests/unit/*.test.js",
+    "test:integration": "node --test --test-concurrency=1 tests/integration/*.test.js",
+    "test:regression": "node --test --test-concurrency=1 tests/regression/*.test.js",
+    "test": "npm run test:unit && npm run test:integration && npm run test:regression"
+  },
+  "dependencies": {
+    "mongodb": "7.10.1",
+    "mssql": "12.8.9",
+    "mysql2": "3.27.0",
+    "oracledb": "26.1.0",
+    "pg": "8.23.1",
+    "redis": "6.4.0"
+  },
+  "license": "MIT"
+}

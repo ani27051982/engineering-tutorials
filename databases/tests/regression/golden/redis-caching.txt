@@ -1,0 +1,32 @@
+== TTLs ==
+SET EX 60: expires | TTL in (0, 60]: True
+SET KEEPTTL keeps it: expires
+plain SET drops it: no expiry
+PEXPIRE 1500 ms: True | PTTL in (0, 1500]: True
+PERSIST removes the TTL: True -> no expiry
+EXPIRE on a missing key returns: False
+EXPIRE NX only sets a TTL if there is none: True False
+a key with PX 30 after 100 ms: missing
+
+== Cache-aside ==
+get 1: miss -> {'name': 'Keyboard', 'price': 49}
+get 1: hit  -> {'name': 'Keyboard', 'price': 49}
+get 2: miss -> {'name': 'Mouse', 'price': 19}
+get 1: hit  -> {'name': 'Keyboard', 'price': 49}
+get 99: miss -> None
+get 99: hit  -> None
+database loads for 6 reads: 3 (1 and 2 once each, 99 once: NOT_FOUND is cached too)
+after update + DEL, next read: ({'name': 'Keyboard', 'price': 45}, 'miss')
+
+== Write-through and write-behind ==
+write-through: db writes 1 | cache hit right away: hit
+write-behind, 3 writes: db writes before flush 0 | queued: 3
+flushed: 3 | db now has {'name': 'Cable', 'price': 12} | db writes 3
+(until the flush those writes exist only in Redis: losing Redis without AOF loses them)
+
+== Stampede on a cold key, 20 readers at once ==
+without a lock, database loads: 20
+with SET NX lock, database loads: 1
+lock key cleaned up: True
+early refresh, 50 s left of a 1 s rebuild, rand 0.5: False
+early refresh, 0.5 s left of a 1 s rebuild, rand 0.5: True

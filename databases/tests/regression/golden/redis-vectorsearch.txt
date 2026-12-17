@@ -1,0 +1,35 @@
+== Build the index, then add hashes ==
+FT.INFO: {'num_docs': 8, 'hash_indexing_failures': 0, 'percent_indexed': 1.0}
+a vector is 16 bytes (4 dims x float32), read back: [0.95, 0.05, 0.05, 0.1]
+
+== KNN 3: what is closest to a space movie? ==
+0.008  Star Voyage
+0.025  Moon Colony
+0.307  Galaxy Lovers
+numpy check, distance to Star Voyage: 0.008
+
+== KNN 3 for 'space romance' ==
+0.005  Galaxy Lovers
+0.010  Orbit of Hearts
+0.156  Moon Colony
+
+== Hybrid: filter first, then KNN ==
+@genre:{romance}, near a space vector:
+  0.307  Galaxy Lovers
+  0.403  Orbit of Hearts
+@genre:{scifi|comedy} @year:[2014 +inf], near a crime vector:
+  0.492  Space Cops
+  1.000  Moon Colony
+only 2 movies match the filter, so KNN 3 returns 2
+
+== Range query: everything within distance 0.1 of 'comedy' ==
+[('Laugh Track', 0.027)]
+
+== FLAT (exact) index on the same hashes gives the same neighbours ==
+HNSW: ['Star Voyage', 'Moon Colony', 'Galaxy Lovers', 'Space Cops']
+FLAT: ['Star Voyage', 'Moon Colony', 'Galaxy Lovers', 'Space Cops']
+
+== A vector of the wrong size is silently skipped ==
+HSET worked, EXISTS: 1
+FT.INFO now: {'num_docs': 8, 'hash_indexing_failures': 1, 'percent_indexed': 1.0}
+to_bytes guards against it in the client: expected 4 values, got shape (3,)

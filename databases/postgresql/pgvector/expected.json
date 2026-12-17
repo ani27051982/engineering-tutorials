@@ -1,0 +1,66 @@
+{
+  "extension_schema": [
+    ["vector", 1]
+  ],
+  "vector_basics": [
+    [3, 1, "[1,2,1]", "[0,1,0]"]
+  ],
+  "category_centroids": [
+    ["Books", "[0.85,0.2,0]"],
+    ["Electronics", "[0.025,0.75,0.0875]"],
+    ["Home", "[0.1,0.25,0.75]"]
+  ],
+  "distances": [
+    [3, 0.24, 0.03, 0.9, 0.4],
+    [4, 0, 0, 1, 0],
+    [5, 0.6, 0.01, 0.4, 0.65],
+    [10, 0.32, 0.01, 0.7, 0.4]
+  ],
+  "nearest_to_reading": [
+    [1, "SQL Pocket Guide", 0],
+    [2, "Designing Data Systems", 0.01],
+    [7, "Desk Lamp", 0.36]
+  ],
+  "l2_ranking": [
+    [5, 0.11],
+    [10, 0.41],
+    [9, 0.63]
+  ],
+  "cosine_ranking": [
+    [4, 0],
+    [5, 0.01],
+    [10, 0.01]
+  ],
+  "more_like_desk": [
+    [8, 0.01],
+    [9, 0.11],
+    [7, 0.21]
+  ],
+  "filtered_search": [
+    [9, "Monitor Arm", 80, 0],
+    [3, "Mechanical Keyboard", 120, 0.16],
+    [10, "Webcam", 70, 0.2]
+  ],
+  "distance_threshold": [
+    [8, 0],
+    [6, 0.01]
+  ],
+  "vector_indexes": [
+    ["product_embeddings_hnsw", "hnsw", "vector_cosine_ops", "{m=16,ef_construction=64}"],
+    ["product_embeddings_ivf", "ivfflat", "vector_l2_ops", "{lists=2}"]
+  ],
+  "nearest_via_hnsw": [
+    [1],
+    [2],
+    [7]
+  ],
+  "filtered_via_hnsw": [
+    [9],
+    [6],
+    [8]
+  ],
+  "quantization": [
+    ["[0.89990234,0.099975586,0]", "110"],
+    ["[0.099975586,0.89990234,0.19995117]", "111"]
+  ]
+}

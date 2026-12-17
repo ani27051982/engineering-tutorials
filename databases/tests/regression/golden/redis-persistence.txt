@@ -1,0 +1,30 @@
+== RDB save rules ==
+snapshot after 3600 s if at least     1 writes
+snapshot after  300 s if at least   100 writes
+snapshot after   60 s if at least 10000 writes
+empty save rules -> [] (automatic snapshots off)
+
+== BGSAVE and LASTSAVE ==
+BGSAVE accepted: True
+snapshot finished, rdb_last_bgsave_status: ok
+LASTSAVE did not go backwards: True
+
+== Replication ==
+INFO replication role: master
+ROLE first element: master
+WAIT 0 0 (replicas that acknowledged our writes): 0
+REPLICAOF is not run here: it would turn this shared server into a replica
+
+== Cluster hash slots ==
+CLUSTER KEYSLOT on this server: None (None = cluster support disabled)
+CRC16 check value of '123456789' is 0x31C3: 0x31c3
+slot('foo') = 12182
+slot('bar') = 5061
+slot('hello') = 866
+slot('somekey') = 11058
+slot('foo{hash_tag}') = 2515
+slot('bar{hash_tag}') = 2515
+{user1000}.following and {user1000}.followers share slot 3443: True
+user1000.following and user1000.followers share a slot: False
+hash tag of 'foo{}{bar}' is the whole key: foo{}{bar}
+hash tag of '{a}{b}': a | of 'x{y': x{y

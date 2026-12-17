@@ -1,0 +1,85 @@
+{
+  "count_variants": [
+    [20, 19, 7, 19]
+  ],
+  "whole_table_aggregates": [
+    [2440000, 122000, 60000, 250000, "2015-01-05", "Zahra"]
+  ],
+  "group_by_department": [
+    [1, 1, 250000, 250000],
+    [2, 1, 210000, 210000],
+    [3, 3, 355000, 118333.33],
+    [4, 2, 170000, 85000],
+    [5, 3, 345000, 115000],
+    [6, 5, 580000, 116000],
+    [7, 4, 470000, 117500],
+    [null, 1, 60000, 60000]
+  ],
+  "where_and_having": [
+    [6, 5],
+    [7, 4]
+  ],
+  "group_by_year": [
+    [2024, 19],
+    [2025, 5]
+  ],
+  "group_by_case": [
+    ["standard", 9, 60000, 95000],
+    ["medium", 5, 100000, 120000],
+    ["high", 6, 150000, 250000]
+  ],
+  "conditional_aggregation": [
+    [2024, 19, 17, 2],
+    [2025, 5, 0, 0]
+  ],
+  "nulls_are_skipped": [
+    [5, 3, 12, 4, 2.4]
+  ],
+  "aggregates_of_nothing": [
+    [0, null, null, 0]
+  ],
+  "avg_of_integers": [
+    [1.84, 1.84]
+  ],
+  "rollup_year_category": [
+    [2024, "Books", 615],
+    [2024, "Electronics", 1780],
+    [2024, "Home", 3175],
+    [2024, "All categories", 5570],
+    [2025, "Books", 70],
+    [2025, "Electronics", 280],
+    [2025, "Home", 400],
+    [2025, "All categories", 750],
+    [null, "All categories", 6320]
+  ],
+  "grouping_sets": [
+    [null, "Books", 685],
+    [null, "Electronics", 2060],
+    [null, "Home", 3575],
+    [2024, null, 5570],
+    [2025, null, 750]
+  ],
+  "cube": [
+    [2024, "Books", 615, 0],
+    [2024, "Electronics", 1780, 0],
+    [2024, "Home", 3175, 0],
+    [2025, "Books", 70, 0],
+    [2025, "Electronics", 280, 0],
+    [2025, "Home", 400, 0],
+    [2024, null, 5570, 1],
+    [2025, null, 750, 1],
+    [null, "Books", 685, 2],
+    [null, "Electronics", 2060, 2],
+    [null, "Home", 3575, 2],
+    [null, null, 6320, 3]
+  ],
+  "string_aggregation": [
+    [1, "Asha"],
+    [2, "Vikram"],
+    [3, "Claire, Emma, Ravi"],
+    [4, "Julia, Ken"],
+    [5, "Anita, David, Rahul"],
+    [6, "Arjun, Fatima, Meera, Priya, Sara"],
+    [7, "Leo, Nina, Omar, Tom"]
+  ]
+}

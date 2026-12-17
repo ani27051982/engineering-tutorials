@@ -1,0 +1,33 @@
+== 1. connect and close
+  connected to database tutorial as tutorial
+  server major version: 17
+  closed in finally: end() resolved
+== 2. parameterised queries
+  first insert returned id 1
+  unnest() inserted 3 more in one statement
+  title with a quote, as a parameter: 1 row
+  string concatenation builds: SELECT id FROM t_connect_nodejs.books WHERE title = 'x' OR '1'='1'
+    -> 4 rows: every book leaked (SQL injection)
+  parameterised, same input: 0 rows
+== 3. rows into a class
+  #3 Hacker's Delight by Henry S. Warren (2012) 49.99
+  #2 Designing Data-Intensive Applications by Martin Kleppmann (2017) 39.99
+  #1 Effective Java by Joshua Bloch (2018) 45.00
+  #4 Fluent Python by Luciano Ramalho (2022) 59.99
+  Book(isbn='9781449373320', title='Designing Data-Intensive Applications', author='Martin Kleppmann', year=2017, price='39.99', id=2)
+  raw types from pg: price string '39.99', count(*) string '1'
+== 4. transactions
+  batch with a duplicate rolled back: still 4 books
+  clean batch committed: now 6 books
+  note: the failed batch still used identity values, so ids have a gap
+== 5. error handling
+  DatabaseError: code 23505, constraint books_isbn_key
+  isUniqueViolation: true
+  insert failed: 23505
+  next SELECT failed: 25P02 (in_failed_sql_transaction)
+  after rollback: 6 books
+== 6. connection pool (pg.Pool)
+  5 borrows were served by at most 2 server sessions: true
+  borrowing a third with max=2: timeout exceeded when trying to connect
+  pool.query() for one-off statements: 6 books
+  pool ended: true

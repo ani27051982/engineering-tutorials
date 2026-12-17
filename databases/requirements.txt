@@ -1,0 +1,14 @@
+# Python packages for the database tutorials (lesson runner, MongoDB and Redis lessons, tests).
+# Author: Animesh Kumar Dubey
+# All are pure-Python or ship binary wheels: no database client libraries to install.
+pytest==9.2.0
+psycopg[binary]==3.3.10
+PyMySQL==1.2.4
+oracledb==26.2.0
+pymssql==2.4.8
+pymongo==4.20.3
+redis==8.2.1
+numpy==2.5.5
+# connect/python: a connection pool for psycopg, and SQLAlchemy Core (with its QueuePool)
+psycopg_pool==3.3.4
+SQLAlchemy==2.1.10

@@ -1,0 +1,99 @@
+{
+  "above_company_average": [
+    [1, "Asha", 250000],
+    [2, "Vikram", 210000],
+    [4, "Rahul", 190000],
+    [3, "Claire", 180000],
+    [5, "Meera", 150000],
+    [6, "Tom", 150000]
+  ],
+  "scalar_in_select": [
+    [6, "Tom", 150000, 100000],
+    [10, "Leo", 110000, 140000],
+    [11, "Nina", 115000, 135000],
+    [12, "Omar", 95000, 155000]
+  ],
+  "correlated_above_dept_average": [
+    [3, "Claire", 3, 180000],
+    [15, "Julia", 4, 100000],
+    [4, "Rahul", 5, 190000],
+    [5, "Meera", 6, 150000],
+    [7, "Priya", 6, 120000],
+    [8, "Arjun", 6, 120000],
+    [6, "Tom", 7, 150000]
+  ],
+  "correlated_as_join": [
+    [3, "Claire", 3, 180000],
+    [15, "Julia", 4, 100000],
+    [4, "Rahul", 5, 190000],
+    [5, "Meera", 6, 150000],
+    [7, "Priya", 6, 120000],
+    [8, "Arjun", 6, 120000],
+    [6, "Tom", 7, 150000]
+  ],
+  "in_subquery": [
+    [1, "SQL Pocket Guide"],
+    [2, "Designing Data Systems"],
+    [4, "Noise Cancelling Headphones"],
+    [5, "USB-C Hub"],
+    [6, "Standing Desk"],
+    [7, "Desk Lamp"]
+  ],
+  "exists_subquery": [
+    [3, "Cedar Books"],
+    [4, "Delta Foods"]
+  ],
+  "greater_than_all": [
+    [1, "Asha", 250000],
+    [2, "Vikram", 210000],
+    [3, "Claire", 180000],
+    [4, "Rahul", 190000]
+  ],
+  "greater_than_any": [
+    [11]
+  ],
+  "all_over_empty_list": [
+    [20]
+  ],
+  "derived_table": [
+    ["Sales", 3, 118333.33],
+    ["Data", 4, 117500],
+    ["Platform", 5, 116000],
+    ["Finance", 3, 115000]
+  ],
+  "subquery_in_having": [
+    [1, 250000],
+    [2, 210000]
+  ],
+  "not_in_null_trap": [],
+  "not_exists_fix": [
+    [8, "Arjun"],
+    [9, "Sara"],
+    [10, "Leo"],
+    [11, "Nina"],
+    [12, "Omar"],
+    [13, "Emma"],
+    [14, "Ravi"],
+    [16, "Ken"],
+    [17, "Anita"],
+    [18, "David"],
+    [19, "Fatima"],
+    [20, "Hugo"]
+  ],
+  "lateral_latest_order": [
+    [2, "Bharat Traders", 19, "2024-12-12"],
+    [4, "Delta Foods", 15, "2024-09-30"],
+    [7, "Ganga Textiles", 20, "2025-01-06"],
+    [9, "Indigo Cafe", 22, "2025-02-03"]
+  ],
+  "correlated_update": [
+    [1, 1],
+    [2, 1],
+    [3, 3],
+    [4, 2],
+    [5, 3],
+    [6, 5],
+    [7, 4],
+    [8, 0]
+  ]
+}

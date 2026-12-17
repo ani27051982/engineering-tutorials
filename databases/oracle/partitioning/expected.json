@@ -1,0 +1,69 @@
+{
+  "partitions_before_load": [
+    [1]
+  ],
+  "partitions_after_load": [
+    ["NO", 1],
+    ["YES", 15]
+  ],
+  "rows_in_one_partition": [
+    [5, "2024-03-05"],
+    [6, "2024-03-18"]
+  ],
+  "rows_per_partition": [
+    [1, 0],
+    [2, 2],
+    [3, 2],
+    [4, 2],
+    [5, 2],
+    [6, 1],
+    [7, 2],
+    [8, 1],
+    [9, 1],
+    [10, 2],
+    [11, 1],
+    [12, 2],
+    [13, 1],
+    [14, 2],
+    [15, 2],
+    [16, 1]
+  ],
+  "pruning_in_plan": [
+    ["PARTITION RANGE", "SINGLE", "12", "12"]
+  ],
+  "no_pruning_in_plan": [
+    ["PARTITION RANGE", "ALL"]
+  ],
+  "local_index_partitions": [
+    ["IX_ORDERS_P_CUSTOMER", "RANGE", "LOCAL", 16]
+  ],
+  "reference_partitions": [
+    ["ORDERS_P", "RANGE", "NUMTOYMINTERVAL(1, 'MONTH')", null],
+    ["ORDER_ITEMS_P", "REFERENCE", "YES", "FK_ITEMS_P_ORDER"]
+  ],
+  "child_follows_parent": [
+    ["ORDERS_P", 17],
+    ["ORDER_ITEMS_P", 17]
+  ],
+  "child_partition_rows": [
+    [5, 1, 5],
+    [5, 5, 2],
+    [6, 8, 2],
+    [6, 9, 2]
+  ],
+  "automatic_list": [
+    ["'Germany'", "automatic"],
+    ["'India'", "automatic"],
+    ["'Norway'", "automatic"],
+    ["'UK'", "defined"]
+  ],
+  "after_exchange": [
+    [0, 1, 9]
+  ],
+  "after_purge": [
+    [23, "2024-02-02", 34, 16]
+  ],
+  "pk_index_still_valid": [
+    ["PK_ORDERS_P", "VALID"]
+  ]
+}

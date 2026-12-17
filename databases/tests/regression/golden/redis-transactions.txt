@@ -1,0 +1,41 @@
+== MULTI / EXEC ==
+INCR, INCRBY 10, GET in one transaction: [1, 11, '11']
+raw protocol: MULTI -> OK | INCR -> QUEUED | EXEC -> [12]
+DISCARD drops the queue: MULTI -> OK | SET -> QUEUED | DISCARD -> OK | x exists: 0
+
+== WATCH: a conflicting write makes EXEC return nil ==
+WATCH -> OK
+MULTI -> OK
+SET -> QUEUED
+EXEC -> (nil)
+value: changed by someone else
+
+== WATCH retry loop: transfer 30 from alice to bob ==
+attempts needed: 2
+balances alice, bob: 75 30 (the deposit of 5 was kept, not overwritten)
+transfer 1000: insufficient funds: 75 < 1000
+
+== No rollback ==
+SET a, INCR text, SET b -> ['True', '(error) value is not an integer or out of range', 'True']
+a and b were still written: 1 2
+MULTI -> OK
+SET a 1 -> QUEUED
+SET (missing value) -> (error) wrong number of arguments for 'set' command
+EXEC -> (error) Transaction discarded because of previous errors.
+a after EXECABORT: None
+
+== Lua scripts ==
+EVAL reserve 3: 2 | reserve 3 again: -1 | stock: 2
+SCRIPT LOAD returns the SHA1 of the text: True
+EVALSHA reserve 1: 1
+SCRIPT EXISTS: [True]
+EVALSHA of a script the server never saw: No matching script. Please use EVAL.
+register_script() call: 0
+script failed: value is not an integer or out of range
+but its first write stayed: written before the error
+
+== Redis Functions ==
+FUNCTION LOAD REPLACE: t_transactions
+FCALL reserve 3: 1 | again: -1
+FCALL_RO stock (flag no-writes, allowed on replicas): 1
+FUNCTION LIST: t_transactions ['t_transactions_reserve', 't_transactions_stock']

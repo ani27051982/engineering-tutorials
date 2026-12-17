@@ -1,0 +1,57 @@
+# Every database the tutorials use, on its default port. `make up` starts them, `make down` stops them.
+# Author: Animesh Kumar Dubey
+#
+# Passwords are throwaway values for a local sandbox; CI uses the same ones.
+# Oracle Free and SQL Server Developer are free for development and learning. Starting them
+# accepts their licences (SQL Server: ACCEPT_EULA below; Oracle Free: the image's terms).
+services:
+  postgresql:
+    image: pgvector/pgvector:pg17          # PostgreSQL 17 with the pgvector extension installed
+    environment:
+      POSTGRES_USER: tutorial
+      POSTGRES_PASSWORD: tutorial
+      POSTGRES_DB: tutorial
+    ports: ["5432:5432"]
+    healthcheck: {test: ["CMD", "pg_isready", "-U", "tutorial"], interval: 5s, retries: 30}
+
+  mysql:
+    image: mysql:8.4                       # current LTS
+    environment:
+      MYSQL_ROOT_PASSWORD: tutorial
+      MYSQL_DATABASE: tutorial
+    ports: ["3306:3306"]
+    healthcheck: {test: ["CMD", "mysqladmin", "ping", "-ptutorial"], interval: 5s, retries: 40}
+
+  oracle:
+    image: gvenzl/oracle-free:23-slim-faststart   # Oracle Database 23ai Free
+    environment:
+      ORACLE_PASSWORD: tutorial
+    ports: ["1521:1521"]
+    healthcheck: {test: ["CMD", "healthcheck.sh"], interval: 10s, retries: 60}
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: Tutorial_Pass1
+    ports: ["1433:1433"]
+    healthcheck:
+      test: ["CMD", "/opt/mssql-tools18/bin/sqlcmd", "-C", "-S", "localhost", "-U", "sa", "-P", "Tutorial_Pass1", "-Q", "SELECT 1"]
+      interval: 10s
+      retries: 30
+
+  mongodb:
+    image: mongo:8.0
+    # a one-member replica set: transactions and change streams need one
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports: ["27017:27017"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status().ok } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'localhost:27017'}]}).ok }"]
+      interval: 5s
+      retries: 30
+
+  redis:
+    image: redis/redis-stack-server:7.4.0-v1   # Redis 7.4 with the Search (vector) and JSON modules
+    ports: ["6379:6379"]
+    healthcheck: {test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 30}

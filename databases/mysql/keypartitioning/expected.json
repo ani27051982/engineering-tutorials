@@ -1,0 +1,64 @@
+{
+  "hash_rows_per_partition": [
+    ["p0", 25, 4],
+    ["p1", 25, 1],
+    ["p2", 25, 2],
+    ["p3", 25, 3]
+  ],
+  "delete_in_one_partition": [
+    [1],
+    [3],
+    [4],
+    [5],
+    [7],
+    [8],
+    [9],
+    [11],
+    [12]
+  ],
+  "key_rows_per_partition": [
+    ["p0", 24],
+    ["p1", 26],
+    ["p2", 25],
+    ["p3", 25]
+  ],
+  "linear_key_rows_per_partition": [
+    ["p0", 12],
+    ["p1", 14],
+    ["p2", 25],
+    ["p3", 25],
+    ["p4", 12],
+    ["p5", 12]
+  ],
+  "after_coalesce": [
+    ["p0", "LINEAR KEY"],
+    ["p1", "LINEAR KEY"],
+    ["p2", "LINEAR KEY"],
+    ["p3", "LINEAR KEY"]
+  ],
+  "no_rows_lost": [
+    [100]
+  ],
+  "subpartition_names": [
+    ["p2024", "p2024sp0", "RANGE", "HASH", "year(`order_date`)", "`order_id`"],
+    ["p2024", "p2024sp1", "RANGE", "HASH", "year(`order_date`)", "`order_id`"],
+    ["p2025", "p2025sp0", "RANGE", "HASH", "year(`order_date`)", "`order_id`"],
+    ["p2025", "p2025sp1", "RANGE", "HASH", "year(`order_date`)", "`order_id`"],
+    ["pmax", "pmaxsp0", "RANGE", "HASH", "year(`order_date`)", "`order_id`"],
+    ["pmax", "pmaxsp1", "RANGE", "HASH", "year(`order_date`)", "`order_id`"]
+  ],
+  "rows_per_subpartition": [
+    ["p2024", 19],
+    ["p2024sp0", 9],
+    ["p2024sp1", 10],
+    ["p2025", 5],
+    ["pmax", 0]
+  ],
+  "pruned_query_result": [
+    [20, 7, "shipped"],
+    [21, 8, "shipped"],
+    [22, 9, "shipped"],
+    [23, 1, "pending"],
+    [24, 3, "pending"]
+  ]
+}

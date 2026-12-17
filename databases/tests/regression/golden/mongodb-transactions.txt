@@ -1,0 +1,46 @@
+== with_transaction: transfers ==
+start: {1: 500, 2: 300, 3: 0}
+transfer 200 from 1 to 3: committed
+transfer 400 from 2 to 3: aborted: wallet 2 has less than 400
+balances: {1: 300, 2: 300, 3: 200} | ledger entries: 1
+
+== start_transaction + abort_transaction ==
+inside before abort: {1: 200, 2: 300, 3: 300}
+after abort:         {1: 300, 2: 300, 3: 200}
+
+== snapshot isolation ==
+  wallet 3 seen inside the transaction: 250
+  wallet 3 seen outside, before commit: 200
+  wallet 3 seen outside, after commit: 250
+
+== write conflicts ==
+second writer: {'code': 112, 'codeName': 'WriteConflict', 'TransientTransactionError': True}
+with_transaction ran the callback 2 times; wallet 1 now 311
+
+== read and write concerns ==
+cluster defaults: read {'level': 'local'} | write {'w': 'majority', 'wtimeout': 0}
+majority write acknowledged: True
+majority read sees it: {'note': 'vip'}
+w=2 on a one-member set -> WriteConcernError UnsatisfiableWriteConcern
+but the write itself was applied: {'note': 'w2'}
+
+== replica set ==
+  setName: rs0
+  isWritablePrimary: True
+  secondary: False
+  hosts: 1
+  is_mongos: False
+  status.myState: 1
+  status.members: [('PRIMARY', 1.0)]
+  status.majorityVoteCount: 1
+  status.writeMajorityCount: 1
+direct connection topology: Single
+  read preference primary: served
+  read preference primaryPreferred: served
+  read preference secondaryPreferred: served
+  read preference nearest: served
+  read preference secondary: no member matches
+
+== sharding ==
+command for a hashed shard key: {'shardCollection': 't_mongodb_transactions.orders', 'key': {'customer_id': 'hashed'}}
+run against a replica set member -> CommandNotFound (only mongos knows sharding commands)

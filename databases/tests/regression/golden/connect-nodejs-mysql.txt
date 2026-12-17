@@ -1,0 +1,34 @@
+== 1. connect and close
+  connected to database t_connect_nodejs as root@%
+  server major version: 8.4
+  autocommit by default: true (each statement commits unless you begin a transaction)
+  closed in finally: end() resolved
+== 2. parameterised queries
+  first insert returned id 1
+  VALUES ? inserted 3 more in one statement
+  title with a quote, as a parameter: 1 row
+  string concatenation builds: SELECT id FROM books WHERE title = 'x' OR '1'='1'
+    -> 4 rows: every book leaked (SQL injection)
+  parameterised, same input: 0 rows
+  stacked statements are refused (multipleStatements off): ER_PARSE_ERROR
+== 3. rows into a class
+  #3 Hacker's Delight by Henry S. Warren (2012) 49.99
+  #2 Designing Data-Intensive Applications by Martin Kleppmann (2017) 39.99
+  #1 Effective Java by Joshua Bloch (2018) 45.00
+  #4 Fluent Python by Luciano Ramalho (2022) 59.99
+  Book(isbn='9781449373320', title='Designing Data-Intensive Applications', author='Martin Kleppmann', year=2017, price='39.99', id=2)
+  raw types from mysql2: price string '39.99', COUNT(*) number 1
+== 4. transactions
+  batch with a duplicate rolled back: still 4 books
+  clean batch committed: now 6 books
+  note: the failed batch still used AUTO_INCREMENT values, so ids have a gap
+== 5. error handling
+  ER_DUP_ENTRY: errno 1062, sqlState 23000, Duplicate entry '9780134685991' for key 'books.books_isbn_key'
+  isUniqueViolation: true
+  second insert failed with a duplicate
+  inside the transaction the first insert survived: 7 books
+  after rollback: 6 books
+== 6. connection pool (mysql2 createPool)
+  5 borrows were served by at most 2 server sessions: true
+  borrowing a third with connectionLimit=2: No connections available.
+  pool.query() for one-off statements: 6 books

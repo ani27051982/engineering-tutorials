@@ -1,0 +1,26 @@
+{
+  "replication_defaults": [
+    [1, 1, "ROW", "FULL", "OFF", "OFF", 1, 30, 1]
+  ],
+  "gtid_executed_empty": [
+    [1, "AUTOMATIC"]
+  ],
+  "replica_status": [],
+  "replicas_connected": [],
+  "replication_tables": [
+    [0, 0, 0, 0]
+  ],
+  "unsafe_limit": [
+    ["Note", 1592, "Unsafe statement written to the binary log using statement format since BINLOG_FORMAT = STATEMENT. The statement is unsafe because it uses a LIMIT clause. This is unsafe because the set of rows included cannot be predicted."]
+  ],
+  "unsafe_uuid": [
+    ["Note", 1592, "Unsafe statement written to the binary log using statement format since BINLOG_FORMAT = STATEMENT. Statement is unsafe because it uses a system function that may return a different value on the replica."]
+  ],
+  "limit_flagged_even_with_order_by": [
+    ["Note", 1592, "Unsafe statement written to the binary log using statement format since BINLOG_FORMAT = STATEMENT. The statement is unsafe because it uses a LIMIT clause. This is unsafe because the set of rows included cannot be predicted."]
+  ],
+  "row_format_no_warning": [],
+  "sql_log_bin": [
+    [1]
+  ]
+}
