@@ -153,3 +153,13 @@ checked-in files differ.
 
 Java 21 (Maven), Python 3.12, Node.js 22, Go 1.22+, Rust stable, R 4.x with
 `testthat`, `jsonlite` and `R6`.
+
+## 7. Frontend
+
+`frontend/` follows the same ideas with its own contracts: see
+[`frontend/contracts/project.md`](frontend/contracts/project.md) for the layout
+of every version folder, `app.md` for the screens and selectors the shared
+Playwright suite relies on, `logic.md` for the shared logic and `api.md` for
+the NestJS API. Edit shared logic in `frontend/shared/`, never in a project's
+copy, then run `make -C frontend fixtures`; CI fails if any copy is stale.
+Each version folder uses the Node.js major in its `.nvmrc`.

@@ -1,0 +1,14 @@
+/* Compiler options for the Jest tests (jest-preset-angular reads this file). */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/spec",
+    "module": "CommonJS",
+    // zone.js cannot see native async/await, so TestBed's whenStable() would
+    // not wait for an awaited call; compile tests to ES2016 (generators) as
+    // the Angular CLI does for the app.
+    "target": "ES2016",
+    "types": ["jest", "node"]
+  },
+  "include": ["tests/**/*.ts", "src/**/*.d.ts"]
+}

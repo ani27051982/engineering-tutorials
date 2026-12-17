@@ -1,0 +1,111 @@
+name: Frontend
+
+# Every Angular, React, Next.js and NestJS version in frontend/ is built and
+# tested with the Node.js major in its own .nvmrc. Browser apps then run the
+# shared Playwright journeys (frontend/e2e) on Node 22; NestJS runs its own
+# supertest suite.
+on:
+  push:
+    branches: [main]
+    paths: ["frontend/**", ".github/workflows/frontend.yml"]
+  pull_request:
+    paths: ["frontend/**", ".github/workflows/frontend.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shared:
+    name: shared fixtures and synced code
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fixtures, demo data and synced logic are up to date
+        run: make -C frontend check
+
+  test:
+    name: ${{ matrix.project }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - angular/v12
+          - angular/v13
+          - angular/v14
+          - angular/v15
+          - angular/v16
+          - angular/v17
+          - angular/v18
+          - angular/v19
+          - nestjs/v10
+          - nestjs/v11
+          - nextjs/v12
+          - nextjs/v13
+          - nextjs/v14
+          - nextjs/v15
+          - react/v15
+          - react/v16
+          - react/v17
+          - react/v18
+          - react/v19
+    defaults:
+      run:
+        working-directory: frontend/${{ matrix.project }}
+    env:
+      NG_CLI_ANALYTICS: "false"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/${{ matrix.project }}/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/${{ matrix.project }}/package-lock.json
+      - name: Remember this project's Node
+        run: echo "SERVER_NODE_DIR=$(dirname "$(command -v node)")" >> "$GITHUB_ENV"
+      - name: Install
+        run: make install
+      - name: Unit tests
+        run: make test-unit
+      - name: Integration tests
+        run: make test-integration
+      - name: Regression tests
+        run: make test-regression
+      - name: Production build
+        run: make build
+
+      # NestJS: supertest over real HTTP.
+      - name: End-to-end tests (API)
+        if: startsWith(matrix.project, 'nestjs/')
+        run: make test-e2e
+
+      # Browser apps: the shared Playwright suite on Node 22, serving the app
+      # with its own Node (SERVER_NODE_DIR).
+      - uses: actions/setup-node@v4
+        if: ${{ !startsWith(matrix.project, 'nestjs/') }}
+        with:
+          node-version: "22"
+      - name: Install Playwright
+        if: ${{ !startsWith(matrix.project, 'nestjs/') }}
+        working-directory: frontend/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: End-to-end tests (browser)
+        if: ${{ !startsWith(matrix.project, 'nestjs/') }}
+        working-directory: frontend/e2e
+        run: npx playwright test
+        env:
+          APP: ${{ matrix.project }}
+          CI: "true"
+      - uses: actions/upload-artifact@v4
+        if: failure() && !startsWith(matrix.project, 'nestjs/')
+        with:
+          name: playwright-${{ strategy.job-index }}
+          path: frontend/e2e/test-results
+          retention-days: 7

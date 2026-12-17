@@ -1,0 +1,39 @@
+{
+  "name": "angular-v17",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Angular 17 tutorial: built-in control flow, deferrable views, the esbuild application builder and signal inputs, model() and output().",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "serve:e2e": "node ../../tools/serve-static.mjs dist/angular-v17/browser",
+    "test:unit": "jest --maxWorkers=2 tests/unit",
+    "test:integration": "jest --maxWorkers=2 tests/integration",
+    "test:regression": "jest --maxWorkers=2 tests/regression",
+    "test": "jest --maxWorkers=2"
+  },
+  "dependencies": {
+    "@angular/common": "17.3.12",
+    "@angular/compiler": "17.3.12",
+    "@angular/core": "17.3.12",
+    "@angular/forms": "17.3.12",
+    "@angular/platform-browser": "17.3.12",
+    "@angular/platform-browser-dynamic": "17.3.12",
+    "@angular/router": "17.3.12",
+    "rxjs": "7.8.2",
+    "tslib": "2.8.1",
+    "zone.js": "0.14.10"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "17.3.17",
+    "@angular/cli": "17.3.17",
+    "@angular/compiler-cli": "17.3.12",
+    "@types/jest": "29.5.14",
+    "@types/node": "20.19.43",
+    "jest": "29.7.0",
+    "jest-environment-jsdom": "29.7.0",
+    "jest-preset-angular": "14.0.4",
+    "typescript": "5.4.5"
+  }
+}

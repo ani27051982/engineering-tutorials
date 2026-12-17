@@ -1,0 +1,26 @@
+import { Observable, catchError, map, of, startWith } from 'rxjs';
+
+/** What a template needs to show a request: still loading, failed, or the data. */
+export interface LoadState<T> {
+  loading: boolean;
+  error: boolean;
+  data: T | null;
+}
+
+/** The state before the first response arrives (also toSignal's initial value). */
+export function loadingState<T>(): LoadState<T> {
+  return { loading: true, error: false, data: null };
+}
+
+/**
+ * Wraps a one-shot request so a template can render all three states.
+ * catchError comes before startWith so an error replaces the loading state
+ * instead of ending the stream with an exception.
+ */
+export function toLoadState<T>(source: Observable<T>): Observable<LoadState<T>> {
+  return source.pipe(
+    map((data): LoadState<T> => ({ loading: false, error: false, data })),
+    catchError(() => of<LoadState<T>>({ loading: false, error: true, data: null })),
+    startWith(loadingState<T>()),
+  );
+}

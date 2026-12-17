@@ -1,0 +1,21 @@
+/** What the pages call this app; must match e2e.json. */
+export const FRAMEWORK_TITLE = 'Next.js 13';
+
+/** One entry per nav link, in the order app.md lists them. */
+export const NAV_LINKS: { href: string; label: string }[] = [
+  { href: '/', label: 'Home' },
+  { href: '/todos', label: 'Todos' },
+  { href: '/catalog', label: 'Catalog' },
+  { href: '/login', label: 'Sign in' },
+  { href: '/dashboard', label: 'Dashboard' },
+  { href: '/whats-new', label: "What's new" },
+];
+
+/** The five lessons, as the home page lists them. */
+export const LESSONS: { href: string; title: string; summary: string }[] = [
+  { href: '/todos', title: 'Todos', summary: "A 'use client' component inside a Server Component page." },
+  { href: '/catalog', title: 'Catalog', summary: 'An async Server Component reads the products; loading.tsx and error.tsx handle the rest.' },
+  { href: '/login', title: 'Sign in', summary: 'A route handler checks the password and sets a signed httpOnly cookie.' },
+  { href: '/dashboard', title: 'Dashboard', summary: 'cookies() and redirect() guard a Server Component, behind middleware.' },
+  { href: '/whats-new', title: "What's new", summary: 'App Router, Server Components, streaming, route handlers, next/image, next/link.' },
+];

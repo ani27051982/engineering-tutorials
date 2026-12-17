@@ -1,0 +1,38 @@
+{
+  "name": "react-v17-tutorial",
+  "version": "1.0.0",
+  "private": true,
+  "description": "React 17 tutorial: the new JSX transform, root-container event delegation and React Router 6 in five small lessons.",
+  "type": "module",
+  "scripts": {
+    "start": "vite",
+    "build": "tsc --noEmit && vite build",
+    "serve:e2e": "node ../../tools/serve-static.mjs dist",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:regression": "vitest run tests/regression",
+    "test": "npm run test:unit && npm run test:integration && npm run test:regression"
+  },
+  "dependencies": {
+    "react": "17.0.2",
+    "react-dom": "17.0.2",
+    "react-router-dom": "6.30.6"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "8.20.1",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "12.1.5",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "20.19.43",
+    "@types/react": "17.0.95",
+    "@types/react-dom": "17.0.26",
+    "@vitejs/plugin-react": "4.7.0",
+    "jsdom": "26.1.0",
+    "typescript": "5.9.3",
+    "vite": "5.4.21",
+    "vitest": "2.1.9"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

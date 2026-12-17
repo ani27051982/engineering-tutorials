@@ -1,0 +1,317 @@
+{
+  "scripts": [
+    {
+      "name": "add_and_count",
+      "ops": [
+        [
+          "add",
+          "Buy milk"
+        ],
+        [
+          "add",
+          "  Walk the dog  "
+        ],
+        [
+          "remaining"
+        ],
+        [
+          "remaining_label"
+        ],
+        [
+          "visible",
+          "all"
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        2,
+        "2 items left",
+        [
+          "Buy milk",
+          "Walk the dog"
+        ]
+      ]
+    },
+    {
+      "name": "blank_titles_rejected",
+      "ops": [
+        [
+          "add",
+          ""
+        ],
+        [
+          "add",
+          "   "
+        ],
+        [
+          "add",
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        ],
+        [
+          "add",
+          "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+        ],
+        [
+          "remaining"
+        ]
+      ],
+      "expected": [
+        "error",
+        "error",
+        "error",
+        1,
+        1
+      ]
+    },
+    {
+      "name": "toggle_and_filters",
+      "ops": [
+        [
+          "add",
+          "a"
+        ],
+        [
+          "add",
+          "b"
+        ],
+        [
+          "add",
+          "c"
+        ],
+        [
+          "toggle",
+          2
+        ],
+        [
+          "visible",
+          "active"
+        ],
+        [
+          "visible",
+          "completed"
+        ],
+        [
+          "remaining_label"
+        ],
+        [
+          "toggle",
+          2
+        ],
+        [
+          "visible",
+          "completed"
+        ],
+        [
+          "toggle",
+          99
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        3,
+        true,
+        [
+          "a",
+          "c"
+        ],
+        [
+          "b"
+        ],
+        "2 items left",
+        false,
+        [],
+        "error"
+      ]
+    },
+    {
+      "name": "rename",
+      "ops": [
+        [
+          "add",
+          "draft"
+        ],
+        [
+          "rename",
+          1,
+          "  final  "
+        ],
+        [
+          "visible",
+          "all"
+        ],
+        [
+          "rename",
+          1,
+          " "
+        ],
+        [
+          "visible",
+          "all"
+        ],
+        [
+          "rename",
+          7,
+          "x"
+        ]
+      ],
+      "expected": [
+        1,
+        null,
+        [
+          "final"
+        ],
+        "error",
+        [
+          "final"
+        ],
+        "error"
+      ]
+    },
+    {
+      "name": "remove_never_reuses_ids",
+      "ops": [
+        [
+          "add",
+          "one"
+        ],
+        [
+          "add",
+          "two"
+        ],
+        [
+          "remove",
+          1
+        ],
+        [
+          "add",
+          "three"
+        ],
+        [
+          "toggle",
+          3
+        ],
+        [
+          "visible",
+          "all"
+        ],
+        [
+          "remove",
+          1
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        null,
+        3,
+        true,
+        [
+          "two",
+          "three"
+        ],
+        "error"
+      ]
+    },
+    {
+      "name": "clear_completed",
+      "ops": [
+        [
+          "add",
+          "a"
+        ],
+        [
+          "add",
+          "b"
+        ],
+        [
+          "add",
+          "c"
+        ],
+        [
+          "toggle",
+          1
+        ],
+        [
+          "toggle",
+          3
+        ],
+        [
+          "clear_completed"
+        ],
+        [
+          "visible",
+          "all"
+        ],
+        [
+          "clear_completed"
+        ],
+        [
+          "remaining_label"
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        3,
+        true,
+        true,
+        2,
+        [
+          "b"
+        ],
+        0,
+        "1 item left"
+      ]
+    },
+    {
+      "name": "unknown_filter",
+      "ops": [
+        [
+          "add",
+          "a"
+        ],
+        [
+          "visible",
+          "done"
+        ],
+        [
+          "visible",
+          "all"
+        ]
+      ],
+      "expected": [
+        1,
+        "error",
+        [
+          "a"
+        ]
+      ]
+    },
+    {
+      "name": "empty_list",
+      "ops": [
+        [
+          "remaining"
+        ],
+        [
+          "remaining_label"
+        ],
+        [
+          "visible",
+          "all"
+        ],
+        [
+          "clear_completed"
+        ]
+      ],
+      "expected": [
+        0,
+        "0 items left",
+        [],
+        0
+      ]
+    }
+  ]
+}

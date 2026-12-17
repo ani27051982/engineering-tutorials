@@ -1,0 +1,10 @@
+/* Compiler options for the Jest tests (jest-preset-angular reads this file). */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/spec",
+    "module": "CommonJS",
+    "types": ["jest", "node"]
+  },
+  "include": ["tests/**/*.ts", "src/**/*.d.ts"]
+}

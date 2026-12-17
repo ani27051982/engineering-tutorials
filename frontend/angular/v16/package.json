@@ -1,0 +1,40 @@
+{
+  "name": "angular-v16",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Angular 16 tutorial: a standalone app whose state lives in signals (developer preview), with RxJS interop, required inputs and router input binding.",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "build:esbuild": "ng run angular-v16:build-esbuild",
+    "serve:e2e": "node ../../tools/serve-static.mjs dist/angular-v16",
+    "test:unit": "jest --maxWorkers=2 tests/unit",
+    "test:integration": "jest --maxWorkers=2 tests/integration",
+    "test:regression": "jest --maxWorkers=2 tests/regression",
+    "test": "jest --maxWorkers=2"
+  },
+  "dependencies": {
+    "@angular/common": "16.2.12",
+    "@angular/compiler": "16.2.12",
+    "@angular/core": "16.2.12",
+    "@angular/forms": "16.2.12",
+    "@angular/platform-browser": "16.2.12",
+    "@angular/platform-browser-dynamic": "16.2.12",
+    "@angular/router": "16.2.12",
+    "rxjs": "7.8.2",
+    "tslib": "2.8.1",
+    "zone.js": "0.13.3"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "16.2.16",
+    "@angular/cli": "16.2.16",
+    "@angular/compiler-cli": "16.2.12",
+    "@types/jest": "29.5.14",
+    "@types/node": "18.19.130",
+    "jest": "29.7.0",
+    "jest-environment-jsdom": "29.7.0",
+    "jest-preset-angular": "13.1.6",
+    "typescript": "5.1.6"
+  }
+}

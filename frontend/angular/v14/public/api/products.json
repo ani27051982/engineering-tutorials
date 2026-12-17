@@ -1,0 +1,98 @@
+[
+  {
+    "id": 1,
+    "name": "Clean Code",
+    "category": "books",
+    "priceCents": 3299,
+    "stock": 5,
+    "rating": 47
+  },
+  {
+    "id": 2,
+    "name": "The Pragmatic Programmer",
+    "category": "books",
+    "priceCents": 4199,
+    "stock": 3,
+    "rating": 48
+  },
+  {
+    "id": 3,
+    "name": "Designing Data-Intensive Applications",
+    "category": "books",
+    "priceCents": 4599,
+    "stock": 2,
+    "rating": 49
+  },
+  {
+    "id": 4,
+    "name": "Mechanical Keyboard",
+    "category": "electronics",
+    "priceCents": 8999,
+    "stock": 4,
+    "rating": 45
+  },
+  {
+    "id": 5,
+    "name": "Noise-Cancelling Headphones",
+    "category": "electronics",
+    "priceCents": 19999,
+    "stock": 2,
+    "rating": 46
+  },
+  {
+    "id": 6,
+    "name": "USB-C Hub",
+    "category": "electronics",
+    "priceCents": 2999,
+    "stock": 10,
+    "rating": 41
+  },
+  {
+    "id": 7,
+    "name": "Chef's Knife",
+    "category": "kitchen",
+    "priceCents": 5499,
+    "stock": 6,
+    "rating": 47
+  },
+  {
+    "id": 8,
+    "name": "Cast Iron Skillet",
+    "category": "kitchen",
+    "priceCents": 3999,
+    "stock": 0,
+    "rating": 48
+  },
+  {
+    "id": 9,
+    "name": "Pour-Over Coffee Set",
+    "category": "kitchen",
+    "priceCents": 2999,
+    "stock": 7,
+    "rating": 44
+  },
+  {
+    "id": 10,
+    "name": "Wooden Puzzle",
+    "category": "toys",
+    "priceCents": 1499,
+    "stock": 8,
+    "rating": 43
+  },
+  {
+    "id": 11,
+    "name": "Building Blocks Set",
+    "category": "toys",
+    "priceCents": 4999,
+    "stock": 1,
+    "rating": 49
+  },
+  {
+    "id": 12,
+    "name": "Kite",
+    "category": "toys",
+    "priceCents": 1999,
+    "stock": 5,
+    "rating": 42
+  }
+]

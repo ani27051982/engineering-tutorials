@@ -1,0 +1,354 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "name": "Clean Code",
+      "category": "books",
+      "priceCents": 3299,
+      "stock": 5,
+      "rating": 47
+    },
+    {
+      "id": 2,
+      "name": "The Pragmatic Programmer",
+      "category": "books",
+      "priceCents": 4199,
+      "stock": 3,
+      "rating": 48
+    },
+    {
+      "id": 3,
+      "name": "Designing Data-Intensive Applications",
+      "category": "books",
+      "priceCents": 4599,
+      "stock": 2,
+      "rating": 49
+    },
+    {
+      "id": 4,
+      "name": "Mechanical Keyboard",
+      "category": "electronics",
+      "priceCents": 8999,
+      "stock": 4,
+      "rating": 45
+    },
+    {
+      "id": 5,
+      "name": "Noise-Cancelling Headphones",
+      "category": "electronics",
+      "priceCents": 19999,
+      "stock": 2,
+      "rating": 46
+    },
+    {
+      "id": 6,
+      "name": "USB-C Hub",
+      "category": "electronics",
+      "priceCents": 2999,
+      "stock": 10,
+      "rating": 41
+    },
+    {
+      "id": 7,
+      "name": "Chef's Knife",
+      "category": "kitchen",
+      "priceCents": 5499,
+      "stock": 6,
+      "rating": 47
+    },
+    {
+      "id": 8,
+      "name": "Cast Iron Skillet",
+      "category": "kitchen",
+      "priceCents": 3999,
+      "stock": 0,
+      "rating": 48
+    },
+    {
+      "id": 9,
+      "name": "Pour-Over Coffee Set",
+      "category": "kitchen",
+      "priceCents": 2999,
+      "stock": 7,
+      "rating": 44
+    },
+    {
+      "id": 10,
+      "name": "Wooden Puzzle",
+      "category": "toys",
+      "priceCents": 1499,
+      "stock": 8,
+      "rating": 43
+    },
+    {
+      "id": 11,
+      "name": "Building Blocks Set",
+      "category": "toys",
+      "priceCents": 4999,
+      "stock": 1,
+      "rating": 49
+    },
+    {
+      "id": 12,
+      "name": "Kite",
+      "category": "toys",
+      "priceCents": 1999,
+      "stock": 5,
+      "rating": 42
+    }
+  ],
+  "scripts": [
+    {
+      "name": "add_and_total",
+      "ops": [
+        [
+          "add",
+          1
+        ],
+        [
+          "add",
+          1
+        ],
+        [
+          "add",
+          6
+        ],
+        [
+          "count"
+        ],
+        [
+          "total"
+        ],
+        [
+          "snapshot"
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        1,
+        3,
+        9597,
+        [
+          [
+            1,
+            2
+          ],
+          [
+            6,
+            1
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "stock_limit",
+      "ops": [
+        [
+          "add",
+          11
+        ],
+        [
+          "can_add",
+          11
+        ],
+        [
+          "add",
+          11
+        ],
+        [
+          "count"
+        ],
+        [
+          "can_add",
+          5
+        ]
+      ],
+      "expected": [
+        1,
+        false,
+        "error",
+        1,
+        true
+      ]
+    },
+    {
+      "name": "out_of_stock",
+      "ops": [
+        [
+          "can_add",
+          8
+        ],
+        [
+          "add",
+          8
+        ],
+        [
+          "count"
+        ]
+      ],
+      "expected": [
+        false,
+        "error",
+        0
+      ]
+    },
+    {
+      "name": "unknown_product",
+      "ops": [
+        [
+          "add",
+          99
+        ],
+        [
+          "can_add",
+          99
+        ],
+        [
+          "remove",
+          99
+        ]
+      ],
+      "expected": [
+        "error",
+        false,
+        "error"
+      ]
+    },
+    {
+      "name": "remove_decrements_then_drops",
+      "ops": [
+        [
+          "add",
+          4
+        ],
+        [
+          "add",
+          4
+        ],
+        [
+          "add",
+          10
+        ],
+        [
+          "remove",
+          4
+        ],
+        [
+          "snapshot"
+        ],
+        [
+          "remove",
+          4
+        ],
+        [
+          "snapshot"
+        ],
+        [
+          "total"
+        ],
+        [
+          "remove",
+          4
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        1,
+        1,
+        [
+          [
+            4,
+            1
+          ],
+          [
+            10,
+            1
+          ]
+        ],
+        0,
+        [
+          [
+            10,
+            1
+          ]
+        ],
+        1499,
+        "error"
+      ]
+    },
+    {
+      "name": "clear",
+      "ops": [
+        [
+          "add",
+          5
+        ],
+        [
+          "add",
+          12
+        ],
+        [
+          "clear"
+        ],
+        [
+          "count"
+        ],
+        [
+          "total"
+        ],
+        [
+          "snapshot"
+        ]
+      ],
+      "expected": [
+        1,
+        1,
+        null,
+        0,
+        0,
+        []
+      ]
+    },
+    {
+      "name": "line_order_is_first_add",
+      "ops": [
+        [
+          "add",
+          9
+        ],
+        [
+          "add",
+          2
+        ],
+        [
+          "add",
+          9
+        ],
+        [
+          "snapshot"
+        ],
+        [
+          "total"
+        ]
+      ],
+      "expected": [
+        1,
+        1,
+        2,
+        [
+          [
+            9,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        10197
+      ]
+    }
+  ]
+}

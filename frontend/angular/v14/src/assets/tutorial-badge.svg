@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="80" viewBox="0 0 160 80" role="img" aria-label="Angular tutorial badge">
+  <rect width="160" height="80" rx="10" fill="#c3002f"/>
+  <path d="M40 14 62 22 58 52 40 64 22 52 18 22Z" fill="#fff"/>
+  <path d="M40 22 31 50h4l2-6h6l2 6h4Zm-2 18 2-7 2 7Z" fill="#c3002f"/>
+  <text x="74" y="47" font-family="sans-serif" font-size="18" font-weight="bold" fill="#fff">tutorial</text>
+</svg>

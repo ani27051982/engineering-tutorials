@@ -1,0 +1,25 @@
+/// <reference types="vitest" />
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+/**
+ * One config for the dev server, the production build and Vitest.
+ *
+ * React 18 uses the automatic JSX runtime (the plugin's default), so
+ * components do not import React just to write JSX.
+ */
+export default defineConfig({
+  plugins: [react()],
+  server: { port: 5173 },
+  build: { outDir: 'dist', sourcemap: true },
+  test: {
+    // The synced regression suite calls describe/it/expect without importing them.
+    globals: true,
+    environment: 'jsdom',
+    setupFiles: ['./tests/setup.ts'],
+    include: ['tests/**/*.{test,spec}.{ts,tsx}'],
+    // The machine is shared: never more than two test workers.
+    pool: 'forks',
+    poolOptions: { forks: { minForks: 1, maxForks: 2 } },
+  },
+});

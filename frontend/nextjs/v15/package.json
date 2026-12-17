@@ -1,0 +1,38 @@
+{
+  "name": "nextjs-v15",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Next.js 15 tutorial: React 19 (useActionState), async request APIs, uncached-by-default GET handlers, next/form, after() and instrumentation.",
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "start": "next dev --turbopack",
+    "build": "next build",
+    "serve:e2e": "next start -p ${PORT:-4400}",
+    "test:unit": "jest --maxWorkers=2 tests/unit",
+    "test:integration": "jest --maxWorkers=2 tests/integration",
+    "test:regression": "jest --maxWorkers=2 tests/regression",
+    "test": "jest --maxWorkers=2"
+  },
+  "dependencies": {
+    "next": "15.5.31",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "10.4.0",
+    "@testing-library/jest-dom": "6.6.3",
+    "@testing-library/react": "16.3.0",
+    "@testing-library/user-event": "14.6.1",
+    "@types/jest": "29.5.14",
+    "@types/node": "22.20.8",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "jest": "29.7.0",
+    "jest-environment-jsdom": "29.7.0",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=18.18"
+  }
+}

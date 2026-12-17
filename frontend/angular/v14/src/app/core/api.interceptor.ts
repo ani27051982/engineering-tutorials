@@ -1,0 +1,46 @@
+import {
+  HttpContextToken,
+  HttpEvent,
+  HttpHandler,
+  HttpInterceptor,
+  HttpRequest,
+} from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+
+import { HttpActivityService } from './http-activity.service';
+
+/** Header added to every demo API request. A real app might add an auth token here. */
+export const TUTORIAL_HEADER = 'X-Tutorial-Version';
+
+/**
+ * HttpContext (Angular 12+) carries per-request metadata to interceptors
+ * without abusing headers or URL parameters. The factory gives the value
+ * used when a request does not set the token.
+ */
+export const REQUEST_LABEL = new HttpContextToken<string>(() => 'app');
+
+/**
+ * A class-based interceptor, registered in AppModule with the
+ * HTTP_INTERCEPTORS multi-provider. Angular 15 adds plain-function
+ * interceptors (withInterceptors()); in 14 this is still the only kind.
+ */
+@Injectable()
+export class ApiInterceptor implements HttpInterceptor {
+  private readonly activity = inject(HttpActivityService);
+
+  intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
+    if (!req.url.startsWith('/api/')) {
+      return next.handle(req);
+    }
+    // Requests are immutable: clone() returns a copy with the extra header.
+    const tagged = req.clone({ setHeaders: { [TUTORIAL_HEADER]: 'angular-v14' } });
+    this.activity.record({
+      method: tagged.method,
+      url: tagged.url,
+      tutorialHeader: tagged.headers.get(TUTORIAL_HEADER),
+      label: tagged.context.get(REQUEST_LABEL),
+    });
+    return next.handle(tagged);
+  }
+}

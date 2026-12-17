@@ -10,6 +10,7 @@ Rust and compare.
 | [`dsa/`](dsa/) | 15 data structures and 74 algorithms in 15 categories | language, then `datastructures/<topic>/` or `algorithms/<category>/<algorithm>/` |
 | [`designpatterns/`](designpatterns/) | 12 GoF patterns and 5 microservices patterns | language, then category, then pattern |
 | [`system-design/`](system-design/) | 6 system-design patterns with diagrams and real-world examples | pattern (each uses the language that fits it) |
+| [`frontend/`](frontend/) | The same five-screen app in Angular 12 to 19, React 15 to 19 and Next.js 12 to 15, plus its API in NestJS 10 and 11 | framework, then version |
 
 Languages: **Java 21, Python 3, Node.js 22, Go, Rust, R**.
 
@@ -47,6 +48,9 @@ tutorials/
 │   ├── load-balancing/  (Go)        rate-limiting/  (Go)        url-shortener/  (Node.js)
 │   ├── caching/  (Python)           sharding/  (Python)         event-sourcing-cqrs/  (Java)
 │   └── tools/render_diagrams.py      regenerates every diagram image
+├── frontend/
+│   ├── angular/v12 … v19   react/v15 … v19   nextjs/v12 … v15   nestjs/v10  v11
+│   ├── contracts/  shared/  fixtures/  e2e/  tools/    see frontend/README.md
 ├── tools/
 │   ├── generate_fixtures.py          writes every shared fixture file (DSA and design patterns)
 │   └── reference/                    reference implementations for the DSA catalogue:
@@ -139,7 +143,9 @@ make fixtures            # regenerate the shared fixtures after changing the ref
 GitHub Actions runs one workflow per language
 ([`.github/workflows`](.github/workflows)). Each workflow tests that language's
 DSA and design-pattern projects and the system-design patterns written in it,
-running unit, integration and regression as separate steps. A seventh workflow
+running unit, integration and regression as separate steps. The Frontend
+workflow builds and tests every framework version with its own Node.js version
+and runs the shared Playwright journeys in a real browser. Another workflow
 runs `python tools/generate_fixtures.py` and fails if the checked-in fixtures
 change, so they always match the reference implementations.
 

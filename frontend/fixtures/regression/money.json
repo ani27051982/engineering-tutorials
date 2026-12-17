@@ -1,0 +1,64 @@
+{
+  "format_cents": [
+    {
+      "name": "cents_0",
+      "cents": 0,
+      "expected": "$0.00"
+    },
+    {
+      "name": "cents_5",
+      "cents": 5,
+      "expected": "$0.05"
+    },
+    {
+      "name": "cents_99",
+      "cents": 99,
+      "expected": "$0.99"
+    },
+    {
+      "name": "cents_100",
+      "cents": 100,
+      "expected": "$1.00"
+    },
+    {
+      "name": "cents_1234",
+      "cents": 1234,
+      "expected": "$12.34"
+    },
+    {
+      "name": "cents_3299",
+      "cents": 3299,
+      "expected": "$32.99"
+    },
+    {
+      "name": "cents_100000",
+      "cents": 100000,
+      "expected": "$1,000.00"
+    },
+    {
+      "name": "cents_123456",
+      "cents": 123456,
+      "expected": "$1,234.56"
+    },
+    {
+      "name": "cents_19999",
+      "cents": 19999,
+      "expected": "$199.99"
+    },
+    {
+      "name": "cents_1000000000",
+      "cents": 1000000000,
+      "expected": "$10,000,000.00"
+    },
+    {
+      "name": "cents_-5",
+      "cents": -5,
+      "expected": "-$0.05"
+    },
+    {
+      "name": "cents_-123456",
+      "cents": -123456,
+      "expected": "-$1,234.56"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+/* Compiler options for the Jest tests (jest-preset-angular reads this file). */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/spec",
+    // Jest runs CommonJS; "bundler" resolution (used by the app build) only works with ES modules.
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "isolatedModules": false,
+    "types": ["jest", "node"]
+  },
+  "include": ["tests/**/*.ts", "src/**/*.d.ts"]
+}

@@ -1,0 +1,49 @@
+/* Global styles. Kept deliberately small: the lessons are about Angular, not CSS. */
+:root {
+  --accent: #c3002f;
+  --muted: #5f6368;
+  --border: #dadce0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  color: #202124;
+}
+
+body { margin: 0; }
+main { max-width: 52rem; margin: 0 auto; padding: 1rem 1.5rem 3rem; }
+
+.site-header { border-bottom: 1px solid var(--border); padding: 0.75rem 1.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.site-header .brand { font-weight: 600; }
+.site-header nav { display: inline-flex; flex-wrap: wrap; gap: 1rem; }
+.site-header nav a { color: inherit; text-decoration: none; }
+.site-header nav a.active { color: var(--accent); font-weight: 600; }
+.busy { color: var(--muted); font-size: 0.9rem; }
+
+button { cursor: pointer; }
+button[aria-pressed='true'] { background: var(--accent); color: #fff; border-color: var(--accent); }
+input, select, button { font: inherit; padding: 0.25rem 0.5rem; }
+label { margin-right: 0.5rem; }
+
+.error, [role='alert'] { color: #b00020; }
+.muted { color: var(--muted); }
+
+.todo-list { list-style: none; padding: 0; }
+.todo-list li { display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0; }
+.todo-list li.done [data-testid='todo-title'] { text-decoration: line-through; color: var(--muted); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.5rem 0; }
+
+.products { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+.products li { display: flex; gap: 1rem; align-items: center; border: 1px solid var(--border); padding: 0.5rem; border-radius: 4px; }
+.products [data-testid='product-name'] { flex: 1; }
+.controls { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
+.cart { border-top: 1px solid var(--border); margin-top: 1rem; padding-top: 0.5rem; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; }
+.stats div { border: 1px solid var(--border); border-radius: 4px; padding: 0.5rem; }
+.stats dt { color: var(--muted); }
+.stats dd { margin: 0; font-size: 1.4rem; font-weight: 600; }
+table { border-collapse: collapse; margin-top: 1rem; }
+th, td { text-align: left; padding: 0.25rem 1rem 0.25rem 0; }
+
+.demo { border: 1px dashed var(--border); border-radius: 4px; padding: 0.75rem; margin: 0.5rem 0 1.5rem; }
+.form-row { margin-bottom: 0.75rem; }
+.form-row input { display: block; }

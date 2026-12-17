@@ -1,0 +1,94 @@
+{
+  "validate_login": [
+    {
+      "name": "valid",
+      "email": "demo@example.com",
+      "password": "Passw0rd!",
+      "expected": {
+        "email": null,
+        "password": null
+      }
+    },
+    {
+      "name": "both_empty",
+      "email": "",
+      "password": "",
+      "expected": {
+        "email": "Email is required",
+        "password": "Password is required"
+      }
+    },
+    {
+      "name": "email_only_spaces",
+      "email": "   ",
+      "password": "Passw0rd!",
+      "expected": {
+        "email": "Email is required",
+        "password": null
+      }
+    },
+    {
+      "name": "email_without_at",
+      "email": "demo.example.com",
+      "password": "Passw0rd!",
+      "expected": {
+        "email": "Enter a valid email",
+        "password": null
+      }
+    },
+    {
+      "name": "email_without_dot_after_at",
+      "email": "demo@example",
+      "password": "Passw0rd!",
+      "expected": {
+        "email": "Enter a valid email",
+        "password": null
+      }
+    },
+    {
+      "name": "email_with_space",
+      "email": "de mo@example.com",
+      "password": "Passw0rd!",
+      "expected": {
+        "email": "Enter a valid email",
+        "password": null
+      }
+    },
+    {
+      "name": "email_trimmed",
+      "email": "  demo@example.com  ",
+      "password": "Passw0rd!",
+      "expected": {
+        "email": null,
+        "password": null
+      }
+    },
+    {
+      "name": "password_too_short",
+      "email": "demo@example.com",
+      "password": "short",
+      "expected": {
+        "email": null,
+        "password": "Password must be at least 8 characters"
+      }
+    },
+    {
+      "name": "password_exactly_eight",
+      "email": "demo@example.com",
+      "password": "12345678",
+      "expected": {
+        "email": null,
+        "password": null
+      }
+    },
+    {
+      "name": "password_spaces_count",
+      "email": "demo@example.com",
+      "password": "        ",
+      "expected": {
+        "email": null,
+        "password": null
+      }
+    }
+  ]
+}

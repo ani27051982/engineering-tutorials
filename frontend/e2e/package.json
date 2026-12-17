@@ -1,0 +1,15 @@
+{
+  "name": "frontend-e2e",
+  "private": true,
+  "description": "One Playwright suite that drives every Angular, React and Next.js app in frontend/ through the same user journeys.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1",
+    "@types/node": "^22.10.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

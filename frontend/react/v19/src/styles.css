@@ -1,0 +1,30 @@
+/* Deliberately small: the lessons are about React, not CSS. */
+:root {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  color: #1f2933;
+  background: #f7f9fb;
+}
+body { margin: 0; }
+header { background: #20232a; color: #fff; padding: 0.5rem 1rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+header nav { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+header nav a { color: #61dafb; text-decoration: none; }
+header nav a.active { text-decoration: underline; font-weight: 600; }
+header .session { margin-left: auto; font-size: 0.9rem; opacity: 0.85; }
+main { max-width: 56rem; margin: 0 auto; padding: 1rem; }
+form { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: flex-start; }
+label { display: flex; flex-direction: column; gap: 0.25rem; font-weight: 500; }
+input, select, button { font: inherit; padding: 0.35rem 0.6rem; }
+button[aria-pressed='true'] { background: #20232a; color: #fff; }
+ul.todos, ul.products { list-style: none; padding: 0; }
+ul.todos li, ul.products li { display: flex; gap: 0.75rem; align-items: center; padding: 0.35rem 0; border-bottom: 1px solid #e4e7eb; }
+li.done [data-testid='todo-title'] { text-decoration: line-through; color: #7b8794; }
+[role='alert'], .field-error { color: #b42318; margin: 0.25rem 0; }
+.muted { color: #7b8794; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; }
+.stats div { background: #fff; border: 1px solid #e4e7eb; padding: 0.75rem; border-radius: 6px; }
+.demo { background: #fff; border: 1px solid #e4e7eb; border-radius: 6px; padding: 0.75rem 1rem; margin: 1rem 0; }
+.login { flex-direction: column; max-width: 22rem; }
+table { border-collapse: collapse; }
+td, th { padding: 0.25rem 0.75rem; text-align: left; border-bottom: 1px solid #e4e7eb; }
+li.pending { opacity: 0.55; }

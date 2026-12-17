@@ -1,0 +1,76 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { asBadRequest } from '../common/logic-errors';
+import { Todo, TodoFilter, TodoState, remainingCount, remainingLabel, validateTitle, visibleTodos } from '../logic/todos';
+import { TodoEntity, toTodo } from './todo.entity';
+
+/** Response of `GET /api/todos`. */
+export interface TodoList {
+  todos: Todo[];
+  remaining: number;
+  label: string;
+}
+
+/** Fields a PATCH may change. */
+export interface TodoChanges {
+  title?: string;
+  done?: boolean;
+}
+
+/**
+ * Per-user todos in the database.
+ *
+ * Every query includes `owner`, so one user can never read or change
+ * another's todo; asking for someone else's id is a plain 404, the same as an
+ * id that does not exist (a 403 would confirm that the id exists).
+ */
+@Injectable()
+export class TodosService {
+  constructor(@InjectRepository(TodoEntity) private readonly todos: Repository<TodoEntity>) {}
+
+  /** The owner's todos through the shared filter and counters. */
+  async list(owner: string, filter = 'all'): Promise<TodoList> {
+    const rows = await this.todos.find({ where: { owner }, order: { id: 'ASC' } });
+    // The shared functions take a TodoState; nextId is unused for reading.
+    const state: TodoState = { todos: rows.map(toTodo), nextId: 0 };
+    return {
+      todos: asBadRequest(() => visibleTodos(state, filter as TodoFilter)),
+      remaining: remainingCount(state),
+      label: remainingLabel(state),
+    };
+  }
+
+  /** Validates the title with the shared rules, then inserts. */
+  async create(owner: string, title: string | undefined): Promise<Todo> {
+    const clean = asBadRequest(() => validateTitle(title ?? ''));
+    const saved = await this.todos.save(this.todos.create({ owner, title: clean, done: false }));
+    return toTodo(saved);
+  }
+
+  /** Renames and/or ticks one of the owner's todos. */
+  async update(owner: string, id: number, changes: TodoChanges): Promise<Todo> {
+    const todo = await this.findOwned(owner, id);
+    if (changes.title !== undefined) todo.title = asBadRequest(() => validateTitle(changes.title as string));
+    if (changes.done !== undefined) todo.done = changes.done;
+    return toTodo(await this.todos.save(todo));
+  }
+
+  /** Deletes one of the owner's todos. */
+  async remove(owner: string, id: number): Promise<void> {
+    await this.todos.remove(await this.findOwned(owner, id));
+  }
+
+  /** Deletes the owner's completed todos and says how many went. */
+  async clearCompleted(owner: string): Promise<{ removed: number }> {
+    const result = await this.todos.delete({ owner, done: true });
+    return { removed: result.affected ?? 0 };
+  }
+
+  private async findOwned(owner: string, id: number): Promise<TodoEntity> {
+    const todo = await this.todos.findOneBy({ id, owner });
+    // Same wording as the shared logic's error for an unknown id.
+    if (!todo) throw new NotFoundException(`No todo with id ${id}`);
+    return todo;
+  }
+}

@@ -1,0 +1,42 @@
+# Todos: per-user CRUD with TypeORM
+
+**Concept.** A REST resource that belongs to the signed-in user. Every query
+includes the owner, so another user's todo is simply *not found* (404), not
+*forbidden* (403, which would confirm it exists).
+
+| File | Role |
+|---|---|
+| `todo.entity.ts` | `@Entity('todo')` with `owner`, plus `toTodo()` so `owner` never leaks to the client |
+| `dto/todo.dto.ts` | body and query DTOs (`CreateTodoDto`, `UpdateTodoDto`, `TodoListQueryDto`, `ClearTodosQueryDto`) |
+| `todos.service.ts` | `list`, `create`, `update`, `remove`, `clearCompleted`, using the shared `validateTitle`, `visibleTodos`, `remainingLabel` |
+| `todos.controller.ts` | `GET/POST /api/todos`, `PATCH/DELETE /api/todos/:id`, `DELETE /api/todos?completed=true` |
+
+## The idioms used here
+
+- `@CurrentUser()` (from the auth lesson) gives the owner; no token, no call.
+- `@HttpCode(HttpStatus.NO_CONTENT)` for `DELETE /:id` (204); `POST` keeps
+  Nest's default 201.
+- Two kinds of validation, on purpose: the DTO checks *types*
+  (`@IsString()`, `@IsBoolean()`), the shared `validateTitle` checks the
+  *rules*, and `asBadRequest` turns its `Error` into a 400 whose message is
+  exactly what the todo screens show:
+
+```ts
+async create(owner: string, title: string | undefined): Promise<Todo> {
+  const clean = asBadRequest(() => validateTitle(title ?? '')); // "Title is required"
+  const saved = await this.todos.save(this.todos.create({ owner, title: clean, done: false }));
+  return toTodo(saved);
+}
+```
+
+- `@PrimaryGeneratedColumn()` is `AUTOINCREMENT` on SQLite, so a deleted id
+  is never handed out again (see the regression test).
+
+## Common mistakes
+
+- `findOneBy({ id })` without the owner: any signed-in user could edit any todo.
+- Returning the entity itself: the client sees `owner` and every future column.
+- `ValidationPipe({ whitelist: true })` strips undecorated fields, so every
+  DTO property needs at least one class-validator decorator.
+- Caching this route by URL (see the dashboard lesson): user B would get
+  user A's list.

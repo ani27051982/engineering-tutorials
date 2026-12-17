@@ -1,0 +1,250 @@
+{
+  "categories": [
+    "books",
+    "electronics",
+    "kitchen",
+    "toys"
+  ],
+  "queries": [
+    {
+      "name": "default_sort_by_name",
+      "query": {
+        "search": "",
+        "category": "all",
+        "sort": "name"
+      },
+      "expectedIds": [
+        11,
+        8,
+        7,
+        1,
+        3,
+        12,
+        4,
+        5,
+        9,
+        2,
+        6,
+        10
+      ]
+    },
+    {
+      "name": "price_ascending_ties_by_name",
+      "query": {
+        "search": "",
+        "category": "all",
+        "sort": "price-asc"
+      },
+      "expectedIds": [
+        10,
+        12,
+        9,
+        6,
+        1,
+        8,
+        2,
+        3,
+        11,
+        7,
+        4,
+        5
+      ]
+    },
+    {
+      "name": "price_descending_ties_by_name",
+      "query": {
+        "search": "",
+        "category": "all",
+        "sort": "price-desc"
+      },
+      "expectedIds": [
+        5,
+        4,
+        7,
+        11,
+        3,
+        2,
+        8,
+        1,
+        9,
+        6,
+        12,
+        10
+      ]
+    },
+    {
+      "name": "search_is_case_insensitive",
+      "query": {
+        "search": "SET",
+        "category": "all",
+        "sort": "name"
+      },
+      "expectedIds": [
+        11,
+        9
+      ]
+    },
+    {
+      "name": "search_is_trimmed",
+      "query": {
+        "search": "  kni  ",
+        "category": "all",
+        "sort": "name"
+      },
+      "expectedIds": [
+        7
+      ]
+    },
+    {
+      "name": "category_only",
+      "query": {
+        "search": "",
+        "category": "toys",
+        "sort": "price-asc"
+      },
+      "expectedIds": [
+        10,
+        12,
+        11
+      ]
+    },
+    {
+      "name": "search_and_category",
+      "query": {
+        "search": "c",
+        "category": "kitchen",
+        "sort": "price-desc"
+      },
+      "expectedIds": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "no_match",
+      "query": {
+        "search": "laptop",
+        "category": "all",
+        "sort": "name"
+      },
+      "expectedIds": []
+    },
+    {
+      "name": "unknown_category_matches_nothing",
+      "query": {
+        "search": "",
+        "category": "garden",
+        "sort": "name"
+      },
+      "expectedIds": []
+    },
+    {
+      "name": "unknown_sort_is_error",
+      "query": {
+        "search": "",
+        "category": "all",
+        "sort": "rating"
+      },
+      "expectedIds": "error"
+    }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "name": "Clean Code",
+      "category": "books",
+      "priceCents": 3299,
+      "stock": 5,
+      "rating": 47
+    },
+    {
+      "id": 2,
+      "name": "The Pragmatic Programmer",
+      "category": "books",
+      "priceCents": 4199,
+      "stock": 3,
+      "rating": 48
+    },
+    {
+      "id": 3,
+      "name": "Designing Data-Intensive Applications",
+      "category": "books",
+      "priceCents": 4599,
+      "stock": 2,
+      "rating": 49
+    },
+    {
+      "id": 4,
+      "name": "Mechanical Keyboard",
+      "category": "electronics",
+      "priceCents": 8999,
+      "stock": 4,
+      "rating": 45
+    },
+    {
+      "id": 5,
+      "name": "Noise-Cancelling Headphones",
+      "category": "electronics",
+      "priceCents": 19999,
+      "stock": 2,
+      "rating": 46
+    },
+    {
+      "id": 6,
+      "name": "USB-C Hub",
+      "category": "electronics",
+      "priceCents": 2999,
+      "stock": 10,
+      "rating": 41
+    },
+    {
+      "id": 7,
+      "name": "Chef's Knife",
+      "category": "kitchen",
+      "priceCents": 5499,
+      "stock": 6,
+      "rating": 47
+    },
+    {
+      "id": 8,
+      "name": "Cast Iron Skillet",
+      "category": "kitchen",
+      "priceCents": 3999,
+      "stock": 0,
+      "rating": 48
+    },
+    {
+      "id": 9,
+      "name": "Pour-Over Coffee Set",
+      "category": "kitchen",
+      "priceCents": 2999,
+      "stock": 7,
+      "rating": 44
+    },
+    {
+      "id": 10,
+      "name": "Wooden Puzzle",
+      "category": "toys",
+      "priceCents": 1499,
+      "stock": 8,
+      "rating": 43
+    },
+    {
+      "id": 11,
+      "name": "Building Blocks Set",
+      "category": "toys",
+      "priceCents": 4999,
+      "stock": 1,
+      "rating": 49
+    },
+    {
+      "id": 12,
+      "name": "Kite",
+      "category": "toys",
+      "priceCents": 1999,
+      "stock": 5,
+      "rating": 42
+    }
+  ]
+}

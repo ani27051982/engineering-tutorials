@@ -1,0 +1,26 @@
+import { cartCount, cartTotalCents, type CartState } from '../logic/cart';
+import type { Product } from '../logic/catalog';
+import { formatCents } from '../logic/money';
+
+/** Props for {@link CartSummary}. */
+export interface CartSummaryProps {
+  cart: CartState;
+  products: Product[];
+  onClear: () => void;
+}
+
+/** The cart's item count and total, plus a button to empty it. */
+export function CartSummary({ cart, products, onClear }: CartSummaryProps) {
+  return (
+    <section aria-label="Cart">
+      <h2>Cart</h2>
+      <p>
+        Items: <span data-testid="cart-count">{cartCount(cart)}</span> · Total:{' '}
+        <span data-testid="cart-total">{formatCents(cartTotalCents(cart, products))}</span>
+      </p>
+      <button type="button" onClick={onClear}>
+        Clear cart
+      </button>
+    </section>
+  );
+}
