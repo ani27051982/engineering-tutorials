@@ -1,0 +1,62 @@
+# NestJS 10 and 11 on real databases: the TypeORM database e2e suite (make test-db) and the
+# runnable demo (make db-demo) against PostgreSQL, MySQL, Oracle and SQL Server.
+# Author: Animesh Kumar Dubey
+#
+# Each job starts one database from databases/docker-compose.yml (it waits for the healthcheck)
+# and uses the Node.js major in the folder's .nvmrc. The default suites, on sql.js, run in
+# frontend.yml. Credentials are the compose file's throwaway ones, which are also the defaults
+# in src/database/database-config.ts, so no secret is needed.
+name: NestJS databases
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/nestjs/v10/**"
+      - "frontend/nestjs/v11/**"
+      - "databases/docker-compose.yml"
+      - ".github/workflows/nestjs-databases.yml"
+  pull_request:
+    paths:
+      - "frontend/nestjs/v10/**"
+      - "frontend/nestjs/v11/**"
+      - "databases/docker-compose.yml"
+      - ".github/workflows/nestjs-databases.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: nestjs/${{ matrix.version }} on ${{ matrix.db }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [v10, v11]
+        # docker-compose service names; DB_TYPE accepts them as they are
+        db: [postgresql, mysql, oracle, sqlserver]
+    defaults:
+      run:
+        working-directory: frontend/nestjs/${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start ${{ matrix.db }}
+        working-directory: .
+        run: docker compose -f databases/docker-compose.yml up -d --wait ${{ matrix.db }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/nestjs/${{ matrix.version }}/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/nestjs/${{ matrix.version }}/package-lock.json
+      - name: Install
+        run: make install
+      - name: Database e2e tests
+        run: make test-db DB=${{ matrix.db }}
+      - name: Runnable demo
+        run: make db-demo DB=${{ matrix.db }}
+      - name: Database logs
+        if: failure()
+        working-directory: .
+        run: docker compose -f databases/docker-compose.yml logs ${{ matrix.db }}

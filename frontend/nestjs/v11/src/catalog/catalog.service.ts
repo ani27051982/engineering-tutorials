@@ -28,7 +28,8 @@ export class CatalogService implements OnModuleInit {
   constructor(@InjectRepository(ProductEntity) private readonly products: Repository<ProductEntity>) {}
 
   /**
-   * Seeds the in-memory table once. TypeORM has already created the table
+   * Seeds the table once, when it is empty (every start on sql.js, the first
+   * start on a real database). TypeORM has already created the table
    * (synchronize) by the time any provider receives a repository.
    */
   async onModuleInit(): Promise<void> {

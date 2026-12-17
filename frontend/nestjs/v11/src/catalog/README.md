@@ -20,7 +20,8 @@ with the layer below mocked.
 - The service returns `null` for an unknown id; the **controller** turns that
   into `404`, the **resolver** into GraphQL `null`. Transport concerns stay out
   of the service.
-- `OnModuleInit` seeds the in-memory table from `data/products.json`.
+- `OnModuleInit` seeds the table from `data/products.json` when it is empty:
+  on every start with sql.js, only the first time on a real database.
 
 ```ts
 @Get('products/:id')

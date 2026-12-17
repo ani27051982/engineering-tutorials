@@ -30,7 +30,12 @@ async create(owner: string, title: string | undefined): Promise<Todo> {
 ```
 
 - `@PrimaryGeneratedColumn()` is `AUTOINCREMENT` on SQLite, so a deleted id
-  is never handed out again (see the regression test).
+  is never handed out again (see the regression test). On the real databases
+  it is a sequence (PostgreSQL), `AUTO_INCREMENT` (MySQL), an identity column
+  (Oracle, SQL Server), with the same promise (`make test-db` checks it).
+- `done` is `@Column({ type: Boolean })`, which each database stores its own
+  way (`boolean`, `tinyint`, `NUMBER`, `bit`) and TypeORM turns back into
+  `true` / `false`; `createdAt` is a `@CreateDateColumn` the database fills.
 
 ## In NestJS 11
 
@@ -44,5 +49,7 @@ Unchanged from the NestJS 10 folder. One Express 5 detail worth knowing:
 - Returning the entity itself: the client sees `owner` and every future column.
 - `ValidationPipe({ whitelist: true })` strips undecorated fields, so every
   DTO property needs at least one class-validator decorator.
+- Trusting the database to tell `Ana@x.com` from `ana@x.com`: MySQL and
+  SQL Server compare text case-insensitively by default.
 - Caching this route by URL (see the dashboard lesson): user B would get
   user A's list.
