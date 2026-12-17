@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1450" viewBox="0 0 1800 1450" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="File storage: chunking, delta sync, de-duplication, conflicts">
+<title>File storage: chunking, delta sync, de-duplication, conflicts</title>
+<rect x="0" y="0" width="1800" height="1450" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">File storage: chunking, delta sync, de-duplication, conflicts</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Read from file-storage/tests/regression/golden/ (seeded file contents, manual clock, counter ids).</text>
+<rect x="20" y="140" width="1760" height="330" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">1. insert 10 bytes at offset 100 of a 256 KiB file: which blocks change? (chunking.json)</text>
+<text x="40" y="225" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">fixed 8 KiB</text>
+<rect x="261" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="307.2" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="353.5" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="399.8" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="446" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="492.2" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="538.5" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="584.8" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="631" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="677.2" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="723.5" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="769.8" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="816" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="862.2" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="908.5" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="954.8" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="1001" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="1047.2" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="1093.5" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="1139.8" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="1186" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="1232.2" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="1278.5" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="1324.8" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="1371" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="1417.2" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="1463.5" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="1509.8" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="1556" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="1602.2" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="1648.5" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="1694.8" y="200" width="44.2" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="260" y="266" font-size="17" fill="#dc2626" font-weight="bold" xml:space="preserve">33 of 33 blocks are new after the edit: 262,154 bytes to upload</text>
+<text x="40" y="345" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">content-defined</text>
+<rect x="261" y="320" width="87.5" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="350.5" y="320" width="31.2" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="383.7" y="320" width="54.7" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="440.5" y="320" width="47" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="489.4" y="320" width="25.2" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="516.6" y="320" width="78.1" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="596.8" y="320" width="63.8" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="662.6" y="320" width="124.9" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="789.5" y="320" width="159.8" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="951.3" y="320" width="74.2" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="1027.6" y="320" width="85.3" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="1114.9" y="320" width="52.4" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="1169.3" y="320" width="52.2" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="1223.5" y="320" width="16.5" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="1242" y="320" width="21" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="1265" y="320" width="40.5" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="1307.5" y="320" width="83.7" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="1393.2" y="320" width="42.4" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="1437.6" y="320" width="34.7" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="1474.3" y="320" width="101.3" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="1577.7" y="320" width="124.4" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="1704.1" y="320" width="21.6" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="1727.6" y="320" width="11.4" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="260" y="386" font-size="17" fill="#059669" font-weight="bold" xml:space="preserve">1 of 23 blocks are new after the edit: 15,863 bytes to upload</text>
+<text x="40" y="445" font-size="16" fill="#4b5563" xml:space="preserve">Fixed blocks start every 8,192 bytes, so an insert shifts every later boundary. CDC cuts where a rolling hash of the last 48 bytes matches: here 23 blocks of 2,367-28,662 bytes (mean 11,398).</text>
+<rect x="20" y="500" width="860" height="400" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="528" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">2. Bytes to upload per edit, fixed vs CDC (chunking.json)</text>
+<text x="40" y="564" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">insert 10 bytes at offset 100</text>
+<rect x="150" y="578" width="560" height="24" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="40" y="593" font-size="15" fill="#4b5563" xml:space="preserve">fixed</text>
+<text x="720" y="593" font-size="15" fill="#1f2937" xml:space="preserve">262,154 B</text>
+<rect x="150" y="608" width="33.9" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="40" y="623" font-size="15" fill="#4b5563" xml:space="preserve">cdc</text>
+<text x="193.9" y="623" font-size="15" fill="#1f2937" xml:space="preserve">15,863 B</text>
+<text x="40" y="650" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">overwrite 10 bytes at the middle</text>
+<rect x="150" y="664" width="17.5" height="24" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="40" y="679" font-size="15" fill="#4b5563" xml:space="preserve">fixed</text>
+<text x="177.5" y="679" font-size="15" fill="#1f2937" xml:space="preserve">8,192 B</text>
+<rect x="150" y="694" width="28.8" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="40" y="709" font-size="15" fill="#4b5563" xml:space="preserve">cdc</text>
+<text x="188.8" y="709" font-size="15" fill="#1f2937" xml:space="preserve">13,505 B</text>
+<text x="40" y="736" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">append 5,000 bytes</text>
+<rect x="150" y="750" width="10.7" height="24" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="40" y="765" font-size="15" fill="#4b5563" xml:space="preserve">fixed</text>
+<text x="170.7" y="765" font-size="15" fill="#1f2937" xml:space="preserve">5,000 B</text>
+<rect x="150" y="780" width="15.7" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="40" y="795" font-size="15" fill="#4b5563" xml:space="preserve">cdc</text>
+<text x="175.7" y="795" font-size="15" fill="#1f2937" xml:space="preserve">7,367 B</text>
+<text x="40" y="822" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">delete 1,000 bytes at offset 50,000</text>
+<rect x="150" y="836" width="452.9" height="24" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="40" y="851" font-size="15" fill="#4b5563" xml:space="preserve">fixed</text>
+<text x="612.9" y="851" font-size="15" fill="#1f2937" xml:space="preserve">211,992 B</text>
+<rect x="150" y="866" width="28.2" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="40" y="881" font-size="15" fill="#4b5563" xml:space="preserve">cdc</text>
+<text x="188.2" y="881" font-size="15" fill="#1f2937" xml:space="preserve">13,193 B</text>
+<rect x="900" y="500" width="880" height="400" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="918" y="528" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">3. Delta sync of a 1 MiB file, laptop -&gt; phone (delta_sync.json)</text>
+<text x="920" y="561" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">save</text>
+<text x="1290" y="561" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">blocks sent</text>
+<text x="1420" y="561" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">bytes sent</text>
+<text x="1560" y="561" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">file size</text>
+<text x="920" y="591" font-size="16" fill="#1f2937" xml:space="preserve">first upload</text>
+<text x="1290" y="591" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">109 / 109</text>
+<text x="1420" y="591" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1,048,576</text>
+<text x="1560" y="591" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1,048,576</text>
+<text x="920" y="619" font-size="16" fill="#1f2937" xml:space="preserve">insert 10 bytes at offset 100</text>
+<text x="1290" y="619" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1 / 109</text>
+<text x="1420" y="619" font-size="16" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">21,308</text>
+<text x="1560" y="619" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1,048,586</text>
+<text x="920" y="647" font-size="16" fill="#1f2937" xml:space="preserve">overwrite 10 bytes at the middle</text>
+<text x="1290" y="647" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1 / 109</text>
+<text x="1420" y="647" font-size="16" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">12,762</text>
+<text x="1560" y="647" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1,048,586</text>
+<text x="920" y="675" font-size="16" fill="#1f2937" xml:space="preserve">append 5,000 bytes</text>
+<text x="1290" y="675" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1 / 109</text>
+<text x="1420" y="675" font-size="16" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">34,849</text>
+<text x="1560" y="675" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1,053,586</text>
+<text x="920" y="703" font-size="16" fill="#1f2937" xml:space="preserve">delete 1,000 bytes at offset 50,000</text>
+<text x="1290" y="703" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1 / 109</text>
+<text x="1420" y="703" font-size="16" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">9,435</text>
+<text x="1560" y="703" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1,052,586</text>
+<text x="920" y="731" font-size="16" fill="#4b5563" xml:space="preserve">save again, no change: unchanged, 0 bytes</text>
+<text x="920" y="771" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">phone pull v1: 109 blocks, 1,048,576 bytes</text>
+<text x="920" y="799" font-size="16" fill="#2563eb" font-weight="bold" xml:space="preserve">phone pull v5: 4 blocks, 78,354 bytes (identical bytes: true)</text>
+<rect x="20" y="930" width="860" height="440" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="958" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">4. De-duplication by SHA-256 (dedup.json)</text>
+<text x="40" y="991" font-size="16" fill="#1f2937" xml:space="preserve">ana uploads report.pdf (v1)</text>
+<rect x="520" y="976" width="196.1" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="726.1" y="990" font-size="15" fill="#4b5563" xml:space="preserve">96 KiB</text>
+<text x="40" y="1013" font-size="14" fill="#4b5563" xml:space="preserve">sent 98,304 B</text>
+<text x="40" y="1049" font-size="16" fill="#1f2937" xml:space="preserve">ana saves v2 (10 bytes changed)</text>
+<rect x="520" y="1034" width="222.8" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="752.8" y="1048" font-size="15" fill="#4b5563" xml:space="preserve">109 KiB</text>
+<text x="40" y="1071" font-size="14" fill="#4b5563" xml:space="preserve">sent 13,432 B</text>
+<text x="40" y="1107" font-size="16" fill="#1f2937" xml:space="preserve">ana saves v3 (v1 plus 5,000 bytes)</text>
+<rect x="520" y="1092" width="250" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="780" y="1106" font-size="15" fill="#4b5563" xml:space="preserve">122 KiB</text>
+<text x="40" y="1129" font-size="14" fill="#4b5563" xml:space="preserve">sent 13,617 B</text>
+<text x="40" y="1165" font-size="16" fill="#1f2937" xml:space="preserve">ana uploads the same bytes as a second file</text>
+<rect x="520" y="1150" width="250" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="780" y="1164" font-size="15" fill="#4b5563" xml:space="preserve">122 KiB</text>
+<text x="40" y="1187" font-size="14" fill="#4b5563" xml:space="preserve">sent 0 B</text>
+<text x="40" y="1223" font-size="16" fill="#1f2937" xml:space="preserve">bob uploads the same bytes</text>
+<rect x="520" y="1208" width="250" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="780" y="1222" font-size="15" fill="#4b5563" xml:space="preserve">122 KiB</text>
+<text x="40" y="1245" font-size="14" fill="#4b5563" xml:space="preserve">sent 98,304 B, 13 dup</text>
+<text x="40" y="1285" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">496,520 logical bytes stored in 125,353: 74.8% saved. The first block is</text>
+<text x="40" y="1309" font-size="16" fill="#4b5563" xml:space="preserve">referenced 5 times. Bob's upload still crosses the network: the server never tells</text>
+<text x="40" y="1331" font-size="16" fill="#4b5563" xml:space="preserve">one user which blocks another user has.</text>
+<rect x="900" y="930" width="880" height="440" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="918" y="958" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">5. Concurrent edits: a conflicted copy, never a lost update</text>
+<text x="920" y="983" font-size="16" fill="#4b5563" xml:space="preserve">(conflicts.json) agenda.txt, shared with bob (editor) and cara (viewer)</text>
+<rect x="920" y="1010" width="176" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1008" y="1032.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1 by ana, new file</text>
+<rect x="920" y="1072" width="211.9" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1025.9" y="1094.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2 by bob, based on v1</text>
+<polyline points="950,1044 950,1062" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="950,1072 943.5,1057.4 956.5,1057.4" fill="#646e7d"/>
+<rect x="920" y="1134" width="211.5" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1025.8" y="1156.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">v3 by ana, based on v2</text>
+<polyline points="950,1106 950,1124" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="950,1134 943.5,1119.4 956.5,1119.4" fill="#646e7d"/>
+<rect x="1300" y="1072" width="372.5" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1486.3" y="1094" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">agenda (ana's conflicted copy 2026-03-02).txt</text>
+<polyline points="1300,1089 1250,1089 1250,1027 1106,1027" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1096,1027 1110.6,1020.5 1110.6,1033.5" fill="#646e7d"/>
+<text x="1300" y="1130" font-size="15" fill="#4b5563" xml:space="preserve">ana's save from v1 arrived after bob's v2:</text>
+<text x="1300" y="1152" font-size="15" fill="#4b5563" xml:space="preserve">status 'conflict', head is still bob's</text>
+<text x="1300" y="1190" font-size="15" fill="#4b5563" xml:space="preserve">ana pulls v2, saves again: 'saved' as v3</text>
+<text x="920" y="1235" font-size="16" fill="#dc2626" xml:space="preserve">cara (viewer) tries to save: 403 viewers cannot save new versions</text>
+<text x="920" y="1265" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">cara can read both files:</text>
+<text x="940" y="1292" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">agenda.txt (viewer)</text>
+<text x="940" y="1316" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">agenda (ana's conflicted copy 2026-03-02).txt (viewer)</text>
+<rect x="20" y="1386" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1416" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1399" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">unchanged block / stored</text>
+<rect x="440.9" y="1399" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="482.9" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">changed block / refused</text>
+<rect x="729.2" y="1399" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="771.2" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">fixed-size</text>
+<rect x="886.6" y="1399" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="928.6" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">version / delta bytes</text>
+<rect x="1142.9" y="1399" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1184.9" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">conflicted copy</text>
+<polyline points="1351.7,1410 1387.7,1410" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1397.7,1410 1383.1,1416.5 1383.1,1403.5" fill="#646e7d"/>
+<text x="1409.7" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">next version</text>
+<polyline points="1551.3,1410 1587.3,1410" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1597.3,1410 1582.7,1416.5 1582.7,1403.5" fill="#646e7d"/>
+<text x="1609.3" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">kept aside</text>
+</svg>

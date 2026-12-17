@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="920" viewBox="0 0 1800 920" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="File storage: blocks, versions, delta sync">
+<title>File storage: blocks, versions, delta sync</title>
+<rect x="0" y="0" width="1800" height="920" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">File storage: blocks, versions, delta sync</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">file-storage/ (Node.js, zero dependencies). Clients send hashes first and bytes only for blocks the server is missing; metadata and blocks live apart.</text>
+<rect x="50" y="190" width="250" height="160" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="175" y="237" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Desktop client</text>
+<text x="175" y="265" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">sync.js: chunk (CDC),</text>
+<text x="175" y="292" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">SHA-256 each block,</text>
+<text x="175" y="319" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">local block cache</text>
+<rect x="50" y="520" width="250" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="175" y="560.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Browser / script</text>
+<text x="175" y="588.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">simple upload:</text>
+<text x="175" y="615.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">the whole file</text>
+<rect x="370" y="150" width="960" height="650" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="388" y="178" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">File service (service.js)</text>
+<rect x="400" y="200" width="400" height="150" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="600" y="242" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node:http handler</text>
+<text x="600" y="270" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">1. POST /blocks/missing</text>
+<text x="600" y="297" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">2. PUT /blocks/:hash (missing)</text>
+<text x="600" y="324" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">3. POST /files/:id/versions</text>
+<rect x="400" y="500" width="400" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="600" y="540.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">chunking.js</text>
+<text x="600" y="568.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">fixed or content-defined</text>
+<text x="600" y="595.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">(rolling hash) blocks</text>
+<rect x="880" y="200" width="420" height="180" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1090" y="257" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">FileService (files.js)</text>
+<text x="1090" y="285" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">files, versions (block lists),</text>
+<text x="1090" y="312" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">baseVersion check -&gt;</text>
+<text x="1090" y="339" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">conflicted copy, viewer / editor</text>
+<rect x="880" y="500" width="420" height="160" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1090" y="547" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">BlockStore</text>
+<text x="1090" y="575" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">blockstore.js: name = SHA-256,</text>
+<text x="1090" y="602" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">stored once, refcounted,</text>
+<text x="1090" y="629" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">garbage-collected</text>
+<text x="400" y="716" font-size="17" fill="#4b5563" xml:space="preserve">The server re-hashes every block it receives and only lets a user reference blocks they</text>
+<text x="400" y="742" font-size="17" fill="#4b5563" xml:space="preserve">uploaded or can already read (de-duplication must not leak other users' files).</text>
+<rect x="1400" y="200" width="370" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1585" y="240.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Metadata database</text>
+<text x="1585" y="268.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">sharded SQL: files, versions,</text>
+<text x="1585" y="295.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">ACLs, block lists</text>
+<rect x="1400" y="380" width="370" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1585" y="420.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Object storage</text>
+<text x="1585" y="448.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">blocks by hash, replicated</text>
+<text x="1585" y="475.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">or erasure-coded</text>
+<rect x="1400" y="560" width="370" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1585" y="600.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Change notifications</text>
+<text x="1585" y="628.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">long poll / push: 'file f1</text>
+<text x="1585" y="655.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">has version 3'</text>
+<polyline points="300,230 390,230" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="400,230 385.4,236.5 385.4,223.5" fill="#646e7d"/>
+<rect x="323.3" y="199" width="23.5" height="26" rx="6" fill="#ffffff"/>
+<text x="335" y="218" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">1</text>
+<polyline points="300,275 390,275" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="400,275 385.4,281.5 385.4,268.5" fill="#646e7d"/>
+<rect x="323.3" y="244" width="23.5" height="26" rx="6" fill="#ffffff"/>
+<text x="335" y="263" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">2</text>
+<polyline points="300,320 390,320" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="400,320 385.4,326.5 385.4,313.5" fill="#646e7d"/>
+<rect x="323.3" y="289" width="23.5" height="26" rx="6" fill="#ffffff"/>
+<text x="335" y="308" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">3</text>
+<polyline points="300,580 390,580" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="400,580 385.4,586.5 385.4,573.5" fill="#646e7d"/>
+<rect x="304.2" y="549" width="61.6" height="26" rx="6" fill="#ffffff"/>
+<text x="335" y="568" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">bytes</text>
+<polyline points="800,270 870,270" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="880,270 865.4,276.5 865.4,263.5" fill="#646e7d"/>
+<polyline points="800,560 870,560" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="880,560 865.4,566.5 865.4,553.5" fill="#646e7d"/>
+<rect x="794.7" y="527" width="90.6" height="26" rx="6" fill="#ffffff"/>
+<text x="840" y="546" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">putBlock</text>
+<polyline points="1090,380 1090,490" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1090,500 1083.5,485.4 1096.5,485.4" fill="#646e7d"/>
+<rect x="1028.7" y="427" width="122.6" height="26" rx="6" fill="#ffffff"/>
+<text x="1090" y="446" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">retain / read</text>
+<polyline points="1300,260 1390,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1400,260 1385.4,266.5 1385.4,253.5" fill="#646e7d"/>
+<polyline points="1300,580 1350,580 1350,440 1390,440" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1400,440 1385.4,446.5 1385.4,433.5" fill="#646e7d"/>
+<polyline points="1300,340 1365,340 1365,620 1390,620" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1400,620 1385.4,626.5 1385.4,613.5" fill="#646e7d"/>
+<polyline points="1585,680 1585,840 25,840 25,270 40,270" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="50,270 35.4,276.5 35.4,263.5" fill="#646e7d"/>
+<rect x="626.3" y="827.5" width="547.5" height="25" rx="6" fill="#ffffff"/>
+<text x="900" y="845.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">production: other devices learn about a new version and pull it</text>
+<rect x="20" y="856" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="886" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="869" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="886" font-size="18" fill="#4b5563" xml:space="preserve">metadata / API</text>
+<rect x="345.7" y="869" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="387.7" y="886" font-size="18" fill="#4b5563" xml:space="preserve">chunking</text>
+<rect x="500.1" y="869" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="542.1" y="886" font-size="18" fill="#4b5563" xml:space="preserve">block storage</text>
+<rect x="693.9" y="869" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="735.9" y="886" font-size="18" fill="#4b5563" xml:space="preserve">client / production only</text>
+<polyline points="973.3,880 1009.3,880" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1019.3,880 1004.7,886.5 1004.7,873.5" fill="#646e7d"/>
+<text x="1031.3" y="886" font-size="18" fill="#4b5563" xml:space="preserve">request</text>
+<polyline points="1129.8,880 1165.8,880" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1175.8,880 1161.1,886.5 1161.1,873.5" fill="#646e7d"/>
+<text x="1187.8" y="886" font-size="18" fill="#4b5563" xml:space="preserve">production-only path</text>
+</svg>

@@ -1,0 +1,379 @@
+{
+  "trace": [
+    6000,
+    6000,
+    6000,
+    6000,
+    6000,
+    6000,
+    6000,
+    6000,
+    1200,
+    1200,
+    1200,
+    1200,
+    1200,
+    1200,
+    1200,
+    1200,
+    300,
+    300,
+    300,
+    4000,
+    4000,
+    4000,
+    4000,
+    4000,
+    4000,
+    4000,
+    4000,
+    4000,
+    4000,
+    4000
+  ],
+  "bandwidths": {
+    "240p": 733104,
+    "360p": 1288486,
+    "480p": 2121560,
+    "720p": 4065398,
+    "1080p": 7120000
+  },
+  "adaptive": {
+    "steps": [
+      {
+        "segment": 0,
+        "rendition": "240p",
+        "estimateKbps": null,
+        "throughputKbps": 6000,
+        "downloadMs": 379,
+        "bufferBeforeMs": 0,
+        "bufferAfterMs": 4000,
+        "stallMs": 0
+      },
+      {
+        "segment": 1,
+        "rendition": "240p",
+        "estimateKbps": 6006,
+        "throughputKbps": 6000,
+        "downloadMs": 421,
+        "bufferBeforeMs": 4000,
+        "bufferAfterMs": 7579,
+        "stallMs": 0
+      },
+      {
+        "segment": 2,
+        "rendition": "240p",
+        "estimateKbps": 5999,
+        "throughputKbps": 6000,
+        "downloadMs": 283,
+        "bufferBeforeMs": 7579,
+        "bufferAfterMs": 11296,
+        "stallMs": 0
+      },
+      {
+        "segment": 3,
+        "rendition": "360p",
+        "estimateKbps": 6004,
+        "throughputKbps": 6000,
+        "downloadMs": 569,
+        "bufferBeforeMs": 11296,
+        "bufferAfterMs": 14727,
+        "stallMs": 0
+      },
+      {
+        "segment": 4,
+        "rendition": "480p",
+        "estimateKbps": 6002,
+        "throughputKbps": 6000,
+        "downloadMs": 1414,
+        "bufferBeforeMs": 14727,
+        "bufferAfterMs": 17313,
+        "stallMs": 0
+      },
+      {
+        "segment": 5,
+        "rendition": "720p",
+        "estimateKbps": 6002,
+        "throughputKbps": 6000,
+        "downloadMs": 1780,
+        "bufferBeforeMs": 17313,
+        "bufferAfterMs": 19533,
+        "stallMs": 0
+      },
+      {
+        "segment": 6,
+        "rendition": "720p",
+        "estimateKbps": 6001,
+        "throughputKbps": 6000,
+        "downloadMs": 1573,
+        "bufferBeforeMs": 19533,
+        "bufferAfterMs": 21960,
+        "stallMs": 0
+      },
+      {
+        "segment": 7,
+        "rendition": "720p",
+        "estimateKbps": 6000,
+        "throughputKbps": 6000,
+        "downloadMs": 1254,
+        "bufferBeforeMs": 21960,
+        "bufferAfterMs": 24706,
+        "stallMs": 0
+      },
+      {
+        "segment": 8,
+        "rendition": "720p",
+        "estimateKbps": 6001,
+        "throughputKbps": 1200,
+        "downloadMs": 6563,
+        "bufferBeforeMs": 24706,
+        "bufferAfterMs": 22143,
+        "stallMs": 0
+      },
+      {
+        "segment": 9,
+        "rendition": "480p",
+        "estimateKbps": 3600,
+        "throughputKbps": 1200,
+        "downloadMs": 4163,
+        "bufferBeforeMs": 22143,
+        "bufferAfterMs": 21980,
+        "stallMs": 0
+      },
+      {
+        "segment": 10,
+        "rendition": "360p",
+        "estimateKbps": 2400,
+        "throughputKbps": 1200,
+        "downloadMs": 3782,
+        "bufferBeforeMs": 21980,
+        "bufferAfterMs": 22198,
+        "stallMs": 0
+      },
+      {
+        "segment": 11,
+        "rendition": "360p",
+        "estimateKbps": 1800,
+        "throughputKbps": 1200,
+        "downloadMs": 4197,
+        "bufferBeforeMs": 22198,
+        "bufferAfterMs": 22001,
+        "stallMs": 0
+      },
+      {
+        "segment": 12,
+        "rendition": "240p",
+        "estimateKbps": 1500,
+        "throughputKbps": 1200,
+        "downloadMs": 1297,
+        "bufferBeforeMs": 22001,
+        "bufferAfterMs": 24704,
+        "stallMs": 0
+      },
+      {
+        "segment": 13,
+        "rendition": "240p",
+        "estimateKbps": 1350,
+        "throughputKbps": 1200,
+        "downloadMs": 1117,
+        "bufferBeforeMs": 24704,
+        "bufferAfterMs": 27587,
+        "stallMs": 0
+      },
+      {
+        "segment": 14,
+        "rendition": "240p",
+        "estimateKbps": 1275,
+        "throughputKbps": 1200,
+        "downloadMs": 1617,
+        "bufferBeforeMs": 26000,
+        "bufferAfterMs": 28383,
+        "stallMs": 0
+      },
+      {
+        "segment": 15,
+        "rendition": "240p",
+        "estimateKbps": 1237,
+        "throughputKbps": 1200,
+        "downloadMs": 1680,
+        "bufferBeforeMs": 26000,
+        "bufferAfterMs": 28320,
+        "stallMs": 0
+      },
+      {
+        "segment": 16,
+        "rendition": "240p",
+        "estimateKbps": 1219,
+        "throughputKbps": 300,
+        "downloadMs": 7468,
+        "bufferBeforeMs": 26000,
+        "bufferAfterMs": 22532,
+        "stallMs": 0
+      },
+      {
+        "segment": 17,
+        "rendition": "240p",
+        "estimateKbps": 759,
+        "throughputKbps": 300,
+        "downloadMs": 6315,
+        "bufferBeforeMs": 22532,
+        "bufferAfterMs": 20217,
+        "stallMs": 0
+      },
+      {
+        "segment": 18,
+        "rendition": "240p",
+        "estimateKbps": 530,
+        "throughputKbps": 300,
+        "downloadMs": 8586,
+        "bufferBeforeMs": 20217,
+        "bufferAfterMs": 15631,
+        "stallMs": 0
+      },
+      {
+        "segment": 19,
+        "rendition": "240p",
+        "estimateKbps": 415,
+        "throughputKbps": 4000,
+        "downloadMs": 482,
+        "bufferBeforeMs": 15631,
+        "bufferAfterMs": 19149,
+        "stallMs": 0
+      },
+      {
+        "segment": 20,
+        "rendition": "360p",
+        "estimateKbps": 2206,
+        "throughputKbps": 4000,
+        "downloadMs": 820,
+        "bufferBeforeMs": 19149,
+        "bufferAfterMs": 22329,
+        "stallMs": 0
+      },
+      {
+        "segment": 21,
+        "rendition": "480p",
+        "estimateKbps": 2755,
+        "throughputKbps": 4000,
+        "downloadMs": 1107,
+        "bufferBeforeMs": 22329,
+        "bufferAfterMs": 25222,
+        "stallMs": 0
+      },
+      {
+        "segment": 22,
+        "rendition": "480p",
+        "estimateKbps": 2879,
+        "throughputKbps": 4000,
+        "downloadMs": 2050,
+        "bufferBeforeMs": 25222,
+        "bufferAfterMs": 27172,
+        "stallMs": 0
+      },
+      {
+        "segment": 23,
+        "rendition": "480p",
+        "estimateKbps": 2991,
+        "throughputKbps": 4000,
+        "downloadMs": 1837,
+        "bufferBeforeMs": 26000,
+        "bufferAfterMs": 28163,
+        "stallMs": 0
+      },
+      {
+        "segment": 24,
+        "rendition": "480p",
+        "estimateKbps": 3092,
+        "throughputKbps": 4000,
+        "downloadMs": 1907,
+        "bufferBeforeMs": 26000,
+        "bufferAfterMs": 28093,
+        "stallMs": 0
+      },
+      {
+        "segment": 25,
+        "rendition": "480p",
+        "estimateKbps": 3183,
+        "throughputKbps": 4000,
+        "downloadMs": 2113,
+        "bufferBeforeMs": 26000,
+        "bufferAfterMs": 27887,
+        "stallMs": 0
+      },
+      {
+        "segment": 26,
+        "rendition": "480p",
+        "estimateKbps": 3265,
+        "throughputKbps": 4000,
+        "downloadMs": 1731,
+        "bufferBeforeMs": 26000,
+        "bufferAfterMs": 28269,
+        "stallMs": 0
+      },
+      {
+        "segment": 27,
+        "rendition": "480p",
+        "estimateKbps": 3338,
+        "throughputKbps": 4000,
+        "downloadMs": 1065,
+        "bufferBeforeMs": 26000,
+        "bufferAfterMs": 28935,
+        "stallMs": 0
+      },
+      {
+        "segment": 28,
+        "rendition": "480p",
+        "estimateKbps": 3404,
+        "throughputKbps": 4000,
+        "downloadMs": 1953,
+        "bufferBeforeMs": 26000,
+        "bufferAfterMs": 28047,
+        "stallMs": 0
+      },
+      {
+        "segment": 29,
+        "rendition": "480p",
+        "estimateKbps": 3464,
+        "throughputKbps": 4000,
+        "downloadMs": 1494,
+        "bufferBeforeMs": 26000,
+        "bufferAfterMs": 28506,
+        "stallMs": 0
+      }
+    ],
+    "totals": {
+      "segments": 30,
+      "startupMs": 379,
+      "stallMs": 0,
+      "switches": 8,
+      "averageKbps": 1236,
+      "renditionCounts": {
+        "240p": 11,
+        "360p": 4,
+        "480p": 11,
+        "720p": 4,
+        "1080p": 0
+      }
+    }
+  },
+  "fixedLowest": {
+    "segments": 30,
+    "startupMs": 379,
+    "stallMs": 0,
+    "switches": 0,
+    "averageKbps": 528,
+    "renditionCounts": {
+      "240p": 30
+    }
+  },
+  "fixedHighest": {
+    "segments": 30,
+    "startupMs": 3684,
+    "stallMs": 309467,
+    "switches": 0,
+    "averageKbps": 5131,
+    "renditionCounts": {
+      "1080p": 30
+    }
+  }
+}

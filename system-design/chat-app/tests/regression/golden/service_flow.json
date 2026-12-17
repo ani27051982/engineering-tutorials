@@ -1,0 +1,47 @@
+{
+  "anaPhone": [
+    "presence bob online",
+    "message #1 seq 1 from ana",
+    "receipt bob delivered 1 read 0",
+    "message #2 seq 2 from bob",
+    "receipt bob delivered 1 read 1",
+    "presence bob offline"
+  ],
+  "bobPhone": [
+    "message #1 seq 1 from ana",
+    "receipt ana delivered 2 read 0",
+    "message #2 seq 2 from bob"
+  ],
+  "bobLaptop": [
+    "message #2 seq 2 from bob",
+    "presence ana offline"
+  ],
+  "reconnect": {
+    "replayed": 1,
+    "resync": false
+  },
+  "wentOffline": [
+    "ana",
+    "bob"
+  ],
+  "receipt1": {
+    "seq": 1,
+    "status": "read",
+    "recipients": [
+      {
+        "user": "bob",
+        "status": "read"
+      }
+    ]
+  },
+  "receipt2": {
+    "seq": 2,
+    "status": "delivered",
+    "recipients": [
+      {
+        "user": "ana",
+        "status": "delivered"
+      }
+    ]
+  }
+}

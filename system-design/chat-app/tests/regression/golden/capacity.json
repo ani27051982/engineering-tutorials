@@ -1,0 +1,11 @@
+{
+  "messagesPerDay": 4000000000,
+  "messagesPerSecond": 46296,
+  "peakMessagesPerSecond": 138889,
+  "peakInboxWritesPerSecond": 416667,
+  "storageGBPerDay": 1200,
+  "storageTBRetained": 438,
+  "concurrentConnections": 30000000,
+  "connectionServers": 300,
+  "heartbeatsPerSecond": 3000000
+}

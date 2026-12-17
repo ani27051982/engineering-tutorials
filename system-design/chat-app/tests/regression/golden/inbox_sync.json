@@ -1,0 +1,196 @@
+{
+  "latest": 7,
+  "steps": [
+    {
+      "device": "phone",
+      "action": "sync limit 3",
+      "entries": [
+        [
+          1,
+          "dm:ana:bob",
+          1,
+          "ana"
+        ],
+        [
+          2,
+          "g1",
+          1,
+          "cara"
+        ],
+        [
+          3,
+          "dm:ana:bob",
+          2,
+          "ana"
+        ]
+      ],
+      "nextCursor": 3,
+      "hasMore": true,
+      "cursor": 0
+    },
+    {
+      "device": "phone",
+      "action": "ack 3",
+      "cursor": 3
+    },
+    {
+      "device": "phone",
+      "action": "sync limit 3",
+      "entries": [
+        [
+          4,
+          "g1",
+          2,
+          "dan"
+        ],
+        [
+          5,
+          "dm:ana:bob",
+          3,
+          "bob"
+        ],
+        [
+          6,
+          "g1",
+          3,
+          "cara"
+        ]
+      ],
+      "nextCursor": 6,
+      "hasMore": true,
+      "cursor": 3
+    },
+    {
+      "device": "phone",
+      "action": "ack 6",
+      "cursor": 6
+    },
+    {
+      "device": "phone",
+      "action": "late ack 2 (ignored)",
+      "cursor": 6
+    },
+    {
+      "device": "phone",
+      "action": "sync limit 3",
+      "entries": [
+        [
+          7,
+          "dm:ana:bob",
+          4,
+          "ana"
+        ]
+      ],
+      "nextCursor": 7,
+      "hasMore": false,
+      "cursor": 6
+    },
+    {
+      "device": "phone",
+      "action": "ack 7",
+      "cursor": 7
+    },
+    {
+      "device": "laptop",
+      "action": "sync limit 100",
+      "entries": [
+        [
+          1,
+          "dm:ana:bob",
+          1,
+          "ana"
+        ],
+        [
+          2,
+          "g1",
+          1,
+          "cara"
+        ],
+        [
+          3,
+          "dm:ana:bob",
+          2,
+          "ana"
+        ],
+        [
+          4,
+          "g1",
+          2,
+          "dan"
+        ],
+        [
+          5,
+          "dm:ana:bob",
+          3,
+          "bob"
+        ],
+        [
+          6,
+          "g1",
+          3,
+          "cara"
+        ],
+        [
+          7,
+          "dm:ana:bob",
+          4,
+          "ana"
+        ]
+      ],
+      "nextCursor": 7,
+      "hasMore": false,
+      "cursor": 0
+    },
+    {
+      "device": "laptop",
+      "action": "crash before ack, sync again",
+      "entries": [
+        [
+          1,
+          "dm:ana:bob",
+          1,
+          "ana"
+        ],
+        [
+          2,
+          "g1",
+          1,
+          "cara"
+        ],
+        [
+          3,
+          "dm:ana:bob",
+          2,
+          "ana"
+        ],
+        [
+          4,
+          "g1",
+          2,
+          "dan"
+        ],
+        [
+          5,
+          "dm:ana:bob",
+          3,
+          "bob"
+        ],
+        [
+          6,
+          "g1",
+          3,
+          "cara"
+        ],
+        [
+          7,
+          "dm:ana:bob",
+          4,
+          "ana"
+        ]
+      ],
+      "nextCursor": 7,
+      "hasMore": false,
+      "cursor": 0
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "steps": [
+    {
+      "step": "ana uploads report.pdf (v1)",
+      "uploadedBytes": 98304,
+      "storedBlocks": 13,
+      "storedBytes": 98304,
+      "duplicatePuts": 0
+    },
+    {
+      "step": "ana saves v2 (10 bytes changed)",
+      "uploadedBytes": 13432,
+      "storedBlocks": 14,
+      "storedBytes": 111736,
+      "duplicatePuts": 0
+    },
+    {
+      "step": "ana saves v3 (v1 plus 5,000 bytes)",
+      "uploadedBytes": 13617,
+      "storedBlocks": 15,
+      "storedBytes": 125353,
+      "duplicatePuts": 0
+    },
+    {
+      "step": "ana uploads the same bytes as a second file",
+      "uploadedBytes": 0,
+      "storedBlocks": 15,
+      "storedBytes": 125353,
+      "duplicatePuts": 0
+    },
+    {
+      "step": "bob uploads the same bytes",
+      "uploadedBytes": 98304,
+      "storedBlocks": 15,
+      "storedBytes": 125353,
+      "duplicatePuts": 13
+    }
+  ],
+  "logicalBytes": 496520,
+  "storedBytes": 125353,
+  "savedPct": 74.8,
+  "refsOfFirstBlock": 5
+}

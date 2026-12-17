@@ -1,0 +1,79 @@
+{
+  "timeoutMs": 30000,
+  "rows": [
+    {
+      "t": 0,
+      "action": "heartbeat phone",
+      "online": true,
+      "devices": 1,
+      "lastSeen": "2026-03-02T09:00:00.000Z",
+      "wentOffline": []
+    },
+    {
+      "t": 10000,
+      "action": "heartbeat laptop",
+      "online": true,
+      "devices": 2,
+      "lastSeen": "2026-03-02T09:00:10.000Z",
+      "wentOffline": []
+    },
+    {
+      "t": 25000,
+      "action": "heartbeat phone",
+      "online": true,
+      "devices": 2,
+      "lastSeen": "2026-03-02T09:00:25.000Z",
+      "wentOffline": []
+    },
+    {
+      "t": 35000,
+      "action": "sweep",
+      "online": true,
+      "devices": 2,
+      "lastSeen": "2026-03-02T09:00:25.000Z",
+      "wentOffline": []
+    },
+    {
+      "t": 40000,
+      "action": "sweep",
+      "online": true,
+      "devices": 1,
+      "lastSeen": "2026-03-02T09:00:25.000Z",
+      "wentOffline": []
+    },
+    {
+      "t": 54999,
+      "action": "sweep",
+      "online": true,
+      "devices": 1,
+      "lastSeen": "2026-03-02T09:00:25.000Z",
+      "wentOffline": []
+    },
+    {
+      "t": 55000,
+      "action": "sweep",
+      "online": false,
+      "devices": 0,
+      "lastSeen": "2026-03-02T09:00:25.000Z",
+      "wentOffline": [
+        "ana"
+      ]
+    },
+    {
+      "t": 70000,
+      "action": "heartbeat laptop",
+      "online": true,
+      "devices": 1,
+      "lastSeen": "2026-03-02T09:01:10.000Z",
+      "wentOffline": []
+    },
+    {
+      "t": 75000,
+      "action": "disconnect laptop",
+      "online": false,
+      "devices": 0,
+      "lastSeen": "2026-03-02T09:01:10.000Z",
+      "wentOffline": []
+    }
+  ]
+}

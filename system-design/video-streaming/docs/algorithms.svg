@@ -1,0 +1,264 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1460" viewBox="0 0 1800 1460" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Video streaming: ladder, playlists, adaptive bitrate, CDN">
+<title>Video streaming: ladder, playlists, adaptive bitrate, CDN</title>
+<rect x="0" y="0" width="1800" height="1460" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Video streaming: ladder, playlists, adaptive bitrate, CDN</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Read from video-streaming/tests/regression/golden/ (seeded segment sizes, scripted network trace, seeded request mix).</text>
+<rect x="20" y="140" width="940" height="380" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">1. Renditions ladder: never upscale (ladder.json)</text>
+<text x="40" y="208" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">source 3840x2160</text>
+<rect x="270" y="186" width="109.6" height="34" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="324.8" y="208.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">240p 528k</text>
+<rect x="389.6" y="186" width="109.6" height="34" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="444.5" y="208.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">360p 928k</text>
+<rect x="509.3" y="186" width="119.8" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="569.2" y="208.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">480p 1528k</text>
+<rect x="639.1" y="186" width="119.8" height="34" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="699" y="208.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">720p 2928k</text>
+<rect x="768.9" y="186" width="130" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="833.9" y="208.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">1080p 5128k</text>
+<text x="40" y="264" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">source 1920x1080</text>
+<rect x="270" y="242" width="109.6" height="34" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="324.8" y="264.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">240p 528k</text>
+<rect x="389.6" y="242" width="109.6" height="34" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="444.5" y="264.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">360p 928k</text>
+<rect x="509.3" y="242" width="119.8" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="569.2" y="264.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">480p 1528k</text>
+<rect x="639.1" y="242" width="119.8" height="34" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="699" y="264.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">720p 2928k</text>
+<rect x="768.9" y="242" width="130" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="833.9" y="264.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">1080p 5128k</text>
+<text x="40" y="320" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">source 1280x720</text>
+<rect x="270" y="298" width="109.6" height="34" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="324.8" y="320.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">240p 528k</text>
+<rect x="389.6" y="298" width="109.6" height="34" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="444.5" y="320.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">360p 928k</text>
+<rect x="509.3" y="298" width="119.8" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="569.2" y="320.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">480p 1528k</text>
+<rect x="639.1" y="298" width="119.8" height="34" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="699" y="320.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">720p 2928k</text>
+<rect x="768.9" y="298" width="147.8" height="34" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="842.8" y="320.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">1080p: skipped</text>
+<text x="40" y="376" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">source 1920x800</text>
+<rect x="270" y="354" width="109.6" height="34" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="324.8" y="376.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">240p 528k</text>
+<rect x="389.6" y="354" width="109.6" height="34" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="444.5" y="376.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">360p 928k</text>
+<rect x="509.3" y="354" width="119.8" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="569.2" y="376.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">480p 1528k</text>
+<rect x="639.1" y="354" width="119.8" height="34" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="699" y="376.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">720p 2928k</text>
+<rect x="768.9" y="354" width="147.8" height="34" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="842.8" y="376.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">1080p: skipped</text>
+<text x="40" y="429" font-size="16" fill="#4b5563" xml:space="preserve">Bitrates include 128 kbps of audio. A 720p source gets no 1080p rung (it would</text>
+<text x="40" y="451" font-size="16" fill="#4b5563" xml:space="preserve">only be blurrier and bigger); widths stay even for H.264 4:2:0 chroma.</text>
+<rect x="980" y="140" width="800" height="380" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="998" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">2. HLS media playlist, 240p of a 10 s video (playlists.json)</text>
+<text x="1000" y="201" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">#EXTM3U</text>
+<text x="1000" y="225" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">#EXT-X-VERSION:3</text>
+<text x="1000" y="249" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">#EXT-X-TARGETDURATION:4</text>
+<text x="1000" y="273" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">#EXT-X-MEDIA-SEQUENCE:0</text>
+<text x="1000" y="297" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">#EXT-X-PLAYLIST-TYPE:VOD</text>
+<text x="1000" y="321" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">#EXTINF:4.000,</text>
+<text x="1000" y="345" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">segment-0.ts</text>
+<text x="1000" y="369" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">#EXTINF:4.000,</text>
+<text x="1000" y="393" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">segment-1.ts</text>
+<text x="1000" y="417" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">#EXTINF:2.000,</text>
+<text x="1000" y="441" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">segment-2.ts</text>
+<text x="1000" y="465" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">#EXT-X-ENDLIST</text>
+<text x="1440" y="201" font-size="16" fill="#4b5563" xml:space="preserve">10 s cut every 4 s,</text>
+<text x="1440" y="223" font-size="16" fill="#4b5563" xml:space="preserve">on 2 s keyframes:</text>
+<rect x="1440" y="244" width="128" height="46" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1504" y="272" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0: 4 s</text>
+<rect x="1568" y="244" width="128" height="46" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1632" y="272" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1: 4 s</text>
+<rect x="1696" y="244" width="64" height="46" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1728" y="272" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">2: 2 s</text>
+<text x="1440" y="321" font-size="16" fill="#4b5563" xml:space="preserve">TARGETDURATION is the</text>
+<text x="1440" y="343" font-size="16" fill="#4b5563" xml:space="preserve">longest segment, rounded up.</text>
+<text x="1440" y="387" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Master BANDWIDTH = peak:</text>
+<text x="1440" y="413" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">240p: 631 kbps</text>
+<text x="1440" y="437" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">360p: 1,109 kbps</text>
+<text x="1440" y="461" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">480p: 1,825 kbps</text>
+<text x="1440" y="485" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">720p: 3,498 kbps</text>
+<rect x="20" y="550" width="1760" height="510" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="578" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Adaptive bitrate over a scripted network trace (abr.json)</text>
+<polyline points="200,820 1660,820" fill="none" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="185" y="824" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<polyline points="200,776 1660,776" fill="none" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="185" y="780" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">1,500</text>
+<polyline points="200,732 1660,732" fill="none" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="185" y="736" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">3,000</text>
+<polyline points="200,688 1660,688" fill="none" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="185" y="692" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">4,500</text>
+<polyline points="200,644 1660,644" fill="none" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="185" y="648" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">6,000</text>
+<polyline points="200,600 1660,600" fill="none" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="185" y="604" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">7,500</text>
+<text x="40" y="616" font-size="17" fill="#4b5563" xml:space="preserve">kbps</text>
+<rect x="204" y="798.5" width="40.7" height="21.5" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="252.7" y="798.5" width="40.7" height="21.5" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="301.3" y="798.5" width="40.7" height="21.5" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="350" y="782.2" width="40.7" height="37.8" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<rect x="398.7" y="757.8" width="40.7" height="62.2" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="447.3" y="700.7" width="40.7" height="119.3" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<rect x="496" y="700.7" width="40.7" height="119.3" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<rect x="544.7" y="700.7" width="40.7" height="119.3" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<rect x="593.3" y="700.7" width="40.7" height="119.3" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<rect x="642" y="757.8" width="40.7" height="62.2" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="690.7" y="782.2" width="40.7" height="37.8" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<rect x="739.3" y="782.2" width="40.7" height="37.8" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<rect x="788" y="798.5" width="40.7" height="21.5" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="836.7" y="798.5" width="40.7" height="21.5" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="885.3" y="798.5" width="40.7" height="21.5" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="934" y="798.5" width="40.7" height="21.5" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="982.7" y="798.5" width="40.7" height="21.5" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="1031.3" y="798.5" width="40.7" height="21.5" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="1080" y="798.5" width="40.7" height="21.5" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="1128.7" y="798.5" width="40.7" height="21.5" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="1177.3" y="782.2" width="40.7" height="37.8" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<rect x="1226" y="757.8" width="40.7" height="62.2" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="1274.7" y="757.8" width="40.7" height="62.2" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="1323.3" y="757.8" width="40.7" height="62.2" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="1372" y="757.8" width="40.7" height="62.2" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="1420.7" y="757.8" width="40.7" height="62.2" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="1469.3" y="757.8" width="40.7" height="62.2" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="1518" y="757.8" width="40.7" height="62.2" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="1566.7" y="757.8" width="40.7" height="62.2" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="1615.3" y="757.8" width="40.7" height="62.2" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<polyline points="200,644 248.7,644 248.7,644 297.3,644 297.3,644 346,644 346,644 394.7,644 394.7,644 443.3,644 443.3,644 492,644 492,644 540.7,644 540.7,644 589.3,644 589.3,784.8 638,784.8 638,784.8 686.7,784.8 686.7,784.8 735.3,784.8 735.3,784.8 784,784.8 784,784.8 832.7,784.8 832.7,784.8 881.3,784.8 881.3,784.8 930,784.8 930,784.8 978.7,784.8 978.7,811.2 1027.3,811.2 1027.3,811.2 1076,811.2 1076,811.2 1124.7,811.2 1124.7,702.7 1173.3,702.7 1173.3,702.7 1222,702.7 1222,702.7 1270.7,702.7 1270.7,702.7 1319.3,702.7 1319.3,702.7 1368,702.7 1368,702.7 1416.7,702.7 1416.7,702.7 1465.3,702.7 1465.3,702.7 1514,702.7 1514,702.7 1562.7,702.7 1562.7,702.7 1611.3,702.7 1611.3,702.7 1660,702.7" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250.7,643.8 295.3,643.8" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="299.3,644 344,644" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="348,643.9 392.7,643.9" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="396.7,643.9 441.3,643.9" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="445.3,643.9 490,643.9" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="494,644 538.7,644" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="542.7,644 587.3,644" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="591.3,644 636,644" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="640,714.4 684.7,714.4" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="688.7,749.6 733.3,749.6" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="737.3,767.2 782,767.2" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="786,776 830.7,776" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="834.7,780.4 879.3,780.4" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="883.3,782.6 928,782.6" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="932,783.7 976.7,783.7" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="980.7,784.2 1025.3,784.2" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1029.3,797.7 1074,797.7" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1078,804.5 1122.7,804.5" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1126.7,807.8 1171.3,807.8" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1175.3,755.3 1220,755.3" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1224,739.2 1268.7,739.2" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1272.7,735.5 1317.3,735.5" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1321.3,732.3 1366,732.3" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1370,729.3 1414.7,729.3" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1418.7,726.6 1463.3,726.6" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1467.3,724.2 1512,724.2" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1516,722.1 1560.7,722.1" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1564.7,720.1 1609.3,720.1" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1613.3,718.4 1658,718.4" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<rect x="632" y="616" width="516.9" height="23" rx="6" fill="#ffffff"/>
+<text x="638" y="633" font-size="16" fill="#dc2626" xml:space="preserve">network drops to 1,200 kbps, then 300, then recovers to 4,000</text>
+<polyline points="200,990 1660,990" fill="none" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="185" y="994" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">0 s</text>
+<polyline points="200,950 1660,950" fill="none" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="185" y="954" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">10 s</text>
+<polyline points="200,910 1660,910" fill="none" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="185" y="914" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">20 s</text>
+<polyline points="200,870 1660,870" fill="none" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="185" y="874" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">30 s</text>
+<text x="40" y="886" font-size="17" fill="#4b5563" xml:space="preserve">buffer</text>
+<polyline points="248.7,974 297.3,959.7 346,944.8 394.7,931.1 443.3,920.7 492,911.9 540.7,902.2 589.3,891.2 638,901.4 686.7,902.1 735.3,901.2 784,902 832.7,891.2 881.3,879.7 930,876.5 978.7,876.7 1027.3,899.9 1076,909.1 1124.7,927.5 1173.3,913.4 1222,900.7 1270.7,889.1 1319.3,881.3 1368,877.3 1416.7,877.6 1465.3,878.5 1514,876.9 1562.7,874.3 1611.3,877.8 1660,876" fill="none" stroke="#0d9488" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="200" y="1015" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">seg 0</text>
+<text x="443.3" y="1015" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">seg 5</text>
+<text x="686.7" y="1015" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">seg 10</text>
+<text x="930" y="1015" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">seg 15</text>
+<text x="1173.3" y="1015" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">seg 20</text>
+<text x="1416.7" y="1015" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">seg 25</text>
+<text x="1660" y="1015" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">seg 30</text>
+<text x="40" y="1045" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">adaptive: 1,236 kbps avg, stalled 0.0 s</text>
+<text x="640" y="1045" font-size="16" fill="#4b5563" xml:space="preserve">always 240p: 528 kbps avg, stalled 0.0 s</text>
+<text x="1180" y="1045" font-size="16" fill="#dc2626" xml:space="preserve">always 1080p: 5,131 kbps avg, stalled 309.5 s</text>
+<rect x="20" y="1090" width="1080" height="290" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="1118" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">4. CDN: 6,000 segment requests, 4 PoPs (cdn.json)</text>
+<text x="40" y="1172" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">edges only</text>
+<rect x="220" y="1150" width="322" height="34" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="381" y="1172.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">edge 2,611</text>
+<rect x="542" y="1150" width="418" height="34" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="751" y="1172.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">origin 3,389</text>
+<text x="40" y="1211" font-size="16" fill="#4b5563" xml:space="preserve">origin requests 3,389 (4.9 GB); edge hit ratio 43.5%</text>
+<text x="40" y="1272" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">edges + shield</text>
+<rect x="220" y="1250" width="322" height="34" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="381" y="1272.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">edge 2,611</text>
+<rect x="542" y="1250" width="344.3" height="34" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="714.2" y="1272.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">shield 2,792</text>
+<rect x="886.4" y="1250" width="73.6" height="34" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="968" y="1272" font-size="16" fill="#1f2937" xml:space="preserve">origin 597</text>
+<text x="40" y="1311" font-size="16" fill="#4b5563" xml:space="preserve">origin requests 597 (0.87 GB); edge hit ratio 43.5%, shield hit ratio 82.4%</text>
+<rect x="1120" y="1090" width="660" height="290" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1138" y="1118" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">5. Range on a 1,000-byte segment (range.json)</text>
+<rect x="1140" y="1132" width="177.5" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1228.8" y="1151" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">Range: bytes=0-99</text>
+<rect x="1440" y="1132" width="55.3" height="28" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1467.7" y="1151" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">206</text>
+<polyline points="1317.5,1146 1430,1146" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1440,1146 1425.4,1152.5 1425.4,1139.5" fill="#646e7d"/>
+<text x="1505.3" y="1149" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">bytes 0-99/1000</text>
+<rect x="1140" y="1166" width="177.5" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1228.8" y="1185" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">Range: bytes=900-</text>
+<rect x="1440" y="1166" width="55.3" height="28" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1467.7" y="1185" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">206</text>
+<polyline points="1317.5,1180 1430,1180" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1440,1180 1425.4,1186.5 1425.4,1173.5" fill="#646e7d"/>
+<text x="1505.3" y="1183" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">bytes 900-999/1000</text>
+<rect x="1140" y="1200" width="177.5" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1228.8" y="1219" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">Range: bytes=-100</text>
+<rect x="1440" y="1200" width="55.3" height="28" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1467.7" y="1219" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">206</text>
+<polyline points="1317.5,1214 1430,1214" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1440,1214 1425.4,1220.5 1425.4,1207.5" fill="#646e7d"/>
+<text x="1505.3" y="1217" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">bytes 900-999/1000</text>
+<rect x="1140" y="1234" width="213.7" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1246.8" y="1253" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">Range: bytes=950-2000</text>
+<rect x="1440" y="1234" width="55.3" height="28" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1467.7" y="1253" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">206</text>
+<polyline points="1353.7,1248 1430,1248" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1440,1248 1425.4,1254.5 1425.4,1241.5" fill="#646e7d"/>
+<text x="1505.3" y="1251" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">bytes 950-999/1000</text>
+<rect x="1140" y="1268" width="186.6" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1233.3" y="1287" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">Range: bytes=-5000</text>
+<rect x="1440" y="1268" width="55.3" height="28" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1467.7" y="1287" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">206</text>
+<polyline points="1326.6,1282 1430,1282" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1440,1282 1425.4,1288.5 1425.4,1275.5" fill="#646e7d"/>
+<text x="1505.3" y="1285" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">bytes 0-999/1000</text>
+<rect x="1140" y="1302" width="186.6" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1233.3" y="1321" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">Range: bytes=1000-</text>
+<rect x="1440" y="1302" width="55.3" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1467.7" y="1321" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">416</text>
+<polyline points="1326.6,1316 1430,1316" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1440,1316 1425.4,1322.5 1425.4,1309.5" fill="#646e7d"/>
+<text x="1505.3" y="1319" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">bytes */1000</text>
+<rect x="1140" y="1336" width="159.5" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1219.7" y="1355" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">Range: bytes=-0</text>
+<rect x="1440" y="1336" width="55.3" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1467.7" y="1355" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">416</text>
+<polyline points="1299.5,1350 1430,1350" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1440,1350 1425.4,1356.5 1425.4,1343.5" fill="#646e7d"/>
+<text x="1505.3" y="1353" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">bytes */1000</text>
+<rect x="20" y="1396" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1426" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1409" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="1426" font-size="18" fill="#4b5563" xml:space="preserve">240p</text>
+<rect x="258.2" y="1409" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="300.2" y="1426" font-size="18" fill="#4b5563" xml:space="preserve">360p / 206</text>
+<rect x="427.9" y="1409" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="469.9" y="1426" font-size="18" fill="#4b5563" xml:space="preserve">480p / shield</text>
+<rect x="616.5" y="1409" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="658.5" y="1426" font-size="18" fill="#4b5563" xml:space="preserve">720p / edge</text>
+<rect x="796.7" y="1409" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="838.7" y="1426" font-size="18" fill="#4b5563" xml:space="preserve">1080p</text>
+<rect x="926" y="1409" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="968" y="1426" font-size="18" fill="#4b5563" xml:space="preserve">throughput / origin / 416</text>
+<polyline points="1219.2,1420 1255.2,1420" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1265.2,1420 1250.6,1426.5 1250.6,1413.5" fill="#646e7d"/>
+<text x="1277.2" y="1426" font-size="18" fill="#4b5563" xml:space="preserve">estimate</text>
+</svg>

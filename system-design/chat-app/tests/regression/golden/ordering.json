@@ -1,0 +1,68 @@
+{
+  "conversation": "g1",
+  "sends": [
+    {
+      "sender": "ana",
+      "clientMsgId": "a1",
+      "seq": 1,
+      "duplicate": false
+    },
+    {
+      "sender": "bob",
+      "clientMsgId": "b1",
+      "seq": 2,
+      "duplicate": false
+    },
+    {
+      "sender": "ana",
+      "clientMsgId": "a1",
+      "seq": 1,
+      "duplicate": true
+    },
+    {
+      "sender": "cara",
+      "clientMsgId": "c1",
+      "seq": 3,
+      "duplicate": false
+    },
+    {
+      "sender": "bob",
+      "clientMsgId": "b2",
+      "seq": 4,
+      "duplicate": false
+    },
+    {
+      "sender": "ana",
+      "clientMsgId": "a2",
+      "seq": 5,
+      "duplicate": false
+    }
+  ],
+  "history": [
+    [
+      1,
+      "ana",
+      "Draft is up"
+    ],
+    [
+      2,
+      "bob",
+      "Looking now"
+    ],
+    [
+      3,
+      "cara",
+      "Same here"
+    ],
+    [
+      4,
+      "bob",
+      "Two typos on page 3"
+    ],
+    [
+      5,
+      "ana",
+      "Fixed, thanks"
+    ]
+  ]
+}

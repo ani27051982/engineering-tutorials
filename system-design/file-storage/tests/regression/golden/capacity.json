@@ -1,0 +1,13 @@
+{
+  "activeUsers": 20000000,
+  "savesPerSecond": 2315,
+  "peakSavesPerSecond": 6944,
+  "uploadTBPerDayFull": 400,
+  "uploadTBPerDayDelta": 220,
+  "ingressGbpsDelta": 20,
+  "logicalPB": 200,
+  "rawPB": 600,
+  "blocksBillions": 50,
+  "fileMetadataTB": 50,
+  "blockIndexTB": 5
+}

@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1310" viewBox="0 0 1800 1310" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Chat app: order, receipts, presence and offline sync">
+<title>Chat app: order, receipts, presence and offline sync</title>
+<rect x="0" y="0" width="1800" height="1310" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Chat app: order, receipts, presence and offline sync</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number below is read from chat-app/tests/regression/golden/ (manual clock, scripted users, no randomness).</text>
+<rect x="20" y="140" width="860" height="400" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. One order for everyone: the server assigns seq</text>
+<text x="40" y="194" font-size="17" fill="#4b5563" xml:space="preserve">Group g1: sends in the order they reach the server (ordering.json)</text>
+<rect x="40" y="214" width="189.9" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="135" y="236.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">ana  clientMsgId a1</text>
+<rect x="289.9" y="214" width="75.6" height="34" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="327.7" y="236.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">seq 1</text>
+<polyline points="229.9,231 279.9,231" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="289.9,231 275.3,237.5 275.3,224.5" fill="#646e7d"/>
+<text x="381.5" y="236" font-size="17" fill="#4b5563" xml:space="preserve">stored</text>
+<rect x="40" y="254" width="190.7" height="34" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="135.3" y="276.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">bob  clientMsgId b1</text>
+<rect x="290.7" y="254" width="75.6" height="34" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="328.4" y="276.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">seq 2</text>
+<polyline points="230.7,271 280.7,271" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="290.7,271 276,277.5 276,264.5" fill="#646e7d"/>
+<text x="382.2" y="276" font-size="17" fill="#4b5563" xml:space="preserve">stored</text>
+<rect x="40" y="294" width="189.9" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="135" y="316.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">ana  clientMsgId a1</text>
+<rect x="289.9" y="294" width="75.6" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="327.7" y="316.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">seq 1</text>
+<polyline points="229.9,311 279.9,311" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="289.9,311 275.3,317.5 275.3,304.5" fill="#646e7d"/>
+<text x="381.5" y="316" font-size="17" fill="#4b5563" xml:space="preserve">retry after a lost ack: same seq, not stored again</text>
+<rect x="40" y="334" width="194.4" height="34" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="137.2" y="356.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">cara  clientMsgId c1</text>
+<rect x="294.4" y="334" width="75.6" height="34" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="332.2" y="356.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">seq 3</text>
+<polyline points="234.4,351 284.4,351" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="294.4,351 279.8,357.5 279.8,344.5" fill="#646e7d"/>
+<text x="386" y="356" font-size="17" fill="#4b5563" xml:space="preserve">stored</text>
+<rect x="40" y="374" width="190.7" height="34" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="135.3" y="396.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">bob  clientMsgId b2</text>
+<rect x="290.7" y="374" width="75.6" height="34" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="328.4" y="396.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">seq 4</text>
+<polyline points="230.7,391 280.7,391" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="290.7,391 276,397.5 276,384.5" fill="#646e7d"/>
+<text x="382.2" y="396" font-size="17" fill="#4b5563" xml:space="preserve">stored</text>
+<rect x="40" y="414" width="189.9" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="135" y="436.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">ana  clientMsgId a2</text>
+<rect x="289.9" y="414" width="75.6" height="34" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="327.7" y="436.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">seq 5</text>
+<polyline points="229.9,431 279.9,431" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="289.9,431 275.3,437.5 275.3,424.5" fill="#646e7d"/>
+<text x="381.5" y="436" font-size="17" fill="#4b5563" xml:space="preserve">stored</text>
+<text x="40" y="479" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">History every member reads:</text>
+<rect x="40" y="494" width="71.8" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="75.9" y="516.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">1 ana</text>
+<rect x="123.8" y="494" width="72.2" height="34" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="160" y="516.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">2 bob</text>
+<rect x="208.1" y="494" width="77.4" height="34" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="246.8" y="516.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">3 cara</text>
+<rect x="297.5" y="494" width="72.2" height="34" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="333.6" y="516.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">4 bob</text>
+<rect x="381.7" y="494" width="71.8" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="417.6" y="516.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">5 ana</text>
+<rect x="900" y="140" width="880" height="400" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="918" y="168" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">2. Receipts in a four-person group (ana sends)</text>
+<text x="1275" y="209.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">seq 1</text>
+<text x="1237" y="239.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">b</text>
+<text x="1275" y="239.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">c</text>
+<text x="1313" y="239.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">d</text>
+<text x="1411" y="209.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">seq 2</text>
+<text x="1373" y="239.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">b</text>
+<text x="1411" y="239.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">c</text>
+<text x="1449" y="239.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">d</text>
+<text x="1547" y="209.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">seq 3</text>
+<text x="1509" y="239.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">b</text>
+<text x="1547" y="239.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">c</text>
+<text x="1585" y="239.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">d</text>
+<text x="1632" y="208" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">status</text>
+<text x="920" y="280" font-size="17" fill="#1f2937" xml:space="preserve">ana sent 3, bob online</text>
+<rect x="1220" y="258" width="34" height="34" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="1258" y="258" width="34" height="34" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="1296" y="258" width="34" height="34" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="1356" y="258" width="34" height="34" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="1394" y="258" width="34" height="34" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="1432" y="258" width="34" height="34" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="1492" y="258" width="34" height="34" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="1530" y="258" width="34" height="34" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="1568" y="258" width="34" height="34" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1632" y="280" font-size="17" fill="#6b7280" font-weight="bold" xml:space="preserve">sent</text>
+<text x="920" y="338" font-size="17" fill="#1f2937" xml:space="preserve">cara synced</text>
+<rect x="1220" y="316" width="34" height="34" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="1258" y="316" width="34" height="34" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="1296" y="316" width="34" height="34" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="1356" y="316" width="34" height="34" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="1394" y="316" width="34" height="34" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="1432" y="316" width="34" height="34" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="1492" y="316" width="34" height="34" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="1530" y="316" width="34" height="34" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="1568" y="316" width="34" height="34" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1632" y="338" font-size="17" fill="#6b7280" font-weight="bold" xml:space="preserve">sent</text>
+<text x="920" y="396" font-size="17" fill="#1f2937" xml:space="preserve">bob read 3, cara read 1</text>
+<rect x="1220" y="374" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="1258" y="374" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="1296" y="374" width="34" height="34" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="1356" y="374" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="1394" y="374" width="34" height="34" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="1432" y="374" width="34" height="34" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="1492" y="374" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="1530" y="374" width="34" height="34" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="1568" y="374" width="34" height="34" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1632" y="396" font-size="17" fill="#6b7280" font-weight="bold" xml:space="preserve">sent</text>
+<text x="920" y="448" font-size="17" fill="#1f2937" xml:space="preserve">dan synced and read all, cara</text>
+<text x="920" y="470" font-size="17" fill="#1f2937" xml:space="preserve">read all</text>
+<rect x="1220" y="432" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="1258" y="432" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="1296" y="432" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="1356" y="432" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="1394" y="432" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="1432" y="432" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="1492" y="432" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="1530" y="432" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="1568" y="432" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1632" y="454" font-size="17" fill="#059669" font-weight="bold" xml:space="preserve">read</text>
+<text x="920" y="509" font-size="16" fill="#4b5563" xml:space="preserve">Columns: bob, cara, dan. A message shows 'read' only when every recipient has</text>
+<text x="920" y="531" font-size="16" fill="#4b5563" xml:space="preserve">read it; each member keeps two watermarks (highest delivered, highest read seq).</text>
+<rect x="20" y="570" width="1760" height="310" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="598" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">3. Presence: heartbeats and a 30 s timeout per device (presence.json)</text>
+<text x="40" y="646" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">ana online</text>
+<text x="40" y="706" font-size="18" fill="#1f2937" xml:space="preserve">phone</text>
+<text x="40" y="766" font-size="18" fill="#1f2937" xml:space="preserve">laptop</text>
+<rect x="407.5" y="748" width="562.5" height="26" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="978" y="766" font-size="16" fill="#4b5563" xml:space="preserve">expired</text>
+<rect x="220" y="688" width="1031.2" height="26" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1259.2" y="706" font-size="16" fill="#4b5563" xml:space="preserve">expired</text>
+<rect x="1532.5" y="748" width="93.8" height="26" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1634.2" y="766" font-size="16" fill="#4b5563" xml:space="preserve">closed</text>
+<circle cx="220" cy="701" r="7" fill="#059669"/>
+<circle cx="407.5" cy="761" r="7" fill="#059669"/>
+<circle cx="688.8" cy="701" r="7" fill="#059669"/>
+<circle cx="1532.5" cy="761" r="7" fill="#059669"/>
+<rect x="220" y="628" width="187.5" height="26" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="220" y="628" width="468.8" height="26" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="220" y="628" width="656.2" height="26" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="220" y="628" width="750" height="26" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="220" y="628" width="1031.2" height="26" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="220" y="628" width="1031.2" height="26" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="1532.5" y="628" width="93.8" height="26" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<polyline points="1243.2,633 1259.2,649" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1243.2,649 1259.2,633" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1267.2" y="646" font-size="16" fill="#dc2626" xml:space="preserve">sweep: offline event to contacts</text>
+<polyline points="220,800 1720,800" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220,800 220,808" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="220" y="827.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">0 s</text>
+<polyline points="407.5,800 407.5,808" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="407.5" y="827.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
+<polyline points="595,800 595,808" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="595" y="827.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">20 s</text>
+<polyline points="782.5,800 782.5,808" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="782.5" y="827.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">30 s</text>
+<polyline points="970,800 970,808" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="970" y="827.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">40 s</text>
+<polyline points="1157.5,800 1157.5,808" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1157.5" y="827.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">50 s</text>
+<polyline points="1345,800 1345,808" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1345" y="827.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">60 s</text>
+<polyline points="1532.5,800 1532.5,808" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1532.5" y="827.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">70 s</text>
+<polyline points="1720,800 1720,808" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1720" y="827.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">80 s</text>
+<text x="40" y="854" font-size="17" fill="#4b5563" xml:space="preserve">A device counts until its last heartbeat + timeout; the user is online while any device is.</text>
+<rect x="20" y="910" width="1760" height="320" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="938" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">4. Offline sync: one inbox per user, one cursor per device (inbox_sync.json)</text>
+<text x="40" y="979" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">bob's inbox</text>
+<rect x="230" y="945" width="160" height="75" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="310" y="977.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">#1</text>
+<text x="310" y="1000.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">dm:ana:bob 1 ana</text>
+<rect x="402" y="945" width="160" height="75" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="482" y="977.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">#2</text>
+<text x="482" y="1000.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">g1 1 cara</text>
+<rect x="574" y="945" width="160" height="75" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="654" y="977.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">#3</text>
+<text x="654" y="1000.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">dm:ana:bob 2 ana</text>
+<rect x="746" y="945" width="160" height="75" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="826" y="977.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">#4</text>
+<text x="826" y="1000.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">g1 2 dan</text>
+<rect x="918" y="945" width="160" height="75" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="998" y="977.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">#5</text>
+<text x="998" y="1000.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">dm:ana:bob 3 bob</text>
+<rect x="1090" y="945" width="160" height="75" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1170" y="977.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">#6</text>
+<text x="1170" y="1000.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">g1 3 cara</text>
+<rect x="1262" y="945" width="160" height="75" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1342" y="977.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">#7</text>
+<text x="1342" y="1000.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">dm:ana:bob 4 ana</text>
+<text x="40" y="1081" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">phone cursor</text>
+<text x="40" y="1161" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">laptop cursor</text>
+<polyline points="230,1074 730,1074" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="740,1074 725.4,1080.5 725.4,1067.5" fill="#059669"/>
+<rect x="431" y="1032.5" width="102.1" height="23" rx="6" fill="#ffffff"/>
+<text x="482" y="1049.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">sync, ack 3</text>
+<polyline points="746,1074 1246,1074" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1256,1074 1241.4,1080.5 1241.4,1067.5" fill="#059669"/>
+<rect x="947" y="1032.5" width="102.1" height="23" rx="6" fill="#ffffff"/>
+<text x="998" y="1049.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">sync, ack 6</text>
+<polyline points="1262,1074 1418,1074" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1428,1074 1413.4,1080.5 1413.4,1067.5" fill="#059669"/>
+<rect x="1291" y="1032.5" width="102.1" height="23" rx="6" fill="#ffffff"/>
+<text x="1342" y="1049.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">sync, ack 7</text>
+<text x="1452" y="1079" font-size="16" fill="#4b5563" xml:space="preserve">then late ack 2 (ignored):</text>
+<text x="1452" y="1101" font-size="16" fill="#4b5563" xml:space="preserve">cursors never move back</text>
+<polyline points="230,1154 1418,1154" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1428,1154 1413.4,1160.5 1413.4,1147.5" fill="#dc2626"/>
+<rect x="632.7" y="1112.5" width="386.6" height="23" rx="6" fill="#ffffff"/>
+<text x="826" y="1129.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">got 7 entries, crashed before ack: cursor still 0</text>
+<text x="1452" y="1159" font-size="16" fill="#4b5563" xml:space="preserve">next sync resends them (at least</text>
+<text x="1452" y="1181" font-size="16" fill="#4b5563" xml:space="preserve">once; the device drops known ids)</text>
+<rect x="20" y="1246" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1276" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1259" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">stored / read / online</text>
+<rect x="399.9" y="1259" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="441.9" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">delivered</text>
+<rect x="555.6" y="1259" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="597.6" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">sent</text>
+<rect x="666.6" y="1259" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="708.6" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">retry / inbox entry</text>
+<rect x="901.6" y="1259" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="943.6" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">device alive</text>
+<polyline points="1083.2,1262 1099.2,1278" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1083.2,1278 1099.2,1262" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1109.2" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">went offline</text>
+<polyline points="1245.1,1270 1281.1,1270" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1291.1,1270 1276.5,1276.5 1276.5,1263.5" fill="#646e7d"/>
+<text x="1303.1" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">cursor advance</text>
+</svg>

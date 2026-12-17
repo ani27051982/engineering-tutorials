@@ -1,0 +1,95 @@
+{
+  "saves": [
+    {
+      "edit": "first upload",
+      "version": 1,
+      "blocks": 109,
+      "uploadedBlocks": 109,
+      "uploadedBytes": 1048576,
+      "fileBytes": 1048576
+    },
+    {
+      "edit": "insert 10 bytes at offset 100",
+      "version": 2,
+      "blocks": 109,
+      "uploadedBlocks": 1,
+      "uploadedBytes": 21308,
+      "fileBytes": 1048586
+    },
+    {
+      "edit": "overwrite 10 bytes at the middle",
+      "version": 3,
+      "blocks": 109,
+      "uploadedBlocks": 1,
+      "uploadedBytes": 12762,
+      "fileBytes": 1048586
+    },
+    {
+      "edit": "append 5,000 bytes",
+      "version": 4,
+      "blocks": 109,
+      "uploadedBlocks": 1,
+      "uploadedBytes": 34849,
+      "fileBytes": 1053586
+    },
+    {
+      "edit": "delete 1,000 bytes at offset 50,000",
+      "version": 5,
+      "blocks": 109,
+      "uploadedBlocks": 1,
+      "uploadedBytes": 9435,
+      "fileBytes": 1052586
+    }
+  ],
+  "unchangedSave": {
+    "status": "unchanged",
+    "uploadedBytes": 0
+  },
+  "phone": {
+    "firstPull": {
+      "version": 1,
+      "blocks": 109,
+      "downloadedBlocks": 109,
+      "downloadedBytes": 1048576
+    },
+    "lastPull": {
+      "version": 5,
+      "blocks": 109,
+      "downloadedBlocks": 4,
+      "downloadedBytes": 78354,
+      "matchesLaptop": true
+    }
+  },
+  "versions": [
+    {
+      "version": 1,
+      "size": 1048576,
+      "blocks": 109,
+      "basedOn": 0
+    },
+    {
+      "version": 2,
+      "size": 1048586,
+      "blocks": 109,
+      "basedOn": 1
+    },
+    {
+      "version": 3,
+      "size": 1048586,
+      "blocks": 109,
+      "basedOn": 2
+    },
+    {
+      "version": 4,
+      "size": 1053586,
+      "blocks": 109,
+      "basedOn": 3
+    },
+    {
+      "version": 5,
+      "size": 1052586,
+      "blocks": 109,
+      "basedOn": 4
+    }
+  ]
+}

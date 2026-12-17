@@ -1,0 +1,49 @@
+{
+  "timelines": [
+    {
+      "durationMs": 10000,
+      "segmentMs": 4000,
+      "gopMs": 2000,
+      "segments": [
+        4000,
+        4000,
+        2000
+      ]
+    },
+    {
+      "durationMs": 12000,
+      "segmentMs": 4000,
+      "gopMs": 2000,
+      "segments": [
+        4000,
+        4000,
+        4000
+      ]
+    },
+    {
+      "durationMs": 9000,
+      "segmentMs": 6000,
+      "gopMs": 2000,
+      "segments": [
+        6000,
+        3000
+      ]
+    },
+    {
+      "durationMs": 1000,
+      "segmentMs": 4000,
+      "gopMs": 2000,
+      "segments": [
+        1000
+      ]
+    }
+  ],
+  "sizes240pBytes": [
+    284524,
+    315391,
+    212568,
+    242830,
+    366552
+  ],
+  "nominalBytesPer4s": 264000
+}

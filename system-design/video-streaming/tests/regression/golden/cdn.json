@@ -1,0 +1,30 @@
+{
+  "requests": 6000,
+  "pops": 4,
+  "objects": 600,
+  "edgeMiB": 150,
+  "withoutShield": {
+    "shieldMiB": 0,
+    "servedBy": {
+      "edge": 2611,
+      "shield": 0,
+      "origin": 3389
+    },
+    "edgeHitRatioPct": 43.5,
+    "shieldHitRatioPct": null,
+    "originRequests": 3389,
+    "originGB": 4.9
+  },
+  "withShield": {
+    "shieldMiB": 1024,
+    "servedBy": {
+      "edge": 2611,
+      "shield": 2792,
+      "origin": 597
+    },
+    "edgeHitRatioPct": 43.5,
+    "shieldHitRatioPct": 82.4,
+    "originRequests": 597,
+    "originGB": 0.87
+  }
+}

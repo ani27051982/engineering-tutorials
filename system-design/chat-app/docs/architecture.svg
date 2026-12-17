@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="900" viewBox="0 0 1800 900" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Chat app: send, fan out, push, sync">
+<title>Chat app: send, fan out, push, sync</title>
+<rect x="0" y="0" width="1800" height="900" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Chat app: send, fan out, push, sync</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">chat-app/ (Node.js, zero dependencies). REST for sending and syncing, one Server-Sent Events stream per device for live events.</text>
+<rect x="30" y="230" width="220" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="140" y="270.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Phone (ana)</text>
+<text x="140" y="298.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">online: SSE stream</text>
+<text x="140" y="325.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">+ heartbeats</text>
+<rect x="30" y="500" width="220" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="140" y="540.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Laptop (bob)</text>
+<text x="140" y="568.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">was offline:</text>
+<text x="140" y="595.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /sync, then ack</text>
+<rect x="320" y="150" width="980" height="640" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="338" y="178" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Chat service instance (service.js + chat.js)</text>
+<rect x="350" y="200" width="410" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="555" y="240.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node:http handler</text>
+<text x="555" y="268.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">POST .../messages  POST .../read</text>
+<text x="555" y="295.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /sync  POST /sync/ack</text>
+<rect x="800" y="200" width="470" height="120" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1035" y="240.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ConnectionHub + SSE</text>
+<text x="1035" y="268.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">hub.js: user -&gt; device sinks</text>
+<text x="1035" y="295.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">sse.js: GET /events, Last-Event-ID</text>
+<rect x="350" y="380" width="920" height="90" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="810" y="419" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ChatService (chat.js)</text>
+<text x="810" y="447" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">send: store -&gt; inbox per member -&gt; push -&gt; receipts</text>
+<rect x="350" y="540" width="215" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="457.5" y="582" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ConversationStore</text>
+<text x="457.5" y="607" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">seq per conversation,</text>
+<text x="457.5" y="631" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">dedupe clientMsgId</text>
+<rect x="585" y="540" width="215" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="692.5" y="582" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">InboxLog</text>
+<text x="692.5" y="607" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one log per user,</text>
+<text x="692.5" y="631" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">cursor per device</text>
+<rect x="820" y="540" width="215" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="927.5" y="582" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ReceiptTracker</text>
+<text x="927.5" y="607" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">delivered / read</text>
+<text x="927.5" y="631" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">watermarks</text>
+<rect x="1055" y="540" width="215" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1162.5" y="582" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">PresenceTracker</text>
+<text x="1162.5" y="607" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">heartbeats,</text>
+<text x="1162.5" y="631" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">30 s timeout</text>
+<text x="500" y="716" font-size="17" fill="#4b5563" xml:space="preserve">Every part reads time from an injected clock (clock.js), so tests never sleep.</text>
+<text x="500" y="746" font-size="17" fill="#4b5563" xml:space="preserve">The message bodies stored here are in memory; production writes them to a database.</text>
+<rect x="1370" y="200" width="400" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1570" y="240.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Pub/sub between servers</text>
+<text x="1570" y="268.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">reaches the server that</text>
+<text x="1570" y="295.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">holds the device's stream</text>
+<rect x="1370" y="375" width="400" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1570" y="405.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Push notifications</text>
+<text x="1570" y="433.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">APNs / FCM wake devices</text>
+<text x="1570" y="460.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">that have no stream</text>
+<rect x="1370" y="600" width="400" height="120" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1570" y="640.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Message database</text>
+<text x="1570" y="668.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">partitioned by conversation,</text>
+<text x="1570" y="695.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">ordered by seq</text>
+<polyline points="250,260 340,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="350,260 335.4,266.5 335.4,253.5" fill="#646e7d"/>
+<rect x="271" y="232" width="58.1" height="26" rx="6" fill="#ffffff"/>
+<text x="300" y="251" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">HTTP</text>
+<polyline points="1035,200 1035,128 268,128 268,320 260,320" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="250,320 264.6,313.5 264.6,326.5" fill="#0d9488"/>
+<rect x="472.8" y="115" width="174.5" height="26" rx="6" fill="#ffffff"/>
+<text x="560" y="134" font-size="18" fill="#0d9488" text-anchor="middle" xml:space="preserve">text/event-stream</text>
+<polyline points="250,560 300,560 300,290 340,290" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="350,290 335.4,296.5 335.4,283.5" fill="#646e7d"/>
+<rect x="274.5" y="587.5" width="51" height="25" rx="6" fill="#ffffff"/>
+<text x="300" y="605.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">sync</text>
+<polyline points="555,320 555,370" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="555,380 548.5,365.4 561.5,365.4" fill="#646e7d"/>
+<polyline points="1035,380 1035,330" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1035,320 1041.5,334.6 1028.5,334.6" fill="#646e7d"/>
+<rect x="1007.2" y="337" width="55.6" height="26" rx="6" fill="#ffffff"/>
+<text x="1035" y="356" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">push</text>
+<polyline points="457.5,470 457.5,530" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="457.5,540 451,525.4 464,525.4" fill="#646e7d"/>
+<polyline points="692.5,470 692.5,530" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="692.5,540 686,525.4 699,525.4" fill="#646e7d"/>
+<polyline points="927.5,470 927.5,530" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="927.5,540 921,525.4 934,525.4" fill="#646e7d"/>
+<polyline points="1162.5,470 1162.5,530" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1162.5,540 1156,525.4 1169,525.4" fill="#646e7d"/>
+<polyline points="457.5,660 457.5,770 1330,770 1330,660 1360,660" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1370,660 1355.4,666.5 1355.4,653.5" fill="#646e7d"/>
+<rect x="715.2" y="757" width="249.6" height="26" rx="6" fill="#ffffff"/>
+<text x="840" y="776" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">production: durable writes</text>
+<polyline points="1270,260 1360,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1370,260 1355.4,266.5 1355.4,253.5" fill="#646e7d"/>
+<polyline points="1270,425 1360,425" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1370,425 1355.4,431.5 1355.4,418.5" fill="#646e7d"/>
+<rect x="20" y="836" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="866" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="849" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="866" font-size="18" fill="#4b5563" xml:space="preserve">service component</text>
+<rect x="384.5" y="849" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="426.5" y="866" font-size="18" fill="#4b5563" xml:space="preserve">orchestration</text>
+<rect x="576.3" y="849" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="618.3" y="866" font-size="18" fill="#4b5563" xml:space="preserve">real-time push</text>
+<rect x="778.9" y="849" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="820.9" y="866" font-size="18" fill="#4b5563" xml:space="preserve">source of truth</text>
+<rect x="983.8" y="849" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1025.8" y="866" font-size="18" fill="#4b5563" xml:space="preserve">client / production only</text>
+<polyline points="1263.2,860 1299.2,860" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1309.2,860 1294.6,866.5 1294.6,853.5" fill="#646e7d"/>
+<text x="1321.2" y="866" font-size="18" fill="#4b5563" xml:space="preserve">call / request</text>
+<polyline points="1468.1,860 1504.1,860" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1514.1,860 1499.5,866.5 1499.5,853.5" fill="#646e7d"/>
+<text x="1526.1" y="866" font-size="18" fill="#4b5563" xml:space="preserve">production-only path</text>
+</svg>

@@ -1,0 +1,47 @@
+{
+  "matrix": {
+    "ana (owner)": {
+      "read": 200,
+      "versions": 200,
+      "save": 200,
+      "share": 200,
+      "readBlock": 200
+    },
+    "bob (editor)": {
+      "read": 200,
+      "versions": 200,
+      "save": 200,
+      "share": 403,
+      "readBlock": 200
+    },
+    "cara (viewer)": {
+      "read": 200,
+      "versions": 200,
+      "save": 403,
+      "share": 403,
+      "readBlock": 200
+    },
+    "eve (no access)": {
+      "read": 404,
+      "versions": 404,
+      "save": 404,
+      "share": 404,
+      "readBlock": 404
+    }
+  },
+  "access": [
+    {
+      "user": "ana",
+      "role": "owner"
+    },
+    {
+      "user": "bob",
+      "role": "editor"
+    },
+    {
+      "user": "dan",
+      "role": "viewer"
+    }
+  ],
+  "caraReadAfterRevoke": 404
+}

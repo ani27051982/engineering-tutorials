@@ -1,0 +1,11 @@
+{
+  "ladderKbps": 11040,
+  "uploadMinutesPerDay": 5000000,
+  "storageTBPerDay": 414,
+  "storagePBPerYear": 151,
+  "egressPBPerDay": 37.5,
+  "averageEgressTbps": 3.5,
+  "peakEgressTbps": 6.9,
+  "peakOriginEgressTbps": 0.35,
+  "encodeCores": 17362
+}

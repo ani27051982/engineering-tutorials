@@ -1,0 +1,43 @@
+{
+  "bob": {
+    "status": "saved",
+    "version": 2
+  },
+  "ana": {
+    "status": "conflict",
+    "headStillBobs": true,
+    "conflictedCopy": "agenda (ana's conflicted copy 2026-03-02).txt",
+    "copyOf": "f1"
+  },
+  "anaAfterPull": {
+    "pulledVersion": 2,
+    "status": "saved",
+    "version": 3,
+    "basedOn": 2
+  },
+  "caraSave": {
+    "status": 403,
+    "error": "viewers cannot save new versions"
+  },
+  "filesSeenByCara": [
+    "agenda.txt (viewer)",
+    "agenda (ana's conflicted copy 2026-03-02).txt (viewer)"
+  ],
+  "versions": [
+    {
+      "version": 1,
+      "author": "ana",
+      "basedOn": 0
+    },
+    {
+      "version": 2,
+      "author": "bob",
+      "basedOn": 1
+    },
+    {
+      "version": 3,
+      "author": "ana",
+      "basedOn": 2
+    }
+  ]
+}

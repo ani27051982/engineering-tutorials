@@ -1,0 +1,147 @@
+{
+  "conversation": "g1",
+  "snapshots": [
+    {
+      "step": "ana sent 3, bob online",
+      "messages": [
+        {
+          "seq": 1,
+          "status": "sent",
+          "recipients": {
+            "bob": "delivered",
+            "cara": "sent",
+            "dan": "sent"
+          }
+        },
+        {
+          "seq": 2,
+          "status": "sent",
+          "recipients": {
+            "bob": "delivered",
+            "cara": "sent",
+            "dan": "sent"
+          }
+        },
+        {
+          "seq": 3,
+          "status": "sent",
+          "recipients": {
+            "bob": "delivered",
+            "cara": "sent",
+            "dan": "sent"
+          }
+        }
+      ]
+    },
+    {
+      "step": "cara synced",
+      "messages": [
+        {
+          "seq": 1,
+          "status": "sent",
+          "recipients": {
+            "bob": "delivered",
+            "cara": "delivered",
+            "dan": "sent"
+          }
+        },
+        {
+          "seq": 2,
+          "status": "sent",
+          "recipients": {
+            "bob": "delivered",
+            "cara": "delivered",
+            "dan": "sent"
+          }
+        },
+        {
+          "seq": 3,
+          "status": "sent",
+          "recipients": {
+            "bob": "delivered",
+            "cara": "delivered",
+            "dan": "sent"
+          }
+        }
+      ]
+    },
+    {
+      "step": "bob read 3, cara read 1",
+      "messages": [
+        {
+          "seq": 1,
+          "status": "sent",
+          "recipients": {
+            "bob": "read",
+            "cara": "read",
+            "dan": "sent"
+          }
+        },
+        {
+          "seq": 2,
+          "status": "sent",
+          "recipients": {
+            "bob": "read",
+            "cara": "delivered",
+            "dan": "sent"
+          }
+        },
+        {
+          "seq": 3,
+          "status": "sent",
+          "recipients": {
+            "bob": "read",
+            "cara": "delivered",
+            "dan": "sent"
+          }
+        }
+      ]
+    },
+    {
+      "step": "dan synced and read all, cara read all",
+      "messages": [
+        {
+          "seq": 1,
+          "status": "read",
+          "recipients": {
+            "bob": "read",
+            "cara": "read",
+            "dan": "read"
+          }
+        },
+        {
+          "seq": 2,
+          "status": "read",
+          "recipients": {
+            "bob": "read",
+            "cara": "read",
+            "dan": "read"
+          }
+        },
+        {
+          "seq": 3,
+          "status": "read",
+          "recipients": {
+            "bob": "read",
+            "cara": "read",
+            "dan": "read"
+          }
+        }
+      ]
+    }
+  ],
+  "watermarks": {
+    "bob": {
+      "delivered": 3,
+      "read": 3
+    },
+    "cara": {
+      "delivered": 3,
+      "read": 3
+    },
+    "dan": {
+      "delivered": 3,
+      "read": 3
+    }
+  }
+}

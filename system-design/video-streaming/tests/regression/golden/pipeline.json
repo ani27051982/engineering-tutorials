@@ -1,0 +1,117 @@
+{
+  "log": [
+    {
+      "job": "240p attempt 1",
+      "ok": true,
+      "status": "processing",
+      "playable": true
+    },
+    {
+      "job": "360p attempt 1",
+      "ok": true,
+      "status": "processing",
+      "playable": true
+    },
+    {
+      "job": "480p attempt 1",
+      "ok": true,
+      "status": "processing",
+      "playable": true
+    },
+    {
+      "job": "720p attempt 1",
+      "ok": false,
+      "status": "processing",
+      "playable": true
+    },
+    {
+      "job": "1080p attempt 1",
+      "ok": false,
+      "status": "processing",
+      "playable": true
+    },
+    {
+      "job": "720p attempt 2",
+      "ok": false,
+      "status": "processing",
+      "playable": true
+    },
+    {
+      "job": "1080p attempt 2",
+      "ok": false,
+      "status": "processing",
+      "playable": true
+    },
+    {
+      "job": "720p attempt 3",
+      "ok": false,
+      "status": "processing",
+      "playable": true
+    },
+    {
+      "job": "1080p attempt 3",
+      "ok": true,
+      "status": "ready",
+      "playable": true
+    }
+  ],
+  "final": {
+    "id": "v1",
+    "title": "Launch keynote",
+    "status": "ready",
+    "playable": true,
+    "source": {
+      "width": 1920,
+      "height": 1080,
+      "durationMs": 60000
+    },
+    "createdAt": "2026-03-02T09:00:00.000Z",
+    "renditions": [
+      {
+        "name": "240p",
+        "width": 426,
+        "height": 240,
+        "totalKbps": 528,
+        "status": "done",
+        "attempts": 1,
+        "segments": 15
+      },
+      {
+        "name": "360p",
+        "width": 640,
+        "height": 360,
+        "totalKbps": 928,
+        "status": "done",
+        "attempts": 1,
+        "segments": 15
+      },
+      {
+        "name": "480p",
+        "width": 854,
+        "height": 480,
+        "totalKbps": 1528,
+        "status": "done",
+        "attempts": 1,
+        "segments": 15
+      },
+      {
+        "name": "720p",
+        "width": 1280,
+        "height": 720,
+        "totalKbps": 2928,
+        "status": "failed",
+        "attempts": 3,
+        "segments": 0
+      },
+      {
+        "name": "1080p",
+        "width": 1920,
+        "height": 1080,
+        "totalKbps": 5128,
+        "status": "done",
+        "attempts": 3,
+        "segments": 15
+      }
+    ]
+  }
+}

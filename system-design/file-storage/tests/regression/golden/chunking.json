@@ -1,0 +1,102 @@
+{
+  "fileBytes": 262144,
+  "fixedSize": 8192,
+  "cdc": {
+    "minSize": 2048,
+    "avgSize": 8192,
+    "maxSize": 65536
+  },
+  "cdcBlockLengths": [
+    15853,
+    5888,
+    10047,
+    8676,
+    4814,
+    14193,
+    11663,
+    22480,
+    28662,
+    13505,
+    15467,
+    9639,
+    9597,
+    3283,
+    4068,
+    7530,
+    15180,
+    7864,
+    6500,
+    18303,
+    22391,
+    4174,
+    2367
+  ],
+  "cdcBlockStats": {
+    "blocks": 23,
+    "min": 2367,
+    "max": 28662,
+    "mean": 11398
+  },
+  "edits": [
+    {
+      "edit": "insert 10 bytes at offset 100",
+      "fixed": {
+        "blocksBefore": 32,
+        "blocksAfter": 33,
+        "newBlocks": 33,
+        "uploadBytes": 262154
+      },
+      "cdc": {
+        "blocksBefore": 23,
+        "blocksAfter": 23,
+        "newBlocks": 1,
+        "uploadBytes": 15863
+      }
+    },
+    {
+      "edit": "overwrite 10 bytes at the middle",
+      "fixed": {
+        "blocksBefore": 32,
+        "blocksAfter": 32,
+        "newBlocks": 1,
+        "uploadBytes": 8192
+      },
+      "cdc": {
+        "blocksBefore": 23,
+        "blocksAfter": 23,
+        "newBlocks": 1,
+        "uploadBytes": 13505
+      }
+    },
+    {
+      "edit": "append 5,000 bytes",
+      "fixed": {
+        "blocksBefore": 32,
+        "blocksAfter": 33,
+        "newBlocks": 1,
+        "uploadBytes": 5000
+      },
+      "cdc": {
+        "blocksBefore": 23,
+        "blocksAfter": 23,
+        "newBlocks": 1,
+        "uploadBytes": 7367
+      }
+    },
+    {
+      "edit": "delete 1,000 bytes at offset 50,000",
+      "fixed": {
+        "blocksBefore": 32,
+        "blocksAfter": 32,
+        "newBlocks": 26,
+        "uploadBytes": 211992
+      },
+      "cdc": {
+        "blocksBefore": 23,
+        "blocksAfter": 23,
+        "newBlocks": 1,
+        "uploadBytes": 13193
+      }
+    }
+  ]
+}

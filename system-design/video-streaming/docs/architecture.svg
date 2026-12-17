@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="900" viewBox="0 0 1800 900" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Video streaming: upload, transcode, deliver">
+<title>Video streaming: upload, transcode, deliver</title>
+<rect x="0" y="0" width="1800" height="900" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Video streaming: upload, transcode, deliver</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">video-streaming/ (Node.js, zero dependencies). Top row: one upload becomes a ladder of HLS renditions. Bottom row: viewers pull segments through a CDN.</text>
+<rect x="30" y="210" width="200" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="130" y="264" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Creator</text>
+<text x="130" y="292" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">uploads one file</text>
+<rect x="30" y="590" width="200" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="130" y="630.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Player</text>
+<text x="130" y="658.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">abr.js: picks a</text>
+<text x="130" y="685.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">rung per segment</text>
+<rect x="290" y="150" width="1490" height="630" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="308" y="178" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Video service (service.js); the CDN tiers are simulated in-process (cdn.js)</text>
+<rect x="320" y="210" width="300" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="470" y="250.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node:http handler</text>
+<text x="470" y="278.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">POST /videos -&gt; 202</text>
+<text x="470" y="305.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET playlists, segments</text>
+<rect x="690" y="210" width="320" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="850" y="250.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">TranscodePipeline</text>
+<text x="850" y="278.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">pipeline.js: job per rung,</text>
+<text x="850" y="305.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">lowest rung first, retries</text>
+<rect x="1080" y="210" width="320" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1240" y="250.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Encode + segment</text>
+<text x="1240" y="278.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">segmenter.js: 4 s segments</text>
+<text x="1240" y="305.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">on 2 s keyframes</text>
+<rect x="690" y="400" width="320" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="850" y="435.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HLS playlists</text>
+<text x="850" y="463.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">hls.js: master + media</text>
+<text x="850" y="490.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">#EXTM3U text</text>
+<rect x="1470" y="400" width="280" height="160" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1610" y="460.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Origin storage</text>
+<text x="1610" y="488.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">renditions, segments,</text>
+<text x="1610" y="515.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">playlists (Origin)</text>
+<rect x="1080" y="590" width="320" height="120" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1240" y="630.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Origin shield</text>
+<text x="1240" y="658.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">one LRU in front of</text>
+<text x="1240" y="685.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">the origin</text>
+<rect x="320" y="590" width="300" height="120" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="470" y="630.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Edge PoPs</text>
+<text x="470" y="658.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">pop-1, pop-2: LRU by</text>
+<text x="470" y="685.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">bytes, near viewers</text>
+<rect x="690" y="590" width="320" height="120" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="850" y="630.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Range requests</text>
+<text x="850" y="658.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">range.js: 206 Partial</text>
+<text x="850" y="685.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">Content, 416</text>
+<polyline points="230,270 310,270" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="320,270 305.4,276.5 305.4,263.5" fill="#646e7d"/>
+<rect x="230.3" y="237" width="59.5" height="26" rx="6" fill="#ffffff"/>
+<text x="260" y="256" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST</text>
+<polyline points="620,270 680,270" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="690,270 675.4,276.5 675.4,263.5" fill="#646e7d"/>
+<rect x="609.6" y="237" width="90.9" height="26" rx="6" fill="#ffffff"/>
+<text x="655" y="256" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">enqueue</text>
+<polyline points="1010,270 1070,270" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1080,270 1065.4,276.5 1065.4,263.5" fill="#646e7d"/>
+<rect x="1002.9" y="237" width="84.2" height="26" rx="6" fill="#ffffff"/>
+<text x="1045" y="256" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">runNext</text>
+<polyline points="1400,270 1610,270 1610,390" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1610,400 1603.5,385.4 1616.5,385.4" fill="#646e7d"/>
+<rect x="1411.8" y="257" width="176.4" height="26" rx="6" fill="#ffffff"/>
+<text x="1500" y="276" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">segments + bytes</text>
+<polyline points="850,330 850,390" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="850,400 843.5,385.4 856.5,385.4" fill="#646e7d"/>
+<rect x="773.8" y="352" width="152.4" height="26" rx="6" fill="#ffffff"/>
+<text x="850" y="371" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">renditions done</text>
+<polyline points="1610,560 1610,650 1410,650" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1400,650 1414.6,643.5 1414.6,656.5" fill="#646e7d"/>
+<rect x="1583.4" y="597" width="53.3" height="26" rx="6" fill="#ffffff"/>
+<text x="1610" y="616" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">miss</text>
+<polyline points="1080,650 1020,650" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1010,650 1024.6,643.5 1024.6,656.5" fill="#646e7d"/>
+<rect x="1004.8" y="617" width="80.3" height="26" rx="6" fill="#ffffff"/>
+<text x="1045" y="636" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">miss fill</text>
+<polyline points="690,650 630,650" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="620,650 634.6,643.5 634.6,656.5" fill="#646e7d"/>
+<polyline points="320,650 240,650" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="230,650 244.6,643.5 244.6,656.5" fill="#646e7d"/>
+<rect x="214.5" y="617" width="91" height="26" rx="6" fill="#ffffff"/>
+<text x="260" y="636" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">segment</text>
+<polyline points="130,590 130,455 680,455" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="690,455 675.4,461.5 675.4,448.5" fill="#646e7d"/>
+<rect x="339.1" y="442" width="241.8" height="26" rx="6" fill="#ffffff"/>
+<text x="460" y="461" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET master / index.m3u8</text>
+<text x="320" y="751" font-size="17" fill="#4b5563" xml:space="preserve">Players ask an edge first; an edge miss goes to the shield, a shield miss to the origin. Every hop keeps a copy (LRU).</text>
+<rect x="20" y="836" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="866" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="849" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="866" font-size="18" fill="#4b5563" xml:space="preserve">API</text>
+<rect x="241" y="849" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="283" y="866" font-size="18" fill="#4b5563" xml:space="preserve">transcoding / packaging</text>
+<rect x="529.6" y="849" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="571.6" y="866" font-size="18" fill="#4b5563" xml:space="preserve">source of truth</text>
+<rect x="734.5" y="849" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="776.5" y="866" font-size="18" fill="#4b5563" xml:space="preserve">CDN cache tier</text>
+<rect x="941.7" y="849" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="983.7" y="866" font-size="18" fill="#4b5563" xml:space="preserve">HTTP byte ranges</text>
+<rect x="1173.2" y="849" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1215.2" y="866" font-size="18" fill="#4b5563" xml:space="preserve">outside the service</text>
+<polyline points="1417,860 1453,860" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1463,860 1448.4,866.5 1448.4,853.5" fill="#646e7d"/>
+<text x="1475" y="866" font-size="18" fill="#4b5563" xml:space="preserve">request / data flow</text>
+</svg>

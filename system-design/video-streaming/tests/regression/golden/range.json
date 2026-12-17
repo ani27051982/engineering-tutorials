@@ -1,0 +1,62 @@
+[
+  {
+    "header": "bytes=0-99",
+    "status": 206,
+    "contentRange": "bytes 0-99/1000"
+  },
+  {
+    "header": "bytes=900-",
+    "status": 206,
+    "contentRange": "bytes 900-999/1000"
+  },
+  {
+    "header": "bytes=-100",
+    "status": 206,
+    "contentRange": "bytes 900-999/1000"
+  },
+  {
+    "header": "bytes=950-2000",
+    "status": 206,
+    "contentRange": "bytes 950-999/1000"
+  },
+  {
+    "header": "bytes=-5000",
+    "status": 206,
+    "contentRange": "bytes 0-999/1000"
+  },
+  {
+    "header": "bytes=1000-",
+    "status": 416,
+    "contentRange": "bytes */1000"
+  },
+  {
+    "header": "bytes=-0",
+    "status": 416,
+    "contentRange": "bytes */1000"
+  },
+  {
+    "header": "bytes=500-400",
+    "status": 200,
+    "contentRange": null
+  },
+  {
+    "header": "bytes=0-1,5-9",
+    "status": 200,
+    "contentRange": null
+  },
+  {
+    "header": "items=0-9",
+    "status": 200,
+    "contentRange": null
+  },
+  {
+    "header": "bytes=abc",
+    "status": 200,
+    "contentRange": null
+  },
+  {
+    "header": null,
+    "status": 200,
+    "contentRange": null
+  }
+]
