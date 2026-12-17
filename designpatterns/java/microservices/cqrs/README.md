@@ -1,6 +1,6 @@
 # CQRS (Command Query Responsibility Segregation)
 
-Package `microservices.cqrs` · tests: `tests/unit/microservices/cqrs/`, plus the integration and regression suites. Behaviour matches `fixtures/regression/cqrs.json`; the exact rules are in `designpatterns/contracts/microservices-data.md`.
+Package `microservices.cqrs` · tests: `tests/unit/microservices/cqrs/`, plus the integration and regression suites. Behaviour matches `fixtures/regression/cqrs.json`; the exact rules are in `designpatterns/contracts/microservices_data.md`.
 
 ## Concept
 Writes and reads use different models. `CatalogWriteModel` takes commands for a product catalogue, validates them against its own state and appends events to its log. `ProductListView` is a denormalised read model (rows grouped by category with price and an in-stock flag) that is changed only by `CatalogProjector`, which applies the events the view has not seen yet.

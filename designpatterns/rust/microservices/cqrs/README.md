@@ -12,7 +12,7 @@ command --> CatalogWriteModel --events--> CatalogProjector --> ProductListView <
 ```
 
 Behaviour matches `fixtures/regression/cqrs.json`; the exact rules are in
-`designpatterns/contracts/microservices-data.md`.
+`designpatterns/contracts/microservices_data.md`.
 
 * Commands (`create_product`, `change_price`, `adjust_stock`) are checked
   first and record an event only if they succeed; a refused command is

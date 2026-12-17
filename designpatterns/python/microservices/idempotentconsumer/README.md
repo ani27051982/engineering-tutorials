@@ -11,7 +11,7 @@ m2 -> handler fails -> writes discarded, id NOT recorded -> error (the redeliver
 ```
 
 Behaviour matches `fixtures/regression/idempotentconsumer.json`; the exact rules are in
-`designpatterns/contracts/microservices-data.md`.
+`designpatterns/contracts/microservices_data.md`.
 
 ## The problem it solves
 

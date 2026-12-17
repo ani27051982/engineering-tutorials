@@ -17,7 +17,7 @@ skips a message whose id it already knows. Two details make or break it:
    broker's longest redelivery delay.
 
 Behaviour matches `fixtures/regression/idempotentconsumer.json`; the exact
-rules are in `designpatterns/contracts/microservices-data.md`. (The outbox
+rules are in `designpatterns/contracts/microservices_data.md`. (The outbox
 module's `IdempotentConsumer` is the minimal version without these two.)
 
 **When to use.** Any consumer of an at-least-once channel whose effect must

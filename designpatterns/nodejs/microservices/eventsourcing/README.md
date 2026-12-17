@@ -9,7 +9,7 @@ This is the compact pattern lesson.
 [`system-design/event-sourcing-cqrs`](../../../../system-design/event-sourcing-cqrs/)
 goes further (snapshots, projections, schema changes). Behaviour matches
 `fixtures/regression/eventsourcing.json`; the exact rules are in
-`designpatterns/contracts/microservices-data.md`.
+`designpatterns/contracts/microservices_data.md`.
 
 **How it works.** `store.append(stream, expectedVersion, events)` writes all
 events or none; if the stream is no longer at `expectedVersion` it throws

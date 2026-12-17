@@ -2,10 +2,10 @@
 
 pub mod chainofresponsibility;
 pub mod command;
+pub mod interpreter;
 pub mod iterator;
 pub mod mediator;
 pub mod memento;
-pub mod interpreter;
 pub mod observer;
 pub mod state;
 pub mod strategy;

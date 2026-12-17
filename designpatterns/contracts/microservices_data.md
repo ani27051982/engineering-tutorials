@@ -1,4 +1,4 @@
-# Contract: microservices data patterns (group `microservices-data`)
+# Contract: microservices data patterns (group `microservices_data`)
 
 Reference: `tools/reference/designpatterns_microservices_data.py`, merged into the
 fixtures by `build_designpatterns()` in `tools/generate_fixtures.py`. If this

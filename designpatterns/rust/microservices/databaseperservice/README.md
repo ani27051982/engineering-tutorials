@@ -13,7 +13,7 @@ OrderService --reserve_credit / release_credit--> CustomerService
 ```
 
 Behaviour matches `fixtures/regression/databaseperservice.json`; the exact
-rules are in `designpatterns/contracts/microservices-data.md`.
+rules are in `designpatterns/contracts/microservices_data.md`.
 
 * `place_order` checks its own data first (amount > 0, order id unused), then
   calls `reserve_credit`. Only if that succeeds is the order stored, so a

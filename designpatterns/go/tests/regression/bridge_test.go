@@ -15,8 +15,8 @@ func TestFixtureBridge(t *testing.T) {
 			Volume   int    `json:"volume"`
 			Channels int    `json:"channels"`
 		} `json:"devices"`
-		VolumeStep int          `json:"volume_step"`
-		Cases      []scriptCase `json:"cases"`
+		VolumeStep int              `json:"volume_step"`
+		Cases      []gof1ScriptCase `json:"cases"`
 	}
 	loadFixture(t, "bridge", &fx)
 	if fx.VolumeStep != bridge.VolumeStep {
@@ -39,7 +39,7 @@ func TestFixtureBridge(t *testing.T) {
 		}
 		for i, op := range c.Ops {
 			var err error
-			switch str(op, 0) {
+			switch gof1Str(op, 0) {
 			case "power":
 				basic.TogglePower()
 			case "volume_up":
@@ -57,10 +57,10 @@ func TestFixtureBridge(t *testing.T) {
 					checkResult(t, c, i, errorMarker)
 					continue
 				}
-				if str(op, 0) == "mute" {
+				if gof1Str(op, 0) == "mute" {
 					advanced.Mute()
 				} else {
-					err = advanced.Tune(num(op, 1))
+					err = advanced.Tune(gof1Num(op, 1))
 				}
 			default:
 				t.Fatalf("unknown op %v", op)

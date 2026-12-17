@@ -6,7 +6,7 @@ message that keeps failing (a *poison message*) is retried and then moved to a
 retried forever. `redrive` moves dead letters back after a fix.
 
 Behaviour matches `fixtures/regression/deadletterqueue.json`; the exact rules
-are in `designpatterns/contracts/microservices-data.md`.
+are in `designpatterns/contracts/microservices_data.md`.
 
 **How it works.** `processNext()` takes the head of the `WorkQueue`, counts the
 attempt and calls the handler. Success → acknowledged. Failure with attempts

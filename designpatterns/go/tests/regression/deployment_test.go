@@ -23,8 +23,8 @@ import (
 	"tutorials/designpatterns/microservices/stranglerfig"
 )
 
-// sameJSON fails the test when got and want do not encode to the same JSON.
-func sameJSON(t *testing.T, got, want any) {
+// depSameJSON fails the test when got and want do not encode to the same JSON.
+func depSameJSON(t *testing.T, got, want any) {
 	t.Helper()
 	g, err := json.Marshal(got)
 	if err != nil {
@@ -39,16 +39,16 @@ func sameJSON(t *testing.T, got, want any) {
 	}
 }
 
-// orError turns an operation's error into the fixture's "error" marker.
-func orError(v any, err error) any {
+// depOrError turns an operation's error into the fixture's "error" marker.
+func depOrError(v any, err error) any {
 	if err != nil {
 		return errorMarker
 	}
 	return v
 }
 
-func str(v any) string { return v.(string) }
-func num(v any) int    { return int(v.(float64)) }
+func depStr(v any) string { return v.(string) }
+func depNum(v any) int    { return int(v.(float64)) }
 
 func handlerFunc(f func(apigateway.Request) apigateway.Response) apigateway.Handler {
 	return apigateway.HandlerFunc(func(r apigateway.Request) (apigateway.Response, error) { return f(r), nil })
@@ -117,7 +117,7 @@ func TestFixtureSidecar(t *testing.T) {
 			for _, m := range s.Metrics() {
 				metrics = append(metrics, map[string]any{"route": m.Route, "count": m.Count, "errors": m.Errors})
 			}
-			sameJSON(t, map[string]any{"results": results, "log": s.Log(), "metrics": metrics}, c.Expected)
+			depSameJSON(t, map[string]any{"results": results, "log": s.Log(), "metrics": metrics}, c.Expected)
 		})
 	}
 }
@@ -155,16 +155,16 @@ func TestFixtureStranglerFig(t *testing.T) {
 				var got any
 				switch op[0] {
 				case "shadow":
-					got = orError(nil, router.Shadow(str(op[1])))
+					got = depOrError(nil, router.Shadow(depStr(op[1])))
 				case "migrate":
-					got = orError(nil, router.Migrate(str(op[1])))
+					got = depOrError(nil, router.Migrate(depStr(op[1])))
 				case "rollback":
-					got = orError(nil, router.Rollback(str(op[1])))
+					got = depOrError(nil, router.Rollback(depStr(op[1])))
 				case "route":
-					got = router.Route(str(op[1]))
+					got = router.Route(depStr(op[1]))
 				case "handle":
-					resp, err := router.Handle(apigateway.Request{Method: str(op[1]), Path: str(op[2])})
-					got = orError(fmt.Sprintf("%d:%s", resp.Status, resp.Body), err)
+					resp, err := router.Handle(apigateway.Request{Method: depStr(op[1]), Path: depStr(op[2])})
+					got = depOrError(fmt.Sprintf("%d:%s", resp.Status, resp.Body), err)
 				case "mismatches":
 					got = append([]string{}, router.Mismatches()...)
 				case "routes":
@@ -176,7 +176,7 @@ func TestFixtureStranglerFig(t *testing.T) {
 				}
 				actual = append(actual, got)
 			}
-			sameJSON(t, actual, c.Expected)
+			depSameJSON(t, actual, c.Expected)
 		})
 	}
 }
@@ -212,7 +212,7 @@ func TestFixtureBlueGreen(t *testing.T) {
 				var err error
 				switch op[0] {
 				case "deploy":
-					got, err = d.Deploy(str(op[1]), handlerFor(str(op[1])))
+					got, err = d.Deploy(depStr(op[1]), handlerFor(depStr(op[1])))
 				case "begin_switch":
 					got, err = d.BeginSwitch()
 				case "complete_switch":
@@ -226,12 +226,12 @@ func TestFixtureBlueGreen(t *testing.T) {
 				case "live":
 					got = d.Live()
 				case "version":
-					got, err = d.VersionOf(str(op[1]))
+					got, err = d.VersionOf(depStr(op[1]))
 				case "is_switching":
 					got = d.IsSwitching()
 				case "serve":
 					var resp apigateway.Response
-					resp, err = d.Handle(apigateway.Request{Method: "GET", Path: str(op[1])})
+					resp, err = d.Handle(apigateway.Request{Method: "GET", Path: depStr(op[1])})
 					got = resp.Body
 				default:
 					t.Fatalf("unknown op %v", op[0])
@@ -240,9 +240,9 @@ func TestFixtureBlueGreen(t *testing.T) {
 				if err != nil && !errors.As(err, &de) {
 					t.Fatalf("%v: unexpected error type %T", op, err)
 				}
-				actual = append(actual, orError(got, err))
+				actual = append(actual, depOrError(got, err))
 			}
-			sameJSON(t, actual, c.Expected)
+			depSameJSON(t, actual, c.Expected)
 		})
 	}
 }
@@ -299,31 +299,31 @@ func TestFixtureCanary(t *testing.T) {
 				case "rollback":
 					err = rel.Rollback()
 				case "record":
-					err = rel.Record(str(op[1]), op[2].(bool))
+					err = rel.Record(depStr(op[1]), op[2].(bool))
 				case "percent":
 					got = rel.Percent()
 				case "state":
 					got = rel.State().String()
 				case "route":
-					got = rel.Route(str(op[1]))
+					got = rel.Route(depStr(op[1]))
 				case "bucket":
-					got = canary.StableBucket(str(op[1]))
+					got = canary.StableBucket(depStr(op[1]))
 				case "serve":
 					var resp apigateway.Response
-					resp, err = rel.Serve(str(op[1]), apigateway.Request{Method: "GET", Path: "/"})
+					resp, err = rel.Serve(depStr(op[1]), apigateway.Request{Method: "GET", Path: "/"})
 					got = fmt.Sprintf("%s:%d", resp.Body, resp.Status)
 				case "metrics":
 					var m canary.VersionMetrics
-					m, err = rel.Metrics(str(op[1]))
+					m, err = rel.Metrics(depStr(op[1]))
 					got = pair(m)
 				case "stage_metrics":
 					got = pair(rel.StageMetrics())
 				default:
 					t.Fatalf("unknown op %v", op[0])
 				}
-				actual = append(actual, orError(got, err))
+				actual = append(actual, depOrError(got, err))
 			}
-			sameJSON(t, actual, c.Expected)
+			depSameJSON(t, actual, c.Expected)
 		})
 	}
 }
@@ -339,13 +339,13 @@ func flagFromJSON(v any) featureflags.FlagDefinition {
 		return out
 	}
 	def := featureflags.FlagDefinition{
-		Name: str(m["name"]), Enabled: m["enabled"].(bool), DefaultValue: m["default_value"].(bool),
-		Allowlist: strs("allowlist"), Denylist: strs("denylist"), RolloutPercent: num(m["rollout_percent"]),
+		Name: depStr(m["name"]), Enabled: m["enabled"].(bool), DefaultValue: m["default_value"].(bool),
+		Allowlist: strs("allowlist"), Denylist: strs("denylist"), RolloutPercent: depNum(m["rollout_percent"]),
 	}
 	for _, r := range m["rules"].([]any) {
 		rule := r.(map[string]any)
 		def.Rules = append(def.Rules, featureflags.AttributeRule{
-			Attribute: str(rule["attribute"]), Equals: str(rule["equals"]), Value: rule["value"].(bool),
+			Attribute: depStr(rule["attribute"]), Equals: depStr(rule["equals"]), Value: rule["value"].(bool),
 		})
 	}
 	return def
@@ -373,7 +373,7 @@ func TestFixtureFeatureFlags(t *testing.T) {
 		featureflags.ReasonKillSwitch, featureflags.ReasonAllowlist, featureflags.ReasonDenylist, featureflags.ReasonRule,
 		featureflags.ReasonRollout, featureflags.ReasonDefault, featureflags.ReasonUnknownFlag,
 	}
-	sameJSON(t, reasons, fx.Reasons)
+	depSameJSON(t, reasons, fx.Reasons)
 	for _, b := range fx.Buckets {
 		if b.Key != b.Flag+":"+b.User || canary.FNV1a32(b.Key) != b.Hash || canary.StableBucket(b.Key) != b.Bucket {
 			t.Errorf("bucket mismatch for %q", b.Key)
@@ -396,22 +396,22 @@ func TestFixtureFeatureFlags(t *testing.T) {
 					for k, v := range op[3].(map[string]any) {
 						attrs[k] = v.(string)
 					}
-					e := flags.Evaluate(str(op[1]), featureflags.EvaluationContext{UserID: str(op[2]), Attributes: attrs}, op[4].(bool))
+					e := flags.Evaluate(depStr(op[1]), featureflags.EvaluationContext{UserID: depStr(op[2]), Attributes: attrs}, op[4].(bool))
 					got = map[string]any{"value": e.Value, "reason": e.Reason}
 				case "kill":
-					got = orError(nil, flags.Kill(str(op[1])))
+					got = depOrError(nil, flags.Kill(depStr(op[1])))
 				case "enable":
-					got = orError(nil, flags.Enable(str(op[1])))
+					got = depOrError(nil, flags.Enable(depStr(op[1])))
 				case "set_rollout":
-					got = orError(nil, flags.SetRollout(str(op[1]), num(op[2])))
+					got = depOrError(nil, flags.SetRollout(depStr(op[1]), depNum(op[2])))
 				case "define":
-					got = orError(nil, flags.Define(flagFromJSON(op[1])))
+					got = depOrError(nil, flags.Define(flagFromJSON(op[1])))
 				default:
 					t.Fatalf("unknown op %v", op[0])
 				}
 				actual = append(actual, got)
 			}
-			sameJSON(t, actual, c.Expected)
+			depSameJSON(t, actual, c.Expected)
 		})
 	}
 }

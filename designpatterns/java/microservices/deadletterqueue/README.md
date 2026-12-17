@@ -1,6 +1,6 @@
 # Dead Letter Queue
 
-Package `microservices.deadletterqueue` · tests: `tests/unit/microservices/deadletterqueue/`, plus the integration and regression suites. Behaviour matches `fixtures/regression/deadletterqueue.json`; the exact rules are in `designpatterns/contracts/microservices-data.md`.
+Package `microservices.deadletterqueue` · tests: `tests/unit/microservices/deadletterqueue/`, plus the integration and regression suites. Behaviour matches `fixtures/regression/deadletterqueue.json`; the exact rules are in `designpatterns/contracts/microservices_data.md`.
 
 ## Concept
 Some messages can never be processed as they are (malformed data, an unknown product, a bug they trigger). `RetryingConsumer` gives each message at most `maxAttempts` deliveries; when the last one fails, the message moves to a `DeadLetterQueue` with the error and the attempt count instead of being retried forever.

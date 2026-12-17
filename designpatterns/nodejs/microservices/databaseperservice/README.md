@@ -13,7 +13,7 @@ OrderService --reserveCredit / releaseCredit--> CustomerService
 ```
 
 Behaviour matches `fixtures/regression/databaseperservice.json`; the exact
-rules are in `designpatterns/contracts/microservices-data.md`.
+rules are in `designpatterns/contracts/microservices_data.md`.
 
 **How it works.** `placeOrder` checks its own data first (amount > 0, order
 id unused), then asks `customers.reserveCredit`. Only if that succeeds is the

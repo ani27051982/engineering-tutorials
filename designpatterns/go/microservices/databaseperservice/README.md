@@ -13,7 +13,7 @@ OrderService --ReserveCredit / ReleaseCredit--> CustomerService
 ```
 
 Behaviour matches `fixtures/regression/databaseperservice.json`; the exact
-rules are in `designpatterns/contracts/microservices-data.md`.
+rules are in `designpatterns/contracts/microservices_data.md`.
 
 ## How it works
 

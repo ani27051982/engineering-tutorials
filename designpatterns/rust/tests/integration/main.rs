@@ -21,20 +21,24 @@
 //! | `strangler_gateway_breaker.rs` | API gateway → strangler fig → circuit breaker, then rollback to legacy |
 //! | `observability_stack.rs` | correlation id + distributed tracing + log aggregation across gateway → orders → payments |
 //! | `saga_observability.rs` | saga steps and compensations traced, correlated and logged |
+//! | `chain_iterator.rs` | chain of responsibility walked with forward and filter iterators |
+//! | `chat_memento.rs` | memento undo in a mediator chat room's compose box |
+//! | `memento_command.rs` | command history whose undo restores memento snapshots |
+//! | `cart_report_export.rs` | visitor totals exported through template-method exporters |
+//! | `expression_rules.rs` | interpreter rules as a strategy and as shipping visitor rules |
 //!
 //! Run with `make test-integration` (`cargo test --test integration`).
 //! There is no localhost-HTTP test in Rust: the standard library has no HTTP
 //! server and the crate keeps zero runtime dependencies.
 
+mod bff_discovery_composition;
+mod cart_report_export;
 mod chain_iterator;
 mod chat_memento;
-mod bff_discovery_composition;
-mod command_state;
-mod forest_map;
-mod cart_report_export;
 mod command_state;
 mod expression_rules;
 mod fallback_breaker;
+mod forest_map;
 mod gateway_resilience;
 mod memento_command;
 mod observability_stack;
@@ -42,11 +46,10 @@ mod order_flow;
 mod order_flow_data_patterns;
 mod outbox_dead_letter_queue;
 mod outbox_observer;
+mod release_pipeline;
 mod remote_events;
 mod resilience_path;
 mod saga_facade;
-mod themed_file_browser;
-mod release_pipeline;
-mod saga_facade;
-mod strangler_gateway_breaker;
 mod saga_observability;
+mod strangler_gateway_breaker;
+mod themed_file_browser;

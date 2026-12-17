@@ -15,7 +15,7 @@ it already knows. Two details make or break it:
    The window must be longer than the broker's longest redelivery delay.
 
 Behaviour matches `fixtures/regression/idempotentconsumer.json`; the exact rules are in
-`designpatterns/contracts/microservices-data.md`. (`IdempotentConsumer` in `../outbox` is
+`designpatterns/contracts/microservices_data.md`. (`IdempotentConsumer` in `../outbox` is
 the minimal version without these two.)
 
 ## Trade-offs

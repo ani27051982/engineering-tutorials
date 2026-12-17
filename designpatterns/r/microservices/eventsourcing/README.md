@@ -11,7 +11,7 @@ append-only `EventStore` with one stream per account: `account_opened(owner)`,
 the stream gives.
 
 Behaviour matches `fixtures/regression/eventsourcing.json`; the exact rules are in
-`designpatterns/contracts/microservices-data.md`.
+`designpatterns/contracts/microservices_data.md`.
 
 ## How it works
 

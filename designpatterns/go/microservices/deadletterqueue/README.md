@@ -6,7 +6,7 @@ a `DeadLetterQueue` with the error and the attempt count, instead of being
 retried forever. `Redrive` moves dead letters back after a fix.
 
 Behaviour matches `fixtures/regression/deadletterqueue.json`; the exact rules
-are in `designpatterns/contracts/microservices-data.md`.
+are in `designpatterns/contracts/microservices_data.md`.
 
 ## How it works
 

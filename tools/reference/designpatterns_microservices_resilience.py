@@ -1,8 +1,8 @@
 """Reference implementations for the microservices resilience lessons.
 
-Group ``microservices-resilience``: ``bulkhead``, ``ratelimiter``, ``timeout``,
+Group ``microservices_resilience``: ``bulkhead``, ``ratelimiter``, ``timeout``,
 ``fallback`` and ``healthcheck``. The contract every language follows is
-``designpatterns/contracts/microservices-resilience.md``; when that file and
+``designpatterns/contracts/microservices_resilience.md``; when that file and
 the generated fixtures disagree, the fixtures win.
 
 ``tools/generate_fixtures.py`` imports this module and calls :func:`extend`,

@@ -16,7 +16,7 @@ This is the compact pattern lesson. The repository's
 goes further: snapshots, projections, an HTTP API and persistence.
 
 Behaviour matches `fixtures/regression/eventsourcing.json`; the exact rules are in
-`designpatterns/contracts/microservices-data.md`.
+`designpatterns/contracts/microservices_data.md`.
 
 ## The problem it solves
 

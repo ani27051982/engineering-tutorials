@@ -16,7 +16,7 @@ WorkQueue --> RetryingConsumer --ok--> acked
 ```
 
 Behaviour matches `fixtures/regression/deadletterqueue.json`; the exact rules are in
-`designpatterns/contracts/microservices-data.md`. A real broker also waits between
+`designpatterns/contracts/microservices_data.md`. A real broker also waits between
 attempts; here everything is synchronous.
 
 ## Trade-offs

@@ -10,7 +10,7 @@ OrderService --reserve_credit / release_credit--> CustomerService
 ```
 
 Behaviour matches `fixtures/regression/databaseperservice.json`; the exact rules are in
-`designpatterns/contracts/microservices-data.md`.
+`designpatterns/contracts/microservices_data.md`.
 
 ## The problem it solves
 

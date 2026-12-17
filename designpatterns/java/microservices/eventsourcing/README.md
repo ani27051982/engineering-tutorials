@@ -1,6 +1,6 @@
 # Event Sourcing
 
-Package `microservices.eventsourcing` · tests: `tests/unit/microservices/eventsourcing/`, plus the integration and regression suites. Behaviour matches `fixtures/regression/eventsourcing.json`; the exact rules are in `designpatterns/contracts/microservices-data.md`.
+Package `microservices.eventsourcing` · tests: `tests/unit/microservices/eventsourcing/`, plus the integration and regression suites. Behaviour matches `fixtures/regression/eventsourcing.json`; the exact rules are in `designpatterns/contracts/microservices_data.md`.
 
 This is the compact pattern lesson. [`system-design/event-sourcing-cqrs`](../../../../system-design/event-sourcing-cqrs/) goes further (snapshots, projections, schema changes).
 

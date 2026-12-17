@@ -3,7 +3,7 @@
 #
 # Each case is an operation script: ops[[i]] is run and its result compared
 # with expected[[i]], where NULL means "returns nothing" and "error" means
-# "must fail". The rules are in designpatterns/contracts/microservices-data.md.
+# "must fail". The rules are in designpatterns/contracts/microservices_data.md.
 
 # Run every case of `fixture`: `setup(case)` builds fresh objects, and
 # `run(state, op, args)` performs one op and returns its result (NULL for none).

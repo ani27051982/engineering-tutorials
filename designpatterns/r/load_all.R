@@ -4,7 +4,9 @@
 #   source("load_all.R")                 # into the global environment
 #   env <- new.env(); source("load_all.R", local = env)
 #
-# Files are self-contained (no topic depends on another), but a stable order
+# Most files are self-contained. A few microservices lessons reuse helpers
+# from earlier files (http_response() and prefix_matches() from apigateway.R,
+# stable_bucket() from canary.R), so keep this order. A stable order also
 # keeps any accidental name clash deterministic: later files win.
 
 library(R6)
@@ -43,21 +45,21 @@ DESIGN_PATTERN_FILES <- c(
   "microservices/ratelimiter/ratelimiter.R",
   "microservices/timeout/timeout.R",
   "microservices/fallback/fallback.R",
-  "microservices/healthcheck/healthcheck.R"
+  "microservices/healthcheck/healthcheck.R",
   "microservices/databaseperservice/databaseperservice.R",
   "microservices/cqrs/cqrs.R",
   "microservices/eventsourcing/eventsourcing.R",
   "microservices/idempotentconsumer/idempotentconsumer.R",
-  "microservices/deadletterqueue/deadletterqueue.R"
+  "microservices/deadletterqueue/deadletterqueue.R",
   "microservices/servicediscovery/servicediscovery.R",
   "microservices/apicomposition/apicomposition.R",
   "microservices/backendforfrontend/backendforfrontend.R",
-  "microservices/pubsub/pubsub.R"
+  "microservices/pubsub/pubsub.R",
   "microservices/sidecar/sidecar.R",
   "microservices/stranglerfig/stranglerfig.R",
   "microservices/bluegreen/bluegreen.R",
   "microservices/canary/canary.R",
-  "microservices/featureflags/featureflags.R"
+  "microservices/featureflags/featureflags.R",
   "microservices/distributedtracing/distributedtracing.R",
   "microservices/logaggregation/logaggregation.R",
   "microservices/correlationid/correlationid.R"

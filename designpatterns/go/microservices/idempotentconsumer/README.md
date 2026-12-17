@@ -7,7 +7,7 @@ skips a known id, so a billing handler charges each message once. (The
 transaction and the retention window.)
 
 Behaviour matches `fixtures/regression/idempotentconsumer.json`; the exact
-rules are in `designpatterns/contracts/microservices-data.md`.
+rules are in `designpatterns/contracts/microservices_data.md`.
 
 ## How it works
 

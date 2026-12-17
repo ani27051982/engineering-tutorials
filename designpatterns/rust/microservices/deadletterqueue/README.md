@@ -17,7 +17,7 @@ WorkQueue --> RetryingConsumer --ok--> acked
 ```
 
 Behaviour matches `fixtures/regression/deadletterqueue.json`; the exact rules
-are in `designpatterns/contracts/microservices-data.md`.
+are in `designpatterns/contracts/microservices_data.md`.
 
 As with `OutboxRelay::run_once`, the consumer does not own the queues: they
 are passed to `process_next` and `drain`, so the caller can publish, inspect

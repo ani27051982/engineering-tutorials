@@ -7,10 +7,10 @@ import (
 	"testing"
 )
 
-// scriptCase is the shape shared by the gof1 fixtures (abstractfactory,
+// gof1ScriptCase is the shape shared by the gof1 fixtures (abstractfactory,
 // bridge, composite, flyweight): an operation script and its results. Ops
 // mix strings, numbers and booleans, so they decode as []any.
-type scriptCase struct {
+type gof1ScriptCase struct {
 	Name     string            `json:"name"`
 	Device   string            `json:"device"`
 	Remote   string            `json:"remote"`
@@ -21,7 +21,7 @@ type scriptCase struct {
 // checkResult compares got (nil, "error", an int, a string or a []string)
 // with the fixture's expected value by their JSON encodings, so 5 equals
 // 5.0 and an empty slice equals [].
-func checkResult(t *testing.T, c scriptCase, i int, got any) {
+func checkResult(t *testing.T, c gof1ScriptCase, i int, got any) {
 	t.Helper()
 	enc, err := json.Marshal(got)
 	if err != nil {
@@ -44,6 +44,6 @@ func mustJSON(t *testing.T, v any) []byte {
 	return b
 }
 
-// str and num read an op argument; JSON numbers decode as float64.
-func str(op []any, i int) string { return op[i].(string) }
-func num(op []any, i int) int    { return int(op[i].(float64)) }
+// gof1Str and gof1Num read an op argument; JSON numbers decode as float64.
+func gof1Str(op []any, i int) string { return op[i].(string) }
+func gof1Num(op []any, i int) int    { return int(op[i].(float64)) }

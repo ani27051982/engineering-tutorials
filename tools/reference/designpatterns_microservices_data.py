@@ -1,9 +1,9 @@
 """Reference implementations for the microservices data patterns.
 
-Group ``microservices-data``: ``databaseperservice``, ``cqrs``,
+Group ``microservices_data``: ``databaseperservice``, ``cqrs``,
 ``eventsourcing``, ``idempotentconsumer`` and ``deadletterqueue``. The exact
 behaviour (names, tie-breaks, error cases, fixture shapes) is written down in
-``designpatterns/contracts/microservices-data.md``.
+``designpatterns/contracts/microservices_data.md``.
 
 ``tools/generate_fixtures.py`` imports this module and calls :func:`extend`,
 which adds one fixture file per pattern. Like the other references these are

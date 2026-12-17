@@ -24,8 +24,8 @@ import (
 	ic "tutorials/designpatterns/microservices/idempotentconsumer"
 )
 
-// scriptCase is one operation-script case.
-type scriptCase struct {
+// dataScriptCase is one operation-script case.
+type dataScriptCase struct {
 	Name        string            `json:"name"`
 	RetentionMS int64             `json:"retention_ms"`
 	MaxAttempts int               `json:"max_attempts"`
@@ -37,11 +37,11 @@ type scriptCase struct {
 // JSON-able result or an error (which becomes "error").
 type op func(args []any) (any, error)
 
-func str(a any) string { return a.(string) }
-func num(a any) int    { return int(a.(float64)) }
+func dataStr(a any) string { return a.(string) }
+func dataNum(a any) int    { return int(a.(float64)) }
 
 // runScript applies c.Ops through table and compares every result.
-func runScript(t *testing.T, c scriptCase, table map[string]op) {
+func runScript(t *testing.T, c dataScriptCase, table map[string]op) {
 	t.Helper()
 	for i, o := range c.Ops {
 		fn, ok := table[o[0].(string)]
@@ -62,9 +62,9 @@ func runScript(t *testing.T, c scriptCase, table map[string]op) {
 	}
 }
 
-func loadScripts(t *testing.T, name string) []scriptCase {
+func loadScripts(t *testing.T, name string) []dataScriptCase {
 	var fx struct {
-		Cases []scriptCase `json:"cases"`
+		Cases []dataScriptCase `json:"cases"`
 	}
 	loadFixture(t, name, &fx)
 	return fx.Cases
@@ -79,18 +79,18 @@ func TestFixtureDatabasePerService(t *testing.T) {
 			customers := dps.NewCustomerService()
 			orders := dps.NewOrderService(customers)
 			runScript(t, c, map[string]op{
-				"register_customer": func(a []any) (any, error) { return none(customers.RegisterCustomer(str(a[0]), num(a[1]))) },
+				"register_customer": func(a []any) (any, error) { return none(customers.RegisterCustomer(dataStr(a[0]), dataNum(a[1]))) },
 				"place_order": func(a []any) (any, error) {
-					_, err := orders.PlaceOrder(str(a[0]), str(a[1]), num(a[2]))
+					_, err := orders.PlaceOrder(dataStr(a[0]), dataStr(a[1]), dataNum(a[2]))
 					return nil, err
 				},
-				"cancel_order":     func(a []any) (any, error) { return none(orders.CancelOrder(str(a[0]))) },
-				"order_status":     func(a []any) (any, error) { return orders.OrderStatus(str(a[0])) },
-				"available_credit": func(a []any) (any, error) { return customers.AvailableCredit(str(a[0])) },
+				"cancel_order":     func(a []any) (any, error) { return none(orders.CancelOrder(dataStr(a[0]))) },
+				"order_status":     func(a []any) (any, error) { return orders.OrderStatus(dataStr(a[0])) },
+				"available_credit": func(a []any) (any, error) { return customers.AvailableCredit(dataStr(a[0])) },
 				"reserve_credit": func(a []any) (any, error) {
-					return none(customers.ReserveCredit(str(a[0]), str(a[1]), num(a[2])))
+					return none(customers.ReserveCredit(dataStr(a[0]), dataStr(a[1]), dataNum(a[2])))
 				},
-				"release_credit": func(a []any) (any, error) { return customers.ReleaseCredit(str(a[0]), str(a[1])) },
+				"release_credit": func(a []any) (any, error) { return customers.ReleaseCredit(dataStr(a[0]), dataStr(a[1])) },
 			})
 		})
 	}
@@ -110,15 +110,15 @@ func TestFixtureCQRS(t *testing.T) {
 			p := cqrs.NewCatalogProjector(w, v)
 			runScript(t, c, map[string]op{
 				"create_product": func(a []any) (any, error) {
-					return none(w.CreateProduct(str(a[0]), str(a[1]), str(a[2]), num(a[3])))
+					return none(w.CreateProduct(dataStr(a[0]), dataStr(a[1]), dataStr(a[2]), dataNum(a[3])))
 				},
-				"change_price": func(a []any) (any, error) { return none(w.ChangePrice(str(a[0]), num(a[1]))) },
-				"adjust_stock": func(a []any) (any, error) { return none(w.AdjustStock(str(a[0]), num(a[1]))) },
+				"change_price": func(a []any) (any, error) { return none(w.ChangePrice(dataStr(a[0]), dataNum(a[1]))) },
+				"adjust_stock": func(a []any) (any, error) { return none(w.AdjustStock(dataStr(a[0]), dataNum(a[1]))) },
 				"project":      func([]any) (any, error) { return p.Project(), nil },
 				"lag":          func([]any) (any, error) { return p.Lag(), nil },
 				"list_category": func(a []any) (any, error) {
 					out := []row{}
-					for _, r := range v.ListCategory(str(a[0])) {
+					for _, r := range v.ListCategory(dataStr(a[0])) {
 						out = append(out, row{r.SKU, r.Name, r.PriceCents, r.InStock})
 					}
 					return out, nil
@@ -135,16 +135,16 @@ func TestFixtureEventSourcing(t *testing.T) {
 			store := es.NewEventStore()
 			accounts := es.NewAccountService(store)
 			runScript(t, c, map[string]op{
-				"open":     func(a []any) (any, error) { return accounts.OpenAccount(str(a[0]), str(a[1])) },
-				"deposit":  func(a []any) (any, error) { return accounts.Deposit(str(a[0]), num(a[1])) },
-				"withdraw": func(a []any) (any, error) { return accounts.Withdraw(str(a[0]), num(a[1])) },
-				"close":    func(a []any) (any, error) { return accounts.CloseAccount(str(a[0])) },
-				"balance":  func(a []any) (any, error) { return accounts.Balance(str(a[0])) },
-				"version":  func(a []any) (any, error) { return store.Version(str(a[0])), nil },
-				"history":  func(a []any) (any, error) { return accounts.History(str(a[0])), nil },
+				"open":     func(a []any) (any, error) { return accounts.OpenAccount(dataStr(a[0]), dataStr(a[1])) },
+				"deposit":  func(a []any) (any, error) { return accounts.Deposit(dataStr(a[0]), dataNum(a[1])) },
+				"withdraw": func(a []any) (any, error) { return accounts.Withdraw(dataStr(a[0]), dataNum(a[1])) },
+				"close":    func(a []any) (any, error) { return accounts.CloseAccount(dataStr(a[0])) },
+				"balance":  func(a []any) (any, error) { return accounts.Balance(dataStr(a[0])) },
+				"version":  func(a []any) (any, error) { return store.Version(dataStr(a[0])), nil },
+				"history":  func(a []any) (any, error) { return accounts.History(dataStr(a[0])), nil },
 				// A raw append that bypasses the business rules, to show the version check.
 				"append_deposit": func(a []any) (any, error) {
-					return store.Append(str(a[0]), num(a[1]), []any{es.MoneyDeposited{AmountCents: num(a[2])}})
+					return store.Append(dataStr(a[0]), dataNum(a[1]), []any{es.MoneyDeposited{AmountCents: dataNum(a[2])}})
 				},
 			})
 		})
@@ -173,10 +173,12 @@ func TestFixtureIdempotentConsumer(t *testing.T) {
 				t.Fatal(err)
 			}
 			runScript(t, c, map[string]op{
-				"handle":     func(a []any) (any, error) { return consumer.Handle(ic.Message{MessageID: str(a[0]), Body: str(a[1])}) },
+				"handle": func(a []any) (any, error) {
+					return consumer.Handle(ic.Message{MessageID: dataStr(a[0]), Body: dataStr(a[1])})
+				},
 				"fail_next":  func([]any) (any, error) { failNext = true; return nil, nil },
-				"balance":    func(a []any) (any, error) { return consumer.Value(str(a[0])), nil },
-				"advance":    func(a []any) (any, error) { now += int64(num(a[0])); return nil, nil },
+				"balance":    func(a []any) (any, error) { return consumer.Value(dataStr(a[0])), nil },
+				"advance":    func(a []any) (any, error) { now += int64(dataNum(a[0])); return nil, nil },
 				"remembered": func([]any) (any, error) { return consumer.Remembered(), nil },
 				"duplicates": func([]any) (any, error) { return consumer.Duplicates(), nil },
 			})
@@ -186,8 +188,8 @@ func TestFixtureIdempotentConsumer(t *testing.T) {
 
 func TestFixtureDeadLetterQueue(t *testing.T) {
 	var fx struct {
-		InvalidMaxAttempts []int        `json:"invalid_max_attempts"`
-		Cases              []scriptCase `json:"cases"`
+		InvalidMaxAttempts []int            `json:"invalid_max_attempts"`
+		Cases              []dataScriptCase `json:"cases"`
 	}
 	loadFixture(t, "deadletterqueue", &fx)
 	for _, n := range fx.InvalidMaxAttempts {
@@ -226,7 +228,7 @@ func TestFixtureDeadLetterQueue(t *testing.T) {
 				t.Fatal(err)
 			}
 			runScript(t, c, map[string]op{
-				"publish": func(a []any) (any, error) { queue.Publish(str(a[0]), str(a[1])); return nil, nil },
+				"publish": func(a []any) (any, error) { queue.Publish(dataStr(a[0]), dataStr(a[1])); return nil, nil },
 				"process": func([]any) (any, error) {
 					if d, ok := consumer.ProcessNext(); ok {
 						return toJSON(d), nil

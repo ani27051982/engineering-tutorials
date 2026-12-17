@@ -4,7 +4,7 @@
 //! Each case is an operation script: `ops[i]` is run and its result compared
 //! with `expected[i]`, where `null` means "returns nothing" and `"error"`
 //! means "must fail". The rules are in
-//! `designpatterns/contracts/microservices-data.md`.
+//! `designpatterns/contracts/microservices_data.md`.
 
 use std::cell::Cell;
 use std::rc::Rc;

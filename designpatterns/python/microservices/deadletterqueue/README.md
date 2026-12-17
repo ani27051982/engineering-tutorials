@@ -11,7 +11,7 @@ DLQ:        m2 "cannot process poison", 3 attempts  --redrive after the fix--> w
 ```
 
 Behaviour matches `fixtures/regression/deadletterqueue.json`; the exact rules are in
-`designpatterns/contracts/microservices-data.md`.
+`designpatterns/contracts/microservices_data.md`.
 
 ## The problem it solves
 

@@ -7,7 +7,7 @@ has a minimal de-duplicating consumer; this one adds the transaction and the
 retention window.)
 
 Behaviour matches `fixtures/regression/idempotentconsumer.json`; the exact
-rules are in `designpatterns/contracts/microservices-data.md`.
+rules are in `designpatterns/contracts/microservices_data.md`.
 
 **How it works.** The handler writes through a `ConsumerTransaction`. On
 success the writes and the message id commit together; if the handler throws,

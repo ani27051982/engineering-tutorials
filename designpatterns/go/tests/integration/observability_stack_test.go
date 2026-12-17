@@ -22,17 +22,17 @@ import (
 	la "tutorials/designpatterns/microservices/logaggregation"
 )
 
-// shop is three wrapped services sharing one clock, one collector and one
+// tracedShop is three wrapped services sharing one clock, one collector and one
 // aggregator.
-type shop struct {
+type tracedShop struct {
 	now       int64
 	collector *dt.SpanCollector
 	logs      *la.Aggregator
 	gateway   cid.Handler
 }
 
-func newShop(paymentDeclined bool) *shop {
-	s := &shop{now: 1000, collector: dt.NewSpanCollector(), logs: la.NewAggregator()}
+func newTracedShop(paymentDeclined bool) *tracedShop {
+	s := &tracedShop{now: 1000, collector: dt.NewSpanCollector(), logs: la.NewAggregator()}
 	clock := func() int64 { return s.now }
 	ids := dt.NewSequentialIDGenerator()
 	cids := cid.SequentialIDs("cid-")
@@ -84,7 +84,7 @@ func newShop(paymentDeclined bool) *shop {
 	return s
 }
 
-func (s *shop) query(t *testing.T, q la.LogQuery) []string {
+func (s *tracedShop) query(t *testing.T, q la.LogQuery) []string {
 	t.Helper()
 	hits, err := s.logs.Query(q)
 	if err != nil {
@@ -97,7 +97,7 @@ func (s *shop) query(t *testing.T, q la.LogQuery) []string {
 	return out
 }
 
-func (s *shop) tree(t *testing.T, traceID string) *dt.TraceTree {
+func (s *tracedShop) tree(t *testing.T, traceID string) *dt.TraceTree {
 	t.Helper()
 	tree, err := dt.BuildTrace(s.collector.Trace(traceID))
 	if err != nil {
@@ -107,7 +107,7 @@ func (s *shop) tree(t *testing.T, traceID string) *dt.TraceTree {
 }
 
 func TestOneIDAndOneTraceFollowTheRequestThroughThreeServices(t *testing.T) {
-	s := newShop(false)
+	s := newTracedShop(false)
 	resp := s.gateway(cid.Request{Method: "GET", Path: "/checkout"})
 	id, _ := resp.Header(cid.CorrelationHeader)
 	if resp.Status != 201 || id != "cid-1" { // generated once at the edge, reused downstream
@@ -146,7 +146,7 @@ func TestOneIDAndOneTraceFollowTheRequestThroughThreeServices(t *testing.T) {
 }
 
 func TestClientSuppliedIDsAreContinuedAndRequestsStaySeparate(t *testing.T) {
-	s := newShop(false)
+	s := newTracedShop(false)
 	clientTrace := "4bf92f3577b34da6a3ce929d0e0e4736"
 	s.gateway(cid.Request{Method: "GET", Path: "/checkout", Headers: map[string]string{
 		"x-correlation-id": "client-7", "traceparent": "00-" + clientTrace + "-00f067aa0ba902b7-01"}})
@@ -166,7 +166,7 @@ func TestClientSuppliedIDsAreContinuedAndRequestsStaySeparate(t *testing.T) {
 }
 
 func TestADeclinedPaymentIsFoundByLevelAndMarkedInTheTrace(t *testing.T) {
-	s := newShop(true)
+	s := newTracedShop(true)
 	resp := s.gateway(cid.Request{Method: "GET", Path: "/checkout", Headers: map[string]string{cid.CorrelationHeader: "bad id with spaces"}})
 	id, _ := resp.Header(cid.CorrelationHeader)
 	if resp.Status != 409 {

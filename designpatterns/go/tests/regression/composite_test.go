@@ -12,7 +12,7 @@ import (
 
 func TestFixtureComposite(t *testing.T) {
 	var fx struct {
-		Cases []scriptCase `json:"cases"`
+		Cases []gof1ScriptCase `json:"cases"`
 	}
 	loadFixture(t, "composite", &fx)
 	for _, c := range fx.Cases {
@@ -26,39 +26,39 @@ func TestFixtureComposite(t *testing.T) {
 // applyNodeOp runs one op against the case's table name -> node. A later
 // dir/file op with the same name replaces the table entry only.
 func applyNodeOp(nodes map[string]composite.Node, op []any) any {
-	switch str(op, 0) {
+	switch gof1Str(op, 0) {
 	case "dir":
-		d, err := composite.NewDirectory(str(op, 1))
+		d, err := composite.NewDirectory(gof1Str(op, 1))
 		if err != nil {
 			return errorMarker
 		}
-		nodes[str(op, 1)] = d
+		nodes[gof1Str(op, 1)] = d
 		return nil
 	case "file":
-		f, err := composite.NewFile(str(op, 1), int64(num(op, 2)))
+		f, err := composite.NewFile(gof1Str(op, 1), int64(gof1Num(op, 2)))
 		if err != nil {
 			return errorMarker
 		}
-		nodes[str(op, 1)] = f
+		nodes[gof1Str(op, 1)] = f
 		return nil
 	case "add":
-		if err := nodes[str(op, 1)].Add(nodes[str(op, 2)]); err != nil {
+		if err := nodes[gof1Str(op, 1)].Add(nodes[gof1Str(op, 2)]); err != nil {
 			return errorMarker
 		}
 		return nil
 	}
-	n := nodes[str(op, 1)]
-	switch str(op, 0) {
+	n := nodes[gof1Str(op, 1)]
+	switch gof1Str(op, 0) {
 	case "size":
 		return n.Size()
 	case "file_count":
 		return n.FileCount()
 	case "find":
-		return n.FindByExtension(str(op, 2))
+		return n.FindByExtension(gof1Str(op, 2))
 	case "listing":
 		return n.Listing()
 	}
-	panic("unknown op " + str(op, 0))
+	panic("unknown op " + gof1Str(op, 0))
 }
 
 // Bug: Add checked only child == d, so adding an ancestor (c.Add(a) with

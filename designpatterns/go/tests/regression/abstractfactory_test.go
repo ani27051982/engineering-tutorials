@@ -13,8 +13,8 @@ import (
 
 func TestFixtureAbstractFactory(t *testing.T) {
 	var fx struct {
-		Themes []string     `json:"themes"`
-		Cases  []scriptCase `json:"cases"`
+		Themes []string         `json:"themes"`
+		Cases  []gof1ScriptCase `json:"cases"`
 	}
 	loadFixture(t, "abstractfactory", &fx)
 	if !reflect.DeepEqual(abstractfactory.Themes(), fx.Themes) {
@@ -29,21 +29,21 @@ func TestFixtureAbstractFactory(t *testing.T) {
 
 // applyWidgetOp runs one independent op; any error becomes "error".
 func applyWidgetOp(op []any) any {
-	f, err := abstractfactory.FactoryFor(str(op, 1))
+	f, err := abstractfactory.FactoryFor(gof1Str(op, 1))
 	if err != nil {
 		return errorMarker
 	}
-	switch str(op, 0) {
+	switch gof1Str(op, 0) {
 	case "factory":
 		return f.Theme()
 	case "button":
-		b, err := f.CreateButton(str(op, 2))
+		b, err := f.CreateButton(gof1Str(op, 2))
 		if err != nil {
 			return errorMarker
 		}
 		return b.Render()
 	case "checkbox":
-		c, err := f.CreateCheckbox(str(op, 2), op[3].(bool))
+		c, err := f.CreateCheckbox(gof1Str(op, 2), op[3].(bool))
 		if err != nil {
 			return errorMarker
 		}
@@ -55,7 +55,7 @@ func applyWidgetOp(op []any) any {
 		}
 		return d.Render()
 	}
-	panic("unknown op " + str(op, 0))
+	panic("unknown op " + gof1Str(op, 0))
 }
 
 // Bug: FactoryFor fell back to the light factory for an unknown name, so a

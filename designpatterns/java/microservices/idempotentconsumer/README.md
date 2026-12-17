@@ -1,6 +1,6 @@
 # Idempotent Consumer
 
-Package `microservices.idempotentconsumer` · tests: `tests/unit/microservices/idempotentconsumer/`, plus the integration and regression suites. Behaviour matches `fixtures/regression/idempotentconsumer.json`; the exact rules are in `designpatterns/contracts/microservices-data.md`.
+Package `microservices.idempotentconsumer` · tests: `tests/unit/microservices/idempotentconsumer/`, plus the integration and regression suites. Behaviour matches `fixtures/regression/idempotentconsumer.json`; the exact rules are in `designpatterns/contracts/microservices_data.md`.
 
 ## Concept
 Brokers deliver *at least once*, so the same message can arrive twice. `IdempotentMessageConsumer` remembers the ids it has processed and skips a known id, so a billing handler charges each message once. (The outbox lesson has a minimal de-duplicating consumer; this lesson adds the transaction and the retention window.)

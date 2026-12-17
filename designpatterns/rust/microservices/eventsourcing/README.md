@@ -10,7 +10,7 @@ an append-only `EventStore` with one stream per account: `AccountOpened`,
 `BankAccount::replay` gives.
 
 Behaviour matches `fixtures/regression/eventsourcing.json`; the exact rules
-are in `designpatterns/contracts/microservices-data.md`.
+are in `designpatterns/contracts/microservices_data.md`.
 
 * `EventStore::append(stream, expected_version, events)` writes all events or
   none. If the stream's version is not `expected_version`, someone appended

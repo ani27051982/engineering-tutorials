@@ -10,9 +10,9 @@ import (
 
 func TestFixtureFlyweight(t *testing.T) {
 	var fx struct {
-		CoordinateBytes int          `json:"coordinate_bytes"`
-		ReferenceBytes  int          `json:"reference_bytes"`
-		Cases           []scriptCase `json:"cases"`
+		CoordinateBytes int              `json:"coordinate_bytes"`
+		ReferenceBytes  int              `json:"reference_bytes"`
+		Cases           []gof1ScriptCase `json:"cases"`
 	}
 	loadFixture(t, "flyweight", &fx)
 	if fx.CoordinateBytes != flyweight.CoordinateBytes || fx.ReferenceBytes != flyweight.ReferenceBytes {
@@ -22,9 +22,9 @@ func TestFixtureFlyweight(t *testing.T) {
 		forest := flyweight.NewForest(nil)
 		for i, op := range c.Ops {
 			var got any
-			switch str(op, 0) {
+			switch gof1Str(op, 0) {
 			case "plant":
-				if _, err := forest.PlantTree(num(op, 1), num(op, 2), str(op, 3), str(op, 4), str(op, 5)); err != nil {
+				if _, err := forest.PlantTree(gof1Num(op, 1), gof1Num(op, 2), gof1Str(op, 3), gof1Str(op, 4), gof1Str(op, 5)); err != nil {
 					got = errorMarker
 				}
 			case "tree_count":

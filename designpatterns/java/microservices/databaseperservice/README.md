@@ -1,6 +1,6 @@
 # Database per Service
 
-Package `microservices.databaseperservice` · tests: `tests/unit/microservices/databaseperservice/`, plus the integration and regression suites. Behaviour matches `fixtures/regression/databaseperservice.json`; the exact rules are in `designpatterns/contracts/microservices-data.md`.
+Package `microservices.databaseperservice` · tests: `tests/unit/microservices/databaseperservice/`, plus the integration and regression suites. Behaviour matches `fixtures/regression/databaseperservice.json`; the exact rules are in `designpatterns/contracts/microservices_data.md`.
 
 ## Concept
 Each service owns its data and other services reach it only through the owner's API, never by reading or writing its tables. `OrderService` keeps orders in its own private map and holds a reference to the customer *service*; `CustomerService` keeps customers and credit reservations in a private map that no other class can reach.

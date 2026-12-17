@@ -10,7 +10,7 @@ commands --> CatalogWriteModel --events--> CatalogProjector.project() --> Produc
 ```
 
 Behaviour matches `fixtures/regression/cqrs.json`; the exact rules are in
-`designpatterns/contracts/microservices-data.md`.
+`designpatterns/contracts/microservices_data.md`.
 
 ## The problem it solves
 

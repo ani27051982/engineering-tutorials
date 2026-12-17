@@ -11,7 +11,7 @@ command --> CatalogWriteModel --events--> CatalogProjector.project() --> Product
 ```
 
 Behaviour matches `fixtures/regression/cqrs.json`; the exact rules are in
-`designpatterns/contracts/microservices-data.md`.
+`designpatterns/contracts/microservices_data.md`.
 
 **How it works.** Commands return nothing; a broken rule throws
 `CommandRejectedError` and records no event. Events carry positions 1, 2, 3...

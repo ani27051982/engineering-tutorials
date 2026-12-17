@@ -1,6 +1,6 @@
 # Contract: microservices resilience patterns
 
-Group `microservices-resilience`: five lessons in category `microservices`,
+Group `microservices_resilience`: five lessons in category `microservices`,
 implemented in all six languages under `designpatterns/<lang>/microservices/<pattern>/`:
 `bulkhead`, `ratelimiter`, `timeout`, `fallback`, `healthcheck`.
 

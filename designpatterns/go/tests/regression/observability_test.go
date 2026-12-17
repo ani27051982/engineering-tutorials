@@ -18,9 +18,9 @@ import (
 	la "tutorials/designpatterns/microservices/logaggregation"
 )
 
-// sameJSON compares an actual value with a decoded fixture value through
+// obsSameJSON compares an actual value with a decoded fixture value through
 // their JSON encodings, so []string and []any (or nil and null) compare equal.
-func sameJSON(t *testing.T, got, want any) bool {
+func obsSameJSON(t *testing.T, got, want any) bool {
 	t.Helper()
 	g, err := json.Marshal(got)
 	if err != nil {
@@ -189,7 +189,7 @@ func TestFixtureDistributedTracingScripts(t *testing.T) {
 			w := &tracingWorld{ids: dt.NewSequentialIDGenerator(), collector: dt.NewSpanCollector(),
 				tracers: map[string]*dt.Tracer{}, spans: map[string]*dt.Span{}}
 			for i, op := range c.Ops {
-				if got := w.run(t, op); !sameJSON(t, got, c.Expected[i]) {
+				if got := w.run(t, op); !obsSameJSON(t, got, c.Expected[i]) {
 					t.Fatalf("op %d %v = %v, want %v", i, op, got, c.Expected[i])
 				}
 			}
