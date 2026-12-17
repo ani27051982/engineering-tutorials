@@ -1,0 +1,116 @@
+{
+  "eggs_vs_bread": "concurrent",
+  "key": "cart:alice",
+  "merged_vs_bread": "after",
+  "merged_vs_eggs": "after",
+  "preference_list": [
+    "c",
+    "d",
+    "e"
+  ],
+  "steps": [
+    {
+      "step": "client 1 adds milk (no context)",
+      "write": {
+        "acks": 3,
+        "clock": "c:1",
+        "coordinator": "c",
+        "hinted": [],
+        "missed": [],
+        "written": [
+          "c",
+          "d",
+          "e"
+        ]
+      }
+    },
+    {
+      "read": {
+        "answered_by": [
+          "c",
+          "d"
+        ],
+        "context": "c:1",
+        "repaired": [],
+        "values": [
+          "milk"
+        ]
+      },
+      "step": "clients 1 and 2 both read"
+    },
+    {
+      "step": "client 1 adds eggs via c",
+      "write": {
+        "acks": 3,
+        "clock": "c:2",
+        "coordinator": "c",
+        "hinted": [],
+        "missed": [],
+        "written": [
+          "c",
+          "d",
+          "e"
+        ]
+      }
+    },
+    {
+      "step": "client 2 adds bread via d",
+      "write": {
+        "acks": 3,
+        "clock": "c:1,d:1",
+        "coordinator": "d",
+        "hinted": [],
+        "missed": [],
+        "written": [
+          "c",
+          "d",
+          "e"
+        ]
+      }
+    },
+    {
+      "read": {
+        "answered_by": [
+          "c",
+          "d"
+        ],
+        "context": "c:2,d:1",
+        "repaired": [],
+        "values": [
+          "milk,bread",
+          "milk,eggs"
+        ]
+      },
+      "step": "a read returns both siblings"
+    },
+    {
+      "step": "client merges the siblings and writes with the merged context",
+      "write": {
+        "acks": 3,
+        "clock": "c:3,d:1",
+        "coordinator": "c",
+        "hinted": [],
+        "missed": [],
+        "written": [
+          "c",
+          "d",
+          "e"
+        ]
+      }
+    },
+    {
+      "read": {
+        "answered_by": [
+          "c",
+          "d"
+        ],
+        "context": "c:3,d:1",
+        "repaired": [],
+        "values": [
+          "milk,eggs,bread"
+        ]
+      },
+      "step": "one version again"
+    }
+  ]
+}

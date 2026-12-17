@@ -1,0 +1,95 @@
+{
+  "burst": {
+    "clock_ms": 1011,
+    "first": {
+      "datacenter": 1,
+      "id": "4240601088",
+      "sequence": 0,
+      "timestamp_ms": 1011,
+      "worker": 7
+    },
+    "first_after_wait": {
+      "datacenter": 1,
+      "id": "4244795392",
+      "sequence": 0,
+      "timestamp_ms": 1012,
+      "worker": 7
+    },
+    "ids": 4097,
+    "last_in_first_ms": {
+      "datacenter": 1,
+      "id": "4240605183",
+      "sequence": 4095,
+      "timestamp_ms": 1011,
+      "worker": 7
+    },
+    "strictly_increasing": true,
+    "waited_ms": 1
+  },
+  "events": [
+    {
+      "clock_ms": 1000,
+      "datacenter": 1,
+      "id": "4194463744",
+      "op": "next",
+      "sequence": 0,
+      "timestamp_ms": 1000,
+      "worker": 7
+    },
+    {
+      "clock_ms": 1000,
+      "datacenter": 1,
+      "id": "4194463745",
+      "op": "next",
+      "sequence": 1,
+      "timestamp_ms": 1000,
+      "worker": 7
+    },
+    {
+      "clock_ms": 1000,
+      "datacenter": 1,
+      "id": "4194463746",
+      "op": "next",
+      "sequence": 2,
+      "timestamp_ms": 1000,
+      "worker": 7
+    },
+    {
+      "clock_ms": 1001,
+      "datacenter": 1,
+      "id": "4198658048",
+      "op": "next (1 ms later)",
+      "sequence": 0,
+      "timestamp_ms": 1001,
+      "worker": 7
+    },
+    {
+      "clock_ms": 998,
+      "error": "clock moved backwards by 3 ms (last id at 1767225601001, now 1767225600998); refusing to generate",
+      "op": "next (clock stepped back 3 ms)"
+    },
+    {
+      "clock_ms": 1001,
+      "datacenter": 1,
+      "id": "4198658049",
+      "op": "next (clock caught up)",
+      "sequence": 1,
+      "timestamp_ms": 1001,
+      "worker": 7
+    }
+  ],
+  "layout": {
+    "datacenter_bits": 5,
+    "epoch_ms": 1767225600000,
+    "ids_per_ms_per_worker": 4096,
+    "lifetime_days": 25451,
+    "sequence_bits": 12,
+    "sign_bits": 1,
+    "timestamp_bits": 41,
+    "worker_bits": 5
+  },
+  "node": {
+    "datacenter": 1,
+    "worker": 7
+  }
+}

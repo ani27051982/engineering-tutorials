@@ -1,0 +1,975 @@
+//! The simulated cluster: Dynamo's read and write paths over in-process
+//! nodes, with failures injected by the caller.
+//!
+//! "Network" calls are plain method calls, so every run is deterministic
+//! and a test can stop a node between two steps. What the simulation keeps
+//! from the real thing is *who talks to whom and what each node stores*,
+//! which is all that the algorithms depend on.
+//!
+//! ## Write (`put`, `delete`)
+//! 1. The coordinator is a replica of the key that is up: the first one in
+//!    the preference list by default, any of them with [`Cluster::put_via`].
+//! 2. It builds the new version's clock: the client's context with the
+//!    coordinator's own counter set one above anything it has seen for the
+//!    key, so the version descends exactly what the client had read.
+//! 3. It sends the version to the N replicas. A replica that is down is
+//!    replaced by the next healthy node further round the ring, which keeps
+//!    it as a **hint** for the missing replica (*sloppy quorum*, hinted
+//!    handoff). Hinted copies count as acknowledgements, as in Dynamo.
+//! 4. The write succeeds with at least W acknowledgements. A write that
+//!    falls short is reported as failed but is *not* rolled back: the
+//!    replicas that stored it keep it, as in Dynamo. Clients retry.
+//!
+//! ## Read (`get`)
+//! 1. Every replica that is up is asked. The answer is built from the first
+//!    R replies, in preference-list order (in a real network: the fastest
+//!    R), so with a small R a read can return a stale version.
+//! 2. The versions are reconciled with their vector clocks; concurrent ones
+//!    are all returned (siblings) with one merged clock as the context.
+//! 3. **Read repair**: once every reply is in, each replica that answered
+//!    with less than the reconciled set is sent the missing versions.
+//!
+//! ## Background repair
+//! * [`Cluster::handoff`]: nodes holding hints deliver them to their
+//!   intended replicas once those are up again.
+//! * [`Cluster::anti_entropy`]: two replicas compare Merkle trees over the
+//!   keys they share and exchange only the differing ranges.
+
+use crate::merkle::MerkleTree;
+use crate::node::{digest, reconcile, Hint, Node, StoreOutcome, Versioned};
+use crate::ring::Ring;
+use crate::vclock::VClock;
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt;
+
+/// Cluster settings.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Config {
+    /// Replicas per key.
+    pub n: usize,
+    /// Replies a read waits for.
+    pub r: usize,
+    /// Acknowledgements a write waits for.
+    pub w: usize,
+    /// Virtual nodes per physical node on the ring.
+    pub vnodes: usize,
+    /// Use stand-in nodes (hints) when a replica is down.
+    pub hinted_handoff: bool,
+    /// Repair stale replicas after each read.
+    pub read_repair: bool,
+    /// Merkle tree depth for anti-entropy (2^depth leaves).
+    pub merkle_depth: u32,
+}
+
+impl Default for Config {
+    /// N = 3, R = 2, W = 2 (Dynamo's common setting), 64 virtual nodes,
+    /// hinted handoff and read repair on, 64 Merkle leaves.
+    fn default() -> Self {
+        Config {
+            n: 3,
+            r: 2,
+            w: 2,
+            vnodes: 64,
+            hinted_handoff: true,
+            read_repair: true,
+            merkle_depth: 6,
+        }
+    }
+}
+
+/// Why an operation failed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum KvError {
+    /// Fewer than R replicas answered, or fewer than W acknowledged.
+    Quorum {
+        /// `"read"` or `"write"`.
+        op: &'static str,
+        /// R or W.
+        needed: usize,
+        /// Replies or acknowledgements received.
+        got: usize,
+    },
+    /// No node with this name.
+    UnknownNode(String),
+    /// The node is down.
+    NodeDown(String),
+    /// The chosen coordinator does not replicate the key.
+    NotAReplica {
+        /// The node asked to coordinate.
+        node: String,
+        /// The key.
+        key: String,
+    },
+    /// The key is empty.
+    EmptyKey,
+    /// The configuration is impossible (for example R > N).
+    InvalidConfig(String),
+}
+
+impl fmt::Display for KvError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            KvError::Quorum { op, needed, got } => {
+                write!(f, "{op} quorum not met: needed {needed}, got {got}")
+            }
+            KvError::UnknownNode(n) => write!(f, "unknown node {n:?}"),
+            KvError::NodeDown(n) => write!(f, "node {n:?} is down"),
+            KvError::NotAReplica { node, key } => {
+                write!(f, "node {node:?} is not a replica of key {key:?}")
+            }
+            KvError::EmptyKey => write!(f, "the key must not be empty"),
+            KvError::InvalidConfig(m) => write!(f, "invalid configuration: {m}"),
+        }
+    }
+}
+
+impl std::error::Error for KvError {}
+
+/// What a write did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WriteReport {
+    /// The node that coordinated the write.
+    pub coordinator: String,
+    /// The new version's clock (the client's next context).
+    pub clock: VClock,
+    /// Acknowledgements (replicas plus hint holders).
+    pub acks: usize,
+    /// Replicas that stored the version.
+    pub written: Vec<String>,
+    /// `(holder, intended replica)` for every hinted copy.
+    pub hinted: Vec<(String, String)>,
+    /// Replicas that got neither the version nor a stand-in.
+    pub missed: Vec<String>,
+}
+
+/// What a read returned and repaired.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReadReport {
+    /// The reconciled versions from the first R replies; more than one
+    /// means concurrent writes (siblings). Tombstones included.
+    pub versions: Vec<Versioned>,
+    /// Merge of the returned versions' clocks: send it with the next write.
+    pub context: VClock,
+    /// Replicas whose replies built the answer (the first R).
+    pub answered_by: Vec<String>,
+    /// Replicas sent missing versions by read repair.
+    pub repaired: Vec<String>,
+}
+
+impl ReadReport {
+    /// The live values (tombstones left out), in sibling order.
+    pub fn values(&self) -> Vec<&str> {
+        self.versions
+            .iter()
+            .filter_map(|v| v.value.as_deref())
+            .collect()
+    }
+
+    /// Whether the key has at least one live value.
+    pub fn found(&self) -> bool {
+        !self.values().is_empty()
+    }
+
+    /// Whether concurrent versions were returned.
+    pub fn has_siblings(&self) -> bool {
+        self.versions.len() > 1
+    }
+}
+
+/// One delivered hint.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Delivery {
+    /// The node that held the hint.
+    pub from: String,
+    /// The replica it was meant for.
+    pub to: String,
+    /// The key.
+    pub key: String,
+}
+
+/// What one anti-entropy exchange between two replicas found and fixed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SyncReport {
+    /// First node.
+    pub a: String,
+    /// Second node.
+    pub b: String,
+    /// Keys both nodes replicate (what a naive comparison would send).
+    pub shared_keys: usize,
+    /// Merkle hashes compared.
+    pub hashes_compared: usize,
+    /// Leaves (key ranges) that differed.
+    pub differing_leaves: usize,
+    /// Keys inside the differing leaves (compared one by one).
+    pub keys_in_differing_leaves: usize,
+    /// Keys whose versions were exchanged, in order.
+    pub repaired_keys: Vec<String>,
+}
+
+/// A simulated Dynamo-style cluster.
+#[derive(Debug, Clone)]
+pub struct Cluster {
+    cfg: Config,
+    ring: Ring,
+    nodes: BTreeMap<String, Node>,
+}
+
+impl Cluster {
+    /// A cluster of `names`, all up. Fails unless 1 <= R, W <= N <= nodes.
+    pub fn new(cfg: Config, names: &[&str]) -> Result<Self, KvError> {
+        let distinct: BTreeSet<&str> = names.iter().copied().collect();
+        if distinct.len() != names.len()
+            || names.iter().any(|n| n.is_empty() || n.contains([':', ',']))
+        {
+            return Err(KvError::InvalidConfig(
+                "node names must be unique, non-empty and free of ':' and ','".into(),
+            ));
+        }
+        if cfg.n == 0 || cfg.n > names.len() {
+            return Err(KvError::InvalidConfig(format!(
+                "N = {} needs 1..={} nodes",
+                cfg.n,
+                names.len()
+            )));
+        }
+        if !(1..=cfg.n).contains(&cfg.r) || !(1..=cfg.n).contains(&cfg.w) {
+            return Err(KvError::InvalidConfig(format!(
+                "R = {} and W = {} must be in 1..={}",
+                cfg.r, cfg.w, cfg.n
+            )));
+        }
+        let ring = Ring::with_nodes(cfg.vnodes, names);
+        let nodes = names
+            .iter()
+            .map(|n| (n.to_string(), Node::new(n)))
+            .collect();
+        Ok(Cluster { cfg, ring, nodes })
+    }
+
+    /// The settings.
+    pub fn config(&self) -> &Config {
+        &self.cfg
+    }
+
+    /// Change R and W at run time (tunable consistency per workload).
+    pub fn set_quorum(&mut self, r: usize, w: usize) -> Result<(), KvError> {
+        if !(1..=self.cfg.n).contains(&r) || !(1..=self.cfg.n).contains(&w) {
+            return Err(KvError::InvalidConfig(format!(
+                "R = {r} and W = {w} must be in 1..={}",
+                self.cfg.n
+            )));
+        }
+        self.cfg.r = r;
+        self.cfg.w = w;
+        Ok(())
+    }
+
+    /// The ring.
+    pub fn ring(&self) -> &Ring {
+        &self.ring
+    }
+
+    /// A node by name.
+    pub fn node(&self, name: &str) -> Option<&Node> {
+        self.nodes.get(name)
+    }
+
+    /// All nodes, by name.
+    pub fn nodes(&self) -> impl Iterator<Item = &Node> {
+        self.nodes.values()
+    }
+
+    fn node_mut(&mut self, name: &str) -> Result<&mut Node, KvError> {
+        self.nodes
+            .get_mut(name)
+            .ok_or_else(|| KvError::UnknownNode(name.to_string()))
+    }
+
+    fn is_up(&self, name: &str) -> bool {
+        self.nodes.get(name).is_some_and(Node::is_up)
+    }
+
+    /// Crash a node (it keeps its data).
+    pub fn fail(&mut self, name: &str) -> Result<(), KvError> {
+        self.node_mut(name)?.set_up(false);
+        Ok(())
+    }
+
+    /// Bring a node back. Hints for it are delivered by [`Cluster::handoff`].
+    pub fn recover(&mut self, name: &str) -> Result<(), KvError> {
+        self.node_mut(name)?.set_up(true);
+        Ok(())
+    }
+
+    /// Erase a node's data and hints (a replaced disk); it stays up.
+    pub fn wipe(&mut self, name: &str) -> Result<(), KvError> {
+        self.node_mut(name)?.wipe();
+        Ok(())
+    }
+
+    /// The key's N replicas, in preference order.
+    pub fn preference_list(&self, key: &str) -> Vec<String> {
+        self.ring.preference_list(key, self.cfg.n)
+    }
+
+    /// Write `value` with the first healthy replica as coordinator.
+    /// `context` is the clock from the last read (empty for a blind write).
+    pub fn put(
+        &mut self,
+        key: &str,
+        value: &str,
+        context: &VClock,
+    ) -> Result<WriteReport, KvError> {
+        let coordinator = self.default_coordinator(key)?;
+        self.write(&coordinator, key, Some(value), context)
+    }
+
+    /// Write through a chosen coordinator (which must be an up replica).
+    pub fn put_via(
+        &mut self,
+        coordinator: &str,
+        key: &str,
+        value: &str,
+        context: &VClock,
+    ) -> Result<WriteReport, KvError> {
+        self.write(coordinator, key, Some(value), context)
+    }
+
+    /// Delete: write a tombstone that supersedes `context`.
+    pub fn delete(&mut self, key: &str, context: &VClock) -> Result<WriteReport, KvError> {
+        let coordinator = self.default_coordinator(key)?;
+        self.write(&coordinator, key, None, context)
+    }
+
+    fn default_coordinator(&self, key: &str) -> Result<String, KvError> {
+        if key.is_empty() {
+            return Err(KvError::EmptyKey);
+        }
+        self.preference_list(key)
+            .into_iter()
+            .find(|n| self.is_up(n))
+            .ok_or(KvError::Quorum {
+                op: "write",
+                needed: self.cfg.w,
+                got: 0,
+            })
+    }
+
+    fn write(
+        &mut self,
+        coordinator: &str,
+        key: &str,
+        value: Option<&str>,
+        context: &VClock,
+    ) -> Result<WriteReport, KvError> {
+        if key.is_empty() {
+            return Err(KvError::EmptyKey);
+        }
+        let walk = self.ring.walk(key);
+        let home: Vec<String> = walk.iter().take(self.cfg.n).cloned().collect();
+        let coord = self
+            .nodes
+            .get(coordinator)
+            .ok_or_else(|| KvError::UnknownNode(coordinator.to_string()))?;
+        if !coord.is_up() {
+            return Err(KvError::NodeDown(coordinator.to_string()));
+        }
+        if !home.iter().any(|h| h == coordinator) {
+            return Err(KvError::NotAReplica {
+                node: coordinator.to_string(),
+                key: key.to_string(),
+            });
+        }
+        // Start above every counter this coordinator has issued for the key,
+        // not just above the context. Otherwise a blind write (empty
+        // context) would get {coordinator: 1}, every replica would ignore it
+        // as older than what they hold, and the client would still be told
+        // it succeeded. (A blind write through the *same* coordinator now
+        // supersedes that coordinator's earlier versions, as in Dynamo;
+        // telling it apart needs dotted version vectors, see the README.)
+        let mut clock = context.clone();
+        let next = clock
+            .get(coordinator)
+            .max(coord.counter_for(key, coordinator))
+            + 1;
+        clock.set(coordinator, next);
+        let version = Versioned {
+            value: value.map(str::to_string),
+            clock: clock.clone(),
+        };
+
+        let mut report = WriteReport {
+            coordinator: coordinator.to_string(),
+            clock,
+            acks: 0,
+            written: Vec::new(),
+            hinted: Vec::new(),
+            missed: Vec::new(),
+        };
+        // Stand-ins come from beyond the N replicas, in ring order, each
+        // used once, and only if up.
+        let mut stand_ins = walk
+            .iter()
+            .skip(self.cfg.n)
+            .filter(|n| self.is_up(n))
+            .cloned()
+            .collect::<Vec<_>>()
+            .into_iter();
+        for replica in &home {
+            if self.is_up(replica) {
+                self.node_mut(replica)?.store(key, version.clone());
+                report.written.push(replica.clone());
+                report.acks += 1;
+            } else if let Some(holder) = self.cfg.hinted_handoff.then(|| stand_ins.next()).flatten()
+            {
+                self.node_mut(&holder)?.add_hint(Hint {
+                    for_node: replica.clone(),
+                    key: key.to_string(),
+                    version: version.clone(),
+                });
+                report.hinted.push((holder, replica.clone()));
+                report.acks += 1;
+            } else {
+                report.missed.push(replica.clone());
+            }
+        }
+        if report.acks < self.cfg.w {
+            return Err(KvError::Quorum {
+                op: "write",
+                needed: self.cfg.w,
+                got: report.acks,
+            });
+        }
+        Ok(report)
+    }
+
+    /// Read `key`: see the module docs. A key never written reads as an
+    /// empty version list, not an error.
+    pub fn get(&mut self, key: &str) -> Result<ReadReport, KvError> {
+        if key.is_empty() {
+            return Err(KvError::EmptyKey);
+        }
+        let replies: Vec<(String, Vec<Versioned>)> = self
+            .preference_list(key)
+            .into_iter()
+            .filter(|n| self.is_up(n))
+            .map(|n| {
+                let vs = self.nodes[&n].versions(key);
+                (n, vs)
+            })
+            .collect();
+        if replies.len() < self.cfg.r {
+            return Err(KvError::Quorum {
+                op: "read",
+                needed: self.cfg.r,
+                got: replies.len(),
+            });
+        }
+        let answer = &replies[..self.cfg.r];
+        let versions = reconcile(answer.iter().flat_map(|(_, vs)| vs.iter().cloned()));
+        let context = versions
+            .iter()
+            .fold(VClock::new(), |acc, v| acc.merge(&v.clock));
+        let answered_by = answer.iter().map(|(n, _)| n.clone()).collect();
+
+        let mut repaired = Vec::new();
+        if self.cfg.read_repair {
+            // Repair against everything every replica said, not only the
+            // first R: late replies can carry the newest version.
+            let full = reconcile(replies.iter().flat_map(|(_, vs)| vs.iter().cloned()));
+            for (n, held) in &replies {
+                if *held != full {
+                    let node = self.node_mut(n)?;
+                    for v in &full {
+                        node.store(key, v.clone());
+                    }
+                    repaired.push(n.clone());
+                }
+            }
+        }
+        Ok(ReadReport {
+            versions,
+            context,
+            answered_by,
+            repaired,
+        })
+    }
+
+    /// Deliver every hint whose intended replica is up again. Returns the
+    /// deliveries in order (holders by name, hints in arrival order).
+    pub fn handoff(&mut self) -> Vec<Delivery> {
+        let up: BTreeSet<String> = self
+            .nodes
+            .values()
+            .filter(|n| n.is_up())
+            .map(|n| n.name().to_string())
+            .collect();
+        let mut out = Vec::new();
+        let holders: Vec<String> = up.iter().cloned().collect();
+        for holder in holders {
+            let hints = self
+                .nodes
+                .get_mut(&holder)
+                .expect("holder exists")
+                .take_hints(|to| up.contains(to));
+            for h in hints {
+                // Delivery goes through the normal storage rule, so a hint
+                // older than what the replica has since received is ignored.
+                self.nodes
+                    .get_mut(&h.for_node)
+                    .expect("target exists")
+                    .store(&h.key, h.version);
+                out.push(Delivery {
+                    from: holder.clone(),
+                    to: h.for_node,
+                    key: h.key,
+                });
+            }
+        }
+        out
+    }
+
+    /// Compare nodes `a` and `b` with Merkle trees over the keys they both
+    /// replicate, and exchange versions for the keys in differing ranges.
+    pub fn anti_entropy(&mut self, a: &str, b: &str) -> Result<SyncReport, KvError> {
+        for n in [a, b] {
+            if !self.nodes.contains_key(n) {
+                return Err(KvError::UnknownNode(n.to_string()));
+            }
+            if !self.is_up(n) {
+                return Err(KvError::NodeDown(n.to_string()));
+            }
+        }
+        let depth = self.cfg.merkle_depth;
+        let candidates: BTreeSet<String> = self.nodes[a]
+            .keys()
+            .chain(self.nodes[b].keys())
+            .cloned()
+            .collect();
+        let shared: Vec<String> = candidates
+            .into_iter()
+            .filter(|k| {
+                let p = self.preference_list(k);
+                p.iter().any(|n| n == a) && p.iter().any(|n| n == b)
+            })
+            .collect();
+        let tree = |node: &Node| {
+            let entries: Vec<(String, u64)> = shared
+                .iter()
+                .filter_map(|k| {
+                    let vs = node.versions(k);
+                    (!vs.is_empty()).then(|| (k.clone(), digest(k, &vs)))
+                })
+                .collect();
+            MerkleTree::build(depth, &entries)
+        };
+        let diff = tree(&self.nodes[a]).diff(&tree(&self.nodes[b]));
+        let leaves: BTreeSet<usize> = diff.leaves.iter().copied().collect();
+        let mut report = SyncReport {
+            a: a.to_string(),
+            b: b.to_string(),
+            shared_keys: shared.len(),
+            hashes_compared: diff.hashes_compared,
+            differing_leaves: leaves.len(),
+            keys_in_differing_leaves: 0,
+            repaired_keys: Vec::new(),
+        };
+        for k in shared
+            .iter()
+            .filter(|k| leaves.contains(&MerkleTree::leaf_of(k, depth)))
+        {
+            report.keys_in_differing_leaves += 1;
+            let (va, vb) = (self.nodes[a].versions(k), self.nodes[b].versions(k));
+            if va == vb {
+                continue;
+            }
+            let mut changed = false;
+            for v in vb.iter().cloned() {
+                changed |= matches!(self.node_mut(a)?.store(k, v), StoreOutcome::Stored { .. });
+            }
+            for v in va.iter().cloned() {
+                changed |= matches!(self.node_mut(b)?.store(k, v), StoreOutcome::Stored { .. });
+            }
+            if changed {
+                report.repaired_keys.push(k.clone());
+            }
+        }
+        Ok(report)
+    }
+
+    /// Run [`Cluster::anti_entropy`] for every pair of up nodes (in name
+    /// order) that share keys, as a background sweep would.
+    pub fn anti_entropy_all(&mut self) -> Vec<SyncReport> {
+        let up: Vec<String> = self
+            .nodes
+            .values()
+            .filter(|n| n.is_up())
+            .map(|n| n.name().to_string())
+            .collect();
+        let mut out = Vec::new();
+        for i in 0..up.len() {
+            for j in i + 1..up.len() {
+                if let Ok(r) = self.anti_entropy(&up[i], &up[j]) {
+                    if r.shared_keys > 0 {
+                        out.push(r);
+                    }
+                }
+            }
+        }
+        out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const NODES: [&str; 5] = ["a", "b", "c", "d", "e"];
+
+    fn cluster(cfg: Config) -> Cluster {
+        Cluster::new(cfg, &NODES).unwrap()
+    }
+
+    fn vc(e: &[(&str, u64)]) -> VClock {
+        VClock::from_entries(e)
+    }
+
+    #[test]
+    fn invalid_configurations_are_refused() {
+        let bad = [
+            Config {
+                n: 0,
+                ..Config::default()
+            },
+            Config {
+                n: 6,
+                ..Config::default()
+            },
+            Config {
+                r: 4,
+                ..Config::default()
+            },
+            Config {
+                w: 0,
+                ..Config::default()
+            },
+        ];
+        for cfg in bad {
+            assert!(matches!(
+                Cluster::new(cfg, &NODES),
+                Err(KvError::InvalidConfig(_))
+            ));
+        }
+        assert!(Cluster::new(Config::default(), &["a", "a", "b"]).is_err());
+        assert!(Cluster::new(Config::default(), &["a", "b:1", "c"]).is_err());
+        let mut c = cluster(Config::default());
+        assert!(c.set_quorum(0, 2).is_err());
+        assert!(c.set_quorum(3, 1).is_ok());
+        assert_eq!((c.config().r, c.config().w), (3, 1));
+    }
+
+    #[test]
+    fn write_goes_to_the_preference_list_and_reads_back() {
+        let mut c = cluster(Config::default());
+        let w = c.put("user:1", "Ada", &VClock::new()).unwrap();
+        let prefs = c.preference_list("user:1");
+        assert_eq!(w.written, prefs);
+        assert_eq!(w.coordinator, prefs[0]);
+        assert_eq!(w.clock, vc(&[(&prefs[0], 1)]));
+        assert_eq!((w.acks, w.hinted.len(), w.missed.len()), (3, 0, 0));
+        for n in c.nodes() {
+            assert_eq!(
+                n.versions("user:1").len(),
+                usize::from(prefs.contains(&n.name().to_string()))
+            );
+        }
+        let r = c.get("user:1").unwrap();
+        assert_eq!(r.values(), vec!["Ada"]);
+        assert_eq!(r.context, w.clock);
+        assert_eq!(r.answered_by, prefs[..2].to_vec());
+        assert!(r.repaired.is_empty() && !r.has_siblings() && r.found());
+        let missing = c.get("never-written").unwrap();
+        assert!(missing.versions.is_empty() && !missing.found() && missing.context.is_empty());
+    }
+
+    #[test]
+    fn update_with_context_replaces_the_old_version() {
+        let mut c = cluster(Config::default());
+        let w1 = c.put("k", "v1", &VClock::new()).unwrap();
+        let w2 = c.put("k", "v2", &w1.clock).unwrap();
+        assert_eq!(w2.clock.compare(&w1.clock), crate::vclock::Causality::After);
+        assert_eq!(c.get("k").unwrap().values(), vec!["v2"]);
+    }
+
+    #[test]
+    fn concurrent_writes_become_siblings_and_a_merging_write_resolves_them() {
+        let mut c = cluster(Config::default());
+        let base = c.put("cart", "milk", &VClock::new()).unwrap().clock;
+        let p = c.preference_list("cart");
+        let x = c.put_via(&p[0], "cart", "milk,eggs", &base).unwrap();
+        let y = c.put_via(&p[1], "cart", "milk,bread", &base).unwrap();
+        assert_eq!(
+            x.clock.compare(&y.clock),
+            crate::vclock::Causality::Concurrent
+        );
+        let r = c.get("cart").unwrap();
+        assert!(r.has_siblings());
+        assert_eq!(r.values(), vec!["milk,bread", "milk,eggs"]);
+        assert_eq!(r.context, x.clock.merge(&y.clock));
+        c.put("cart", "milk,eggs,bread", &r.context).unwrap();
+        assert_eq!(c.get("cart").unwrap().values(), vec!["milk,eggs,bread"]);
+    }
+
+    #[test]
+    fn blind_write_is_never_dropped_as_stale() {
+        let mut c = cluster(Config::default());
+        let p = c.preference_list("k");
+        let w1 = c.put("k", "v1", &VClock::new()).unwrap();
+        c.put("k", "v2", &w1.clock).unwrap();
+        // Same coordinator: the counter continues above 2, so the blind
+        // write is stored (it supersedes v2: per-node clocks cannot tell).
+        let blind = c.put("k", "v3", &VClock::new()).unwrap();
+        assert_eq!(blind.clock, vc(&[(&p[0], 3)]));
+        assert_eq!(c.get("k").unwrap().values(), vec!["v3"]);
+        // Another coordinator: its clock is concurrent, so both are kept.
+        c.put_via(&p[1], "k", "v4", &VClock::new()).unwrap();
+        assert_eq!(c.get("k").unwrap().values(), vec!["v3", "v4"]);
+    }
+
+    #[test]
+    fn down_replica_gets_a_hint_on_the_next_node_and_handoff_delivers_it() {
+        let mut c = cluster(Config::default());
+        let walk = c.ring().walk("k");
+        c.fail(&walk[1]).unwrap();
+        let w = c.put("k", "v", &VClock::new()).unwrap();
+        assert_eq!(w.acks, 3);
+        assert_eq!(w.written, vec![walk[0].clone(), walk[2].clone()]);
+        assert_eq!(w.hinted, vec![(walk[3].clone(), walk[1].clone())]);
+        assert_eq!(c.node(&walk[3]).unwrap().hints().len(), 1);
+        assert!(
+            c.node(&walk[3]).unwrap().versions("k").is_empty(),
+            "hints are not data"
+        );
+        assert!(c.handoff().is_empty(), "target still down");
+        c.recover(&walk[1]).unwrap();
+        let d = c.handoff();
+        assert_eq!(
+            d,
+            vec![Delivery {
+                from: walk[3].clone(),
+                to: walk[1].clone(),
+                key: "k".into()
+            }]
+        );
+        assert_eq!(
+            c.node(&walk[1]).unwrap().versions("k")[0].value.as_deref(),
+            Some("v")
+        );
+        assert!(c.node(&walk[3]).unwrap().hints().is_empty());
+        assert!(c.handoff().is_empty(), "delivered once");
+    }
+
+    #[test]
+    fn without_hinted_handoff_a_write_can_miss_its_quorum_but_is_not_rolled_back() {
+        let mut c = cluster(Config {
+            hinted_handoff: false,
+            ..Config::default()
+        });
+        let p = c.preference_list("k");
+        c.fail(&p[1]).unwrap();
+        c.fail(&p[2]).unwrap();
+        assert_eq!(
+            c.put("k", "v", &VClock::new()),
+            Err(KvError::Quorum {
+                op: "write",
+                needed: 2,
+                got: 1
+            })
+        );
+        assert_eq!(
+            c.node(&p[0]).unwrap().versions("k").len(),
+            1,
+            "the one replica keeps it"
+        );
+        assert_eq!(
+            c.get("k"),
+            Err(KvError::Quorum {
+                op: "read",
+                needed: 2,
+                got: 1
+            })
+        );
+        c.set_quorum(1, 1).unwrap();
+        assert_eq!(c.get("k").unwrap().values(), vec!["v"]);
+    }
+
+    #[test]
+    fn small_r_can_read_stale_and_read_repair_fixes_it() {
+        let mut c = cluster(Config {
+            r: 1,
+            w: 1,
+            hinted_handoff: false,
+            ..Config::default()
+        });
+        let p = c.preference_list("k");
+        let w1 = c.put("k", "old", &VClock::new()).unwrap();
+        c.fail(&p[0]).unwrap();
+        c.put("k", "new", &w1.clock).unwrap();
+        c.recover(&p[0]).unwrap();
+        let r = c.get("k").unwrap();
+        assert_eq!(
+            r.values(),
+            vec!["old"],
+            "R = 1: the first replica alone answers, and it missed the write"
+        );
+        assert_eq!(r.repaired, vec![p[0].clone()]);
+        assert_eq!(c.get("k").unwrap().values(), vec!["new"]);
+        // With R = 2 the same situation reads the new value.
+        let mut c2 = cluster(Config {
+            r: 2,
+            w: 1,
+            hinted_handoff: false,
+            ..Config::default()
+        });
+        let w1 = c2.put("k", "old", &VClock::new()).unwrap();
+        c2.fail(&p[0]).unwrap();
+        c2.put("k", "new", &w1.clock).unwrap();
+        c2.recover(&p[0]).unwrap();
+        assert_eq!(c2.get("k").unwrap().values(), vec!["new"]);
+    }
+
+    #[test]
+    fn read_repair_can_be_turned_off() {
+        let mut c = cluster(Config {
+            read_repair: false,
+            hinted_handoff: false,
+            ..Config::default()
+        });
+        let p = c.preference_list("k");
+        c.fail(&p[2]).unwrap();
+        c.put("k", "v", &VClock::new()).unwrap();
+        c.recover(&p[2]).unwrap();
+        assert!(c.get("k").unwrap().repaired.is_empty());
+        assert!(c.node(&p[2]).unwrap().versions("k").is_empty());
+    }
+
+    #[test]
+    fn delete_writes_a_tombstone_that_reads_as_not_found() {
+        let mut c = cluster(Config::default());
+        let w = c.put("k", "v", &VClock::new()).unwrap();
+        c.delete("k", &w.clock).unwrap();
+        let r = c.get("k").unwrap();
+        assert!(!r.found());
+        assert_eq!(r.versions.len(), 1);
+        assert!(r.versions[0].value.is_none());
+    }
+
+    #[test]
+    fn anti_entropy_repairs_a_replica_that_missed_writes() {
+        let mut c = cluster(Config {
+            hinted_handoff: false,
+            read_repair: false,
+            ..Config::default()
+        });
+        for i in 0..200 {
+            c.put(&format!("k{i}"), "v1", &VClock::new()).unwrap();
+        }
+        c.fail("c").unwrap();
+        let mut changed = Vec::new();
+        for i in 0..200 {
+            let key = format!("k{i}");
+            if i % 20 == 0 {
+                let ctx = c.get(&key).unwrap().context;
+                c.put(&key, "v2", &ctx).unwrap();
+                if c.preference_list(&key).contains(&"c".to_string()) {
+                    changed.push(key);
+                }
+            }
+        }
+        c.recover("c").unwrap();
+        let reports = c.anti_entropy_all();
+        let mut repaired: Vec<String> = reports
+            .iter()
+            .flat_map(|r| r.repaired_keys.clone())
+            .collect();
+        repaired.sort();
+        repaired.dedup();
+        changed.sort();
+        assert_eq!(repaired, changed);
+        for r in &reports {
+            assert!(r.keys_in_differing_leaves <= r.shared_keys);
+        }
+        // A second sweep finds nothing: every pair compares one root hash.
+        assert!(c
+            .anti_entropy_all()
+            .iter()
+            .all(|r| r.hashes_compared == 1 && r.repaired_keys.is_empty()));
+    }
+
+    #[test]
+    fn anti_entropy_rebuilds_a_wiped_node() {
+        let mut c = cluster(Config::default());
+        for i in 0..100 {
+            c.put(&format!("k{i}"), "v", &VClock::new()).unwrap();
+        }
+        let before = c.node("b").unwrap().len();
+        c.wipe("b").unwrap();
+        assert!(c.node("b").unwrap().is_empty());
+        c.anti_entropy_all();
+        assert_eq!(c.node("b").unwrap().len(), before);
+    }
+
+    #[test]
+    fn coordinator_and_node_errors() {
+        let mut c = cluster(Config::default());
+        let p = c.preference_list("k");
+        let outsider = NODES.iter().find(|n| !p.contains(&n.to_string())).unwrap();
+        assert_eq!(
+            c.put_via(outsider, "k", "v", &VClock::new()),
+            Err(KvError::NotAReplica {
+                node: outsider.to_string(),
+                key: "k".into()
+            })
+        );
+        assert_eq!(
+            c.put_via("zz", "k", "v", &VClock::new()),
+            Err(KvError::UnknownNode("zz".into()))
+        );
+        c.fail(&p[0]).unwrap();
+        assert_eq!(
+            c.put_via(&p[0], "k", "v", &VClock::new()),
+            Err(KvError::NodeDown(p[0].clone()))
+        );
+        assert_eq!(
+            c.put("k", "v", &VClock::new()).unwrap().coordinator,
+            p[1],
+            "next healthy replica coordinates"
+        );
+        assert_eq!(c.put("", "v", &VClock::new()), Err(KvError::EmptyKey));
+        assert_eq!(c.get(""), Err(KvError::EmptyKey));
+        assert_eq!(c.fail("zz"), Err(KvError::UnknownNode("zz".into())));
+        assert!(c.anti_entropy("a", "zz").is_err());
+        assert_eq!(
+            c.anti_entropy(&p[0], &p[1]),
+            Err(KvError::NodeDown(p[0].clone()))
+        );
+        for p_i in &p {
+            c.fail(p_i).unwrap();
+        }
+        assert_eq!(
+            c.put("k", "v", &VClock::new()),
+            Err(KvError::Quorum {
+                op: "write",
+                needed: 2,
+                got: 0
+            })
+        );
+        assert!(KvError::Quorum {
+            op: "read",
+            needed: 2,
+            got: 1
+        }
+        .to_string()
+        .contains("needed 2, got 1"));
+    }
+}

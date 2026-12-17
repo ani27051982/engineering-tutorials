@@ -1,0 +1,45 @@
+{
+  "schemes": [
+    {
+      "bits": 64,
+      "chars": 15,
+      "coordination": "unique worker number",
+      "example": "362387865759744",
+      "scheme": "Snowflake",
+      "time_ordered": "yes (ms; exact per worker)"
+    },
+    {
+      "bits": 128,
+      "chars": 36,
+      "coordination": "none",
+      "example": "bdd73226-2feb-4e95-a8ef-e333b266f103",
+      "scheme": "UUID v4",
+      "time_ordered": "no"
+    },
+    {
+      "bits": 128,
+      "chars": 36,
+      "coordination": "none",
+      "example": "019b7c01-0400-7752-a757-130f9f52581c",
+      "scheme": "UUID v7",
+      "time_ordered": "yes (ms)"
+    },
+    {
+      "bits": 128,
+      "chars": 26,
+      "coordination": "none",
+      "example": "01KDY021004FSDWH1HZ8Y81PR6",
+      "scheme": "ULID",
+      "time_ordered": "yes (ms; monotonic per generator)"
+    },
+    {
+      "bits": 64,
+      "chars": 1,
+      "coordination": "central database",
+      "example": "1",
+      "scheme": "Ticket server",
+      "time_ordered": "roughly (per server)"
+    }
+  ],
+  "unix_ms": 1767312000000
+}

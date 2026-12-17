@@ -1,0 +1,122 @@
+{
+  "agents": [
+    {
+      "agent": "TutorialBot/1.0",
+      "crawl_delay_ms": 2000,
+      "has_delay": true,
+      "decisions": [
+        {
+          "path": "/",
+          "allowed": true
+        },
+        {
+          "path": "/about",
+          "allowed": true
+        },
+        {
+          "path": "/private/",
+          "allowed": false
+        },
+        {
+          "path": "/private/secret.html",
+          "allowed": false
+        },
+        {
+          "path": "/private/press.html",
+          "allowed": true
+        },
+        {
+          "path": "/docs/manual.pdf",
+          "allowed": false
+        },
+        {
+          "path": "/docs/manual.pdf?download=1",
+          "allowed": true
+        },
+        {
+          "path": "/robots.txt",
+          "allowed": true
+        }
+      ]
+    },
+    {
+      "agent": "BadBot/2.0",
+      "crawl_delay_ms": 0,
+      "has_delay": false,
+      "decisions": [
+        {
+          "path": "/",
+          "allowed": false
+        },
+        {
+          "path": "/about",
+          "allowed": false
+        },
+        {
+          "path": "/private/",
+          "allowed": false
+        },
+        {
+          "path": "/private/secret.html",
+          "allowed": false
+        },
+        {
+          "path": "/private/press.html",
+          "allowed": false
+        },
+        {
+          "path": "/docs/manual.pdf",
+          "allowed": false
+        },
+        {
+          "path": "/docs/manual.pdf?download=1",
+          "allowed": false
+        },
+        {
+          "path": "/robots.txt",
+          "allowed": true
+        }
+      ]
+    },
+    {
+      "agent": "Googlebot",
+      "crawl_delay_ms": 2000,
+      "has_delay": true,
+      "decisions": [
+        {
+          "path": "/",
+          "allowed": true
+        },
+        {
+          "path": "/about",
+          "allowed": true
+        },
+        {
+          "path": "/private/",
+          "allowed": false
+        },
+        {
+          "path": "/private/secret.html",
+          "allowed": false
+        },
+        {
+          "path": "/private/press.html",
+          "allowed": true
+        },
+        {
+          "path": "/docs/manual.pdf",
+          "allowed": false
+        },
+        {
+          "path": "/docs/manual.pdf?download=1",
+          "allowed": true
+        },
+        {
+          "path": "/robots.txt",
+          "allowed": true
+        }
+      ]
+    }
+  ],
+  "robots_txt": "# robots.txt for the tutorial site\nUser-agent: *\nDisallow: /private/\nAllow: /private/press.html\nDisallow: /*.pdf$\nCrawl-delay: 2\n\nUser-agent: BadBot\nDisallow: /\n"
+}

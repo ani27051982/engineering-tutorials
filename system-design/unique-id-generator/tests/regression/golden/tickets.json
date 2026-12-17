@@ -1,0 +1,269 @@
+{
+  "outage": {
+    "b_back_at_call": 23,
+    "calls": [
+      {
+        "cached": 9,
+        "call": 1,
+        "error": null,
+        "failed_fetches": 0,
+        "id": 1,
+        "round_trips": 1
+      },
+      {
+        "cached": 8,
+        "call": 2,
+        "error": null,
+        "failed_fetches": 0,
+        "id": 3,
+        "round_trips": 1
+      },
+      {
+        "cached": 7,
+        "call": 3,
+        "error": null,
+        "failed_fetches": 0,
+        "id": 5,
+        "round_trips": 1
+      },
+      {
+        "cached": 6,
+        "call": 4,
+        "error": null,
+        "failed_fetches": 0,
+        "id": 7,
+        "round_trips": 1
+      },
+      {
+        "cached": 15,
+        "call": 5,
+        "error": null,
+        "failed_fetches": 0,
+        "id": 9,
+        "round_trips": 2
+      },
+      {
+        "cached": 14,
+        "call": 6,
+        "error": null,
+        "failed_fetches": 0,
+        "id": 11,
+        "round_trips": 2
+      },
+      {
+        "cached": 13,
+        "call": 7,
+        "error": null,
+        "failed_fetches": 0,
+        "id": 13,
+        "round_trips": 2
+      },
+      {
+        "cached": 12,
+        "call": 8,
+        "error": null,
+        "failed_fetches": 0,
+        "id": 15,
+        "round_trips": 2
+      },
+      {
+        "cached": 11,
+        "call": 9,
+        "error": null,
+        "failed_fetches": 0,
+        "id": 17,
+        "round_trips": 2
+      },
+      {
+        "cached": 10,
+        "call": 10,
+        "error": null,
+        "failed_fetches": 0,
+        "id": 19,
+        "round_trips": 2
+      },
+      {
+        "cached": 9,
+        "call": 11,
+        "error": null,
+        "failed_fetches": 0,
+        "id": 2,
+        "round_trips": 2
+      },
+      {
+        "cached": 8,
+        "call": 12,
+        "error": null,
+        "failed_fetches": 0,
+        "id": 4,
+        "round_trips": 2
+      },
+      {
+        "cached": 7,
+        "call": 13,
+        "error": null,
+        "failed_fetches": 0,
+        "id": 6,
+        "round_trips": 2
+      },
+      {
+        "cached": 6,
+        "call": 14,
+        "error": null,
+        "failed_fetches": 0,
+        "id": 8,
+        "round_trips": 2
+      },
+      {
+        "cached": 5,
+        "call": 15,
+        "error": null,
+        "failed_fetches": 1,
+        "id": 10,
+        "round_trips": 2
+      },
+      {
+        "cached": 4,
+        "call": 16,
+        "error": null,
+        "failed_fetches": 2,
+        "id": 12,
+        "round_trips": 2
+      },
+      {
+        "cached": 3,
+        "call": 17,
+        "error": null,
+        "failed_fetches": 3,
+        "id": 14,
+        "round_trips": 2
+      },
+      {
+        "cached": 2,
+        "call": 18,
+        "error": null,
+        "failed_fetches": 4,
+        "id": 16,
+        "round_trips": 2
+      },
+      {
+        "cached": 1,
+        "call": 19,
+        "error": null,
+        "failed_fetches": 5,
+        "id": 18,
+        "round_trips": 2
+      },
+      {
+        "cached": 0,
+        "call": 20,
+        "error": null,
+        "failed_fetches": 6,
+        "id": 20,
+        "round_trips": 2
+      },
+      {
+        "cached": 0,
+        "call": 21,
+        "error": "all ticket servers are unavailable",
+        "failed_fetches": 7,
+        "id": null,
+        "round_trips": 2
+      },
+      {
+        "cached": 0,
+        "call": 22,
+        "error": "all ticket servers are unavailable",
+        "failed_fetches": 8,
+        "id": null,
+        "round_trips": 2
+      },
+      {
+        "cached": 9,
+        "call": 23,
+        "error": null,
+        "failed_fetches": 8,
+        "id": 22,
+        "round_trips": 3
+      },
+      {
+        "cached": 8,
+        "call": 24,
+        "error": null,
+        "failed_fetches": 8,
+        "id": 24,
+        "round_trips": 3
+      }
+    ],
+    "refill_below": 5,
+    "segment_size": 10,
+    "servers_down_from_call": 6
+  },
+  "pair": [
+    {
+      "note": "round robin",
+      "server": "A",
+      "ticket": 1
+    },
+    {
+      "note": "round robin",
+      "server": "B",
+      "ticket": 2
+    },
+    {
+      "note": "round robin",
+      "server": "A",
+      "ticket": 3
+    },
+    {
+      "note": "round robin",
+      "server": "B",
+      "ticket": 4
+    },
+    {
+      "note": "A down: B answers",
+      "server": "B",
+      "ticket": 6
+    },
+    {
+      "note": "A down: B answers",
+      "server": "B",
+      "ticket": 8
+    },
+    {
+      "error": "all ticket servers are unavailable",
+      "note": "both down"
+    },
+    {
+      "note": "A back: continues where it stopped",
+      "server": "A",
+      "ticket": 5
+    }
+  ],
+  "round_trips_by_segment_size": [
+    {
+      "cached_after": 1,
+      "ids": 10000,
+      "round_trips": 10001,
+      "segment_size": 1
+    },
+    {
+      "cached_after": 10,
+      "ids": 10000,
+      "round_trips": 1001,
+      "segment_size": 10
+    },
+    {
+      "cached_after": 100,
+      "ids": 10000,
+      "round_trips": 101,
+      "segment_size": 100
+    },
+    {
+      "cached_after": 1000,
+      "ids": 10000,
+      "round_trips": 11,
+      "segment_size": 1000
+    }
+  ]
+}

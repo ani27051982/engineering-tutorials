@@ -1,0 +1,153 @@
+{
+  "first_sweep": {
+    "distinct_keys_repaired": 15,
+    "hashes_compared": 122,
+    "keys_in_differing_leaves": 135,
+    "pairs": [
+      {
+        "a": "a",
+        "b": "b",
+        "differing_leaves": 0,
+        "hashes_compared": 1,
+        "keys_in_differing_leaves": 0,
+        "repaired": 0,
+        "shared_keys": 247
+      },
+      {
+        "a": "a",
+        "b": "c",
+        "differing_leaves": 9,
+        "hashes_compared": 57,
+        "keys_in_differing_leaves": 80,
+        "repaired": 9,
+        "shared_keys": 267
+      },
+      {
+        "a": "a",
+        "b": "d",
+        "differing_leaves": 0,
+        "hashes_compared": 1,
+        "keys_in_differing_leaves": 0,
+        "repaired": 0,
+        "shared_keys": 274
+      },
+      {
+        "a": "a",
+        "b": "e",
+        "differing_leaves": 0,
+        "hashes_compared": 1,
+        "keys_in_differing_leaves": 0,
+        "repaired": 0,
+        "shared_keys": 288
+      },
+      {
+        "a": "b",
+        "b": "c",
+        "differing_leaves": 5,
+        "hashes_compared": 45,
+        "keys_in_differing_leaves": 47,
+        "repaired": 5,
+        "shared_keys": 277
+      },
+      {
+        "a": "b",
+        "b": "d",
+        "differing_leaves": 0,
+        "hashes_compared": 1,
+        "keys_in_differing_leaves": 0,
+        "repaired": 0,
+        "shared_keys": 298
+      },
+      {
+        "a": "b",
+        "b": "e",
+        "differing_leaves": 0,
+        "hashes_compared": 1,
+        "keys_in_differing_leaves": 0,
+        "repaired": 0,
+        "shared_keys": 312
+      },
+      {
+        "a": "c",
+        "b": "d",
+        "differing_leaves": 1,
+        "hashes_compared": 13,
+        "keys_in_differing_leaves": 8,
+        "repaired": 1,
+        "shared_keys": 347
+      },
+      {
+        "a": "c",
+        "b": "e",
+        "differing_leaves": 0,
+        "hashes_compared": 1,
+        "keys_in_differing_leaves": 0,
+        "repaired": 0,
+        "shared_keys": 343
+      },
+      {
+        "a": "d",
+        "b": "e",
+        "differing_leaves": 0,
+        "hashes_compared": 1,
+        "keys_in_differing_leaves": 0,
+        "repaired": 0,
+        "shared_keys": 347
+      }
+    ],
+    "shared_keys": 3000
+  },
+  "keys": 1000,
+  "leaf_count_trade_off_a_vs_c": [
+    {
+      "depth": 2,
+      "differing_leaves": 4,
+      "hashes_compared": 7,
+      "keys_in_differing_leaves": 267,
+      "leaves": 4,
+      "repaired": 9,
+      "shared_keys": 267
+    },
+    {
+      "depth": 4,
+      "differing_leaves": 7,
+      "hashes_compared": 25,
+      "keys_in_differing_leaves": 150,
+      "leaves": 16,
+      "repaired": 9,
+      "shared_keys": 267
+    },
+    {
+      "depth": 6,
+      "differing_leaves": 9,
+      "hashes_compared": 57,
+      "keys_in_differing_leaves": 80,
+      "leaves": 64,
+      "repaired": 9,
+      "shared_keys": 267
+    },
+    {
+      "depth": 8,
+      "differing_leaves": 9,
+      "hashes_compared": 93,
+      "keys_in_differing_leaves": 41,
+      "leaves": 256,
+      "repaired": 9,
+      "shared_keys": 267
+    }
+  ],
+  "merkle_depth": 6,
+  "second_sweep": {
+    "hashes_compared": 10,
+    "pairs": 10,
+    "repaired": 0
+  },
+  "updates": 40,
+  "updates_missed_by_c": 15,
+  "wiped_node": {
+    "keys_after_sweep": 633,
+    "keys_before": 633,
+    "keys_sent": 633,
+    "node": "d"
+  }
+}

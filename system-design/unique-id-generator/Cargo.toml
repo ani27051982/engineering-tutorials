@@ -1,0 +1,39 @@
+[package]
+name = "unique-id-generator"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.82"
+description = "Teaching implementations of distributed unique ID generators: Snowflake, UUID v4/v7, ULID and ticket servers"
+publish = false
+
+# The library lives at the folder root (not in src/), like dsa/rust and like
+# the Go case studies, so the code sits next to this lesson's README.
+[lib]
+name = "idgen"
+path = "lib.rs"
+
+# The ID service: `cargo run --bin idserver -- --addr 127.0.0.1:8080`.
+[[bin]]
+name = "idserver"
+path = "cmd/idserver/main.rs"
+
+# The golden-file generator (`make golden`). It is an example rather than a
+# binary so that it may use the serde_json dev-dependency.
+[[example]]
+name = "golden"
+path = "cmd/golden/main.rs"
+
+[[test]]
+name = "integration"
+path = "tests/integration/main.rs"
+
+[[test]]
+name = "regression"
+path = "tests/regression/main.rs"
+
+[dependencies]
+# None: the library and the server use only the standard library.
+
+[dev-dependencies]
+# Used only by the tests and the golden generator to read and write JSON.
+serde_json = "1"

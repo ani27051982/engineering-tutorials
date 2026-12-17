@@ -1,0 +1,196 @@
+[
+  {
+    "max_depth": 0,
+    "max_pages": 100,
+    "fetched": [
+      "http://site.test/"
+    ],
+    "skipped_by_reason": {
+      "out-of-scope": 1,
+      "too-deep": 8
+    },
+    "stats": {
+      "fetched": 1,
+      "robots_fetched": 1,
+      "seen_again": 0,
+      "duplicates": 0,
+      "near_duplicates": 0,
+      "errors": 0,
+      "left_in_frontier": 0,
+      "elapsed_ms": 0,
+      "distinct_urls_seen": 1
+    }
+  },
+  {
+    "max_depth": 1,
+    "max_pages": 100,
+    "fetched": [
+      "http://site.test/",
+      "http://site.test/about",
+      "http://site.test/blog/",
+      "http://site.test/private/press.html",
+      "http://site.test/old-about",
+      "http://site.test/missing",
+      "http://site.test/calendar?month=1"
+    ],
+    "skipped_by_reason": {
+      "out-of-scope": 1,
+      "robots": 2,
+      "too-deep": 9
+    },
+    "stats": {
+      "fetched": 7,
+      "robots_fetched": 1,
+      "seen_again": 0,
+      "duplicates": 1,
+      "near_duplicates": 0,
+      "errors": 0,
+      "left_in_frontier": 0,
+      "elapsed_ms": 12000,
+      "distinct_urls_seen": 9
+    }
+  },
+  {
+    "max_depth": 2,
+    "max_pages": 100,
+    "fetched": [
+      "http://site.test/",
+      "http://site.test/about",
+      "http://site.test/blog/",
+      "http://site.test/private/press.html",
+      "http://site.test/old-about",
+      "http://site.test/missing",
+      "http://site.test/calendar?month=1",
+      "http://site.test/site-map",
+      "http://site.test/blog/post-1",
+      "http://site.test/blog/post-2",
+      "http://site.test/blog/post-1-copy",
+      "http://site.test/blog/post-1-print",
+      "http://site.test/blog/archive/",
+      "http://site.test/calendar?month=2"
+    ],
+    "skipped_by_reason": {
+      "out-of-scope": 1,
+      "robots": 2,
+      "too-deep": 3
+    },
+    "stats": {
+      "fetched": 14,
+      "robots_fetched": 1,
+      "seen_again": 3,
+      "duplicates": 2,
+      "near_duplicates": 1,
+      "errors": 0,
+      "left_in_frontier": 0,
+      "elapsed_ms": 26000,
+      "distinct_urls_seen": 16
+    }
+  },
+  {
+    "max_depth": 3,
+    "max_pages": 100,
+    "fetched": [
+      "http://site.test/",
+      "http://site.test/about",
+      "http://site.test/blog/",
+      "http://site.test/private/press.html",
+      "http://site.test/old-about",
+      "http://site.test/missing",
+      "http://site.test/calendar?month=1",
+      "http://site.test/site-map",
+      "http://site.test/blog/post-1",
+      "http://site.test/blog/post-2",
+      "http://site.test/blog/post-1-copy",
+      "http://site.test/blog/post-1-print",
+      "http://site.test/blog/archive/",
+      "http://site.test/calendar?month=2",
+      "http://site.test/blog/archive/2019/",
+      "http://site.test/calendar?month=3"
+    ],
+    "skipped_by_reason": {
+      "out-of-scope": 1,
+      "robots": 2,
+      "too-deep": 2
+    },
+    "stats": {
+      "fetched": 16,
+      "robots_fetched": 1,
+      "seen_again": 5,
+      "duplicates": 2,
+      "near_duplicates": 1,
+      "errors": 0,
+      "left_in_frontier": 0,
+      "elapsed_ms": 30000,
+      "distinct_urls_seen": 18
+    }
+  },
+  {
+    "max_depth": 6,
+    "max_pages": 100,
+    "fetched": [
+      "http://site.test/",
+      "http://site.test/about",
+      "http://site.test/blog/",
+      "http://site.test/private/press.html",
+      "http://site.test/old-about",
+      "http://site.test/missing",
+      "http://site.test/calendar?month=1",
+      "http://site.test/site-map",
+      "http://site.test/blog/post-1",
+      "http://site.test/blog/post-2",
+      "http://site.test/blog/post-1-copy",
+      "http://site.test/blog/post-1-print",
+      "http://site.test/blog/archive/",
+      "http://site.test/calendar?month=2",
+      "http://site.test/blog/archive/2019/",
+      "http://site.test/calendar?month=3",
+      "http://site.test/blog/archive/2019/old-post",
+      "http://site.test/calendar?month=4",
+      "http://site.test/calendar?month=5",
+      "http://site.test/calendar?month=6"
+    ],
+    "skipped_by_reason": {
+      "out-of-scope": 1,
+      "robots": 2,
+      "too-deep": 1
+    },
+    "stats": {
+      "fetched": 20,
+      "robots_fetched": 1,
+      "seen_again": 5,
+      "duplicates": 2,
+      "near_duplicates": 1,
+      "errors": 0,
+      "left_in_frontier": 0,
+      "elapsed_ms": 38000,
+      "distinct_urls_seen": 22
+    }
+  },
+  {
+    "max_depth": 6,
+    "max_pages": 5,
+    "fetched": [
+      "http://site.test/",
+      "http://site.test/about",
+      "http://site.test/blog/",
+      "http://site.test/private/press.html",
+      "http://site.test/old-about"
+    ],
+    "skipped_by_reason": {
+      "out-of-scope": 1,
+      "page-limit": 8,
+      "robots": 2
+    },
+    "stats": {
+      "fetched": 5,
+      "robots_fetched": 1,
+      "seen_again": 3,
+      "duplicates": 1,
+      "near_duplicates": 0,
+      "errors": 0,
+      "left_in_frontier": 8,
+      "elapsed_ms": 8000,
+      "distinct_urls_seen": 15
+    }
+  }
+]

@@ -1,0 +1,49 @@
+{
+  "first_read": {
+    "answered_by": [
+      "d",
+      "b"
+    ],
+    "context": "d:2",
+    "repaired": [
+      "c"
+    ],
+    "values": [
+      "v2"
+    ]
+  },
+  "key": "user:7",
+  "missed_the_write": "c",
+  "preference_list": [
+    "d",
+    "b",
+    "c"
+  ],
+  "second_read": {
+    "answered_by": [
+      "d",
+      "b"
+    ],
+    "context": "d:2",
+    "repaired": [],
+    "values": [
+      "v2"
+    ]
+  },
+  "stale_replica_before": [
+    "v1"
+  ],
+  "write_v2": {
+    "acks": 2,
+    "clock": "d:2",
+    "coordinator": "d",
+    "hinted": [],
+    "missed": [
+      "c"
+    ],
+    "written": [
+      "d",
+      "b"
+    ]
+  }
+}

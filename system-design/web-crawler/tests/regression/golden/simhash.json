@@ -1,0 +1,73 @@
+{
+  "documents": [
+    {
+      "name": "/blog/post-1",
+      "words": 94,
+      "simhash": "0240abaf095220f1",
+      "content_hash": "56d8947ddaa16056"
+    },
+    {
+      "name": "/blog/post-1-copy",
+      "words": 94,
+      "simhash": "0240abaf095220f1",
+      "content_hash": "56d8947ddaa16056"
+    },
+    {
+      "name": "/blog/post-1-print",
+      "words": 101,
+      "simhash": "0260abaf095a20f1",
+      "content_hash": "099f64a3cbf3c7bc"
+    },
+    {
+      "name": "/blog/post-2",
+      "words": 67,
+      "simhash": "9890a0264b6c3575",
+      "content_hash": "2d6e66e509a263ed"
+    }
+  ],
+  "pairs": [
+    {
+      "a": "/blog/post-1",
+      "b": "/blog/post-1-copy",
+      "distance": 0,
+      "same_content": true,
+      "near_duplicate": true
+    },
+    {
+      "a": "/blog/post-1",
+      "b": "/blog/post-1-print",
+      "distance": 2,
+      "same_content": false,
+      "near_duplicate": true
+    },
+    {
+      "a": "/blog/post-1",
+      "b": "/blog/post-2",
+      "distance": 25,
+      "same_content": false,
+      "near_duplicate": false
+    },
+    {
+      "a": "/blog/post-1-copy",
+      "b": "/blog/post-1-print",
+      "distance": 2,
+      "same_content": false,
+      "near_duplicate": true
+    },
+    {
+      "a": "/blog/post-1-copy",
+      "b": "/blog/post-2",
+      "distance": 25,
+      "same_content": false,
+      "near_duplicate": false
+    },
+    {
+      "a": "/blog/post-1-print",
+      "b": "/blog/post-2",
+      "distance": 25,
+      "same_content": false,
+      "near_duplicate": false
+    }
+  ],
+  "threshold_bits": 3
+}

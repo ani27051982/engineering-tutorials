@@ -1,0 +1,253 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1600" viewBox="0 0 1800 1600" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Distributed key-value store: placement, quorums, versions and repair">
+<title>Distributed key-value store: placement, quorums, versions and repair</title>
+<rect x="0" y="0" width="1800" height="1600" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Distributed key-value store: placement, quorums, versions and repair</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Read from tests/regression/golden: ring.json, quorum.json, vector_clocks.json, anti_entropy.json, hinted_handoff.json and read_repair.json.</text>
+<rect x="20" y="140" width="580" height="640" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">1. Ring: 3 nodes x 4 virtual nodes, N = 2</text>
+<circle cx="310" cy="420" r="165" fill="none" stroke="#cbd0d8" stroke-width="4"/>
+<polyline points="466.1,366.6 467.5,371 468.9,375.4 470,379.9 471.1,384.4" fill="none" stroke="#d97706" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="466.1" cy="366.6" r="9" fill="#ffffff" stroke="#1f2937" stroke-width="3"/>
+<text x="500.2" y="360.4" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">user:1</text>
+<polyline points="145,416.8 145.2,411.4 145.6,406" fill="none" stroke="#7c3aed" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="145" cy="416.8" r="9" fill="#ffffff" stroke="#1f2937" stroke-width="3"/>
+<text x="109" y="421.6" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">user:4</text>
+<polyline points="468.1,467.4 466.8,471.3 465.5,475.3 464,479.2 462.5,483.1 460.8,486.9 459.1,490.7 457.2,494.5 455.3,498.2 453.3,501.8 451.2,505.4 449,509 446.7,512.4 444.3,515.9 441.8,519.2 439.3,522.5 436.6,525.8 433.9,528.9 431.1,532 428.3,535.1 425.3,538 422.3,540.9 419.2,543.7 416,546.4 412.8,549.1 409.5,551.6 406.1,554.1 402.7,556.5 399.2,558.8 395.7,561 392.1,563.1 388.5,565.2 384.8,567.1 381,568.9 377.2,570.7 373.4,572.3 369.5,573.9 365.6,575.3 361.7,576.7 357.7,578 353.7,579.1" fill="none" stroke="#2563eb" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="445.1,460.5 444,463.9 442.8,467.2 441.6,470.6 440.3,473.9 438.9,477.2 437.4,480.4 435.8,483.6 434.2,486.8 432.4,489.9 430.6,493 428.8,496 426.8,499 424.8,501.9 422.7,504.8 420.5,507.6 418.2,510.4 415.9,513.1 413.5,515.7 411.1,518.3 408.5,520.9 406,523.3 403.3,525.7 400.6,528 397.8,530.3 395,532.5 392.2,534.6 389.2,536.6 386.3,538.6 383.2,540.5 380.2,542.3 377,544 373.9,545.7 370.7,547.3 367.4,548.8 364.2,550.2 360.9,551.5 357.5,552.8 354.1,553.9 350.7,555 356.9,553.2" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="347.3,556 359.5,545.7 363.2,558.2" fill="#2563eb"/>
+<circle cx="468.1" cy="467.4" r="9" fill="#ffffff" stroke="#1f2937" stroke-width="3"/>
+<text x="502.5" y="483.2" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">user:6</text>
+<circle cx="471.1" cy="384.4" r="11" fill="#d97706"/>
+<circle cx="469.5" cy="462.2" r="11" fill="#d97706"/>
+<circle cx="353.7" cy="579.1" r="11" fill="#2563eb"/>
+<circle cx="191.7" cy="535" r="11" fill="#d97706"/>
+<circle cx="161.5" cy="491.9" r="11" fill="#2563eb"/>
+<circle cx="152" cy="467.6" r="11" fill="#7c3aed"/>
+<circle cx="147" cy="445.4" r="11" fill="#2563eb"/>
+<circle cx="145.6" cy="406" r="11" fill="#7c3aed"/>
+<circle cx="163.5" cy="344.1" r="11" fill="#7c3aed"/>
+<circle cx="234.4" cy="273.3" r="11" fill="#2563eb"/>
+<circle cx="253.6" cy="264.9" r="11" fill="#d97706"/>
+<circle cx="275.6" cy="258.6" r="11" fill="#7c3aed"/>
+<text x="310" y="411.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">2^64 points; a key</text>
+<text x="310" y="437.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">walks clockwise</text>
+<text x="44" y="662" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">user:1</text>
+<rect x="150" y="641" width="35.5" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="167.7" y="661.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">b</text>
+<rect x="193.5" y="641" width="34.8" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="210.9" y="661.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">a</text>
+<text x="242.2" y="660" font-size="15" fill="#4b5563" xml:space="preserve">first stop, then the next distinct node</text>
+<text x="44" y="702" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">user:4</text>
+<rect x="150" y="681" width="33.5" height="30" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="166.7" y="701.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">c</text>
+<rect x="191.5" y="681" width="34.8" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="208.9" y="701.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">a</text>
+<text x="240.3" y="700" font-size="15" fill="#4b5563" xml:space="preserve">first stop, then the next distinct node</text>
+<text x="44" y="742" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">user:6</text>
+<rect x="150" y="721" width="34.8" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="167.4" y="741.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">a</text>
+<rect x="192.8" y="721" width="35.5" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="210.5" y="741.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">b</text>
+<text x="242.2" y="740" font-size="15" fill="#4b5563" xml:space="preserve">first stop, then the next distinct node</text>
+<circle cx="52" cy="190" r="9" fill="#2563eb"/>
+<text x="68" y="194" font-size="16" fill="#4b5563" xml:space="preserve">node a</text>
+<circle cx="152.8" cy="190" r="9" fill="#d97706"/>
+<text x="168.8" y="194" font-size="16" fill="#4b5563" xml:space="preserve">node b</text>
+<circle cx="254" cy="190" r="9" fill="#7c3aed"/>
+<text x="270" y="194" font-size="16" fill="#4b5563" xml:space="preserve">node c</text>
+<rect x="620" y="140" width="560" height="640" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="638" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">2. Quorums with N = 3 (quorum.json)</text>
+<text x="640" y="196" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">Freshness: write v2 to W replicas, read R</text>
+<text x="825" y="227.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">W = 1</text>
+<text x="955" y="227.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">W = 2</text>
+<text x="1085" y="227.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">W = 3</text>
+<text x="710" y="271.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">R = 1</text>
+<rect x="764" y="244" width="122" height="44" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="825" y="271.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stale v1</text>
+<rect x="894" y="244" width="122" height="44" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="955" y="271.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stale v1</text>
+<rect x="1024" y="244" width="122" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1085" y="271.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">fresh v2</text>
+<text x="710" y="323.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">R = 2</text>
+<rect x="764" y="296" width="122" height="44" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="825" y="323.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stale v1</text>
+<rect x="894" y="296" width="122" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="955" y="323.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">fresh v2</text>
+<rect x="1024" y="296" width="122" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1085" y="323.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">fresh v2</text>
+<text x="710" y="375.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">R = 3</text>
+<rect x="764" y="348" width="122" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="825" y="375.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">fresh v2</text>
+<rect x="894" y="348" width="122" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="955" y="375.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">fresh v2</text>
+<rect x="1024" y="348" width="122" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1085" y="375.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">fresh v2</text>
+<text x="640" y="425" font-size="16" fill="#4b5563" xml:space="preserve">Fresh in exactly the cells where R + W &gt; 3.</text>
+<text x="640" y="486" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">Availability: replicas of the key down</text>
+<text x="825" y="517.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0 down</text>
+<text x="955" y="517.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1 down</text>
+<text x="1085" y="517.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2 down</text>
+<text x="710" y="561.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">R = 1</text>
+<rect x="764" y="534" width="122" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="825" y="561.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">read ok</text>
+<rect x="894" y="534" width="122" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="955" y="561.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">read ok</text>
+<rect x="1024" y="534" width="122" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1085" y="561.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">read ok</text>
+<text x="710" y="613.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">R = 2</text>
+<rect x="764" y="586" width="122" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="825" y="613.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">read ok</text>
+<rect x="894" y="586" width="122" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="955" y="613.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">read ok</text>
+<rect x="1024" y="586" width="122" height="44" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1085" y="613.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">503</text>
+<text x="710" y="665.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">R = 3</text>
+<rect x="764" y="638" width="122" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="825" y="665.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">read ok</text>
+<rect x="894" y="638" width="122" height="44" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="955" y="665.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">503</text>
+<rect x="1024" y="638" width="122" height="44" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1085" y="665.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">503</text>
+<text x="640" y="715" font-size="16" fill="#4b5563" xml:space="preserve">Writes: every W succeeds, because stand-ins</text>
+<text x="640" y="739" font-size="16" fill="#4b5563" xml:space="preserve">take hints for the nodes that are down.</text>
+<rect x="1200" y="140" width="580" height="640" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="1218" y="168" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Balance and growth (ring.json, 10,000 keys)</text>
+<text x="1220" y="196" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">Busiest node as % of the mean, 5 nodes</text>
+<text x="1220" y="246" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">1 vnode</text>
+<rect x="1350" y="226" width="330" height="32" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1690" y="246" font-size="16" fill="#4b5563" xml:space="preserve">240%</text>
+<text x="1220" y="302" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">8 vnodes</text>
+<rect x="1350" y="282" width="199.4" height="32" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1559.4" y="302" font-size="16" fill="#4b5563" xml:space="preserve">145%</text>
+<text x="1220" y="358" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">64 vnodes</text>
+<rect x="1350" y="338" width="147.1" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1507.1" y="358" font-size="16" fill="#4b5563" xml:space="preserve">107%</text>
+<text x="1220" y="414" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">256 vnodes</text>
+<rect x="1350" y="394" width="148.5" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1508.5" y="414" font-size="16" fill="#4b5563" xml:space="preserve">108%</text>
+<text x="1220" y="471" font-size="16" fill="#4b5563" xml:space="preserve">min / max keys per node:</text>
+<text x="1220" y="494" font-size="15" fill="#4b5563" xml:space="preserve">1: 108 / 4,806, 8: 1,345 / 2,907</text>
+<text x="1220" y="516" font-size="15" fill="#4b5563" xml:space="preserve">64: 1,789 / 2,144, 256: 1,889 / 2,163</text>
+<text x="1220" y="572" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">Keys that move when a 6th node joins</text>
+<text x="1220" y="620" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">hash % N</text>
+<rect x="1350" y="600" width="276" height="32" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1636" y="620" font-size="16" fill="#4b5563" xml:space="preserve">8,365</text>
+<text x="1220" y="676" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">ring</text>
+<rect x="1350" y="656" width="52.8" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1412.8" y="676" font-size="16" fill="#4b5563" xml:space="preserve">1,599</text>
+<text x="1220" y="735" font-size="16" fill="#4b5563" xml:space="preserve">On the ring all 1,599 go to the new node;</text>
+<text x="1220" y="759" font-size="16" fill="#4b5563" xml:space="preserve">0 keys move between old nodes.</text>
+<rect x="20" y="800" width="870" height="440" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="828" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">4. Vector clocks: two clients edit cart:alice (vector_clocks.json)</text>
+<rect x="40" y="900" width="190" height="90" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="135" y="938.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">milk</text>
+<text x="135" y="964.5" font-size="17" fill="#4b5563" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">c:1</text>
+<rect x="300" y="850" width="240" height="90" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="420" y="888.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">milk,eggs</text>
+<text x="420" y="914.5" font-size="17" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">c:2  via c</text>
+<rect x="300" y="960" width="240" height="90" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="420" y="998.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">milk,bread</text>
+<text x="420" y="1024.5" font-size="17" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">c:1,d:1  via d</text>
+<rect x="630" y="900" width="240" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="750" y="938.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">milk,eggs,bread</text>
+<text x="750" y="964.5" font-size="17" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">c:3,d:1</text>
+<polyline points="230,945 265,945 265,895 290,895" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="300,895 285.4,901.5 285.4,888.5" fill="#646e7d"/>
+<polyline points="230,945 265,945 265,1005 290,1005" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="300,1005 285.4,1011.5 285.4,998.5" fill="#646e7d"/>
+<polyline points="540,895 585,895 585,945 620,945" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="630,945 615.4,951.5 615.4,938.5" fill="#646e7d"/>
+<polyline points="540,1005 585,1005 585,945 620,945" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="630,945 615.4,951.5 615.4,938.5" fill="#646e7d"/>
+<text x="585" y="1083.5" font-size="16" fill="#dc2626" text-anchor="middle" xml:space="preserve">concurrent: a read returns 2 siblings</text>
+<text x="40" y="1125" font-size="16" fill="#4b5563" xml:space="preserve">Neither clock descends the other, so both versions are kept. The client merges the carts and writes</text>
+<text x="40" y="1148" font-size="16" fill="#4b5563" xml:space="preserve">with context c:2,d:1; coordinator c raises its own counter, giving c:3,d:1, which descends both siblings</text>
+<text x="40" y="1171" font-size="16" fill="#4b5563" xml:space="preserve">and replaces them.</text>
+<rect x="910" y="800" width="870" height="440" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="928" y="828" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">5. Merkle anti-entropy: 1,000 keys, 40 updates, 15 missed by c</text>
+<text x="930" y="860" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">Nodes a and c share 267 keys. Tree depth against work:</text>
+<text x="1270" y="885.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">hashes compared</text>
+<text x="1600" y="885.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">keys in differing leaves</text>
+<text x="930" y="929" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">depth 2 (4 leaves)</text>
+<rect x="1150" y="910" width="15.8" height="30" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1173.8" y="929" font-size="16" fill="#4b5563" xml:space="preserve">7</text>
+<rect x="1480" y="910" width="210" height="30" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1698" y="929" font-size="16" fill="#4b5563" xml:space="preserve">267</text>
+<text x="930" y="975" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">depth 4 (16 leaves)</text>
+<rect x="1150" y="956" width="56.5" height="30" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1214.5" y="975" font-size="16" fill="#4b5563" xml:space="preserve">25</text>
+<rect x="1480" y="956" width="118" height="30" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1606" y="975" font-size="16" fill="#4b5563" xml:space="preserve">150</text>
+<text x="930" y="1021" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">depth 6 (64 leaves)</text>
+<rect x="1150" y="1002" width="128.7" height="30" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1286.7" y="1021" font-size="16" fill="#4b5563" xml:space="preserve">57</text>
+<rect x="1480" y="1002" width="62.9" height="30" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1550.9" y="1021" font-size="16" fill="#4b5563" xml:space="preserve">80</text>
+<text x="930" y="1067" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">depth 8 (256 leaves)</text>
+<rect x="1150" y="1048" width="210" height="30" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1368" y="1067" font-size="16" fill="#4b5563" xml:space="preserve">93</text>
+<rect x="1480" y="1048" width="32.2" height="30" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1520.2" y="1067" font-size="16" fill="#4b5563" xml:space="preserve">41</text>
+<text x="930" y="1125" font-size="16" fill="#4b5563" xml:space="preserve">Every pair at depth 6: 122 hashes compared, 135 of 3,000 shared keys looked at,</text>
+<text x="930" y="1150" font-size="16" fill="#4b5563" xml:space="preserve">15 keys repaired. A second sweep: 10 hashes for 10 pairs (roots equal).</text>
+<text x="930" y="1175" font-size="16" fill="#4b5563" xml:space="preserve">Node d wiped: the sweep sends back 633 keys (633 before, 633 after).</text>
+<rect x="20" y="1260" width="1760" height="260" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="1288" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">6. Three failure stories (hinted_handoff.json, read_repair.json, quorum.json)</text>
+<text x="40" y="1328" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">Hinted handoff, user:42</text>
+<rect x="390" y="1306" width="230.6" height="34" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="505.3" y="1328" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c down; write acked by d, b</text>
+<rect x="654.6" y="1306" width="168.1" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="738.6" y="1328" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">a keeps a hint for c</text>
+<polyline points="620.6,1323 644.6,1323" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="654.6,1323 640,1329.5 640,1316.5" fill="#646e7d"/>
+<rect x="856.7" y="1306" width="189.4" height="34" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="951.4" y="1328" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c back: handoff a -&gt; c</text>
+<polyline points="822.7,1323 846.7,1323" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="856.7,1323 842.1,1329.5 842.1,1316.5" fill="#646e7d"/>
+<rect x="1080" y="1306" width="110.7" height="34" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1135.4" y="1328" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c holds Ada</text>
+<polyline points="1046,1323 1070,1323" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1080,1323 1065.4,1329.5 1065.4,1316.5" fill="#646e7d"/>
+<text x="40" y="1398" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">Read repair, user:7</text>
+<rect x="390" y="1376" width="159.8" height="34" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="469.9" y="1398" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">write d:2 misses c</text>
+<rect x="583.8" y="1376" width="131.3" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="649.5" y="1398" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">c still holds v1</text>
+<polyline points="549.8,1393 573.8,1393" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="583.8,1393 569.2,1399.5 569.2,1386.5" fill="#646e7d"/>
+<rect x="749.2" y="1376" width="178.3" height="34" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="838.3" y="1398" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">read: d, b answer v2</text>
+<polyline points="715.2,1393 739.2,1393" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="749.2,1393 734.6,1399.5 734.6,1386.5" fill="#646e7d"/>
+<rect x="961.5" y="1376" width="280.4" height="34" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1101.7" y="1398" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">repaired: c; 2nd read repairs none</text>
+<polyline points="927.5,1393 951.5,1393" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="961.5,1393 946.8,1399.5 946.8,1386.5" fill="#646e7d"/>
+<text x="40" y="1468" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">Sloppy quorum, key k, W = 2</text>
+<rect x="390" y="1446" width="224.3" height="34" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="502.1" y="1468" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">d, a down; e writes d:1,e:1</text>
+<rect x="648.3" y="1446" width="147.6" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="722" y="1468" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">hints b-&gt;d, c-&gt;a</text>
+<polyline points="614.3,1463 638.3,1463" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="648.3,1463 633.7,1469.5 633.7,1456.5" fill="#646e7d"/>
+<rect x="829.8" y="1446" width="253.8" height="34" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="956.7" y="1468" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">read before handoff: v1 (stale)</text>
+<polyline points="795.8,1463 819.8,1463" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="829.8,1463 815.2,1469.5 815.2,1456.5" fill="#646e7d"/>
+<rect x="1117.6" y="1446" width="149.7" height="34" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1192.5" y="1468" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">after handoff: v2</text>
+<polyline points="1083.6,1463 1107.6,1463" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1117.6,1463 1103,1469.5 1103,1456.5" fill="#646e7d"/>
+<rect x="20" y="1536" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1566" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1549" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="182.5" y="1566" font-size="18" fill="#4b5563" xml:space="preserve">quorum read / hash work</text>
+<rect x="438.9" y="1549" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="480.9" y="1566" font-size="18" fill="#4b5563" xml:space="preserve">hint, old copy or skew</text>
+<rect x="708.2" y="1549" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="750.2" y="1566" font-size="18" fill="#4b5563" xml:space="preserve">concurrent sibling</text>
+<rect x="941.8" y="1549" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="983.8" y="1566" font-size="18" fill="#4b5563" xml:space="preserve">fresh / repaired / merged</text>
+<rect x="1238.7" y="1549" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1280.7" y="1566" font-size="18" fill="#4b5563" xml:space="preserve">stale / failed / 503</text>
+</svg>

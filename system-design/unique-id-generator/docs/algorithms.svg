@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1240" viewBox="0 0 1800 1240" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Unique ID generator: how the bits are spent">
+<title>Unique ID generator: how the bits are spent</title>
+<rect x="0" y="0" width="1800" height="1240" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Unique ID generator: how the bits are spent</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Read from tests/regression/golden: snowflake.json, uuid.json, ulid.json and tickets.json.</text>
+<rect x="20" y="140" width="1760" height="330" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">1. Snowflake: 1 sign bit | 41-bit time | 5-bit datacenter | 5-bit worker | 12-bit sequence</text>
+<rect x="100" y="210" width="25" height="70" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="112.5" y="251" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="125" y="210" width="1025" height="70" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="637.5" y="251" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">timestamp: ms since the epoch (41 bits)</text>
+<text x="637.5" y="312" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">1,000 ms after 2026-01-01</text>
+<rect x="1150" y="210" width="125" height="70" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1212.5" y="251" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">dc</text>
+<text x="1212.5" y="312" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="1275" y="210" width="125" height="70" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1337.5" y="251" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">worker</text>
+<text x="1337.5" y="312" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">7</text>
+<rect x="1400" y="210" width="300" height="70" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1550" y="251" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">sequence (12)</text>
+<text x="1550" y="312" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">1</text>
+<text x="100" y="200" font-size="15" fill="#4b5563" xml:space="preserve">bit 63</text>
+<text x="1152" y="200" font-size="15" fill="#4b5563" xml:space="preserve">bit 21</text>
+<text x="1402" y="200" font-size="15" fill="#4b5563" xml:space="preserve">bit 11</text>
+<text x="1700" y="200" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">bit 0</text>
+<text x="900" y="359" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">id = (1,000 &lt;&lt; 22) | (1 &lt;&lt; 17) | (7 &lt;&lt; 12) | 1 = 4,194,463,745</text>
+<text x="900" y="398" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">4,096 IDs per ms per worker; the 41-bit clock lasts 25,451 days (about 69.7 years) from the custom epoch</text>
+<text x="900" y="430" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">Decoding needs no lookup: any service can read the time, datacenter and worker of an ID</text>
+<rect x="20" y="500" width="870" height="500" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="528" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">2. One worker over time (snowflake.json)</text>
+<rect x="40" y="548" width="81.8" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="80.9" y="569.5" font-size="16" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">t=1000</text>
+<text x="170" y="568" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">next</text>
+<text x="500" y="568" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">seq 0  id 4,194,463,744</text>
+<rect x="40" y="592" width="81.8" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="80.9" y="613.5" font-size="16" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">t=1000</text>
+<text x="170" y="612" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">next</text>
+<text x="500" y="612" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">seq 1  id 4,194,463,745</text>
+<rect x="40" y="636" width="81.8" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="80.9" y="657.5" font-size="16" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">t=1000</text>
+<text x="170" y="656" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">next</text>
+<text x="500" y="656" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">seq 2  id 4,194,463,746</text>
+<rect x="40" y="680" width="81.8" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="80.9" y="701.5" font-size="16" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">t=1001</text>
+<text x="170" y="700" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">next (1 ms later)</text>
+<text x="500" y="700" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">seq 0  id 4,198,658,048</text>
+<rect x="40" y="724" width="72.2" height="32" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="76.1" y="745.5" font-size="16" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">t=998</text>
+<text x="170" y="744" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">next (clock stepped back 3 ms)</text>
+<text x="500" y="744" font-size="16" fill="#dc2626" xml:space="preserve">refused: clock moved back 3 ms</text>
+<rect x="40" y="768" width="81.8" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="80.9" y="789.5" font-size="16" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">t=1001</text>
+<text x="170" y="788" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">next (clock caught up)</text>
+<text x="500" y="788" font-size="16" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">seq 1  id 4,198,658,049</text>
+<text x="40" y="836" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">Burst at t=1011: 4,097 IDs requested in one millisecond</text>
+<rect x="40" y="854" width="133.8" height="32" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="106.9" y="875.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">seq 0 .. 4,095</text>
+<rect x="213.8" y="854" width="264.8" height="32" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="346.2" y="875.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">wait 1 ms (sleep on the clock)</text>
+<polyline points="173.8,870 203.8,870" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="213.8,870 199.2,876.5 199.2,863.5" fill="#646e7d"/>
+<rect x="518.6" y="854" width="138.5" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="587.9" y="875.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">t=1012: seq 0</text>
+<polyline points="478.6,870 508.6,870" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="518.6,870 504,876.5 504,863.5" fill="#646e7d"/>
+<text x="40" y="925" font-size="16" fill="#4b5563" xml:space="preserve">A clock that steps back is refused, not ignored: issuing an ID for an earlier millisecond could repeat</text>
+<text x="40" y="948" font-size="16" fill="#4b5563" xml:space="preserve">one already handed out. State is unchanged, so the generator works again as soon as the clock</text>
+<text x="40" y="971" font-size="16" fill="#4b5563" xml:space="preserve">passes the last ID's millisecond.</text>
+<rect x="910" y="500" width="870" height="320" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="928" y="528" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">3. Time first, then randomness (uuid.json, ulid.json)</text>
+<text x="940" y="564" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">UUID v7: 48-bit Unix ms | ver 7 | random | variant | random</text>
+<text x="940" y="596" font-size="17" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">019b76da-a800</text>
+<text x="1075.2" y="596" font-size="17" fill="#d97706" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">-7</text>
+<text x="1096" y="596" font-size="17" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">b9c-9598-91948d2378bc</text>
+<text x="1400" y="595" font-size="16" fill="#4b5563" xml:space="preserve">ms +0 from epoch</text>
+<text x="940" y="630" font-size="17" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">019b76da-a800</text>
+<text x="1075.2" y="630" font-size="17" fill="#d97706" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">-7</text>
+<text x="1096" y="630" font-size="17" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">ad7-9e75-cde2b88e6280</text>
+<text x="1400" y="629" font-size="16" fill="#4b5563" xml:space="preserve">ms +0 from epoch</text>
+<text x="940" y="664" font-size="17" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">019b76da-a801</text>
+<text x="1075.2" y="664" font-size="17" fill="#d97706" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">-7</text>
+<text x="1096" y="664" font-size="17" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">aa6-9c1e-0798ff49b9f5</text>
+<text x="1400" y="663" font-size="16" fill="#4b5563" xml:space="preserve">ms +1 from epoch</text>
+<text x="940" y="706" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">ULID: 10 chars of time + 16 chars of randomness (Crockford base32)</text>
+<text x="940" y="737" font-size="16" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">01KDVDNA00</text>
+<text x="1038" y="737" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1QBG8K1WTZT3RSGW</text>
+<text x="1230" y="736" font-size="15" fill="#4b5563" xml:space="preserve">first in the millisecond</text>
+<text x="940" y="761" font-size="16" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">01KDVDNA00</text>
+<text x="1038" y="761" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1QBG8K1WTZT3RSGX</text>
+<text x="1230" y="760" font-size="15" fill="#4b5563" xml:space="preserve">same millisecond</text>
+<text x="940" y="785" font-size="16" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">01KDVDNA00</text>
+<text x="1038" y="785" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1QBG8K1WTZT3RSGY</text>
+<text x="1230" y="784" font-size="15" fill="#4b5563" xml:space="preserve">same millisecond</text>
+<text x="940" y="809" font-size="16" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">01KDVDNA01</text>
+<text x="1038" y="809" font-size="16" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">5819AEQBE1KKWAEB</text>
+<text x="1230" y="808" font-size="15" fill="#4b5563" xml:space="preserve">next millisecond</text>
+<rect x="910" y="840" width="870" height="310" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="928" y="868" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">4. Ticket servers: round trips for 10,000 IDs (tickets.json)</text>
+<text x="940" y="912" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">segment 1</text>
+<rect x="1120" y="892" width="560" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="1624.5" y="894" width="71.5" height="25" rx="6" fill="#ffffff"/>
+<text x="1690" y="912" font-size="17" fill="#4b5563" text-anchor="end" xml:space="preserve">10,001</text>
+<text x="940" y="962" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">segment 10</text>
+<rect x="1120" y="942" width="56.1" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1186.1" y="962" font-size="17" fill="#4b5563" xml:space="preserve">1,001</text>
+<text x="940" y="1012" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">segment 100</text>
+<rect x="1120" y="992" width="5.7" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1135.7" y="1012" font-size="17" fill="#4b5563" xml:space="preserve">101</text>
+<text x="940" y="1062" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">segment 1,000</text>
+<rect x="1120" y="1042" width="4" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1134" y="1062" font-size="17" fill="#4b5563" xml:space="preserve">11</text>
+<text x="940" y="1115" font-size="16" fill="#4b5563" xml:space="preserve">One extra round trip each: the next segment is prefetched before it is needed.</text>
+<rect x="20" y="1020" width="870" height="130" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="1048" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">5. Segment cache through an outage of both servers</text>
+<rect x="40" y="1060" width="31" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="55.5" y="1080.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="75" y="1060" width="31" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="90.5" y="1080.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="110" y="1060" width="31" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="125.5" y="1080.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">5</text>
+<rect x="145" y="1060" width="31" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="160.5" y="1080.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">7</text>
+<rect x="180" y="1060" width="31" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="195.5" y="1080.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">9</text>
+<rect x="215" y="1060" width="31" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="230.5" y="1080.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">11</text>
+<rect x="250" y="1060" width="31" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="265.5" y="1080.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">13</text>
+<rect x="285" y="1060" width="31" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="300.5" y="1080.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">15</text>
+<rect x="320" y="1060" width="31" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="335.5" y="1080.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">17</text>
+<rect x="355" y="1060" width="31" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="370.5" y="1080.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">19</text>
+<rect x="390" y="1060" width="31" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="405.5" y="1080.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="425" y="1060" width="31" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="440.5" y="1080.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="460" y="1060" width="31" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="475.5" y="1080.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="495" y="1060" width="31" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="510.5" y="1080.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">8</text>
+<rect x="530" y="1060" width="31" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="545.5" y="1080.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">10</text>
+<rect x="565" y="1060" width="31" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="580.5" y="1080.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">12</text>
+<rect x="600" y="1060" width="31" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="615.5" y="1080.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">14</text>
+<rect x="635" y="1060" width="31" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="650.5" y="1080.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">16</text>
+<rect x="670" y="1060" width="31" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="685.5" y="1080.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">18</text>
+<rect x="705" y="1060" width="31" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="720.5" y="1080.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">20</text>
+<rect x="740" y="1060" width="31" height="32" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="755.5" y="1080.5" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">x</text>
+<rect x="775" y="1060" width="31" height="32" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="790.5" y="1080.5" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">x</text>
+<rect x="810" y="1060" width="31" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="825.5" y="1080.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">22</text>
+<rect x="845" y="1060" width="31" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="860.5" y="1080.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">24</text>
+<text x="40" y="1120" font-size="15" fill="#4b5563" xml:space="preserve">ID per call (segment 10); both servers down from call 6, B back at call 23: 15 served from memory, 2 refused</text>
+<rect x="20" y="1176" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1206" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1189" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">timestamp</text>
+<rect x="309.6" y="1189" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="351.6" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">datacenter</text>
+<rect x="480" y="1189" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="522" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">worker</text>
+<rect x="613.4" y="1189" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="655.4" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">sequence / version</text>
+<rect x="855.6" y="1189" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="897.6" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">issued / ticket round trips</text>
+<rect x="1156.6" y="1189" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1198.6" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">refused / waiting</text>
+</svg>

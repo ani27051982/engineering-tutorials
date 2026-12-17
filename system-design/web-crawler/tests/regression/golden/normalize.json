@@ -1,0 +1,77 @@
+[
+  {
+    "input": "HTTP://Site.TEST:80/blog/",
+    "output": "http://site.test/blog/"
+  },
+  {
+    "input": "https://site.test:443/",
+    "output": "https://site.test/"
+  },
+  {
+    "input": "http://site.test:8080",
+    "output": "http://site.test:8080/"
+  },
+  {
+    "input": "http://site.test/about#team",
+    "output": "http://site.test/about"
+  },
+  {
+    "input": "http://site.test/a/./b/../c/",
+    "output": "http://site.test/a/c/"
+  },
+  {
+    "input": "http://site.test/%7eada/%2f",
+    "output": "http://site.test/~ada/%2F"
+  },
+  {
+    "input": "http://site.test/search?q=go\u0026page=2\u0026lang=en",
+    "output": "http://site.test/search?lang=en\u0026page=2\u0026q=go"
+  },
+  {
+    "input": "http://site.test/?utm_source=mail\u0026utm_medium=email\u0026id=7",
+    "output": "http://site.test/?id=7"
+  },
+  {
+    "input": "http://site.test/About",
+    "output": "http://site.test/About"
+  },
+  {
+    "input": "post-2",
+    "base": "http://Site.test/blog/post-1?ref=home",
+    "output": "http://site.test/blog/post-2"
+  },
+  {
+    "input": "../",
+    "base": "http://Site.test/blog/post-1?ref=home",
+    "output": "http://site.test/"
+  },
+  {
+    "input": "?page=2",
+    "base": "http://Site.test/blog/post-1?ref=home",
+    "output": "http://site.test/blog/post-1?page=2"
+  },
+  {
+    "input": "//cdn.site.test/logo.png",
+    "base": "http://Site.test/blog/post-1?ref=home",
+    "output": "http://cdn.site.test/logo.png"
+  },
+  {
+    "input": "#comments",
+    "base": "http://Site.test/blog/post-1?ref=home",
+    "output": "http://site.test/blog/post-1?ref=home"
+  },
+  {
+    "input": "mailto:hello@site.test",
+    "base": "http://Site.test/blog/post-1?ref=home",
+    "error": true
+  },
+  {
+    "input": "javascript:void(0)",
+    "base": "http://Site.test/blog/post-1?ref=home",
+    "error": true
+  },
+  {
+    "input": "ftp://site.test/file",
+    "error": true
+  }
+]

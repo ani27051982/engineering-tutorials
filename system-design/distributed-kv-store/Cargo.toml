@@ -1,0 +1,39 @@
+[package]
+name = "distributed-kv-store"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.82"
+description = "Teaching implementation of a Dynamo-style key-value store: consistent hashing, replication, quorums, vector clocks, hinted handoff, read repair and Merkle-tree anti-entropy"
+publish = false
+
+# The library lives at the folder root (not in src/), like dsa/rust and like
+# the Go case studies, so the code sits next to this lesson's README.
+[lib]
+name = "kvstore"
+path = "lib.rs"
+
+# The HTTP front end: `cargo run --bin kvserver -- --addr 127.0.0.1:8080`.
+[[bin]]
+name = "kvserver"
+path = "cmd/kvserver/main.rs"
+
+# The golden-file generator (`make golden`). It is an example rather than a
+# binary so that it may use the serde_json dev-dependency.
+[[example]]
+name = "golden"
+path = "cmd/golden/main.rs"
+
+[[test]]
+name = "integration"
+path = "tests/integration/main.rs"
+
+[[test]]
+name = "regression"
+path = "tests/regression/main.rs"
+
+[dependencies]
+# None: the library and the server use only the standard library.
+
+[dev-dependencies]
+# Used only by the tests and the golden generator to read and write JSON.
+serde_json = "1"

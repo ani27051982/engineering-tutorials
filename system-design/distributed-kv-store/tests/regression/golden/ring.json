@@ -1,0 +1,212 @@
+{
+  "add_sixth_node": {
+    "keys": 10000,
+    "moved_consistent_hash": 1599,
+    "moved_hash_mod_n": 8365,
+    "moved_to_other_nodes": 0
+  },
+  "balance_10000_keys": [
+    {
+      "keys_per_node": {
+        "a": 210,
+        "b": 4152,
+        "c": 724,
+        "d": 4806,
+        "e": 108
+      },
+      "max": 4806,
+      "max_over_mean_pct": 240,
+      "min": 108,
+      "vnodes": 1
+    },
+    {
+      "keys_per_node": {
+        "a": 2907,
+        "b": 1839,
+        "c": 1952,
+        "d": 1345,
+        "e": 1957
+      },
+      "max": 2907,
+      "max_over_mean_pct": 145,
+      "min": 1345,
+      "vnodes": 8
+    },
+    {
+      "keys_per_node": {
+        "a": 1789,
+        "b": 2063,
+        "c": 2144,
+        "d": 2084,
+        "e": 1920
+      },
+      "max": 2144,
+      "max_over_mean_pct": 107,
+      "min": 1789,
+      "vnodes": 64
+    },
+    {
+      "keys_per_node": {
+        "a": 1981,
+        "b": 1908,
+        "c": 2059,
+        "d": 1889,
+        "e": 2163
+      },
+      "max": 2163,
+      "max_over_mean_pct": 108,
+      "min": 1889,
+      "vnodes": 256
+    }
+  ],
+  "n": 3,
+  "nodes": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e"
+  ],
+  "placement": [
+    {
+      "key": "user:1",
+      "point": "3643618920858748610",
+      "preference_list": [
+        "b",
+        "e",
+        "c"
+      ]
+    },
+    {
+      "key": "user:2",
+      "point": "8703076934062697776",
+      "preference_list": [
+        "d",
+        "c",
+        "a"
+      ]
+    },
+    {
+      "key": "user:3",
+      "point": "4700378475833143996",
+      "preference_list": [
+        "b",
+        "a",
+        "d"
+      ]
+    },
+    {
+      "key": "user:4",
+      "point": "13892256985490153092",
+      "preference_list": [
+        "e",
+        "c",
+        "d"
+      ]
+    },
+    {
+      "key": "user:5",
+      "point": "8713221006307620284",
+      "preference_list": [
+        "d",
+        "c",
+        "a"
+      ]
+    },
+    {
+      "key": "user:6",
+      "point": "5466353445325114138",
+      "preference_list": [
+        "c",
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "small_ring": {
+    "keys": [
+      {
+        "key": "user:1",
+        "point": "3643618920858748610",
+        "preference_list": [
+          "b",
+          "a"
+        ]
+      },
+      {
+        "key": "user:4",
+        "point": "13892256985490153092",
+        "preference_list": [
+          "c",
+          "a"
+        ]
+      },
+      {
+        "key": "user:6",
+        "point": "5466353445325114138",
+        "preference_list": [
+          "a",
+          "b"
+        ]
+      }
+    ],
+    "n": 2,
+    "nodes": [
+      "a",
+      "b",
+      "c"
+    ],
+    "points": [
+      {
+        "node": "b",
+        "point": "3972596732491317185"
+      },
+      {
+        "node": "b",
+        "point": "5371673081498715064"
+      },
+      {
+        "node": "a",
+        "point": "8436994610035895630"
+      },
+      {
+        "node": "b",
+        "point": "11570310207777706974"
+      },
+      {
+        "node": "a",
+        "point": "12511189963867214085"
+      },
+      {
+        "node": "c",
+        "point": "12975776916072304015"
+      },
+      {
+        "node": "a",
+        "point": "13381881994556204389"
+      },
+      {
+        "node": "c",
+        "point": "14084181877768272111"
+      },
+      {
+        "node": "c",
+        "point": "15239056749439030797"
+      },
+      {
+        "node": "a",
+        "point": "17049155489775938383"
+      },
+      {
+        "node": "b",
+        "point": "17423180363874199272"
+      },
+      {
+        "node": "c",
+        "point": "17829319299007999636"
+      }
+    ],
+    "vnodes": 4
+  },
+  "vnodes": 64
+}

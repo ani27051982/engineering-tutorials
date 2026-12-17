@@ -1,0 +1,173 @@
+{
+  "pages": [
+    {
+      "url": "http://site.test/",
+      "depth": 0,
+      "at_ms": 0,
+      "status": 200,
+      "title": "Tutorial site",
+      "links": 9
+    },
+    {
+      "url": "http://site.test/about",
+      "depth": 1,
+      "at_ms": 2000,
+      "status": 200,
+      "title": "About us",
+      "links": 3
+    },
+    {
+      "url": "http://site.test/blog/",
+      "depth": 1,
+      "at_ms": 4000,
+      "status": 200,
+      "title": "Blog",
+      "links": 5
+    },
+    {
+      "url": "http://site.test/private/press.html",
+      "depth": 1,
+      "at_ms": 6000,
+      "status": 200,
+      "title": "Press kit",
+      "links": 1
+    },
+    {
+      "url": "http://site.test/old-about",
+      "depth": 1,
+      "at_ms": 8000,
+      "status": 200,
+      "links": 0,
+      "redirected_to": "http://site.test/about",
+      "duplicate_of": "http://site.test/about"
+    },
+    {
+      "url": "http://site.test/missing",
+      "depth": 1,
+      "at_ms": 10000,
+      "status": 404,
+      "links": 0
+    },
+    {
+      "url": "http://site.test/calendar?month=1",
+      "depth": 1,
+      "at_ms": 12000,
+      "status": 200,
+      "title": "Calendar, month 1",
+      "links": 1
+    },
+    {
+      "url": "http://site.test/site-map",
+      "depth": 2,
+      "at_ms": 14000,
+      "status": 200,
+      "title": "Site map",
+      "links": 1
+    },
+    {
+      "url": "http://site.test/blog/post-1",
+      "depth": 2,
+      "at_ms": 16000,
+      "status": 200,
+      "title": "How a crawler decides",
+      "links": 1
+    },
+    {
+      "url": "http://site.test/blog/post-2",
+      "depth": 2,
+      "at_ms": 18000,
+      "status": 200,
+      "title": "Robots",
+      "links": 1
+    },
+    {
+      "url": "http://site.test/blog/post-1-copy",
+      "depth": 2,
+      "at_ms": 20000,
+      "status": 200,
+      "title": "Mirror",
+      "links": 0,
+      "duplicate_of": "http://site.test/blog/post-1"
+    },
+    {
+      "url": "http://site.test/blog/post-1-print",
+      "depth": 2,
+      "at_ms": 22000,
+      "status": 200,
+      "title": "How a crawler decides (print)",
+      "links": 0,
+      "near_duplicate_of": "http://site.test/blog/post-1",
+      "distance": 2
+    },
+    {
+      "url": "http://site.test/blog/archive/",
+      "depth": 2,
+      "at_ms": 24000,
+      "status": 200,
+      "title": "Archive",
+      "links": 1
+    },
+    {
+      "url": "http://site.test/calendar?month=2",
+      "depth": 2,
+      "at_ms": 26000,
+      "status": 200,
+      "title": "Calendar, month 2",
+      "links": 1
+    },
+    {
+      "url": "http://site.test/blog/archive/2019/",
+      "depth": 3,
+      "at_ms": 28000,
+      "status": 200,
+      "title": "2019",
+      "links": 1
+    },
+    {
+      "url": "http://site.test/calendar?month=3",
+      "depth": 3,
+      "at_ms": 30000,
+      "status": 200,
+      "title": "Calendar, month 3",
+      "links": 1
+    }
+  ],
+  "skipped": [
+    {
+      "url": "http://site.test/private/secret.html",
+      "reason": "robots",
+      "depth": 1
+    },
+    {
+      "url": "http://site.test/docs/manual.pdf",
+      "reason": "robots",
+      "depth": 1
+    },
+    {
+      "url": "https://example.org/",
+      "reason": "out-of-scope",
+      "depth": 1
+    },
+    {
+      "url": "http://site.test/blog/archive/2019/old-post",
+      "reason": "too-deep",
+      "depth": 4
+    },
+    {
+      "url": "http://site.test/calendar?month=4",
+      "reason": "too-deep",
+      "depth": 4
+    }
+  ],
+  "stats": {
+    "fetched": 16,
+    "robots_fetched": 1,
+    "seen_again": 5,
+    "duplicates": 2,
+    "near_duplicates": 1,
+    "errors": 0,
+    "left_in_frontier": 0,
+    "elapsed_ms": 30000,
+    "distinct_urls_seen": 18
+  }
+}

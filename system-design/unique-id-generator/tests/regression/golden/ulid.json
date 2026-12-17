@@ -1,0 +1,40 @@
+{
+  "seed": 7,
+  "sequence": [
+    {
+      "clock_ms": 1767225600000,
+      "note": "first in the millisecond: new random part",
+      "random_hex": "0dd7044c3cd7f43c661c",
+      "timestamp_ms": 1767225600000,
+      "ulid": "01KDVDNA001QBG8K1WTZT3RSGW"
+    },
+    {
+      "clock_ms": 1767225600000,
+      "note": "same millisecond: previous + 1",
+      "random_hex": "0dd7044c3cd7f43c661d",
+      "timestamp_ms": 1767225600000,
+      "ulid": "01KDVDNA001QBG8K1WTZT3RSGX"
+    },
+    {
+      "clock_ms": 1767225600000,
+      "note": "same millisecond: previous + 1",
+      "random_hex": "0dd7044c3cd7f43c661e",
+      "timestamp_ms": 1767225600000,
+      "ulid": "01KDVDNA001QBG8K1WTZT3RSGY"
+    },
+    {
+      "clock_ms": 1767225599998,
+      "note": "clock stepped back 2 ms: keep the last timestamp, previous + 1",
+      "random_hex": "0dd7044c3cd7f43c661f",
+      "timestamp_ms": 1767225600000,
+      "ulid": "01KDVDNA001QBG8K1WTZT3RSGZ"
+    },
+    {
+      "clock_ms": 1767225600001,
+      "note": "next millisecond: new random part",
+      "random_hex": "2a02953aeb70673e29cb",
+      "timestamp_ms": 1767225600001,
+      "ulid": "01KDVDNA015819AEQBE1KKWAEB"
+    }
+  ]
+}

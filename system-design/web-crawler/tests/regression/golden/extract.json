@@ -1,0 +1,65 @@
+[
+  {
+    "url": "http://site.test/",
+    "title": "Tutorial site",
+    "nofollow": false,
+    "raw_links": [
+      "/about",
+      "/about#team",
+      "/blog/",
+      "/private/secret.html",
+      "/private/press.html",
+      "/docs/manual.pdf",
+      "https://example.org/",
+      "mailto:hello@site.test",
+      "/old-about",
+      "/missing",
+      "/calendar?month=1"
+    ],
+    "links": [
+      "http://site.test/about",
+      "http://site.test/blog/",
+      "http://site.test/private/secret.html",
+      "http://site.test/private/press.html",
+      "http://site.test/docs/manual.pdf",
+      "https://example.org/",
+      "http://site.test/old-about",
+      "http://site.test/missing",
+      "http://site.test/calendar?month=1"
+    ],
+    "text_words": 30
+  },
+  {
+    "url": "http://site.test/blog/",
+    "title": "Blog",
+    "base": "/blog/",
+    "nofollow": false,
+    "raw_links": [
+      "post-1",
+      "post-2",
+      "post-1-copy",
+      "post-1-print",
+      "archive/"
+    ],
+    "links": [
+      "http://site.test/blog/post-1",
+      "http://site.test/blog/post-2",
+      "http://site.test/blog/post-1-copy",
+      "http://site.test/blog/post-1-print",
+      "http://site.test/blog/archive/"
+    ],
+    "text_words": 12
+  },
+  {
+    "url": "http://site.test/site-map",
+    "title": "Site map",
+    "nofollow": true,
+    "raw_links": [
+      "/hidden"
+    ],
+    "links": [
+      "http://site.test/hidden"
+    ],
+    "text_words": 7
+  }
+]

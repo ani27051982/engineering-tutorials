@@ -1,0 +1,61 @@
+{
+  "delivered_after_recovery": [
+    {
+      "from": "a",
+      "key": "user:42",
+      "to": "c"
+    }
+  ],
+  "failed": "c",
+  "handoff_while_still_down": 0,
+  "hints_held": {
+    "a": 1,
+    "b": 0,
+    "c": 0,
+    "d": 0,
+    "e": 0
+  },
+  "key": "user:42",
+  "preference_list": [
+    "d",
+    "c",
+    "b"
+  ],
+  "read_while_down": {
+    "answered_by": [
+      "d",
+      "b"
+    ],
+    "context": "d:1",
+    "repaired": [],
+    "values": [
+      "Ada"
+    ]
+  },
+  "replica_after_handoff": [
+    "Ada"
+  ],
+  "ring_walk": [
+    "d",
+    "c",
+    "b",
+    "a",
+    "e"
+  ],
+  "write": {
+    "acks": 3,
+    "clock": "d:1",
+    "coordinator": "d",
+    "hinted": [
+      {
+        "for": "c",
+        "holder": "a"
+      }
+    ],
+    "missed": [],
+    "written": [
+      "d",
+      "b"
+    ]
+  }
+}

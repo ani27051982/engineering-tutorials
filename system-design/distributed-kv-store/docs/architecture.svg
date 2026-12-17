@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="920" viewBox="0 0 1800 920" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Distributed key-value store: a Dynamo-style cluster in one process">
+<title>Distributed key-value store: a Dynamo-style cluster in one process</title>
+<rect x="0" y="0" width="1800" height="920" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Distributed key-value store: a Dynamo-style cluster in one process</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">distributed-kv-store/ (Rust, std only). Five simulated nodes; failures are injected, the HTTP front end is std::net::TcpListener.</text>
+<rect x="20" y="380" width="215" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="127.5" y="420.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Client</text>
+<text x="127.5" y="448.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">curl / tests</text>
+<text x="127.5" y="475.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">X-Context</text>
+<rect x="260" y="150" width="460" height="650" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="278" y="178" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">kvserver  (cmd/kvserver, server.rs)</text>
+<rect x="290" y="200" width="400" height="100" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="490" y="244" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">http::Server</text>
+<text x="490" y="272" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">thread per connection</text>
+<rect x="290" y="350" width="400" height="180" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="490" y="393.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">KvService</text>
+<text x="490" y="421.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET / PUT / DELETE /kv/&lt;key&gt;</text>
+<text x="490" y="448.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /ring/&lt;key&gt;, GET /nodes</text>
+<text x="490" y="475.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">POST /admin/fail | recover | ...</text>
+<text x="490" y="502.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">context = vector clock</text>
+<text x="290" y="596" font-size="17" fill="#dc2626" xml:space="preserve">503 when fewer than W replicas ack</text>
+<text x="290" y="622" font-size="17" fill="#dc2626" xml:space="preserve">or fewer than R replicas answer.</text>
+<text x="290" y="672" font-size="17" fill="#4b5563" xml:space="preserve">Siblings come back as a JSON list;</text>
+<text x="290" y="698" font-size="17" fill="#4b5563" xml:space="preserve">the client merges them and writes</text>
+<text x="290" y="724" font-size="17" fill="#4b5563" xml:space="preserve">back with the context it was given.</text>
+<rect x="740" y="150" width="1040" height="650" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="758" y="178" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Cluster  (cluster.rs, one Mutex)</text>
+<rect x="770" y="200" width="340" height="160" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="940" y="247" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Coordinator</text>
+<text x="940" y="275" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">preference list: first N</text>
+<text x="940" y="302" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">distinct nodes on the ring</text>
+<text x="940" y="329" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">wait for W acks / R replies</text>
+<rect x="770" y="420" width="340" height="120" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="940" y="460.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Ring  (ring.rs)</text>
+<text x="940" y="488.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">64 virtual nodes each</text>
+<text x="940" y="515.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">FNV-1a + SplitMix64</text>
+<rect x="770" y="600" width="340" height="160" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="940" y="647" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Background repair</text>
+<text x="940" y="675" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">handoff(): deliver hints</text>
+<text x="940" y="702" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">anti_entropy(): Merkle</text>
+<text x="940" y="729" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">trees over shared keys</text>
+<rect x="1230" y="190" width="520" height="100" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1490" y="234" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node a</text>
+<text x="1490" y="260" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">versions + vector clocks, hints for others</text>
+<rect x="1230" y="308" width="520" height="100" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1490" y="352" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node b</text>
+<text x="1490" y="378" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">versions + vector clocks, hints for others</text>
+<rect x="1230" y="426" width="520" height="100" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1490" y="470" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node c  (down)</text>
+<text x="1490" y="496" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">versions + vector clocks, hints for others</text>
+<rect x="1230" y="544" width="520" height="100" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1490" y="588" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node d</text>
+<text x="1490" y="614" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">versions + vector clocks, hints for others</text>
+<rect x="1230" y="662" width="520" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1490" y="706" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">node e</text>
+<text x="1490" y="732" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">versions + vector clocks, hints for others</text>
+<polyline points="235,440 280,440 280,250 280,250" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="290,250 275.4,256.5 275.4,243.5" fill="#646e7d"/>
+<polyline points="490,300 490,340" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="490,350 483.5,335.4 496.5,335.4" fill="#646e7d"/>
+<polyline points="690,440 745,440 745,280 760,280" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="770,280 755.4,286.5 755.4,273.5" fill="#646e7d"/>
+<polyline points="940,360 940,410" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="940,420 933.5,405.4 946.5,405.4" fill="#646e7d"/>
+<rect x="953.4" y="377" width="53.2" height="26" rx="6" fill="#ffffff"/>
+<text x="980" y="396" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">walk</text>
+<polyline points="1110,280 1170,280 1170,240 1220,240" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1230,240 1215.4,246.5 1215.4,233.5" fill="#646e7d"/>
+<polyline points="1110,280 1170,280 1170,358 1220,358" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1230,358 1215.4,364.5 1215.4,351.5" fill="#646e7d"/>
+<polyline points="1110,280 1170,280 1170,476 1220,476" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1230,476 1215.4,482.5 1215.4,469.5" fill="#646e7d"/>
+<polyline points="1110,280 1170,280 1170,594 1220,594" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1230,594 1215.4,600.5 1215.4,587.5" fill="#646e7d"/>
+<polyline points="1110,280 1170,280 1170,712 1220,712" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1230,712 1215.4,718.5 1215.4,705.5" fill="#646e7d"/>
+<polyline points="1110,680 1150,680 1150,270 1220,270" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1230,270 1215.4,276.5 1215.4,263.5" fill="#646e7d"/>
+<polyline points="1110,680 1150,680 1150,388 1220,388" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1230,388 1215.4,394.5 1215.4,381.5" fill="#646e7d"/>
+<polyline points="1110,680 1150,680 1150,506 1220,506" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1230,506 1215.4,512.5 1215.4,499.5" fill="#646e7d"/>
+<polyline points="1110,680 1150,680 1150,624 1220,624" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1230,624 1215.4,630.5 1215.4,617.5" fill="#646e7d"/>
+<polyline points="1110,680 1150,680 1150,742 1220,742" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1230,742 1215.4,748.5 1215.4,735.5" fill="#646e7d"/>
+<rect x="20" y="856" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="886" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="869" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="886" font-size="18" fill="#4b5563" xml:space="preserve">HTTP layer</text>
+<rect x="309.4" y="869" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="351.4" y="886" font-size="18" fill="#4b5563" xml:space="preserve">coordinator</text>
+<rect x="484.8" y="869" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="526.8" y="886" font-size="18" fill="#4b5563" xml:space="preserve">ring</text>
+<rect x="592" y="869" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="634" y="886" font-size="18" fill="#4b5563" xml:space="preserve">repair</text>
+<rect x="717" y="869" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="759" y="886" font-size="18" fill="#4b5563" xml:space="preserve">failed node</text>
+<polyline points="889.5,880 925.5,880" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="935.5,880 920.9,886.5 920.9,873.5" fill="#646e7d"/>
+<text x="947.5" y="886" font-size="18" fill="#4b5563" xml:space="preserve">request / replication</text>
+<polyline points="1158.4,880 1194.4,880" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1204.4,880 1189.7,886.5 1189.7,873.5" fill="#646e7d"/>
+<text x="1216.4" y="886" font-size="18" fill="#4b5563" xml:space="preserve">hints, anti-entropy</text>
+</svg>

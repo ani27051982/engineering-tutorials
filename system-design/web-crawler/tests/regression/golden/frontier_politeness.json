@@ -1,0 +1,92 @@
+{
+  "elapsed_ms": 6000,
+  "hosts": [
+    {
+      "delay_ms": 2000,
+      "host": "a.test",
+      "pages": 4
+    },
+    {
+      "delay_ms": 1000,
+      "host": "b.test",
+      "pages": 4
+    },
+    {
+      "delay_ms": 500,
+      "host": "c.test",
+      "pages": 6
+    }
+  ],
+  "schedule": [
+    {
+      "at_ms": 0,
+      "host": "a.test",
+      "url": "http://a.test/p1"
+    },
+    {
+      "at_ms": 0,
+      "host": "b.test",
+      "url": "http://b.test/p1"
+    },
+    {
+      "at_ms": 0,
+      "host": "c.test",
+      "url": "http://c.test/p1"
+    },
+    {
+      "at_ms": 500,
+      "host": "c.test",
+      "url": "http://c.test/p2"
+    },
+    {
+      "at_ms": 1000,
+      "host": "b.test",
+      "url": "http://b.test/p2"
+    },
+    {
+      "at_ms": 1000,
+      "host": "c.test",
+      "url": "http://c.test/p3"
+    },
+    {
+      "at_ms": 1500,
+      "host": "c.test",
+      "url": "http://c.test/p4"
+    },
+    {
+      "at_ms": 2000,
+      "host": "a.test",
+      "url": "http://a.test/p2"
+    },
+    {
+      "at_ms": 2000,
+      "host": "b.test",
+      "url": "http://b.test/p3"
+    },
+    {
+      "at_ms": 2000,
+      "host": "c.test",
+      "url": "http://c.test/p5"
+    },
+    {
+      "at_ms": 2500,
+      "host": "c.test",
+      "url": "http://c.test/p6"
+    },
+    {
+      "at_ms": 3000,
+      "host": "b.test",
+      "url": "http://b.test/p4"
+    },
+    {
+      "at_ms": 4000,
+      "host": "a.test",
+      "url": "http://a.test/p3"
+    },
+    {
+      "at_ms": 6000,
+      "host": "a.test",
+      "url": "http://a.test/p4"
+    }
+  ]
+}
