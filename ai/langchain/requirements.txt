@@ -1,0 +1,11 @@
+# LangChain 1.x lessons (ai/langchain). Exact pins; Python 3.12 and 3.13.
+# Author: Animesh Kumar Dubey
+langchain==1.7.0
+langchain-core==1.9.5
+langchain-text-splitters==1.2.0
+langchain-postgres==0.0.19
+psycopg[binary]==3.3.10
+pydantic==2.14.4
+# test tooling
+pytest==9.2.0
+pytest-asyncio==1.5.0

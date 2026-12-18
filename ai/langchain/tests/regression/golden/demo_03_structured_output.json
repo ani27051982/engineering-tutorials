@@ -1,0 +1,65 @@
+{
+  "gave_up_after": 2,
+  "gave_up_value": null,
+  "include_raw_error": "priority | Input should be less than or equal to 5 [type=less_than_equal, input_value=9, input_type=int]",
+  "include_raw_parsed": null,
+  "parser_from_fenced_text": {
+    "category": "billing",
+    "order_id": 77,
+    "priority": 2,
+    "summary": "Charged twice for order 77"
+  },
+  "partial_json_stream": [
+    {},
+    {
+      "category": "bug"
+    },
+    {
+      "category": "bug",
+      "priority": 1
+    },
+    {
+      "category": "bug",
+      "priority": 1,
+      "summary": "App"
+    },
+    {
+      "category": "bug",
+      "priority": 1,
+      "summary": "App crashes"
+    },
+    {
+      "category": "bug",
+      "priority": 1,
+      "summary": "App crashes on"
+    },
+    {
+      "category": "bug",
+      "priority": 1,
+      "summary": "App crashes on login"
+    }
+  ],
+  "repair_attempts": 2,
+  "repair_errors": [
+    "priority | Input should be less than or equal to 5 [type=less_than_equal, input_value=9, input_type=int]"
+  ],
+  "repaired_value": {
+    "category": "billing",
+    "order_id": 77,
+    "priority": 2,
+    "summary": "Charged twice for order 77"
+  },
+  "tool_description": "Triage of one customer support ticket.",
+  "tool_name": "TicketTriage",
+  "tool_required": [
+    "category",
+    "priority",
+    "summary"
+  ],
+  "with_structured_output": {
+    "category": "billing",
+    "order_id": 77,
+    "priority": 2,
+    "summary": "Charged twice for order 77"
+  }
+}

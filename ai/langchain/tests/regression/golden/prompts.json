@@ -1,0 +1,68 @@
+{
+  "few_shot": [
+    {
+      "content": "Classify the ticket as billing, bug or other. Answer with one word.",
+      "type": "system"
+    },
+    {
+      "content": "I was charged twice",
+      "type": "human"
+    },
+    {
+      "content": "billing",
+      "type": "ai"
+    },
+    {
+      "content": "The app crashes on login",
+      "type": "human"
+    },
+    {
+      "content": "bug",
+      "type": "ai"
+    },
+    {
+      "content": "Refund please",
+      "type": "human"
+    }
+  ],
+  "rag": [
+    {
+      "content": "Answer the question using only the context. Cite the chunk id in square brackets after the sentence you used, for example [refunds#1]. If the context does not contain the answer, say you don't know.",
+      "type": "system"
+    },
+    {
+      "content": "Context:\n[refunds#1] text\n\nQuestion: q?",
+      "type": "human"
+    }
+  ],
+  "rewrite": [
+    {
+      "content": "Write 3 alternative search queries for the question, one per line, using the vocabulary of an engineering handbook.",
+      "type": "system"
+    },
+    {
+      "content": "Question: q?",
+      "type": "human"
+    }
+  ],
+  "structured_instructions": [
+    {
+      "content": "Triage the support ticket.\nThe output should be formatted as a JSON instance that conforms to the JSON schema below.\n\nAs an example, for the schema {\"properties\": {\"foo\": {\"title\": \"Foo\", \"description\": \"a list of strings\", \"type\": \"array\", \"items\": {\"type\": \"string\"}}}, \"required\": [\"foo\"]}\nthe object {\"foo\": [\"bar\", \"baz\"]} is a well-formatted instance of the schema. The object {\"properties\": {\"foo\": [\"bar\", \"baz\"]}} is not well-formatted.\n\nHere is the output schema:\n```\n{\"description\": \"Triage of one customer support ticket.\", \"properties\": {\"category\": {\"description\": \"Which team should handle the ticket.\", \"enum\": [\"billing\", \"bug\", \"other\"], \"title\": \"Category\", \"type\": \"string\"}, \"priority\": {\"description\": \"1 is most urgent, 5 least urgent.\", \"maximum\": 5, \"minimum\": 1, \"title\": \"Priority\", \"type\": \"integer\"}, \"summary\": {\"description\": \"At most twelve words.\", \"title\": \"Summary\", \"type\": \"string\"}, \"order_id\": {\"anyOf\": [{\"type\": \"integer\"}, {\"type\": \"null\"}], \"default\": null, \"description\": \"Order number if the ticket mentions one.\", \"title\": \"Order Id\"}}, \"required\": [\"category\", \"priority\", \"summary\"]}\n```",
+      "type": "system"
+    },
+    {
+      "content": "charged twice",
+      "type": "human"
+    }
+  ],
+  "support": [
+    {
+      "content": "You are the Orbit Shop support assistant. Tone: calm.",
+      "type": "system"
+    },
+    {
+      "content": "Where is my parcel?",
+      "type": "human"
+    }
+  ]
+}

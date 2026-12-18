@@ -1,0 +1,79 @@
+{
+  "below_quality_floor": {
+    "multi_query_k3": [],
+    "vector_k1": [
+      "retrieval_hit_rate=0.75 < 0.85",
+      "answer_accuracy=0.8 < 0.85"
+    ],
+    "vector_k3": []
+  },
+  "evaluation": {
+    "multi_query_k3": {
+      "answer_accuracy": 1.0,
+      "cases": 10,
+      "citation_precision": 1.0,
+      "failures": [],
+      "mrr": 0.875,
+      "retrieval_hit_rate": 1.0,
+      "unsupported_citation_rate": 0.0
+    },
+    "vector_k1": {
+      "answer_accuracy": 0.8,
+      "cases": 10,
+      "citation_precision": 0.857,
+      "failures": [
+        "How many days until I get my money back?",
+        "How quickly must the on-call engineer acknowledge a SEV1 page?"
+      ],
+      "mrr": 0.75,
+      "retrieval_hit_rate": 0.75,
+      "unsupported_citation_rate": 0.0
+    },
+    "vector_k3": {
+      "answer_accuracy": 1.0,
+      "cases": 10,
+      "citation_precision": 1.0,
+      "failures": [],
+      "mrr": 0.875,
+      "retrieval_hit_rate": 1.0,
+      "unsupported_citation_rate": 0.0
+    }
+  },
+  "fake_list_cycles": [
+    "first",
+    "second",
+    "first"
+  ],
+  "model_runs": 1,
+  "prompt_seen_by_model": [
+    "system: Answer the question using only the context. Cite the chunk id in square brackets after the sentence you used, for example [refunds#1]. If the context does not contain the answer, say you don't know.",
+    "human: Context:\n[deployments#0] Deployment process - Windows: Production deploys run Tuesday to Thursday between 10:00 and 16:00 UTC. There is a full deploy freeze from 20 December to 2 January.\n[deployments#1] Deployment process - Canary: Every deploy starts as a canary on 5 percent of traffic for 30 minutes. The canary is promoted only if the error rate stays below 0.5 percent.\n\nQuestion: When is the deploy freeze?"
+  ],
+  "prompt_snapshot": [
+    {
+      "content": "Answer the question using only the context. Cite the chunk id in square brackets after the sentence you used, for example [refunds#1]. If the context does not contain the answer, say you don't know.",
+      "type": "system"
+    },
+    {
+      "content": "Context:\n[x#0] some text\n\nQuestion: q?",
+      "type": "human"
+    }
+  ],
+  "run_tree": [
+    "chain:cited_answer",
+    "  chain:RunnableParallel<question,docs>",
+    "    chain:RunnablePassthrough",
+    "    retriever:VectorStoreRetriever",
+    "  chain:RunnableAssign<answer>",
+    "    chain:RunnableParallel<answer>",
+    "      chain:RunnableSequence",
+    "        chain:RunnableAssign<context>",
+    "          chain:RunnableParallel<context>",
+    "            chain:RunnableLambda",
+    "        chain:ChatPromptTemplate",
+    "        llm:RuleChatModel",
+    "        chain:StrOutputParser",
+    "  chain:verify"
+  ],
+  "strict_script_extra_call": "model called more than the 1 scripted times"
+}

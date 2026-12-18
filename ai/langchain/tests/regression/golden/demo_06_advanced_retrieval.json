@@ -1,0 +1,86 @@
+{
+  "after_rerank": [
+    [
+      "refunds#1",
+      0.5218
+    ],
+    [
+      "production-access#0",
+      0.2828
+    ],
+    [
+      "refunds#0",
+      0.2391
+    ]
+  ],
+  "before_rerank_top4": [
+    "refunds#0",
+    "refunds#2",
+    "caching#0",
+    "refunds#1"
+  ],
+  "error_429_hybrid_rrf": [
+    "deployments#1",
+    "rate-limits#1",
+    "refunds#2"
+  ],
+  "error_429_vector": [
+    "deployments#1",
+    "refunds#2",
+    "refunds#0"
+  ],
+  "mmr_lambda_0_5": [
+    "faq#0",
+    "data-retention#0",
+    "refunds#0"
+  ],
+  "mmr_lambda_0_8": [
+    "faq#0",
+    "refunds#0",
+    "refunds#1"
+  ],
+  "multi_query": [
+    "oncall#2",
+    "deployments#2",
+    "refunds#0",
+    "refunds#2"
+  ],
+  "parent_child_hits": [
+    "production-access/child2",
+    "production-access/child0",
+    "production-access/child1"
+  ],
+  "parent_documents": [
+    "production-access",
+    "deployments"
+  ],
+  "rewrites": [
+    "How long until I get my refund?",
+    "long until refund",
+    "policy for long until refund"
+  ],
+  "sev1_bm25": [
+    "incidents#2",
+    "incidents#0",
+    "incidents#1"
+  ],
+  "sev1_hybrid_rrf": [
+    "incidents#2",
+    "refunds#2",
+    "incidents#0"
+  ],
+  "sev1_vector": [
+    "refunds#2",
+    "refunds#1",
+    "refunds#0"
+  ],
+  "top_k_with_duplicates": [
+    "faq#0",
+    "refunds#1",
+    "macros#0"
+  ],
+  "vector_only": [
+    "oncall#2",
+    "deployments#2"
+  ]
+}

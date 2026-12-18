@@ -1,0 +1,59 @@
+{
+  "branch_replies": [
+    "[billing] reply to: I was charged twice for order 77 and want a refund",
+    "[bug] reply to: The app crashes when I open my basket",
+    "[general] reply to: Do you ship to Iceland?"
+  ],
+  "config_metadata": "Hello Ada from tenant acme",
+  "configurable_backup": "answered by backup",
+  "configurable_default": "[no system prompt] reply to: hello",
+  "fallback_result": "answered by backup",
+  "fan_out": {
+    "length": 7,
+    "original": "one two three four five six seven",
+    "short": "one two three four five six..."
+  },
+  "few_shot_messages": [
+    "system: Classify the ticket as billing, bug or other. Answer with one word.",
+    "human: I was charged twice",
+    "ai: billing",
+    "human: The app crashes on login",
+    "ai: bug",
+    "human: Refund please"
+  ],
+  "first_turn": [
+    "system: You are the Orbit Shop support assistant. Tone: calm.",
+    "human: Where is my parcel?"
+  ],
+  "fstring_json": "Reply as JSON like {\"category\": \"billing\"}. Ticket: T1",
+  "later_turn": [
+    "system: You are the Orbit Shop support assistant. Tone: calm.",
+    "human: Where is my parcel?",
+    "ai: It ships today.",
+    "human: And now?"
+  ],
+  "missing_variable": "Input to ChatPromptTemplate is missing variables {'tone'}",
+  "mustache_json": "Reply as JSON like {\"category\": \"billing\"}. Ticket: T1",
+  "permanent_attempts": 1,
+  "permanent_error": "attempt 1 failed (not retried)",
+  "primary_attempts_before_fallback": 3,
+  "retry_attempts": 3,
+  "retry_result": "ok after 3 attempts",
+  "triage": [
+    {
+      "category": "billing",
+      "reply": "[billing] reply to: I was charged twice for order 77 and want a refund",
+      "summary": "I was charged twice for order..."
+    },
+    {
+      "category": "bug",
+      "reply": "[bug] reply to: The app crashes when I open my basket",
+      "summary": "The app crashes when I open..."
+    },
+    {
+      "category": "other",
+      "reply": "[general] reply to: Do you ship to Iceland?",
+      "summary": "Do you ship to Iceland?"
+    }
+  ]
+}

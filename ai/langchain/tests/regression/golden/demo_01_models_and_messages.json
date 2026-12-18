@@ -1,0 +1,105 @@
+{
+  "async_batch": [
+    "ECHO: TICKET 0",
+    "ECHO: TICKET 1",
+    "ECHO: TICKET 2",
+    "ECHO: TICKET 3",
+    "ECHO: TICKET 4",
+    "ECHO: TICKET 5"
+  ],
+  "async_peak_in_flight": 2,
+  "batch_with_failure": [
+    "ECHO: GOOD",
+    "error: model refused 'bad'",
+    "ECHO: FINE"
+  ],
+  "callback_events": [
+    "start: 1 messages, last='hello'",
+    "end: 'Hi there'"
+  ],
+  "callback_tags_and_metadata": [
+    [
+      "demo"
+    ],
+    {
+      "user": "u1"
+    }
+  ],
+  "callback_tokens": [
+    "Hi",
+    " ",
+    "there"
+  ],
+  "chain_events": [
+    "on_chain_start:answer_chain",
+    "on_prompt_start:ChatPromptTemplate",
+    "on_prompt_end:ChatPromptTemplate",
+    "on_chat_model_start:GenericFakeChatModel",
+    "on_parser_start:StrOutputParser",
+    "on_chat_model_end:GenericFakeChatModel",
+    "on_parser_end:StrOutputParser",
+    "on_chain_end:answer_chain"
+  ],
+  "coerced_types": [
+    "system",
+    "human",
+    "ai"
+  ],
+  "content_blocks": [
+    {
+      "extras": {
+        "signature": "sig"
+      },
+      "reasoning": "check stock",
+      "type": "reasoning"
+    },
+    {
+      "text": "In stock.",
+      "type": "text"
+    }
+  ],
+  "conversation": [
+    "system: You are a support assistant. Be brief.",
+    "human: Where is order 42?",
+    "ai: -> order_status({'order_id': 42})",
+    "tool: shipped, arrives Friday",
+    "ai: Order 42 has shipped and arrives on Friday."
+  ],
+  "merged_tool_call": {
+    "order_id": 42
+  },
+  "pairing_problems_after_dropping_tool_message": [
+    "tool call call_1 (order_status) has no result"
+  ],
+  "pairing_problems_without_start_on": [
+    "tool result call_1 has no matching call"
+  ],
+  "partial_stream": {
+    "error": "FakeListChatModelError after 8 chunks",
+    "text": "partial "
+  },
+  "stream_deltas": [
+    "Order",
+    " ",
+    "42",
+    " ",
+    "ships",
+    " ",
+    "Friday."
+  ],
+  "sync_batch": [
+    "ECHO: A",
+    "ECHO: B",
+    "ECHO: C"
+  ],
+  "trimmed_to_40_tokens": [
+    "system: You are a support assistant. Be brief.",
+    "human: And order 43?"
+  ],
+  "trimmed_without_start_on": [
+    "system: You are a support assistant. Be brief.",
+    "tool: shipped, arrives Friday",
+    "ai: Order 42 has shipped and arrives on Friday.",
+    "human: And order 43?"
+  ]
+}

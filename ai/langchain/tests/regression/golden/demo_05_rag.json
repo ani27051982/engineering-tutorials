@@ -1,0 +1,86 @@
+{
+  "answers": [
+    {
+      "answer": "Approved refunds are paid back to the original payment method within 5 business days. [refunds#1]",
+      "citations": [
+        "refunds#1"
+      ],
+      "question": "How many business days until an approved refund is paid?",
+      "sources": [
+        "refunds.md"
+      ],
+      "unsupported_citations": []
+    },
+    {
+      "answer": "Product catalog entries are cached in Redis with a time to live of 5 minutes. [caching#0]",
+      "citations": [
+        "caching#0"
+      ],
+      "question": "What is the time to live for cached catalog entries?",
+      "sources": [
+        "caching.md"
+      ],
+      "unsupported_citations": []
+    },
+    {
+      "answer": "Direct production access requires a break glass request approved by two engineers. [production-access#0]",
+      "citations": [
+        "production-access#0"
+      ],
+      "question": "Who approves direct production access?",
+      "sources": [
+        "production-access.md"
+      ],
+      "unsupported_citations": []
+    },
+    {
+      "answer": "I don't know based on the provided context.",
+      "citations": [],
+      "question": "What is the office wifi password?",
+      "sources": [],
+      "unsupported_citations": []
+    }
+  ],
+  "filtered_search": [
+    "data-retention#0",
+    "data-retention#2",
+    "data-retention#1"
+  ],
+  "first_chunk": "Catalog caching - Time to live: Product catalog entries are cached in Redis with a time to live of 5 minutes.",
+  "hard_token_windows": [
+    "Refunds above 500 dollars need approval from a support manager before they",
+    "manager before they are paid ."
+  ],
+  "keyword_embedding_hits": [
+    [
+      "refunds#1",
+      0.482
+    ],
+    [
+      "refunds#0",
+      0.263
+    ],
+    [
+      "refunds#2",
+      0.255
+    ]
+  ],
+  "loaded": [
+    "caching.md",
+    "data-retention.md",
+    "deployments.md",
+    "incidents.md",
+    "oncall.md",
+    "production-access.md",
+    "rate-limits.md",
+    "refunds.md"
+  ],
+  "random_embedding_hits": [
+    "oncall#2",
+    "production-access#1",
+    "incidents#0"
+  ],
+  "recursive_char_chunks_refunds": 4,
+  "section_chunks": 24,
+  "token_aware_chunks_refunds": 3
+}

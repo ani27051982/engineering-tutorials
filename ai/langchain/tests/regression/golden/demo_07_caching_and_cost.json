@@ -1,0 +1,67 @@
+{
+  "billable_tokens_by_model": {
+    "large-model": 16,
+    "small-model": 10
+  },
+  "bounded_cache_calls_for_a_b_c_a": 4,
+  "budget_outcomes": [
+    "call 1: ok",
+    "call 2: ok",
+    "call 3: refused (call to large-model could cost 0.2440, only 0.1440 left)",
+    "call 4: refused (call to large-model could cost 0.2440, only 0.1440 left)",
+    "call 5: refused (call to large-model could cost 0.2440, only 0.1440 left)"
+  ],
+  "budget_spent_usd": 0.456,
+  "cache_first_vs_second_text": [
+    "ECHO: REFUND POLICY?",
+    "ECHO: REFUND POLICY?"
+  ],
+  "cache_hit_flags": [
+    false,
+    true,
+    false
+  ],
+  "cache_hit_usage": {
+    "input_tokens": 3,
+    "output_tokens": 5,
+    "total_cost": 0,
+    "total_tokens": 8
+  },
+  "global_cache_calls": 1,
+  "model_calls_with_cache": 2,
+  "opted_out_calls": 3,
+  "other_model_calls": 1,
+  "rate_limited_timeline_seconds": [
+    [
+      "q1",
+      0.5
+    ],
+    [
+      "q2",
+      1.0
+    ],
+    [
+      "q3",
+      1.5
+    ],
+    [
+      "q1",
+      1.5
+    ]
+  ],
+  "rate_limiter_sleeps": 15,
+  "unknown_model": "no price configured for model 'mystery-model'",
+  "usage_by_model_handler": {
+    "large-model": {
+      "input_tokens": 7,
+      "output_tokens": 9,
+      "total_tokens": 16
+    },
+    "small-model": {
+      "input_tokens": 8,
+      "output_tokens": 12,
+      "total_cost": 0,
+      "total_tokens": 20
+    }
+  }
+}

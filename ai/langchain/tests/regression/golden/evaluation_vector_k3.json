@@ -1,0 +1,9 @@
+{
+  "answer_accuracy": 1.0,
+  "cases": 10,
+  "citation_precision": 1.0,
+  "failures": [],
+  "mrr": 0.875,
+  "retrieval_hit_rate": 1.0,
+  "unsupported_citation_rate": 0.0
+}

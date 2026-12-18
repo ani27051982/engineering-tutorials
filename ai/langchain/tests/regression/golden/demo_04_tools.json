@@ -1,0 +1,68 @@
+{
+  "concurrent_results": [
+    [
+      "a",
+      "success",
+      "order 42 is shipped"
+    ],
+    [
+      "b",
+      "error",
+      "invalid arguments: order_id: Input should be a valid integer, unable to parse string as an integer"
+    ]
+  ],
+  "hallucinated_tool": [
+    "error",
+    "unknown tool 'delete_account'"
+  ],
+  "loop_steps": 3,
+  "loop_stopped_by_limit": true,
+  "model_tried_to_choose_user": [
+    "42:shipped, 43:processing",
+    [
+      {
+        "order_id": 42,
+        "paid": 120.0,
+        "status": "shipped"
+      },
+      {
+        "order_id": 43,
+        "paid": 980.0,
+        "status": "processing"
+      }
+    ]
+  ],
+  "refund_over_limit": [
+    "human: Please refund 600 dollars on order 43",
+    "ai -> refund_order{'order_id': 43, 'amount': 600.0, 'reason': 'damaged'}",
+    "tool[error] refund_order: refund of 600.00 needs human approval (limit 500)",
+    "ai: Here is what I found. refund_order: refund of 600.00 needs human approval (limit 500)"
+  ],
+  "schemas_seen_by_model": {
+    "list_orders": [],
+    "order_status": [
+      "order_id"
+    ],
+    "refund_order": [
+      "order_id",
+      "amount",
+      "reason"
+    ]
+  },
+  "someone_elses_order": [
+    "human: Where is order 77?",
+    "ai -> order_status{'order_id': 77}",
+    "tool[error] order_status: order 77 not found",
+    "ai: Here is what I found. order_status: order 77 not found"
+  ],
+  "status_run": [
+    "human: Where is order 42?",
+    "ai -> order_status{'order_id': 42}",
+    "tool[success] order_status: order 42 is shipped",
+    "ai: Here is what I found. order_status: order 42 is shipped"
+  ],
+  "tool_not_bound": [
+    "human: Show my orders",
+    "ai: I can't help with that using my tools."
+  ]
+}
