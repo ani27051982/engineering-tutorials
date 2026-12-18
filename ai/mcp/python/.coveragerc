@@ -1,0 +1,17 @@
+# Line coverage of the lesson code (make coverage; CI gates it at 90%).
+# Author: Animesh Kumar Dubey
+#
+# Lessons 03 and 06 run lesson code in subprocesses (stdio servers, and the lesson 06 agent
+# in its own environment), so subprocesses are measured too: `patch = subprocess` starts
+# coverage in every Python child that has coverage installed, and the data files are
+# combined at the end of the run.
+[run]
+source =
+    01-first-server
+    02-client
+    03-transports
+    04-advanced-features
+    05-security
+    06-mcp-with-agent
+patch = subprocess
+parallel = true

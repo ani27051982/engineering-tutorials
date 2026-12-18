@@ -1,5 +1,7 @@
 # LangChain 1.x in Python
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/ai--langchain.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/ai.yml)
+
 Author: Animesh Kumar Dubey
 
 Eight lessons on building with LangChain 1.x the way you would in production: messages and

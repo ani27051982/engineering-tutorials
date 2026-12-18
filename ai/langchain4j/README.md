@@ -1,5 +1,7 @@
 # LangChain4j 1.25: from one chat call to agents, MCP and guardrails (offline)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/ai--langchain4j.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/ai.yml)
+
 Author: Animesh Kumar Dubey
 
 Nine lessons on [LangChain4j](https://github.com/langchain4j/langchain4j), the Java library for LLM

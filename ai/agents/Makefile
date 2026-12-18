@@ -18,7 +18,7 @@ EMPTY :=
 SPACE := $(EMPTY) $(EMPTY)
 LESSON_PATH := .:$(subst $(SPACE),:,$(LESSONS))
 
-.PHONY: test test-unit test-integration test-regression golden run-all clean
+.PHONY: test test-unit test-integration test-regression golden run-all clean coverage
 
 test: test-unit test-integration test-regression
 
@@ -45,3 +45,8 @@ run-all:
 clean:
 	find . -type d -name __pycache__ -prune -exec rm -rf {} +
 	rm -rf .pytest_cache
+
+# Line coverage of agentkit and every lesson package (not the tests), every suite in one run.
+# Writes coverage.xml (Cobertura); CI fails the build below 90%.
+coverage:
+	$(PYTEST) --cov=agentkit $(addprefix --cov=,$(LESSONS)) --cov-report=term --cov-report=xml:coverage.xml

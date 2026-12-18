@@ -7,6 +7,7 @@
 #   make test-regression    golden JSON + named bug regressions
 #   make test               all suites
 #   make run-all            every lesson demo of every project
+#   make coverage           line coverage of each project: <project>/coverage.xml
 #   make clean
 #
 # Each project keeps its own Makefile with the same targets; this file only loops.
@@ -22,7 +23,7 @@ PYTHON_PROVIDER_SDKS ?= $(VENV_ROOT)/extras-provider-sdks/bin/python
 PROJECTS := llamaindex pydantic-ai provider-sdks
 python_for = $(if $(filter llamaindex,$(1)),$(PYTHON_LLAMAINDEX),$(if $(filter pydantic-ai,$(1)),$(PYTHON_PYDANTIC_AI),$(PYTHON_PROVIDER_SDKS)))
 
-.PHONY: venvs test test-unit test-integration test-regression run-all clean
+.PHONY: venvs test test-unit test-integration test-regression run-all clean coverage
 
 venvs:
 	@set -e; for project in $(PROJECTS); do \
@@ -31,7 +32,7 @@ venvs:
 		$(VENV_ROOT)/extras-$$project/bin/pip install --quiet -r $$project/requirements.txt; \
 	done
 
-test test-unit test-integration test-regression run-all clean:
+test test-unit test-integration test-regression run-all clean coverage:
 	@$(MAKE) --no-print-directory -C llamaindex $@ PYTHON=$(call python_for,llamaindex)
 	@$(MAKE) --no-print-directory -C pydantic-ai $@ PYTHON=$(call python_for,pydantic-ai)
 	@$(MAKE) --no-print-directory -C provider-sdks $@ PYTHON=$(call python_for,provider-sdks)

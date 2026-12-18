@@ -98,6 +98,21 @@
           </compilerArgs>
         </configuration>
       </plugin>
+      <!-- Line coverage: the JaCoCo agent instruments the test run and `make coverage` writes
+           target/site/jacoco/jacoco.xml, which CI gates at 90% (lines). -->
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>0.8.14</version>
+        <executions>
+          <execution>
+            <id>prepare-agent</id>
+            <goals>
+              <goal>prepare-agent</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
@@ -107,7 +122,8 @@
           </includes>
           <workingDirectory>${project.basedir}</workingDirectory>
           <trimStackTrace>false</trimStackTrace>
-          <argLine>-Xshare:off</argLine>
+          <!-- @{argLine} carries the JaCoCo agent set by prepare-agent. -->
+          <argLine>@{argLine} -Xshare:off</argLine>
         </configuration>
       </plugin>
       <!-- `make run-all` builds a classpath file and runs each demo main with plain `java`. -->

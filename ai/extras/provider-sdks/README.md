@@ -1,5 +1,7 @@
 # Provider SDKs: Anthropic and OpenAI, tested offline
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/ai--extras-provider-sdks.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/ai.yml)
+
 Author: Animesh Kumar Dubey
 
 Frameworks (Spring AI, LangChain, LlamaIndex, Pydantic AI) hide the provider SDKs,

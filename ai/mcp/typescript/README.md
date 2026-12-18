@@ -1,5 +1,7 @@
 # Model Context Protocol in TypeScript
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/ai--mcp-typescript.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/ai.yml)
+
 Author: Animesh Kumar Dubey
 
 Six lessons on the **official MCP TypeScript SDK**, from a first server to an agent loop. The same

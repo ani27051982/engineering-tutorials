@@ -1,5 +1,7 @@
 # Model Context Protocol in Python
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/ai--mcp-python.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/ai.yml)
+
 Author: Animesh Kumar Dubey
 
 Six lessons on MCP with the official Python SDK (`mcp` 2.x), built around one small domain: a

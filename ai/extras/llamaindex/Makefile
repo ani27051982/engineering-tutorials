@@ -18,7 +18,7 @@ LESSON_PATH := .:$(subst $(eval) ,:,$(LESSON_DIRS))
 # Lesson entry points: every module with a __main__ guard, run as `python -m <module>`.
 RUN_MODULES := $(basename $(notdir $(shell grep -l '^if __name__ == "__main__":' $(addsuffix /*.py,$(LESSON_DIRS)))))
 
-.PHONY: test test-unit test-integration test-regression run-all clean
+.PHONY: test test-unit test-integration test-regression run-all clean coverage
 
 test-unit:
 	$(PYTEST) -m unit
@@ -41,3 +41,8 @@ run-all:
 clean:
 	find . -type d -name __pycache__ -prune -exec rm -rf {} +
 	rm -rf .pytest_cache
+
+# Line coverage of the lessons and their shared modules (not the tests), every suite in one run.
+# Writes coverage.xml (Cobertura); CI fails the build below 90%.
+coverage:
+	$(PYTEST) $(addprefix --cov=,$(LESSON_DIRS)) --cov=corpus --cov=fakes --cov-report=term --cov-report=xml:coverage.xml

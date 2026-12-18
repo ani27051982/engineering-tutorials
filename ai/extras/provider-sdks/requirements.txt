@@ -5,3 +5,4 @@ openai==3.73.0
 respx==0.23.1
 httpx==0.29.0
 pytest==9.2.0
+pytest-cov==7.1.0

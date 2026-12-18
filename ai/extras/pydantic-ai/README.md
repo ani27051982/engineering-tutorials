@@ -1,5 +1,7 @@
 # Pydantic AI: typed agents, tested offline
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/ai--extras-pydantic-ai.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/ai.yml)
+
 Author: Animesh Kumar Dubey
 
 Pydantic AI is an agent framework built around one idea: the result of an agent

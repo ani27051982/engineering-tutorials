@@ -24,7 +24,7 @@ LESSONS := \
 	lesson08_agentsmcp.AgentsAndMcpDemo \
 	lesson09_guardrails.GuardrailsDemo
 
-.PHONY: test test-unit test-integration test-regression golden run-all clean
+.PHONY: test test-unit test-integration test-regression golden run-all clean coverage
 
 test: test-unit test-integration test-regression
 
@@ -51,3 +51,8 @@ run-all:
 
 clean:
 	$(MVN) -q clean
+
+# Line coverage of src/main (JaCoCo) over every test tag in one run: target/site/jacoco/jacoco.xml.
+# CI fails the build below 90%.
+coverage:
+	$(MVN) test jacoco:report

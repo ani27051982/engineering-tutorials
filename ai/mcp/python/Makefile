@@ -28,7 +28,7 @@ LESSON_PATH := $(subst $(eval) ,:,$(LESSONS))
 RUN_MODULES := first_server.server client_basics.client transports.demo \
 	advanced_features.client mcp_security.demo mcp_agent.main
 
-.PHONY: test test-unit test-integration test-regression run-all run-06 test-06 golden agent-venv clean
+.PHONY: test test-unit test-integration test-regression run-all run-06 test-06 golden agent-venv clean coverage
 
 test-unit:
 	$(PYTEST) -m unit
@@ -65,3 +65,8 @@ agent-venv:
 clean:
 	find . -type d -name __pycache__ -prune -exec rm -rf {} +
 	rm -rf .pytest_cache
+
+# Line coverage of the lesson code (not the tests), every suite in one run, subprocesses
+# included (.coveragerc). Writes coverage.xml; CI fails the build below 90%.
+coverage:
+	$(PYTEST) --cov --cov-report=term --cov-report=xml:coverage.xml

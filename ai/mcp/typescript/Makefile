@@ -13,7 +13,7 @@ TESTS = "tests/**/*.test.ts"
 DEMOS = 01-first-server/demo.ts 02-client/demo.ts 03-transports/demo.ts \
         04-advanced-features/demo.ts 05-security/demo.ts 06-mcp-with-agent/demo.ts
 
-.PHONY: install test test-unit test-integration test-regression golden typecheck run run-all clean
+.PHONY: install test test-unit test-integration test-regression golden typecheck run run-all clean coverage
 
 install:
 	$(NPM) ci
@@ -44,5 +44,13 @@ run:
 run-all:
 	@set -e; for f in $(DEMOS); do echo "==> $$f"; $(NODE) --import tsx "$$f"; done
 
+# Line coverage of the lessons and shared/ (not the tests) over every suite, child processes
+# included (c8 collects V8 coverage from every node process it starts). Writes
+# coverage/lcov.info; CI fails the build below 90%.
+coverage:
+	$(NODE) node_modules/c8/bin/c8.js --reporter=text --reporter=lcov --report-dir=coverage --all --src . \
+		--include '0*/**/*.ts' --include 'shared/**/*.ts' \
+		$(NODE) --import tsx --test --test-concurrency=4 $(TESTS)
+
 clean:
-	rm -rf node_modules
+	rm -rf node_modules coverage

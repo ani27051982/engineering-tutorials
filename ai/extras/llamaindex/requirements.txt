@@ -4,3 +4,4 @@ llama-index-core==0.14.26
 # Lesson 04 only. Brings SQLAlchemy, psycopg2-binary, asyncpg and the pgvector adapter.
 llama-index-vector-stores-postgres==0.10.0
 pytest==9.2.0
+pytest-cov==7.1.0

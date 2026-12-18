@@ -26,7 +26,7 @@ export PYTHONPATH := $(CURDIR):$(subst $(SPACE),:,$(addprefix $(CURDIR)/,$(LESSO
 # (no hand-kept list) and turn 05-rag/lc_rag/demo.py into lc_rag.demo.
 modules_in = $(shell grep -rl --include='*.py' '^if __name__ == "__main__":' $(1) | sort | sed -e 's|^[0-9][0-9]-[^/]*/||' -e 's/\.py$$//' -e 's|/|.|g')
 
-.PHONY: test test-unit test-integration test-regression run-all run golden clean
+.PHONY: test test-unit test-integration test-regression run-all run golden clean coverage
 
 test-unit:
 	$(PYTEST) -m unit
@@ -59,3 +59,8 @@ golden:
 clean:
 	find . -type d -name __pycache__ -prune -exec rm -rf {} +
 	rm -rf .pytest_cache
+
+# Line coverage of lc_fakes and every lesson package (not the tests), every suite in one run.
+# Writes coverage.xml (Cobertura); CI fails the build below 90%.
+coverage:
+	$(PYTEST) --cov=lc_fakes $(addprefix --cov=,$(LESSONS)) --cov-report=term --cov-report=xml:coverage.xml

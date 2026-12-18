@@ -8,7 +8,7 @@
 # current behaviour (review the diff before committing).
 MVN ?= mvn -B --no-transfer-progress
 
-.PHONY: test test-unit test-integration test-regression golden run run-all list-mains classpath clean
+.PHONY: test test-unit test-integration test-regression golden run run-all list-mains classpath clean coverage
 
 test: test-unit test-integration test-regression
 
@@ -48,3 +48,8 @@ list-mains:
 
 clean:
 	$(MVN) -q clean
+
+# Line coverage of src/main (JaCoCo) over every test tag in one run: target/site/jacoco/jacoco.xml.
+# CI fails the build below 90%.
+coverage:
+	$(MVN) test jacoco:report

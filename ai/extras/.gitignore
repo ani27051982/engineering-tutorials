@@ -1,0 +1,4 @@
+# Author: Animesh Kumar Dubey
+.coverage
+.coverage.*
+coverage.xml

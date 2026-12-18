@@ -21,6 +21,9 @@ jobs:
   agents:
     name: agents (LangGraph)
     runs-on: ubuntu-24.04
+    # Write access only to publish the coverage badge (orphan `badges` branch) on pushes to main.
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: ai/agents
@@ -40,10 +43,25 @@ jobs:
         run: make test-regression PYTHON=python
       - name: Run every lesson
         run: make run-all PYTHON=python
+      # Line coverage over every suite; the build fails below 90%.
+      - name: Coverage gate (90%) and badge
+        run: |
+          make coverage PYTHON=python
+          python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report coverage.xml --name ai--agents --fail-under 90 --out "$GITHUB_WORKSPACE/.coverage-badges"
+      - name: Publish coverage badge
+        working-directory: ${{ github.workspace }}
+        run: bash .github/scripts/publish_coverage_badges.sh
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BADGE_GROUP: ai
+          BADGE_GROUP_LABEL: ai coverage (lowest)
 
   mcp-python:
     name: mcp/python
     runs-on: ubuntu-24.04
+    # Write access only to publish the coverage badge (orphan `badges` branch) on pushes to main.
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: ai/mcp/python
@@ -63,10 +81,25 @@ jobs:
         run: make test-regression PYTHON=python
       - name: Run every lesson
         run: make run-all PYTHON=python
+      # Line coverage over every suite; the build fails below 90%.
+      - name: Coverage gate (90%) and badge
+        run: |
+          make coverage PYTHON=python
+          python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report coverage.xml --name ai--mcp-python --fail-under 90 --out "$GITHUB_WORKSPACE/.coverage-badges"
+      - name: Publish coverage badge
+        working-directory: ${{ github.workspace }}
+        run: bash .github/scripts/publish_coverage_badges.sh
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BADGE_GROUP: ai
+          BADGE_GROUP_LABEL: ai coverage (lowest)
 
   mcp-typescript:
     name: mcp/typescript
     runs-on: ubuntu-24.04
+    # Write access only to publish the coverage badge (orphan `badges` branch) on pushes to main.
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: ai/mcp/typescript
@@ -88,10 +121,25 @@ jobs:
         run: make test-regression
       - name: Run every lesson
         run: make run-all
+      # Line coverage over every suite; the build fails below 90%.
+      - name: Coverage gate (90%) and badge
+        run: |
+          make coverage
+          python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report coverage/lcov.info --name ai--mcp-typescript --fail-under 90 --out "$GITHUB_WORKSPACE/.coverage-badges"
+      - name: Publish coverage badge
+        working-directory: ${{ github.workspace }}
+        run: bash .github/scripts/publish_coverage_badges.sh
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BADGE_GROUP: ai
+          BADGE_GROUP_LABEL: ai coverage (lowest)
 
   mcp-java:
     name: mcp/java
     runs-on: ubuntu-24.04
+    # Write access only to publish the coverage badge (orphan `badges` branch) on pushes to main.
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: ai/mcp/java
@@ -111,10 +159,26 @@ jobs:
         run: make test-regression
       - name: Run every lesson
         run: make run-all
+      # Line coverage over every suite; the build fails below 90%.
+      - name: Coverage gate (90%) and badge
+        run: |
+          make coverage
+          python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report mcp-sdk/target/site/jacoco/jacoco.xml --name ai--mcp-java-mcp-sdk --fail-under 90 --out "$GITHUB_WORKSPACE/.coverage-badges"
+          python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report spring-ai-mcp/target/site/jacoco/jacoco.xml --name ai--mcp-java-spring-ai-mcp --fail-under 90 --out "$GITHUB_WORKSPACE/.coverage-badges"
+      - name: Publish coverage badge
+        working-directory: ${{ github.workspace }}
+        run: bash .github/scripts/publish_coverage_badges.sh
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BADGE_GROUP: ai
+          BADGE_GROUP_LABEL: ai coverage (lowest)
 
   langchain:
     name: langchain
     runs-on: ubuntu-24.04
+    # Write access only to publish the coverage badge (orphan `badges` branch) on pushes to main.
+    permissions:
+      contents: write
     services:
       postgres:
         image: pgvector/pgvector:pg16
@@ -145,10 +209,25 @@ jobs:
         run: make test-regression PYTHON=python
       - name: Run every lesson
         run: make run-all PYTHON=python
+      # Line coverage over every suite; the build fails below 90%.
+      - name: Coverage gate (90%) and badge
+        run: |
+          make coverage PYTHON=python
+          python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report coverage.xml --name ai--langchain --fail-under 90 --out "$GITHUB_WORKSPACE/.coverage-badges"
+      - name: Publish coverage badge
+        working-directory: ${{ github.workspace }}
+        run: bash .github/scripts/publish_coverage_badges.sh
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BADGE_GROUP: ai
+          BADGE_GROUP_LABEL: ai coverage (lowest)
 
   langchain4j:
     name: langchain4j
     runs-on: ubuntu-24.04
+    # Write access only to publish the coverage badge (orphan `badges` branch) on pushes to main.
+    permissions:
+      contents: write
     services:
       postgres:
         image: pgvector/pgvector:pg16
@@ -179,10 +258,25 @@ jobs:
         run: make test-regression
       - name: Run every lesson
         run: make run-all
+      # Line coverage over every suite; the build fails below 90%.
+      - name: Coverage gate (90%) and badge
+        run: |
+          make coverage
+          python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report target/site/jacoco/jacoco.xml --name ai--langchain4j --fail-under 90 --out "$GITHUB_WORKSPACE/.coverage-badges"
+      - name: Publish coverage badge
+        working-directory: ${{ github.workspace }}
+        run: bash .github/scripts/publish_coverage_badges.sh
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BADGE_GROUP: ai
+          BADGE_GROUP_LABEL: ai coverage (lowest)
 
   extras:
     name: extras (LlamaIndex, Pydantic AI, provider SDKs)
     runs-on: ubuntu-24.04
+    # Write access only to publish the coverage badge (orphan `badges` branch) on pushes to main.
+    permissions:
+      contents: write
     services:
       postgres:
         image: pgvector/pgvector:pg16
@@ -212,3 +306,17 @@ jobs:
         run: make test-regression VENV_ROOT=$VENV_ROOT
       - name: Run every lesson
         run: make run-all VENV_ROOT=$VENV_ROOT
+      # Line coverage over every suite; the build fails below 90%.
+      - name: Coverage gate (90%) and badge
+        run: |
+          make coverage VENV_ROOT=$VENV_ROOT
+          python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report llamaindex/coverage.xml --name ai--extras-llamaindex --fail-under 90 --out "$GITHUB_WORKSPACE/.coverage-badges"
+          python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report pydantic-ai/coverage.xml --name ai--extras-pydantic-ai --fail-under 90 --out "$GITHUB_WORKSPACE/.coverage-badges"
+          python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report provider-sdks/coverage.xml --name ai--extras-provider-sdks --fail-under 90 --out "$GITHUB_WORKSPACE/.coverage-badges"
+      - name: Publish coverage badge
+        working-directory: ${{ github.workspace }}
+        run: bash .github/scripts/publish_coverage_badges.sh
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BADGE_GROUP: ai
+          BADGE_GROUP_LABEL: ai coverage (lowest)

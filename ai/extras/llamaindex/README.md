@@ -1,5 +1,7 @@
 # LlamaIndex: ingestion, retrieval and pgvector, tested offline
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/ai--extras-llamaindex.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/ai.yml)
+
 Author: Animesh Kumar Dubey
 
 LlamaIndex is a data framework for retrieval augmented generation (RAG): it turns

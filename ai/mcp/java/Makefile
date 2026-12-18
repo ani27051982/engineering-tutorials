@@ -2,7 +2,7 @@
 # Author: Animesh Kumar Dubey
 PROJECTS := mcp-sdk spring-ai-mcp
 
-.PHONY: test test-unit test-integration test-regression golden run-all clean
+.PHONY: test test-unit test-integration test-regression golden run-all clean coverage
 
-test test-unit test-integration test-regression golden run-all clean:
+test test-unit test-integration test-regression golden run-all clean coverage:
 	@set -e; for p in $(PROJECTS); do echo "==> $$p: make $@"; $(MAKE) -C $$p $@; done

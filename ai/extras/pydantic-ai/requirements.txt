@@ -2,3 +2,4 @@
 # pydantic-ai-slim pulls pydantic, pydantic-graph, httpx2, opentelemetry-api and friends.
 pydantic-ai-slim==2.82.0
 pytest==9.2.0
+pytest-cov==7.1.0

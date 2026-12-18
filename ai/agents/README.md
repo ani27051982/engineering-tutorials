@@ -1,5 +1,7 @@
 # AI agents with LangGraph (Python)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/ai--agents.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/ai.yml)
+
 Author: Animesh Kumar Dubey
 
 Eight lessons that take an agent from a hand-written loop to a supervised team of

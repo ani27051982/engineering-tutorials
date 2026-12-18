@@ -1,5 +1,7 @@
 # mcp-sdk: MCP with the plain Java SDK
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/ai--mcp-java-mcp-sdk.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/ai.yml)
+
 Author: Animesh Kumar Dubey
 
 The six shared MCP lessons, written against the official MCP Java SDK 2.2.1 with no framework.
