@@ -1,5 +1,7 @@
 # Angular 19 tutorial
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/frontend--angular-v19.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/frontend.yml)
+
 Angular 19 was released on 19 November 2024. Components, directives and
 pipes are **standalone by default**; `input()`, `output()`, `model()`, signal
 queries and `@let` became **stable**; and new reactive primitives arrived:

@@ -1,5 +1,7 @@
 # Angular 15 tutorial
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/frontend--angular-v15.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/frontend.yml)
+
 Angular 15.0 shipped on 16 November 2022 (this project pins **15.2.10** for
 the framework and **15.2.11** for the CLI, the last patches). Its headline
 changes: **standalone APIs are stable**, so an app can run with no NgModule at

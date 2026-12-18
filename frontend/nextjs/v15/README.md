@@ -1,5 +1,7 @@
 # Next.js 15 tutorial
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/frontend--nextjs-v15.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/frontend.yml)
+
 Next.js 15 (October 2024; 15.1 in December 2024 through 15.5 in August 2025)
 moved the App Router to **React 19** (`useActionState`, actions as
 first-class form props), made the **request APIs asynchronous** (`await

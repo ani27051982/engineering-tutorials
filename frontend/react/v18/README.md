@@ -1,5 +1,7 @@
 # React 18 tutorial
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/frontend--react-v18.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/frontend.yml)
+
 React 18.0 was released on **29 March 2022** (this folder uses **18.3.1**,
 the last 18.x, which also prints warnings for APIs removed in 19). Its
 headline is *concurrent rendering*: with the new `createRoot` API, React can

@@ -14,5 +14,6 @@ module.exports = {
   moduleFileExtensions: ['js', 'json', 'ts'],
   transform: { '^.+\\.ts$': ['ts-jest', { tsconfig: 'tsconfig.json' }] },
   collectCoverageFrom: ['src/**/*.ts', '!src/main.ts'],
-  coverageDirectory: 'coverage',
+  coverageDirectory: '<rootDir>/coverage',
+  coverageReporters: ['lcovonly', 'json-summary', 'text-summary'],
 };

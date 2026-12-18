@@ -3,7 +3,7 @@ APP := angular/v12
 
 export NG_CLI_ANALYTICS := false
 
-.PHONY: install build test test-unit test-integration test-regression test-e2e dev
+.PHONY: install build test test-unit test-integration test-regression test-coverage test-e2e dev
 
 install:
 	npm ci
@@ -21,6 +21,11 @@ test-regression:
 	npm run test:regression
 
 test: test-unit test-integration test-regression
+
+# The three suites in one run with line coverage of src/ (coverage/lcov.info);
+# CI fails below 90%.
+test-coverage:
+	npm run test:coverage
 
 # Shared Playwright journeys in frontend/e2e (needs Node.js 20+ and Chromium).
 test-e2e:

@@ -19,4 +19,8 @@ module.exports = createJestConfig({
   // next/jest 12 does not read tsconfig "paths", so the @/ alias is repeated here.
   moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' },
   testMatch: ['<rootDir>/tests/**/*.spec.ts', '<rootDir>/tests/**/*.spec.tsx'],
+  // Coverage (`npm run test:coverage`): every source file under src/, tested or not.
+  collectCoverageFrom: ['<rootDir>/src/**/*.{ts,tsx}', '!<rootDir>/src/**/*.d.ts'],
+  coverageDirectory: '<rootDir>/coverage',
+  coverageReporters: ['lcovonly', 'json-summary', 'text-summary'],
 });

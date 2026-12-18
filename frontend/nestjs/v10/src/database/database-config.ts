@@ -242,7 +242,7 @@ export async function ensureNamespace(read: EnvReader = fromEnv()): Promise<void
 }
 
 /** Prints the resolved options with the password hidden. */
-function main(): void {
+export function main(): void {
   const options = { ...databaseOptions() } as Record<string, unknown>;
   if (options.password) options.password = '***';
   if (typeof options.url === 'string') options.url = options.url.replace(/:[^:@/]*@/, ':***@');

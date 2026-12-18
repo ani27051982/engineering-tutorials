@@ -1,5 +1,7 @@
 # NestJS 10: the API behind the frontend lessons
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/frontend--nestjs-v10.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/frontend.yml)
+
 NestJS 10.0.0 was released on 15 June 2023 (this folder pins the last 10.x,
 **10.4.22**). Headline changes: the **SWC** builder in the CLI, `CacheModule`
 moved to **`@nestjs/cache-manager`**, `overrideModule()` in

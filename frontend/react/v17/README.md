@@ -1,5 +1,7 @@
 # React 17 tutorial
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/frontend--react-v17.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/frontend.yml)
+
 React 17.0 was released on **20 October 2020** (this folder uses
 **17.0.2**). It is the release with *no new features*: instead it prepares
 React for gradual upgrades and fixes old quirks. The changes you see in

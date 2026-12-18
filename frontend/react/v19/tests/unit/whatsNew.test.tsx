@@ -66,12 +66,14 @@ describe("What's new in React 19", () => {
   });
 
   it('use(promise): Suspense fallback first, then the value', async () => {
-    render(<UsePromiseDemo delayMs={20} />);
+    // Long enough that the fallback is still up after act() returns, even on a
+    // busy machine or under coverage instrumentation.
+    render(<UsePromiseDemo delayMs={500} />);
     // A plain awaited act (not user-event): the click creates a promise that
     // suspends, and React 19 wants suspending work inside an awaited act.
     await act(async () => screen.getByRole('button', { name: 'Fetch a quote' }).click());
     expect(screen.getByText('Loading the quote…')).toBeInTheDocument();
-    expect(await screen.findByTestId('quote')).toHaveTextContent('Make it work, make it right, make it fast.');
+    expect(await screen.findByTestId('quote', {}, { timeout: 5000 })).toHaveTextContent('Make it work, make it right, make it fast.');
   });
 
   it('context as a provider; use(Context) after an early return', async () => {

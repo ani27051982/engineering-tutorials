@@ -1,5 +1,7 @@
 # Angular 18 tutorial
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/frontend--angular-v18.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/frontend.yml)
+
 Angular 18 was released on 22 May 2024. Its headline is **experimental
 zoneless change detection** (`provideExperimentalZonelessChangeDetection()`):
 an app can drop zone.js and let signals drive rendering. The v17 control

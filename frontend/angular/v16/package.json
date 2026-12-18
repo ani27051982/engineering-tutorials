@@ -12,6 +12,7 @@
     "test:unit": "jest --maxWorkers=2 tests/unit",
     "test:integration": "jest --maxWorkers=2 tests/integration",
     "test:regression": "jest --maxWorkers=2 tests/regression",
+    "test:coverage": "jest --maxWorkers=2 --coverage --testTimeout=30000",
     "test": "jest --maxWorkers=2"
   },
   "dependencies": {

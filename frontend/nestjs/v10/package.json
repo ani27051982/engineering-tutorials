@@ -16,6 +16,7 @@
     "test:unit": "jest tests/unit --maxWorkers=2",
     "test:integration": "jest tests/integration --maxWorkers=2",
     "test:regression": "jest tests/regression --maxWorkers=2",
+    "test:coverage": "jest tests/unit tests/integration tests/regression tests/e2e --maxWorkers=2 --coverage --testTimeout=30000",
     "test:e2e": "jest tests/e2e --maxWorkers=2",
     "test:db": "jest tests/database --runInBand --testTimeout=60000",
     "test": "npm run test:unit && npm run test:integration && npm run test:regression"

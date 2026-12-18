@@ -1,5 +1,7 @@
 # Angular 14 tutorial
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/frontend--angular-v14.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/frontend.yml)
+
 Angular 14.0 shipped on 2 June 2022 (this project pins **14.3.0** for the
 framework and **14.2.13** for the CLI, the last patches). Its headline
 features: **typed reactive forms**, **standalone components** (developer

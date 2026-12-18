@@ -18,4 +18,8 @@ module.exports = {
   testMatch: ['<rootDir>/tests/**/*.spec.ts'],
   // The regression fixtures are read relative to the project folder.
   rootDir: __dirname,
+  // Coverage (`npm run test:coverage`): every source file under src/, tested or not.
+  collectCoverageFrom: ['<rootDir>/src/**/*.ts', '!<rootDir>/src/**/*.d.ts'],
+  coverageDirectory: '<rootDir>/coverage',
+  coverageReporters: ['lcovonly', 'json-summary', 'text-summary'],
 };

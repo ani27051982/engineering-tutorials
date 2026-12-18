@@ -1,5 +1,7 @@
 # Next.js 14 tutorial
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/frontend--nextjs-v14.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/frontend.yml)
+
 Next.js 14 (October 2023; 14.1 in January and 14.2 in April 2024) kept the
 App Router of 13 and made its mutation story stable: **Server Actions**
 (`'use server'` functions that forms post to), with `useFormState` and

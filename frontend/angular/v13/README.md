@@ -1,5 +1,7 @@
 # Angular 13 tutorial
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/frontend--angular-v13.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/frontend.yml)
+
 Angular 13.0 shipped on 3 November 2021 (this project pins **13.4.0** for the
 framework and **13.3.11** for the CLI, the last patches). It is the first
 **Ivy-only** release: **View Engine is removed**, libraries use the new

@@ -1,5 +1,7 @@
 # React 15 tutorial
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/frontend--react-v15.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/frontend.yml)
+
 React 15.0 was released on **7 April 2016**, straight after 0.14: the jump
 in version number said "React is stable and used in production". This
 folder uses **15.7.0**, a maintenance release from October 2020; the last

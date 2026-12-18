@@ -34,4 +34,8 @@ module.exports = createJestConfig({
     '^react-dom/(.*)$': '<rootDir>/node_modules/next/dist/compiled/react-dom/$1',
   },
   testMatch: ['<rootDir>/tests/**/*.spec.ts', '<rootDir>/tests/**/*.spec.tsx'],
+  // Coverage (`npm run test:coverage`): every source file under src/, tested or not.
+  collectCoverageFrom: ['<rootDir>/src/**/*.{ts,tsx}', '!<rootDir>/src/**/*.d.ts'],
+  coverageDirectory: '<rootDir>/coverage',
+  coverageReporters: ['lcovonly', 'json-summary', 'text-summary'],
 });

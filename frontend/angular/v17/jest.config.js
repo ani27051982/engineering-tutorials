@@ -13,4 +13,8 @@ module.exports = {
   rootDir: __dirname,
   setupFilesAfterEnv: ['<rootDir>/tests/setup-jest.ts'],
   testMatch: ['<rootDir>/tests/**/*.spec.ts'],
+  // Coverage (`npm run test:coverage`): every source file under src/, tested or not.
+  collectCoverageFrom: ['<rootDir>/src/**/*.ts', '!<rootDir>/src/**/*.d.ts'],
+  coverageDirectory: '<rootDir>/coverage',
+  coverageReporters: ['lcovonly', 'json-summary', 'text-summary'],
 };

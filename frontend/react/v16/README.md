@@ -1,5 +1,7 @@
 # React 16 tutorial
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/frontend--react-v16.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/frontend.yml)
+
 React 16.0 was released on **26 September 2017** and the line ran to
 16.14 (October 2020); this folder uses **16.14.0**. 16.0 rewrote React's
 core (**Fiber**) and brought fragments, error boundaries and portals; 16.3

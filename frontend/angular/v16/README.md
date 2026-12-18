@@ -1,5 +1,7 @@
 # Angular 16 tutorial
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/frontend--angular-v16.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/frontend.yml)
+
 Angular 16 was released on 3 May 2023. Its headline is **signals**
 (`signal`, `computed`, `effect`, developer preview), with RxJS interop
 (`toSignal`, `toObservable`), **required inputs**, **router input binding**,

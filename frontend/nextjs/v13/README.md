@@ -1,5 +1,7 @@
 # Next.js 13 tutorial
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/frontend--nextjs-v13.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/frontend.yml)
+
 Next.js 13 (October 2022, last minor 13.5 in September 2023) introduced the
 **App Router**: the `app/` directory with nested layouts, **React Server
 Components** by default, `'use client'` for interactive parts, special files

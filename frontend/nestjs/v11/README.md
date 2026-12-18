@@ -1,5 +1,7 @@
 # NestJS 11: the API behind the frontend lessons
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/frontend--nestjs-v11.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/frontend.yml)
+
 NestJS 11.0.0 was released on 16 January 2025 (this folder pins **11.2.14**).
 Headline changes: **Express 5** by default (new route syntax),
 **JSON logging** in `ConsoleLogger`, **cache-manager v6+ with Keyv**, faster

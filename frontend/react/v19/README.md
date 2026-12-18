@@ -1,5 +1,7 @@
 # React 19 tutorial
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/frontend--react-v19.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/frontend.yml)
+
 React 19.0 was released on **5 December 2024**; this folder uses **19.3.1**
 (19.1 followed in March 2025 and 19.2 in October 2025). Its headline is
 **Actions**: async functions passed to `<form action>` or `startTransition`,

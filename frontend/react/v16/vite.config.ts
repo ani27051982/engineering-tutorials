@@ -26,5 +26,13 @@ export default defineConfig({
     // The machine is shared: never more than two test workers.
     pool: 'forks',
     poolOptions: { forks: { minForks: 1, maxForks: 2 } },
+    // `npm run test:coverage` (CI): line coverage of src/ over all three suites.
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.d.ts'],
+      reporter: ['text-summary', 'json-summary', 'lcovonly'],
+      reportsDirectory: 'coverage',
+    },
   },
 });

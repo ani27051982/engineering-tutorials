@@ -30,6 +30,9 @@ jobs:
   test:
     name: ${{ matrix.project }}
     runs-on: ubuntu-24.04
+    # Write access only to publish the coverage badge to the badges branch.
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -76,6 +79,14 @@ jobs:
         run: make test-integration
       - name: Regression tests
         run: make test-regression
+      # Unit, integration and regression (plus the API e2e suite on NestJS) once
+      # more with coverage; the badge script fails the job below 90% line coverage.
+      - name: Coverage (90% gate) and badge
+        run: |
+          make test-coverage
+          python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report coverage/lcov.info --name "frontend--${PROJECT//\//-}" --fail-under 90 --out "$GITHUB_WORKSPACE/.coverage-badges"
+        env:
+          PROJECT: ${{ matrix.project }}
       - name: Production build
         run: make build
 
@@ -109,3 +120,10 @@ jobs:
           name: playwright-${{ strategy.job-index }}
           path: frontend/e2e/test-results
           retention-days: 7
+      - name: Publish coverage badge
+        working-directory: ${{ github.workspace }}
+        run: bash .github/scripts/publish_coverage_badges.sh
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BADGE_GROUP: frontend
+          BADGE_GROUP_LABEL: frontend coverage (lowest)

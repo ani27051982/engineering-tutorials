@@ -1,5 +1,7 @@
 # Angular 12 tutorial
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/frontend--angular-v12.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/frontend.yml)
+
 Angular 12.0 shipped on 12 May 2021 (this project pins **12.2.17**, the last
 patch). It is the release where **Ivy became the only choice for apps**: View
 Engine was deprecated, `ng new` turned on **strict mode** by default, `ng build`

@@ -1,5 +1,7 @@
 # Next.js 12 tutorial
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/frontend--nextjs-v12.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/frontend.yml)
+
 Next.js 12 (October 2021, last minor 12.3 in September 2022) is the last
 major release built only on the **Pages Router**. Its headline changes: the
 Rust-based **SWC** compiler replaced Babel and Terser, **middleware**

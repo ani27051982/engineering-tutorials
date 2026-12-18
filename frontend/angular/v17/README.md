@@ -1,5 +1,7 @@
 # Angular 17 tutorial
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/frontend--angular-v17.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/frontend.yml)
+
 Angular 17 was released on 8 November 2023. Its headlines are a new template
 syntax, **built-in control flow** (`@if`, `@for`, `@switch`), **deferrable
 views** (`@defer`), both in developer preview, and the esbuild-based
