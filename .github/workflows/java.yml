@@ -88,8 +88,10 @@ jobs:
           cache: maven
       # The coverage plugin comes from Maven Central, which sometimes answers 429 (too many
       # requests) when many jobs start at once: fetch it up front with a few retries.
+      # Full coordinates and -U: no prefix look-up, and a failed download is tried again
+      # instead of being answered from the local cache.
       - name: Fetch the coverage plugin
-        run: for i in 1 2 3 4 5; do mvn -B -q --no-transfer-progress jacoco:help && exit 0; sleep $((i * 15)); done; exit 1
+        run: for i in 1 2 3 4 5; do mvn -B -q -U --no-transfer-progress org.jacoco:jacoco-maven-plugin:0.8.16:help && exit 0; sleep $((i * 15)); done; exit 1
       - name: Unit tests
         run: make test-unit
       - name: Integration tests
