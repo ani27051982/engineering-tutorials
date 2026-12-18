@@ -6,6 +6,10 @@
 # and uses the Node.js major in the folder's .nvmrc. The default suites, on sql.js, run in
 # frontend.yml. Credentials are the compose file's throwaway ones, which are also the defaults
 # in src/database/database-config.ts, so no secret is needed.
+#
+# Coverage: make test-db-coverage runs the database e2e suite on the job's database and the
+# default suites on sql.js, merges the two Jest reports and fails below 90% line coverage;
+# the badge is nestjs-databases--nestjs-<version>-<db>.
 name: NestJS databases
 
 on:
@@ -31,6 +35,9 @@ jobs:
   test:
     name: nestjs/${{ matrix.version }} on ${{ matrix.db }}
     runs-on: ubuntu-24.04
+    # Write access only to publish the coverage badge to the badges branch.
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -52,10 +59,21 @@ jobs:
           cache-dependency-path: frontend/nestjs/${{ matrix.version }}/package-lock.json
       - name: Install
         run: make install
-      - name: Database e2e tests
-        run: make test-db DB=${{ matrix.db }}
+      # The database e2e suite on this database plus the default suites, each under
+      # Jest coverage, merged; the badge script fails the job below 90% line coverage.
+      - name: Database e2e tests, with coverage (90% gate) and badge
+        run: |
+          make test-db-coverage DB=${{ matrix.db }}
+          python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report coverage/lcov.info --name "nestjs-databases--nestjs-${{ matrix.version }}-${{ matrix.db }}" --label "${{ matrix.db }} coverage" --fail-under 90 --out "$GITHUB_WORKSPACE/.coverage-badges"
       - name: Runnable demo
         run: make db-demo DB=${{ matrix.db }}
+      - name: Publish coverage badge
+        working-directory: ${{ github.workspace }}
+        run: bash .github/scripts/publish_coverage_badges.sh
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BADGE_GROUP: nestjs-databases
+          BADGE_GROUP_LABEL: nestjs-databases coverage (lowest)
       - name: Database logs
         if: failure()
         working-directory: .
