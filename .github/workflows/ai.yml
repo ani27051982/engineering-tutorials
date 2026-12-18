@@ -1,0 +1,214 @@
+# AI tutorials (ai/): agents, MCP in Python, TypeScript and Java, LangChain, LangChain4j and extras.
+# Author: Animesh Kumar Dubey
+#
+# Every test runs offline against fake or stand-in models, so no API key or secret is needed.
+# Jobs that store vectors get a pgvector service container and PGVECTOR_URL; without that
+# variable those tests skip locally.
+name: AI
+
+on:
+  push:
+    branches: [main]
+    paths: ["ai/**", ".github/workflows/ai.yml"]
+  pull_request:
+    paths: ["ai/**", ".github/workflows/ai.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  agents:
+    name: agents (LangGraph)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: ai/agents
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ai/agents/requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - name: Unit tests
+        run: make test-unit PYTHON=python
+      - name: Integration tests
+        run: make test-integration PYTHON=python
+      - name: Regression tests
+        run: make test-regression PYTHON=python
+      - name: Run every lesson
+        run: make run-all PYTHON=python
+
+  mcp-python:
+    name: mcp/python
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: ai/mcp/python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt
+      # Lesson 06 runs its agent in a second environment (langchain-mcp-adapters needs mcp 1.x).
+      - run: make agent-venv PYTHON=python
+      - name: Unit tests
+        run: make test-unit PYTHON=python
+      - name: Integration tests
+        run: make test-integration PYTHON=python
+      - name: Regression tests
+        run: make test-regression PYTHON=python
+      - name: Run every lesson
+        run: make run-all PYTHON=python
+
+  mcp-typescript:
+    name: mcp/typescript
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: ai/mcp/typescript
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ai/mcp/typescript/package-lock.json
+      - run: npm ci
+      - name: Type check
+        run: make typecheck
+      - name: Unit tests
+        run: make test-unit
+      - name: Integration tests
+        run: make test-integration
+      - name: Regression tests
+        run: make test-regression
+      - name: Run every lesson
+        run: make run-all
+
+  mcp-java:
+    name: mcp/java
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: ai/mcp/java
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: ai/mcp/java/*/pom.xml
+      - name: Unit tests
+        run: make test-unit
+      - name: Integration tests
+        run: make test-integration
+      - name: Regression tests
+        run: make test-regression
+      - name: Run every lesson
+        run: make run-all
+
+  langchain:
+    name: langchain
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ai
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      PGVECTOR_URL: postgresql://postgres:postgres@localhost:5432/ai
+    defaults:
+      run:
+        working-directory: ai/langchain
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ai/langchain/requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - name: Unit tests
+        run: make test-unit PYTHON=python
+      - name: Integration tests (with pgvector)
+        run: make test-integration PYTHON=python
+      - name: Regression tests
+        run: make test-regression PYTHON=python
+      - name: Run every lesson
+        run: make run-all PYTHON=python
+
+  langchain4j:
+    name: langchain4j
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ai
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      PGVECTOR_URL: postgresql://postgres:postgres@localhost:5432/ai
+    defaults:
+      run:
+        working-directory: ai/langchain4j
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version-file: ai/langchain4j/.java-version
+          cache: maven
+          cache-dependency-path: ai/langchain4j/pom.xml
+      - name: Unit tests
+        run: make test-unit
+      - name: Integration tests (with pgvector)
+        run: make test-integration
+      - name: Regression tests
+        run: make test-regression
+      - name: Run every lesson
+        run: make run-all
+
+  extras:
+    name: extras (LlamaIndex, Pydantic AI, provider SDKs)
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ai
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      PGVECTOR_URL: postgresql://postgres:postgres@localhost:5432/ai
+      VENV_ROOT: ${{ github.workspace }}/.venvs
+    defaults:
+      run:
+        working-directory: ai/extras
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: make venvs BOOTSTRAP_PYTHON=python VENV_ROOT=$VENV_ROOT
+      - name: Unit tests
+        run: make test-unit VENV_ROOT=$VENV_ROOT
+      - name: Integration tests (with pgvector)
+        run: make test-integration VENV_ROOT=$VENV_ROOT
+      - name: Regression tests
+        run: make test-regression VENV_ROOT=$VENV_ROOT
+      - name: Run every lesson
+        run: make run-all VENV_ROOT=$VENV_ROOT

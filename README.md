@@ -1,4 +1,4 @@
-# Tutorials: data structures, algorithms, design patterns, system design and databases
+# Tutorials: data structures, algorithms, design patterns, system design, databases and AI
 
 [![Java](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java.yml)
 [![Java versions](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java-versions.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java-versions.yml)
@@ -21,6 +21,7 @@
 [![SQL Server](https://github.com/ani27051982/engineering-tutorials/actions/workflows/sqlserver.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/sqlserver.yml)
 [![MongoDB](https://github.com/ani27051982/engineering-tutorials/actions/workflows/mongodb.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/mongodb.yml)
 [![Redis](https://github.com/ani27051982/engineering-tutorials/actions/workflows/redis.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/redis.yml)
+[![AI](https://github.com/ani27051982/engineering-tutorials/actions/workflows/ai.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/ai.yml)
 
 ![Java](https://img.shields.io/badge/Java-8%20to%2026-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-2%20%C2%B7%203%20%C2%B7%204-6DB33F?logo=springboot&logoColor=white)
@@ -40,11 +41,15 @@
 ![SQL Server](https://img.shields.io/badge/SQL%20Server-2022-CC2927?logo=microsoftsqlserver&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-8.0-47A248?logo=mongodb&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-7.4-FF4438?logo=redis&logoColor=white)
+![LangChain](https://img.shields.io/badge/LangChain-1.x-1C3C3C?logo=langchain&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-1.x-1C3C3C?logo=langgraph&logoColor=white)
+![LangChain4j](https://img.shields.io/badge/LangChain4j-1.25-2E7D32)
+![MCP](https://img.shields.io/badge/MCP-Python%20%C2%B7%20TypeScript%20%C2%B7%20Java-000000)
 ![Hibernate](https://img.shields.io/badge/Hibernate-5%20%C2%B7%206%20%C2%B7%207-59666C?logo=hibernate&logoColor=white)
 ![JUnit 5](https://img.shields.io/badge/JUnit%205-Automated%20Testing-25A162?logo=junit5&logoColor=white)
 ![Pytest](https://img.shields.io/badge/Pytest-Automated%20Testing-0A9EDC?logo=pytest&logoColor=white)
 ![Jest](https://img.shields.io/badge/Jest-Automated%20Testing-C21325?logo=jest&logoColor=white)
-![Topics](https://img.shields.io/badge/Topics-DSA%20%C2%B7%20Design%20Patterns%20%C2%B7%20System%20Design%20%C2%B7%20Databases-blue)
+![Topics](https://img.shields.io/badge/Topics-DSA%20%C2%B7%20Design%20Patterns%20%C2%B7%20System%20Design%20%C2%B7%20Databases%20%C2%B7%20AI-blue)
 
 A hands-on study repo. Every lesson is small, commented and tested, and the
 DSA and design-pattern lessons exist in **six languages with identical folder
@@ -62,6 +67,7 @@ Rust and compare.
 | [`java/hibernate/`](java/hibernate/) | Plain Hibernate ORM 5, 6 and 7 with its own SessionFactory: mapping, relationships, N+1, lifecycle, HQL, Criteria, caching, locking, batching, on five databases | major version, then lesson |
 | [`spring/`](spring/) | Spring MVC 5, 6, 7, Spring Boot 2, 3, 4 and Spring AI 1, 2: what each major version introduced, on one small app; MVC and Boot also store it in PostgreSQL, MySQL, Oracle or SQL Server with JdbcTemplate/JdbcClient and JPA/Hibernate | product, then major version |
 | [`databases/`](databases/) | PostgreSQL, MySQL, Oracle, SQL Server, MongoDB and Redis: 21 SQL lessons with all four dialects side by side, 30 database-specific extras, 15 NoSQL lessons, and connecting from Python, Node.js and Java | database, then topic |
+| [`ai/`](ai/) | AI agents with LangGraph, MCP servers and clients in Python, TypeScript and Java (plus Spring AI MCP), LangChain, LangChain4j, LlamaIndex, Pydantic AI and the Anthropic and OpenAI SDKs: 55 lessons, all offline on fake models | topic, then language |
 
 Languages: **Java 21, Python 3, Node.js 22, Go, Rust, R, SQL**.
 `java/` runs every Java release from 8 to 26 on its own JDK, and `spring/` uses Java 8, 11, 17 or 21 per folder.
@@ -132,6 +138,13 @@ tutorials/
 │   ├── spring-mvc/spring-mvc-5 6 7     plain Spring Framework Web MVC, no Boot; JdbcTemplate + JPA on 5 databases
 │   ├── spring-boot/spring-boot-2 3 4   the same app on each Boot major; a profile per database
 │   ├── spring-ai/spring-ai-1 2         ChatClient, advisors, tools, RAG; offline fake models
+│   └── README.md
+├── ai/
+│   ├── agents/                    LangGraph agents, 8 lessons (Python)
+│   ├── mcp/python typescript java  the same 6 MCP lessons per language, plus Spring AI MCP
+│   ├── langchain/                 LangChain 1.x, 8 lessons, pgvector RAG (Python)
+│   ├── langchain4j/               LangChain4j, 9 lessons, pgvector RAG (Java 21)
+│   ├── extras/                    LlamaIndex, Pydantic AI, Anthropic and OpenAI SDKs
 │   └── README.md
 ├── databases/
 │   ├── sql/<topic>/               21 shared SQL lessons: postgresql.sql mysql.sql oracle.sql sqlserver.sql
