@@ -24,8 +24,11 @@ func TestLoadTestSimulationsOnly(t *testing.T) {
 	}
 }
 
+// TestLoadTestHTTPOnlyRepeated runs the real HTTP half twice at its default
+// size: its checks (failover while jobs arrive, cron fires) need a run that
+// lasts as long as the one make load-test does.
 func TestLoadTestHTTPOnlyRepeated(t *testing.T) {
-	out := clitest.Run(t, main, "-http-only", "-repeat", "2", "-jobs", "40")
+	out := clitest.Run(t, main, "-http-only", "-repeat", "2")
 	for _, want := range []string{
 		"== 3. real HTTP run 1 of 2 (loopback, random port) ==",
 		"== 3. real HTTP run 2 of 2 (loopback, random port) ==",
