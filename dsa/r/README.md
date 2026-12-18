@@ -1,5 +1,7 @@
 # Data structures and algorithms in R
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/r--dsa-r.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/r.yml)
+
 The R track of the tutorials repo. Every lesson here has a twin with the same
 folder name in `dsa/java`, `dsa/python`, `dsa/nodejs`, `dsa/go` and
 `dsa/rust`, and all six read the same golden cases from

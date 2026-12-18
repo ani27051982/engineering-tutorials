@@ -1,5 +1,7 @@
 # Design patterns in R
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/r--designpatterns-r.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/r.yml)
+
 Fifty patterns, twenty-three classic GoF patterns and twenty-seven microservice patterns
 (communication, resilience, data, deployment and observability), written in idiomatic R with
 [R6](https://r6.r-lib.org/) classes for stateful objects and plain functions (closures)

@@ -5,7 +5,7 @@ RSCRIPT ?= Rscript
 # The first line of the demo block at the end of each lesson's primary file.
 DEMO_GUARD = if (sys.nframe() == 0L) {
 
-.PHONY: test test-unit test-integration test-regression run-all
+.PHONY: test test-unit test-integration test-regression run-all coverage
 
 test-unit:
 	$(RSCRIPT) run_tests.R unit
@@ -24,3 +24,8 @@ run-all:
 		echo "==> $$f"; \
 		$(RSCRIPT) "$$f" || exit 1; \
 	done
+
+# Line coverage of the lessons over all three suites (covr; needs the covr package).
+# Prints the figure per file and writes coverage-percent.txt, which CI gates at 90%.
+coverage:
+	$(RSCRIPT) coverage.R

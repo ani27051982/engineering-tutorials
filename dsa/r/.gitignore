@@ -5,3 +5,5 @@
 *.Rproj
 # testthat snapshot scratch files
 tests/**/_snaps/*.new.md
+# coverage.R output
+coverage-percent.txt
