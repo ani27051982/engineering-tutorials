@@ -1,0 +1,12 @@
+[
+  "tools: search_books, reserve_book",
+  "resources: catalogue://books, catalogue://books/bk-001, catalogue://books/bk-002, catalogue://books/bk-003, catalogue://books/bk-004, catalogue://books/bk-005, catalogue://books/bk-006",
+  "templates: catalogue://books/{id}",
+  "prompts: summarise_book",
+  "search_books(shelley) -> {\"books\":[{\"id\":\"bk-002\",\"title\":\"Frankenstein\",\"author\":\"Mary Shelley\",\"year\":1818,\"available\":true}],\"total\":1}",
+  "reserve_book(bk-002) -> {\"book\":{\"id\":\"bk-002\",\"title\":\"Frankenstein\",\"author\":\"Mary Shelley\",\"year\":1818,\"available\":false},\"reserved\":true}",
+  "reserve_book(bk-002) again -> isError=true [{\"type\":\"text\",\"text\":\"ALREADY_RESERVED: Frankenstein (bk-002) is not available\"}]",
+  "read catalogue://books/bk-002 -> {\"id\":\"bk-002\",\"title\":\"Frankenstein\",\"author\":\"Mary Shelley\",\"year\":1818,\"available\":false}",
+  "summarise_book(bk-003) -> 2 messages, last: Summarise \"Moby-Dick\" by Herman Melville (1851) in two sentences.",
+  "complete {id} from \"bk-00\" -> bk-001, bk-002, bk-003, bk-004, bk-005, bk-006"
+]

@@ -1,0 +1,6 @@
+connected to library-catalogue over Streamable HTTP at /mcp
+found Hyperion
+Reserved Hyperion for member M-42 (reservation R-M-42-B006)
+raw POST initialize -> 200, Mcp-Session-Id present: true, Content-Type: application/json
+raw POST tools/list without the session header -> 400
+raw DELETE (end session) -> 200

@@ -1,0 +1,40 @@
+{
+  "all_books_count": 6,
+  "b3_available_after_reserve": false,
+  "capabilities": {
+    "prompts": true,
+    "resources": true,
+    "tools": true
+  },
+  "missing_prompt": {
+    "code": -32602,
+    "message": "No book with id 'b99'"
+  },
+  "missing_resource": {
+    "code": -32602,
+    "message": "No book with id 'b99'"
+  },
+  "prompt_instruction": "Summarise 'Dune' by Frank Herbert (1965) in three sentences for a ten year old. Use only the catalogue record above.",
+  "prompt_messages": [
+    "user:resource",
+    "user:text"
+  ],
+  "protocol_version": "2026-07-28",
+  "reserve": "reserved",
+  "search": [
+    "b3"
+  ],
+  "tool_errors": {
+    "domain_error": "Error executing tool reserve_book: 'The Left Hand of Darkness' (b3) is already reserved or on loan.",
+    "unknown_tool": "Unknown tool: renew_book",
+    "validation_error": "Error executing tool search_books: 2 validation errors for search_booksArguments"
+  },
+  "tools": {
+    "reserve_book": [
+      "book_id"
+    ],
+    "search_books": [
+      "query"
+    ]
+  }
+}

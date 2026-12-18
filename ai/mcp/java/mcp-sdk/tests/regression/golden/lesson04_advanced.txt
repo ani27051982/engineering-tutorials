@@ -1,0 +1,20 @@
+client capabilities sent: sampling=true elicitation=true
+-- sampling: the server borrows the client's model
+"Neuromancer": a classic that rewards every reader who picks it up. [model: fake-sampler-1]
+sampling request seen by host: systemPrompt='You write short, spoiler-free library blurbs.', maxTokens=80, includeContext=NONE
+-- elicitation: the server asks the user
+Reserved The Hobbit for member M-7 (reservation R-M-7-B003), pickup at Riverside
+question shown to the user: Reserve "The Hobbit" for member M-7?
+-- progress + logging (client level WARNING... then DEBUG)
+Indexed 6 books
+log WARNING [catalogue.indexer] 2 books are on loan and were indexed as unavailable
+progress 1/6 Indexed Dune
+progress 2/6 Indexed Foundation
+progress 3/6 Indexed The Hobbit
+progress 4/6 Indexed Neuromancer
+progress 5/6 Indexed The Left Hand of Darkness
+progress 6/6 Indexed Hyperion
+Indexed 6 books
+with DEBUG and no progress token: 8 log lines, 0 progress
+-- a user who declines
+The user declined the reservation.

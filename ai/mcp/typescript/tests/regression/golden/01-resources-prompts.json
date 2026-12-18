@@ -1,0 +1,110 @@
+{
+  "resources": {
+    "resources": [
+      {
+        "name": "catalogue-index",
+        "title": "Catalogue index",
+        "uri": "catalogue://books",
+        "description": "Every book, as a JSON array",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "Pride and Prejudice",
+        "title": "Book",
+        "uri": "catalogue://books/bk-001",
+        "description": "One book by id",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "Frankenstein",
+        "title": "Book",
+        "uri": "catalogue://books/bk-002",
+        "description": "One book by id",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "Moby-Dick",
+        "title": "Book",
+        "uri": "catalogue://books/bk-003",
+        "description": "One book by id",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "Middlemarch",
+        "title": "Book",
+        "uri": "catalogue://books/bk-004",
+        "description": "One book by id",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "The Time Machine",
+        "title": "Book",
+        "uri": "catalogue://books/bk-005",
+        "description": "One book by id",
+        "mimeType": "application/json"
+      },
+      {
+        "name": "Dracula",
+        "title": "Book",
+        "uri": "catalogue://books/bk-006",
+        "description": "One book by id",
+        "mimeType": "application/json"
+      }
+    ]
+  },
+  "templates": {
+    "resourceTemplates": [
+      {
+        "name": "book",
+        "title": "Book",
+        "uriTemplate": "catalogue://books/{id}",
+        "description": "One book by id",
+        "mimeType": "application/json"
+      }
+    ]
+  },
+  "prompts": {
+    "prompts": [
+      {
+        "name": "summarise_book",
+        "title": "Summarise a book",
+        "description": "Ask the model for a summary of one catalogue book",
+        "arguments": [
+          {
+            "name": "id",
+            "description": "Book id",
+            "required": true
+          },
+          {
+            "name": "style",
+            "description": "short (default) or detailed",
+            "required": false
+          }
+        ]
+      }
+    ]
+  },
+  "summarise_bk001": {
+    "description": "Summary of Pride and Prejudice",
+    "messages": [
+      {
+        "role": "user",
+        "content": {
+          "type": "resource",
+          "resource": {
+            "uri": "catalogue://books/bk-001",
+            "mimeType": "application/json",
+            "text": "{\"id\":\"bk-001\",\"title\":\"Pride and Prejudice\",\"author\":\"Jane Austen\",\"year\":1813,\"available\":true}"
+          }
+        }
+      },
+      {
+        "role": "user",
+        "content": {
+          "type": "text",
+          "text": "Summarise \"Pride and Prejudice\" by Jane Austen (1813) in two sentences."
+        }
+      }
+    ]
+  }
+}

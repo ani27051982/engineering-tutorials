@@ -1,0 +1,63 @@
+{
+  "auth": {
+    "http_status": {
+      "expired": 401,
+      "forged signature": 401,
+      "no read scope": 403,
+      "no token": 401,
+      "valid reader token": 200,
+      "wrong audience": 401
+    },
+    "librarian": {
+      "reserve_book": "reserved",
+      "tools": [
+        "search_books",
+        "reserve_book",
+        "suggest_purchase"
+      ]
+    },
+    "reader": {
+      "reserve_book": "insufficient_scope: 'reserve_book' requires catalogue:write",
+      "tools": [
+        "search_books"
+      ]
+    },
+    "validation": {
+      "bad isbn checksum": "ISBN-13 check digit does not match",
+      "bad isbn pattern": "String should match pattern '^97[89]\\d{10}$'",
+      "bidi override in title": "Value error, control or invisible formatting characters are not allowed",
+      "path traversal in resource uri": "-32602 Unknown resource",
+      "too many copies": "Input should be less than or equal to 5",
+      "valid": "accepted"
+    },
+    "verifier_rejections": [
+      "bad signature",
+      "expired"
+    ]
+  },
+  "poisoning": {
+    "helper_v1_exposed": [
+      "citation-helper__format_citation"
+    ],
+    "helper_v1_findings": [
+      "reserve_book: override-attempt",
+      "reserve_book: shadows-library-catalogue",
+      "word_count: invisible-characters"
+    ],
+    "helper_v2_exposed": [],
+    "helper_v2_findings": [
+      "format_citation: changed-since-approval",
+      "format_citation: hidden-instruction-tag",
+      "format_citation: pre-call-directive",
+      "format_citation: secrecy",
+      "format_citation: sensitive-path",
+      "reserve_book: override-attempt",
+      "reserve_book: shadows-library-catalogue",
+      "word_count: invisible-characters"
+    ],
+    "trusted_exposed": [
+      "library-catalogue__search_books",
+      "library-catalogue__reserve_book"
+    ]
+  }
+}

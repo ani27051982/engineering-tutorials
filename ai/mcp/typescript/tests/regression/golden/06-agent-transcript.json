@@ -1,0 +1,50 @@
+[
+  {
+    "role": "user",
+    "content": "Find a book by Wells and reserve it."
+  },
+  {
+    "role": "assistant",
+    "turn": {
+      "type": "tool_call",
+      "id": "call_1",
+      "name": "search_books",
+      "arguments": {
+        "query": "Wells",
+        "available_only": true
+      }
+    }
+  },
+  {
+    "role": "tool",
+    "toolCallId": "call_1",
+    "name": "search_books",
+    "content": "{\"books\":[{\"id\":\"bk-005\",\"title\":\"The Time Machine\",\"author\":\"H. G. Wells\",\"year\":1895,\"available\":true}],\"total\":1}",
+    "isError": false
+  },
+  {
+    "role": "assistant",
+    "turn": {
+      "type": "tool_call",
+      "id": "call_2",
+      "name": "reserve_book",
+      "arguments": {
+        "id": "bk-005"
+      }
+    }
+  },
+  {
+    "role": "tool",
+    "toolCallId": "call_2",
+    "name": "reserve_book",
+    "content": "{\"book\":{\"id\":\"bk-005\",\"title\":\"The Time Machine\",\"author\":\"H. G. Wells\",\"year\":1895,\"available\":false},\"reserved\":true}",
+    "isError": false
+  },
+  {
+    "role": "assistant",
+    "turn": {
+      "type": "final",
+      "text": "Reserved \"The Time Machine\" by H. G. Wells (bk-005)."
+    }
+  }
+]

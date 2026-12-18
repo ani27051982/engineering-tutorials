@@ -1,0 +1,4 @@
+connected to library-catalogue over stdio (child JVM)
+tools: [search_books, reserve_book]
+found Neuromancer
+child stderr said: library-catalogue: stdio server starting (diagnostics go to stderr)

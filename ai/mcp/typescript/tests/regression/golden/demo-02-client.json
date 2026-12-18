@@ -1,0 +1,14 @@
+[
+  "connected to library-catalogue 1.0.0",
+  "tools: search_books, reserve_book, hang",
+  "search \"a\" available, limit 2 -> bk-001, bk-002 of 5",
+  "reserve bk-005 -> {\"ok\":true,\"book\":{\"id\":\"bk-005\",\"title\":\"The Time Machine\",\"author\":\"H. G. Wells\",\"year\":1895,\"available\":false}}",
+  "reserve bk-004 -> {\"ok\":false,\"reason\":\"ALREADY_RESERVED: Middlemarch (bk-004) is not available\"}",
+  "read bk-005 -> available=false",
+  "read bk-999 -> undefined",
+  "prompt -> Summary of Pride and Prejudice",
+  "bad arguments -> tool: search_books failed: MCP error -32602: Input validation error: Invalid arguments for tool search_books: Too small: expected string to have >=1 characters at query",
+  "unknown tool -> tool: delete_everything failed: MCP error -32602: Tool delete_everything not found",
+  "unknown prompt -> protocol: MCP error -32602: MCP error -32602: Prompt nope not found",
+  "slow tool, 50 ms timeout -> timeout: MCP error -32001: Request timed out"
+]

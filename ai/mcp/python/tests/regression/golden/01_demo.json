@@ -1,0 +1,9 @@
+[
+  "server: library-catalogue 1.0.0 (2026-07-28)",
+  "tool: search_books(query, available_only, limit) -> SearchResult",
+  "tool: reserve_book(book_id) -> Reservation",
+  "resource: catalogue://books",
+  "resource template: catalogue://books/{id}",
+  "prompt: summarise_book(book_id, audience)",
+  "search_books('le guin') -> ['The Left Hand of Darkness', 'The Dispossessed']"
+]

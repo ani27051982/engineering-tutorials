@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Model Context Protocol in Java, plain SDK (ai/mcp/java/mcp-sdk): six offline lessons on the official
+  MCP Java SDK, built around one small "library catalogue" server.
+
+  Author: Animesh Kumar Dubey
+
+  Build notes:
+  * Java 21 (see .java-version).
+  * io.modelcontextprotocol.sdk:mcp = mcp-core (protocol, sessions, stdio + servlet transports,
+    JDK HttpClient client transports) + mcp-json-jackson3 (Jackson 3 JSON mapper and JSON Schema
+    validator). No Spring anywhere in this module.
+  * Embedded Tomcat is only here to host the SDK's servlet transport (HttpServletStreamableServerTransportProvider)
+    on a free local port for lessons 03 and 05. The SDK ships the servlet, not a server.
+  * Every model in this module is a deterministic stand-in (package com.tutorials.mcp.fakes): no API key,
+    no network. Integration tests start a real child JVM (stdio) and a real HTTP server on 127.0.0.1.
+  * Tests live under tests/ and are tagged "unit", "integration" or "regression"; the Makefile picks
+    one tag with -Dgroups=<tag>.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.tutorials</groupId>
+  <artifactId>ai-mcp-sdk</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+  <name>MCP Java SDK 2.2: servers, clients, transports, sampling, elicitation, security, agents (offline)</name>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- Latest MCP Java SDK release on Maven Central when this tutorial was written. -->
+    <mcp.version>2.2.1</mcp.version>
+    <!-- Servlet 6.1 container, matching the jakarta.servlet-api 6.1 the SDK compiles against. -->
+    <tomcat.version>11.0.30</tomcat.version>
+    <junit.version>5.14.5</junit.version>
+    <assertj.version>3.27.7</assertj.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!-- Pins every io.modelcontextprotocol.sdk module to the same version. -->
+      <dependency>
+        <groupId>io.modelcontextprotocol.sdk</groupId>
+        <artifactId>mcp-bom</artifactId>
+        <version>${mcp.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
+        <version>${junit.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <!-- mcp-core + mcp-json-jackson3 (Jackson 3, tools.jackson.*), Reactor, SLF4J API. -->
+    <dependency>
+      <groupId>io.modelcontextprotocol.sdk</groupId>
+      <artifactId>mcp</artifactId>
+    </dependency>
+    <!-- Hosts the SDK's servlet transport; also brings the jakarta.servlet API the SDK marks "provided". -->
+    <dependency>
+      <groupId>org.apache.tomcat.embed</groupId>
+      <artifactId>tomcat-embed-core</artifactId>
+      <version>${tomcat.version}</version>
+    </dependency>
+
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.assertj</groupId>
+      <artifactId>assertj-core</artifactId>
+      <version>${assertj.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <!-- Repo convention: tests live in tests/, not src/test/java. -->
+    <testSourceDirectory>tests</testSourceDirectory>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.16.0</version>
+        <configuration>
+          <parameters>true</parameters>
+          <compilerArgs>
+            <arg>-Xlint:all,-processing,-serial</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.6</version>
+        <configuration>
+          <includes>
+            <include>**/*Test.java</include>
+          </includes>
+          <!-- Golden files are read relative to the module folder. -->
+          <workingDirectory>${project.basedir}</workingDirectory>
+          <trimStackTrace>false</trimStackTrace>
+          <systemPropertyVariables>
+            <!-- Silence SLF4J's "no provider" notice: the SDK logs through slf4j-api only. -->
+            <slf4j.provider>org.slf4j.helpers.NOP_FallbackServiceProvider</slf4j.provider>
+            <slf4j.internal.verbosity>WARN</slf4j.internal.verbosity>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+      <!-- `make run-all` needs the runtime class path in a file (target/classpath.txt). -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.9.0</version>
+      </plugin>
+    </plugins>
+  </build>
+</project>

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  MCP in Java, part 2 (ai/mcp/java/spring-ai-mcp): the library catalogue as a Spring AI MCP server
+  (@McpTool, @McpResource, @McpPrompt on a bean) and a Spring AI MCP client that hands the server's
+  tools to ChatClient, driven by a deterministic stand-in ChatModel. Everything runs offline.
+  Author: Animesh Kumar Dubey
+  Build notes:
+  * Java 21 (see .java-version).
+  * Spring AI 2.1.0 on Spring Boot 4.2.0, the same pair as spring/spring-ai/spring-ai-2.
+  * The Spring AI BOM manages the MCP Java SDK (2.2.0 for Spring AI 2.1.0). The plain-SDK module
+    next door uses 2.2.1; do not override the version here, Spring AI is built against its own.
+  * Tests live under tests/ and are tagged "unit", "integration" or "regression".
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.0</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>com.tutorials</groupId>
+  <artifactId>ai-mcp-spring-ai</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+  <name>MCP with Spring AI 2.1: annotated server, ChatClient over MCP tools (offline)</name>
+
+  <properties>
+    <java.version>21</java.version>
+    <spring-ai.version>2.1.0</spring-ai.version>
+    <maven-dependency-plugin.version>3.9.0</maven-dependency-plugin.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.springframework.ai</groupId>
+        <artifactId>spring-ai-bom</artifactId>
+        <version>${spring-ai.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc</artifactId>
+    </dependency>
+    <!-- MCP server on Spring MVC: Streamable HTTP at /mcp, @McpTool/@McpResource/@McpPrompt scanning. -->
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-starter-mcp-server-webmvc</artifactId>
+    </dependency>
+    <!-- MCP client (JDK HttpClient transports) and the ToolCallbackProvider that wraps its tools. -->
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-starter-mcp-client</artifactId>
+    </dependency>
+    <!-- ChatClient and its auto-registered ToolCallingAdvisor. -->
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-client-chat</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-autoconfigure-model-chat-client</artifactId>
+    </dependency>
+    <!-- ToolCallingManager bean (the fake model uses it to read tool definitions). -->
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-autoconfigure-model-tool</artifactId>
+    </dependency>
+    <!-- Tests: JUnit Jupiter, AssertJ. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <testSourceDirectory>tests</testSourceDirectory>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <!-- Parameter names in bytecode: @McpTool schemas and URI template variables use them. -->
+          <parameters>true</parameters>
+          <compilerArgs>
+            <arg>-Xlint:all,-processing,-serial</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <includes>
+            <include>**/*Test.java</include>
+          </includes>
+          <workingDirectory>${project.basedir}</workingDirectory>
+          <trimStackTrace>false</trimStackTrace>
+          <argLine>-Xshare:off</argLine>
+        </configuration>
+      </plugin>
+      <!-- `make run-all` builds a classpath file and runs each demo main with plain `java`. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>${maven-dependency-plugin.version}</version>
+      </plugin>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <mainClass>com.tutorials.springmcp.server.CatalogueServerApplication</mainClass>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

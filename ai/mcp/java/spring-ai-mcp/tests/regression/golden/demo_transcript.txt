@@ -1,0 +1,29 @@
+-- the raw MCP client Spring AI created
+server: library-catalogue 1.0.0
+resource templates: [catalogue://books/{id}]
+read catalogue://books/B003 -> {"id":"B003","title":"The Hobbit","author":"J. R. R. Tolkien","year":1937,"available":true}
+prompt -> Summarise "Dune" by Frank Herbert in three sentences for children. Do not reveal the ending.
+-- ChatClient with the MCP tools [reserve_book, search_books]
+user: Find books by Le Guin
+  tool: search_books {"query":"Le Guin"}
+  assistant: Here is what the catalogue says: B005 | The Left Hand of Darkness | Ursula K. Le Guin | 1969 | on loan
+user: Reserve "Neuromancer" for M-7
+  tool: search_books {"limit":1,"query":"Neuromancer"}
+  tool: reserve_book {"book_id":"B004","member_id":"M-7"}
+  assistant: Done. Reserved Neuromancer for member M-7 (reservation R-M-7-B004)
+user: Reserve "Foundation" for M-7
+  tool: search_books {"limit":1,"query":"Foundation"}
+  assistant: Foundation is on loan right now, so I did not reserve it.
+user: Reserve "Neuromancer" for M-8
+  tool: search_books {"limit":1,"query":"Neuromancer"}
+  assistant: Neuromancer is on loan right now, so I did not reserve it.
+user: Reserve "Dune" for M-1234567
+  tool: search_books {"limit":1,"query":"Dune"}
+  tool: reserve_book {"book_id":"B001","member_id":"M-1234567"}
+  assistant: That did not work: Error calling tool: [TextContent[annotations=null, text=member_id must look like M-1, meta=null]]
+user: What is the weather like?
+  assistant: I can search the catalogue and reserve books. Try "Find books by Gibson".
+-- a second client with the read-only tool filter
+tools offered to the model: [search_books]
+user: Reserve "Dune" for M-9
+  assistant: I do not have a tool for that.

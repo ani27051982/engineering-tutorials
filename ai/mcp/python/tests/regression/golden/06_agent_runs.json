@@ -1,0 +1,293 @@
+{
+  "http-per-call": {
+    "audit": [
+      "library.search_books({\"available_only\": true, \"query\": \"le guin\"})",
+      "library.reserve_book({\"book_id\": \"b3\"})",
+      "library.search_books({\"available_only\": true, \"query\": \"le guin\"})",
+      "library.reserve_book({\"book_id\": \"b2\"})"
+    ],
+    "runs": [
+      [
+        "human: Find an available book by Ursula K. Le Guin and reserve it for me.",
+        "ai -> search_books(available_only=True, query='le guin')",
+        "tool[search_books] success: books=b3",
+        "ai -> reserve_book(book_id='b3')",
+        "tool[reserve_book] success: book_id=b3,status=reserved,title=The Left Hand of Darkness",
+        "ai: Reserved 'The Left Hand of Darkness' (b3) for you."
+      ],
+      [
+        "human: Find an available book by Ursula K. Le Guin and reserve it for me.",
+        "ai -> search_books(available_only=True, query='le guin')",
+        "tool[search_books] success: books=",
+        "ai: Sorry, nothing matching 'le guin' is available right now."
+      ],
+      [
+        "human: Please reserve book b2.",
+        "ai -> reserve_book(book_id='b2')",
+        "tool[reserve_book] error: Error executing tool reserve_book: 'Neuromancer' (b2) is already reserved or on loan.",
+        "ai: I could not reserve it. The library said: Error executing tool reserve_book: 'Neuromancer' (b2) is already reserved or on loan."
+      ]
+    ],
+    "sessions": "per-call",
+    "tool_metadata": {
+      "reserve_book": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": null,
+        "readOnlyHint": false,
+        "title": null
+      },
+      "search_books": {
+        "destructiveHint": null,
+        "idempotentHint": null,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": null
+      }
+    },
+    "tools": [
+      {
+        "description": "Reserve one available copy of a book by its catalogue id.",
+        "name": "reserve_book",
+        "parameters": {
+          "properties": {
+            "book_id": {
+              "description": "Catalogue id from search_books, e.g. 'b1'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "book_id"
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "description": "Search the library catalogue by title or author (case-insensitive substring match).",
+        "name": "search_books",
+        "parameters": {
+          "properties": {
+            "available_only": {
+              "default": false,
+              "description": "Only return books that can be reserved.",
+              "type": "boolean"
+            },
+            "limit": {
+              "default": 10,
+              "description": "Maximum number of results.",
+              "maximum": 20,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "query": {
+              "description": "Words from a title or author.",
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "type": "object"
+        }
+      }
+    ],
+    "transport": "http"
+  },
+  "stdio-per-call": {
+    "audit": [
+      "library.search_books({\"available_only\": true, \"query\": \"le guin\"})",
+      "library.reserve_book({\"book_id\": \"b3\"})",
+      "library.search_books({\"available_only\": true, \"query\": \"le guin\"})",
+      "library.reserve_book({\"book_id\": \"b3\"})",
+      "library.reserve_book({\"book_id\": \"b2\"})"
+    ],
+    "runs": [
+      [
+        "human: Find an available book by Ursula K. Le Guin and reserve it for me.",
+        "ai -> search_books(available_only=True, query='le guin')",
+        "tool[search_books] success: books=b3",
+        "ai -> reserve_book(book_id='b3')",
+        "tool[reserve_book] success: book_id=b3,status=reserved,title=The Left Hand of Darkness",
+        "ai: Reserved 'The Left Hand of Darkness' (b3) for you."
+      ],
+      [
+        "human: Find an available book by Ursula K. Le Guin and reserve it for me.",
+        "ai -> search_books(available_only=True, query='le guin')",
+        "tool[search_books] success: books=b3",
+        "ai -> reserve_book(book_id='b3')",
+        "tool[reserve_book] success: book_id=b3,status=reserved,title=The Left Hand of Darkness",
+        "ai: Reserved 'The Left Hand of Darkness' (b3) for you."
+      ],
+      [
+        "human: Please reserve book b2.",
+        "ai -> reserve_book(book_id='b2')",
+        "tool[reserve_book] error: Error executing tool reserve_book: 'Neuromancer' (b2) is already reserved or on loan.",
+        "ai: I could not reserve it. The library said: Error executing tool reserve_book: 'Neuromancer' (b2) is already reserved or on loan."
+      ]
+    ],
+    "sessions": "per-call",
+    "tool_metadata": {
+      "reserve_book": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": null,
+        "readOnlyHint": false,
+        "title": null
+      },
+      "search_books": {
+        "destructiveHint": null,
+        "idempotentHint": null,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": null
+      }
+    },
+    "tools": [
+      {
+        "description": "Reserve one available copy of a book by its catalogue id.",
+        "name": "reserve_book",
+        "parameters": {
+          "properties": {
+            "book_id": {
+              "description": "Catalogue id from search_books, e.g. 'b1'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "book_id"
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "description": "Search the library catalogue by title or author (case-insensitive substring match).",
+        "name": "search_books",
+        "parameters": {
+          "properties": {
+            "available_only": {
+              "default": false,
+              "description": "Only return books that can be reserved.",
+              "type": "boolean"
+            },
+            "limit": {
+              "default": 10,
+              "description": "Maximum number of results.",
+              "maximum": 20,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "query": {
+              "description": "Words from a title or author.",
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "type": "object"
+        }
+      }
+    ],
+    "transport": "stdio"
+  },
+  "stdio-persistent": {
+    "audit": [
+      "library.search_books({\"available_only\": true, \"query\": \"le guin\"})",
+      "library.reserve_book({\"book_id\": \"b3\"})",
+      "library.search_books({\"available_only\": true, \"query\": \"le guin\"})",
+      "library.reserve_book({\"book_id\": \"b2\"})"
+    ],
+    "runs": [
+      [
+        "human: Find an available book by Ursula K. Le Guin and reserve it for me.",
+        "ai -> search_books(available_only=True, query='le guin')",
+        "tool[search_books] success: books=b3",
+        "ai -> reserve_book(book_id='b3')",
+        "tool[reserve_book] success: book_id=b3,status=reserved,title=The Left Hand of Darkness",
+        "ai: Reserved 'The Left Hand of Darkness' (b3) for you."
+      ],
+      [
+        "human: Find an available book by Ursula K. Le Guin and reserve it for me.",
+        "ai -> search_books(available_only=True, query='le guin')",
+        "tool[search_books] success: books=",
+        "ai: Sorry, nothing matching 'le guin' is available right now."
+      ],
+      [
+        "human: Please reserve book b2.",
+        "ai -> reserve_book(book_id='b2')",
+        "tool[reserve_book] error: Error executing tool reserve_book: 'Neuromancer' (b2) is already reserved or on loan.",
+        "ai: I could not reserve it. The library said: Error executing tool reserve_book: 'Neuromancer' (b2) is already reserved or on loan."
+      ]
+    ],
+    "sessions": "persistent",
+    "tool_metadata": {
+      "reserve_book": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": null,
+        "readOnlyHint": false,
+        "title": null
+      },
+      "search_books": {
+        "destructiveHint": null,
+        "idempotentHint": null,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": null
+      }
+    },
+    "tools": [
+      {
+        "description": "Reserve one available copy of a book by its catalogue id.",
+        "name": "reserve_book",
+        "parameters": {
+          "properties": {
+            "book_id": {
+              "description": "Catalogue id from search_books, e.g. 'b1'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "book_id"
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "description": "Search the library catalogue by title or author (case-insensitive substring match).",
+        "name": "search_books",
+        "parameters": {
+          "properties": {
+            "available_only": {
+              "default": false,
+              "description": "Only return books that can be reserved.",
+              "type": "boolean"
+            },
+            "limit": {
+              "default": 10,
+              "description": "Maximum number of results.",
+              "maximum": 20,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "query": {
+              "description": "Words from a title or author.",
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "type": "object"
+        }
+      }
+    ],
+    "transport": "stdio"
+  }
+}

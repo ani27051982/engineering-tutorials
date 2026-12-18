@@ -1,0 +1,127 @@
+[ {
+  "annotations" : {
+    "openWorldHint" : false,
+    "readOnlyHint" : true
+  },
+  "description" : "Find books by title or author. Returns id, title, author, year and availability.",
+  "inputSchema" : {
+    "additionalProperties" : false,
+    "properties" : {
+      "limit" : {
+        "default" : 5,
+        "description" : "Maximum number of books to return",
+        "maximum" : 10,
+        "minimum" : 1,
+        "type" : "integer"
+      },
+      "query" : {
+        "description" : "Words from the title or the author's name",
+        "maxLength" : 100,
+        "minLength" : 1,
+        "type" : "string"
+      }
+    },
+    "required" : [ "query" ],
+    "type" : "object"
+  },
+  "name" : "search_books",
+  "outputSchema" : {
+    "properties" : {
+      "books" : {
+        "items" : {
+          "properties" : {
+            "author" : {
+              "type" : "string"
+            },
+            "available" : {
+              "type" : "boolean"
+            },
+            "id" : {
+              "type" : "string"
+            },
+            "title" : {
+              "type" : "string"
+            },
+            "year" : {
+              "type" : "integer"
+            }
+          },
+          "required" : [ "id", "title", "author", "year", "available" ],
+          "type" : "object"
+        },
+        "type" : "array"
+      }
+    },
+    "required" : [ "books" ],
+    "type" : "object"
+  },
+  "title" : "Search the catalogue"
+}, {
+  "annotations" : {
+    "destructiveHint" : false,
+    "idempotentHint" : false,
+    "openWorldHint" : false,
+    "readOnlyHint" : false
+  },
+  "description" : "Reserve an available book for a library member.",
+  "inputSchema" : {
+    "additionalProperties" : false,
+    "properties" : {
+      "book_id" : {
+        "description" : "Catalogue id from search_books, for example B001",
+        "pattern" : "^B[0-9]{3}$",
+        "type" : "string"
+      },
+      "member_id" : {
+        "description" : "Library member id, for example M-1",
+        "pattern" : "^M-[0-9]{1,6}$",
+        "type" : "string"
+      }
+    },
+    "required" : [ "book_id", "member_id" ],
+    "type" : "object"
+  },
+  "name" : "reserve_book",
+  "title" : "Reserve a book"
+}, {
+  "description" : "Write a one-sentence promotional blurb for a book (uses the client's model).",
+  "inputSchema" : {
+    "additionalProperties" : false,
+    "properties" : {
+      "book_id" : {
+        "pattern" : "^B[0-9]{3}$",
+        "type" : "string"
+      }
+    },
+    "required" : [ "book_id" ],
+    "type" : "object"
+  },
+  "name" : "write_blurb"
+}, {
+  "description" : "Reserve a book after the user confirms and picks a pickup branch.",
+  "inputSchema" : {
+    "additionalProperties" : false,
+    "properties" : {
+      "book_id" : {
+        "pattern" : "^B[0-9]{3}$",
+        "type" : "string"
+      },
+      "member_id" : {
+        "pattern" : "^M-[0-9]{1,6}$",
+        "type" : "string"
+      }
+    },
+    "required" : [ "book_id", "member_id" ],
+    "type" : "object"
+  },
+  "name" : "reserve_with_confirmation"
+}, {
+  "description" : "Rebuild the search index. Reports progress when the caller asks for it.",
+  "inputSchema" : {
+    "additionalProperties" : false,
+    "properties" : { },
+    "required" : [ ],
+    "type" : "object"
+  },
+  "name" : "reindex_catalogue"
+} ]

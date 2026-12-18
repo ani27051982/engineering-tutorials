@@ -1,0 +1,29 @@
+{
+  "name": "tutorials-ai-mcp-typescript",
+  "version": "1.0.0",
+  "description": "Model Context Protocol in TypeScript: six offline lessons on the official SDK. Author: Animesh Kumar Dubey",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test:unit": "node --import tsx --test --test-name-pattern=\"^\\[unit\\]\" \"tests/**/*.test.ts\"",
+    "test:integration": "node --import tsx --test --test-name-pattern=\"^\\[integration\\]\" \"tests/**/*.test.ts\"",
+    "test:regression": "node --import tsx --test --test-name-pattern=\"^\\[regression\\]\" \"tests/**/*.test.ts\"",
+    "test": "npm run test:unit && npm run test:integration && npm run test:regression",
+    "typecheck": "tsc -p ."
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "express": "5.3.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "22.20.8",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2"
+  }
+}

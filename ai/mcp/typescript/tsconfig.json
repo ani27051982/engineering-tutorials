@@ -1,0 +1,19 @@
+{
+  "//": "Author: Animesh Kumar Dubey. Type-check only (tsx runs the .ts files directly); `make typecheck`.",
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "esModuleInterop": true
+  },
+  "include": ["shared", "01-first-server", "02-client", "03-transports", "04-advanced-features", "05-security", "06-mcp-with-agent", "tests"]
+}

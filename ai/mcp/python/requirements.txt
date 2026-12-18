@@ -1,0 +1,14 @@
+# Main environment: lessons 01 to 05, lesson 06's graph code, and every test suite.
+# Author: Animesh Kumar Dubey
+mcp==2.3.0
+langgraph==1.3.4
+langchain-core==1.9.5
+# pinned transitive dependencies the lessons import directly
+mcp-types==2.3.0
+pydantic==2.14.4
+httpx2==2.18.1
+uvicorn==0.58.0
+starlette==1.10.0
+anyio==4.16.0
+# test tooling
+pytest==9.2.0

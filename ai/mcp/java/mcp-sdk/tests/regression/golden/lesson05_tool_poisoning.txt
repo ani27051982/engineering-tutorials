@@ -1,0 +1,8 @@
+finding: Finding[tool=check_availability, rule=hidden-instruction-tag, detail=description]
+finding: Finding[tool=check_availability, rule=invisible-characters, detail=parameter 'notes']
+finding: Finding[tool=check_availability, rule=override-language, detail=description]
+finding: Finding[tool=check_availability, rule=sensitive-path, detail=description]
+finding: Finding[tool=search_books, rule=name-shadowing, detail=same name as a tool of a trusted server]
+before rug pull: approved=[weather] changed=[] unknown=[check_availability, search_books]
+client got notifications/tools/list_changed: true
+after rug pull: approved=[] changed=[weather] unknown=[check_availability, search_books]

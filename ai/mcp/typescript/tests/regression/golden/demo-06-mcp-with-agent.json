@@ -1,0 +1,20 @@
+[
+  "task: Find a book by Shelley and reserve it.",
+  "  step 1: search_books({\"query\":\"Shelley\",\"available_only\":true}) -> {\"books\":[{\"id\":\"bk-002\",\"title\":\"Frankenstein\",\"author\":\"Mary Shelley\",\"year\":1818,\"available\":true}],\"total\":1}",
+  "  step 2: reserve_book({\"id\":\"bk-002\"}) -> {\"book\":{\"id\":\"bk-002\",\"title\":\"Frankenstein\",\"author\":\"Mary Shelley\",\"year\":1818,\"available\":false},\"reserved\":true}",
+  "  answer (final): Reserved \"Frankenstein\" by Mary Shelley (bk-002).",
+  "task: Find a book by Shelley and reserve it.",
+  "  step 1: search_books({\"query\":\"Shelley\",\"available_only\":true}) -> {\"books\":[],\"total\":0}",
+  "  answer (final): No available book by Shelley right now.",
+  "task: Find a book by Eliot.",
+  "  step 1: search_books({\"query\":\"Eliot\",\"available_only\":true}) -> {\"books\":[],\"total\":0}",
+  "  answer (final): No available book by Eliot right now.",
+  "task: Find a book by Austen.",
+  "  step 1: search_books({\"query\":\"Austen\",\"available_only\":true}) -> {\"books\":[{\"id\":\"bk-001\",\"title\":\"Pride and Prejudice\",\"author\":\"Jane Austen\",\"year\":1813,\"available\":true}],\"total\":1}",
+  "  answer (final): Available: \"Pride and Prejudice\" (bk-001).",
+  "task: (model invents a tool)",
+  "  step 1: delete_catalogue({}) -> ERROR Unknown tool \"delete_catalogue\". Available: search_books, reserve_book",
+  "  answer (final): Gave up: Unknown tool \"delete_catalogue\". Available: search_books, reserve_book",
+  "task: (model loops)",
+  "  answer (max_steps): Stopped after 2 steps without a final answer."
+]

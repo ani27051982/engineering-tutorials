@@ -1,0 +1,50 @@
+{
+  "asked": [
+    "'Neuromancer' is out. Join the waiting list?"
+  ],
+  "blurb": {
+    "blurb": "'Dune' by Frank Herbert (1965): a classic that rewards every reader who picks it up.",
+    "book_id": "b1",
+    "model": "fake-blurb-model-1"
+  },
+  "cancelled_export": {
+    "cleaned_up": 1,
+    "finished": 0,
+    "started": 1
+  },
+  "index": {
+    "indexed": 6
+  },
+  "logs": [
+    "info: index rebuilt: 6 books"
+  ],
+  "manual_round_trip": {
+    "final": {
+      "book_id": "b6",
+      "position": 1,
+      "status": "joined"
+    },
+    "first_round": "InputRequiredResult",
+    "input_request_keys": [
+      "advanced_features.server:build_advanced_server.<locals>.ask_waitlist"
+    ],
+    "request_methods": [
+      "elicitation/create"
+    ],
+    "state_is_opaque": true
+  },
+  "progress": [
+    "1/6 indexed b1",
+    "2/6 indexed b2",
+    "3/6 indexed b3",
+    "4/6 indexed b4",
+    "5/6 indexed b5",
+    "6/6 indexed b6"
+  ],
+  "protocol_version": "2026-07-28",
+  "waitlist": {
+    "book_id": "b2",
+    "position": 1,
+    "status": "joined"
+  }
+}

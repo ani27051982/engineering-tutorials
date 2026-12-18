@@ -1,0 +1,189 @@
+{
+  "prompts": [
+    {
+      "arguments": [
+        {
+          "name": "book_id",
+          "required": true
+        },
+        {
+          "name": "audience",
+          "required": false
+        }
+      ],
+      "description": "Ask the model for a three-sentence summary of one catalogue entry.",
+      "name": "summarise_book",
+      "title": "Summarise a book"
+    }
+  ],
+  "resource_templates": [
+    {
+      "description": "One book as a JSON object.",
+      "mimeType": "application/json",
+      "name": "book",
+      "uriTemplate": "catalogue://books/{id}"
+    }
+  ],
+  "resources": [
+    {
+      "description": "Every book in the catalogue as a JSON array.",
+      "mimeType": "application/json",
+      "name": "all-books",
+      "uri": "catalogue://books"
+    }
+  ],
+  "tools": [
+    {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Search the library catalogue by title or author (case-insensitive substring match).",
+      "inputSchema": {
+        "properties": {
+          "available_only": {
+            "default": false,
+            "description": "Only return books that can be reserved.",
+            "title": "Available Only",
+            "type": "boolean"
+          },
+          "limit": {
+            "default": 10,
+            "description": "Maximum number of results.",
+            "maximum": 20,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Words from a title or author.",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "search_booksArguments",
+        "type": "object"
+      },
+      "name": "search_books",
+      "outputSchema": {
+        "$defs": {
+          "Book": {
+            "description": "One catalogue entry. The same five fields in every language.",
+            "properties": {
+              "author": {
+                "title": "Author",
+                "type": "string"
+              },
+              "available": {
+                "description": "False once a copy is reserved or on loan.",
+                "title": "Available",
+                "type": "boolean"
+              },
+              "id": {
+                "description": "Catalogue id, e.g. 'b1'.",
+                "title": "Id",
+                "type": "string"
+              },
+              "title": {
+                "title": "Title",
+                "type": "string"
+              },
+              "year": {
+                "title": "Year",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "author",
+              "year",
+              "available"
+            ],
+            "title": "Book",
+            "type": "object"
+          }
+        },
+        "description": "Structured output of search_books. Its JSON Schema becomes the tool's outputSchema.",
+        "properties": {
+          "books": {
+            "items": {
+              "$ref": "#/$defs/Book"
+            },
+            "title": "Books",
+            "type": "array"
+          },
+          "query": {
+            "title": "Query",
+            "type": "string"
+          },
+          "total": {
+            "description": "Number of books returned (after the limit).",
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "query",
+          "total",
+          "books"
+        ],
+        "title": "SearchResult",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Reserve one available copy of a book by its catalogue id.",
+      "inputSchema": {
+        "properties": {
+          "book_id": {
+            "description": "Catalogue id from search_books, e.g. 'b1'.",
+            "title": "Book Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "book_id"
+        ],
+        "title": "reserve_bookArguments",
+        "type": "object"
+      },
+      "name": "reserve_book",
+      "outputSchema": {
+        "description": "Structured output of reserve_book.",
+        "properties": {
+          "book_id": {
+            "title": "Book Id",
+            "type": "string"
+          },
+          "status": {
+            "const": "reserved",
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "book_id",
+          "title",
+          "status"
+        ],
+        "title": "Reservation",
+        "type": "object"
+      }
+    }
+  ]
+}

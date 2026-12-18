@@ -1,0 +1,189 @@
+>>> {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"raw-client","version":"0.0.1"}}}
+<<< {
+  "id" : 1,
+  "jsonrpc" : "2.0",
+  "result" : {
+    "capabilities" : {
+      "logging" : { },
+      "prompts" : {
+        "listChanged" : false
+      },
+      "resources" : {
+        "listChanged" : false,
+        "subscribe" : false
+      },
+      "tools" : {
+        "listChanged" : false
+      }
+    },
+    "instructions" : "Library catalogue. Call search_books first to find a book id (ids look like B001), then reserve_book with that id and the member id.",
+    "protocolVersion" : "2025-11-25",
+    "serverInfo" : {
+      "name" : "library-catalogue",
+      "version" : "1.0.0"
+    }
+  }
+}
+>>> {"jsonrpc":"2.0","method":"notifications/initialized"}
+<<< (notification: no response)
+>>> {"jsonrpc":"2.0","id":2,"method":"tools/list"}
+<<< {
+  "id" : 2,
+  "jsonrpc" : "2.0",
+  "result" : {
+    "tools" : [ {
+      "annotations" : {
+        "openWorldHint" : false,
+        "readOnlyHint" : true
+      },
+      "description" : "Find books by title or author. Returns id, title, author, year and availability.",
+      "inputSchema" : {
+        "additionalProperties" : false,
+        "properties" : {
+          "limit" : {
+            "default" : 5,
+            "description" : "Maximum number of books to return",
+            "maximum" : 10,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "query" : {
+            "description" : "Words from the title or the author's name",
+            "maxLength" : 100,
+            "minLength" : 1,
+            "type" : "string"
+          }
+        },
+        "required" : [ "query" ],
+        "type" : "object"
+      },
+      "name" : "search_books",
+      "outputSchema" : {
+        "properties" : {
+          "books" : {
+            "items" : {
+              "properties" : {
+                "author" : {
+                  "type" : "string"
+                },
+                "available" : {
+                  "type" : "boolean"
+                },
+                "id" : {
+                  "type" : "string"
+                },
+                "title" : {
+                  "type" : "string"
+                },
+                "year" : {
+                  "type" : "integer"
+                }
+              },
+              "required" : [ "id", "title", "author", "year", "available" ],
+              "type" : "object"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "books" ],
+        "type" : "object"
+      },
+      "title" : "Search the catalogue"
+    }, {
+      "annotations" : {
+        "destructiveHint" : false,
+        "idempotentHint" : false,
+        "openWorldHint" : false,
+        "readOnlyHint" : false
+      },
+      "description" : "Reserve an available book for a library member.",
+      "inputSchema" : {
+        "additionalProperties" : false,
+        "properties" : {
+          "book_id" : {
+            "description" : "Catalogue id from search_books, for example B001",
+            "pattern" : "^B[0-9]{3}$",
+            "type" : "string"
+          },
+          "member_id" : {
+            "description" : "Library member id, for example M-1",
+            "pattern" : "^M-[0-9]{1,6}$",
+            "type" : "string"
+          }
+        },
+        "required" : [ "book_id", "member_id" ],
+        "type" : "object"
+      },
+      "name" : "reserve_book",
+      "title" : "Reserve a book"
+    } ]
+  }
+}
+>>> {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"search_books","arguments":{"query":"dune"}}}
+<<< {
+  "id" : 3,
+  "jsonrpc" : "2.0",
+  "result" : {
+    "content" : [ {
+      "text" : "B001 | Dune | Frank Herbert | 1965 | available",
+      "type" : "text"
+    } ],
+    "isError" : false,
+    "structuredContent" : {
+      "books" : [ {
+        "author" : "Frank Herbert",
+        "available" : true,
+        "id" : "B001",
+        "title" : "Dune",
+        "year" : 1965
+      } ]
+    }
+  }
+}
+>>> {"jsonrpc":"2.0","id":4,"method":"resources/read","params":{"uri":"catalogue://books/B003"}}
+<<< {
+  "id" : 4,
+  "jsonrpc" : "2.0",
+  "result" : {
+    "contents" : [ {
+      "mimeType" : "application/json",
+      "text" : "{\"id\":\"B003\",\"title\":\"The Hobbit\",\"author\":\"J. R. R. Tolkien\",\"year\":1937,\"available\":true}",
+      "uri" : "catalogue://books/B003"
+    } ]
+  }
+}
+>>> {"jsonrpc":"2.0","id":5,"method":"prompts/get","params":{"name":"summarise_book","arguments":{"book_id":"B001","audience":"children"}}}
+<<< {
+  "id" : 5,
+  "jsonrpc" : "2.0",
+  "result" : {
+    "description" : "Summary of Dune for children",
+    "messages" : [ {
+      "content" : {
+        "text" : "Summarise \"Dune\" by Frank Herbert in three sentences for children. Do not reveal the ending.",
+        "type" : "text"
+      },
+      "role" : "user"
+    }, {
+      "content" : {
+        "resource" : {
+          "mimeType" : "application/json",
+          "text" : "{\"id\":\"B001\",\"title\":\"Dune\",\"author\":\"Frank Herbert\",\"year\":1965,\"available\":true}",
+          "uri" : "catalogue://books/B001"
+        },
+        "type" : "resource"
+      },
+      "role" : "user"
+    } ]
+  }
+}
+>>> {"jsonrpc":"2.0","id":6,"method":"resources/read","params":{"uri":"catalogue://books/B999"}}
+<<< {
+  "error" : {
+    "code" : -32002,
+    "data" : "No book with id B999",
+    "message" : "Resource not found"
+  },
+  "id" : 6,
+  "jsonrpc" : "2.0"
+}

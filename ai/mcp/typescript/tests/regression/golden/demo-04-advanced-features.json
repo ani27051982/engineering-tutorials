@@ -1,0 +1,10 @@
+[
+  "sampling: recommend_book(gothic) -> {\"book\":{\"id\":\"bk-006\",\"title\":\"Dracula\",\"author\":\"Bram Stoker\",\"year\":1897,\"available\":true},\"model\":\"fake-librarian-1\"}",
+  "sampling: server sent maxTokens=20, temperature=0",
+  "elicitation: accept -> {\"status\":\"reserved\",\"book\":{\"id\":\"bk-003\",\"title\":\"Moby-Dick\",\"author\":\"Herman Melville\",\"year\":1851,\"available\":false},\"branch\":\"north\"}",
+  "elicitation: decline -> {\"status\":\"declined\"}",
+  "elicitation: user was asked: Reserve \"Moby-Dick\" by Herman Melville? Choose a pickup branch.",
+  "progress: 1/6 2/6 3/6 4/6 5/6 6/6 -> exported 6",
+  "logging: 6 messages at info, first \"exported bk-001\"",
+  "cancellation: client saw \"MCP error -32001: user pressed stop\", server stopped after 2 books"
+]

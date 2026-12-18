@@ -1,0 +1,4 @@
+# Author: Animesh Kumar Dubey
+.venv-agent/
+__pycache__/
+.pytest_cache/

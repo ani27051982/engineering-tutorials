@@ -1,0 +1,13 @@
+[
+  "stdio: search wells -> bk-005; reserve bk-005 -> ok",
+  "stdio: server pid differs from ours: true",
+  "stdio: server stderr mentions ready: true",
+  "stateful: session id is a UUID: true",
+  "stateful: search wells -> bk-005; reserve bk-005 -> ok",
+  "stateful: open sessions 1",
+  "stateful: open sessions after DELETE 0",
+  "stateless: session id null",
+  "stateless: search wells -> bk-005; reserve bk-005 -> ok",
+  "stateless: reserve bk-005 again -> ok (new server, new catalogue)",
+  "stateless: servers built 5 (one per POST)"
+]

@@ -1,0 +1,47 @@
+{
+  "capabilities" : {
+    "logging" : { },
+    "prompts" : {
+      "listChanged" : false
+    },
+    "resources" : {
+      "listChanged" : false,
+      "subscribe" : false
+    },
+    "tools" : {
+      "listChanged" : false
+    }
+  },
+  "prompts" : [ {
+    "arguments" : [ {
+      "description" : "Catalogue id, for example B001",
+      "name" : "book_id",
+      "required" : true
+    }, {
+      "description" : "children or adults (default adults)",
+      "name" : "audience",
+      "required" : false
+    } ],
+    "description" : "Ask the model for a spoiler-free summary of one book",
+    "name" : "summarise_book",
+    "title" : "Summarise a book"
+  } ],
+  "resourceTemplates" : [ {
+    "description" : "A single book by catalogue id, as JSON",
+    "mimeType" : "application/json",
+    "name" : "book",
+    "title" : "One book",
+    "uriTemplate" : "catalogue://books/{id}"
+  } ],
+  "resources" : [ {
+    "description" : "Every book in the catalogue as a JSON array",
+    "mimeType" : "application/json",
+    "name" : "all_books",
+    "title" : "Whole catalogue",
+    "uri" : "catalogue://books"
+  } ],
+  "serverInfo" : {
+    "name" : "library-catalogue",
+    "version" : "1.0.0"
+  }
+}

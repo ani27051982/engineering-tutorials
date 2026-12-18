@@ -1,0 +1,37 @@
+{
+  "raw_wire": {
+    "legacy initialize": {
+      "session_header": true,
+      "status": 200
+    },
+    "legacy unknown session": {
+      "status": 404
+    },
+    "modern tools/list": {
+      "session_header": false,
+      "status": 200,
+      "tools": [
+        "search_books",
+        "reserve_book"
+      ]
+    }
+  },
+  "runs": {
+    "http-legacy": {
+      "protocol_version": "2025-11-25",
+      "session_ids": 1
+    },
+    "http-legacy-stateless": {
+      "protocol_version": "2025-11-25",
+      "session_ids": 0
+    },
+    "http-modern": {
+      "protocol_version": "2026-07-28",
+      "session_ids": 0
+    },
+    "stdio": {
+      "protocol_version": "2026-07-28",
+      "session_ids": 0
+    }
+  }
+}

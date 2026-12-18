@@ -1,0 +1,20 @@
+tools given to the model: [search_books (read-only), reserve_book (writes)]
+user: Find books by Gibson
+  1. search_books {limit=5, query=gibson} -> B004 | Neuromancer | William Gibson | 1984 | available
+  2. answer: I found: Neuromancer (available).
+user: Please reserve "The Hobbit" for M-3
+  1. search_books {limit=1, query=The Hobbit} -> B003 | The Hobbit | J. R. R. Tolkien | 1937 | available
+  2. reserve_book {book_id=B003, member_id=M-3} -> Reserved The Hobbit for member M-3 (reservation R-M-3-B003)
+  3. answer: Done. Reserved The Hobbit for member M-3 (reservation R-M-3-B003)
+user: Reserve "Foundation" for M-3
+  1. search_books {limit=1, query=Foundation} -> B002 | Foundation | Isaac Asimov | 1951 | on loan
+  2. answer: Foundation is on loan right now, so I did not reserve it.
+user: Reserve "The Hobbit" for M-4
+  1. search_books {limit=1, query=The Hobbit} -> B003 | The Hobbit | J. R. R. Tolkien | 1937 | on loan
+  2. answer: The Hobbit is on loan right now, so I did not reserve it.
+-- same request, read-only policy (writes need a human)
+  1. search_books {limit=1, query=Neuromancer} -> B004 | Neuromancer | William Gibson | 1984 | available
+  2. reserve_book {book_id=B004, member_id=M-5} -> ERROR: the user did not approve reserve_book
+  3. answer: That did not work: the user did not approve reserve_book
+-- a model that never stops calling tools
+  stopped=true toolCalls=3: Sorry, I could not finish that within 3 steps.

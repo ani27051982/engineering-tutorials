@@ -1,0 +1,19 @@
+server: library-catalogue 1.0.0, protocol 2025-11-25
+instructions: Library catalogue. Call search_books first to find a book id (ids look like B001), then reserve_book with that id and the member id.
+-- discovery
+tool search_books required=[query] readOnly=true
+tool reserve_book required=[book_id, member_id] readOnly=false
+resource catalogue://books
+template catalogue://books/{id} (application/json)
+prompt summarise_book args=[book_id*, audience]
+-- typed calls
+found Book[id=B005, title=The Left Hand of Darkness, author=Ursula K. Le Guin, year=1969, available=false]
+book B004 = Book[id=B004, title=Neuromancer, author=William Gibson, year=1984, available=true]
+Reserved Dune for member M-1 (reservation R-M-1-B001)
+prompt -> USER: Summarise "The Hobbit" by J. R. R. Tolkien in three sentences for adults. Do not reveal the ending.
+-- failure 1: tool error (isError=true, a normal result the model can read)
+tool error: Dune is not available right now
+-- failure 2: input rejected by the server's JSON Schema validation, before the handler
+isError=true: Tool (reserve_book) input validation failed: Validation failed: JSON schema validation errors: [/book_id: does not match the regex pattern ^B[0-9]{3}$]
+-- failure 3: protocol error (McpError), e.g. an unknown tool
+McpError -32602: Unknown tool: invalid_tool_name

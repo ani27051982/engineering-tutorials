@@ -1,0 +1,75 @@
+{
+  "prompt B001" : {
+    "description" : "Summary of Dune for adults",
+    "messages" : [ {
+      "content" : {
+        "text" : "Summarise \"Dune\" by Frank Herbert in three sentences for adults. Do not reveal the ending.",
+        "type" : "text"
+      },
+      "role" : "user"
+    }, {
+      "content" : {
+        "resource" : {
+          "mimeType" : "application/json",
+          "text" : "{\"id\":\"B001\",\"title\":\"Dune\",\"author\":\"Frank Herbert\",\"year\":1965,\"available\":true}",
+          "uri" : "catalogue://books/B001"
+        },
+        "type" : "resource"
+      },
+      "role" : "user"
+    } ]
+  },
+  "read B003" : {
+    "contents" : [ {
+      "mimeType" : "application/json",
+      "text" : "{\"id\":\"B003\",\"title\":\"The Hobbit\",\"author\":\"J. R. R. Tolkien\",\"year\":1937,\"available\":false}",
+      "uri" : "catalogue://books/B003"
+    } ]
+  },
+  "reserve B003" : {
+    "content" : [ {
+      "text" : "Reserved The Hobbit for member M-12 (reservation R-M-12-B003)",
+      "type" : "text"
+    } ],
+    "isError" : false
+  },
+  "reserve B003 again" : {
+    "content" : [ {
+      "text" : "The Hobbit is not available right now",
+      "type" : "text"
+    } ],
+    "isError" : true
+  },
+  "search nothing" : {
+    "content" : [ {
+      "text" : "No matching books.",
+      "type" : "text"
+    } ],
+    "isError" : false,
+    "structuredContent" : {
+      "books" : [ ]
+    }
+  },
+  "search the" : {
+    "content" : [ {
+      "text" : "B003 | The Hobbit | J. R. R. Tolkien | 1937 | available\nB005 | The Left Hand of Darkness | Ursula K. Le Guin | 1969 | on loan",
+      "type" : "text"
+    } ],
+    "isError" : false,
+    "structuredContent" : {
+      "books" : [ {
+        "author" : "J. R. R. Tolkien",
+        "available" : true,
+        "id" : "B003",
+        "title" : "The Hobbit",
+        "year" : 1937
+      }, {
+        "author" : "Ursula K. Le Guin",
+        "available" : false,
+        "id" : "B005",
+        "title" : "The Left Hand of Darkness",
+        "year" : 1969
+      } ]
+    }
+  }
+}

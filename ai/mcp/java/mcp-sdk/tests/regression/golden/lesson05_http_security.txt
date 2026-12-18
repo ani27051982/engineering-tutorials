@@ -1,0 +1,8 @@
+no token -> HTTP 401
+wrong token -> HTTP 401
+good token, foreign Origin (DNS rebinding / CSRF) -> HTTP 403
+reader sees tools [search_books]
+librarian sees tools [search_books, reserve_book]
+reader calls hidden reserve_book by name -> McpError -32602 Unknown tool: invalid_tool_name
+librarian -> Reserved Dune for member M-1 (reservation R-M-1-B001)
+query with a zero-width space is cleaned -> B004 | Neuromancer | William Gibson | 1984 | available

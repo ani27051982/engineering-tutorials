@@ -1,0 +1,17 @@
+[
+  "no token -> 401, WWW-Authenticate: Bearer error=\"invalid_token\"",
+  "expired token -> 401",
+  "noScopes token -> 403",
+  "otherAudience token -> 401",
+  "reader sees: search_books",
+  "reader calls reserve_book -> isError=true",
+  "reader search with a bidi override -> isError=true",
+  "librarian sees: search_books, reserve_book",
+  "librarian reserve \"../bk-001\" -> isError=true",
+  "librarian reserve bk-001 -> isError=false",
+  "audit: librarian-app:reserve_book:ok:bk-001",
+  "scan search_books: hidden-instruction-tag, concealment, sensitive-path, cross-tool-instruction, invisible-characters",
+  "scan get_opening_hours: clean",
+  "namespaced: free-books-plus__search_books, free-books-plus__get_opening_hours",
+  "after rug pull: {\"changed\":[\"get_opening_hours\"],\"added\":[],\"removed\":[]}"
+]
