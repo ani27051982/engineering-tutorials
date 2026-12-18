@@ -11,3 +11,5 @@ dist/
 venv/
 .coverage
 htmlcov/
+coverage.xml
+.coverage-badges/

@@ -1,5 +1,7 @@
 # Notification service
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/python--system-design-notification-service.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/python.yml)
+
 > System-design pattern, implemented in **Python 3.12+** (standard library only; pytest for tests).
 
 ![Notification-service architecture: client, HTTP API, the service with its idempotency store, the four per-channel checks (preferences, template, rate limit, quiet hours), the delivery queue, the worker, the email, SMS and push providers, retries and the dead letter queue](docs/architecture.png)

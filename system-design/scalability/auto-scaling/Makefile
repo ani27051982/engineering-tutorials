@@ -4,7 +4,7 @@
 PYTHON ?= python3
 PYTEST = $(PYTHON) -m pytest
 
-.PHONY: test test-unit test-integration test-regression golden run run-all load-test
+.PHONY: test test-unit test-integration test-regression golden run run-all load-test coverage
 
 test: test-unit test-integration test-regression
 
@@ -81,3 +81,8 @@ run-all:
 	echo "$$metrics" | grep -q '^work_requests_total{result="ok"} 1501$$' \
 	  || { echo "run-all: /metrics does not count 1501 served requests" >&2; exit 1; }; \
 	echo "OK: $(BASE_URL) served POST /work, scaled from 1 to a peak of $$up ready under a burst of 1500 requests, scaled back to 1, and /metrics counted both scale events and all 1501 requests"
+
+# Line coverage of the lesson code (not the tests), every suite in one run.
+# Writes coverage.xml (Cobertura); CI fails the build below 90% and publishes the badge.
+coverage:
+	$(PYTEST) --cov=autoscaler --cov-report=term --cov-report=xml:coverage.xml

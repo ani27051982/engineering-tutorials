@@ -3,7 +3,7 @@
 PYTHON ?= python3
 PYTEST = $(PYTHON) -m pytest
 
-.PHONY: test test-unit test-integration test-regression golden report run run-all load-test
+.PHONY: test test-unit test-integration test-regression golden report run run-all load-test coverage
 
 test: test-unit test-integration test-regression
 
@@ -55,3 +55,8 @@ run-all:
 	  sleep 0.5; i=$$((i+1)); \
 	done; \
 	echo "run-all: no answer from $(SERVE_URL) within 20 s" >&2; exit 1
+
+# Line coverage of the lesson code (not the tests), every suite in one run.
+# Writes coverage.xml (Cobertura); CI fails the build below 90% and publishes the badge.
+coverage:
+	$(PYTEST) --cov=sharding --cov-report=term --cov-report=xml:coverage.xml

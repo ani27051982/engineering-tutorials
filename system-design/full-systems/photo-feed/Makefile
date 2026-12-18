@@ -4,7 +4,7 @@
 PYTHON ?= python3
 PYTEST = $(PYTHON) -m pytest
 
-.PHONY: test test-unit test-integration test-regression golden run run-all load-test
+.PHONY: test test-unit test-integration test-regression golden run run-all load-test coverage
 
 test: test-unit test-integration test-regression
 
@@ -74,3 +74,8 @@ run-all:
 	echo "$$metrics" | grep -q '^queue_depth{queue="media"} 0$$' \
 	  || { echo "run-all: the media queue is not empty" >&2; exit 1; }; \
 	echo "OK: $(BASE_URL) took a pre-signed upload, processed the post, delivered it once to the follower and never to the blocked user, served it through the CDN and counted it all on /metrics"
+
+# Line coverage of the lesson code (not the tests), every suite in one run.
+# Writes coverage.xml (Cobertura); CI fails the build below 90% and publishes the badge.
+coverage:
+	$(PYTEST) --cov=photofeed --cov-report=term --cov-report=xml:coverage.xml

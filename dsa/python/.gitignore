@@ -11,3 +11,5 @@ build/
 dist/
 .coverage
 htmlcov/
+coverage.xml
+.coverage-badges/

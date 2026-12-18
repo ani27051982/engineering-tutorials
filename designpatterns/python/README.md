@@ -1,5 +1,7 @@
 # Design patterns in Python
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/python--designpatterns-python.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/python.yml)
+
 Fifty patterns, each in its own folder with commented code, a README and
 tests: twenty-three classic creational, structural and behavioral patterns,
 plus twenty-seven microservice patterns implemented in-process so every

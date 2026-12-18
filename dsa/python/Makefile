@@ -12,7 +12,7 @@
 PYTHON ?= python3
 PYTEST := $(PYTHON) -m pytest
 
-.PHONY: test test-unit test-integration test-regression run-all clean
+.PHONY: test test-unit test-integration test-regression run-all clean coverage
 
 test-unit:
 	$(PYTEST) -m unit
@@ -42,3 +42,8 @@ run-all:
 clean:
 	find . -type d -name __pycache__ -prune -exec rm -rf {} +
 	rm -rf .pytest_cache
+
+# Line coverage of the lesson code (not the tests), every suite in one run.
+# Writes coverage.xml (Cobertura); CI fails the build below 90% and publishes the badge.
+coverage:
+	$(PYTEST) --cov=datastructures --cov=algorithms --cov-report=term --cov-report=xml:coverage.xml

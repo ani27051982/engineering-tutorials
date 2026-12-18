@@ -1,5 +1,7 @@
 # Data structures and algorithms in Python
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/python--dsa-python.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/python.yml)
+
 Small, fully typed, documented lessons, each in its own folder with a README,
 and three test suites (unit, integration, regression). The same lessons exist in
 Java, Node.js, Go, Rust and R under `../<language>/` with identical folder names,

@@ -4,7 +4,7 @@
 PYTHON ?= python3
 PYTEST = $(PYTHON) -m pytest
 
-.PHONY: test test-unit test-integration test-regression golden run run-all load-test
+.PHONY: test test-unit test-integration test-regression golden run run-all load-test coverage
 
 test: test-unit test-integration test-regression
 
@@ -74,3 +74,8 @@ run-all:
 	echo "$$metrics" | grep -q '^ingested_latency_seconds_count{series="smoke"} 100$$' \
 	  || { echo "run-all: /metrics has no histogram for the smoke series" >&2; exit 1; }; \
 	echo "OK: $(BASE_URL) accepted 100 samples, answered the retry as a duplicate, counted 100 in /percentiles, answered /plan and counted both on /metrics"
+
+# Line coverage of the lesson code (not the tests), every suite in one run.
+# Writes coverage.xml (Cobertura); CI fails the build below 90% and publishes the badge.
+coverage:
+	$(PYTEST) --cov=latency --cov-report=term --cov-report=xml:coverage.xml

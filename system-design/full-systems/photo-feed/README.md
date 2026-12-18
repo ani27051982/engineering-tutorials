@@ -1,5 +1,7 @@
 # Photo feed: a photo-sharing app, designed and built end to end
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/python--system-design-full-systems-photo-feed.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/python.yml)
+
 Author: Animesh Kumar Dubey
 
 > Full-system lesson, implemented in **Python 3.12+** (standard library only; pytest for tests). The folder is self-contained: run every `make` target from inside it.

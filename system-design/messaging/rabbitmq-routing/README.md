@@ -1,5 +1,7 @@
 # RabbitMQ routing: exchanges, bindings, acks, durability and quorum queues
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/python--system-design-messaging-rabbitmq-routing.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/python.yml)
+
 Author: Animesh Kumar Dubey
 
 > System-design lesson, implemented in **Python 3.12+** (standard library only; pytest for tests). The folder is self-contained: run every `make` target from inside it. There is no real RabbitMQ here: `amqp_broker/` is an in-process broker that follows the AMQP 0-9-1 model closely enough to show every behaviour below, on a virtual clock, with tests.

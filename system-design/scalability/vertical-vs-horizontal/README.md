@@ -1,5 +1,7 @@
 # Vertical vs horizontal scaling
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/python--system-design-scalability-vertical-vs-horizontal.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/python.yml)
+
 Author: Animesh Kumar Dubey
 
 There is no basic version of this topic elsewhere in the repo. It builds on [load balancing](../../load-balancing/) (spreading requests over replicas) and [sharding](../../sharding/) (splitting the data); this lesson is the production-scale comparison of the two ways to grow one service.

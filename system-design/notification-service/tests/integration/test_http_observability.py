@@ -5,6 +5,7 @@ Author: Animesh Kumar Dubey
 
 import json
 import logging
+import time
 import urllib.error
 import urllib.request
 
@@ -90,6 +91,14 @@ def test_request_id_is_echoed_or_generated_and_logged_with_the_notification(runn
     with caplog.at_level(logging.INFO, logger="notifications.http"):
         status, headers, body = send_code(base, "bo", "kb", request_id="support-ticket-42")
         _, generated, _ = call(f"{base}/stats")
+        # The access log line is written after the response is sent, by the server's
+        # handler thread, so on a slow machine it can arrive a moment after the client
+        # already has its answer: wait for it (briefly) instead of racing it.
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline and not any(
+            '"support-ticket-42"' in r.getMessage() for r in caplog.records if r.name == "notifications.http"
+        ):
+            time.sleep(0.01)
     assert status == 202 and headers["X-Request-ID"] == "support-ticket-42"
     assert generated["X-Request-ID"].startswith("req-")
     lines = [json.loads(r.getMessage()) for r in caplog.records if r.name == "notifications.http"]

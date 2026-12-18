@@ -4,7 +4,7 @@
 PYTHON ?= python3
 PYTEST = $(PYTHON) -m pytest
 
-.PHONY: test test-unit test-integration test-regression golden run run-all load-test
+.PHONY: test test-unit test-integration test-regression golden run run-all load-test coverage
 
 test: test-unit test-integration test-regression
 
@@ -76,3 +76,8 @@ run-all:
 	echo "$$metrics" | grep -q '^search_docs_total{result="created"} 1$$' \
 	  || { echo "run-all: /metrics does not count the document" >&2; exit 1; }; \
 	echo "OK: $(BASE_URL) accepted 3 samples, returned the newest from /query, indexed smoke-1 with refresh=wait_for, found it with /search and counted both on /metrics"
+
+# Line coverage of the lesson code (not the tests), every suite in one run.
+# Writes coverage.xml (Cobertura); CI fails the build below 90% and publishes the badge.
+coverage:
+	$(PYTEST) --cov=stores --cov-report=term --cov-report=xml:coverage.xml

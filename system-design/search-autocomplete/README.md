@@ -1,5 +1,7 @@
 # Search autocomplete
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/python--system-design-search-autocomplete.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/python.yml)
+
 > System-design pattern, implemented in **Python 3.12+** (standard library only; pytest for tests).
 
 ![Search-autocomplete architecture: client, HTTP API, the service reading the current snapshot, the prefix-range router, four trie shards with top-k caches, the merge of their ranked lists, and the offline write path from logged searches to daily rollups, decayed scores, shard boundaries and new tries](docs/architecture.png)

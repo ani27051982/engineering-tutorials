@@ -4,7 +4,7 @@
 PYTHON ?= python3
 PYTEST = $(PYTHON) -m pytest
 
-.PHONY: test test-unit test-integration test-regression golden run run-all load-test
+.PHONY: test test-unit test-integration test-regression golden run run-all load-test coverage
 
 test: test-unit test-integration test-regression
 
@@ -71,3 +71,8 @@ run-all:
 	echo "$$metrics" | grep -q '^hotkey_events_total{event="likes"} 1$$' \
 	  || { echo "run-all: /metrics does not count the like" >&2; exit 1; }; \
 	echo "OK: $(BASE_URL) read smoke-1 from the origin, wrote version 2, read it back with min_version=2, counted a like, answered /hot and counted both on /metrics"
+
+# Line coverage of the lesson code (not the tests), every suite in one run.
+# Writes coverage.xml (Cobertura); CI fails the build below 90% and publishes the badge.
+coverage:
+	$(PYTEST) --cov=hotkeys --cov-report=term --cov-report=xml:coverage.xml

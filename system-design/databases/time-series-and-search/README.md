@@ -1,5 +1,7 @@
 # Time-series and search stores: Gorilla chunks, cardinality, BM25, segments and scatter-gather
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/python--system-design-databases-time-series-and-search.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/python.yml)
+
 Author: Animesh Kumar Dubey
 
 > System-design lesson, implemented in **Python 3.12+** (standard library only; pytest for tests). The folder is self-contained: run every `make` target from inside it.

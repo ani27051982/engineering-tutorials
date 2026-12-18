@@ -1,5 +1,7 @@
 # Idempotency keys
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/python--system-design-patterns-idempotency-keys.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/python.yml)
+
 Author: Animesh Kumar Dubey
 
 > System-design pattern, implemented in **Python 3.12+** (standard library only; pytest for tests). The folder is self-contained: run every `make` target from inside it.

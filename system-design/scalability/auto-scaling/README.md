@@ -1,5 +1,7 @@
 # Auto-scaling with a load test: policies, delays, safe scale-in and cost against the SLO
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/python--system-design-scalability-auto-scaling.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/python.yml)
+
 Author: Animesh Kumar Dubey
 
 > System-design lesson, implemented in **Python 3.12+** (standard library only; pytest for tests). The folder is self-contained: run every `make` target from inside it. `autoscaler/` is an autoscaler controlling a simulated fleet: instances boot, pass a readiness probe, warm up, serve real work, drain and terminate, and a control loop in the style of the Kubernetes Horizontal Pod Autoscaler decides how many there should be. The same code runs on a virtual clock (the worked examples and the deterministic load test, same numbers on every machine) and on the wall clock behind a real HTTP API (`make run`).

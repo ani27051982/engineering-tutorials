@@ -4,7 +4,7 @@
 PYTHON ?= python3
 PYTEST = $(PYTHON) -m pytest
 
-.PHONY: test test-unit test-integration test-regression golden run run-all load-test
+.PHONY: test test-unit test-integration test-regression golden run run-all load-test coverage
 
 test: test-unit test-integration test-regression
 
@@ -75,3 +75,8 @@ run-all:
 	echo "$$metrics" | grep -q '^db_operations_total{model="wide",op="place_order",outcome="duplicate"} 1$$' \
 	  || { echo "run-all: /metrics does not count the retry" >&2; exit 1; }; \
 	echo "OK: $(BASE_URL) read an order history in 1 round trip, placed order w000001 on the wide model, answered the retry with the same order, listed it in the history, gave the same top sellers on all four models and counted the order and the retry on /metrics"
+
+# Line coverage of the lesson code (not the tests), every suite in one run.
+# Writes coverage.xml (Cobertura); CI fails the build below 90% and publishes the badge.
+coverage:
+	$(PYTEST) --cov=sqlnosql --cov-report=term --cov-report=xml:coverage.xml

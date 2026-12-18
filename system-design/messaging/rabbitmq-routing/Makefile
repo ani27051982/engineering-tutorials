@@ -4,7 +4,7 @@
 PYTHON ?= python3
 PYTEST = $(PYTHON) -m pytest
 
-.PHONY: test test-unit test-integration test-regression golden run run-all load-test
+.PHONY: test test-unit test-integration test-regression golden run run-all load-test coverage
 
 test: test-unit test-integration test-regression
 
@@ -72,3 +72,8 @@ run-all:
 	curl -fs --max-time 5 "$(BASE_URL)/metrics" | grep -q '^amqp_messages_acked_total{queue="eu-orders"} 1$$' \
 	  || { echo "run-all: /metrics does not count the ack on eu-orders" >&2; exit 1; }; \
 	echo "OK: $(BASE_URL) routed orders.eu.created to eu-orders, confirmed it, delivered it, and /metrics counted the ack"
+
+# Line coverage of the lesson code (not the tests), every suite in one run.
+# Writes coverage.xml (Cobertura); CI fails the build below 90% and publishes the badge.
+coverage:
+	$(PYTEST) --cov=amqp_broker --cov-report=term --cov-report=xml:coverage.xml

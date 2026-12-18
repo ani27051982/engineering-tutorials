@@ -57,6 +57,9 @@ jobs:
   test:
     name: ${{ matrix.project }}
     runs-on: ubuntu-24.04
+    # Write access only to publish the coverage badge (orphan `badges` branch) on pushes to main.
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -88,7 +91,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install pytest
-        run: python -m pip install pytest
+        run: python -m pip install pytest pytest-cov
       - name: Unit tests
         run: make test-unit
       - name: Integration tests
@@ -105,3 +108,18 @@ jobs:
         if: startsWith(matrix.project, 'system-design/')
         run: |
           if grep -q '^load-test:' Makefile; then make load-test; else echo "no load test in this lesson yet"; fi
+      # Line coverage of the lesson code over every suite; the build fails below 90%.
+      - name: Coverage gate (90%) and badge
+        run: |
+          make coverage PYTHON=python
+          python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report coverage.xml \
+            --name "python--${PROJECT//\//-}" --fail-under 90 --out "$GITHUB_WORKSPACE/.coverage-badges"
+        env:
+          PROJECT: ${{ matrix.project }}
+      - name: Publish coverage badge
+        working-directory: ${{ github.workspace }}
+        run: bash .github/scripts/publish_coverage_badges.sh
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BADGE_GROUP: python
+          BADGE_GROUP_LABEL: python coverage (lowest)

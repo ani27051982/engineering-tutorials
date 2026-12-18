@@ -4,7 +4,7 @@
 PYTHON ?= python3
 PYTEST = $(PYTHON) -m pytest
 
-.PHONY: test test-unit test-integration test-regression golden run run-all load-test
+.PHONY: test test-unit test-integration test-regression golden run run-all load-test coverage
 
 test: test-unit test-integration test-regression
 
@@ -89,3 +89,8 @@ run-all:
 	echo "$$metrics" | grep -q '^hotel_idempotent_replays_total 1$$' \
 	  || { echo "run-all: /metrics does not count the replay" >&2; exit 1; }; \
 	echo "OK: $(BASE_URL) searched Lisbon (cache and 4 shards), booked $$rid, replayed the retry with the same Idempotency-Key, showed it in my bookings, cancelled it, passed the audit, and /metrics counted the confirmation and the replay"
+
+# Line coverage of the lesson code (not the tests), every suite in one run.
+# Writes coverage.xml (Cobertura); CI fails the build below 90% and publishes the badge.
+coverage:
+	$(PYTEST) --cov=hotel --cov-report=term --cov-report=xml:coverage.xml

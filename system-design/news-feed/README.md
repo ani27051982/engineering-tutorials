@@ -1,5 +1,7 @@
 # News feed
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/python--system-design-news-feed.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/python.yml)
+
 > System-design pattern, implemented in **Python 3.12+** (standard library only; pytest for tests).
 
 ![News-feed architecture: client, HTTP API, feed service, post store, follow graph, the hybrid fan-out deciding between pushing into followers' feed caches and pulling celebrity timelines, and the read path that merges, ranks and pages](docs/architecture.png)

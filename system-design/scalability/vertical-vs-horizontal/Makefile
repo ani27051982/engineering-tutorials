@@ -4,7 +4,7 @@
 PYTHON ?= python3
 PYTEST = $(PYTHON) -m pytest
 
-.PHONY: test test-unit test-integration test-regression golden run run-all load-test
+.PHONY: test test-unit test-integration test-regression golden run run-all load-test coverage
 
 test: test-unit test-integration test-regression
 
@@ -66,3 +66,8 @@ run-all:
 	curl -fs --max-time 5 "$(BASE_URL)/metrics" | grep -q '^catalog_orders_total{result="placed"} 1$$' \
 	  || { echo "run-all: /metrics does not count the order" >&2; exit 1; }; \
 	echo "OK: $(BASE_URL) placed an order (LSN $$lsn), read it back at that LSN (stock 997), answered /plan and counted the order on /metrics"
+
+# Line coverage of the lesson code (not the tests), every suite in one run.
+# Writes coverage.xml (Cobertura); CI fails the build below 90% and publishes the badge.
+coverage:
+	$(PYTEST) --cov=scaling --cov-report=term --cov-report=xml:coverage.xml

@@ -1,5 +1,7 @@
 # Sharding
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/python--system-design-sharding.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/python.yml)
+
 > System-design pattern, implemented in **Python 3.12+** (standard library only; pytest for tests).
 
 ![Sharding architecture: client, query router, sharded key-value store, the ShardRouter interface with four strategies, shards A to C, a new shard D and the rebalancer](docs/architecture.png)

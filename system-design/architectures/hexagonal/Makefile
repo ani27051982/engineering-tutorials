@@ -4,7 +4,7 @@
 PYTHON ?= python3
 PYTEST = $(PYTHON) -m pytest
 
-.PHONY: test test-unit test-contract test-integration test-regression golden boundary run run-all load-test
+.PHONY: test test-unit test-contract test-integration test-regression golden boundary run run-all load-test coverage
 
 test: test-unit test-integration test-regression
 
@@ -87,3 +87,8 @@ run-all:
 	curl -fs --max-time 5 "$(BASE_URL)/metrics" | grep -q '^port_call_duration_seconds_count{port="repository",adapter="memory"}' \
 	  || { echo "run-all: /metrics has no latency for the repository port" >&2; exit 1; }; \
 	echo "OK: $(BASE_URL) made one transfer, replayed the retry (Idempotent-Replayed: true), debited alice once, and /metrics shows the replay and per-port latency"
+
+# Line coverage of the lesson code (not the tests), every suite in one run.
+# Writes coverage.xml (Cobertura); CI fails the build below 90% and publishes the badge.
+coverage:
+	$(PYTEST) --cov=bank --cov-report=term --cov-report=xml:coverage.xml
