@@ -1,0 +1,192 @@
+{
+  "results": [
+    {
+      "name": "round robin",
+      "strategy": "priority",
+      "load": 0.8,
+      "requests": 109341,
+      "goodput_rps": 1967.09,
+      "success_pct": 98.95,
+      "critical_success_pct": 100,
+      "class_success_pct": {
+        "background": 97.3,
+        "critical": 100,
+        "normal": 99.27
+      },
+      "p50_ms": 12.71,
+      "p95_ms": 113,
+      "p99_ms": 235.79,
+      "wasted_work_pct": 0,
+      "attempt_rps": 2247.51,
+      "retry_pct": 11.55,
+      "throttled_pct": 0,
+      "shed_pct": 12.48,
+      "shed_by_reason": {
+        "class_budget": 5066,
+        "queue_timeout": 10357
+      },
+      "work_goodput_units_per_s": 3155.78,
+      "node_attempt_pct": {
+        "A": 33.33,
+        "B": 33.33,
+        "C": 33.33
+      },
+      "node_shed_pct": {
+        "A": 0,
+        "B": 0,
+        "C": 37.26
+      }
+    },
+    {
+      "name": "least latency (503 looks fast)",
+      "strategy": "priority",
+      "load": 0.8,
+      "requests": 109341,
+      "goodput_rps": 1461.91,
+      "success_pct": 73.54,
+      "critical_success_pct": 100,
+      "class_success_pct": {
+        "background": 48.74,
+        "critical": 100,
+        "normal": 76.82
+      },
+      "p50_ms": 17.88,
+      "p95_ms": 218.44,
+      "p99_ms": 374.58,
+      "wasted_work_pct": 0,
+      "attempt_rps": 3332.16,
+      "retry_pct": 40.34,
+      "throttled_pct": 0,
+      "shed_pct": 56.13,
+      "shed_by_reason": {
+        "class_budget": 78623,
+        "evicted": 1,
+        "queue_timeout": 24240
+      },
+      "work_goodput_units_per_s": 2427.51,
+      "node_attempt_pct": {
+        "A": 17.21,
+        "B": 27.68,
+        "C": 55.11
+      },
+      "node_shed_pct": {
+        "A": 31.48,
+        "B": 30.95,
+        "C": 75.61
+      }
+    },
+    {
+      "name": "least latency, 503 = 1 s",
+      "strategy": "priority",
+      "load": 0.8,
+      "requests": 109341,
+      "goodput_rps": 1987.87,
+      "success_pct": 99.99,
+      "critical_success_pct": 100,
+      "class_success_pct": {
+        "background": 99.96,
+        "critical": 100,
+        "normal": 100
+      },
+      "p50_ms": 17.14,
+      "p95_ms": 85.26,
+      "p99_ms": 114.13,
+      "wasted_work_pct": 0,
+      "attempt_rps": 1999.2,
+      "retry_pct": 0.56,
+      "throttled_pct": 0,
+      "shed_pct": 0.57,
+      "shed_by_reason": {
+        "class_budget": 623
+      },
+      "work_goodput_units_per_s": 3183.29,
+      "node_attempt_pct": {
+        "A": 44.2,
+        "B": 44.15,
+        "C": 11.65
+      },
+      "node_shed_pct": {
+        "A": 0.36,
+        "B": 0.36,
+        "C": 2.15
+      }
+    },
+    {
+      "name": "round robin + readiness",
+      "strategy": "priority",
+      "load": 0.8,
+      "requests": 109341,
+      "goodput_rps": 1964.4,
+      "success_pct": 98.81,
+      "critical_success_pct": 100,
+      "class_success_pct": {
+        "background": 95.46,
+        "critical": 100,
+        "normal": 99.6
+      },
+      "p50_ms": 13.74,
+      "p95_ms": 103.9,
+      "p99_ms": 237.68,
+      "wasted_work_pct": 0,
+      "attempt_rps": 2185.27,
+      "retry_pct": 9.03,
+      "throttled_pct": 0,
+      "shed_pct": 10.11,
+      "shed_by_reason": {
+        "class_budget": 6030,
+        "queue_timeout": 6118
+      },
+      "work_goodput_units_per_s": 3155.27,
+      "node_attempt_pct": {
+        "A": 39.69,
+        "B": 39.69,
+        "C": 20.61
+      },
+      "node_shed_pct": {
+        "A": 3.54,
+        "B": 3.3,
+        "C": 37.4
+      }
+    },
+    {
+      "name": "round robin, liveness = overload (bug)",
+      "strategy": "priority",
+      "load": 0.8,
+      "requests": 109341,
+      "goodput_rps": 312.95,
+      "success_pct": 15.74,
+      "critical_success_pct": 39.3,
+      "class_success_pct": {
+        "background": 1.29,
+        "critical": 39.3,
+        "normal": 16.49
+      },
+      "p50_ms": 16.13,
+      "p95_ms": 90.27,
+      "p99_ms": 192.3,
+      "wasted_work_pct": 0,
+      "attempt_rps": 5347.49,
+      "retry_pct": 62.82,
+      "throttled_pct": 0,
+      "shed_pct": 25.17,
+      "shed_by_reason": {
+        "class_budget": 63565,
+        "evicted": 37,
+        "queue_timeout": 10416
+      },
+      "work_goodput_units_per_s": 548.6,
+      "node_attempt_pct": {
+        "A": 30.24,
+        "B": 37.69,
+        "C": 32.07
+      },
+      "node_shed_pct": {
+        "A": 66.57,
+        "B": 67.45,
+        "C": 87.67
+      },
+      "restarts": 12
+    }
+  ],
+  "workload": "3 nodes behind a balancer, 2,000 req/s; A and B have 16 workers (1,000 req/s each), C has 8 (500 req/s); probes every second; not ready when 5% of the last second's requests were shed; a liveness failure restarts the node for 15 s"
+}

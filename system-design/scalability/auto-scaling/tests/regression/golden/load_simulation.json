@@ -1,0 +1,3862 @@
+{
+  "failures": {
+    "bad_deploy": [
+      {
+        "db_peak_wait_s": 0.0,
+        "decisions": {
+          "hold": 111,
+          "scale_up": 9
+        },
+        "drop_rate": 0.0,
+        "dropped": 0,
+        "failed_launches": 0,
+        "instance_hours": 4.192,
+        "latency_ms": {
+          "p50": 195.2,
+          "p95": 322.8,
+          "p99": 396.3
+        },
+        "launches": 14,
+        "lost": 0,
+        "max_cpu": 0.785,
+        "max_queue": 14,
+        "mean_ready": 7.96,
+        "meets_slo": true,
+        "name": "no bad deploy",
+        "never_ready_hours": 0.0,
+        "peak_desired": 14,
+        "peak_ready": 14,
+        "policy": "target cpu 60%",
+        "requests": 94622,
+        "scale_events": {
+          "down": 0,
+          "reversals": 0,
+          "up": 9
+        },
+        "served": 94622,
+        "shed": 0,
+        "timed_out": 0,
+        "trace": []
+      },
+      {
+        "db_peak_wait_s": 0.0,
+        "decisions": {
+          "hold": 111,
+          "scale_up": 9
+        },
+        "drop_rate": 0.09305,
+        "dropped": 8805,
+        "failed_launches": 17,
+        "instance_hours": 3.888,
+        "latency_ms": {
+          "p50": 293.5,
+          "p95": 5218.6,
+          "p99": 5297.9
+        },
+        "launches": 32,
+        "lost": 0,
+        "max_cpu": 1.0,
+        "max_queue": 380,
+        "mean_ready": 6.18,
+        "meets_slo": false,
+        "name": "bad deploy, keeps launching",
+        "never_ready_hours": 0.567,
+        "peak_desired": 15,
+        "peak_ready": 15,
+        "policy": "target cpu 60%",
+        "requests": 94622,
+        "scale_events": {
+          "down": 0,
+          "reversals": 0,
+          "up": 9
+        },
+        "served": 85817,
+        "shed": 0,
+        "timed_out": 8805,
+        "trace": []
+      },
+      {
+        "db_peak_wait_s": 0.0,
+        "decisions": {
+          "hold": 111,
+          "scale_up": 9
+        },
+        "drop_rate": 0.07526,
+        "dropped": 7121,
+        "failed_launches": 7,
+        "instance_hours": 3.658,
+        "latency_ms": {
+          "p50": 258.3,
+          "p95": 5205.6,
+          "p99": 5288.2
+        },
+        "launches": 22,
+        "lost": 0,
+        "max_cpu": 1.0,
+        "max_queue": 367,
+        "mean_ready": 6.39,
+        "meets_slo": false,
+        "name": "bad deploy, launch breaker",
+        "never_ready_hours": 0.233,
+        "peak_desired": 15,
+        "peak_ready": 15,
+        "policy": "target cpu 60%",
+        "requests": 94622,
+        "scale_events": {
+          "down": 0,
+          "reversals": 0,
+          "up": 9
+        },
+        "served": 87501,
+        "shed": 0,
+        "timed_out": 7121,
+        "trace": []
+      }
+    ],
+    "cold_cache_herd": [
+      {
+        "db_peak_wait_s": 12.69,
+        "decisions": {
+          "hold": 114,
+          "scale_down": 3,
+          "scale_up": 3
+        },
+        "drop_rate": 0.03062,
+        "dropped": 3378,
+        "failed_launches": 0,
+        "instance_hours": 10.083,
+        "latency_ms": {
+          "p50": 207.7,
+          "p95": 5273.6,
+          "p99": 7081.6
+        },
+        "launches": 41,
+        "lost": 0,
+        "max_cpu": 0.99,
+        "max_queue": 511,
+        "mean_ready": 18.77,
+        "meets_slo": false,
+        "name": "all at once, no slow start",
+        "never_ready_hours": 0.0,
+        "peak_desired": 40,
+        "peak_ready": 40,
+        "policy": "target backlog 1.2",
+        "requests": 110330,
+        "scale_events": {
+          "down": 3,
+          "reversals": 3,
+          "up": 3
+        },
+        "served": 106952,
+        "shed": 0,
+        "timed_out": 3378,
+        "trace": []
+      },
+      {
+        "db_peak_wait_s": 5.49,
+        "decisions": {
+          "hold": 113,
+          "scale_down": 4,
+          "scale_up": 3
+        },
+        "drop_rate": 0.03018,
+        "dropped": 3330,
+        "failed_launches": 0,
+        "instance_hours": 10.242,
+        "latency_ms": {
+          "p50": 208.0,
+          "p95": 5269.7,
+          "p99": 6547.5
+        },
+        "launches": 41,
+        "lost": 0,
+        "max_cpu": 0.99,
+        "max_queue": 512,
+        "mean_ready": 19.08,
+        "meets_slo": false,
+        "name": "all at once, slow start",
+        "never_ready_hours": 0.0,
+        "peak_desired": 40,
+        "peak_ready": 40,
+        "policy": "target backlog 1.2",
+        "requests": 110330,
+        "scale_events": {
+          "down": 4,
+          "reversals": 3,
+          "up": 3
+        },
+        "served": 107000,
+        "shed": 0,
+        "timed_out": 3330,
+        "trace": []
+      },
+      {
+        "db_peak_wait_s": 1.71,
+        "decisions": {
+          "hold": 109,
+          "scale_down": 5,
+          "scale_up": 6
+        },
+        "drop_rate": 0.01747,
+        "dropped": 1928,
+        "failed_launches": 0,
+        "instance_hours": 9.475,
+        "latency_ms": {
+          "p50": 205.4,
+          "p95": 5113.1,
+          "p99": 5277.8
+        },
+        "launches": 41,
+        "lost": 0,
+        "max_cpu": 0.99,
+        "max_queue": 512,
+        "mean_ready": 17.55,
+        "meets_slo": false,
+        "name": "+max(2, 50%) a step, slow start",
+        "never_ready_hours": 0.0,
+        "peak_desired": 40,
+        "peak_ready": 40,
+        "policy": "target backlog 1.2",
+        "requests": 110330,
+        "scale_events": {
+          "down": 5,
+          "reversals": 3,
+          "up": 6
+        },
+        "served": 108402,
+        "shed": 0,
+        "timed_out": 1928,
+        "trace": []
+      }
+    ],
+    "metrics_outage": [
+      {
+        "db_peak_wait_s": 0.0,
+        "decisions": {
+          "hold": 108,
+          "scale_down": 5,
+          "scale_up": 7
+        },
+        "drop_rate": 0.0,
+        "dropped": 0,
+        "failed_launches": 0,
+        "instance_hours": 3.608,
+        "latency_ms": {
+          "p50": 200.5,
+          "p95": 355.6,
+          "p99": 490.4
+        },
+        "launches": 10,
+        "lost": 0,
+        "max_cpu": 0.904,
+        "max_queue": 17,
+        "mean_ready": 6.9,
+        "meets_slo": true,
+        "name": "no outage",
+        "never_ready_hours": 0.0,
+        "peak_desired": 10,
+        "peak_ready": 10,
+        "policy": "target cpu 60%",
+        "requests": 62744,
+        "scale_events": {
+          "down": 5,
+          "reversals": 1,
+          "up": 7
+        },
+        "served": 62744,
+        "shed": 0,
+        "timed_out": 0,
+        "trace": []
+      },
+      {
+        "db_peak_wait_s": 0.0,
+        "decisions": {
+          "hold": 108,
+          "scale_down": 3,
+          "scale_up": 9
+        },
+        "drop_rate": 0.11678,
+        "dropped": 7327,
+        "failed_launches": 0,
+        "instance_hours": 2.638,
+        "latency_ms": {
+          "p50": 229.8,
+          "p95": 5169.7,
+          "p99": 5265.4
+        },
+        "launches": 12,
+        "lost": 0,
+        "max_cpu": 1.0,
+        "max_queue": 322,
+        "mean_ready": 4.89,
+        "meets_slo": false,
+        "name": "outage, missing data read as 0",
+        "never_ready_hours": 0.0,
+        "peak_desired": 7,
+        "peak_ready": 7,
+        "policy": "target cpu 60%",
+        "requests": 62744,
+        "scale_events": {
+          "down": 3,
+          "reversals": 3,
+          "up": 9
+        },
+        "served": 55417,
+        "shed": 0,
+        "timed_out": 7327,
+        "trace": []
+      },
+      {
+        "db_peak_wait_s": 0.0,
+        "decisions": {
+          "frozen": 28,
+          "hold": 82,
+          "scale_down": 4,
+          "scale_up": 6
+        },
+        "drop_rate": 0.0,
+        "dropped": 0,
+        "failed_launches": 0,
+        "instance_hours": 3.179,
+        "latency_ms": {
+          "p50": 207.4,
+          "p95": 368.5,
+          "p99": 494.9
+        },
+        "launches": 9,
+        "lost": 0,
+        "max_cpu": 0.904,
+        "max_queue": 19,
+        "mean_ready": 6.09,
+        "meets_slo": true,
+        "name": "outage, scaler freezes",
+        "never_ready_hours": 0.0,
+        "peak_desired": 9,
+        "peak_ready": 9,
+        "policy": "target cpu 60%",
+        "requests": 62744,
+        "scale_events": {
+          "down": 4,
+          "reversals": 1,
+          "up": 6
+        },
+        "served": 62744,
+        "shed": 0,
+        "timed_out": 0,
+        "trace": []
+      }
+    ]
+  },
+  "setup": {
+    "deadline_s": 5.0,
+    "horizon_s": 1800.0,
+    "interval_s": 15.0,
+    "max": 40,
+    "min": 2,
+    "queue_limit": 1000,
+    "rps_per_instance_at_100pct": 10.0,
+    "scrape_s": 15.0,
+    "slo": {
+      "max_drop_rate": 0.001,
+      "p99_ms": 1000.0
+    },
+    "time_to_ready_s": 70.0,
+    "warmup_s": 60.0,
+    "window_s": 60.0
+  },
+  "shapes": {
+    "daily": {
+      "describe": "10 to 60 req/s, period 1800 s",
+      "peak_rps": 60.0,
+      "runs": [
+        {
+          "db_peak_wait_s": 0.0,
+          "decisions": {
+            "hold": 120
+          },
+          "drop_rate": 0.0,
+          "dropped": 0,
+          "failed_launches": 0,
+          "instance_hours": 5.0,
+          "latency_ms": {
+            "p50": 191.4,
+            "p95": 313.8,
+            "p99": 383.2
+          },
+          "launches": 10,
+          "lost": 0,
+          "max_cpu": 0.625,
+          "max_queue": 9,
+          "mean_ready": 10.0,
+          "meets_slo": true,
+          "name": "fixed for the peak",
+          "never_ready_hours": 0.0,
+          "peak_desired": 10,
+          "peak_ready": 10,
+          "policy": "fixed 10",
+          "requests": 62744,
+          "scale_events": {
+            "down": 0,
+            "reversals": 0,
+            "up": 0
+          },
+          "served": 62744,
+          "shed": 0,
+          "timed_out": 0,
+          "trace": []
+        },
+        {
+          "db_peak_wait_s": 0.0,
+          "decisions": {
+            "cooldown": 89,
+            "hold": 26,
+            "scale_down": 1,
+            "scale_up": 4
+          },
+          "drop_rate": 0.12059,
+          "dropped": 7566,
+          "failed_launches": 0,
+          "instance_hours": 2.246,
+          "latency_ms": {
+            "p50": 4942.6,
+            "p95": 5239.3,
+            "p99": 5314.1
+          },
+          "launches": 6,
+          "lost": 0,
+          "max_cpu": 1.0,
+          "max_queue": 346,
+          "mean_ready": 4.34,
+          "meets_slo": false,
+          "name": "threshold CPU 70/30, cooldown 300 s",
+          "never_ready_hours": 0.0,
+          "peak_desired": 6,
+          "peak_ready": 6,
+          "policy": "threshold cpu >0.7 +1, <0.3 -1",
+          "requests": 62744,
+          "scale_events": {
+            "down": 1,
+            "reversals": 1,
+            "up": 4
+          },
+          "served": 55178,
+          "shed": 0,
+          "timed_out": 7566,
+          "trace": []
+        },
+        {
+          "db_peak_wait_s": 0.0,
+          "decisions": {
+            "cooldown": 37,
+            "hold": 70,
+            "scale_down": 6,
+            "scale_up": 7
+          },
+          "drop_rate": 0.0,
+          "dropped": 0,
+          "failed_launches": 0,
+          "instance_hours": 3.392,
+          "latency_ms": {
+            "p50": 198.0,
+            "p95": 340.9,
+            "p99": 445.6
+          },
+          "launches": 9,
+          "lost": 0,
+          "max_cpu": 0.851,
+          "max_queue": 16,
+          "mean_ready": 6.51,
+          "meets_slo": true,
+          "name": "step CPU, cooldown 60 s",
+          "never_ready_hours": 0.0,
+          "peak_desired": 9,
+          "peak_ready": 9,
+          "policy": "step cpu",
+          "requests": 62744,
+          "scale_events": {
+            "down": 6,
+            "reversals": 1,
+            "up": 7
+          },
+          "served": 62744,
+          "shed": 0,
+          "timed_out": 0,
+          "trace": []
+        },
+        {
+          "db_peak_wait_s": 0.0,
+          "decisions": {
+            "hold": 108,
+            "scale_down": 5,
+            "scale_up": 7
+          },
+          "drop_rate": 0.0,
+          "dropped": 0,
+          "failed_launches": 0,
+          "instance_hours": 3.608,
+          "latency_ms": {
+            "p50": 200.5,
+            "p95": 355.6,
+            "p99": 490.4
+          },
+          "launches": 10,
+          "lost": 0,
+          "max_cpu": 0.904,
+          "max_queue": 17,
+          "mean_ready": 6.9,
+          "meets_slo": true,
+          "name": "target CPU 60%",
+          "never_ready_hours": 0.0,
+          "peak_desired": 10,
+          "peak_ready": 10,
+          "policy": "target cpu 60%",
+          "requests": 62744,
+          "scale_events": {
+            "down": 5,
+            "reversals": 1,
+            "up": 7
+          },
+          "served": 62744,
+          "shed": 0,
+          "timed_out": 0,
+          "trace": []
+        },
+        {
+          "db_peak_wait_s": 0.0,
+          "decisions": {
+            "hold": 107,
+            "scale_down": 5,
+            "scale_up": 8
+          },
+          "drop_rate": 0.0,
+          "dropped": 0,
+          "failed_launches": 0,
+          "instance_hours": 3.6,
+          "latency_ms": {
+            "p50": 200.2,
+            "p95": 351.7,
+            "p99": 477.6
+          },
+          "launches": 10,
+          "lost": 0,
+          "max_cpu": 0.904,
+          "max_queue": 17,
+          "mean_ready": 6.89,
+          "meets_slo": true,
+          "name": "target 6 req/s per instance",
+          "never_ready_hours": 0.0,
+          "peak_desired": 10,
+          "peak_ready": 10,
+          "policy": "target rps 6",
+          "requests": 62744,
+          "scale_events": {
+            "down": 5,
+            "reversals": 1,
+            "up": 8
+          },
+          "served": 62744,
+          "shed": 0,
+          "timed_out": 0,
+          "trace": []
+        },
+        {
+          "db_peak_wait_s": 0.0,
+          "decisions": {
+            "hold": 103,
+            "scale_down": 7,
+            "scale_up": 10
+          },
+          "drop_rate": 0.0,
+          "dropped": 0,
+          "failed_launches": 0,
+          "instance_hours": 4.475,
+          "latency_ms": {
+            "p50": 192.3,
+            "p95": 315.4,
+            "p99": 385.3
+          },
+          "launches": 12,
+          "lost": 0,
+          "max_cpu": 0.553,
+          "max_queue": 7,
+          "mean_ready": 8.56,
+          "meets_slo": true,
+          "name": "predictive + target CPU 60%",
+          "never_ready_hours": 0.0,
+          "peak_desired": 12,
+          "peak_ready": 12,
+          "policy": "predictive + target cpu 60%",
+          "requests": 62744,
+          "scale_events": {
+            "down": 7,
+            "reversals": 1,
+            "up": 10
+          },
+          "served": 62744,
+          "shed": 0,
+          "timed_out": 0,
+          "trace": []
+        }
+      ]
+    },
+    "flash": {
+      "describe": "20 req/s, x10 within 30 s at 600 s, held 300 s",
+      "peak_rps": 200.0,
+      "runs": [
+        {
+          "db_peak_wait_s": 0.0,
+          "decisions": {
+            "hold": 120
+          },
+          "drop_rate": 0.0,
+          "dropped": 0,
+          "failed_launches": 0,
+          "instance_hours": 17.0,
+          "latency_ms": {
+            "p50": 191.2,
+            "p95": 313.1,
+            "p99": 382.6
+          },
+          "launches": 34,
+          "lost": 0,
+          "max_cpu": 0.612,
+          "max_queue": 0,
+          "mean_ready": 34.0,
+          "meets_slo": true,
+          "name": "fixed for the peak",
+          "never_ready_hours": 0.0,
+          "peak_desired": 34,
+          "peak_ready": 34,
+          "policy": "fixed 34",
+          "requests": 98180,
+          "scale_events": {
+            "down": 0,
+            "reversals": 0,
+            "up": 0
+          },
+          "series": [
+            [
+              0,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              30,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              60,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              90,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              120,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              150,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              180,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              210,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              240,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              270,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              300,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              330,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              360,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              390,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              420,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              450,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              480,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              510,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              540,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              570,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              600,
+              20.0,
+              34,
+              34,
+              0
+            ],
+            [
+              630,
+              200,
+              34,
+              34,
+              0
+            ],
+            [
+              660,
+              200,
+              34,
+              34,
+              0
+            ],
+            [
+              690,
+              200,
+              34,
+              34,
+              0
+            ],
+            [
+              720,
+              200,
+              34,
+              34,
+              0
+            ],
+            [
+              750,
+              200,
+              34,
+              34,
+              0
+            ],
+            [
+              780,
+              200,
+              34,
+              34,
+              0
+            ],
+            [
+              810,
+              200,
+              34,
+              34,
+              0
+            ],
+            [
+              840,
+              200,
+              34,
+              34,
+              0
+            ],
+            [
+              870,
+              200,
+              34,
+              34,
+              0
+            ],
+            [
+              900,
+              200,
+              34,
+              34,
+              0
+            ],
+            [
+              930,
+              200.0,
+              34,
+              34,
+              0
+            ],
+            [
+              960,
+              110.0,
+              34,
+              34,
+              0
+            ],
+            [
+              990,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1020,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1050,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1080,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1110,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1140,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1170,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1200,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1230,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1260,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1290,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1320,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1350,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1380,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1410,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1440,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1470,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1500,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1530,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1560,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1590,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1620,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1650,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1680,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1710,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1740,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1770,
+              20,
+              34,
+              34,
+              0
+            ],
+            [
+              1800,
+              20,
+              34,
+              34,
+              0
+            ]
+          ],
+          "served": 98180,
+          "shed": 0,
+          "timed_out": 0,
+          "trace": []
+        },
+        {
+          "db_peak_wait_s": 0.0,
+          "decisions": {
+            "cooldown": 38,
+            "hold": 80,
+            "scale_up": 2
+          },
+          "drop_rate": 0.52431,
+          "dropped": 51477,
+          "failed_launches": 0,
+          "instance_hours": 2.567,
+          "latency_ms": {
+            "p50": 252.2,
+            "p95": 5257.6,
+            "p99": 5336.8
+          },
+          "launches": 6,
+          "lost": 0,
+          "max_cpu": 1.0,
+          "max_queue": 1000,
+          "mean_ready": 5.06,
+          "meets_slo": false,
+          "name": "threshold CPU 70/30, cooldown 300 s",
+          "never_ready_hours": 0.0,
+          "peak_desired": 6,
+          "peak_ready": 6,
+          "policy": "threshold cpu >0.7 +1, <0.3 -1",
+          "requests": 98180,
+          "scale_events": {
+            "down": 0,
+            "reversals": 0,
+            "up": 2
+          },
+          "series": [
+            [
+              0,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              30,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              60,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              90,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              120,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              150,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              180,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              210,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              240,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              270,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              300,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              330,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              360,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              390,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              420,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              450,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              480,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              510,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              540,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              570,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              600,
+              20.0,
+              4,
+              4,
+              0
+            ],
+            [
+              630,
+              200,
+              4,
+              5,
+              964
+            ],
+            [
+              660,
+              200,
+              4,
+              5,
+              1000
+            ],
+            [
+              690,
+              200,
+              4,
+              5,
+              914
+            ],
+            [
+              720,
+              200,
+              5,
+              5,
+              982
+            ],
+            [
+              750,
+              200,
+              5,
+              5,
+              968
+            ],
+            [
+              780,
+              200,
+              5,
+              5,
+              974
+            ],
+            [
+              810,
+              200,
+              5,
+              5,
+              954
+            ],
+            [
+              840,
+              200,
+              5,
+              5,
+              986
+            ],
+            [
+              870,
+              200,
+              5,
+              5,
+              971
+            ],
+            [
+              900,
+              200,
+              5,
+              5,
+              969
+            ],
+            [
+              930,
+              200.0,
+              5,
+              6,
+              982
+            ],
+            [
+              960,
+              110.0,
+              5,
+              6,
+              630
+            ],
+            [
+              990,
+              20,
+              5,
+              6,
+              90
+            ],
+            [
+              1020,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1050,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1080,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1110,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1140,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1170,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1200,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1230,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1260,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1290,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1320,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1350,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1380,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1410,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1440,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1470,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1500,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1530,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1560,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1590,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1620,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1650,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1680,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1710,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1740,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1770,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1800,
+              20,
+              6,
+              6,
+              0
+            ]
+          ],
+          "served": 46703,
+          "shed": 1647,
+          "timed_out": 49830,
+          "trace": []
+        },
+        {
+          "db_peak_wait_s": 0.0,
+          "decisions": {
+            "cooldown": 54,
+            "hold": 48,
+            "scale_down": 11,
+            "scale_up": 7
+          },
+          "drop_rate": 0.42476,
+          "dropped": 41703,
+          "failed_launches": 0,
+          "instance_hours": 4.233,
+          "latency_ms": {
+            "p50": 330.3,
+            "p95": 5266.6,
+            "p99": 5341.9
+          },
+          "launches": 17,
+          "lost": 0,
+          "max_cpu": 1.0,
+          "max_queue": 1000,
+          "mean_ready": 7.97,
+          "meets_slo": false,
+          "name": "step CPU, cooldown 60 s",
+          "never_ready_hours": 0.017,
+          "peak_desired": 17,
+          "peak_ready": 16,
+          "policy": "step cpu",
+          "requests": 98180,
+          "scale_events": {
+            "down": 11,
+            "reversals": 1,
+            "up": 7
+          },
+          "series": [
+            [
+              0,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              30,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              60,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              90,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              120,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              150,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              180,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              210,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              240,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              270,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              300,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              330,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              360,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              390,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              420,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              450,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              480,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              510,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              540,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              570,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              600,
+              20.0,
+              4,
+              4,
+              0
+            ],
+            [
+              630,
+              200,
+              4,
+              5,
+              964
+            ],
+            [
+              660,
+              200,
+              4,
+              5,
+              1000
+            ],
+            [
+              690,
+              200,
+              4,
+              8,
+              914
+            ],
+            [
+              720,
+              200,
+              5,
+              8,
+              982
+            ],
+            [
+              750,
+              200,
+              5,
+              11,
+              968
+            ],
+            [
+              780,
+              200,
+              8,
+              11,
+              974
+            ],
+            [
+              810,
+              200,
+              8,
+              12,
+              962
+            ],
+            [
+              840,
+              200,
+              11,
+              12,
+              990
+            ],
+            [
+              870,
+              200,
+              11,
+              13,
+              969
+            ],
+            [
+              900,
+              200,
+              12,
+              13,
+              970
+            ],
+            [
+              930,
+              200.0,
+              12,
+              16,
+              979
+            ],
+            [
+              960,
+              110.0,
+              13,
+              16,
+              619
+            ],
+            [
+              990,
+              20,
+              13,
+              17,
+              0
+            ],
+            [
+              1020,
+              20,
+              16,
+              17,
+              0
+            ],
+            [
+              1050,
+              20,
+              16,
+              16,
+              0
+            ],
+            [
+              1080,
+              20,
+              16,
+              16,
+              0
+            ],
+            [
+              1110,
+              20,
+              15,
+              15,
+              0
+            ],
+            [
+              1140,
+              20,
+              15,
+              15,
+              0
+            ],
+            [
+              1170,
+              20,
+              14,
+              14,
+              0
+            ],
+            [
+              1200,
+              20,
+              14,
+              14,
+              0
+            ],
+            [
+              1230,
+              20,
+              13,
+              13,
+              0
+            ],
+            [
+              1260,
+              20,
+              13,
+              13,
+              0
+            ],
+            [
+              1290,
+              20,
+              12,
+              12,
+              0
+            ],
+            [
+              1320,
+              20,
+              12,
+              12,
+              0
+            ],
+            [
+              1350,
+              20,
+              11,
+              11,
+              0
+            ],
+            [
+              1380,
+              20,
+              11,
+              11,
+              0
+            ],
+            [
+              1410,
+              20,
+              10,
+              10,
+              0
+            ],
+            [
+              1440,
+              20,
+              10,
+              10,
+              0
+            ],
+            [
+              1470,
+              20,
+              9,
+              9,
+              0
+            ],
+            [
+              1500,
+              20,
+              9,
+              9,
+              0
+            ],
+            [
+              1530,
+              20,
+              8,
+              8,
+              0
+            ],
+            [
+              1560,
+              20,
+              8,
+              8,
+              0
+            ],
+            [
+              1590,
+              20,
+              7,
+              7,
+              0
+            ],
+            [
+              1620,
+              20,
+              7,
+              7,
+              0
+            ],
+            [
+              1650,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1680,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1710,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1740,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1770,
+              20,
+              6,
+              6,
+              0
+            ],
+            [
+              1800,
+              20,
+              6,
+              6,
+              0
+            ]
+          ],
+          "served": 56477,
+          "shed": 1589,
+          "timed_out": 40114,
+          "trace": []
+        },
+        {
+          "db_peak_wait_s": 0.0,
+          "decisions": {
+            "hold": 106,
+            "scale_down": 5,
+            "scale_up": 9
+          },
+          "drop_rate": 0.44067,
+          "dropped": 43265,
+          "failed_launches": 0,
+          "instance_hours": 4.129,
+          "latency_ms": {
+            "p50": 303.4,
+            "p95": 5266.5,
+            "p99": 5341.7
+          },
+          "launches": 20,
+          "lost": 0,
+          "max_cpu": 1.0,
+          "max_queue": 1000,
+          "mean_ready": 7.63,
+          "meets_slo": false,
+          "name": "target CPU 60%",
+          "never_ready_hours": 0.0,
+          "peak_desired": 20,
+          "peak_ready": 20,
+          "policy": "target cpu 60%",
+          "requests": 98180,
+          "scale_events": {
+            "down": 5,
+            "reversals": 1,
+            "up": 9
+          },
+          "series": [
+            [
+              0,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              30,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              60,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              90,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              120,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              150,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              180,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              210,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              240,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              270,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              300,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              330,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              360,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              390,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              420,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              450,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              480,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              510,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              540,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              570,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              600,
+              20.0,
+              4,
+              4,
+              0
+            ],
+            [
+              630,
+              200,
+              4,
+              5,
+              964
+            ],
+            [
+              660,
+              200,
+              4,
+              6,
+              1000
+            ],
+            [
+              690,
+              200,
+              4,
+              7,
+              914
+            ],
+            [
+              720,
+              200,
+              6,
+              7,
+              985
+            ],
+            [
+              750,
+              200,
+              7,
+              8,
+              955
+            ],
+            [
+              780,
+              200,
+              7,
+              10,
+              975
+            ],
+            [
+              810,
+              200,
+              7,
+              10,
+              965
+            ],
+            [
+              840,
+              200,
+              8,
+              12,
+              987
+            ],
+            [
+              870,
+              200,
+              10,
+              12,
+              968
+            ],
+            [
+              900,
+              200,
+              12,
+              14,
+              972
+            ],
+            [
+              930,
+              200.0,
+              12,
+              17,
+              974
+            ],
+            [
+              960,
+              110.0,
+              14,
+              17,
+              609
+            ],
+            [
+              990,
+              20,
+              14,
+              20,
+              0
+            ],
+            [
+              1020,
+              20,
+              17,
+              20,
+              0
+            ],
+            [
+              1050,
+              20,
+              20,
+              20,
+              0
+            ],
+            [
+              1080,
+              20,
+              20,
+              20,
+              0
+            ],
+            [
+              1110,
+              20,
+              20,
+              20,
+              0
+            ],
+            [
+              1140,
+              20,
+              20,
+              20,
+              0
+            ],
+            [
+              1170,
+              20,
+              20,
+              20,
+              0
+            ],
+            [
+              1200,
+              20,
+              20,
+              20,
+              0
+            ],
+            [
+              1230,
+              20,
+              20,
+              20,
+              0
+            ],
+            [
+              1260,
+              20,
+              20,
+              20,
+              0
+            ],
+            [
+              1290,
+              20,
+              17,
+              17,
+              0
+            ],
+            [
+              1320,
+              20,
+              9,
+              9,
+              0
+            ],
+            [
+              1350,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1380,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1410,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1440,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1470,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1500,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1530,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1560,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1590,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1620,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1650,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1680,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1710,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1740,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1770,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1800,
+              20,
+              4,
+              4,
+              0
+            ]
+          ],
+          "served": 54915,
+          "shed": 1564,
+          "timed_out": 41701,
+          "trace": []
+        },
+        {
+          "db_peak_wait_s": 0.0,
+          "decisions": {
+            "hold": 109,
+            "scale_down": 6,
+            "scale_up": 5
+          },
+          "drop_rate": 0.16969,
+          "dropped": 16660,
+          "failed_launches": 0,
+          "instance_hours": 7.067,
+          "latency_ms": {
+            "p50": 214.0,
+            "p95": 5207.7,
+            "p99": 5294.4
+          },
+          "launches": 32,
+          "lost": 0,
+          "max_cpu": 1.0,
+          "max_queue": 1000,
+          "mean_ready": 13.04,
+          "meets_slo": false,
+          "name": "target 6 req/s per instance",
+          "never_ready_hours": 0.0,
+          "peak_desired": 32,
+          "peak_ready": 32,
+          "policy": "target rps 6",
+          "requests": 98180,
+          "scale_events": {
+            "down": 6,
+            "reversals": 1,
+            "up": 5
+          },
+          "series": [
+            [
+              0,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              30,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              60,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              90,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              120,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              150,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              180,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              210,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              240,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              270,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              300,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              330,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              360,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              390,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              420,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              450,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              480,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              510,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              540,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              570,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              600,
+              20.0,
+              4,
+              4,
+              0
+            ],
+            [
+              630,
+              200,
+              4,
+              11,
+              964
+            ],
+            [
+              660,
+              200,
+              4,
+              26,
+              1000
+            ],
+            [
+              690,
+              200,
+              6,
+              32,
+              917
+            ],
+            [
+              720,
+              200,
+              19,
+              32,
+              991
+            ],
+            [
+              750,
+              200,
+              32,
+              32,
+              950
+            ],
+            [
+              780,
+              200,
+              32,
+              32,
+              569
+            ],
+            [
+              810,
+              200,
+              32,
+              32,
+              0
+            ],
+            [
+              840,
+              200,
+              32,
+              32,
+              0
+            ],
+            [
+              870,
+              200,
+              32,
+              32,
+              0
+            ],
+            [
+              900,
+              200,
+              32,
+              32,
+              0
+            ],
+            [
+              930,
+              200.0,
+              32,
+              32,
+              0
+            ],
+            [
+              960,
+              110.0,
+              32,
+              32,
+              0
+            ],
+            [
+              990,
+              20,
+              32,
+              32,
+              0
+            ],
+            [
+              1020,
+              20,
+              32,
+              32,
+              0
+            ],
+            [
+              1050,
+              20,
+              32,
+              32,
+              0
+            ],
+            [
+              1080,
+              20,
+              32,
+              32,
+              0
+            ],
+            [
+              1110,
+              20,
+              32,
+              32,
+              0
+            ],
+            [
+              1140,
+              20,
+              32,
+              32,
+              0
+            ],
+            [
+              1170,
+              20,
+              32,
+              32,
+              0
+            ],
+            [
+              1200,
+              20,
+              32,
+              32,
+              0
+            ],
+            [
+              1230,
+              20,
+              32,
+              32,
+              0
+            ],
+            [
+              1260,
+              20,
+              32,
+              32,
+              0
+            ],
+            [
+              1290,
+              20,
+              19,
+              19,
+              0
+            ],
+            [
+              1320,
+              20,
+              8,
+              8,
+              0
+            ],
+            [
+              1350,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1380,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1410,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1440,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1470,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1500,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1530,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1560,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1590,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1620,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1650,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1680,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1710,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1740,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1770,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1800,
+              20,
+              4,
+              4,
+              0
+            ]
+          ],
+          "served": 81520,
+          "shed": 638,
+          "timed_out": 16022,
+          "trace": []
+        },
+        {
+          "db_peak_wait_s": 0.0,
+          "decisions": {
+            "hold": 106,
+            "scale_down": 5,
+            "scale_up": 9
+          },
+          "drop_rate": 0.44067,
+          "dropped": 43265,
+          "failed_launches": 0,
+          "instance_hours": 4.129,
+          "latency_ms": {
+            "p50": 303.4,
+            "p95": 5266.5,
+            "p99": 5341.7
+          },
+          "launches": 20,
+          "lost": 0,
+          "max_cpu": 1.0,
+          "max_queue": 1000,
+          "mean_ready": 7.63,
+          "meets_slo": false,
+          "name": "predictive + target CPU 60%",
+          "never_ready_hours": 0.0,
+          "peak_desired": 20,
+          "peak_ready": 20,
+          "policy": "predictive + target cpu 60%",
+          "requests": 98180,
+          "scale_events": {
+            "down": 5,
+            "reversals": 1,
+            "up": 9
+          },
+          "series": [
+            [
+              0,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              30,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              60,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              90,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              120,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              150,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              180,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              210,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              240,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              270,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              300,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              330,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              360,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              390,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              420,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              450,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              480,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              510,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              540,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              570,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              600,
+              20.0,
+              4,
+              4,
+              0
+            ],
+            [
+              630,
+              200,
+              4,
+              5,
+              964
+            ],
+            [
+              660,
+              200,
+              4,
+              6,
+              1000
+            ],
+            [
+              690,
+              200,
+              4,
+              7,
+              914
+            ],
+            [
+              720,
+              200,
+              6,
+              7,
+              985
+            ],
+            [
+              750,
+              200,
+              7,
+              8,
+              955
+            ],
+            [
+              780,
+              200,
+              7,
+              10,
+              975
+            ],
+            [
+              810,
+              200,
+              7,
+              10,
+              965
+            ],
+            [
+              840,
+              200,
+              8,
+              12,
+              987
+            ],
+            [
+              870,
+              200,
+              10,
+              12,
+              968
+            ],
+            [
+              900,
+              200,
+              12,
+              14,
+              972
+            ],
+            [
+              930,
+              200.0,
+              12,
+              17,
+              974
+            ],
+            [
+              960,
+              110.0,
+              14,
+              17,
+              609
+            ],
+            [
+              990,
+              20,
+              14,
+              20,
+              0
+            ],
+            [
+              1020,
+              20,
+              17,
+              20,
+              0
+            ],
+            [
+              1050,
+              20,
+              20,
+              20,
+              0
+            ],
+            [
+              1080,
+              20,
+              20,
+              20,
+              0
+            ],
+            [
+              1110,
+              20,
+              20,
+              20,
+              0
+            ],
+            [
+              1140,
+              20,
+              20,
+              20,
+              0
+            ],
+            [
+              1170,
+              20,
+              20,
+              20,
+              0
+            ],
+            [
+              1200,
+              20,
+              20,
+              20,
+              0
+            ],
+            [
+              1230,
+              20,
+              20,
+              20,
+              0
+            ],
+            [
+              1260,
+              20,
+              20,
+              20,
+              0
+            ],
+            [
+              1290,
+              20,
+              17,
+              17,
+              0
+            ],
+            [
+              1320,
+              20,
+              9,
+              9,
+              0
+            ],
+            [
+              1350,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1380,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1410,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1440,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1470,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1500,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1530,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1560,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1590,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1620,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1650,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1680,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1710,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1740,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1770,
+              20,
+              4,
+              4,
+              0
+            ],
+            [
+              1800,
+              20,
+              4,
+              4,
+              0
+            ]
+          ],
+          "served": 54915,
+          "shed": 1564,
+          "timed_out": 41701,
+          "trace": []
+        }
+      ]
+    },
+    "ramp": {
+      "describe": "15 to 90 req/s over 1800 s",
+      "peak_rps": 90.0,
+      "runs": [
+        {
+          "db_peak_wait_s": 0.0,
+          "decisions": {
+            "hold": 120
+          },
+          "drop_rate": 0.0,
+          "dropped": 0,
+          "failed_launches": 0,
+          "instance_hours": 7.5,
+          "latency_ms": {
+            "p50": 191.1,
+            "p95": 313.5,
+            "p99": 382.9
+          },
+          "launches": 15,
+          "lost": 0,
+          "max_cpu": 0.595,
+          "max_queue": 8,
+          "mean_ready": 15.0,
+          "meets_slo": true,
+          "name": "fixed for the peak",
+          "never_ready_hours": 0.0,
+          "peak_desired": 15,
+          "peak_ready": 15,
+          "policy": "fixed 15",
+          "requests": 94622,
+          "scale_events": {
+            "down": 0,
+            "reversals": 0,
+            "up": 0
+          },
+          "served": 94622,
+          "shed": 0,
+          "timed_out": 0,
+          "trace": []
+        },
+        {
+          "db_peak_wait_s": 0.0,
+          "decisions": {
+            "cooldown": 103,
+            "hold": 11,
+            "scale_up": 6
+          },
+          "drop_rate": 0.01046,
+          "dropped": 990,
+          "failed_launches": 0,
+          "instance_hours": 2.95,
+          "latency_ms": {
+            "p50": 774.2,
+            "p95": 5155.2,
+            "p99": 5246.3
+          },
+          "launches": 9,
+          "lost": 0,
+          "max_cpu": 1.0,
+          "max_queue": 475,
+          "mean_ready": 5.67,
+          "meets_slo": false,
+          "name": "threshold CPU 70/30, cooldown 300 s",
+          "never_ready_hours": 0.0,
+          "peak_desired": 9,
+          "peak_ready": 9,
+          "policy": "threshold cpu >0.7 +1, <0.3 -1",
+          "requests": 94622,
+          "scale_events": {
+            "down": 0,
+            "reversals": 0,
+            "up": 6
+          },
+          "served": 93632,
+          "shed": 0,
+          "timed_out": 990,
+          "trace": []
+        },
+        {
+          "db_peak_wait_s": 0.0,
+          "decisions": {
+            "cooldown": 30,
+            "hold": 80,
+            "scale_up": 10
+          },
+          "drop_rate": 0.0,
+          "dropped": 0,
+          "failed_launches": 0,
+          "instance_hours": 4.092,
+          "latency_ms": {
+            "p50": 195.5,
+            "p95": 324.0,
+            "p99": 397.2
+          },
+          "launches": 13,
+          "lost": 0,
+          "max_cpu": 0.809,
+          "max_queue": 14,
+          "mean_ready": 7.8,
+          "meets_slo": true,
+          "name": "step CPU, cooldown 60 s",
+          "never_ready_hours": 0.0,
+          "peak_desired": 13,
+          "peak_ready": 13,
+          "policy": "step cpu",
+          "requests": 94622,
+          "scale_events": {
+            "down": 0,
+            "reversals": 0,
+            "up": 10
+          },
+          "served": 94622,
+          "shed": 0,
+          "timed_out": 0,
+          "trace": []
+        },
+        {
+          "db_peak_wait_s": 0.0,
+          "decisions": {
+            "hold": 111,
+            "scale_up": 9
+          },
+          "drop_rate": 0.0,
+          "dropped": 0,
+          "failed_launches": 0,
+          "instance_hours": 4.192,
+          "latency_ms": {
+            "p50": 195.2,
+            "p95": 322.8,
+            "p99": 396.3
+          },
+          "launches": 14,
+          "lost": 0,
+          "max_cpu": 0.785,
+          "max_queue": 14,
+          "mean_ready": 7.96,
+          "meets_slo": true,
+          "name": "target CPU 60%",
+          "never_ready_hours": 0.0,
+          "peak_desired": 14,
+          "peak_ready": 14,
+          "policy": "target cpu 60%",
+          "requests": 94622,
+          "scale_events": {
+            "down": 0,
+            "reversals": 0,
+            "up": 9
+          },
+          "served": 94622,
+          "shed": 0,
+          "timed_out": 0,
+          "trace": []
+        },
+        {
+          "db_peak_wait_s": 0.0,
+          "decisions": {
+            "hold": 111,
+            "scale_up": 9
+          },
+          "drop_rate": 0.0,
+          "dropped": 0,
+          "failed_launches": 0,
+          "instance_hours": 4.229,
+          "latency_ms": {
+            "p50": 195.2,
+            "p95": 322.4,
+            "p99": 395.5
+          },
+          "launches": 15,
+          "lost": 0,
+          "max_cpu": 0.785,
+          "max_queue": 14,
+          "mean_ready": 8.0,
+          "meets_slo": true,
+          "name": "target 6 req/s per instance",
+          "never_ready_hours": 0.0,
+          "peak_desired": 15,
+          "peak_ready": 15,
+          "policy": "target rps 6",
+          "requests": 94622,
+          "scale_events": {
+            "down": 0,
+            "reversals": 0,
+            "up": 9
+          },
+          "served": 94622,
+          "shed": 0,
+          "timed_out": 0,
+          "trace": []
+        },
+        {
+          "db_peak_wait_s": 0.0,
+          "decisions": {
+            "hold": 107,
+            "scale_up": 13
+          },
+          "drop_rate": 0.0,
+          "dropped": 0,
+          "failed_launches": 0,
+          "instance_hours": 5.638,
+          "latency_ms": {
+            "p50": 192.0,
+            "p95": 315.0,
+            "p99": 384.6
+          },
+          "launches": 17,
+          "lost": 0,
+          "max_cpu": 0.619,
+          "max_queue": 7,
+          "mean_ready": 10.73,
+          "meets_slo": true,
+          "name": "predictive + target CPU 60%",
+          "never_ready_hours": 0.0,
+          "peak_desired": 17,
+          "peak_ready": 17,
+          "policy": "predictive + target cpu 60%",
+          "requests": 94622,
+          "scale_events": {
+            "down": 0,
+            "reversals": 0,
+            "up": 13
+          },
+          "served": 94622,
+          "shed": 0,
+          "timed_out": 0,
+          "trace": []
+        }
+      ]
+    },
+    "steady": {
+      "describe": "30 req/s",
+      "peak_rps": 30.0,
+      "runs": [
+        {
+          "db_peak_wait_s": 0.0,
+          "decisions": {
+            "hold": 120
+          },
+          "drop_rate": 0.0,
+          "dropped": 0,
+          "failed_launches": 0,
+          "instance_hours": 2.5,
+          "latency_ms": {
+            "p50": 194.4,
+            "p95": 319.5,
+            "p99": 387.9
+          },
+          "launches": 5,
+          "lost": 0,
+          "max_cpu": 0.679,
+          "max_queue": 12,
+          "mean_ready": 5.0,
+          "meets_slo": true,
+          "name": "fixed for the peak",
+          "never_ready_hours": 0.0,
+          "peak_desired": 5,
+          "peak_ready": 5,
+          "policy": "fixed 5",
+          "requests": 53708,
+          "scale_events": {
+            "down": 0,
+            "reversals": 0,
+            "up": 0
+          },
+          "served": 53708,
+          "shed": 0,
+          "timed_out": 0,
+          "trace": []
+        },
+        {
+          "db_peak_wait_s": 0.0,
+          "decisions": {
+            "hold": 120
+          },
+          "drop_rate": 0.0,
+          "dropped": 0,
+          "failed_launches": 0,
+          "instance_hours": 2.5,
+          "latency_ms": {
+            "p50": 194.4,
+            "p95": 319.5,
+            "p99": 387.9
+          },
+          "launches": 5,
+          "lost": 0,
+          "max_cpu": 0.679,
+          "max_queue": 12,
+          "mean_ready": 5.0,
+          "meets_slo": true,
+          "name": "threshold CPU 70/30, cooldown 300 s",
+          "never_ready_hours": 0.0,
+          "peak_desired": 5,
+          "peak_ready": 5,
+          "policy": "threshold cpu >0.7 +1, <0.3 -1",
+          "requests": 53708,
+          "scale_events": {
+            "down": 0,
+            "reversals": 0,
+            "up": 0
+          },
+          "served": 53708,
+          "shed": 0,
+          "timed_out": 0,
+          "trace": []
+        },
+        {
+          "db_peak_wait_s": 0.0,
+          "decisions": {
+            "hold": 120
+          },
+          "drop_rate": 0.0,
+          "dropped": 0,
+          "failed_launches": 0,
+          "instance_hours": 2.5,
+          "latency_ms": {
+            "p50": 194.4,
+            "p95": 319.5,
+            "p99": 387.9
+          },
+          "launches": 5,
+          "lost": 0,
+          "max_cpu": 0.679,
+          "max_queue": 12,
+          "mean_ready": 5.0,
+          "meets_slo": true,
+          "name": "step CPU, cooldown 60 s",
+          "never_ready_hours": 0.0,
+          "peak_desired": 5,
+          "peak_ready": 5,
+          "policy": "step cpu",
+          "requests": 53708,
+          "scale_events": {
+            "down": 0,
+            "reversals": 0,
+            "up": 0
+          },
+          "served": 53708,
+          "shed": 0,
+          "timed_out": 0,
+          "trace": []
+        },
+        {
+          "db_peak_wait_s": 0.0,
+          "decisions": {
+            "hold": 120
+          },
+          "drop_rate": 0.0,
+          "dropped": 0,
+          "failed_launches": 0,
+          "instance_hours": 2.5,
+          "latency_ms": {
+            "p50": 194.4,
+            "p95": 319.5,
+            "p99": 387.9
+          },
+          "launches": 5,
+          "lost": 0,
+          "max_cpu": 0.679,
+          "max_queue": 12,
+          "mean_ready": 5.0,
+          "meets_slo": true,
+          "name": "target CPU 60%",
+          "never_ready_hours": 0.0,
+          "peak_desired": 5,
+          "peak_ready": 5,
+          "policy": "target cpu 60%",
+          "requests": 53708,
+          "scale_events": {
+            "down": 0,
+            "reversals": 0,
+            "up": 0
+          },
+          "served": 53708,
+          "shed": 0,
+          "timed_out": 0,
+          "trace": []
+        },
+        {
+          "db_peak_wait_s": 0.0,
+          "decisions": {
+            "hold": 120
+          },
+          "drop_rate": 0.0,
+          "dropped": 0,
+          "failed_launches": 0,
+          "instance_hours": 2.5,
+          "latency_ms": {
+            "p50": 194.4,
+            "p95": 319.5,
+            "p99": 387.9
+          },
+          "launches": 5,
+          "lost": 0,
+          "max_cpu": 0.679,
+          "max_queue": 12,
+          "mean_ready": 5.0,
+          "meets_slo": true,
+          "name": "target 6 req/s per instance",
+          "never_ready_hours": 0.0,
+          "peak_desired": 5,
+          "peak_ready": 5,
+          "policy": "target rps 6",
+          "requests": 53708,
+          "scale_events": {
+            "down": 0,
+            "reversals": 0,
+            "up": 0
+          },
+          "served": 53708,
+          "shed": 0,
+          "timed_out": 0,
+          "trace": []
+        },
+        {
+          "db_peak_wait_s": 0.0,
+          "decisions": {
+            "hold": 119,
+            "scale_up": 1
+          },
+          "drop_rate": 0.0,
+          "dropped": 0,
+          "failed_launches": 0,
+          "instance_hours": 2.996,
+          "latency_ms": {
+            "p50": 192.2,
+            "p95": 315.1,
+            "p99": 382.8
+          },
+          "launches": 6,
+          "lost": 0,
+          "max_cpu": 0.642,
+          "max_queue": 8,
+          "mean_ready": 5.95,
+          "meets_slo": true,
+          "name": "predictive + target CPU 60%",
+          "never_ready_hours": 0.0,
+          "peak_desired": 6,
+          "peak_ready": 6,
+          "policy": "predictive + target cpu 60%",
+          "requests": 53708,
+          "scale_events": {
+            "down": 0,
+            "reversals": 0,
+            "up": 1
+          },
+          "served": 53708,
+          "shed": 0,
+          "timed_out": 0,
+          "trace": []
+        }
+      ]
+    }
+  }
+}

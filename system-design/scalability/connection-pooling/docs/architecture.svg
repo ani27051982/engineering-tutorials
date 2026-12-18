@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1060" viewBox="0 0 1800 1060" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Connection pooling: one application instance, its pools and the databases">
+<title>Connection pooling: one application instance, its pools and the databases</title>
+<rect x="0" y="0" width="1800" height="1060" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Connection pooling: one application instance, its pools and the databases</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">scalability/connection-pooling/ (Java 21). A pool per shard and role, a small reports pool, and a pooler for big fleets.</text>
+<rect x="20" y="130" width="1090" height="830" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Application instance (PoolHttpServer, PoolSystem)</text>
+<rect x="50" y="180" width="470" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="285" y="218" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP handler</text>
+<text x="285" y="243" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Request-Id, one JSON log line</text>
+<text x="285" y="267" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">POST /orders, GET /orders/{user}</text>
+<rect x="600" y="180" width="480" height="110" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="840" y="218" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ShardRouter</text>
+<text x="840" y="243" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">hash slot (64) -&gt; shard</text>
+<text x="840" y="267" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">read-your-writes: replica or primary</text>
+<rect x="50" y="330" width="1030" height="370" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="68" y="357" font-size="18" fill="#0d9488" font-weight="bold" xml:space="preserve">ConnectionPool (one per shard and role)</text>
+<rect x="80" y="380" width="460" height="120" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="310" y="411.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">acquire(requestId, origin)</text>
+<text x="310" y="435.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">idle? hand out the most recent one</text>
+<text x="310" y="458.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">else wait in a queue (FIFO or LIFO)</text>
+<text x="310" y="481.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">until the acquire timeout</text>
+<rect x="590" y="380" width="460" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="820" y="411.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Lease (borrowed connection)</text>
+<text x="820" y="435.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">leak timer: warn with origin after</text>
+<text x="820" y="458.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">the threshold; close() returns it;</text>
+<text x="820" y="481.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">broken -&gt; close, flush, retry once</text>
+<rect x="80" y="540" width="460" height="130" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="310" y="576.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Housekeeper (every 1 s)</text>
+<text x="310" y="600.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">max lifetime with jitter</text>
+<text x="310" y="623.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">idle timeout down to min idle</text>
+<text x="310" y="646.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">keepalive ping or check on borrow</text>
+<rect x="590" y="540" width="460" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="820" y="576.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Creator</text>
+<text x="820" y="600.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">at most 4 opens at a time,</text>
+<text x="820" y="623.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">connect timeout, back-off with jitter</text>
+<text x="820" y="646.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">after a refused connect</text>
+<rect x="50" y="740" width="470" height="120" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="285" y="782.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Reports pool (bulkhead)</text>
+<text x="285" y="807.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">2 connections, 100 ms wait,</text>
+<text x="285" y="831.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">leak threshold 2 s, on a replica</text>
+<rect x="600" y="740" width="480" height="120" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="840" y="782.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /metrics, GET /pools</text>
+<text x="840" y="807.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">active, idle, pending, timeouts,</text>
+<text x="840" y="831.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">created, closed by reason, wait p99</text>
+<text x="50" y="904" font-size="15" fill="#4b5563" xml:space="preserve">Every pool is a fixed size (min idle = max) unless told otherwise; checkout pools 8 each,</text>
+<text x="50" y="927" font-size="15" fill="#4b5563" xml:space="preserve">so one instance holds 2 shards x 2 roles x 8 + 2 = 34 sessions.</text>
+<rect x="1150" y="130" width="630" height="470" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="1168" y="158" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Databases (DatabaseServer)</text>
+<rect x="1300" y="175" width="450" height="74" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1525" y="206.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">s0-primary</text>
+<text x="1525" y="230.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">writes, max_connections 100</text>
+<rect x="1300" y="265" width="450" height="74" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1525" y="296.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">s0-replica</text>
+<text x="1525" y="320.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">reads, 20 ms behind</text>
+<rect x="1300" y="355" width="450" height="74" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1525" y="386.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">s1-primary</text>
+<text x="1525" y="410.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">writes</text>
+<rect x="1300" y="445" width="450" height="74" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1525" y="476.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">s1-replica</text>
+<text x="1525" y="500.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">reads</text>
+<text x="1300" y="554" font-size="15" fill="#4b5563" xml:space="preserve">8 cores each; a session costs 10 MB and</text>
+<text x="1300" y="576" font-size="15" fill="#4b5563" xml:space="preserve">5.5 ms to open (TCP, TLS, auth, start)</text>
+<rect x="1150" y="630" width="630" height="330" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="1168" y="658" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">At fleet scale</text>
+<rect x="1180" y="680" width="280" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1320" y="729.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">50 instances</text>
+<text x="1320" y="753.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">x 20 = 1,000 wanted</text>
+<rect x="1180" y="830" width="280" height="100" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1320" y="874.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">PgBouncer-style</text>
+<text x="1320" y="898.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">transaction pooling</text>
+<rect x="1510" y="750" width="240" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1630" y="793" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">one database</text>
+<text x="1630" y="817" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">max_connections 500</text>
+<text x="1630" y="840" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">20 server sessions</text>
+<polyline points="520,235 590,235" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="600,235 585.4,241.5 585.4,228.5" fill="#646e7d"/>
+<polyline points="840,290 840,320" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="840,330 833.5,315.4 846.5,315.4" fill="#646e7d"/>
+<polyline points="540,440 580,440" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="590,440 575.4,446.5 575.4,433.5" fill="#646e7d"/>
+<rect x="535.2" y="427" width="59.6" height="26" rx="6" fill="#ffffff"/>
+<text x="565" y="446" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">lease</text>
+<polyline points="820,540 820,510" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="820,500 826.5,514.6 813.5,514.6" fill="#646e7d"/>
+<polyline points="1050,440 1130,440 1130,212 1290,212" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1300,212 1285.4,218.5 1285.4,205.5" fill="#646e7d"/>
+<polyline points="1130,212 1130,302" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1130,302 1290,302" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1300,302 1285.4,308.5 1285.4,295.5" fill="#646e7d"/>
+<polyline points="1130,212 1130,392" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1130,392 1290,392" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1300,392 1285.4,398.5 1285.4,385.5" fill="#646e7d"/>
+<polyline points="1130,212 1130,482" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1130,482 1290,482" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1300,482 1285.4,488.5 1285.4,475.5" fill="#646e7d"/>
+<polyline points="520,800 560,800 560,720 1100,720 1100,322 1290,322" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1300,322 1285.4,328.5 1285.4,315.5" fill="#646e7d"/>
+<polyline points="1320,790 1320,820" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1320,830 1313.5,815.4 1326.5,815.4" fill="#646e7d"/>
+<polyline points="1460,880 1501.4,855.1" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1510,850 1500.8,863.1 1494.1,851.9" fill="#646e7d"/>
+<rect x="20" y="996" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1026" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1009" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">request path / primaries</text>
+<rect x="430.3" y="1009" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="472.3" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">pool / replicas</text>
+<rect x="628.1" y="1009" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="670.1" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">lease, pooler</text>
+<rect x="816" y="1009" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="858" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">bulkhead</text>
+<rect x="971.2" y="1009" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1013.2" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">creator, metrics</text>
+<polyline points="1186.5,1020 1222.5,1020" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1232.5,1020 1217.9,1026.5 1217.9,1013.5" fill="#646e7d"/>
+<text x="1244.5" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">statement</text>
+<polyline points="1367.2,1020 1403.2,1020" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1413.2,1020 1398.5,1026.5 1398.5,1013.5" fill="#646e7d"/>
+<text x="1425.2" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">reports, opens</text>
+</svg>

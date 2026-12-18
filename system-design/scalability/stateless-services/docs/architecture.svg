@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1110" viewBox="0 0 1800 1110" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Stateless services: the state lives outside the process">
+<title>Stateless services: the state lives outside the process</title>
+<rect x="0" y="0" width="1800" height="1110" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Stateless services: the state lives outside the process</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">scalability/stateless-services/ (Node.js 22, standard library). Any instance serves any request, so the balancer needs no stickiness.</text>
+<rect x="20" y="130" width="250" height="570" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Clients</text>
+<rect x="40" y="180" width="210" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="145" y="223.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Browser</text>
+<text x="145" y="247.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">cookie session=...</text>
+<text x="145" y="270.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">cv=&lt;cart version&gt;</text>
+<rect x="40" y="340" width="210" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="145" y="383.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Phone app</text>
+<text x="145" y="407.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">Bearer &lt;token&gt;</text>
+<text x="145" y="430.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">X-Cart-Version</text>
+<rect x="40" y="500" width="210" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="145" y="555" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">A bot</text>
+<text x="145" y="579" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">20 req/s from one IP</text>
+<rect x="300" y="130" width="260" height="570" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="318" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Balancer</text>
+<rect x="320" y="180" width="220" height="440" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="430" y="349" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Round robin</text>
+<text x="430" y="373" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">no stickiness</text>
+<text x="430" y="396" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /ready every 2 s</text>
+<text x="430" y="419" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">out after 2 failures</text>
+<text x="430" y="442" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">new instance in at</text>
+<text x="430" y="465" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">its first ok check</text>
+<rect x="590" y="130" width="520" height="570" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="608" y="158" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Shop instances (2 to 8, identical)</text>
+<rect x="610" y="180" width="480" height="100" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="850" y="214" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">i-1</text>
+<text x="850" y="237" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">code + env only; price cache invalidated by pub/sub</text>
+<text x="850" y="259" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">config cached 5 s; nothing that must survive a restart</text>
+<rect x="610" y="300" width="480" height="100" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="850" y="334" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">i-2</text>
+<text x="850" y="357" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">code + env only; price cache invalidated by pub/sub</text>
+<text x="850" y="379" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">config cached 5 s; nothing that must survive a restart</text>
+<rect x="610" y="420" width="480" height="100" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="850" y="454" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">i-N</text>
+<text x="850" y="477" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">code + env only; price cache invalidated by pub/sub</text>
+<text x="850" y="499" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">config cached 5 s; nothing that must survive a restart</text>
+<rect x="610" y="545" width="480" height="140" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="850" y="586.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">On SIGTERM (graceful drain)</text>
+<text x="850" y="610.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1. GET /ready answers 503, keep serving</text>
+<text x="850" y="633.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">2. after pre-stop (5 s) close the listener</text>
+<text x="850" y="656.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">3. finish in-flight requests, then exit 0</text>
+<rect x="1140" y="130" width="640" height="570" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="1158" y="158" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Shared state (outside every instance)</text>
+<rect x="1160" y="180" width="600" height="150" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1460" y="227" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Session store (Redis-like, simulated)</text>
+<text x="1460" y="251" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">sess:{id}  cart:{user} (versioned)  rl:{ip} sliding window</text>
+<text x="1460" y="274" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">4 shards on a hash ring (128 vnodes); primary + async replica</text>
+<text x="1460" y="297" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">2.98 hops per request in the load test</text>
+<rect x="1160" y="345" width="290" height="100" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1305" y="378" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Object storage</text>
+<text x="1305" y="402" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">uploads; every</text>
+<text x="1305" y="425" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">instance reads them</text>
+<rect x="1470" y="345" width="290" height="100" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1615" y="378" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Pub/sub</text>
+<text x="1615" y="402" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">cart events, price</text>
+<text x="1615" y="425" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">invalidation, deny list</text>
+<rect x="1160" y="460" width="290" height="100" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1305" y="493" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Lease + fencing</text>
+<text x="1305" y="517" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">one cron leader;</text>
+<text x="1305" y="540" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">stale tokens refused</text>
+<rect x="1470" y="460" width="290" height="100" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1615" y="493" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">config:shop</text>
+<text x="1615" y="517" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">rate limit, version;</text>
+<text x="1615" y="540" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">read by every instance</text>
+<rect x="1160" y="575" width="600" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1460" y="613" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Signed tokens (the other option)</text>
+<text x="1460" y="637" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">HS256 with a kid; any instance verifies with the keyring, no store hop;</text>
+<text x="1460" y="660" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">logout needs a deny list (store lookup or pushed by pub/sub)</text>
+<polyline points="250,240 310,240" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="320,240 305.4,246.5 305.4,233.5" fill="#646e7d"/>
+<polyline points="250,400 310,400" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="320,400 305.4,406.5 305.4,393.5" fill="#646e7d"/>
+<polyline points="250,560 310,560" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="320,560 305.4,566.5 305.4,553.5" fill="#646e7d"/>
+<polyline points="540,230 600,230" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="610,230 595.4,236.5 595.4,223.5" fill="#646e7d"/>
+<polyline points="540,350 600,350" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="610,350 595.4,356.5 595.4,343.5" fill="#646e7d"/>
+<polyline points="540,470 600,470" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="610,470 595.4,476.5 595.4,463.5" fill="#646e7d"/>
+<polyline points="1110,255 1125,255 1125,510 1110,510" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1125,255 1150,255" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1160,255 1145.4,261.5 1145.4,248.5" fill="#646e7d"/>
+<polyline points="1125,395 1150,395" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1160,395 1145.4,401.5 1145.4,388.5" fill="#646e7d"/>
+<polyline points="1125,510 1150,510" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1160,510 1145.4,516.5 1145.4,503.5" fill="#646e7d"/>
+<polyline points="1125,452 1460,452 1460,395 1460,395" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1470,395 1455.4,401.5 1455.4,388.5" fill="#646e7d"/>
+<polyline points="1125,452 1460,452 1460,510 1460,510" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1470,510 1455.4,516.5 1455.4,503.5" fill="#646e7d"/>
+<rect x="20" y="730" width="1760" height="305" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="38" y="758" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Where each piece of state went (4 instances, round robin; steps.json, step 0 against step 8)</text>
+<rect x="40" y="775" width="88" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="84" y="795" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">sessions</text>
+<text x="235" y="794" font-size="15" fill="#1f2937" xml:space="preserve">session store or signed token</text>
+<rect x="560" y="775" width="166.3" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="643.2" y="794.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">logged out 6/8 -&gt; 0/8</text>
+<rect x="910" y="775" width="49.6" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="934.8" y="795" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">cart</text>
+<text x="1105" y="794" font-size="15" fill="#1f2937" xml:space="preserve">store, versioned, read-your-writes</text>
+<rect x="1430" y="775" width="198" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1529" y="794.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">checkout items 0/8 -&gt; 8/8</text>
+<rect x="40" y="837" width="94.3" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="87.1" y="857" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">rate limit</text>
+<text x="235" y="856" font-size="15" fill="#1f2937" xml:space="preserve">sliding window in the store</text>
+<rect x="560" y="837" width="249.5" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="684.7" y="856.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">bot let through 80/100 -&gt; 20/100</text>
+<rect x="910" y="837" width="82.6" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="951.3" y="857" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">uploads</text>
+<text x="1105" y="856" font-size="15" fill="#1f2937" xml:space="preserve">object storage</text>
+<rect x="1430" y="837" width="173.2" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1516.6" y="856.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">reads failed 4/4 -&gt; 0/4</text>
+<rect x="40" y="899" width="53.3" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="66.6" y="919" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">cron</text>
+<text x="235" y="918" font-size="15" fill="#1f2937" xml:space="preserve">leader lease + fencing token</text>
+<rect x="560" y="899" width="195.5" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="657.7" y="918.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">runs for 10 ticks 40 -&gt; 10</text>
+<rect x="910" y="899" width="172.7" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="996.4" y="919" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">websocket fan-out</text>
+<text x="1105" y="918" font-size="15" fill="#1f2937" xml:space="preserve">pub/sub to every instance</text>
+<rect x="1430" y="899" width="203.9" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1532" y="918.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">notifications 0/16 -&gt; 16/16</text>
+<rect x="40" y="961" width="112.3" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="96.1" y="981" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">price cache</text>
+<text x="235" y="980" font-size="15" fill="#1f2937" xml:space="preserve">local, invalidated by pub/sub</text>
+<rect x="560" y="961" width="171.7" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="645.8" y="980.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">stale prices 3/4 -&gt; 0/4</text>
+<rect x="910" y="961" width="67.7" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="943.9" y="981" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">config</text>
+<text x="1105" y="980" font-size="15" fill="#1f2937" xml:space="preserve">config:shop key in the store</text>
+<rect x="1430" y="961" width="181.7" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1520.9" y="980.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">on old config 4/4 -&gt; 0/4</text>
+<rect x="20" y="1046" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1076" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1059" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">client</text>
+<rect x="261.9" y="1059" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="303.9" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">balancer</text>
+<rect x="412.2" y="1059" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="454.2" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">stateless instance</text>
+<rect x="646.6" y="1059" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="688.6" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">shared state</text>
+<rect x="831.2" y="1059" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="873.2" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">token option</text>
+<rect x="1016.2" y="1059" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1058.2" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">was in the process</text>
+<rect x="1255.6" y="1059" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1297.6" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">measured fix</text>
+<polyline points="1445.3,1070 1481.3,1070" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1491.3,1070 1476.7,1076.5 1476.7,1063.5" fill="#646e7d"/>
+<text x="1503.3" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">request</text>
+</svg>

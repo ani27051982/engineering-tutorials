@@ -17,6 +17,7 @@ on:
       - "system-design/databases/cap-consistency-levels/**"
       - "system-design/architectures/multi-region-active-active/**"
       - "system-design/messaging/exactly-once/**"
+      - "system-design/scalability/partitioning-rebalancing/**"
   pull_request:
     paths:
       - "dsa/rust/**"
@@ -32,6 +33,7 @@ on:
       - "system-design/databases/cap-consistency-levels/**"
       - "system-design/architectures/multi-region-active-active/**"
       - "system-design/messaging/exactly-once/**"
+      - "system-design/scalability/partitioning-rebalancing/**"
   workflow_dispatch:
 
 permissions:
@@ -55,6 +57,7 @@ jobs:
           - system-design/databases/cap-consistency-levels
           - system-design/architectures/multi-region-active-active
           - system-design/messaging/exactly-once
+          - system-design/scalability/partitioning-rebalancing
     defaults:
       run:
         working-directory: ${{ matrix.project }}

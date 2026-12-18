@@ -1,0 +1,101 @@
+{
+  "load_split": {
+    "events": [
+      {
+        "at": "user:000005",
+        "event": "load split",
+        "load_above": 600,
+        "load_below": 600,
+        "range": 1,
+        "upper_half_to_node": 1
+      }
+    ],
+    "hot_keys": [
+      "user:000000",
+      "user:000009"
+    ],
+    "max_load_per_window": 1000,
+    "node_loads_after": [
+      600,
+      600
+    ],
+    "node_loads_before": [
+      1200,
+      0
+    ],
+    "requests": 1200
+  },
+  "merge": {
+    "keys_left": 20,
+    "merges": 6,
+    "ranges_after": 1,
+    "ranges_before": 7
+  },
+  "node_changes": {
+    "keys": 4000,
+    "keys_per_node_after_add": [
+      800,
+      800,
+      800,
+      800,
+      800
+    ],
+    "keys_per_node_after_remove": [
+      1000,
+      1000,
+      0,
+      1000,
+      1000
+    ],
+    "keys_per_node_before": [
+      1000,
+      1000,
+      1050,
+      950,
+      0
+    ],
+    "node_2_removed_keys_moved": 800,
+    "node_4_added_keys_moved": 800,
+    "ranges": 79
+  },
+  "single_hot_key": {
+    "events": [
+      {
+        "event": "hot key",
+        "key": "user:000007",
+        "range": 1,
+        "share_pct": 67
+      }
+    ],
+    "ranges_after": 1
+  },
+  "size_splits": {
+    "keys": 10000,
+    "max_keys": 2500,
+    "random_order": {
+      "inserts_into_last_range_pct": 49.41,
+      "keys_per_range": [
+        1280,
+        1293,
+        2484,
+        1250,
+        1252,
+        2441
+      ],
+      "ranges": 6
+    },
+    "sequential": {
+      "inserts_into_last_range_pct": 100.0,
+      "keys_per_range": [
+        1250,
+        1250,
+        1250,
+        1250,
+        1250,
+        1250,
+        2500
+      ],
+      "ranges": 7
+    }
+  }
+}

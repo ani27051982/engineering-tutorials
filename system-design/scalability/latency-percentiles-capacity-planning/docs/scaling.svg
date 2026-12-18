@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1270" viewBox="0 0 1800 1270" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Capacity planning: stall, knee, USL, plan, shards, alerts">
+<title>Capacity planning: stall, knee, USL, plan, shards, alerts</title>
+<rect x="0" y="0" width="1800" height="1270" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Capacity planning: stall, knee, USL, plan, shards, alerts</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">scalability/latency-percentiles-capacity-planning/ (Python 3.12). Numbers from load_simulation, queueing, capacity_plan and aggregation golden files.</text>
+<rect x="20" y="140" width="1760" height="320" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">1. Load test on a virtual clock: 1,000/s for 30 s, 4 workers, service 1 ms + Exp(1 ms) (about 2,000/s at 100%), 2,000 ms at t = 10 s</text>
+<text x="40" y="200" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">how latency was measured</text>
+<text x="520" y="200" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">p99 whole run</text>
+<text x="680" y="200" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">stall window</text>
+<text x="830" y="200" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">calm window</text>
+<text x="980" y="200" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">errors (over 1 s)</text>
+<text x="1180" y="200" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">p99 whole run, log scale</text>
+<text x="40" y="236" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">closed loop, waits (coordinated omission)</text>
+<text x="520" y="236" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">5.86 ms</text>
+<text x="680" y="236" font-size="15" fill="#1f2937" xml:space="preserve">6.18 ms</text>
+<text x="830" y="236" font-size="15" fill="#1f2937" xml:space="preserve">5.79 ms</text>
+<text x="980" y="236" font-size="15" fill="#1f2937" xml:space="preserve">10 (0.04%)</text>
+<polyline points="1180,232 1740,232" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1303.6" cy="232" r="8" fill="#dc2626"/>
+<text x="40" y="282" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">closed loop + expected-interval correction</text>
+<text x="520" y="282" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">1,712 ms</text>
+<text x="680" y="282" font-size="15" fill="#1f2937" xml:space="preserve">1,909 ms</text>
+<text x="830" y="282" font-size="15" fill="#1f2937" xml:space="preserve">5.79 ms</text>
+<text x="980" y="282" font-size="15" fill="#1f2937" xml:space="preserve">10 (0.04%)</text>
+<polyline points="1180,278 1740,278" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1700.8" cy="278" r="8" fill="#059669"/>
+<text x="40" y="328" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">closed loop, from intended start</text>
+<text x="520" y="328" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">1,843 ms</text>
+<text x="680" y="328" font-size="15" fill="#1f2937" xml:space="preserve">1,958 ms</text>
+<text x="830" y="328" font-size="15" fill="#1f2937" xml:space="preserve">5.60 ms</text>
+<text x="980" y="328" font-size="15" fill="#1f2937" xml:space="preserve">1,975 (6.58%)</text>
+<polyline points="1180,324 1740,324" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1705.9" cy="324" r="8" fill="#059669"/>
+<text x="40" y="374" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">open loop, Poisson arrivals</text>
+<text x="520" y="374" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">1,827 ms</text>
+<text x="680" y="374" font-size="15" fill="#1f2937" xml:space="preserve">1,925 ms</text>
+<text x="830" y="374" font-size="15" fill="#1f2937" xml:space="preserve">5.98 ms</text>
+<text x="980" y="374" font-size="15" fill="#1f2937" xml:space="preserve">2,036 (6.77%)</text>
+<polyline points="1180,370 1740,370" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1705.3" cy="370" r="8" fill="#059669"/>
+<text x="1180" y="416.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">1 ms</text>
+<text x="1341.1" y="416.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 ms</text>
+<text x="1502.1" y="416.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">100 ms</text>
+<text x="1663.2" y="416.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">1 s</text>
+<text x="40" y="423" font-size="14" fill="#4b5563" xml:space="preserve">Service views of the honest run: merged 1,843 ms, exact 1,850 ms, stall window 1,958 ms, calm window 5.6 ms.</text>
+<rect x="20" y="500" width="870" height="400" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="528" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. The knee: p99 / service time against utilisation</text>
+<polyline points="90,830 590,830" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="90,830 90,570" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="90,806.1 201.1,800.1 312.2,790.1 367.8,782.1 423.3,770.1 478.9,750.2 534.4,710.3 590,590.5" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="90,818 201.1,817.9 312.2,817.6 367.8,817.2 423.3,816.6 478.9,815.2 534.4,811.6 590,797.8" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="90" cy="806.1" r="6" fill="#d97706"/>
+<circle cx="201.1" cy="800.4" r="6" fill="#d97706"/>
+<circle cx="312.2" cy="788.1" r="6" fill="#d97706"/>
+<circle cx="423.3" cy="768.7" r="6" fill="#d97706"/>
+<circle cx="534.4" cy="719.6" r="6" fill="#d97706"/>
+<circle cx="590" cy="570" r="6" fill="#d97706"/>
+<circle cx="90" cy="818.1" r="6" fill="#d97706"/>
+<circle cx="201.1" cy="817.9" r="6" fill="#d97706"/>
+<circle cx="312.2" cy="817.5" r="6" fill="#d97706"/>
+<circle cx="423.3" cy="816.3" r="6" fill="#d97706"/>
+<circle cx="534.4" cy="813.1" r="6" fill="#d97706"/>
+<circle cx="590" cy="804.1" r="6" fill="#d97706"/>
+<text x="90" y="848.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">50%</text>
+<text x="201.1" y="848.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">60%</text>
+<text x="312.2" y="848.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">70%</text>
+<text x="423.3" y="848.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">80%</text>
+<text x="534.4" y="848.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">90%</text>
+<text x="82" y="834" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">0x</text>
+<text x="82" y="704" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">50x</text>
+<text x="82" y="574" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">100x</text>
+<text x="600" y="593.8" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">M/M/1</text>
+<text x="600" y="800.8" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">M/M/8</text>
+<text x="660" y="573" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">M/M/1 p99: 18x service at</text>
+<text x="660" y="593" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">75%, 46x at 90%.</text>
+<text x="660" y="613" font-size="14" fill="#4b5563" xml:space="preserve">Dots: simulation of the same</text>
+<text x="660" y="633" font-size="14" fill="#4b5563" xml:space="preserve">queue.</text>
+<text x="660" y="653" font-size="14" fill="#4b5563" xml:space="preserve">One more % of load at 90%</text>
+<text x="660" y="673" font-size="14" fill="#4b5563" xml:space="preserve">adds 1.1x the service time to</text>
+<text x="660" y="693" font-size="14" fill="#4b5563" xml:space="preserve">the mean; at 75% it adds</text>
+<text x="660" y="713" font-size="14" fill="#4b5563" xml:space="preserve">0.17x.</text>
+<text x="660" y="733" font-size="14" fill="#4b5563" xml:space="preserve">Pooling: with 8 workers the</text>
+<text x="660" y="753" font-size="14" fill="#4b5563" xml:space="preserve">same p99 holds to 94%.</text>
+<rect x="910" y="500" width="870" height="400" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="528" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. USL fitted to a load test (throughput against concurrency)</text>
+<polyline points="990,830 1460,830" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="990,830 990,570" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="997.3,805.3 1004.7,780.8 1019.4,734.6 1048.8,661.4 1078.1,619.4 1107.5,603 1166.2,610.9 1225,635.6 1342.5,681.4 1460,712.6" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="997.3" cy="805.3" r="7" fill="#d97706"/>
+<circle cx="1004.7" cy="781.7" r="7" fill="#d97706"/>
+<circle cx="1019.4" cy="735" r="7" fill="#d97706"/>
+<circle cx="1048.8" cy="655.3" r="7" fill="#d97706"/>
+<circle cx="1078.1" cy="605.9" r="7" fill="#d97706"/>
+<circle cx="1107.5" cy="604.3" r="7" fill="#d97706"/>
+<circle cx="1166.2" cy="618.9" r="7" fill="#d97706"/>
+<circle cx="1225" cy="634" r="7" fill="#d97706"/>
+<circle cx="1342.5" cy="659.8" r="7" fill="#dc2626"/>
+<circle cx="1460" cy="678.6" r="7" fill="#dc2626"/>
+<text x="997.3" y="848.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">1</text>
+<text x="1107.5" y="848.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">16</text>
+<text x="1225" y="848.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">32</text>
+<text x="1342.5" y="848.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">48</text>
+<text x="1460" y="848.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">64</text>
+<text x="982" y="834" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">0/s</text>
+<text x="982" y="725.7" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">1,000/s</text>
+<text x="982" y="617.3" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">2,000/s</text>
+<text x="1490" y="573" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Peak predicted at N=18 (2,110/s);</text>
+<text x="1490" y="593" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">measured best N=16 (2,083/s).</text>
+<text x="1490" y="613" font-size="14" fill="#4b5563" xml:space="preserve">Fit error up to 6% on the amber points</text>
+<text x="1490" y="633" font-size="14" fill="#4b5563" xml:space="preserve">(N up to 32). Red points were not</text>
+<text x="1490" y="653" font-size="14" fill="#4b5563" xml:space="preserve">fitted: extrapolating past the tested</text>
+<text x="1490" y="673" font-size="14" fill="#4b5563" xml:space="preserve">range is a guess.</text>
+<text x="1490" y="693" font-size="14" fill="#4b5563" xml:space="preserve">Beyond the peak, more threads lower</text>
+<text x="1490" y="713" font-size="14" fill="#4b5563" xml:space="preserve">throughput: cap concurrency there.</text>
+<rect x="20" y="920" width="1160" height="270" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="948" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">4. Capacity plan: forecast to instances (M/M/c sized to the p99 SLO)</text>
+<rect x="40" y="970" width="172" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="126" y="1009.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">20,000/s</text>
+<text x="126" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">today</text>
+<rect x="234" y="970" width="172" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="320" y="1009.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">35,917/s</text>
+<text x="320" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">+5%/month x 12</text>
+<polyline points="216,1015 224,1015" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="234,1015 219.4,1021.5 219.4,1008.5" fill="#646e7d"/>
+<rect x="428" y="970" width="172" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="514" y="1009.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">44,896/s</text>
+<text x="514" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">x 1.25 safety</text>
+<polyline points="410,1015 418,1015" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="428,1015 413.4,1021.5 413.4,1008.5" fill="#646e7d"/>
+<rect x="622" y="970" width="172" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="708" y="1009.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">22,448/s</text>
+<text x="708" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">3 regions, one down</text>
+<polyline points="604,1015 612,1015" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="622,1015 607.4,1021.5 607.4,1008.5" fill="#646e7d"/>
+<rect x="816" y="970" width="172" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="902" y="1009.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">150 + 1</text>
+<text x="902" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">/ 150 per instance</text>
+<polyline points="798,1015 806,1015" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="816,1015 801.4,1021.5 801.4,1008.5" fill="#646e7d"/>
+<rect x="1010" y="970" width="172" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1096" y="1009.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">453 total</text>
+<text x="1096" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">x 3 regions</text>
+<polyline points="992,1015 1000,1015" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1010,1015 995.4,1021.5 995.4,1008.5" fill="#646e7d"/>
+<text x="40" y="1094" font-size="15" fill="#1f2937" xml:space="preserve">Per instance: 4 workers x 20 ms = 200/s at 100%, but p99 under 120 ms only up to 75% (150/s).</text>
+<text x="40" y="1118" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">Normal peak: 50% busy, p99 95 ms. Region and one instance down: 75%, p99 120 ms.</text>
+<text x="40" y="1142" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">Naive plan (peak / 100% throughput): 225 instances, 99.8% busy, p99 10 s.</text>
+<rect x="1200" y="920" width="580" height="270" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1218" y="948" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">5. Hottest shard and burn-rate alerts</text>
+<text x="1220" y="973" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">shard utilisation, before / after rebalancing</text>
+<rect x="1230" y="1034.8" width="22" height="55.2" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.3"/>
+<rect x="1256" y="1034.8" width="22" height="55.2" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="1254" y="1106.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="1296" y="1042.2" width="22" height="47.8" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.3"/>
+<rect x="1322" y="1034.5" width="22" height="55.5" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="1320" y="1106.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="1362" y="1030.4" width="22" height="59.6" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.3"/>
+<rect x="1388" y="1030.4" width="22" height="59.6" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="1386" y="1106.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="1428" y="1049.5" width="22" height="40.5" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.3"/>
+<rect x="1454" y="1035.3" width="22" height="54.7" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="1452" y="1106.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="1494" y="997.8" width="22" height="92.2" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.3"/>
+<rect x="1520" y="1020.2" width="22" height="69.8" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="1518" y="1106.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="1560" y="1043" width="22" height="47" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.3"/>
+<rect x="1586" y="1034.8" width="22" height="55.2" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="1584" y="1106.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">5</text>
+<rect x="1626" y="1012.7" width="22" height="77.3" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.3"/>
+<rect x="1652" y="1020.4" width="22" height="69.6" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="1650" y="1106.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="1692" y="1029.6" width="22" height="60.4" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.3"/>
+<rect x="1718" y="1029.6" width="22" height="60.4" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="1716" y="1106.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">7</text>
+<polyline points="1225,1020 1760,1020" fill="none" stroke="#cbd0d8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="1762" y="1021" font-size="11" fill="#4b5563" text-anchor="end" xml:space="preserve">70%</text>
+<text x="1220" y="1131" font-size="13" fill="#4b5563" xml:space="preserve">Global p99 20.1 to 10.2 ms after moving 6% of the load.</text>
+<text x="1220" y="1150" font-size="13" fill="#1f2937" xml:space="preserve">SLO 99.9%: multi-window pages a fast burn after 2 min, tickets a slow burn after</text>
+<text x="1220" y="1169" font-size="13" fill="#1f2937" xml:space="preserve">723 min; 0.1% over 5 min: 8 noise alerts.</text>
+<rect x="20" y="1206" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1236" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1219" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">meets the SLO or fixed</text>
+<rect x="418.4" y="1219" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="460.4" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">measured or simulated</text>
+<rect x="699.1" y="1219" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="741.1" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">wrong or overloaded</text>
+<rect x="957.6" y="1219" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="999.6" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">model</text>
+<rect x="1085.7" y="1219" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1127.7" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">load test</text>
+</svg>

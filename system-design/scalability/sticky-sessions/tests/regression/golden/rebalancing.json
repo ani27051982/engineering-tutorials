@@ -1,0 +1,48 @@
+{
+  "remove_b2": {
+    "mod_n_moved_pct": 75,
+    "ring_moved_pct": 23.3,
+    "ring_users_on_b2_pct": 23.3
+  },
+  "rows": [
+    {
+      "method": "source-ip",
+      "existing_users_moved_pct": 47.6,
+      "theory_pct": 80,
+      "new_node_share_of_existing_pct": 11.5,
+      "new_node_share_of_new_users_pct": 12.3,
+      "lost_without_migration": 4755,
+      "transfers_with_migration": 4755,
+      "nat_big_before": "b4",
+      "nat_big_after": "b4"
+    },
+    {
+      "method": "session-hash",
+      "existing_users_moved_pct": 79.8,
+      "theory_pct": 80,
+      "new_node_share_of_existing_pct": 20.2,
+      "new_node_share_of_new_users_pct": 19.2,
+      "lost_without_migration": 7978,
+      "transfers_with_migration": 7978
+    },
+    {
+      "method": "consistent-hash",
+      "existing_users_moved_pct": 17.1,
+      "theory_pct": 20,
+      "new_node_share_of_existing_pct": 17.1,
+      "new_node_share_of_new_users_pct": 16.9,
+      "lost_without_migration": 1708,
+      "transfers_with_migration": 1708
+    },
+    {
+      "method": "cookie",
+      "existing_users_moved_pct": 0,
+      "theory_pct": 0,
+      "new_node_share_of_existing_pct": 0,
+      "new_node_share_of_new_users_pct": 20,
+      "lost_without_migration": 0,
+      "transfers_with_migration": 0
+    }
+  ],
+  "setup": "10,000 existing users with a cart on b1-b4, then b5 joins; 2,000 new users arrive after it"
+}

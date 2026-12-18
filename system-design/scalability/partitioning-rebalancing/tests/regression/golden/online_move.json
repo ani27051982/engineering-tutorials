@@ -1,0 +1,128 @@
+{
+  "fenced": {
+    "acknowledged_write_lost": false,
+    "after": {
+      "epoch": 2,
+      "replicas": [
+        "n1",
+        "n4"
+      ]
+    },
+    "before": {
+      "epoch": 1,
+      "replicas": [
+        "n3",
+        "n4"
+      ]
+    },
+    "fenced": true,
+    "key": "order:007",
+    "migration": {
+      "bytes_copied": 1000,
+      "keys_copied": 10,
+      "log_entries_replayed": 1,
+      "write_freeze_ms": 2
+    },
+    "partition": 2,
+    "requests": [
+      {
+        "action": "PUT order:007 = v2 at n3",
+        "reply": "200 OK (version 41)",
+        "t_ms": 1010,
+        "who": "client A (table epoch current)"
+      },
+      {
+        "action": "PUT order:007 = v3 at n3",
+        "reply": "503 TRY_AGAIN (partition frozen for a move)",
+        "t_ms": 1060,
+        "who": "client A"
+      },
+      {
+        "action": "GET order:007 at n3",
+        "reply": "200 FOUND \"v2\" (version 41)",
+        "t_ms": 1060,
+        "who": "client A"
+      },
+      {
+        "action": "PUT order:007 = v4 at n3",
+        "reply": "421 MOVED (leader n1, epoch 2)",
+        "t_ms": 1062,
+        "who": "client B (old table)"
+      },
+      {
+        "action": "PUT order:007 = v4 at n1",
+        "reply": "200 OK (version 42)",
+        "t_ms": 1062,
+        "who": "client B (after MOVED)"
+      }
+    ],
+    "trace": [
+      "t=1000 ms migration 1: move partition 2 n3 -> n1 (node added); leader n3 starts a migration log",
+      "t=1050 ms migration 1: snapshot copied (10 keys, 1000 bytes); catching up from the log",
+      "t=1060 ms migration 1: log drained; leader n3 freezes writes to partition 2",
+      "t=1062 ms migration 1: flip: partition 2 -> replicas [n1, n4], leader n1, epoch 2 (log entries replayed: 1, writes frozen 2 ms)"
+    ],
+    "value_after_every_node_refreshed": "v4",
+    "value_on_the_leader_after_flip": "v4"
+  },
+  "unfenced_bug": {
+    "acknowledged_write_lost": true,
+    "after": {
+      "epoch": 2,
+      "replicas": [
+        "n1",
+        "n4"
+      ]
+    },
+    "before": {
+      "epoch": 1,
+      "replicas": [
+        "n3",
+        "n4"
+      ]
+    },
+    "fenced": false,
+    "key": "order:007",
+    "migration": {
+      "bytes_copied": 1000,
+      "keys_copied": 10,
+      "log_entries_replayed": 2,
+      "write_freeze_ms": 0
+    },
+    "partition": 2,
+    "requests": [
+      {
+        "action": "PUT order:007 = v2 at n3",
+        "reply": "200 OK (version 41)",
+        "t_ms": 1010,
+        "who": "client A (table epoch current)"
+      },
+      {
+        "action": "PUT order:007 = v3 at n3",
+        "reply": "200 OK (version 42)",
+        "t_ms": 1060,
+        "who": "client A"
+      },
+      {
+        "action": "GET order:007 at n3",
+        "reply": "200 FOUND \"v3\" (version 42)",
+        "t_ms": 1060,
+        "who": "client A"
+      },
+      {
+        "action": "PUT order:007 = v4 at n3",
+        "reply": "200 OK (version 43)",
+        "t_ms": 1062,
+        "who": "client B (old table)"
+      }
+    ],
+    "trace": [
+      "t=1000 ms migration 1: move partition 2 n3 -> n1 (node added); leader n3 starts a migration log",
+      "t=1050 ms migration 1: snapshot copied (10 keys, 1000 bytes); catching up from the log",
+      "t=1060 ms migration 1: log drained; NO freeze (unfenced)",
+      "t=1062 ms migration 1: flip: partition 2 -> replicas [n1, n4], leader n1, epoch 2 (log entries replayed: 2, writes frozen 0 ms)"
+    ],
+    "value_after_every_node_refreshed": "v3",
+    "value_on_the_leader_after_flip": "v3"
+  }
+}

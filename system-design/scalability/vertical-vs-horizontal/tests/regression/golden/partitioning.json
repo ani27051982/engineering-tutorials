@@ -1,0 +1,66 @@
+{
+  "hot_product": {
+    "flash_sale_busiest_over_mean": 2.284,
+    "flash_sale_order_share": 0.3,
+    "normal_day_busiest_over_mean": 1.145,
+    "normal_day_traffic_share": 0.0409,
+    "stock_split_in_5_buckets_busiest_over_mean": 1.101
+  },
+  "keys": 100000,
+  "rebalance_4_to_5": [
+    {
+      "ideal_share": 0.2,
+      "max_over_mean_after": 1.01,
+      "moved_gb_at_100m_products": 152.1,
+      "moved_share": 0.7972,
+      "new_node_share": 0.1986,
+      "scheme": "hash mod N"
+    },
+    {
+      "ideal_share": 0.2,
+      "max_over_mean_after": 2.037,
+      "moved_gb_at_100m_products": 17.2,
+      "moved_share": 0.0903,
+      "new_node_share": 0.0903,
+      "scheme": "consistent hashing, 1 point per node"
+    },
+    {
+      "ideal_share": 0.2,
+      "max_over_mean_after": 1.135,
+      "moved_gb_at_100m_products": 43.3,
+      "moved_share": 0.227,
+      "new_node_share": 0.227,
+      "scheme": "consistent hashing, 16 points per node"
+    },
+    {
+      "ideal_share": 0.2,
+      "max_over_mean_after": 1.062,
+      "moved_gb_at_100m_products": 38.7,
+      "moved_share": 0.2028,
+      "new_node_share": 0.2028,
+      "scheme": "consistent hashing, 128 points per node"
+    },
+    {
+      "ideal_share": 0.2,
+      "max_over_mean_after": 1.015,
+      "moved_gb_at_100m_products": 37.8,
+      "moved_share": 0.1981,
+      "new_node_share": 0.1981,
+      "scheme": "1,024 fixed slots"
+    }
+  ],
+  "slots_moved": 204,
+  "slots_moved_from": {
+    "node-0": 51,
+    "node-1": 51,
+    "node-2": 51,
+    "node-3": 51
+  },
+  "slots_owned_after": {
+    "node-0": 205,
+    "node-1": 205,
+    "node-2": 205,
+    "node-3": 205,
+    "node-4": 204
+  }
+}

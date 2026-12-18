@@ -1,0 +1,211 @@
+{
+  "lifo_config": "1 worker, queue 10, adaptive LIFO with a 100 ms interval, no queue timeouts",
+  "lifo_steps": [
+    {
+      "at_ms": 0,
+      "action": "arrive a (normal, cost 1)",
+      "decision": "admitted",
+      "busy": 1,
+      "queue": {},
+      "standing_queue": false
+    },
+    {
+      "at_ms": 10,
+      "action": "arrive b (normal, cost 1)",
+      "decision": "queued",
+      "busy": 1,
+      "queue": {
+        "normal": 1
+      },
+      "standing_queue": false
+    },
+    {
+      "at_ms": 20,
+      "action": "arrive c (normal, cost 1)",
+      "decision": "queued",
+      "busy": 1,
+      "queue": {
+        "normal": 2
+      },
+      "standing_queue": false
+    },
+    {
+      "at_ms": 30,
+      "action": "arrive d (normal, cost 1)",
+      "decision": "queued",
+      "busy": 1,
+      "queue": {
+        "normal": 3
+      },
+      "standing_queue": false
+    },
+    {
+      "at_ms": 50,
+      "action": "finish a",
+      "decision": "released",
+      "started": "b",
+      "busy": 1,
+      "queue": {
+        "normal": 2
+      },
+      "standing_queue": false
+    },
+    {
+      "at_ms": 60,
+      "action": "arrive e (normal, cost 1)",
+      "decision": "queued",
+      "busy": 1,
+      "queue": {
+        "normal": 3
+      },
+      "standing_queue": false
+    },
+    {
+      "at_ms": 150,
+      "action": "finish b",
+      "decision": "released",
+      "started": "e",
+      "busy": 1,
+      "queue": {
+        "normal": 2
+      },
+      "standing_queue": true
+    },
+    {
+      "at_ms": 170,
+      "action": "finish e",
+      "decision": "released",
+      "started": "d",
+      "busy": 1,
+      "queue": {
+        "normal": 1
+      },
+      "standing_queue": true
+    }
+  ],
+  "priority_config": "2 workers, queue 3 (capacity 5), class limits critical 100% / normal 90% / background 60% / retry 50%, deadlines with cost unit 10 ms, CoDel target 50ms interval 500ms",
+  "priority_steps": [
+    {
+      "at_ms": 0,
+      "action": "arrive checkout-1 (critical, cost 2)",
+      "decision": "admitted",
+      "busy": 1,
+      "queue": {},
+      "standing_queue": false
+    },
+    {
+      "at_ms": 0,
+      "action": "arrive browse-1 (normal, cost 1)",
+      "decision": "admitted",
+      "busy": 2,
+      "queue": {},
+      "standing_queue": false
+    },
+    {
+      "at_ms": 1,
+      "action": "arrive prefetch-1 (background, cost 1)",
+      "decision": "queued",
+      "busy": 2,
+      "queue": {
+        "background": 1
+      },
+      "standing_queue": false
+    },
+    {
+      "at_ms": 2,
+      "action": "arrive browse-retry-1 (retry, cost 1)",
+      "decision": "rejected",
+      "reason": "class_budget",
+      "busy": 2,
+      "queue": {
+        "background": 1
+      },
+      "standing_queue": false
+    },
+    {
+      "at_ms": 3,
+      "action": "arrive browse-2 (normal, cost 1)",
+      "decision": "queued",
+      "busy": 2,
+      "queue": {
+        "background": 1,
+        "normal": 1
+      },
+      "standing_queue": false
+    },
+    {
+      "at_ms": 4,
+      "action": "arrive search-1 (normal, cost 6)",
+      "decision": "rejected",
+      "reason": "class_budget",
+      "busy": 2,
+      "queue": {
+        "background": 1,
+        "normal": 1
+      },
+      "standing_queue": false
+    },
+    {
+      "at_ms": 5,
+      "action": "arrive checkout-2 (critical, cost 2)",
+      "decision": "queued",
+      "busy": 2,
+      "queue": {
+        "background": 1,
+        "critical": 1,
+        "normal": 1
+      },
+      "standing_queue": false
+    },
+    {
+      "at_ms": 6,
+      "action": "arrive checkout-3 (critical, cost 2)",
+      "decision": "queued",
+      "dropped": [
+        "prefetch-1 (evicted)"
+      ],
+      "busy": 2,
+      "queue": {
+        "critical": 2,
+        "normal": 1
+      },
+      "standing_queue": false
+    },
+    {
+      "at_ms": 20,
+      "action": "finish checkout-1",
+      "decision": "released",
+      "started": "checkout-2",
+      "busy": 2,
+      "queue": {
+        "critical": 1,
+        "normal": 1
+      },
+      "standing_queue": false
+    },
+    {
+      "at_ms": 21,
+      "action": "arrive checkout-4 (critical, cost 2, deadline 30 ms)",
+      "decision": "rejected",
+      "reason": "deadline",
+      "busy": 2,
+      "queue": {
+        "critical": 1,
+        "normal": 1
+      },
+      "standing_queue": false
+    },
+    {
+      "at_ms": 600,
+      "action": "finish browse-1",
+      "decision": "released",
+      "dropped": [
+        "checkout-3 (queue_timeout)",
+        "browse-2 (queue_timeout)"
+      ],
+      "busy": 1,
+      "queue": {},
+      "standing_queue": false
+    }
+  ]
+}

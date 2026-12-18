@@ -1,0 +1,228 @@
+{
+  "alerting": {
+    "background_error_ratio": 0.0002,
+    "days": 11,
+    "policies": [
+      {
+        "alert_episodes": 11,
+        "incidents": [
+          {
+            "any_alert_after_end_min": 4,
+            "budget_spent": 0.1042,
+            "first_alert_after_min": 0,
+            "first_alert_severity": "page",
+            "incident": "fast burn: 30% errors for 15 min",
+            "page_still_firing_after_end_min": 4,
+            "paged_after_min": 0
+          },
+          {
+            "any_alert_after_end_min": 4,
+            "budget_spent": 0.25,
+            "first_alert_after_min": 0,
+            "first_alert_severity": "page",
+            "incident": "slow burn: 0.5% errors for 36 h",
+            "page_still_firing_after_end_min": 4,
+            "paged_after_min": 0
+          },
+          {
+            "any_alert_after_end_min": 4,
+            "budget_spent": 0.0093,
+            "first_alert_after_min": 0,
+            "first_alert_severity": "page",
+            "incident": "blip: 10% errors for 4 min",
+            "page_still_firing_after_end_min": 4,
+            "paged_after_min": 0
+          }
+        ],
+        "noise_episodes": 8,
+        "pages": 11,
+        "policy": "error ratio above 0.1% over 5 min"
+      },
+      {
+        "alert_episodes": 1,
+        "incidents": [
+          {
+            "any_alert_after_end_min": 57,
+            "budget_spent": 0.1042,
+            "first_alert_after_min": 2,
+            "first_alert_severity": "page",
+            "incident": "fast burn: 30% errors for 15 min",
+            "page_still_firing_after_end_min": 57,
+            "paged_after_min": 2
+          },
+          {
+            "any_alert_after_end_min": null,
+            "budget_spent": 0.25,
+            "first_alert_after_min": null,
+            "first_alert_severity": null,
+            "incident": "slow burn: 0.5% errors for 36 h",
+            "page_still_firing_after_end_min": null,
+            "paged_after_min": null
+          },
+          {
+            "any_alert_after_end_min": null,
+            "budget_spent": 0.0093,
+            "first_alert_after_min": null,
+            "first_alert_severity": null,
+            "incident": "blip: 10% errors for 4 min",
+            "page_still_firing_after_end_min": null,
+            "paged_after_min": null
+          }
+        ],
+        "noise_episodes": 0,
+        "pages": 1,
+        "policy": "burn rate 14.4 over 1 hour only"
+      },
+      {
+        "alert_episodes": 2,
+        "incidents": [
+          {
+            "any_alert_after_end_min": 359,
+            "budget_spent": 0.1042,
+            "first_alert_after_min": 2,
+            "first_alert_severity": "page",
+            "incident": "fast burn: 30% errors for 15 min",
+            "page_still_firing_after_end_min": 29,
+            "paged_after_min": 2
+          },
+          {
+            "any_alert_after_end_min": 295,
+            "budget_spent": 0.25,
+            "first_alert_after_min": 723,
+            "first_alert_severity": "ticket",
+            "incident": "slow burn: 0.5% errors for 36 h",
+            "page_still_firing_after_end_min": null,
+            "paged_after_min": null
+          },
+          {
+            "any_alert_after_end_min": null,
+            "budget_spent": 0.0093,
+            "first_alert_after_min": null,
+            "first_alert_severity": null,
+            "incident": "blip: 10% errors for 4 min",
+            "page_still_firing_after_end_min": null,
+            "paged_after_min": null
+          }
+        ],
+        "noise_episodes": 0,
+        "pages": 1,
+        "policy": "multi-window, multi-burn-rate"
+      }
+    ],
+    "requests_per_min": 1000,
+    "rules": [
+      {
+        "burn_rate": 14.4,
+        "long_window_min": 60,
+        "severity": "page",
+        "short_window_min": 5
+      },
+      {
+        "burn_rate": 6.0,
+        "long_window_min": 360,
+        "severity": "page",
+        "short_window_min": 30
+      },
+      {
+        "burn_rate": 1.0,
+        "long_window_min": 4320,
+        "severity": "ticket",
+        "short_window_min": 360
+      }
+    ],
+    "slo": 0.999
+  },
+  "burn_rates": [
+    {
+      "budget_gone_in_days": 30.0,
+      "burn_rate": 1.0,
+      "error_ratio": 0.001
+    },
+    {
+      "budget_gone_in_days": 6.0,
+      "burn_rate": 5.0,
+      "error_ratio": 0.005
+    },
+    {
+      "budget_gone_in_days": 2.0833,
+      "burn_rate": 14.4,
+      "error_ratio": 0.0144
+    },
+    {
+      "budget_gone_in_days": 0.3,
+      "burn_rate": 100.0,
+      "error_ratio": 0.1
+    },
+    {
+      "budget_gone_in_days": 0.03,
+      "burn_rate": 1000.0,
+      "error_ratio": 1.0
+    }
+  ],
+  "error_budget": {
+    "bad_requests": 43200.0,
+    "bad_share": 0.001,
+    "days": 30,
+    "full_outage_minutes": 43.2,
+    "slo": 0.999
+  },
+  "plan": {
+    "design_peak_qps": 44896.4082,
+    "forecast_peak_qps": 35917.1265,
+    "inputs": {
+      "current_peak_qps": 20000,
+      "load_test_headroom": 0.8,
+      "load_test_max_per_instance": null,
+      "mean_service_ms": 20.0,
+      "monthly_growth": 0.05,
+      "months": 12,
+      "regions": 3,
+      "safety_factor": 1.25,
+      "slo_latency_ms": 120.0,
+      "slo_quantile": 0.99,
+      "spare_instances": 1,
+      "survive_region_loss": true,
+      "workers_per_instance": 4
+    },
+    "instances_per_region": 151,
+    "instances_total": 453,
+    "naive_plan": {
+      "instances_total": 225,
+      "p_latency_ms": 10011.3443,
+      "per_instance_qps": 199.5396,
+      "utilisation": 0.9977,
+      "why_wrong": "sized at 100% utilisation, one region, no spare"
+    },
+    "normal_peak": {
+      "p_latency_ms": 95.1627,
+      "per_instance_qps": 99.1091,
+      "utilisation": 0.4955
+    },
+    "per_instance": {
+      "capacity": 149.9041,
+      "limited_by": "latency SLO (M/M/c)",
+      "max_utilisation_for_slo": 0.7495,
+      "slo_limited_rate": 149.9041,
+      "throughput_at_100_percent": 200.0
+    },
+    "per_region_qps": 14965.4694,
+    "per_region_qps_in_failover": 22448.2041,
+    "region_down_and_one_instance_down": {
+      "p_latency_ms": 119.6748,
+      "per_instance_qps": 149.6547,
+      "utilisation": 0.7483
+    }
+  },
+  "plan_with_load_test_ceiling": {
+    "instances_per_region": 157,
+    "instances_total": 471,
+    "load_test_max_per_instance": 180.0,
+    "per_instance": {
+      "capacity": 144.0,
+      "limited_by": "load test peak x headroom",
+      "max_utilisation_for_slo": 0.7495,
+      "slo_limited_rate": 149.9041,
+      "throughput_at_100_percent": 200.0
+    }
+  }
+}

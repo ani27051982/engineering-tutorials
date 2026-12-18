@@ -1,0 +1,118 @@
+{
+  "scenario" : "load_test",
+  "workload" : {
+    "instances" : 10,
+    "ratePerSec" : 3500.0,
+    "burstPerSec" : 9000.0,
+    "burstFromMs" : 3000,
+    "burstToMs" : 4000,
+    "failoverAtMs" : 6000,
+    "failoverDownMs" : 300,
+    "durationMs" : 8000,
+    "deadlineMs" : 1000,
+    "maxConnections" : 300,
+    "seed" : 2026
+  },
+  "rows" : [ {
+    "config" : "no pool (connect per request)",
+    "requests" : 33416,
+    "ok" : 10546,
+    "errors" : 22870,
+    "errorRatePct" : 68.44,
+    "goodputPerSec" : 1318.3,
+    "p50Ms" : 225.8,
+    "p95Ms" : 229.13,
+    "p99Ms" : 231.08,
+    "waitP99Ms" : 225.4,
+    "acquireTimeouts" : 0,
+    "broken" : 4,
+    "created" : 10550,
+    "peakDbSessions" : 9,
+    "peakDbActive" : 8,
+    "refusedConnects" : 22571,
+    "failures" : {
+      "CONNECT_FAILED" : 22866,
+      "BROKEN" : 4
+    }
+  }, {
+    "config" : "pool 2 x 10 (20 total)",
+    "requests" : 33416,
+    "ok" : 32852,
+    "errors" : 564,
+    "errorRatePct" : 1.69,
+    "goodputPerSec" : 4106.5,
+    "p50Ms" : 5.23,
+    "p95Ms" : 409.48,
+    "p99Ms" : 463.6,
+    "waitP99Ms" : 460.56,
+    "acquireTimeouts" : 564,
+    "broken" : 0,
+    "created" : 40,
+    "peakDbSessions" : 20,
+    "peakDbActive" : 20,
+    "refusedConnects" : 64,
+    "failures" : {
+      "ACQUIRE_TIMEOUT" : 564
+    }
+  }, {
+    "config" : "pool 4 x 10 (40 total)",
+    "requests" : 33416,
+    "ok" : 29886,
+    "errors" : 3530,
+    "errorRatePct" : 10.56,
+    "goodputPerSec" : 3735.8,
+    "p50Ms" : 20.21,
+    "p95Ms" : 504.81,
+    "p99Ms" : 518.39,
+    "waitP99Ms" : 499.78,
+    "acquireTimeouts" : 3530,
+    "broken" : 0,
+    "created" : 80,
+    "peakDbSessions" : 40,
+    "peakDbActive" : 40,
+    "refusedConnects" : 84,
+    "failures" : {
+      "ACQUIRE_TIMEOUT" : 3530
+    }
+  }, {
+    "config" : "pool 25 x 10 (250 total)",
+    "requests" : 33416,
+    "ok" : 18103,
+    "errors" : 15313,
+    "errorRatePct" : 45.83,
+    "goodputPerSec" : 2262.9,
+    "p50Ms" : 3.89,
+    "p95Ms" : 676.67,
+    "p99Ms" : 893.15,
+    "waitP99Ms" : 499.9,
+    "acquireTimeouts" : 14995,
+    "broken" : 0,
+    "created" : 500,
+    "peakDbSessions" : 250,
+    "peakDbActive" : 250,
+    "refusedConnects" : 84,
+    "failures" : {
+      "ACQUIRE_TIMEOUT" : 14995,
+      "LATE" : 318
+    }
+  }, {
+    "config" : "pool 2 x 10, acquire timeout 900 ms",
+    "requests" : 33416,
+    "ok" : 33416,
+    "errors" : 0,
+    "errorRatePct" : 0.0,
+    "goodputPerSec" : 4177.0,
+    "p50Ms" : 7.08,
+    "p95Ms" : 449.02,
+    "p99Ms" : 656.92,
+    "waitP99Ms" : 653.42,
+    "acquireTimeouts" : 0,
+    "broken" : 0,
+    "created" : 40,
+    "peakDbSessions" : 20,
+    "peakDbActive" : 20,
+    "refusedConnects" : 64,
+    "failures" : { }
+  } ],
+  "summary" : [ "10 instances, 3,500 checkout queries/s (1 ms CPU + 1 ms I/O, exponential) for 8 s, burst to 9,000/s from 3 s to 4 s, failover at 6 s (down 300 ms);", "database 8 cores, max_connections 300; clients give up after 1000 ms; latency includes the acquire wait", "configuration                        requests  error% goodput/s   p50 ms   p95 ms   p99 ms  timeouts  created  db peak  refused", "no pool (connect per request)           33416  68.44%    1318.3   225.80   229.13   231.08         0    10550        9    22571", "pool 2 x 10 (20 total)                  33416   1.69%    4106.5     5.23   409.48   463.60       564       40       20       64", "pool 4 x 10 (40 total)                  33416  10.56%    3735.8    20.21   504.81   518.39      3530       80       40       84", "pool 25 x 10 (250 total)                33416  45.83%    2262.9     3.89   676.67   893.15     14995      500      250       84", "pool 2 x 10, acquire timeout 900 ms     33416   0.00%    4177.0     7.08   449.02   656.92         0       40       20       64" ]
+}

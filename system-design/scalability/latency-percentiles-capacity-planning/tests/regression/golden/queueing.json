@@ -1,0 +1,335 @@
+{
+  "knee": [
+    {
+      "mm1_extra_per_1_percent": 0.0408,
+      "mm1_mean_x_service": 2.0,
+      "mm1_p99_x_service": 9.2103,
+      "mm8_p99_x_service": 4.6247,
+      "utilisation": 0.5
+    },
+    {
+      "mm1_extra_per_1_percent": 0.0641,
+      "mm1_mean_x_service": 2.5,
+      "mm1_p99_x_service": 11.5129,
+      "mm8_p99_x_service": 4.6667,
+      "utilisation": 0.6
+    },
+    {
+      "mm1_extra_per_1_percent": 0.1149,
+      "mm1_mean_x_service": 3.3333,
+      "mm1_p99_x_service": 15.3506,
+      "mm8_p99_x_service": 4.7817,
+      "utilisation": 0.7
+    },
+    {
+      "mm1_extra_per_1_percent": 0.1667,
+      "mm1_mean_x_service": 4.0,
+      "mm1_p99_x_service": 18.4207,
+      "mm8_p99_x_service": 4.9085,
+      "utilisation": 0.75
+    },
+    {
+      "mm1_extra_per_1_percent": 0.2632,
+      "mm1_mean_x_service": 5.0,
+      "mm1_p99_x_service": 23.0259,
+      "mm8_p99_x_service": 5.1522,
+      "utilisation": 0.8
+    },
+    {
+      "mm1_extra_per_1_percent": 0.4762,
+      "mm1_mean_x_service": 6.6667,
+      "mm1_p99_x_service": 30.7011,
+      "mm8_p99_x_service": 5.6851,
+      "utilisation": 0.85
+    },
+    {
+      "mm1_extra_per_1_percent": 1.1111,
+      "mm1_mean_x_service": 10.0,
+      "mm1_p99_x_service": 46.0517,
+      "mm8_p99_x_service": 7.0873,
+      "utilisation": 0.9
+    },
+    {
+      "mm1_extra_per_1_percent": 5.0,
+      "mm1_mean_x_service": 20.0,
+      "mm1_p99_x_service": 92.1034,
+      "mm8_p99_x_service": 12.366,
+      "utilisation": 0.95
+    },
+    {
+      "mm1_extra_per_1_percent": null,
+      "mm1_mean_x_service": 100.0,
+      "mm1_p99_x_service": 460.517,
+      "mm8_p99_x_service": 58.1978,
+      "utilisation": 0.99
+    }
+  ],
+  "mmc": [
+    {
+      "littles_law": {
+        "arrival_rate_x_response": 0.9933,
+        "formula": 1.0,
+        "items_in_system_sampled": 0.9665
+      },
+      "mean_response_formula": 2.0,
+      "mean_response_simulated": 1.9901,
+      "p99_response_formula": 9.2103,
+      "p99_response_simulated": 9.1852,
+      "p_wait": 0.5,
+      "utilisation": 0.5,
+      "workers": 1
+    },
+    {
+      "littles_law": {
+        "arrival_rate_x_response": 1.4948,
+        "formula": 1.5,
+        "items_in_system_sampled": 1.4915
+      },
+      "mean_response_formula": 2.5,
+      "mean_response_simulated": 2.4795,
+      "p99_response_formula": 11.5129,
+      "p99_response_simulated": 11.3802,
+      "p_wait": 0.6,
+      "utilisation": 0.6,
+      "workers": 1
+    },
+    {
+      "littles_law": {
+        "arrival_rate_x_response": 2.3604,
+        "formula": 2.3333,
+        "items_in_system_sampled": 2.426
+      },
+      "mean_response_formula": 3.3333,
+      "mean_response_simulated": 3.3747,
+      "p99_response_formula": 15.3506,
+      "p99_response_simulated": 16.1082,
+      "p_wait": 0.7,
+      "utilisation": 0.7,
+      "workers": 1
+    },
+    {
+      "littles_law": {
+        "arrival_rate_x_response": 4.0194,
+        "formula": 4.0,
+        "items_in_system_sampled": 3.94
+      },
+      "mean_response_formula": 5.0,
+      "mean_response_simulated": 5.0187,
+      "p99_response_formula": 23.0259,
+      "p99_response_simulated": 23.5892,
+      "p_wait": 0.8,
+      "utilisation": 0.8,
+      "workers": 1
+    },
+    {
+      "littles_law": {
+        "arrival_rate_x_response": 8.5599,
+        "formula": 9.0,
+        "items_in_system_sampled": 8.4865
+      },
+      "mean_response_formula": 10.0,
+      "mean_response_simulated": 9.5505,
+      "p99_response_formula": 46.0517,
+      "p99_response_simulated": 42.4584,
+      "p_wait": 0.9,
+      "utilisation": 0.9,
+      "workers": 1
+    },
+    {
+      "littles_law": {
+        "arrival_rate_x_response": 19.7883,
+        "formula": 19.0,
+        "items_in_system_sampled": 19.743
+      },
+      "mean_response_formula": 20.0,
+      "mean_response_simulated": 20.8249,
+      "p99_response_formula": 92.1034,
+      "p99_response_simulated": 100.4523,
+      "p_wait": 0.95,
+      "utilisation": 0.95,
+      "workers": 1
+    },
+    {
+      "littles_law": {
+        "arrival_rate_x_response": 4.0649,
+        "formula": 4.059,
+        "items_in_system_sampled": 4.049
+      },
+      "mean_response_formula": 1.0148,
+      "mean_response_simulated": 1.0143,
+      "p99_response_formula": 4.6247,
+      "p99_response_simulated": 4.5849,
+      "p_wait": 0.059,
+      "utilisation": 0.5,
+      "workers": 8
+    },
+    {
+      "littles_law": {
+        "arrival_rate_x_response": 5.0089,
+        "formula": 5.0093,
+        "items_in_system_sampled": 5.0595
+      },
+      "mean_response_formula": 1.0436,
+      "mean_response_simulated": 1.0425,
+      "p99_response_formula": 4.6667,
+      "p99_response_simulated": 4.6398,
+      "p_wait": 0.1395,
+      "utilisation": 0.6,
+      "workers": 8
+    },
+    {
+      "littles_law": {
+        "arrival_rate_x_response": 6.2576,
+        "formula": 6.2314,
+        "items_in_system_sampled": 6.3005
+      },
+      "mean_response_formula": 1.1128,
+      "mean_response_simulated": 1.118,
+      "p99_response_formula": 4.7817,
+      "p99_response_simulated": 4.8189,
+      "p_wait": 0.2706,
+      "utilisation": 0.7,
+      "workers": 8
+    },
+    {
+      "littles_law": {
+        "arrival_rate_x_response": 8.2046,
+        "formula": 8.2306,
+        "items_in_system_sampled": 8.1965
+      },
+      "mean_response_formula": 1.286,
+      "mean_response_simulated": 1.283,
+      "p99_response_formula": 5.1522,
+      "p99_response_simulated": 5.2673,
+      "p_wait": 0.4576,
+      "utilisation": 0.8,
+      "workers": 8
+    },
+    {
+      "littles_law": {
+        "arrival_rate_x_response": 13.2443,
+        "formula": 13.5138,
+        "items_in_system_sampled": 13.1705
+      },
+      "mean_response_formula": 1.8769,
+      "mean_response_simulated": 1.8369,
+      "p99_response_formula": 7.0873,
+      "p99_response_simulated": 6.4876,
+      "p_wait": 0.7015,
+      "utilisation": 0.9,
+      "workers": 8
+    },
+    {
+      "littles_law": {
+        "arrival_rate_x_response": 21.0514,
+        "formula": 23.6392,
+        "items_in_system_sampled": 20.906
+      },
+      "mean_response_formula": 3.1104,
+      "mean_response_simulated": 2.7719,
+      "p99_response_formula": 12.366,
+      "p99_response_simulated": 9.9674,
+      "p_wait": 0.8442,
+      "utilisation": 0.95,
+      "workers": 8
+    }
+  ],
+  "pooling": [
+    {
+      "max_utilisation_for_p99_under_10x_service": 0.5395,
+      "workers": 1
+    },
+    {
+      "max_utilisation_for_p99_under_10x_service": 0.758,
+      "workers": 2
+    },
+    {
+      "max_utilisation_for_p99_under_10x_service": 0.8752,
+      "workers": 4
+    },
+    {
+      "max_utilisation_for_p99_under_10x_service": 0.9363,
+      "workers": 8
+    },
+    {
+      "max_utilisation_for_p99_under_10x_service": 0.9677,
+      "workers": 16
+    },
+    {
+      "max_utilisation_for_p99_under_10x_service": 0.9837,
+      "workers": 32
+    }
+  ],
+  "usl": {
+    "fit_max_relative_error": 0.0602,
+    "kappa": 0.0031,
+    "measured_best_concurrency": 16,
+    "measured_best_per_s": 2083.0521,
+    "points": [
+      {
+        "concurrency": 1,
+        "measured_per_s": 228.2543,
+        "used_for_fit": true,
+        "usl_per_s": 228.2543
+      },
+      {
+        "concurrency": 2,
+        "measured_per_s": 445.6621,
+        "used_for_fit": true,
+        "usl_per_s": 453.6991
+      },
+      {
+        "concurrency": 4,
+        "measured_per_s": 876.9033,
+        "used_for_fit": true,
+        "usl_per_s": 880.3099
+      },
+      {
+        "concurrency": 8,
+        "measured_per_s": 1612.9083,
+        "used_for_fit": true,
+        "usl_per_s": 1556.2085
+      },
+      {
+        "concurrency": 12,
+        "measured_per_s": 2068.9406,
+        "used_for_fit": true,
+        "usl_per_s": 1944.3862
+      },
+      {
+        "concurrency": 16,
+        "measured_per_s": 2083.0521,
+        "used_for_fit": true,
+        "usl_per_s": 2095.1743
+      },
+      {
+        "concurrency": 24,
+        "measured_per_s": 1948.1605,
+        "used_for_fit": true,
+        "usl_per_s": 2022.1136
+      },
+      {
+        "concurrency": 32,
+        "measured_per_s": 1808.771,
+        "used_for_fit": true,
+        "usl_per_s": 1794.0016
+      },
+      {
+        "concurrency": 48,
+        "measured_per_s": 1571.074,
+        "used_for_fit": false,
+        "usl_per_s": 1372.0971
+      },
+      {
+        "concurrency": 64,
+        "measured_per_s": 1397.5789,
+        "used_for_fit": false,
+        "usl_per_s": 1083.391
+      }
+    ],
+    "predicted_peak_concurrency": 17.9716,
+    "predicted_peak_per_s": 2109.7411,
+    "service": "4 ms parallel work, then a global lock for 0.4 ms + 0.005 ms x (N - 1) (Exp times)",
+    "sigma": 0.0
+  }
+}

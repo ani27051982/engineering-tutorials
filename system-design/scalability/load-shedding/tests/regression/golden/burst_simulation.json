@@ -1,0 +1,99 @@
+{
+  "results": [
+    {
+      "name": "bursts max in-flight, fast 503",
+      "strategy": "inflight",
+      "load": 2,
+      "requests": 11897,
+      "goodput_rps": 715.27,
+      "success_pct": 90.18,
+      "critical_success_pct": 89.96,
+      "class_success_pct": {
+        "background": 89.58,
+        "critical": 89.96,
+        "normal": 90.39
+      },
+      "tenant_success_pct": {
+        "t1": 90.54,
+        "t2": 90.05,
+        "t3": 89.69,
+        "t4": 90.46
+      },
+      "p50_ms": 24.61,
+      "p95_ms": 197.79,
+      "p99_ms": 234.83,
+      "wasted_work_pct": 0,
+      "attempt_rps": 1229.2,
+      "retry_pct": 35.48,
+      "throttled_pct": 0,
+      "shed_pct": 41.81,
+      "shed_by_reason": {
+        "concurrency_limit": 7709
+      },
+      "work_goodput_units_per_s": 1156
+    },
+    {
+      "name": "bursts queue + deadline drop",
+      "strategy": "deadline",
+      "load": 2,
+      "requests": 11897,
+      "goodput_rps": 793.13,
+      "success_pct": 100,
+      "critical_success_pct": 100,
+      "class_success_pct": {
+        "background": 100,
+        "critical": 100,
+        "normal": 100
+      },
+      "tenant_success_pct": {
+        "t1": 100,
+        "t2": 100,
+        "t3": 100,
+        "t4": 100
+      },
+      "p50_ms": 78.67,
+      "p95_ms": 204.47,
+      "p99_ms": 242.15,
+      "wasted_work_pct": 0,
+      "attempt_rps": 793.13,
+      "retry_pct": 0,
+      "throttled_pct": 0,
+      "shed_pct": 0,
+      "shed_by_reason": {},
+      "work_goodput_units_per_s": 1282.8
+    },
+    {
+      "name": "bursts CoDel + adaptive LIFO",
+      "strategy": "codel",
+      "load": 2,
+      "requests": 11897,
+      "goodput_rps": 793.13,
+      "success_pct": 100,
+      "critical_success_pct": 100,
+      "class_success_pct": {
+        "background": 100,
+        "critical": 100,
+        "normal": 100
+      },
+      "tenant_success_pct": {
+        "t1": 100,
+        "t2": 100,
+        "t3": 100,
+        "t4": 100
+      },
+      "p50_ms": 78.69,
+      "p95_ms": 206.15,
+      "p99_ms": 243.79,
+      "wasted_work_pct": 0,
+      "attempt_rps": 824.4,
+      "retry_pct": 3.79,
+      "throttled_pct": 0,
+      "shed_pct": 3.79,
+      "shed_by_reason": {
+        "queue_timeout": 469
+      },
+      "work_goodput_units_per_s": 1282.8
+    }
+  ],
+  "workload": "same node; 200 ms at 2x then 800 ms at 0.5x, repeated (0.8x on average)"
+}

@@ -1,0 +1,66 @@
+{
+  "scenario" : "shards_and_replicas",
+  "readYourWrites" : [ {
+    "mode" : "REPLICA",
+    "reads" : 12120,
+    "staleReads" : 6060,
+    "replicaSharePct" : 100.0,
+    "primaryFallbacks" : 0,
+    "readP99Ms" : 2.5
+  }, {
+    "mode" : "READ_YOUR_WRITES",
+    "reads" : 12120,
+    "staleReads" : 0,
+    "replicaSharePct" : 50.0,
+    "primaryFallbacks" : 6060,
+    "readP99Ms" : 2.5
+  }, {
+    "mode" : "PRIMARY",
+    "reads" : 12120,
+    "staleReads" : 0,
+    "replicaSharePct" : 0.0,
+    "primaryFallbacks" : 0,
+    "readP99Ms" : 2.5
+  } ],
+  "skew" : {
+    "hottestShard" : 3,
+    "shards" : [ {
+      "shard" : 0,
+      "sharePct" : 25.5,
+      "poolBefore" : 8,
+      "waitP99BeforeMs" : 1.85,
+      "poolAfter" : 8,
+      "waitP99AfterMs" : 1.78
+    }, {
+      "shard" : 1,
+      "sharePct" : 19.9,
+      "poolBefore" : 8,
+      "waitP99BeforeMs" : 1.09,
+      "poolAfter" : 6,
+      "waitP99AfterMs" : 2.21
+    }, {
+      "shard" : 2,
+      "sharePct" : 18.5,
+      "poolBefore" : 8,
+      "waitP99BeforeMs" : 0.74,
+      "poolAfter" : 6,
+      "waitP99AfterMs" : 3.79
+    }, {
+      "shard" : 3,
+      "sharePct" : 36.1,
+      "poolBefore" : 8,
+      "waitP99BeforeMs" : 38.63,
+      "poolAfter" : 11,
+      "waitP99AfterMs" : 1.45
+    } ],
+    "rebalance" : {
+      "slotsMoved" : 8,
+      "keysMoved" : 134,
+      "slotsBefore" : "[16, 16, 16, 16]",
+      "slotsAfter" : "[18, 19, 19, 8]",
+      "readsAfterMove" : 999,
+      "readsFound" : 999
+    }
+  },
+  "summary" : [ "4 shards, each a primary and a replica (lag 30 ms); one pool per shard and role, 8 each: 64 connections per instance, 1,920 for 30 instances (240 per server).", "Read-your-writes: 2,000 users/s each write an order, then read their orders 5 ms and 200 ms later:", "read mode             reads  stale reads  replica share primary fallback   p99 ms", "REPLICA               12120         6060         100.0%               0     2.50", "READ_YOUR_WRITES      12120            0          50.0%            6060     2.50", "PRIMARY               12120            0           0.0%               0     2.50", "Skew: 1,000 users with Zipf 1.1 popularity, 9,000 writes/s for 3 s, then pools re-sized from a budget of 32 by Little's law, 3 s more:", "shard         share  pool before  wait p99 before   pool after   wait p99 after", "0             25.5%            8             1.85            8             1.78", "1             19.9%            8             1.09            6             2.21", "2             18.5%            8             0.74            6             3.79", "3             36.1%            8            38.63           11             1.45", "Rebalance: moved 8 slots (134 keys) off the hottest shard; slots per shard [16, 16, 16, 16] -> [18, 19, 19, 8]; 999 of 999 users who wrote found their rows after the move." ]
+}

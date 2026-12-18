@@ -1,0 +1,165 @@
+{
+  "scenario" : "fleet_and_pooler",
+  "fleet" : [ {
+    "setup" : "direct, pool 20",
+    "wanted" : 1000,
+    "dbSessions" : 500,
+    "refused" : 2192,
+    "emptyPools" : 0,
+    "dbMemoryMb" : 5000,
+    "peakDbActive" : 500,
+    "requests" : 27825,
+    "ok" : 6417,
+    "errors" : 21408,
+    "errorRatePct" : 76.94,
+    "goodputPerSec" : 1069.5,
+    "p50Ms" : 3.54,
+    "p95Ms" : 808.17,
+    "p99Ms" : 957.41,
+    "waitP50Ms" : 0.0,
+    "waitP99Ms" : 249.66,
+    "failures" : {
+      "ACQUIRE_TIMEOUT" : 20358,
+      "QUERY_TIMEOUT" : 195,
+      "LATE" : 855
+    }
+  }, {
+    "setup" : "direct, pool 5",
+    "wanted" : 250,
+    "dbSessions" : 250,
+    "refused" : 0,
+    "emptyPools" : 0,
+    "dbMemoryMb" : 2500,
+    "peakDbActive" : 250,
+    "requests" : 27825,
+    "ok" : 9170,
+    "errors" : 18655,
+    "errorRatePct" : 67.04,
+    "goodputPerSec" : 1528.3,
+    "p50Ms" : 258.25,
+    "p95Ms" : 726.75,
+    "p99Ms" : 917.76,
+    "waitP50Ms" : 225.54,
+    "waitP99Ms" : 249.71,
+    "failures" : {
+      "ACQUIRE_TIMEOUT" : 18436,
+      "QUERY_TIMEOUT" : 1,
+      "LATE" : 218
+    }
+  }, {
+    "setup" : "pooler, 20 server sessions",
+    "wanted" : 1000,
+    "dbSessions" : 20,
+    "refused" : 0,
+    "emptyPools" : 0,
+    "dbMemoryMb" : 200,
+    "peakDbActive" : 20,
+    "poolerClients" : 1000,
+    "requests" : 27825,
+    "ok" : 27825,
+    "errors" : 0,
+    "errorRatePct" : 0.0,
+    "goodputPerSec" : 4637.5,
+    "p50Ms" : 4.11,
+    "p95Ms" : 253.11,
+    "p99Ms" : 280.65,
+    "waitP50Ms" : 0.0,
+    "waitP99Ms" : 120.8,
+    "failures" : { }
+  } ],
+  "transactionPooling" : [ {
+    "mode" : "transaction",
+    "shows" : 2000,
+    "wrongSettings" : 1965,
+    "executes" : 2000,
+    "missingStatements" : 1720,
+    "rePrepares" : 0,
+    "serverSessions" : 10,
+    "makespanMs" : 874.2
+  }, {
+    "mode" : "transaction + prepared tracking",
+    "shows" : 2000,
+    "wrongSettings" : 1968,
+    "executes" : 2000,
+    "missingStatements" : 0,
+    "rePrepares" : 779,
+    "serverSessions" : 10,
+    "makespanMs" : 845.9
+  }, {
+    "mode" : "session",
+    "shows" : 2000,
+    "wrongSettings" : 0,
+    "executes" : 2000,
+    "missingStatements" : 0,
+    "rePrepares" : 0,
+    "serverSessions" : 10,
+    "makespanMs" : 4960.8
+  } ],
+  "bulkhead" : [ {
+    "config" : "shared pool of 20",
+    "checkout" : {
+      "requests" : 10132,
+      "ok" : 9479,
+      "errors" : 653,
+      "errorRatePct" : 6.44,
+      "goodputPerSec" : 1895.8,
+      "p50Ms" : 3.58,
+      "p95Ms" : 251.95,
+      "p99Ms" : 254.86,
+      "waitP50Ms" : 0.0,
+      "waitP99Ms" : 249.9,
+      "failures" : {
+        "ACQUIRE_TIMEOUT" : 653
+      }
+    },
+    "reports" : {
+      "requests" : 122,
+      "ok" : 107,
+      "errors" : 15,
+      "errorRatePct" : 12.3,
+      "goodputPerSec" : 21.4,
+      "p50Ms" : 430.29,
+      "p95Ms" : 1303.04,
+      "p99Ms" : 1680.44,
+      "waitP50Ms" : 121.39,
+      "waitP99Ms" : 249.95,
+      "failures" : {
+        "ACQUIRE_TIMEOUT" : 14,
+        "QUERY_TIMEOUT" : 1
+      }
+    },
+    "checkoutTimeouts" : 653
+  }, {
+    "config" : "split: checkout 16, reports 4",
+    "checkout" : {
+      "requests" : 10132,
+      "ok" : 10132,
+      "errors" : 0,
+      "errorRatePct" : 0.0,
+      "goodputPerSec" : 2026.4,
+      "p50Ms" : 2.17,
+      "p95Ms" : 5.24,
+      "p99Ms" : 7.02,
+      "waitP50Ms" : 0.0,
+      "waitP99Ms" : 0.0,
+      "failures" : { }
+    },
+    "reports" : {
+      "requests" : 122,
+      "ok" : 58,
+      "errors" : 64,
+      "errorRatePct" : 52.46,
+      "goodputPerSec" : 11.6,
+      "p50Ms" : 1242.07,
+      "p95Ms" : 2802.87,
+      "p99Ms" : 3405.87,
+      "waitP50Ms" : 1108.98,
+      "waitP99Ms" : 1997.08,
+      "failures" : {
+        "ACQUIRE_TIMEOUT" : 64
+      }
+    },
+    "checkoutTimeouts" : 0
+  } ],
+  "summary" : [ "50 instances * pool 20 = 1,000 connections wanted; database max_connections 500; 4,000 requests/s for 6 s with a burst to 8,000/s from 3 s to 4 s; clients give up after 1 s:", "setup                        sessions  refused   db MB db active goodput/s   errors   p99 ms   wait p99", "direct, pool 20                   500     2192    5000       500    1069.5    21408   957.41     249.66", "direct, pool 5                    250        0    2500       250    1528.3    18655   917.76     249.71", "pooler, 20 server sessions         20        0     200        20    4637.5        0   280.65     120.80", "What transaction pooling breaks: 100 clients, 10 server sessions; each client sets its time zone and prepares its statement once, then 20 rounds of SHOW and EXECUTE, about 20 ms apart:", "pooler mode                          wrong setting    missing stmt  re-prepares    makespan ms", "transaction                           1965 of 2000    1720 of 2000            0          874.2", "transaction + prepared tracking       1968 of 2000       0 of 2000          779          845.9", "session                                  0 of 2000       0 of 2000            0         4960.8", "Bulkhead: checkout 2,000/s (2.5 ms) and reports (10 ms CPU + 400 ms I/O) at 5/s, 60/s from 2 s to 4 s:", "pools                        checkout ok checkout err checkout p99 reports ok  reports err", "shared pool of 20                  9479          653       254.86        107           15", "split: checkout 16, reports 4      10132            0         7.02         58           64" ]
+}

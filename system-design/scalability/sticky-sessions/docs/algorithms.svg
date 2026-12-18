@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1410" viewBox="0 0 1800 1410" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Sticky sessions: how each method places users, and what it costs">
+<title>Sticky sessions: how each method places users, and what it costs</title>
+<rect x="0" y="0" width="1800" height="1410" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Sticky sessions: how each method places users, and what it costs</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Worked examples run by the lesson code (go run ./cmd/demo); numbers read from scalability/sticky-sessions/tests/regression/golden/.</text>
+<rect x="20" y="130" width="870" height="590" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Load per backend and cache warmth (load_and_cache.json)</text>
+<text x="40" y="182" font-size="15" fill="#4b5563" xml:space="preserve">12,000 users (Zipf), 120,000 requests, 4 backends with an LRU of 800 users each; 30% of users share one</text>
+<text x="40" y="203" font-size="15" fill="#4b5563" xml:space="preserve">NAT address, 10% another in the same /24.</text>
+<text x="40" y="238" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">method</text>
+<text x="225" y="238" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">requests per backend (b1 to b4)</text>
+<text x="620" y="238" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">max/avg</text>
+<text x="720" y="238" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">CV</text>
+<text x="790" y="238" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">hit</text>
+<text x="40" y="310" font-size="15" fill="#1f2937" xml:space="preserve">round robin</text>
+<rect x="225" y="302.7" width="70" height="15.3" rx="3" fill="#f9fafb" stroke="#6b7280" stroke-width="1.6"/>
+<rect x="315" y="302.7" width="70" height="15.3" rx="3" fill="#f9fafb" stroke="#6b7280" stroke-width="1.6"/>
+<rect x="405" y="302.7" width="70" height="15.3" rx="3" fill="#f9fafb" stroke="#6b7280" stroke-width="1.6"/>
+<rect x="495" y="302.7" width="70" height="15.3" rx="3" fill="#f9fafb" stroke="#6b7280" stroke-width="1.6"/>
+<text x="620" y="310" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1.00</text>
+<text x="720" y="310" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0.00</text>
+<text x="790" y="310" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">62.2%</text>
+<text x="40" y="364" font-size="15" fill="#1f2937" xml:space="preserve">source IP hash</text>
+<rect x="225" y="364.8" width="70" height="7.2" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="315" y="364.2" width="70" height="7.8" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="405" y="365.2" width="70" height="6.8" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="495" y="332.6" width="70" height="39.4" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="620" y="364" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2.58</text>
+<text x="720" y="364" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0.91</text>
+<text x="790" y="364" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">77.6%</text>
+<text x="40" y="418" font-size="15" fill="#1f2937" xml:space="preserve">source IP /24</text>
+<rect x="225" y="416.5" width="70" height="9.5" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="315" y="386" width="70" height="40" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="405" y="420.5" width="70" height="5.5" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<rect x="495" y="419.8" width="70" height="6.2" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="620" y="418" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2.61</text>
+<text x="720" y="418" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0.94</text>
+<text x="790" y="418" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">77.5%</text>
+<text x="40" y="472" font-size="15" fill="#1f2937" xml:space="preserve">HMAC cookie</text>
+<rect x="225" y="463.1" width="70" height="16.9" rx="3" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<rect x="315" y="459.2" width="70" height="20.8" rx="3" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<rect x="405" y="469.5" width="70" height="10.5" rx="3" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<rect x="495" y="466.9" width="70" height="13.1" rx="3" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="620" y="472" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1.36</text>
+<text x="720" y="472" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0.25</text>
+<text x="790" y="472" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">80.1%</text>
+<text x="40" y="526" font-size="15" fill="#1f2937" xml:space="preserve">session id mod N</text>
+<rect x="225" y="522.6" width="70" height="11.4" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<rect x="315" y="523.1" width="70" height="10.9" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<rect x="405" y="521.3" width="70" height="12.7" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<rect x="495" y="507.9" width="70" height="26.1" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="620" y="526" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1.71</text>
+<text x="720" y="526" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0.41</text>
+<text x="790" y="526" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">80.1%</text>
+<text x="40" y="580" font-size="15" fill="#1f2937" xml:space="preserve">consistent hash</text>
+<rect x="225" y="576" width="70" height="12" rx="3" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+<rect x="315" y="573" width="70" height="15" rx="3" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+<rect x="405" y="566.6" width="70" height="21.4" rx="3" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+<rect x="495" y="575.2" width="70" height="12.8" rx="3" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+<text x="620" y="580" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1.40</text>
+<text x="720" y="580" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0.24</text>
+<text x="790" y="580" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">80.1%</text>
+<text x="40" y="620" font-size="15" fill="#4b5563" xml:space="preserve">Round robin spreads perfectly but every backend sees every user: hit rate 62.2% against 80.1% with affinity,</text>
+<text x="40" y="641" font-size="15" fill="#4b5563" xml:space="preserve">47.4% fewer database reads. Source IP hashing is the most uneven: the NAT address makes one backend</text>
+<text x="40" y="662" font-size="15" fill="#4b5563" xml:space="preserve">carry 2.6x the average.</text>
+<rect x="910" y="130" width="870" height="590" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="158" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">2. The HMAC cookie (cookie_hmac.json)</text>
+<rect x="930" y="168" width="486.8" height="34" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1173.4" y="190.5" font-size="16" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">v1 . key id . primary . secondary . expiry . MAC</text>
+<text x="930" y="228" font-size="15" fill="#4b5563" xml:space="preserve">MAC = HMAC-SHA256(key, everything before it), 22 base64url characters, checked in constant time before</text>
+<text x="930" y="249" font-size="15" fill="#4b5563" xml:space="preserve">the expiry. TTL 8 h, reissued past half of it.</text>
+<text x="930" y="284" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">t</text>
+<text x="1010" y="284" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">what the client sends</text>
+<text x="1455" y="284" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">goes to</text>
+<text x="1540" y="284" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">reason</text>
+<text x="930" y="312" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0 s</text>
+<text x="1010" y="312" font-size="14" fill="#1f2937" xml:space="preserve">first request, no cookie</text>
+<text x="1455" y="312" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">b3</text>
+<rect x="1540" y="296" width="42.9" height="24" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1561.4" y="312.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">new</text>
+<text x="930" y="341" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">5 s</text>
+<text x="1010" y="341" font-size="14" fill="#1f2937" xml:space="preserve">next request with the cookie</text>
+<text x="1455" y="341" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">b3</text>
+<rect x="1540" y="325" width="58.2" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1569.1" y="341.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">cookie</text>
+<text x="930" y="370" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">5 s</text>
+<text x="1010" y="370" font-size="14" fill="#1f2937" xml:space="preserve">client edits the backend to b1</text>
+<text x="1455" y="370" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">b4</text>
+<rect x="1540" y="354" width="79.3" height="24" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1579.6" y="370.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">tampered</text>
+<text x="930" y="399" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">5 s</text>
+<text x="1010" y="399" font-size="14" fill="#1f2937" xml:space="preserve">client pushes the expiry to 2100</text>
+<text x="1455" y="399" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">b1</text>
+<rect x="1540" y="383" width="79.3" height="24" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1579.6" y="399.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">tampered</text>
+<text x="930" y="428" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">5 s</text>
+<text x="1010" y="428" font-size="14" fill="#1f2937" xml:space="preserve">cookie with a missing field</text>
+<text x="1455" y="428" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">b2</text>
+<rect x="1540" y="412" width="86.8" height="24" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1583.4" y="428.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">malformed</text>
+<text x="930" y="457" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">8.0 h</text>
+<text x="1010" y="457" font-size="14" fill="#1f2937" xml:space="preserve">the same cookie 8 hours later</text>
+<text x="1455" y="457" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">b3</text>
+<rect x="1540" y="441" width="64.6" height="24" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1572.3" y="457.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">expired</text>
+<text x="930" y="486" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">8.0 h</text>
+<text x="1010" y="486" font-size="14" fill="#1f2937" xml:space="preserve">key rotation starts: k2 signs, k1 still verifies</text>
+<text x="1455" y="486" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">b3</text>
+<rect x="1540" y="470" width="58.2" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1569.1" y="486.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">cookie</text>
+<text x="930" y="515" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">13.0 h</text>
+<text x="1010" y="515" font-size="14" fill="#1f2937" xml:space="preserve">a request past half the TTL</text>
+<text x="1455" y="515" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">b3</text>
+<rect x="1540" y="499" width="58.2" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1569.1" y="515.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">cookie</text>
+<text x="930" y="544" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">13.0 h</text>
+<text x="1010" y="544" font-size="14" fill="#1f2937" xml:space="preserve">k1 retired; a client still holding a k1 cookie</text>
+<text x="1455" y="544" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">b4</text>
+<rect x="1540" y="528" width="79.3" height="24" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1579.6" y="544.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">tampered</text>
+<text x="930" y="573" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">13.0 h</text>
+<text x="1010" y="573" font-size="14" fill="#1f2937" xml:space="preserve">the cookie's backend crashed</text>
+<text x="1455" y="573" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">b4</text>
+<rect x="1540" y="557" width="64.8" height="24" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1572.4" y="573.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">failover</text>
+<text x="930" y="602" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">13.0 h</text>
+<text x="1010" y="602" font-size="14" fill="#1f2937" xml:space="preserve">its new backend starts draining</text>
+<text x="1455" y="602" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">b4</text>
+<rect x="1540" y="586" width="58.2" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1569.1" y="602.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">cookie</text>
+<text x="930" y="631" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">13.0 h</text>
+<text x="1010" y="631" font-size="14" fill="#1f2937" xml:space="preserve">a brand new client during the drain</text>
+<text x="1455" y="631" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">b1</text>
+<rect x="1540" y="615" width="42.9" height="24" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1561.4" y="631.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">new</text>
+<text x="930" y="670" font-size="15" fill="#4b5563" xml:space="preserve">A forged or extended cookie cannot pick a backend: it is placed again like a new client, and the backend pulls</text>
+<text x="930" y="691" font-size="15" fill="#4b5563" xml:space="preserve">the session from where the stick table says it lives.</text>
+<rect x="20" y="740" width="870" height="580" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="768" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">3. Consistent hashing with bounded loads (bounded_loads.json)</text>
+<text x="40" y="792" font-size="15" fill="#4b5563" xml:space="preserve">10,000 requests from 2,000 users (Zipf s=1.1) on 5 nodes. The hottest user sends 17.4% of them. Cap =</text>
+<text x="40" y="813" font-size="15" fill="#4b5563" xml:space="preserve">ceil(c x (total + 1) / nodes); a request over the cap walks on to the next node of the ring.</text>
+<text x="40" y="906" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">plain ring</text>
+<rect x="160" y="870" width="300" height="15" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<rect x="160" y="889" width="193.5" height="15" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<rect x="160" y="908" width="143.4" height="15" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<rect x="160" y="927" width="192.3" height="15" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<rect x="160" y="946" width="157.6" height="15" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<polyline points="357.4,866 357.4,965" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="500" y="888" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">max/avg 1.52, CV 0.28</text>
+<text x="500" y="914" font-size="15" fill="#1f2937" xml:space="preserve">on home node 100%</text>
+<text x="500" y="940" font-size="15" fill="#1f2937" xml:space="preserve">users split over nodes: 0</text>
+<text x="40" y="1014" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">c = 1.1</text>
+<rect x="160" y="978" width="217" height="15" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<rect x="160" y="997" width="217" height="15" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<rect x="160" y="1016" width="174.4" height="15" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<rect x="160" y="1035" width="210" height="15" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<rect x="160" y="1054" width="168.5" height="15" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<polyline points="357.4,974 357.4,1073" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="500" y="996" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">max/avg 1.10, CV 0.11</text>
+<text x="500" y="1022" font-size="15" fill="#1f2937" xml:space="preserve">on home node 88.1%</text>
+<text x="500" y="1048" font-size="15" fill="#1f2937" xml:space="preserve">users split over nodes: 169</text>
+<text x="40" y="1122" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">c = 1.25</text>
+<rect x="160" y="1086" width="246.6" height="15" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<rect x="160" y="1105" width="230.6" height="15" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<rect x="160" y="1124" width="146.6" height="15" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<rect x="160" y="1143" width="201.9" height="15" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<rect x="160" y="1162" width="161.1" height="15" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<polyline points="357.4,1082 357.4,1181" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="500" y="1104" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">max/avg 1.25, CV 0.20</text>
+<text x="500" y="1130" font-size="15" fill="#1f2937" xml:space="preserve">on home node 94.6%</text>
+<text x="500" y="1156" font-size="15" fill="#1f2937" xml:space="preserve">users split over nodes: 65</text>
+<text x="40" y="1230" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">c = 1.5</text>
+<rect x="160" y="1194" width="295" height="15" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<rect x="160" y="1213" width="197.3" height="15" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<rect x="160" y="1232" width="143.7" height="15" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<rect x="160" y="1251" width="192.9" height="15" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<rect x="160" y="1270" width="158" height="15" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<polyline points="357.4,1190 357.4,1289" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="500" y="1212" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">max/avg 1.50, CV 0.27</text>
+<text x="500" y="1238" font-size="15" fill="#1f2937" xml:space="preserve">on home node 99.5%</text>
+<text x="500" y="1264" font-size="15" fill="#1f2937" xml:space="preserve">users split over nodes: 15</text>
+<text x="363.4" y="1303" font-size="13" fill="#4b5563" xml:space="preserve">dashed: average</text>
+<rect x="910" y="740" width="870" height="580" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="768" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">4. Who moves, and what a crash costs</text>
+<text x="930" y="792" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Adding b5 to 4 backends with 10,000 users (rebalancing.json):</text>
+<text x="930" y="824" font-size="15" fill="#1f2937" xml:space="preserve">source IP hash</text>
+<rect x="1110" y="811" width="190.4" height="18" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1308.4" y="824.5" font-size="14" fill="#4b5563" xml:space="preserve">47.6% of users moved (theory 80%)</text>
+<text x="930" y="854" font-size="15" fill="#1f2937" xml:space="preserve">session id mod N</text>
+<rect x="1110" y="841" width="319.2" height="18" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1437.2" y="854.5" font-size="14" fill="#4b5563" xml:space="preserve">79.8% of users moved (theory 80%)</text>
+<text x="930" y="884" font-size="15" fill="#1f2937" xml:space="preserve">consistent hash</text>
+<rect x="1110" y="871" width="68.4" height="18" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1186.4" y="884.5" font-size="14" fill="#4b5563" xml:space="preserve">17.1% of users moved (theory 20%)</text>
+<text x="930" y="914" font-size="15" fill="#1f2937" xml:space="preserve">HMAC cookie</text>
+<rect x="1110" y="901" width="3" height="18" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1121" y="914.5" font-size="14" fill="#4b5563" xml:space="preserve">0% of users moved (theory 0%)</text>
+<text x="930" y="948" font-size="15" fill="#4b5563" xml:space="preserve">Removing b2 instead: the ring moves 23.3% (exactly b2's users), modulo moves 75%. The cookie moves no</text>
+<text x="930" y="969" font-size="15" fill="#4b5563" xml:space="preserve">one: b5 gets only new users.</text>
+<text x="930" y="1004" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">b2 crashes with 247 carts of 3 items (failover_and_replication.json):</text>
+<text x="930" y="1036" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">replication</text>
+<text x="1250" y="1036" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">after failover</text>
+<text x="1500" y="1036" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">after b2 returns</text>
+<text x="930" y="1065" font-size="14" fill="#1f2937" xml:space="preserve">no replica, no migration</text>
+<text x="1250" y="1065" font-size="14" fill="#dc2626" xml:space="preserve">0 ok, 0 stale, 247 lost</text>
+<text x="1500" y="1065" font-size="14" fill="#dc2626" xml:space="preserve">0 ok, 247 lost</text>
+<text x="930" y="1095" font-size="14" fill="#1f2937" xml:space="preserve">async replica (200 ms), migration</text>
+<text x="1250" y="1095" font-size="14" fill="#dc2626" xml:space="preserve">236 ok, 11 stale, 0 lost</text>
+<text x="1500" y="1095" font-size="14" fill="#059669" xml:space="preserve">247 ok, 0 lost</text>
+<text x="930" y="1125" font-size="14" fill="#1f2937" xml:space="preserve">sync replica, migration</text>
+<text x="1250" y="1125" font-size="14" fill="#059669" xml:space="preserve">247 ok, 0 stale, 0 lost</text>
+<text x="1500" y="1125" font-size="14" fill="#059669" xml:space="preserve">247 ok, 0 lost</text>
+<text x="930" y="1155" font-size="14" fill="#1f2937" xml:space="preserve">sync replica, no migration</text>
+<text x="1250" y="1155" font-size="14" fill="#059669" xml:space="preserve">247 ok, 0 stale, 0 lost</text>
+<text x="1500" y="1155" font-size="14" fill="#dc2626" xml:space="preserve">0 ok, 247 lost</text>
+<text x="930" y="1194" font-size="15" fill="#4b5563" xml:space="preserve">A late or duplicated replica copy is never applied over a newer one: copies carry a version.</text>
+<rect x="20" y="1346" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1376" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1359" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">round robin</text>
+<rect x="316.3" y="1359" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="358.3" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">source IP / over cap</text>
+<rect x="565.7" y="1359" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="607.7" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">cookie</text>
+<rect x="696.1" y="1359" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="738.1" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">mod N</text>
+<rect x="827.3" y="1359" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="869.3" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">ring</text>
+<rect x="934.5" y="1359" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="976.5" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">cookie format</text>
+<rect x="1130.7" y="1359" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1172.7" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">valid cookie</text>
+</svg>

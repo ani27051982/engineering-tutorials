@@ -19,6 +19,7 @@ on:
       - "system-design/architectures/event-driven/**"
       - "system-design/architectures/serverless/**"
       - "system-design/messaging/dead-letter-queues/**"
+      - "system-design/scalability/stateless-services/**"
   pull_request:
     paths:
       - "dsa/nodejs/**"
@@ -36,6 +37,7 @@ on:
       - "system-design/architectures/event-driven/**"
       - "system-design/architectures/serverless/**"
       - "system-design/messaging/dead-letter-queues/**"
+      - "system-design/scalability/stateless-services/**"
   workflow_dispatch:
 
 permissions:
@@ -61,6 +63,7 @@ jobs:
           - system-design/architectures/event-driven
           - system-design/architectures/serverless
           - system-design/messaging/dead-letter-queues
+          - system-design/scalability/stateless-services
     defaults:
       run:
         working-directory: ${{ matrix.project }}

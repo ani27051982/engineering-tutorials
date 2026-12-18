@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1380" viewBox="0 0 1800 1380" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Partitioning and rebalancing: placement, online moves, ranges, hot keys">
+<title>Partitioning and rebalancing: placement, online moves, ranges, hot keys</title>
+<rect x="0" y="0" width="1800" height="1380" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Partitioning and rebalancing: placement, online moves, ranges, hot keys</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Numbers from scalability/partitioning-rebalancing/tests/regression/golden/ (deterministic, seeded).</text>
+<rect x="20" y="140" width="870" height="620" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Where keys live: 100,000 keys, a 5th node joins (schemes.json)</text>
+<text x="40" y="192" font-size="15" fill="#4b5563" xml:space="preserve">Bar: share of keys that change owner when node 4 joins nodes 0 to 3 (ideal 20%). Right: busiest node over</text>
+<text x="40" y="213" font-size="15" fill="#4b5563" xml:space="preserve">the mean, and work per lookup.</text>
+<text x="40" y="252" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">scheme</text>
+<text x="250" y="252" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">keys moved on join</text>
+<text x="700" y="252" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">skew</text>
+<text x="860" y="252" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">lookup ops</text>
+<text x="40" y="308" font-size="15" fill="#1f2937" xml:space="preserve">hash mod N</text>
+<rect x="250" y="290" width="287.6" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="610" y="307" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">79.9%</text>
+<text x="700" y="308" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">1.01</text>
+<text x="860" y="308" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">1.0</text>
+<text x="40" y="360" font-size="15" fill="#1f2937" xml:space="preserve">ring, 1 point per node</text>
+<rect x="250" y="342" width="37.9" height="24" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="610" y="359" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">10.5%</text>
+<text x="700" y="360" font-size="15" fill="#d97706" text-anchor="end" xml:space="preserve">2.38</text>
+<text x="860" y="360" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">3.8</text>
+<text x="40" y="412" font-size="15" fill="#1f2937" xml:space="preserve">ring, 16 vnodes</text>
+<rect x="250" y="394" width="60.1" height="24" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="610" y="411" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">16.7%</text>
+<text x="700" y="412" font-size="15" fill="#d97706" text-anchor="end" xml:space="preserve">1.23</text>
+<text x="860" y="412" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">7.5</text>
+<text x="40" y="464" font-size="15" fill="#1f2937" xml:space="preserve">ring, 256 vnodes</text>
+<rect x="250" y="446" width="64" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="610" y="463" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">17.8%</text>
+<text x="700" y="464" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">1.16</text>
+<text x="860" y="464" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">11.4</text>
+<text x="40" y="516" font-size="15" fill="#1f2937" xml:space="preserve">rendezvous (HRW)</text>
+<rect x="250" y="498" width="72.2" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="610" y="515" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">20.1%</text>
+<text x="700" y="516" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">1.01</text>
+<text x="860" y="516" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">6.0</text>
+<text x="40" y="568" font-size="15" fill="#1f2937" xml:space="preserve">jump hash</text>
+<rect x="250" y="550" width="72.3" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="610" y="567" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">20.1%</text>
+<text x="700" y="568" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">1.00</text>
+<text x="860" y="568" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">3.3</text>
+<text x="40" y="620" font-size="15" fill="#1f2937" xml:space="preserve">fixed 256 partitions</text>
+<rect x="250" y="602" width="72.7" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="610" y="619" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">20.2%</text>
+<text x="700" y="620" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">1.01</text>
+<text x="860" y="620" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">2.0</text>
+<text x="40" y="672" font-size="15" fill="#1f2937" xml:space="preserve">ranges of 2,500 keys</text>
+<rect x="250" y="654" width="72" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="610" y="671" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">20.0%</text>
+<text x="700" y="672" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">1.00</text>
+<text x="860" y="672" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">6.4</text>
+<polyline points="322,280 322,688" fill="none" stroke="#059669" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="328" y="703" font-size="13" fill="#059669" xml:space="preserve">20% = the minimum</text>
+<text x="40" y="730" font-size="15" fill="#4b5563" xml:space="preserve">Fixed partitions: n4 takes 51 of 256 whole partitions (64, 64, 64, 64 -&gt; 51, 51, 51, 52, 51 per node); nothing</text>
+<text x="40" y="751" font-size="15" fill="#4b5563" xml:space="preserve">else moves.</text>
+<rect x="910" y="140" width="870" height="620" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">2. Moving partition 2 from n3 to n1 online (online_move.json)</text>
+<text x="930" y="196" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Placement driver trace (virtual clock):</text>
+<text x="930" y="221" font-size="14" fill="#0d9488" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1000 ms</text>
+<text x="1015" y="221" font-size="14" fill="#4b5563" xml:space="preserve">move partition 2 n3 -&gt; n1 (node added); leader n3 starts a migration log</text>
+<text x="930" y="247" font-size="14" fill="#0d9488" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1050 ms</text>
+<text x="1015" y="247" font-size="14" fill="#4b5563" xml:space="preserve">snapshot copied (10 keys, 1000 bytes); catching up from the log</text>
+<text x="930" y="273" font-size="14" fill="#0d9488" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1060 ms</text>
+<text x="1015" y="273" font-size="14" fill="#4b5563" xml:space="preserve">log drained; leader n3 freezes writes to partition 2</text>
+<text x="930" y="299" font-size="14" fill="#0d9488" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1062 ms</text>
+<text x="1015" y="299" font-size="14" fill="#4b5563" xml:space="preserve">flip: partition 2 -&gt; replicas [n1, n4], leader n1, epoch 2 (log entries replayed: 1, writes frozen 2 ms)</text>
+<text x="930" y="340" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Requests around the move:</text>
+<text x="930" y="373" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1010 ms</text>
+<text x="1010" y="373" font-size="14" fill="#1f2937" xml:space="preserve">PUT order:007 = v2 at n3</text>
+<rect x="1290" y="356" width="104.3" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1342.2" y="373.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">200 OK (v 41)</text>
+<text x="930" y="403" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1060 ms</text>
+<text x="1010" y="403" font-size="14" fill="#1f2937" xml:space="preserve">PUT order:007 = v3 at n3</text>
+<rect x="1290" y="386" width="169.6" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1374.8" y="403.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">503 TRY_AGAIN (frozen)</text>
+<text x="930" y="433" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1060 ms</text>
+<text x="1010" y="433" font-size="14" fill="#1f2937" xml:space="preserve">GET order:007 at n3</text>
+<rect x="1290" y="416" width="164.6" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1372.3" y="433.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">200 FOUND "v2" (v 41)</text>
+<text x="930" y="463" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1062 ms</text>
+<text x="1010" y="463" font-size="14" fill="#1f2937" xml:space="preserve">PUT order:007 = v4 at n3</text>
+<rect x="1290" y="446" width="227.6" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1403.8" y="463.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">421 MOVED (leader n1, epoch 2)</text>
+<text x="930" y="493" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1062 ms</text>
+<text x="1010" y="493" font-size="14" fill="#1f2937" xml:space="preserve">PUT order:007 = v4 at n1</text>
+<rect x="1290" y="476" width="104.3" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1342.2" y="493.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">200 OK (v 42)</text>
+<text x="930" y="544" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">Same move, flip NOT fenced (the bug):</text>
+<text x="930" y="577" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1062 ms</text>
+<text x="1010" y="577" font-size="14" fill="#1f2937" xml:space="preserve">PUT order:007 = v4 at n3, client with the old table</text>
+<rect x="1010" y="592" width="104.3" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1062.2" y="609.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">200 OK (v 43)</text>
+<rect x="1170" y="592" width="308" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1324" y="609.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">after the refresh the store holds v3: v4 is lost</text>
+<rect x="20" y="780" width="870" height="510" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="808" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Range partitions: split, hot keys, merge (range_splits.json)</text>
+<text x="40" y="832" font-size="15" fill="#4b5563" xml:space="preserve">10,000 keys, a range splits at its median past 2,500 keys. Keys per range, and the share of inserts that went</text>
+<text x="40" y="853" font-size="15" fill="#4b5563" xml:space="preserve">to the last range:</text>
+<text x="40" y="898" font-size="15" fill="#1f2937" xml:space="preserve">keys in order</text>
+<rect x="180" y="878" width="52.5" height="30" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="236.5" y="878" width="52.5" height="30" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="293" y="878" width="52.5" height="30" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="349.5" y="878" width="52.5" height="30" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="406" y="878" width="52.5" height="30" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="462.5" y="878" width="52.5" height="30" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="519" y="878" width="105" height="30" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="638" y="897" font-size="14" fill="#4b5563" xml:space="preserve">100% to the last</text>
+<text x="40" y="946" font-size="15" fill="#1f2937" xml:space="preserve">random order</text>
+<rect x="180" y="926" width="53.8" height="30" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="237.8" y="926" width="54.3" height="30" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="296.1" y="926" width="104.3" height="30" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="404.4" y="926" width="52.5" height="30" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="460.9" y="926" width="52.6" height="30" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="517.5" y="926" width="102.5" height="30" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="634" y="945" font-size="14" fill="#4b5563" xml:space="preserve">49% to the last</text>
+<text x="40" y="996" font-size="15" fill="#4b5563" xml:space="preserve">Load split: 1,200 requests in a window on 10 keys (limit 1,000). Split at the load median user:000005: 600 /</text>
+<text x="40" y="1017" font-size="15" fill="#4b5563" xml:space="preserve">600; the upper half moves to node 1.</text>
+<text x="40" y="1048" font-size="15" fill="#1f2937" xml:space="preserve">before</text>
+<rect x="120" y="1030" width="300" height="22" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="426" y="1046" font-size="13" fill="#4b5563" xml:space="preserve">node 0: 1200</text>
+<rect x="520" y="1030" width="3" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="529" y="1046" font-size="13" fill="#4b5563" xml:space="preserve">node 1: 0</text>
+<text x="40" y="1080" font-size="15" fill="#1f2937" xml:space="preserve">after</text>
+<rect x="120" y="1062" width="150" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="276" y="1078" font-size="13" fill="#4b5563" xml:space="preserve">node 0: 600</text>
+<rect x="520" y="1062" width="150" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="676" y="1078" font-size="13" fill="#4b5563" xml:space="preserve">node 1: 600</text>
+<text x="40" y="1118" font-size="15" fill="#4b5563" xml:space="preserve">One key with 67% of a range's load (user:000007): reported as a hot key, not split, since no split point divides</text>
+<text x="40" y="1139" font-size="15" fill="#4b5563" xml:space="preserve">one key. The fix is key splitting (panel 4).</text>
+<text x="40" y="1168" font-size="15" fill="#4b5563" xml:space="preserve">Merge: after 95% of keys are deleted, 7 ranges become 1 (6 merges). A 5th node takes whole ranges: 800 of</text>
+<text x="40" y="1189" font-size="15" fill="#4b5563" xml:space="preserve">4,000 keys.</text>
+<rect x="910" y="780" width="870" height="510" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="808" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. A celebrity key and a jumpy policy (hot_key.json, triggers.json)</text>
+<text x="930" y="832" font-size="15" fill="#4b5563" xml:space="preserve">A Space-Saving counter of 64 slots finds celebrity (at least 30.0%) and trending (at least 3.5%) in 100,000</text>
+<text x="930" y="853" font-size="15" fill="#4b5563" xml:space="preserve">requests.</text>
+<text x="930" y="884" font-size="15" fill="#4b5563" xml:space="preserve">30% of traffic on one counter, 8 nodes. Busiest node over the mean, by number of sub-keys:</text>
+<text x="930" y="941" font-size="14" fill="#1f2937" xml:space="preserve">1 part</text>
+<rect x="1020" y="920" width="401.4" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="1429.4" y="932.5" font-size="13" fill="#4b5563" xml:space="preserve">3.09x, 1.00 store calls per request</text>
+<rect x="1020" y="938" width="382.1" height="16" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1410.1" y="950.5" font-size="13" fill="#4b5563" xml:space="preserve">2.94x with the sum cached 100 ms</text>
+<text x="930" y="985" font-size="14" fill="#1f2937" xml:space="preserve">2 parts</text>
+<rect x="1020" y="964" width="257.3" height="16" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="1285.3" y="976.5" font-size="13" fill="#4b5563" xml:space="preserve">1.98x, 1.03 store calls per request</text>
+<rect x="1020" y="982" width="241.3" height="16" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1269.3" y="994.5" font-size="13" fill="#4b5563" xml:space="preserve">1.86x with the sum cached 100 ms</text>
+<text x="930" y="1029" font-size="14" fill="#1f2937" xml:space="preserve">4 parts</text>
+<rect x="1020" y="1008" width="272" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="1300" y="1020.5" font-size="13" fill="#4b5563" xml:space="preserve">2.09x, 1.09 store calls per request</text>
+<rect x="1020" y="1026" width="241.8" height="16" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1269.8" y="1038.5" font-size="13" fill="#4b5563" xml:space="preserve">1.86x with the sum cached 100 ms</text>
+<text x="930" y="1073" font-size="14" fill="#1f2937" xml:space="preserve">8 parts</text>
+<rect x="1020" y="1052" width="238.9" height="16" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="1266.9" y="1064.5" font-size="13" fill="#4b5563" xml:space="preserve">1.84x, 1.21 store calls per request</text>
+<rect x="1020" y="1070" width="202.5" height="16" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1230.5" y="1082.5" font-size="13" fill="#4b5563" xml:space="preserve">1.56x with the sum cached 100 ms</text>
+<text x="930" y="1117" font-size="14" fill="#1f2937" xml:space="preserve">16 parts</text>
+<rect x="1020" y="1096" width="198.6" height="16" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="1226.6" y="1108.5" font-size="13" fill="#4b5563" xml:space="preserve">1.53x, 1.46 store calls per request</text>
+<rect x="1020" y="1114" width="169.3" height="16" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1197.3" y="1126.5" font-size="13" fill="#4b5563" xml:space="preserve">1.30x with the sum cached 100 ms</text>
+<text x="930" y="1161" font-size="14" fill="#1f2937" xml:space="preserve">64 parts</text>
+<rect x="1020" y="1140" width="130.4" height="16" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="1158.4" y="1152.5" font-size="13" fill="#4b5563" xml:space="preserve">1.00x, 2.92 store calls per request</text>
+<rect x="1020" y="1158" width="131" height="16" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1159" y="1170.5" font-size="13" fill="#4b5563" xml:space="preserve">1.01x with the sum cached 100 ms</text>
+<text x="930" y="1206" font-size="15" fill="#4b5563" xml:space="preserve">Hot-spot policy over 30 windows of pure noise (each partition 100 to 299 requests):</text>
+<rect x="930" y="1217" width="420" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="1358" y="1232.5" font-size="14" fill="#4b5563" xml:space="preserve">no hysteresis: 14 moves, 4 back within 3 windows</text>
+<rect x="930" y="1247" width="3" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="941" y="1262.5" font-size="14" fill="#4b5563" xml:space="preserve">threshold 1.3, gain 10%, cooldown 3: 0 moves</text>
+<rect x="20" y="1316" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1346" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1329" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1346" font-size="18" fill="#4b5563" xml:space="preserve">close to ideal / accepted</text>
+<rect x="432.2" y="1329" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="474.2" y="1346" font-size="18" fill="#4b5563" xml:space="preserve">uneven / frozen / hot</text>
+<rect x="692.1" y="1329" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="734.1" y="1346" font-size="18" fill="#4b5563" xml:space="preserve">costly or lost</text>
+<rect x="879.4" y="1329" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="921.4" y="1346" font-size="18" fill="#4b5563" xml:space="preserve">comparison</text>
+<rect x="1056.5" y="1329" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1098.5" y="1346" font-size="18" fill="#4b5563" xml:space="preserve">move steps</text>
+</svg>

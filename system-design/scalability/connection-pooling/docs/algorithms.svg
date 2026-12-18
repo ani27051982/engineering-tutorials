@@ -1,0 +1,228 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1420" viewBox="0 0 1800 1420" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Connection pooling: sizing, waiting, lifetimes, leaks">
+<title>Connection pooling: sizing, waiting, lifetimes, leaks</title>
+<rect x="0" y="0" width="1800" height="1420" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Connection pooling: sizing, waiting, lifetimes, leaks</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is read from scalability/connection-pooling/tests/regression/golden/ (virtual clock, fixed seeds).</text>
+<rect x="20" y="130" width="870" height="570" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. How big? Formula, Little's law, measured (sizing_and_waiting.json)</text>
+<text x="40" y="182" font-size="15" fill="#4b5563" xml:space="preserve">Formula: 8 cores x 2 + 1 spindle = 17. Little's law: 4,000 requests/s x 2.46 ms held = 9.84 busy on average.</text>
+<text x="40" y="203" font-size="15" fill="#4b5563" xml:space="preserve">Measured: 400 clients hammering the database through one pool of each size:</text>
+<text x="90" y="233" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">4</text>
+<rect x="100" y="218" width="112.2" height="20" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="220.2" y="233" font-size="14" fill="#4b5563" xml:space="preserve">1,618 q/s</text>
+<text x="860" y="233" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">p99 260 ms</text>
+<text x="90" y="263" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">8</text>
+<rect x="100" y="248" width="224.4" height="20" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="332.4" y="263" font-size="14" fill="#4b5563" xml:space="preserve">3,238 q/s</text>
+<text x="860" y="263" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">p99 132 ms</text>
+<text x="90" y="293" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">12</text>
+<rect x="100" y="278" width="326.5" height="20" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="434.5" y="293" font-size="14" fill="#4b5563" xml:space="preserve">4,710 q/s</text>
+<text x="860" y="293" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">p99 92 ms</text>
+<text x="90" y="323" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">16</text>
+<rect x="100" y="308" width="405.6" height="20" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="513.6" y="323" font-size="14" fill="#4b5563" xml:space="preserve">5,852 q/s</text>
+<text x="860" y="323" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">p99 76 ms</text>
+<text x="90" y="353" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">17</text>
+<rect x="100" y="338" width="418.3" height="20" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="526.3" y="353" font-size="14" fill="#4b5563" xml:space="preserve">6,034 q/s</text>
+<text x="860" y="353" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">p99 75 ms</text>
+<text x="90" y="383" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">20</text>
+<rect x="100" y="368" width="430" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="538" y="383" font-size="14" fill="#4b5563" xml:space="preserve">6,204 q/s</text>
+<text x="860" y="383" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">p99 75 ms</text>
+<text x="90" y="413" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">24</text>
+<rect x="100" y="398" width="401.3" height="20" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="509.3" y="413" font-size="14" fill="#4b5563" xml:space="preserve">5,790 q/s</text>
+<text x="860" y="413" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">p99 83 ms</text>
+<text x="90" y="443" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">32</text>
+<rect x="100" y="428" width="340.5" height="20" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="448.5" y="443" font-size="14" fill="#4b5563" xml:space="preserve">4,913 q/s</text>
+<text x="860" y="443" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">p99 103 ms</text>
+<text x="90" y="473" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">48</text>
+<rect x="100" y="458" width="260.3" height="20" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="368.3" y="473" font-size="14" fill="#4b5563" xml:space="preserve">3,755 q/s</text>
+<text x="860" y="473" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">p99 151 ms</text>
+<text x="90" y="503" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">64</text>
+<rect x="100" y="488" width="214.1" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="322.1" y="503" font-size="14" fill="#4b5563" xml:space="preserve">3,089 q/s</text>
+<text x="860" y="503" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">p99 202 ms</text>
+<text x="90" y="533" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">128</text>
+<rect x="100" y="518" width="124.1" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="232.1" y="533" font-size="14" fill="#4b5563" xml:space="preserve">1,790 q/s</text>
+<text x="860" y="533" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">p99 461 ms</text>
+<text x="90" y="563" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">256</text>
+<rect x="100" y="548" width="66.4" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="174.4" y="563" font-size="14" fill="#4b5563" xml:space="preserve">958 q/s</text>
+<text x="860" y="563" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">p99 1,161 ms</text>
+<text x="40" y="600" font-size="15" fill="#4b5563" xml:space="preserve">The peak is 20 connections; past it, more sessions only contend for the same 8 cores and p99 explodes.</text>
+<rect x="910" y="130" width="870" height="570" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="158" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Acquire timeout and queue order under overload</text>
+<text x="930" y="182" font-size="15" fill="#4b5563" xml:space="preserve">Pool of 17, 9,000 requests/s for 3 s (capacity about 6,000), clients give up after 1 s:</text>
+<text x="930" y="233" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">acquire timeout</text>
+<text x="1300" y="233" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">good</text>
+<text x="1410" y="233" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">late</text>
+<text x="1530" y="233" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">timed out</text>
+<text x="1640" y="233" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">p99</text>
+<text x="1760" y="233" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">drained</text>
+<rect x="930" y="248" width="92.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="976.2" y="266.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">fail fast (0)</text>
+<text x="1300" y="267" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">23,024</text>
+<text x="1410" y="267" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="1530" y="267" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">9,977</text>
+<text x="1640" y="267" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">8 ms</text>
+<text x="1760" y="267" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0 ms</text>
+<rect x="930" y="282" width="145.1" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1002.5" y="300.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">bounded (100 ms)</text>
+<text x="1300" y="301" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">24,641</text>
+<text x="1410" y="301" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="1530" y="301" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">8,360</text>
+<text x="1640" y="301" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">107 ms</text>
+<text x="1760" y="301" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">150 ms</text>
+<rect x="930" y="316" width="95.3" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="977.7" y="334.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">unbounded</text>
+<text x="1300" y="335" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">22,281</text>
+<text x="1410" y="335" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">10,720</text>
+<text x="1530" y="335" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="1640" y="335" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">993 ms</text>
+<text x="1760" y="335" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">2,260 ms</text>
+<text x="930" y="380" font-size="15" fill="#4b5563" xml:space="preserve">Unbounded waiting looks kind but does work for clients that already left (late) and keeps queueing after the</text>
+<text x="930" y="401" font-size="15" fill="#4b5563" xml:space="preserve">burst; failing fast keeps p99 low and lets clients retry.</text>
+<text x="930" y="436" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">FIFO or LIFO waiters, acquire timeout 1 s, clients give up after 500 ms:</text>
+<text x="930" y="465" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">order</text>
+<text x="1100" y="465" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">rate/s</text>
+<text x="1260" y="465" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">good</text>
+<text x="1390" y="465" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">late</text>
+<text x="1530" y="465" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">p50</text>
+<text x="1660" y="465" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">p99</text>
+<rect x="930" y="477" width="47.2" height="26" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="953.6" y="494.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">FIFO</text>
+<text x="1100" y="495" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">5,500</text>
+<text x="1260" y="495" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">22,524</text>
+<text x="1390" y="495" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="1530" y="495" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">2.86 ms</text>
+<text x="1660" y="495" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">10 ms</text>
+<rect x="930" y="507" width="47" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="953.5" y="524.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">LIFO</text>
+<text x="1100" y="525" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">5,500</text>
+<text x="1260" y="525" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">22,524</text>
+<text x="1390" y="525" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="1530" y="525" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">2.53 ms</text>
+<text x="1660" y="525" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">17 ms</text>
+<rect x="930" y="537" width="47.2" height="26" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="953.6" y="554.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">FIFO</text>
+<text x="1100" y="555" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">9,000</text>
+<text x="1260" y="555" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">13,224</text>
+<text x="1390" y="555" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">16,728</text>
+<text x="1530" y="555" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">175.06 ms</text>
+<text x="1660" y="555" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">494 ms</text>
+<rect x="930" y="567" width="47" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="953.5" y="584.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">LIFO</text>
+<text x="1100" y="585" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">9,000</text>
+<text x="1260" y="585" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">24,781</text>
+<text x="1390" y="585" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">856</text>
+<text x="1530" y="585" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">2.67 ms</text>
+<text x="1660" y="585" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">351 ms</text>
+<text x="930" y="626" font-size="15" fill="#4b5563" xml:space="preserve">In overload FIFO serves the oldest waiters, whose clients are about to give up; LIFO serves the freshest and</text>
+<text x="930" y="647" font-size="15" fill="#4b5563" xml:space="preserve">sacrifices a few old ones.</text>
+<rect x="20" y="720" width="870" height="600" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="748" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Max lifetime and keeping idle connections alive (lifecycle.json)</text>
+<text x="40" y="772" font-size="15" fill="#4b5563" xml:space="preserve">50 instances x 20 opened at deploy, lifetime 20 s, 2,000 requests/s: most sessions opened in any 100 ms</text>
+<text x="40" y="793" font-size="15" fill="#4b5563" xml:space="preserve">around each expiry, cycles 1 to 4:</text>
+<text x="40" y="856" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">jitter 0%</text>
+<rect x="180" y="824" width="44" height="66" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="202" y="907" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">132</text>
+<rect x="240" y="824" width="44" height="66" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="262" y="907" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">132</text>
+<rect x="300" y="824" width="44" height="66" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="322" y="907" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">132</text>
+<rect x="360" y="822" width="44" height="68" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="382" y="907" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">136</text>
+<text x="860" y="855" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">smallest pool 4 of 20</text>
+<text x="40" y="964" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">jitter 2.5%</text>
+<rect x="180" y="932" width="44" height="66" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="202" y="1015" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">132</text>
+<rect x="240" y="932.5" width="44" height="65.5" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="262" y="1015" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">131</text>
+<rect x="300" y="937" width="44" height="61" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="322" y="1015" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">122</text>
+<rect x="360" y="941" width="44" height="57" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="382" y="1015" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">114</text>
+<text x="860" y="963" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">smallest pool 16 of 20</text>
+<text x="40" y="1072" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">jitter 10%</text>
+<rect x="180" y="1077.5" width="44" height="28.5" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="202" y="1123" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">57</text>
+<rect x="240" y="1079.5" width="44" height="26.5" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="262" y="1123" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">53</text>
+<rect x="300" y="1082.5" width="44" height="23.5" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="322" y="1123" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">47</text>
+<rect x="360" y="1084" width="44" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="382" y="1123" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">44</text>
+<text x="860" y="1071" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">smallest pool 17 of 20</text>
+<text x="40" y="1162" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Firewall drops idle &gt; 350 s; 20 requests every 10 min for 1 h:</text>
+<text x="40" y="1189" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">validation</text>
+<text x="330" y="1189" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">errors</text>
+<text x="470" y="1189" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">p99</text>
+<text x="600" y="1189" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">pings</text>
+<text x="760" y="1189" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">silent drops</text>
+<rect x="40" y="1199" width="56.8" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="68.4" y="1216.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">NONE</text>
+<text x="330" y="1217" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">25</text>
+<text x="470" y="1217" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">1,758 ms</text>
+<text x="600" y="1217" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="760" y="1217" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">25</text>
+<rect x="40" y="1227" width="109.2" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="94.6" y="1244.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">ON_BORROW</text>
+<text x="330" y="1245" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="470" y="1245" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">258 ms</text>
+<text x="600" y="1245" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">26</text>
+<text x="760" y="1245" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">25</text>
+<rect x="40" y="1255" width="90.3" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="85.2" y="1272.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">KEEPALIVE</text>
+<text x="330" y="1273" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="470" y="1273" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">2 ms</text>
+<text x="600" y="1273" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">160</text>
+<text x="760" y="1273" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<rect x="910" y="720" width="870" height="600" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="928" y="748" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">4. Leaks, and what transaction pooling breaks</text>
+<text x="930" y="772" font-size="15" fill="#4b5563" xml:space="preserve">Pool of 10, 1% of requests take an export path that forgets close() on its error branch: 10 leaked, pool</text>
+<text x="930" y="793" font-size="15" fill="#4b5563" xml:space="preserve">exhausted at 2.02 s, then 4,148 of 5,086 requests timed out. With close() in finally: 0 leaked, 0 timeouts.</text>
+<text x="930" y="822" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">The leak warning, 2 s after the borrow, names the borrower:</text>
+<text x="930" y="849" font-size="13" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">WARN connection leak suspected  pool=app conn=db#7 requestId=req-37</text>
+<text x="930" y="871" font-size="13" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">origin=OrderExport.exportCsv(OrderExport.java:42)</text>
+<text x="930" y="893" font-size="13" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">       &lt;- ReportController.export(ReportController.java:17)</text>
+<text x="930" y="934" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">100 clients on 10 server sessions, 2,000 SHOW and EXECUTE each:</text>
+<text x="930" y="961" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">pooler mode</text>
+<text x="1460" y="961" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">wrong SET</text>
+<text x="1600" y="961" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">no stmt</text>
+<text x="1760" y="961" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">makespan</text>
+<rect x="930" y="973" width="95.1" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="977.5" y="990.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">transaction</text>
+<text x="1460" y="991" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">1,965</text>
+<text x="1600" y="991" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">1,720</text>
+<text x="1760" y="991" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">874 ms</text>
+<rect x="930" y="1003" width="240.8" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1050.4" y="1020.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">transaction + prepared tracking</text>
+<text x="1460" y="1021" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">1,968</text>
+<text x="1600" y="1021" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="1760" y="1021" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">846 ms</text>
+<rect x="930" y="1033" width="67.8" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="963.9" y="1050.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">session</text>
+<text x="1460" y="1051" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="1600" y="1051" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="1760" y="1051" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">4,961 ms</text>
+<text x="930" y="1092" font-size="15" fill="#4b5563" xml:space="preserve">Transaction mode hands each transaction any session: SET leaks between clients and prepared statements</text>
+<text x="930" y="1113" font-size="15" fill="#4b5563" xml:space="preserve">vanish. Tracking fixes statements; session mode fixes both but no longer multiplexes.</text>
+<rect x="20" y="1356" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1386" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1369" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">best / fixed</text>
+<rect x="312.9" y="1369" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="354.9" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">formula / partial</text>
+<rect x="529.7" y="1369" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="571.7" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">measured / FIFO</text>
+<rect x="749.4" y="1369" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="791.4" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">collapse / bug</text>
+<rect x="946.9" y="1369" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="988.9" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">lifetimes</text>
+</svg>

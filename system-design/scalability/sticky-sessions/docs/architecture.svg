@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1000" viewBox="0 0 1800 1000" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Sticky sessions: a proxy that sends each user back to the backend holding their state">
+<title>Sticky sessions: a proxy that sends each user back to the backend holding their state</title>
+<rect x="0" y="0" width="1800" height="1000" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Sticky sessions: a proxy that sends each user back to the backend holding their state</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">scalability/sticky-sessions/ (Go, standard library). The proxy picks a backend per session; the backend keeps the session in memory and replicates it to a secondary.</text>
+<rect x="20" y="130" width="310" height="590" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Clients</text>
+<rect x="40" y="180" width="270" height="140" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="175" y="222" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Browser</text>
+<text x="175" y="246" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">cookies: sid (session id)</text>
+<text x="175" y="269" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">and lb (signed pin:</text>
+<text x="175" y="292" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">primary, secondary)</text>
+<rect x="40" y="345" width="270" height="140" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="175" y="387" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Office behind NAT</text>
+<text x="175" y="411" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">30% of users share one</text>
+<text x="175" y="434" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">source address: one</text>
+<text x="175" y="457" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">backend for all of them</text>
+<rect x="40" y="510" width="270" height="130" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="175" y="547" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Chat tab</text>
+<text x="175" y="571" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">long-lived connection</text>
+<text x="175" y="594" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">(Upgrade), server</text>
+<text x="175" y="617" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">pushes to it</text>
+<rect x="370" y="130" width="590" height="590" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="388" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Sticky proxy (proxy.go) on 127.0.0.1:18133</text>
+<rect x="390" y="175" width="550" height="125" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="665" y="209.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Affinity method (affinity.go)</text>
+<text x="665" y="233.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">round robin | source IP hash | HMAC cookie |</text>
+<text x="665" y="256.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">session id mod N | consistent hash (ring),</text>
+<text x="665" y="279.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">optionally with bounded loads (c x average)</text>
+<rect x="390" y="320" width="265" height="130" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="522.5" y="356.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Stick table</text>
+<text x="522.5" y="380.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">session -&gt; owner,</text>
+<text x="522.5" y="403.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">secondary; idle</text>
+<text x="522.5" y="426.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">timeout, size cap</text>
+<rect x="675" y="320" width="265" height="130" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="807.5" y="356.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Connection table</text>
+<text x="807.5" y="380.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">user -&gt; backend of</text>
+<text x="807.5" y="403.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">each open connection</text>
+<text x="807.5" y="426.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">(push, drain)</text>
+<rect x="390" y="470" width="265" height="130" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="522.5" y="506.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Pool</text>
+<text x="522.5" y="530.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">up / down / draining /</text>
+<text x="522.5" y="553.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">drained, requests in</text>
+<text x="522.5" y="576.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">flight per backend</text>
+<rect x="675" y="470" width="265" height="130" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="807.5" y="506.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Health loop</text>
+<text x="807.5" y="530.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /health each 1 s;</text>
+<text x="807.5" y="553.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">refused connection:</text>
+<text x="807.5" y="576.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">mark down, retry once</text>
+<text x="395" y="634" font-size="15" fill="#4b5563" xml:space="preserve">Headers to the backend: X-Request-Id, X-Session-Id, X-Sticky-Owner,</text>
+<text x="395" y="655" font-size="15" fill="#4b5563" xml:space="preserve">X-Sticky-Secondary, X-Sticky-From (previous owner) and</text>
+<text x="395" y="676" font-size="15" fill="#4b5563" xml:space="preserve">X-Sticky-From-Replica.</text>
+<rect x="1000" y="130" width="780" height="590" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1018" y="158" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Backends (backend.go), each with its own memory</text>
+<rect x="1020" y="180" width="160" height="150" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1100" y="229" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">b1</text>
+<text x="1100" y="252" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">sessions:</text>
+<text x="1100" y="274" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">owned + replicas</text>
+<text x="1100" y="296" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">LRU user cache</text>
+<rect x="1215" y="180" width="160" height="150" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1295" y="229" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">b2</text>
+<text x="1295" y="252" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">sessions:</text>
+<text x="1295" y="274" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">owned + replicas</text>
+<text x="1295" y="296" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">LRU user cache</text>
+<rect x="1410" y="180" width="160" height="150" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1490" y="229" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">b3</text>
+<text x="1490" y="252" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">sessions:</text>
+<text x="1490" y="274" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">owned + replicas</text>
+<text x="1490" y="296" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">LRU user cache</text>
+<rect x="1605" y="180" width="160" height="150" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1685" y="229" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">b4</text>
+<text x="1685" y="252" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">sessions:</text>
+<text x="1685" y="274" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">owned + replicas</text>
+<text x="1685" y="296" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">LRU user cache</text>
+<polyline points="1180,255 1205,255" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1215,255 1200.4,261.5 1200.4,248.5" fill="#0d9488"/>
+<rect x="1107.1" y="339" width="179.8" height="22" rx="6" fill="#ffffff"/>
+<text x="1197" y="355" font-size="15" fill="#0d9488" text-anchor="middle" xml:space="preserve">replicate to secondary</text>
+<polyline points="1490,330 1490,400 1295,400 1295,340" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1295,330 1301.5,344.6 1288.5,344.6" fill="#7c3aed"/>
+<rect x="1324" y="408" width="393.4" height="22" rx="6" fill="#ffffff"/>
+<text x="1330" y="424" font-size="15" fill="#7c3aed" xml:space="preserve">pull on move: GET /internal/sessions/{sid}?take=1</text>
+<text x="1020" y="464" font-size="15" fill="#4b5563" xml:space="preserve">A write is applied at the owner and copied to the secondary: sync (before the answer) or async</text>
+<text x="1020" y="485" font-size="15" fill="#4b5563" xml:space="preserve">(after it, so a crash can lose the newest writes).</text>
+<rect x="1020" y="530" width="370" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1205" y="561.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Spill (bounded loads)</text>
+<text x="1205" y="585.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">a busy owner's request is served</text>
+<text x="1205" y="608.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">elsewhere; that node reads and</text>
+<text x="1205" y="631.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">writes at the owner (/internal/op)</text>
+<rect x="1410" y="530" width="350" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1585" y="561.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Drain</text>
+<text x="1585" y="585.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">no new sessions; existing stay</text>
+<text x="1585" y="608.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">until idle or max drain, then</text>
+<text x="1585" y="631.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">connections get bye</text>
+<polyline points="310,250 380,250" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="390,250 375.4,256.5 375.4,243.5" fill="#646e7d"/>
+<polyline points="310,415 360,415" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="370,415 355.4,421.5 355.4,408.5" fill="#646e7d"/>
+<polyline points="310,575 360,575" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="370,575 355.4,581.5 355.4,568.5" fill="#646e7d"/>
+<polyline points="940,237 1010,237" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1020,237 1005.4,243.5 1005.4,230.5" fill="#646e7d"/>
+<rect x="954.8" y="204" width="50.4" height="22" rx="6" fill="#ffffff"/>
+<text x="980" y="220" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">HTTP</text>
+<polyline points="940,385 970,385 970,300 1010,300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1020,300 1005.4,306.5 1005.4,293.5" fill="#646e7d"/>
+<rect x="20" y="750" width="1760" height="170" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="778" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Observability and operations</text>
+<rect x="40" y="795" width="430" height="110" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="255" y="834" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /metrics</text>
+<text x="255" y="857" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">requests by backend and code, routing reasons,</text>
+<text x="255" y="879" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">p50/p95/p99 per backend, load CV, drains</text>
+<rect x="490" y="795" width="430" height="110" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="705" y="834" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">JSON log per request</text>
+<text x="705" y="857" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">request id, backend, owner, reason,</text>
+<text x="705" y="879" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">status, duration; session id hashed</text>
+<rect x="940" y="795" width="410" height="110" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1145" y="834" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Admin</text>
+<text x="1145" y="857" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /admin/nodes, POST /admin/drain,</text>
+<text x="1145" y="879" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /admin/connections, POST /push</text>
+<rect x="1370" y="795" width="390" height="110" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1565" y="834" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Backend /metrics</text>
+<text x="1565" y="857" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">session lookups by source (local,</text>
+<text x="1565" y="879" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">pulled, replica, new, lost), cache</text>
+<rect x="20" y="936" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="966" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="949" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="966" font-size="18" fill="#4b5563" xml:space="preserve">client</text>
+<rect x="261.9" y="949" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="303.9" y="966" font-size="18" fill="#4b5563" xml:space="preserve">hot address</text>
+<rect x="439.8" y="949" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="481.8" y="966" font-size="18" fill="#4b5563" xml:space="preserve">routing</text>
+<rect x="576.2" y="949" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="618.2" y="966" font-size="18" fill="#4b5563" xml:space="preserve">connections</text>
+<rect x="756.7" y="949" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="798.7" y="966" font-size="18" fill="#4b5563" xml:space="preserve">lifecycle</text>
+<rect x="902.6" y="949" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="944.6" y="966" font-size="18" fill="#4b5563" xml:space="preserve">backend state</text>
+<rect x="1102" y="949" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1144" y="966" font-size="18" fill="#4b5563" xml:space="preserve">observability</text>
+<polyline points="1290.1,960 1326.1,960" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1336.1,960 1321.5,966.5 1321.5,953.5" fill="#646e7d"/>
+<text x="1348.1" y="966" font-size="18" fill="#4b5563" xml:space="preserve">request</text>
+<polyline points="1446.6,960 1482.6,960" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1492.6,960 1478,966.5 1478,953.5" fill="#646e7d"/>
+<text x="1504.6" y="966" font-size="18" fill="#4b5563" xml:space="preserve">connection, pull</text>
+</svg>

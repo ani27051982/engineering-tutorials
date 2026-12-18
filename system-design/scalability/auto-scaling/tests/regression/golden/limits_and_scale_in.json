@@ -1,0 +1,278 @@
+{
+  "above_max": [
+    {
+      "drop_rate": 0.35085,
+      "dropped": 34446,
+      "instance_hours": 3.558,
+      "latency_ms": {
+        "p50": 5086.2,
+        "p95": 5272.4,
+        "p99": 5346.6
+      },
+      "launches": 12,
+      "lost": 0,
+      "max": 12,
+      "max_cpu": 1.0,
+      "max_queue": 1000,
+      "mean_ready": 6.8,
+      "never_ready_hours": 0.0,
+      "peak_ready": 12,
+      "queue_limit": 1000,
+      "queue_seconds_at_max": 8.3,
+      "requests": 98180,
+      "scale_events": {
+        "down": 3,
+        "reversals": 1,
+        "up": 3
+      },
+      "served": 63734,
+      "shed": 1468,
+      "timed_out": 32978
+    },
+    {
+      "drop_rate": 0.35598,
+      "dropped": 34950,
+      "instance_hours": 3.558,
+      "latency_ms": {
+        "p50": 1074.2,
+        "p95": 2699.0,
+        "p99": 3302.6
+      },
+      "launches": 12,
+      "lost": 0,
+      "max": 12,
+      "max_cpu": 1.0,
+      "max_queue": 120,
+      "mean_ready": 6.8,
+      "never_ready_hours": 0.0,
+      "peak_ready": 12,
+      "queue_limit": 120,
+      "queue_seconds_at_max": 1.0,
+      "requests": 98180,
+      "scale_events": {
+        "down": 3,
+        "reversals": 1,
+        "up": 3
+      },
+      "served": 63230,
+      "shed": 34950,
+      "timed_out": 0
+    },
+    {
+      "drop_rate": 0.17975,
+      "dropped": 17648,
+      "instance_hours": 5.717,
+      "latency_ms": {
+        "p50": 219.8,
+        "p95": 5216.5,
+        "p99": 5302.2
+      },
+      "launches": 24,
+      "lost": 0,
+      "max": 24,
+      "max_cpu": 1.0,
+      "max_queue": 1000,
+      "mean_ready": 10.65,
+      "never_ready_hours": 0.0,
+      "peak_ready": 24,
+      "queue_limit": 1000,
+      "queue_seconds_at_max": 4.2,
+      "requests": 98180,
+      "scale_events": {
+        "down": 5,
+        "reversals": 1,
+        "up": 4
+      },
+      "served": 80532,
+      "shed": 668,
+      "timed_out": 16980
+    },
+    {
+      "drop_rate": 0.16969,
+      "dropped": 16660,
+      "instance_hours": 7.067,
+      "latency_ms": {
+        "p50": 214.0,
+        "p95": 5207.7,
+        "p99": 5294.4
+      },
+      "launches": 32,
+      "lost": 0,
+      "max": 40,
+      "max_cpu": 1.0,
+      "max_queue": 1000,
+      "mean_ready": 13.04,
+      "never_ready_hours": 0.0,
+      "peak_ready": 32,
+      "queue_limit": 1000,
+      "queue_seconds_at_max": 2.5,
+      "requests": 98180,
+      "scale_events": {
+        "down": 6,
+        "reversals": 1,
+        "up": 5
+      },
+      "served": 81520,
+      "shed": 638,
+      "timed_out": 16022
+    }
+  ],
+  "clamp_min_2_max_40": [
+    {
+      "asked": 0,
+      "set": 2
+    },
+    {
+      "asked": 1,
+      "set": 2
+    },
+    {
+      "asked": 7,
+      "set": 7
+    },
+    {
+      "asked": 99,
+      "set": 40
+    }
+  ],
+  "draining": [
+    {
+      "config": "kill at once (no draining)",
+      "drop_rate": 0.00234,
+      "dropped": 85,
+      "instance_hours": 9.912,
+      "latency_ms": {
+        "p50": 9552.3,
+        "p95": 15636.3,
+        "p99": 19126.6
+      },
+      "launches": 25,
+      "lost": 85,
+      "max_cpu": 0.034,
+      "max_queue": 0,
+      "mean_ready": 19.82,
+      "never_ready_hours": 0.0,
+      "peak_ready": 25,
+      "requests": 36392,
+      "scale_events": {
+        "down": 5,
+        "reversals": 0,
+        "up": 0
+      },
+      "served": 36307,
+      "shed": 0,
+      "timed_out": 0
+    },
+    {
+      "config": "drain, timeout 5 s",
+      "drop_rate": 0.00107,
+      "dropped": 39,
+      "instance_hours": 9.929,
+      "latency_ms": {
+        "p50": 9551.7,
+        "p95": 15636.3,
+        "p99": 19126.6
+      },
+      "launches": 25,
+      "lost": 39,
+      "max_cpu": 0.034,
+      "max_queue": 0,
+      "mean_ready": 19.82,
+      "never_ready_hours": 0.0,
+      "peak_ready": 25,
+      "requests": 36392,
+      "scale_events": {
+        "down": 5,
+        "reversals": 0,
+        "up": 0
+      },
+      "served": 36353,
+      "shed": 0,
+      "timed_out": 0
+    },
+    {
+      "config": "drain, timeout 60 s",
+      "drop_rate": 0.0,
+      "dropped": 0,
+      "instance_hours": 9.952,
+      "latency_ms": {
+        "p50": 9553.6,
+        "p95": 15644.5,
+        "p99": 19148.5
+      },
+      "launches": 25,
+      "lost": 0,
+      "max_cpu": 0.034,
+      "max_queue": 0,
+      "mean_ready": 19.82,
+      "never_ready_hours": 0.0,
+      "peak_ready": 25,
+      "requests": 36392,
+      "scale_events": {
+        "down": 5,
+        "reversals": 0,
+        "up": 0
+      },
+      "served": 36392,
+      "shed": 0,
+      "timed_out": 0
+    }
+  ],
+  "lost_update": {
+    "blind write": {
+      "b_read_desired": 4,
+      "compare_and_set": false,
+      "final_desired": 3,
+      "launched": 0,
+      "steps": [
+        {
+          "desired": 12,
+          "read_generation": 0,
+          "result": "ok",
+          "writer": "controller A",
+          "wrote": 12
+        },
+        {
+          "desired": 3,
+          "read_generation": 0,
+          "result": "ok",
+          "writer": "controller B (stale)",
+          "wrote": 3
+        }
+      ]
+    },
+    "compare-and-set": {
+      "b_read_desired": 4,
+      "compare_and_set": true,
+      "final_desired": 12,
+      "launched": 8,
+      "steps": [
+        {
+          "desired": 12,
+          "read_generation": 0,
+          "result": "ok",
+          "writer": "controller A",
+          "wrote": 12
+        },
+        {
+          "desired": 12,
+          "read_generation": 0,
+          "result": "conflict: generation is 1, caller read 0",
+          "writer": "controller B (stale)",
+          "wrote": 3
+        }
+      ]
+    }
+  },
+  "victims": {
+    "after": {
+      "i-0001": "ready",
+      "i-0002": "terminated",
+      "i-0003": "ready",
+      "i-0004": "ready",
+      "i-0005": "terminated",
+      "i-0006": "terminated"
+    },
+    "before": "4 ready (busy 3, 0, 1, 0) and 2 booting; desired 6 -> 3"
+  }
+}

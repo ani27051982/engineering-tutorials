@@ -1,0 +1,520 @@
+{
+  "results": [
+    {
+      "name": "ring, no replica, no migration",
+      "requests": 179702,
+      "ok": 179700,
+      "errors": 2,
+      "error_pct": 0.001,
+      "throughput_per_s": 1996.7,
+      "p50_ms": 1,
+      "p95_ms": 8,
+      "p99_ms": 8.89,
+      "cache_hit_pct": 76.1,
+      "phases": [
+        {
+          "name": "0-30 s",
+          "requests_per_node": {
+            "b1": 14447,
+            "b2": 13806,
+            "b3": 19529,
+            "b4": 12316
+          },
+          "spread": {
+            "cv": 0.181,
+            "max_over_avg": 1.3,
+            "min_over_avg": 0.82
+          }
+        },
+        {
+          "name": "30-60 s",
+          "requests_per_node": {
+            "b1": 17972,
+            "b3": 25996,
+            "b4": 15833
+          },
+          "spread": {
+            "cv": 0.219,
+            "max_over_avg": 1.304,
+            "min_over_avg": 0.794
+          }
+        },
+        {
+          "name": "60-90 s",
+          "requests_per_node": {
+            "b1": 14468,
+            "b3": 15947,
+            "b4": 13495,
+            "b5": 15893
+          },
+          "spread": {
+            "cv": 0.069,
+            "max_over_avg": 1.067,
+            "min_over_avg": 0.903
+          }
+        }
+      ],
+      "per_node": [
+        {
+          "node": "b1",
+          "requests": 46887,
+          "p50_ms": 1,
+          "p95_ms": 8,
+          "p99_ms": 8.82
+        },
+        {
+          "node": "b2",
+          "requests": 13804,
+          "p50_ms": 1,
+          "p95_ms": 8,
+          "p99_ms": 8
+        },
+        {
+          "node": "b3",
+          "requests": 61472,
+          "p50_ms": 1,
+          "p95_ms": 8,
+          "p99_ms": 9.36
+        },
+        {
+          "node": "b4",
+          "requests": 41644,
+          "p50_ms": 1,
+          "p95_ms": 8,
+          "p99_ms": 8.84
+        },
+        {
+          "node": "b5",
+          "requests": 15893,
+          "p50_ms": 1,
+          "p95_ms": 8,
+          "p99_ms": 8.2
+        }
+      ],
+      "routing_reasons": {
+        "failover": 25880,
+        "hash": 153822,
+        "refused_retry": 1
+      },
+      "sessions_lost": 1589,
+      "stale_reads": 0,
+      "transfers": 0,
+      "remote_ops": 0,
+      "moved_at_add_pct": 22,
+      "new_node_share_pct": 26.6
+    },
+    {
+      "name": "ring, no replica, migration",
+      "requests": 179702,
+      "ok": 179700,
+      "errors": 2,
+      "error_pct": 0.001,
+      "throughput_per_s": 1996.7,
+      "p50_ms": 1,
+      "p95_ms": 8,
+      "p99_ms": 10,
+      "cache_hit_pct": 76.1,
+      "phases": [
+        {
+          "name": "0-30 s",
+          "requests_per_node": {
+            "b1": 14447,
+            "b2": 13806,
+            "b3": 19529,
+            "b4": 12316
+          },
+          "spread": {
+            "cv": 0.181,
+            "max_over_avg": 1.3,
+            "min_over_avg": 0.82
+          }
+        },
+        {
+          "name": "30-60 s",
+          "requests_per_node": {
+            "b1": 17972,
+            "b3": 25996,
+            "b4": 15833
+          },
+          "spread": {
+            "cv": 0.219,
+            "max_over_avg": 1.304,
+            "min_over_avg": 0.794
+          }
+        },
+        {
+          "name": "60-90 s",
+          "requests_per_node": {
+            "b1": 14468,
+            "b3": 15947,
+            "b4": 13495,
+            "b5": 15893
+          },
+          "spread": {
+            "cv": 0.069,
+            "max_over_avg": 1.067,
+            "min_over_avg": 0.903
+          }
+        }
+      ],
+      "per_node": [
+        {
+          "node": "b1",
+          "requests": 46887,
+          "p50_ms": 1,
+          "p95_ms": 8,
+          "p99_ms": 8.82
+        },
+        {
+          "node": "b2",
+          "requests": 13804,
+          "p50_ms": 1,
+          "p95_ms": 8,
+          "p99_ms": 8
+        },
+        {
+          "node": "b3",
+          "requests": 61472,
+          "p50_ms": 1,
+          "p95_ms": 8,
+          "p99_ms": 9.36
+        },
+        {
+          "node": "b4",
+          "requests": 41644,
+          "p50_ms": 1,
+          "p95_ms": 8,
+          "p99_ms": 8.84
+        },
+        {
+          "node": "b5",
+          "requests": 15893,
+          "p50_ms": 1,
+          "p95_ms": 10,
+          "p99_ms": 10.51
+        }
+      ],
+      "routing_reasons": {
+        "failover": 25880,
+        "hash": 153822,
+        "refused_retry": 1
+      },
+      "sessions_lost": 773,
+      "stale_reads": 0,
+      "transfers": 1737,
+      "remote_ops": 0,
+      "moved_at_add_pct": 22,
+      "new_node_share_pct": 26.6
+    },
+    {
+      "name": "ring, async replica, migration",
+      "requests": 179702,
+      "ok": 179700,
+      "errors": 2,
+      "error_pct": 0.001,
+      "throughput_per_s": 1996.7,
+      "p50_ms": 1,
+      "p95_ms": 8,
+      "p99_ms": 10,
+      "cache_hit_pct": 76.1,
+      "phases": [
+        {
+          "name": "0-30 s",
+          "requests_per_node": {
+            "b1": 14447,
+            "b2": 13806,
+            "b3": 19529,
+            "b4": 12316
+          },
+          "spread": {
+            "cv": 0.181,
+            "max_over_avg": 1.3,
+            "min_over_avg": 0.82
+          }
+        },
+        {
+          "name": "30-60 s",
+          "requests_per_node": {
+            "b1": 17972,
+            "b3": 25996,
+            "b4": 15833
+          },
+          "spread": {
+            "cv": 0.219,
+            "max_over_avg": 1.304,
+            "min_over_avg": 0.794
+          }
+        },
+        {
+          "name": "60-90 s",
+          "requests_per_node": {
+            "b1": 14468,
+            "b3": 15947,
+            "b4": 13495,
+            "b5": 15893
+          },
+          "spread": {
+            "cv": 0.069,
+            "max_over_avg": 1.067,
+            "min_over_avg": 0.903
+          }
+        }
+      ],
+      "per_node": [
+        {
+          "node": "b1",
+          "requests": 46887,
+          "p50_ms": 1,
+          "p95_ms": 8,
+          "p99_ms": 8.82
+        },
+        {
+          "node": "b2",
+          "requests": 13804,
+          "p50_ms": 1,
+          "p95_ms": 8,
+          "p99_ms": 8
+        },
+        {
+          "node": "b3",
+          "requests": 61472,
+          "p50_ms": 1,
+          "p95_ms": 8,
+          "p99_ms": 9.36
+        },
+        {
+          "node": "b4",
+          "requests": 41644,
+          "p50_ms": 1,
+          "p95_ms": 8,
+          "p99_ms": 8.84
+        },
+        {
+          "node": "b5",
+          "requests": 15893,
+          "p50_ms": 1,
+          "p95_ms": 10,
+          "p99_ms": 10.51
+        }
+      ],
+      "routing_reasons": {
+        "failover": 25880,
+        "hash": 153822,
+        "refused_retry": 1
+      },
+      "sessions_lost": 5,
+      "stale_reads": 15,
+      "transfers": 1776,
+      "remote_ops": 0,
+      "moved_at_add_pct": 22,
+      "new_node_share_pct": 26.6
+    },
+    {
+      "name": "ring, sync replica, migration",
+      "requests": 179702,
+      "ok": 179700,
+      "errors": 2,
+      "error_pct": 0.001,
+      "throughput_per_s": 1996.7,
+      "p50_ms": 1,
+      "p95_ms": 8.5,
+      "p99_ms": 10.5,
+      "cache_hit_pct": 76.1,
+      "phases": [
+        {
+          "name": "0-30 s",
+          "requests_per_node": {
+            "b1": 14447,
+            "b2": 13806,
+            "b3": 19529,
+            "b4": 12316
+          },
+          "spread": {
+            "cv": 0.181,
+            "max_over_avg": 1.3,
+            "min_over_avg": 0.82
+          }
+        },
+        {
+          "name": "30-60 s",
+          "requests_per_node": {
+            "b1": 17972,
+            "b3": 25996,
+            "b4": 15833
+          },
+          "spread": {
+            "cv": 0.219,
+            "max_over_avg": 1.304,
+            "min_over_avg": 0.794
+          }
+        },
+        {
+          "name": "60-90 s",
+          "requests_per_node": {
+            "b1": 14468,
+            "b3": 15947,
+            "b4": 13495,
+            "b5": 15893
+          },
+          "spread": {
+            "cv": 0.069,
+            "max_over_avg": 1.067,
+            "min_over_avg": 0.903
+          }
+        }
+      ],
+      "per_node": [
+        {
+          "node": "b1",
+          "requests": 46887,
+          "p50_ms": 1,
+          "p95_ms": 8.5,
+          "p99_ms": 9.16
+        },
+        {
+          "node": "b2",
+          "requests": 13804,
+          "p50_ms": 1,
+          "p95_ms": 8.5,
+          "p99_ms": 8.5
+        },
+        {
+          "node": "b3",
+          "requests": 61472,
+          "p50_ms": 1,
+          "p95_ms": 8.5,
+          "p99_ms": 9.81
+        },
+        {
+          "node": "b4",
+          "requests": 41644,
+          "p50_ms": 1,
+          "p95_ms": 8.5,
+          "p99_ms": 9.18
+        },
+        {
+          "node": "b5",
+          "requests": 15893,
+          "p50_ms": 1,
+          "p95_ms": 10.5,
+          "p99_ms": 11.25
+        }
+      ],
+      "routing_reasons": {
+        "failover": 25880,
+        "hash": 153822,
+        "refused_retry": 1
+      },
+      "sessions_lost": 0,
+      "stale_reads": 0,
+      "transfers": 1778,
+      "remote_ops": 0,
+      "moved_at_add_pct": 22,
+      "new_node_share_pct": 26.6
+    },
+    {
+      "name": "mod N, sync replica, no migration",
+      "requests": 179702,
+      "ok": 179699,
+      "errors": 3,
+      "error_pct": 0.002,
+      "throughput_per_s": 1996.7,
+      "p50_ms": 1.5,
+      "p95_ms": 10.12,
+      "p99_ms": 17.54,
+      "cache_hit_pct": 75.3,
+      "phases": [
+        {
+          "name": "0-30 s",
+          "requests_per_node": {
+            "b1": 12515,
+            "b2": 17012,
+            "b3": 17834,
+            "b4": 12737
+          },
+          "spread": {
+            "cv": 0.161,
+            "max_over_avg": 1.187,
+            "min_over_avg": 0.833
+          }
+        },
+        {
+          "name": "30-60 s",
+          "requests_per_node": {
+            "b1": 12330,
+            "b3": 34624,
+            "b4": 12847
+          },
+          "spread": {
+            "cv": 0.521,
+            "max_over_avg": 1.737,
+            "min_over_avg": 0.619
+          }
+        },
+        {
+          "name": "60-90 s",
+          "requests_per_node": {
+            "b1": 11450,
+            "b3": 31734,
+            "b4": 8189,
+            "b5": 8430
+          },
+          "spread": {
+            "cv": 0.654,
+            "max_over_avg": 2.123,
+            "min_over_avg": 0.548
+          }
+        }
+      ],
+      "per_node": [
+        {
+          "node": "b1",
+          "requests": 36295,
+          "p50_ms": 1,
+          "p95_ms": 8.5,
+          "p99_ms": 8.5
+        },
+        {
+          "node": "b2",
+          "requests": 17009,
+          "p50_ms": 1,
+          "p95_ms": 8.5,
+          "p99_ms": 8.7
+        },
+        {
+          "node": "b3",
+          "requests": 84192,
+          "p50_ms": 1.87,
+          "p95_ms": 13.57,
+          "p99_ms": 22.36
+        },
+        {
+          "node": "b4",
+          "requests": 33773,
+          "p50_ms": 1,
+          "p95_ms": 8.5,
+          "p99_ms": 8.5
+        },
+        {
+          "node": "b5",
+          "requests": 8430,
+          "p50_ms": 1,
+          "p95_ms": 8.5,
+          "p99_ms": 8.5
+        }
+      ],
+      "routing_reasons": {
+        "failover": 32461,
+        "hash": 147241,
+        "refused_retry": 1
+      },
+      "sessions_lost": 2055,
+      "stale_reads": 1,
+      "transfers": 0,
+      "remote_ops": 0,
+      "moved_at_add_pct": 69.6,
+      "new_node_share_pct": 14.1
+    }
+  ],
+  "workload": "same as load_test_simulation"
+}

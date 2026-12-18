@@ -1,0 +1,136 @@
+{
+  "breakerScope" : {
+    "fault" : "ap, database shard 2: catalogue and inventory +150 ms from 10 s to 25 s (both time out); 30 s, standard rates",
+    "results" : {
+      "global" : {
+        "breakerKey" : "catalogue",
+        "callsToSlowShard" : 1374,
+        "timedOutCallsToSlowShard" : 1374,
+        "apCatalogueCallsFailedPct" : 22.371,
+        "shard2PagesP50Ms" : 87.0,
+        "shard2PagesP95Ms" : 100.4,
+        "shard2CatalogueLivePct" : 0.0,
+        "shard2CatalogueFromCachePct" : 59.243,
+        "shard2CatalogueFromSnapshotPct" : 40.757,
+        "otherShardsCatalogueLivePct" : 100.0,
+        "apRevenuePct" : 99.433,
+        "breakerOpens" : 0
+      },
+      "region" : {
+        "breakerKey" : "catalogue@ap",
+        "callsToSlowShard" : 1374,
+        "timedOutCallsToSlowShard" : 1374,
+        "apCatalogueCallsFailedPct" : 22.371,
+        "shard2PagesP50Ms" : 87.0,
+        "shard2PagesP95Ms" : 100.4,
+        "shard2CatalogueLivePct" : 0.0,
+        "shard2CatalogueFromCachePct" : 59.243,
+        "shard2CatalogueFromSnapshotPct" : 40.757,
+        "otherShardsCatalogueLivePct" : 100.0,
+        "apRevenuePct" : 99.433,
+        "breakerOpens" : 0
+      },
+      "shard" : {
+        "breakerKey" : "catalogue@ap/2",
+        "callsToSlowShard" : 440,
+        "timedOutCallsToSlowShard" : 440,
+        "apCatalogueCallsFailedPct" : 8.692,
+        "shard2PagesP50Ms" : 67.9,
+        "shard2PagesP95Ms" : 96.8,
+        "shard2CatalogueLivePct" : 0.0,
+        "shard2CatalogueFromCachePct" : 57.04,
+        "shard2CatalogueFromSnapshotPct" : 42.96,
+        "otherShardsCatalogueLivePct" : 100.0,
+        "apRevenuePct" : 99.304,
+        "breakerOpens" : 6
+      }
+    }
+  },
+  "brownoutScope" : {
+    "event" : "us traffic doubles from 10 s to 25 s",
+    "results" : {
+      "per region" : {
+        "eu" : {
+          "failed" : 0,
+          "maxLevel" : 0,
+          "revenuePct" : 99.752
+        },
+        "us" : {
+          "failed" : 78,
+          "maxLevel" : 1,
+          "revenuePct" : 90.503
+        },
+        "ap" : {
+          "failed" : 0,
+          "maxLevel" : 0,
+          "revenuePct" : 99.754
+        },
+        "totalRevenuePct" : 94.2
+      },
+      "global" : {
+        "eu" : {
+          "failed" : 0,
+          "maxLevel" : 1,
+          "revenuePct" : 92.945
+        },
+        "us" : {
+          "failed" : 78,
+          "maxLevel" : 1,
+          "revenuePct" : 90.717
+        },
+        "ap" : {
+          "failed" : 0,
+          "maxLevel" : 1,
+          "revenuePct" : 92.833
+        },
+        "totalRevenuePct" : 91.599
+      }
+    }
+  },
+  "hotKeys" : {
+    "skus" : 20000,
+    "cacheEntriesPerRegion" : 4000,
+    "skusCachedPct" : 20.0,
+    "requestsCoveredPct" : 84.645,
+    "hottestSkuRequestPct" : 9.541,
+    "hottestSkuShard" : 0,
+    "top100RequestPctByShard" : [ 18.685, 11.506, 9.768, 9.535 ]
+  },
+  "evacuation" : {
+    "event" : "ap is evacuated at 10 s: its users go half to eu, half to us",
+    "results" : {
+      "headroom 1.2" : {
+        "eu" : {
+          "cpuLoadAfterEvacuation" : 1.042,
+          "failed" : 0,
+          "maxLevel" : 1,
+          "revenuePct" : 92.802
+        },
+        "us" : {
+          "cpuLoadAfterEvacuation" : 0.972,
+          "failed" : 0,
+          "maxLevel" : 0,
+          "revenuePct" : 99.753
+        },
+        "totalRevenuePct" : 97.051,
+        "failed" : 0
+      },
+      "headroom 1.6" : {
+        "eu" : {
+          "cpuLoadAfterEvacuation" : 0.781,
+          "failed" : 0,
+          "maxLevel" : 0,
+          "revenuePct" : 99.749
+        },
+        "us" : {
+          "cpuLoadAfterEvacuation" : 0.729,
+          "failed" : 0,
+          "maxLevel" : 0,
+          "revenuePct" : 99.735
+        },
+        "totalRevenuePct" : 99.743,
+        "failed" : 0
+      }
+    }
+  }
+}

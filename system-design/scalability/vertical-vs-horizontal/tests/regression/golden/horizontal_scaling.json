@@ -1,0 +1,258 @@
+{
+  "cache_walks": [
+    {
+      "cache_items_per_node": 10000,
+      "copies_of_hottest_product": 1,
+      "db_reads_per_1k_requests": 465.0,
+      "distinct_products_cached": 10000,
+      "hit_rate": 0.4846,
+      "invalidations_per_write": 1.0,
+      "invalidations_that_found_a_copy": 0.497,
+      "nodes": 1,
+      "routing": "round_robin"
+    },
+    {
+      "cache_items_per_node": 10000,
+      "copies_of_hottest_product": 2,
+      "db_reads_per_1k_requests": 511.3,
+      "distinct_products_cached": 17922,
+      "hit_rate": 0.4342,
+      "invalidations_per_write": 2.0,
+      "invalidations_that_found_a_copy": 0.457,
+      "nodes": 2,
+      "routing": "round_robin"
+    },
+    {
+      "cache_items_per_node": 10000,
+      "copies_of_hottest_product": 1,
+      "db_reads_per_1k_requests": 426.0,
+      "distinct_products_cached": 20000,
+      "hit_rate": 0.5286,
+      "invalidations_per_write": 1.0,
+      "invalidations_that_found_a_copy": 0.572,
+      "nodes": 2,
+      "routing": "consistent_hash"
+    },
+    {
+      "cache_items_per_node": 10000,
+      "copies_of_hottest_product": 3,
+      "db_reads_per_1k_requests": 593.0,
+      "distinct_products_cached": 28841,
+      "hit_rate": 0.3432,
+      "invalidations_per_write": 4.0,
+      "invalidations_that_found_a_copy": 0.437,
+      "nodes": 4,
+      "routing": "round_robin"
+    },
+    {
+      "cache_items_per_node": 10000,
+      "copies_of_hottest_product": 1,
+      "db_reads_per_1k_requests": 418.8,
+      "distinct_products_cached": 39999,
+      "hit_rate": 0.5362,
+      "invalidations_per_write": 1.0,
+      "invalidations_that_found_a_copy": 0.687,
+      "nodes": 4,
+      "routing": "consistent_hash"
+    },
+    {
+      "cache_items_per_node": 10000,
+      "copies_of_hottest_product": 7,
+      "db_reads_per_1k_requests": 680.9,
+      "distinct_products_cached": 29515,
+      "hit_rate": 0.2433,
+      "invalidations_per_write": 8.0,
+      "invalidations_that_found_a_copy": 0.414,
+      "nodes": 8,
+      "routing": "round_robin"
+    },
+    {
+      "cache_items_per_node": 10000,
+      "copies_of_hottest_product": 1,
+      "db_reads_per_1k_requests": 418.2,
+      "distinct_products_cached": 79997,
+      "hit_rate": 0.5352,
+      "invalidations_per_write": 1.0,
+      "invalidations_that_found_a_copy": 0.785,
+      "nodes": 8,
+      "routing": "consistent_hash"
+    },
+    {
+      "cache_items_per_node": 10000,
+      "copies_of_hottest_product": 5,
+      "db_reads_per_1k_requests": 759.4,
+      "distinct_products_cached": 29354,
+      "hit_rate": 0.1557,
+      "invalidations_per_write": 16.0,
+      "invalidations_that_found_a_copy": 0.351,
+      "nodes": 16,
+      "routing": "round_robin"
+    },
+    {
+      "cache_items_per_node": 10000,
+      "copies_of_hottest_product": 1,
+      "db_reads_per_1k_requests": 419.1,
+      "distinct_products_cached": 158568,
+      "hit_rate": 0.5341,
+      "invalidations_per_write": 1.0,
+      "invalidations_that_found_a_copy": 0.896,
+      "nodes": 16,
+      "routing": "consistent_hash"
+    }
+  ],
+  "one_box_same_total_memory": {
+    "cache_items_per_node": 80000,
+    "copies_of_hottest_product": 1,
+    "db_reads_per_1k_requests": 418.4,
+    "distinct_products_cached": 80000,
+    "hit_rate": 0.5351,
+    "invalidations_per_write": 1.0,
+    "invalidations_that_found_a_copy": 0.79,
+    "nodes": 1,
+    "routing": "round_robin"
+  },
+  "stages": [
+    {
+      "app_imbalance": 1.0,
+      "bottleneck": "app tier",
+      "cache_hit_rate": 0.4846,
+      "capacity_per_s": 4139.0,
+      "limits_per_s": {
+        "app tier": 4139.0,
+        "db primary": 16600.0
+      },
+      "nodes": 1,
+      "replicas_per_shard": 0,
+      "routing": "round_robin",
+      "shard_imbalance": 1.0,
+      "shards": 1,
+      "stage": "1 node"
+    },
+    {
+      "app_imbalance": 1.0,
+      "bottleneck": "db primary",
+      "cache_hit_rate": 0.3432,
+      "capacity_per_s": 14664.0,
+      "limits_per_s": {
+        "app tier": 16556.0,
+        "db primary": 14664.0
+      },
+      "nodes": 4,
+      "replicas_per_shard": 0,
+      "routing": "round_robin",
+      "shard_imbalance": 1.0,
+      "shards": 1,
+      "stage": "4 nodes, round robin"
+    },
+    {
+      "app_imbalance": 1.0,
+      "bottleneck": "db primary",
+      "cache_hit_rate": 0.2433,
+      "capacity_per_s": 13547.0,
+      "limits_per_s": {
+        "app tier": 33113.0,
+        "db primary": 13547.0
+      },
+      "nodes": 8,
+      "replicas_per_shard": 0,
+      "routing": "round_robin",
+      "shard_imbalance": 1.0,
+      "shards": 1,
+      "stage": "8 nodes, round robin"
+    },
+    {
+      "app_imbalance": 1.343,
+      "bottleneck": "db primary",
+      "cache_hit_rate": 0.5352,
+      "capacity_per_s": 17423.0,
+      "limits_per_s": {
+        "app tier": 24658.0,
+        "db primary": 17423.0
+      },
+      "nodes": 8,
+      "replicas_per_shard": 0,
+      "routing": "consistent_hash",
+      "shard_imbalance": 1.0,
+      "shards": 1,
+      "stage": "8 nodes, hash routing"
+    },
+    {
+      "app_imbalance": 1.343,
+      "bottleneck": "app tier",
+      "cache_hit_rate": 0.5352,
+      "capacity_per_s": 24658.0,
+      "limits_per_s": {
+        "app tier": 24658.0,
+        "db primary": 32000.0,
+        "db replicas": 51753.0
+      },
+      "nodes": 8,
+      "replicas_per_shard": 2,
+      "routing": "consistent_hash",
+      "shard_imbalance": 1.0,
+      "shards": 1,
+      "stage": "8 nodes, hash routing, 2 read replicas"
+    },
+    {
+      "app_imbalance": 1.621,
+      "bottleneck": "app tier",
+      "cache_hit_rate": 0.5341,
+      "capacity_per_s": 40858.0,
+      "limits_per_s": {
+        "app tier": 40858.0,
+        "db primary": 111688.0,
+        "db replicas": 107535.0
+      },
+      "nodes": 16,
+      "replicas_per_shard": 1,
+      "routing": "consistent_hash",
+      "shard_imbalance": 1.146,
+      "shards": 4,
+      "stage": "16 nodes, hash routing, 4 shards x 1 replica"
+    },
+    {
+      "app_imbalance": 2.048,
+      "bottleneck": "app tier",
+      "cache_hit_rate": 0.5341,
+      "capacity_per_s": 64684.0,
+      "limits_per_s": {
+        "app tier": 64684.0,
+        "db primary": 201860.0,
+        "db replicas": 194354.0
+      },
+      "nodes": 32,
+      "replicas_per_shard": 1,
+      "routing": "consistent_hash",
+      "shard_imbalance": 1.268,
+      "shards": 8,
+      "stage": "32 nodes, hash routing, 8 shards x 1 replica"
+    }
+  ],
+  "two_product_orders": [
+    {
+      "cross_shard_share": 0.0,
+      "messages_per_order": 2.0,
+      "shards": 1
+    },
+    {
+      "cross_shard_share": 0.5022,
+      "messages_per_order": 5.01,
+      "shards": 2
+    },
+    {
+      "cross_shard_share": 0.7547,
+      "messages_per_order": 6.53,
+      "shards": 4
+    },
+    {
+      "cross_shard_share": 0.8793,
+      "messages_per_order": 7.28,
+      "shards": 8
+    },
+    {
+      "cross_shard_share": 0.9374,
+      "messages_per_order": 7.62,
+      "shards": 16
+    }
+  ]
+}

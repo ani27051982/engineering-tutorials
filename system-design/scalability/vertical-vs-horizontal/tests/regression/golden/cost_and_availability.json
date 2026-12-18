@@ -1,0 +1,291 @@
+{
+  "availability": [
+    {
+      "availability": 0.99908676,
+      "downtime_min_per_year": 480.0,
+      "failure_takes_out": "everything until rebuilt (4 h)",
+      "nines": 3.04,
+      "setup": "1 big box (app + database), no standby"
+    },
+    {
+      "availability": 0.99994711,
+      "downtime_min_per_year": 27.8,
+      "failure_takes_out": "everything for the failover (120 s)",
+      "nines": 4.28,
+      "setup": "1 big box (app + database) + standby"
+    },
+    {
+      "availability": 0.99989422,
+      "downtime_min_per_year": 55.6,
+      "failure_takes_out": "everything for either failover",
+      "nines": 3.98,
+      "setup": "app box + standby, database box + standby"
+    },
+    {
+      "availability": 0.99999936,
+      "downtime_min_per_year": 0.34,
+      "failure_takes_out": "1/9 of requests for 10 s",
+      "nines": 6.19,
+      "setup": "8 + 1 small app boxes (app tier alone)"
+    },
+    {
+      "availability": 0.99984647,
+      "downtime_min_per_year": 80.69,
+      "failure_takes_out": "the shared parts set the total",
+      "nines": 3.81,
+      "setup": "8 + 1 app boxes x load balancer x database + standby"
+    },
+    {
+      "availability": 0.99988834,
+      "downtime_min_per_year": 58.69,
+      "failure_takes_out": "now the load balancer dominates",
+      "nines": 3.95,
+      "setup": "8 + 1 app boxes x load balancer x database, 30 s failover"
+    }
+  ],
+  "capacity_plan": {
+    "app_nodes_at_peak": 28,
+    "app_nodes_survive_one_zone": 42,
+    "app_usd_per_month": 5887.0,
+    "average_per_s": 23148.0,
+    "biggest_single_box_per_s": 120770.0,
+    "catalogue_gb": 190.7,
+    "daily_requests": 2000000000.0,
+    "db_boxes": 16,
+    "db_usd_per_month": 4485.0,
+    "order_storage_gb_per_day": 286.1,
+    "order_storage_tb_per_year_3_copies": 305.9,
+    "orders_per_day": 200000000.0,
+    "peak_bandwidth_gbps": 5.69,
+    "peak_per_s": 69444.0,
+    "primary_cores_for_writes": 17.4,
+    "replicas_per_shard": 2,
+    "shards": 4
+  },
+  "plans": [
+    {
+      "choice": "vertical",
+      "horizontal": {
+        "app": "1 + 1 x gp.xlarge",
+        "app_nodes": 2,
+        "app_utilisation": 0.242,
+        "blast_radius": 0.5,
+        "capacity_after_one_failure": 0.5,
+        "db": "2 x gp.large (primary + standby) + 2 x gp.large replicas",
+        "possible": true,
+        "price_family": "general purpose",
+        "rps": 2000,
+        "usd_per_1k_rps_month": 292.82,
+        "usd_per_month": 585.64,
+        "usd_per_vcpu_hour": 0.048
+      },
+      "reasons": [
+        "a box plus a standby is cheaper here and avoids replica lag"
+      ],
+      "rps": 2000,
+      "vertical": {
+        "app": "2 x gp.xlarge (active + standby)",
+        "app_utilisation": 0.483,
+        "app_vcpus": 4,
+        "blast_radius": 1.0,
+        "capacity_after_one_failure": 0.0,
+        "db": "2 x gp.large (primary + standby)",
+        "possible": true,
+        "price_family": "general purpose",
+        "rps": 2000,
+        "usd_per_1k_rps_month": 210.24,
+        "usd_per_month": 420.48,
+        "usd_per_vcpu_hour": 0.048
+      }
+    },
+    {
+      "choice": "horizontal",
+      "horizontal": {
+        "app": "5 + 1 x gp.xlarge",
+        "app_nodes": 6,
+        "app_utilisation": 0.403,
+        "blast_radius": 0.167,
+        "capacity_after_one_failure": 0.833,
+        "db": "2 x gp.2xlarge (primary + standby) + 2 x gp.large replicas",
+        "possible": true,
+        "price_family": "general purpose",
+        "rps": 10000,
+        "usd_per_1k_rps_month": 156.68,
+        "usd_per_month": 1566.76,
+        "usd_per_vcpu_hour": 0.048
+      },
+      "reasons": [
+        "N+1 small boxes lose 1/N of capacity on a failure instead of all of it, and grow one box at a time"
+      ],
+      "rps": 10000,
+      "vertical": {
+        "app": "2 x gp.8xlarge (active + standby)",
+        "app_utilisation": 0.356,
+        "app_vcpus": 32,
+        "blast_radius": 1.0,
+        "capacity_after_one_failure": 0.0,
+        "db": "2 x gp.2xlarge (primary + standby)",
+        "possible": true,
+        "price_family": "general purpose",
+        "rps": 10000,
+        "usd_per_1k_rps_month": 280.32,
+        "usd_per_month": 2803.2,
+        "usd_per_vcpu_hour": 0.048
+      }
+    },
+    {
+      "choice": "horizontal",
+      "horizontal": {
+        "app": "17 + 1 x gp.xlarge",
+        "app_nodes": 18,
+        "app_utilisation": 0.537,
+        "blast_radius": 0.056,
+        "capacity_after_one_failure": 0.944,
+        "db": "2 x gp.8xlarge (primary + standby) + 2 x gp.2xlarge replicas",
+        "possible": true,
+        "price_family": "general purpose",
+        "rps": 40000,
+        "usd_per_1k_rps_month": 133.78,
+        "usd_per_month": 5351.08,
+        "usd_per_vcpu_hour": 0.048
+      },
+      "reasons": [
+        "N+1 small boxes lose 1/N of capacity on a failure instead of all of it, and grow one box at a time"
+      ],
+      "rps": 40000,
+      "vertical": {
+        "app": "2 x hm.32xlarge (active + standby)",
+        "app_utilisation": 0.541,
+        "app_vcpus": 128,
+        "blast_radius": 1.0,
+        "capacity_after_one_failure": 0.0,
+        "db": "2 x gp.8xlarge (primary + standby)",
+        "possible": true,
+        "price_family": "high memory",
+        "rps": 40000,
+        "usd_per_1k_rps_month": 542.9,
+        "usd_per_month": 21716.04,
+        "usd_per_vcpu_hour": 0.1042
+      }
+    },
+    {
+      "choice": "horizontal",
+      "horizontal": {
+        "app": "49 + 1 x gp.xlarge",
+        "app_nodes": 50,
+        "app_utilisation": 0.58,
+        "blast_radius": 0.02,
+        "capacity_after_one_failure": 0.98,
+        "db": "2 x gp.16xlarge (primary + standby) + 3 x gp.4xlarge replicas",
+        "possible": true,
+        "price_family": "general purpose",
+        "rps": 120000,
+        "usd_per_1k_rps_month": 110.0,
+        "usd_per_month": 13200.04,
+        "usd_per_vcpu_hour": 0.048
+      },
+      "reasons": [
+        "no single box is big enough for the app"
+      ],
+      "rps": 120000,
+      "vertical": {
+        "possible": false,
+        "reason": "no single box is big enough for the app",
+        "rps": 120000
+      }
+    }
+  ],
+  "price_cliff": [
+    {
+      "box": "gp.large",
+      "family": "general purpose",
+      "memory_gb": 8,
+      "usd_per_hour": 0.096,
+      "usd_per_vcpu_hour": 0.048,
+      "vcpus": 2,
+      "x_small_box_price": 1.0
+    },
+    {
+      "box": "gp.xlarge",
+      "family": "general purpose",
+      "memory_gb": 16,
+      "usd_per_hour": 0.192,
+      "usd_per_vcpu_hour": 0.048,
+      "vcpus": 4,
+      "x_small_box_price": 1.0
+    },
+    {
+      "box": "gp.2xlarge",
+      "family": "general purpose",
+      "memory_gb": 32,
+      "usd_per_hour": 0.384,
+      "usd_per_vcpu_hour": 0.048,
+      "vcpus": 8,
+      "x_small_box_price": 1.0
+    },
+    {
+      "box": "gp.4xlarge",
+      "family": "general purpose",
+      "memory_gb": 64,
+      "usd_per_hour": 0.768,
+      "usd_per_vcpu_hour": 0.048,
+      "vcpus": 16,
+      "x_small_box_price": 1.0
+    },
+    {
+      "box": "gp.8xlarge",
+      "family": "general purpose",
+      "memory_gb": 128,
+      "usd_per_hour": 1.536,
+      "usd_per_vcpu_hour": 0.048,
+      "vcpus": 32,
+      "x_small_box_price": 1.0
+    },
+    {
+      "box": "gp.16xlarge",
+      "family": "general purpose",
+      "memory_gb": 256,
+      "usd_per_hour": 3.072,
+      "usd_per_vcpu_hour": 0.048,
+      "vcpus": 64,
+      "x_small_box_price": 1.0
+    },
+    {
+      "box": "gp.24xlarge",
+      "family": "general purpose",
+      "memory_gb": 384,
+      "usd_per_hour": 4.608,
+      "usd_per_vcpu_hour": 0.048,
+      "vcpus": 96,
+      "x_small_box_price": 1.0
+    },
+    {
+      "box": "hm.32xlarge",
+      "family": "high memory",
+      "memory_gb": 2048,
+      "usd_per_hour": 13.338,
+      "usd_per_vcpu_hour": 0.1042,
+      "vcpus": 128,
+      "x_small_box_price": 2.17
+    },
+    {
+      "box": "hm.56xlarge",
+      "family": "high memory",
+      "memory_gb": 6144,
+      "usd_per_hour": 46.4,
+      "usd_per_vcpu_hour": 0.2071,
+      "vcpus": 224,
+      "x_small_box_price": 4.32
+    },
+    {
+      "box": "hm.112xlarge",
+      "family": "high memory",
+      "memory_gb": 12288,
+      "usd_per_hour": 109.2,
+      "usd_per_vcpu_hour": 0.2437,
+      "vcpus": 448,
+      "x_small_box_price": 5.08
+    }
+  ],
+  "price_table_note": "illustrative prices shaped like public cloud on-demand lists, not a quote"
+}

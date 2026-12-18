@@ -1,0 +1,121 @@
+{
+  "setup": "login, add an item, refresh the cart 2 ms later through the round-robin balancer (another instance); 1,000 users per row",
+  "rows": [
+    {
+      "lagMs": 0,
+      "cartReads": "replica",
+      "stalePct": 0,
+      "primaryPct": 0
+    },
+    {
+      "lagMs": 0,
+      "cartReads": "replica-ryw",
+      "stalePct": 0,
+      "primaryPct": 0
+    },
+    {
+      "lagMs": 0,
+      "cartReads": "primary",
+      "stalePct": 0,
+      "primaryPct": 100
+    },
+    {
+      "lagMs": 1,
+      "cartReads": "replica",
+      "stalePct": 0,
+      "primaryPct": 0
+    },
+    {
+      "lagMs": 1,
+      "cartReads": "replica-ryw",
+      "stalePct": 0,
+      "primaryPct": 0
+    },
+    {
+      "lagMs": 1,
+      "cartReads": "primary",
+      "stalePct": 0,
+      "primaryPct": 100
+    },
+    {
+      "lagMs": 5,
+      "cartReads": "replica",
+      "stalePct": 100,
+      "primaryPct": 0
+    },
+    {
+      "lagMs": 5,
+      "cartReads": "replica-ryw",
+      "stalePct": 0,
+      "primaryPct": 100
+    },
+    {
+      "lagMs": 5,
+      "cartReads": "primary",
+      "stalePct": 0,
+      "primaryPct": 100
+    },
+    {
+      "lagMs": 20,
+      "cartReads": "replica",
+      "stalePct": 100,
+      "primaryPct": 0
+    },
+    {
+      "lagMs": 20,
+      "cartReads": "replica-ryw",
+      "stalePct": 0,
+      "primaryPct": 100
+    },
+    {
+      "lagMs": 20,
+      "cartReads": "primary",
+      "stalePct": 0,
+      "primaryPct": 100
+    },
+    {
+      "lagMs": 100,
+      "cartReads": "replica",
+      "stalePct": 100,
+      "primaryPct": 0
+    },
+    {
+      "lagMs": 100,
+      "cartReads": "replica-ryw",
+      "stalePct": 0,
+      "primaryPct": 100
+    },
+    {
+      "lagMs": 100,
+      "cartReads": "primary",
+      "stalePct": 0,
+      "primaryPct": 100
+    },
+    {
+      "lagMs": "model",
+      "cartReads": "replica",
+      "stalePct": 40.2,
+      "primaryPct": 0
+    },
+    {
+      "lagMs": "model",
+      "cartReads": "replica-ryw",
+      "stalePct": 0,
+      "primaryPct": 40.2
+    },
+    {
+      "lagMs": "model",
+      "cartReads": "primary",
+      "stalePct": 0,
+      "primaryPct": 100
+    }
+  ],
+  "failover": {
+    "replicaLagMs": 100,
+    "writesPerSec": 1000,
+    "lostWrites": 198,
+    "itemsAcked": 1000,
+    "itemsAfterFailover": 901,
+    "itemsLost": 99
+  }
+}

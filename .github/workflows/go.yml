@@ -21,6 +21,8 @@ on:
       - "system-design/caching-layers/stampede-protection/**"
       - "system-design/databases/replication-read-replicas/**"
       - "system-design/messaging/back-pressure/**"
+      - "system-design/scalability/sticky-sessions/**"
+      - "system-design/scalability/load-shedding/**"
   pull_request:
     paths:
       - "dsa/go/**"
@@ -40,6 +42,8 @@ on:
       - "system-design/caching-layers/stampede-protection/**"
       - "system-design/databases/replication-read-replicas/**"
       - "system-design/messaging/back-pressure/**"
+      - "system-design/scalability/sticky-sessions/**"
+      - "system-design/scalability/load-shedding/**"
   workflow_dispatch:
 
 permissions:
@@ -67,6 +71,8 @@ jobs:
           - system-design/caching-layers/stampede-protection
           - system-design/databases/replication-read-replicas
           - system-design/messaging/back-pressure
+          - system-design/scalability/sticky-sessions
+          - system-design/scalability/load-shedding
     defaults:
       run:
         working-directory: ${{ matrix.project }}

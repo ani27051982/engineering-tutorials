@@ -1,0 +1,212 @@
+{
+  "cluster": {
+    "cancel_delay_ms": 0.2,
+    "duration_s": 5.0,
+    "mean_service_ms": 1.5,
+    "servers": 20,
+    "service": "0.5 ms + Exp(0.5 ms); 1% take 50 ms"
+  },
+  "hedging": [
+    {
+      "copies_sent_per_request": 1.0,
+      "extra_work": 0.0,
+      "hedge_after_ms": null,
+      "mean_ms": 7.7322,
+      "name": "none",
+      "offered_utilisation": 0.4,
+      "p50_ms": 1.2097,
+      "p95_ms": 46.3905,
+      "p99_9_ms": 110.2543,
+      "p99_ms": 70.4481,
+      "policy": "none",
+      "requests": 26652,
+      "utilisation": 0.4
+    },
+    {
+      "copies_sent_per_request": 1.0432,
+      "extra_work": 0.0159,
+      "hedge_after_ms": 46.3905,
+      "mean_ms": 7.127,
+      "name": "hedged at p95",
+      "offered_utilisation": 0.4,
+      "p50_ms": 1.2303,
+      "p95_ms": 44.4747,
+      "p99_9_ms": 61.9293,
+      "p99_ms": 48.5645,
+      "policy": "hedged",
+      "requests": 26652,
+      "utilisation": 0.4
+    },
+    {
+      "copies_sent_per_request": 1.0742,
+      "extra_work": 0.0165,
+      "hedge_after_ms": 32.7068,
+      "mean_ms": 5.6876,
+      "name": "hedged at p90",
+      "offered_utilisation": 0.4,
+      "p50_ms": 1.2224,
+      "p95_ms": 33.5425,
+      "p99_9_ms": 51.52,
+      "p99_ms": 38.9291,
+      "policy": "hedged",
+      "requests": 26652,
+      "utilisation": 0.4
+    },
+    {
+      "copies_sent_per_request": 2.0,
+      "extra_work": 0.3132,
+      "hedge_after_ms": null,
+      "mean_ms": 2.0902,
+      "name": "tied",
+      "offered_utilisation": 0.4,
+      "p50_ms": 0.9074,
+      "p95_ms": 3.4727,
+      "p99_9_ms": 50.8717,
+      "p99_ms": 37.9948,
+      "policy": "tied",
+      "requests": 26652,
+      "utilisation": 0.4
+    },
+    {
+      "copies_sent_per_request": 1.0,
+      "extra_work": 0.0,
+      "hedge_after_ms": null,
+      "mean_ms": 19.8159,
+      "name": "none",
+      "offered_utilisation": 0.7,
+      "p50_ms": 2.6737,
+      "p95_ms": 81.2394,
+      "p99_9_ms": 165.9786,
+      "p99_ms": 121.194,
+      "policy": "none",
+      "requests": 46503,
+      "utilisation": 0.7
+    },
+    {
+      "copies_sent_per_request": 1.0301,
+      "extra_work": 0.0042,
+      "hedge_after_ms": 81.2394,
+      "mean_ms": 17.8299,
+      "name": "hedged at p95",
+      "offered_utilisation": 0.7,
+      "p50_ms": 2.6781,
+      "p95_ms": 72.6264,
+      "p99_9_ms": 113.7576,
+      "p99_ms": 85.4599,
+      "policy": "hedged",
+      "requests": 46503,
+      "utilisation": 0.7
+    },
+    {
+      "copies_sent_per_request": 1.0551,
+      "extra_work": 0.0063,
+      "hedge_after_ms": 59.2108,
+      "mean_ms": 16.0468,
+      "name": "hedged at p90",
+      "offered_utilisation": 0.7,
+      "p50_ms": 2.6388,
+      "p95_ms": 59.825,
+      "p99_9_ms": 97.2665,
+      "p99_ms": 73.8153,
+      "policy": "hedged",
+      "requests": 46503,
+      "utilisation": 0.7
+    },
+    {
+      "copies_sent_per_request": 2.0,
+      "extra_work": 0.121,
+      "hedge_after_ms": null,
+      "mean_ms": 3.5702,
+      "name": "tied",
+      "offered_utilisation": 0.7,
+      "p50_ms": 1.3717,
+      "p95_ms": 18.7233,
+      "p99_9_ms": 53.0966,
+      "p99_ms": 45.3385,
+      "policy": "tied",
+      "requests": 46503,
+      "utilisation": 0.7
+    }
+  ],
+  "leaf": "lognormal around 10 ms; 1 in 100 answers takes about 1 s",
+  "math": [
+    {
+      "fanout": 1,
+      "leaf_quantile_equal_to_root_p99": 0.99,
+      "share_of_requests_slower_than_leaf_p99": 0.01
+    },
+    {
+      "fanout": 2,
+      "leaf_quantile_equal_to_root_p99": 0.995,
+      "share_of_requests_slower_than_leaf_p99": 0.0199
+    },
+    {
+      "fanout": 5,
+      "leaf_quantile_equal_to_root_p99": 0.998,
+      "share_of_requests_slower_than_leaf_p99": 0.049
+    },
+    {
+      "fanout": 10,
+      "leaf_quantile_equal_to_root_p99": 0.999,
+      "share_of_requests_slower_than_leaf_p99": 0.0956
+    },
+    {
+      "fanout": 20,
+      "leaf_quantile_equal_to_root_p99": 0.9995,
+      "share_of_requests_slower_than_leaf_p99": 0.1821
+    },
+    {
+      "fanout": 50,
+      "leaf_quantile_equal_to_root_p99": 0.9998,
+      "share_of_requests_slower_than_leaf_p99": 0.395
+    },
+    {
+      "fanout": 100,
+      "leaf_quantile_equal_to_root_p99": 0.9999,
+      "share_of_requests_slower_than_leaf_p99": 0.634
+    },
+    {
+      "fanout": 1000,
+      "leaf_quantile_equal_to_root_p99": 1.0,
+      "share_of_requests_slower_than_leaf_p99": 1.0
+    }
+  ],
+  "simulation": [
+    {
+      "fanout": 1,
+      "leaf_p50_ms": 10.0202,
+      "leaf_quantile_matching_root_p99": 0.99,
+      "leaf_value_at_that_quantile_ms": 840.3648,
+      "predicted_share_of_roots_slow": 0.01,
+      "root_p50_ms": 10.0202,
+      "root_p99_ms": 840.3648,
+      "root_requests": 20000,
+      "share_of_leaves_slow": 0.0103,
+      "share_of_roots_slow": 0.0103
+    },
+    {
+      "fanout": 10,
+      "leaf_p50_ms": 10.0291,
+      "leaf_quantile_matching_root_p99": 0.999,
+      "leaf_value_at_that_quantile_ms": 1131.6273,
+      "predicted_share_of_roots_slow": 0.0956,
+      "root_p50_ms": 14.8506,
+      "root_p99_ms": 1131.2782,
+      "root_requests": 5000,
+      "share_of_leaves_slow": 0.01,
+      "share_of_roots_slow": 0.0958
+    },
+    {
+      "fanout": 100,
+      "leaf_p50_ms": 10.0282,
+      "leaf_quantile_matching_root_p99": 0.9999,
+      "leaf_value_at_that_quantile_ms": 1258.0399,
+      "predicted_share_of_roots_slow": 0.634,
+      "root_p50_ms": 955.0284,
+      "root_p99_ms": 1254.0452,
+      "root_requests": 2000,
+      "share_of_leaves_slow": 0.01,
+      "share_of_roots_slow": 0.638
+    }
+  ]
+}

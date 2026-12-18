@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1390" viewBox="0 0 1800 1390" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Auto-scaling: formulas, windows, reaction and the scaling signal">
+<title>Auto-scaling: formulas, windows, reaction and the scaling signal</title>
+<rect x="0" y="0" width="1800" height="1390" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Auto-scaling: formulas, windows, reaction and the scaling signal</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every panel is a worked example from scalability/auto-scaling/tests/regression/golden/ (make golden).</text>
+<rect x="20" y="130" width="870" height="510" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Target tracking: desired = ceil(current x metric / target)</text>
+<text x="40" y="190" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">worked cases (decisions.json)</text>
+<text x="40" y="219" font-size="14" fill="#1f2937" xml:space="preserve">4 ready at 90% CPU</text>
+<text x="470" y="219" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">4 -&gt; 6</text>
+<text x="560" y="219" font-size="13" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">ceil(3.600 / 0.6) = 6, ratio 1.500</text>
+<text x="40" y="249" font-size="14" fill="#1f2937" xml:space="preserve">4 ready at 63% CPU (inside the 10% band)</text>
+<text x="470" y="249" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">4 -&gt; 4</text>
+<text x="560" y="249" font-size="13" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">ratio 1.050 within tolerance</text>
+<text x="40" y="279" font-size="14" fill="#1f2937" xml:space="preserve">4 ready at 20% CPU</text>
+<text x="470" y="279" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">4 -&gt; 2</text>
+<text x="560" y="279" font-size="13" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">ceil(0.800 / 0.6) = 2, ratio 0.333</text>
+<text x="40" y="309" font-size="14" fill="#1f2937" xml:space="preserve">6 ready at 90% CPU, 4 more booting</text>
+<text x="470" y="309" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">10 -&gt; 10</text>
+<text x="560" y="309" font-size="13" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">ratio 0.900 within tolerance</text>
+<text x="40" y="339" font-size="14" fill="#1f2937" xml:space="preserve">4 ready at 100% CPU, demand 3x their capacity</text>
+<text x="470" y="339" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">4 -&gt; 7</text>
+<text x="560" y="339" font-size="13" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">ceil(4.000 / 0.6) = 7, ratio 1.667</text>
+<text x="40" y="369" font-size="14" fill="#1f2937" xml:space="preserve">same, scaling on 6 req/s per instance</text>
+<text x="470" y="369" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">4 -&gt; 20</text>
+<text x="560" y="369" font-size="13" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">ceil(120.000 / 6) = 20, ratio 5.000</text>
+<text x="40" y="399" font-size="14" fill="#1f2937" xml:space="preserve">4 ready, p95 0.9 s, target 0.6 s</text>
+<text x="470" y="399" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">4 -&gt; 6</text>
+<text x="560" y="399" font-size="13" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">ceil(4 x 0.900 / 0.6) = 6</text>
+<text x="40" y="441" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Tolerance: inside 10% of the target, nothing changes (no churn on noise).</text>
+<text x="40" y="462" font-size="14" fill="#4b5563" xml:space="preserve">Not-ready instances count as using nothing, so 6 ready at 90% with 4 booting is on target.</text>
+<text x="40" y="483" font-size="14" fill="#4b5563" xml:space="preserve">CPU stops at 100%: one CPU step can only multiply the fleet by 1/0.6 = 1.67, whatever the demand. Requests per</text>
+<text x="40" y="504" font-size="14" fill="#4b5563" xml:space="preserve">instance has no ceiling, so it reaches the right size in one step.</text>
+<rect x="910" y="130" width="870" height="510" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="158" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">2. Stabilisation windows on the same recommendations</text>
+<polyline points="1000,440 1740,440" fill="none" stroke="#ebeef2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="986" y="444" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<polyline points="1000,392 1740,392" fill="none" stroke="#ebeef2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="986" y="396" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">2</text>
+<polyline points="1000,344 1740,344" fill="none" stroke="#ebeef2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="986" y="348" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">4</text>
+<polyline points="1000,296 1740,296" fill="none" stroke="#ebeef2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="986" y="300" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">6</text>
+<polyline points="1000,248 1740,248" fill="none" stroke="#ebeef2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="986" y="252" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">8</text>
+<polyline points="1000,200 1740,200" fill="none" stroke="#ebeef2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="986" y="204" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">10</text>
+<circle cx="1000" cy="320" r="6" fill="#6b7280"/>
+<circle cx="1067.3" cy="224" r="6" fill="#6b7280"/>
+<circle cx="1134.5" cy="224" r="6" fill="#6b7280"/>
+<circle cx="1201.8" cy="296" r="6" fill="#6b7280"/>
+<circle cx="1269.1" cy="344" r="6" fill="#6b7280"/>
+<circle cx="1336.4" cy="344" r="6" fill="#6b7280"/>
+<circle cx="1403.6" cy="344" r="6" fill="#6b7280"/>
+<circle cx="1470.9" cy="344" r="6" fill="#6b7280"/>
+<circle cx="1538.2" cy="272" r="6" fill="#6b7280"/>
+<circle cx="1605.5" cy="368" r="6" fill="#6b7280"/>
+<circle cx="1672.7" cy="368" r="6" fill="#6b7280"/>
+<circle cx="1740" cy="368" r="6" fill="#6b7280"/>
+<polyline points="1000,320 1067.3,320 1067.3,224 1134.5,224 1134.5,224 1201.8,224 1201.8,296 1269.1,296 1269.1,344 1336.4,344 1336.4,344 1403.6,344 1403.6,344 1470.9,344 1470.9,344 1538.2,344 1538.2,272 1605.5,272 1605.5,368 1672.7,368 1672.7,368 1740,368 1740,368" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1000,320 1067.3,320 1067.3,224 1134.5,224 1134.5,224 1201.8,224 1201.8,224 1269.1,224 1269.1,224 1336.4,224 1336.4,224 1403.6,224 1403.6,224 1470.9,224 1470.9,296 1538.2,296 1538.2,272 1605.5,272 1605.5,272 1672.7,272 1672.7,272 1740,272 1740,272" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1000,320 1067.3,320 1067.3,320 1134.5,320 1134.5,320 1201.8,320 1201.8,296 1269.1,296 1269.1,296 1336.4,296 1336.4,296 1403.6,296 1403.6,296 1470.9,296 1470.9,296 1538.2,296 1538.2,296 1605.5,296 1605.5,296 1672.7,296 1672.7,296 1740,296 1740,296" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1000" y="463" font-size="13" fill="#4b5563" xml:space="preserve">one decision every 15 s (12 decisions); grey dots: what the policy recommended</text>
+<polyline points="930,489 970,489" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="980" y="493" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">no windows: 5 changes, ends at 3</text>
+<polyline points="930,517 970,517" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="980" y="521" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">down window 60 s: 3 changes, ends at 7</text>
+<polyline points="930,545 970,545" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="980" y="549" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">up window 30 s, down window 60 s: 1 change, ends at 6</text>
+<text x="930" y="581" font-size="14" fill="#4b5563" xml:space="preserve">Down window: use the highest recommendation of the window (slow, safe scale-in). Up window: the lowest (slow</text>
+<text x="930" y="601" font-size="14" fill="#4b5563" xml:space="preserve">scale-up, rarely wanted).</text>
+<rect x="20" y="660" width="870" height="630" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="688" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Flash crowd at 600 s: the first three minutes</text>
+<polyline points="100,1060 860,1060" fill="none" stroke="#ebeef2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="88" y="1064" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<polyline points="100,987.1 860,987.1" fill="none" stroke="#ebeef2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="88" y="991.1" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">8</text>
+<polyline points="100,914.1 860,914.1" fill="none" stroke="#ebeef2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="88" y="918.1" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">16</text>
+<polyline points="100,841.2 860,841.2" fill="none" stroke="#ebeef2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="88" y="845.2" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">24</text>
+<polyline points="100,768.2 860,768.2" fill="none" stroke="#ebeef2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="88" y="772.2" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">32</text>
+<text x="100" y="1080.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">600 s</text>
+<text x="353.3" y="1080.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">660 s</text>
+<text x="606.7" y="1080.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">720 s</text>
+<text x="860" y="1080.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">780 s</text>
+<polyline points="100,1023.5 163.3,1023.5 163.3,1023.5 226.7,1023.5 226.7,1014.4 290,1014.4 290,1005.3 353.3,1005.3 353.3,1005.3 416.7,1005.3 416.7,996.2 480,996.2 480,996.2 543.3,996.2 543.3,996.2 606.7,996.2 606.7,996.2 670,996.2 670,996.2 733.3,996.2 733.3,987.1 796.7,987.1 796.7,987.1 860,987.1 860,968.8" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="100,1023.5 163.3,1023.5 163.3,1005.3 226.7,1005.3 226.7,959.7 290,959.7 290,886.8 353.3,886.8 353.3,822.9 416.7,822.9 416.7,768.2 480,768.2 480,768.2 543.3,768.2 543.3,768.2 606.7,768.2 606.7,768.2 670,768.2 670,768.2 733.3,768.2 733.3,768.2 796.7,768.2 796.7,768.2 860,768.2 860,768.2" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="100" y="733" font-size="13" fill="#4b5563" xml:space="preserve">desired instances after each decision</text>
+<polyline points="40,1113 80,1113" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90" y="1117" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">target CPU 60%: 4 -&gt; 10 instances, 180 s after the spike (metric at 780 s: 0.82)</text>
+<polyline points="40,1141 80,1141" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90" y="1145" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">target 6 req/s per instance: 4 -&gt; 32 instances, 75 s after the spike (metric at 780 s: 6.54)</text>
+<text x="40" y="1177" font-size="14" fill="#4b5563" xml:space="preserve">CPU saturates, so its fleet grows about 1.67x per step at best; requests per instance measures demand, not what the</text>
+<text x="40" y="1197" font-size="14" fill="#4b5563" xml:space="preserve">busy fleet can do, so it asks for the full size within seconds. Both wait 70 s for each launch to become ready.</text>
+<rect x="910" y="660" width="870" height="630" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="928" y="688" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. Which metric, for an IO-bound service (metric_choice.json)</text>
+<text x="930" y="715" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">0.01 s CPU and 0.39 s waiting per request: full slots at 10% CPU</text>
+<text x="1290" y="757" font-size="13" fill="#4b5563" font-weight="bold" xml:space="preserve">instance-hours</text>
+<text x="1590" y="757" font-size="13" fill="#4b5563" font-weight="bold" xml:space="preserve">dropped</text>
+<text x="930" y="787" font-size="14" fill="#1f2937" xml:space="preserve">target CPU 60%</text>
+<rect x="1290" y="770" width="11.9" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1309.9" y="786.5" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">1.0</text>
+<text x="1590" y="787" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">60,362 (48.1%)</text>
+<text x="930" y="825" font-size="14" fill="#1f2937" xml:space="preserve">threshold CPU 70/30</text>
+<rect x="1290" y="808" width="11.9" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1309.9" y="824.5" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">1.0</text>
+<text x="1590" y="825" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">60,362 (48.1%)</text>
+<text x="930" y="863" font-size="14" fill="#1f2937" xml:space="preserve">target in flight 4.8</text>
+<rect x="1290" y="846" width="42.5" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1340.5" y="862.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">3.6</text>
+<text x="1590" y="863" font-size="13" fill="#4b5563" xml:space="preserve">0 (0.0%)</text>
+<text x="930" y="901" font-size="14" fill="#1f2937" xml:space="preserve">target backlog 4.8</text>
+<rect x="1290" y="884" width="42.9" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1340.9" y="900.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">3.6</text>
+<text x="1590" y="901" font-size="13" fill="#4b5563" xml:space="preserve">0 (0.0%)</text>
+<text x="930" y="939" font-size="14" fill="#1f2937" xml:space="preserve">target 12 req/s per instance</text>
+<rect x="1290" y="922" width="42.4" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1340.4" y="938.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">3.6</text>
+<text x="1590" y="939" font-size="13" fill="#4b5563" xml:space="preserve">0 (0.0%)</text>
+<text x="930" y="977" font-size="14" fill="#1f2937" xml:space="preserve">target p95 latency 0.6 s, below floor</text>
+<rect x="1290" y="960" width="200" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="1498" y="976.5" font-size="13" fill="#d97706" font-weight="bold" xml:space="preserve">16.9</text>
+<text x="1590" y="977" font-size="13" fill="#4b5563" xml:space="preserve">0 (0.0%)</text>
+<text x="930" y="1015" font-size="14" fill="#1f2937" xml:space="preserve">target p95 latency 1.0 s</text>
+<rect x="1290" y="998" width="116.6" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="1414.6" y="1014.5" font-size="13" fill="#d97706" font-weight="bold" xml:space="preserve">9.8</text>
+<text x="1590" y="1015" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">659 (0.5%)</text>
+<text x="930" y="1057" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">CPU never passes 10%, so CPU rules keep the minimum while half the requests time out.</text>
+<text x="930" y="1077" font-size="14" fill="#4b5563" xml:space="preserve">In flight, backlog and requests per instance track the slots and meet the SLO at the same cost. A latency target below</text>
+<text x="930" y="1097" font-size="14" fill="#4b5563" xml:space="preserve">what one request takes (0.4 s) can never be met, so it runs to max.</text>
+<rect x="20" y="1326" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1356" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1339" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1356" font-size="18" fill="#4b5563" xml:space="preserve">meets the SLO or settles</text>
+<rect x="434.5" y="1339" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="476.5" y="1356" font-size="18" fill="#4b5563" xml:space="preserve">slow or costly</text>
+<rect x="629.4" y="1339" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="671.4" y="1356" font-size="18" fill="#4b5563" xml:space="preserve">drops or flaps</text>
+<rect x="824.7" y="1339" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="866.7" y="1356" font-size="18" fill="#4b5563" xml:space="preserve">scaled</text>
+<rect x="954.5" y="1339" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="996.5" y="1356" font-size="18" fill="#4b5563" xml:space="preserve">recommended</text>
+</svg>

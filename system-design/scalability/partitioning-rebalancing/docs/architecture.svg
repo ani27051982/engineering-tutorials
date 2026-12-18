@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1010" viewBox="0 0 1800 1010" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Partitioning and rebalancing: a placement driver, storage nodes and online moves">
+<title>Partitioning and rebalancing: a placement driver, storage nodes and online moves</title>
+<rect x="0" y="0" width="1800" height="1010" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Partitioning and rebalancing: a placement driver, storage nodes and online moves</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">scalability/partitioning-rebalancing/ (Rust, standard library). 64 fixed partitions, replication 2; node n5 has just joined and partitions are moving onto it.</text>
+<rect x="30" y="150" width="290" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="175" y="193" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Smart clients</text>
+<text x="175" y="218" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">cache the routing table:</text>
+<text x="175" y="242" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">leader and epoch per partition</text>
+<rect x="30" y="330" width="290" height="170" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="175" y="374" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Gateway (server.rs)</text>
+<text x="175" y="399" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">PUT / GET /kv/{key}</text>
+<text x="175" y="423" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">follows 421 MOVED,</text>
+<text x="175" y="447" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">waits on 503 TRY_AGAIN,</text>
+<text x="175" y="471" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">at most 8 attempts</text>
+<rect x="30" y="525" width="290" height="85" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="175" y="551" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Admin and metrics</text>
+<text x="175" y="575" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">/admin/nodes, decommission, kill</text>
+<text x="175" y="598" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">/metrics, /stats, /rebalance</text>
+<rect x="390" y="140" width="620" height="470" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="408" y="168" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Placement driver (cluster.rs, planner.rs)</text>
+<rect x="415" y="190" width="570" height="110" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="700" y="227" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Routing table, version + epoch per partition</text>
+<text x="700" y="252" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">p2: n3, n4 epoch 1  -&gt;  n1, n4 epoch 2</text>
+<text x="700" y="276" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">first replica = leader; every change: epoch + 1</text>
+<rect x="415" y="320" width="275" height="130" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="552.5" y="356.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Failure detector</text>
+<text x="552.5" y="380.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">heartbeat every 100 ms</text>
+<text x="552.5" y="403.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">lease 2 s, dead after 3 s</text>
+<text x="552.5" y="426.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">promote a follower</text>
+<rect x="710" y="320" width="275" height="130" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="847.5" y="356.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Rebalancer</text>
+<text x="847.5" y="380.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">fewest moves, 2 per node</text>
+<text x="847.5" y="403.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">throttle 32 MiB/s per node</text>
+<text x="847.5" y="426.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">leaders evened out</text>
+<rect x="415" y="465" width="570" height="130" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="700" y="491.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Triggers</text>
+<text x="700" y="514.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">node added: 25 of 128 replicas move to n5</text>
+<text x="700" y="536.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">node failed: 32 replicas re-made from survivors</text>
+<text x="700" y="558.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">node drained: its 26 replicas move away, then it leaves</text>
+<text x="700" y="580.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">hot spot: move a leader, with hysteresis</text>
+<rect x="1060" y="140" width="720" height="470" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1078" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Storage nodes (replicas per node after the join)</text>
+<rect x="1085" y="190" width="210" height="150" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1190" y="249" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">n1</text>
+<text x="1190" y="273" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">25 replicas</text>
+<text x="1190" y="296" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">13 leaders</text>
+<rect x="1317" y="190" width="210" height="150" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1422" y="249" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">n2</text>
+<text x="1422" y="273" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">26 replicas</text>
+<text x="1422" y="296" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">13 leaders</text>
+<rect x="1549" y="190" width="210" height="150" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1654" y="249" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">n3</text>
+<text x="1654" y="273" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">26 replicas</text>
+<text x="1654" y="296" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">13 leaders</text>
+<rect x="1085" y="400" width="210" height="150" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1190" y="459" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">n4</text>
+<text x="1190" y="483" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">26 replicas</text>
+<text x="1190" y="506" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">12 leaders</text>
+<rect x="1317" y="400" width="210" height="150" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1422" y="459" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">n5</text>
+<text x="1422" y="483" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">new: moves arrive</text>
+<text x="1422" y="506" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">25 replicas, 13 leaders</text>
+<text x="1555" y="444" font-size="15" fill="#4b5563" xml:space="preserve">copy = snapshot</text>
+<text x="1555" y="466" font-size="15" fill="#4b5563" xml:space="preserve">+ log, throttled</text>
+<text x="1555" y="488" font-size="15" fill="#4b5563" xml:space="preserve">at 32 MiB/s</text>
+<rect x="30" y="700" width="1750" height="230" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="48" y="728" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Moving partition 2 online (online_move.json): writes keep flowing</text>
+<rect x="55" y="750" width="315" height="110" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="212.5" y="799.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1 snapshot copy</text>
+<text x="212.5" y="823.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">10 keys, 1000 B, chunked</text>
+<rect x="400" y="750" width="315" height="110" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="557.5" y="799.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2 log catch-up</text>
+<text x="557.5" y="823.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">writes during the copy: 1 replayed</text>
+<rect x="745" y="750" width="315" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="902.5" y="799.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3 short freeze</text>
+<text x="902.5" y="823.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">writes get TRY_AGAIN for 2 ms</text>
+<rect x="1090" y="750" width="315" height="110" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1247.5" y="799.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4 atomic flip</text>
+<text x="1247.5" y="823.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">epoch 1 -&gt; 2, old copy dropped</text>
+<rect x="1435" y="750" width="315" height="110" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1592.5" y="799.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">5 stale client</text>
+<text x="1592.5" y="823.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">old owner answers 421 MOVED</text>
+<polyline points="370,805 390,805" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="400,805 385.4,811.5 385.4,798.5" fill="#646e7d"/>
+<polyline points="715,805 735,805" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="745,805 730.4,811.5 730.4,798.5" fill="#646e7d"/>
+<polyline points="1060,805 1080,805" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1090,805 1075.4,811.5 1075.4,798.5" fill="#646e7d"/>
+<polyline points="1405,805 1425,805" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1435,805 1420.4,811.5 1420.4,798.5" fill="#646e7d"/>
+<text x="55" y="895" font-size="16" fill="#dc2626" xml:space="preserve">Unfenced (the bug): the old owner is not told, still answers 200 OK to stale clients, and those writes vanish when it learns.</text>
+<polyline points="175,270 175,320" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="175,330 168.5,315.4 181.5,315.4" fill="#646e7d"/>
+<rect x="130.3" y="287" width="89.4" height="26" rx="6" fill="#ffffff"/>
+<text x="175" y="306" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">PUT/GET</text>
+<polyline points="320,470 365,470 365,635 1040,635 1040,255 1075,255" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1085,255 1070.4,261.5 1070.4,248.5" fill="#646e7d"/>
+<rect x="474.4" y="624" width="171.2" height="22" rx="6" fill="#ffffff"/>
+<text x="560" y="640" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">request with X-Epoch</text>
+<polyline points="1085,300 1050,300 1050,665 345,665 345,490 330,490" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="320,490 334.6,483.5 334.6,496.5" fill="#dc2626"/>
+<rect x="681.2" y="654" width="277.7" height="22" rx="6" fill="#ffffff"/>
+<text x="820" y="670" font-size="15" fill="#dc2626" text-anchor="middle" xml:space="preserve">421 MOVED: leader and new epoch</text>
+<polyline points="320,350 360,350 360,245 405,245" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="415,245 400.4,251.5 400.4,238.5" fill="#646e7d"/>
+<text x="323" y="233" font-size="11" fill="#4b5563" xml:space="preserve">GET /routing</text>
+<polyline points="985,385 1050,385" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1060,385 1045.4,391.5 1045.4,378.5" fill="#646e7d"/>
+<polyline points="1654,340 1491.4,396.7" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1482,400 1493.6,389 1497.9,401.3" fill="#646e7d"/>
+<rect x="1623.1" y="364" width="53.9" height="22" rx="6" fill="#ffffff"/>
+<text x="1650" y="380" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">move</text>
+<polyline points="175,525 175,510" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="175,500 181.5,514.6 168.5,514.6" fill="#646e7d"/>
+<rect x="20" y="946" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="976" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="959" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="976" font-size="18" fill="#4b5563" xml:space="preserve">request path</text>
+<rect x="327.5" y="959" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="369.5" y="976" font-size="18" fill="#4b5563" xml:space="preserve">routing and epochs</text>
+<rect x="573.4" y="959" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="615.4" y="976" font-size="18" fill="#4b5563" xml:space="preserve">rebalance</text>
+<rect x="734.3" y="959" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="776.3" y="976" font-size="18" fill="#4b5563" xml:space="preserve">failure / redirect</text>
+<rect x="950.2" y="959" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="992.2" y="976" font-size="18" fill="#4b5563" xml:space="preserve">new node</text>
+<polyline points="1110.1,970 1146.1,970" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1156.1,970 1141.5,976.5 1141.5,963.5" fill="#646e7d"/>
+<text x="1168.1" y="976" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1229,970 1265,970" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1275,970 1260.4,976.5 1260.4,963.5" fill="#646e7d"/>
+<text x="1287" y="976" font-size="18" fill="#4b5563" xml:space="preserve">control</text>
+</svg>

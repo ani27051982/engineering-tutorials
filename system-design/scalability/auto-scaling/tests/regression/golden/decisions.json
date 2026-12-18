@@ -1,0 +1,515 @@
+{
+  "flash_traces": {
+    "target 6 req/s per instance": [
+      {
+        "action": "hold",
+        "from": 4,
+        "recommended": 4,
+        "t": 600.0,
+        "to": 4,
+        "value": 5.125
+      },
+      {
+        "action": "scale_up",
+        "from": 4,
+        "recommended": 6,
+        "t": 615.0,
+        "to": 6,
+        "value": 7.8667
+      },
+      {
+        "action": "scale_up",
+        "from": 6,
+        "recommended": 11,
+        "t": 630.0,
+        "to": 11,
+        "value": 16.0875
+      },
+      {
+        "action": "scale_up",
+        "from": 11,
+        "recommended": 19,
+        "t": 645.0,
+        "to": 19,
+        "value": 27.3792
+      },
+      {
+        "action": "scale_up",
+        "from": 19,
+        "recommended": 26,
+        "t": 660.0,
+        "to": 26,
+        "value": 38.3083
+      },
+      {
+        "action": "scale_up",
+        "from": 26,
+        "recommended": 32,
+        "t": 675.0,
+        "to": 32,
+        "value": 46.8208
+      },
+      {
+        "action": "hold",
+        "from": 32,
+        "recommended": 32,
+        "t": 690.0,
+        "to": 32,
+        "value": 45.6347
+      },
+      {
+        "action": "hold",
+        "from": 32,
+        "recommended": 32,
+        "t": 705.0,
+        "to": 32,
+        "value": 37.7537
+      },
+      {
+        "action": "hold",
+        "from": 32,
+        "recommended": 32,
+        "t": 720.0,
+        "to": 32,
+        "value": 28.1153
+      },
+      {
+        "action": "hold",
+        "from": 32,
+        "recommended": 32,
+        "t": 735.0,
+        "to": 32,
+        "value": 17.4595
+      },
+      {
+        "action": "hold",
+        "from": 32,
+        "recommended": 32,
+        "t": 750.0,
+        "to": 32,
+        "value": 10.6232
+      },
+      {
+        "action": "hold",
+        "from": 32,
+        "recommended": 32,
+        "t": 765.0,
+        "to": 32,
+        "value": 7.5491
+      },
+      {
+        "action": "hold",
+        "from": 32,
+        "recommended": 32,
+        "t": 780.0,
+        "to": 32,
+        "value": 6.538
+      }
+    ],
+    "target CPU 60%": [
+      {
+        "action": "hold",
+        "from": 4,
+        "recommended": 4,
+        "t": 600.0,
+        "to": 4,
+        "value": 0.5095
+      },
+      {
+        "action": "hold",
+        "from": 4,
+        "recommended": 4,
+        "t": 615.0,
+        "to": 4,
+        "value": 0.6128
+      },
+      {
+        "action": "scale_up",
+        "from": 4,
+        "recommended": 5,
+        "t": 630.0,
+        "to": 5,
+        "value": 0.7275
+      },
+      {
+        "action": "scale_up",
+        "from": 5,
+        "recommended": 6,
+        "t": 645.0,
+        "to": 6,
+        "value": 0.8585
+      },
+      {
+        "action": "hold",
+        "from": 6,
+        "recommended": 6,
+        "t": 660.0,
+        "to": 6,
+        "value": 0.9774
+      },
+      {
+        "action": "scale_up",
+        "from": 6,
+        "recommended": 7,
+        "t": 675.0,
+        "to": 7,
+        "value": 0.9996
+      },
+      {
+        "action": "hold",
+        "from": 7,
+        "recommended": 7,
+        "t": 690.0,
+        "to": 7,
+        "value": 0.9996
+      },
+      {
+        "action": "hold",
+        "from": 7,
+        "recommended": 7,
+        "t": 705.0,
+        "to": 7,
+        "value": 0.9883
+      },
+      {
+        "action": "hold",
+        "from": 7,
+        "recommended": 7,
+        "t": 720.0,
+        "to": 7,
+        "value": 0.9521
+      },
+      {
+        "action": "hold",
+        "from": 7,
+        "recommended": 7,
+        "t": 735.0,
+        "to": 7,
+        "value": 0.9054
+      },
+      {
+        "action": "scale_up",
+        "from": 7,
+        "recommended": 8,
+        "t": 750.0,
+        "to": 8,
+        "value": 0.8557
+      },
+      {
+        "action": "hold",
+        "from": 8,
+        "recommended": 8,
+        "t": 765.0,
+        "to": 8,
+        "value": 0.8169
+      },
+      {
+        "action": "scale_up",
+        "from": 8,
+        "recommended": 10,
+        "t": 780.0,
+        "to": 10,
+        "value": 0.8219
+      }
+    ]
+  },
+  "rules_at_10_instances": [
+    {
+      "cpu": 0.2,
+      "step": 9,
+      "target_60": 4,
+      "threshold": 9
+    },
+    {
+      "cpu": 0.5,
+      "step": 10,
+      "target_60": 9,
+      "threshold": 10
+    },
+    {
+      "cpu": 0.72,
+      "step": 11,
+      "target_60": 12,
+      "threshold": 11
+    },
+    {
+      "cpu": 0.88,
+      "step": 13,
+      "target_60": 15,
+      "threshold": 11
+    },
+    {
+      "cpu": 0.97,
+      "step": 15,
+      "target_60": 17,
+      "threshold": 11
+    }
+  ],
+  "stabilisation": {
+    "down window 60 s": [
+      {
+        "desired": 5,
+        "recommended": 5,
+        "t": 15
+      },
+      {
+        "desired": 9,
+        "recommended": 9,
+        "t": 30
+      },
+      {
+        "desired": 9,
+        "recommended": 9,
+        "t": 45
+      },
+      {
+        "desired": 9,
+        "recommended": 6,
+        "t": 60
+      },
+      {
+        "desired": 9,
+        "recommended": 4,
+        "t": 75
+      },
+      {
+        "desired": 9,
+        "recommended": 4,
+        "t": 90
+      },
+      {
+        "desired": 9,
+        "recommended": 4,
+        "t": 105
+      },
+      {
+        "desired": 6,
+        "recommended": 4,
+        "t": 120
+      },
+      {
+        "desired": 7,
+        "recommended": 7,
+        "t": 135
+      },
+      {
+        "desired": 7,
+        "recommended": 3,
+        "t": 150
+      },
+      {
+        "desired": 7,
+        "recommended": 3,
+        "t": 165
+      },
+      {
+        "desired": 7,
+        "recommended": 3,
+        "t": 180
+      }
+    ],
+    "no windows": [
+      {
+        "desired": 5,
+        "recommended": 5,
+        "t": 15
+      },
+      {
+        "desired": 9,
+        "recommended": 9,
+        "t": 30
+      },
+      {
+        "desired": 9,
+        "recommended": 9,
+        "t": 45
+      },
+      {
+        "desired": 6,
+        "recommended": 6,
+        "t": 60
+      },
+      {
+        "desired": 4,
+        "recommended": 4,
+        "t": 75
+      },
+      {
+        "desired": 4,
+        "recommended": 4,
+        "t": 90
+      },
+      {
+        "desired": 4,
+        "recommended": 4,
+        "t": 105
+      },
+      {
+        "desired": 4,
+        "recommended": 4,
+        "t": 120
+      },
+      {
+        "desired": 7,
+        "recommended": 7,
+        "t": 135
+      },
+      {
+        "desired": 3,
+        "recommended": 3,
+        "t": 150
+      },
+      {
+        "desired": 3,
+        "recommended": 3,
+        "t": 165
+      },
+      {
+        "desired": 3,
+        "recommended": 3,
+        "t": 180
+      }
+    ],
+    "recommendations": [
+      5,
+      9,
+      9,
+      6,
+      4,
+      4,
+      4,
+      4,
+      7,
+      3,
+      3,
+      3
+    ],
+    "up window 30 s, down window 60 s": [
+      {
+        "desired": 5,
+        "recommended": 5,
+        "t": 15
+      },
+      {
+        "desired": 5,
+        "recommended": 9,
+        "t": 30
+      },
+      {
+        "desired": 5,
+        "recommended": 9,
+        "t": 45
+      },
+      {
+        "desired": 6,
+        "recommended": 6,
+        "t": 60
+      },
+      {
+        "desired": 6,
+        "recommended": 4,
+        "t": 75
+      },
+      {
+        "desired": 6,
+        "recommended": 4,
+        "t": 90
+      },
+      {
+        "desired": 6,
+        "recommended": 4,
+        "t": 105
+      },
+      {
+        "desired": 6,
+        "recommended": 4,
+        "t": 120
+      },
+      {
+        "desired": 6,
+        "recommended": 7,
+        "t": 135
+      },
+      {
+        "desired": 6,
+        "recommended": 3,
+        "t": 150
+      },
+      {
+        "desired": 6,
+        "recommended": 3,
+        "t": 165
+      },
+      {
+        "desired": 6,
+        "recommended": 3,
+        "t": 180
+      }
+    ]
+  },
+  "target_tracking": [
+    {
+      "active": 4,
+      "case": "4 ready at 90% CPU",
+      "desired_before": 4,
+      "policy": "target cpu 60%",
+      "ready": 4,
+      "reason": "ceil(3.600 / 0.6) = 6, ratio 1.500",
+      "recommended": 6
+    },
+    {
+      "active": 4,
+      "case": "4 ready at 63% CPU (inside the 10% band)",
+      "desired_before": 4,
+      "policy": "target cpu 60%",
+      "ready": 4,
+      "reason": "ratio 1.050 within tolerance",
+      "recommended": 4
+    },
+    {
+      "active": 4,
+      "case": "4 ready at 20% CPU",
+      "desired_before": 4,
+      "policy": "target cpu 60%",
+      "ready": 4,
+      "reason": "ceil(0.800 / 0.6) = 2, ratio 0.333",
+      "recommended": 2
+    },
+    {
+      "active": 10,
+      "case": "6 ready at 90% CPU, 4 more booting",
+      "desired_before": 10,
+      "policy": "target cpu 60%",
+      "ready": 6,
+      "reason": "ratio 0.900 within tolerance",
+      "recommended": 10
+    },
+    {
+      "active": 4,
+      "case": "4 ready at 100% CPU, demand 3x their capacity",
+      "desired_before": 4,
+      "policy": "target cpu 60%",
+      "ready": 4,
+      "reason": "ceil(4.000 / 0.6) = 7, ratio 1.667",
+      "recommended": 7
+    },
+    {
+      "active": 4,
+      "case": "same, scaling on 6 req/s per instance",
+      "desired_before": 4,
+      "policy": "target rps 6",
+      "ready": 4,
+      "reason": "ceil(120.000 / 6) = 20, ratio 5.000",
+      "recommended": 20
+    },
+    {
+      "active": 4,
+      "case": "4 ready, p95 0.9 s, target 0.6 s",
+      "desired_before": 4,
+      "policy": "target latency 0.6",
+      "ready": 4,
+      "reason": "ceil(4 x 0.900 / 0.6) = 6",
+      "recommended": 6
+    }
+  ]
+}

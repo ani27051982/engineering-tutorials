@@ -1,0 +1,80 @@
+{
+  "reordered_copies": [
+    {
+      "applied": true,
+      "apply": "v3"
+    },
+    {
+      "applied": false,
+      "apply": "v2 (late, reordered)"
+    },
+    {
+      "applied": false,
+      "apply": "v3 (duplicate)"
+    }
+  ],
+  "replica_version_after": 3,
+  "rows": [
+    {
+      "mode": "no replica, no migration",
+      "users_on_crashed_node": 247,
+      "intact_after_failover": 0,
+      "stale_after_failover": 0,
+      "lost_after_failover": 247,
+      "intact_after_switch_back": 0,
+      "lost_after_switch_back": 247,
+      "stale_after_switch_back": 0,
+      "example_user": [
+        "before the crash on b2: 3 items [item-1 item-2 item-3]",
+        "after failover to b4 (lost): 0 items []",
+        "b2 back, switch back to b2 (lost): 0 items []"
+      ]
+    },
+    {
+      "mode": "async replica (200 ms), migration",
+      "users_on_crashed_node": 247,
+      "intact_after_failover": 236,
+      "stale_after_failover": 11,
+      "lost_after_failover": 0,
+      "intact_after_switch_back": 247,
+      "lost_after_switch_back": 0,
+      "stale_after_switch_back": 0,
+      "example_user": [
+        "before the crash on b2: 3 items [item-1 item-2 item-3]",
+        "after failover to b4 (replica): 2 items [item-1 item-2]",
+        "b2 back, switch back to b2 (pulled): 2 items [item-1 item-2]"
+      ]
+    },
+    {
+      "mode": "sync replica, migration",
+      "users_on_crashed_node": 247,
+      "intact_after_failover": 247,
+      "stale_after_failover": 0,
+      "lost_after_failover": 0,
+      "intact_after_switch_back": 247,
+      "lost_after_switch_back": 0,
+      "stale_after_switch_back": 0,
+      "example_user": [
+        "before the crash on b2: 3 items [item-1 item-2 item-3]",
+        "after failover to b4 (replica): 3 items [item-1 item-2 item-3]",
+        "b2 back, switch back to b2 (pulled): 3 items [item-1 item-2 item-3]"
+      ]
+    },
+    {
+      "mode": "sync replica, no migration",
+      "users_on_crashed_node": 247,
+      "intact_after_failover": 247,
+      "stale_after_failover": 0,
+      "lost_after_failover": 0,
+      "intact_after_switch_back": 0,
+      "lost_after_switch_back": 247,
+      "stale_after_switch_back": 0,
+      "example_user": [
+        "before the crash on b2: 3 items [item-1 item-2 item-3]",
+        "after failover to b4 (replica): 3 items [item-1 item-2 item-3]",
+        "b2 back, switch back to b2 (lost): 0 items []"
+      ]
+    }
+  ],
+  "setup": "1,000 users on a 4-node ring add 3 items each over 10 s; b2 crashes at 10 s; everyone reads at 11 s (failover) and again at 20 s after b2 restarts empty (switch back)"
+}

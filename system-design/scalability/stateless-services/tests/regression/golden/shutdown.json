@@ -1,0 +1,49 @@
+{
+  "setup": "4 instances, 400 requests/s (20% uploads to object storage, 40 ms + exp(40 ms)), health check every 2 s, out after 2 failures; SIGTERM to one instance at 10 s",
+  "rows": [
+    {
+      "mode": "hard",
+      "preStopMs": 0,
+      "requests": 12001,
+      "ok": 11670,
+      "refused": 330,
+      "cut": 1,
+      "leftRotationAfterSec": 3.3,
+      "exitedAfterSec": 0,
+      "inFlightAtExit": 1
+    },
+    {
+      "mode": "close-first",
+      "preStopMs": 0,
+      "requests": 12001,
+      "ok": 11671,
+      "refused": 330,
+      "cut": 0,
+      "leftRotationAfterSec": 3.3,
+      "exitedAfterSec": 0.09,
+      "inFlightAtExit": 0
+    },
+    {
+      "mode": "graceful",
+      "preStopMs": 1000,
+      "requests": 12001,
+      "ok": 11771,
+      "refused": 230,
+      "cut": 0,
+      "leftRotationAfterSec": 3.3,
+      "exitedAfterSec": 1.11,
+      "inFlightAtExit": 0
+    },
+    {
+      "mode": "graceful",
+      "preStopMs": 5000,
+      "requests": 12001,
+      "ok": 12001,
+      "refused": 0,
+      "cut": 0,
+      "leftRotationAfterSec": 3.3,
+      "exitedAfterSec": 5,
+      "inFlightAtExit": 0
+    }
+  ]
+}

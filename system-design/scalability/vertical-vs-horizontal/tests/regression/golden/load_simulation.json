@@ -1,0 +1,1840 @@
+{
+  "failures": {
+    "horizontal": {
+      "crash_at_s": 1.0,
+      "detect_s": 1.0,
+      "rate_per_s": 16000,
+      "seconds": [
+        {
+          "app_mean_utilisation": 0.489,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5631,
+          "error_rate": 0.0001,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.22,
+            "p95": 4.22,
+            "p99": 5.44
+          },
+          "offered_per_s": 16000,
+          "retried": 0,
+          "throughput_per_s": 16076.0,
+          "utilisation": {
+            "app": 0.647,
+            "db primary": 0.502,
+            "db replica": 0.299
+          }
+        },
+        {
+          "app_mean_utilisation": 0.548,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5765,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.28,
+            "p95": 6.37,
+            "p99": 8.07
+          },
+          "offered_per_s": 16000,
+          "retried": 1638,
+          "throughput_per_s": 15845.0,
+          "utilisation": {
+            "app": 0.752,
+            "db primary": 0.491,
+            "db replica": 0.287
+          }
+        },
+        {
+          "app_mean_utilisation": 0.552,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.6043,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.22,
+            "p95": 4.27,
+            "p99": 5.47
+          },
+          "offered_per_s": 16000,
+          "retried": 0,
+          "throughput_per_s": 15963.0,
+          "utilisation": {
+            "app": 0.735,
+            "db primary": 0.518,
+            "db replica": 0.281
+          }
+        },
+        {
+          "app_mean_utilisation": 0.557,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.6285,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.21,
+            "p95": 4.16,
+            "p99": 5.37
+          },
+          "offered_per_s": 16000,
+          "retried": 0,
+          "throughput_per_s": 16110.0,
+          "utilisation": {
+            "app": 0.75,
+            "db primary": 0.494,
+            "db replica": 0.269
+          }
+        }
+      ],
+      "setup": "H2 8 x 4 cores, hash routing, 2 replicas"
+    },
+    "vertical": {
+      "crash_at_s": 1.0,
+      "failover_s": 2.0,
+      "rate_per_s": 10000,
+      "seconds": [
+        {
+          "app_mean_utilisation": 0.656,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5592,
+          "error_rate": 0.0013,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.26,
+            "p95": 4.39,
+            "p99": 5.52
+          },
+          "offered_per_s": 10000,
+          "retried": 0,
+          "throughput_per_s": 10009.0,
+          "utilisation": {
+            "app": 0.656,
+            "db primary": 0.568
+          }
+        },
+        {
+          "app_mean_utilisation": 0.0,
+          "bottleneck": "db primary",
+          "cache_hit_rate": 0.0,
+          "error_rate": 1.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "offered_per_s": 10000,
+          "retried": 10064,
+          "throughput_per_s": 4.0,
+          "utilisation": {
+            "db primary": 0.001
+          }
+        },
+        {
+          "app_mean_utilisation": 0.0,
+          "bottleneck": null,
+          "cache_hit_rate": 0.0,
+          "error_rate": 1.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0
+          },
+          "offered_per_s": 10000,
+          "retried": 10128,
+          "throughput_per_s": 0.0,
+          "utilisation": {}
+        },
+        {
+          "app_mean_utilisation": 0.665,
+          "bottleneck": "db primary",
+          "cache_hit_rate": 0.3813,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.38,
+            "p95": 4.39,
+            "p99": 5.6
+          },
+          "offered_per_s": 10000,
+          "retried": 0,
+          "throughput_per_s": 10120.0,
+          "utilisation": {
+            "app": 0.665,
+            "db primary": 0.677
+          }
+        }
+      ],
+      "setup": "V2 one 16-core box, striped locks"
+    }
+  },
+  "ramps": [
+    {
+      "at_knee": {
+        "app_mean_utilisation": 0.989,
+        "bottleneck": "app",
+        "cache_hit_rate": 0.5452,
+        "error_rate": 0.0,
+        "invalidations_per_write": 1.0,
+        "latency_ms": {
+          "p50": 11.18,
+          "p95": 19.85,
+          "p99": 22.28
+        },
+        "offered_per_s": 6000,
+        "retried": 0,
+        "throughput_per_s": 5700.0,
+        "utilisation": {
+          "app": 0.989,
+          "db primary": 0.329
+        }
+      },
+      "bottleneck_past_knee": "app",
+      "cores": 16,
+      "knee_per_s": 6000,
+      "name": "V1 one 16-core box, global lock",
+      "past_knee": {
+        "app_mean_utilisation": 1.0,
+        "bottleneck": "app",
+        "cache_hit_rate": 0.5756,
+        "error_rate": 0.0,
+        "invalidations_per_write": 1.0,
+        "latency_ms": {
+          "p50": 101.49,
+          "p95": 171.17,
+          "p99": 174.9
+        },
+        "offered_per_s": 8000,
+        "retried": 0,
+        "throughput_per_s": 5727.5,
+        "utilisation": {
+          "app": 1.0,
+          "db primary": 0.317
+        }
+      },
+      "rows": [
+        {
+          "app_mean_utilisation": 0.186,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5452,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 2.88,
+            "p95": 7.02,
+            "p99": 9.27
+          },
+          "offered_per_s": 1000,
+          "retried": 0,
+          "throughput_per_s": 1082.5,
+          "utilisation": {
+            "app": 0.186,
+            "db primary": 0.061
+          }
+        },
+        {
+          "app_mean_utilisation": 0.345,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5378,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 2.92,
+            "p95": 7.9,
+            "p99": 9.4
+          },
+          "offered_per_s": 2000,
+          "retried": 0,
+          "throughput_per_s": 1962.5,
+          "utilisation": {
+            "app": 0.345,
+            "db primary": 0.13
+          }
+        },
+        {
+          "app_mean_utilisation": 0.724,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.556,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 2.97,
+            "p95": 7.52,
+            "p99": 9.15
+          },
+          "offered_per_s": 4000,
+          "retried": 0,
+          "throughput_per_s": 4152.5,
+          "utilisation": {
+            "app": 0.724,
+            "db primary": 0.251
+          }
+        },
+        {
+          "app_mean_utilisation": 0.989,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5452,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 11.18,
+            "p95": 19.85,
+            "p99": 22.28
+          },
+          "offered_per_s": 6000,
+          "retried": 0,
+          "throughput_per_s": 5700.0,
+          "utilisation": {
+            "app": 0.989,
+            "db primary": 0.329
+          }
+        },
+        {
+          "app_mean_utilisation": 1.0,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5756,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 101.49,
+            "p95": 171.17,
+            "p99": 174.9
+          },
+          "offered_per_s": 8000,
+          "retried": 0,
+          "throughput_per_s": 5727.5,
+          "utilisation": {
+            "app": 1.0,
+            "db primary": 0.317
+          }
+        },
+        {
+          "app_mean_utilisation": 1.0,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5684,
+          "error_rate": 0.6172,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 251.33,
+            "p95": 253.48,
+            "p99": 253.71
+          },
+          "offered_per_s": 12000,
+          "retried": 0,
+          "throughput_per_s": 5230.0,
+          "utilisation": {
+            "app": 1.0,
+            "db primary": 0.264
+          }
+        }
+      ],
+      "setup": {
+        "app_cores": 16,
+        "app_nodes": 1,
+        "cache_items": 40000,
+        "db_cores": 8,
+        "name": "V1 one 16-core box, global lock",
+        "replica_cores": 8,
+        "replicas": 0,
+        "routing": "round_robin",
+        "shards": 1,
+        "stripes": 1,
+        "usd_per_month": 1681.92
+      },
+      "usd_per_month": 1681.92,
+      "usd_per_month_per_1k_rps": 280.32
+    },
+    {
+      "at_knee": {
+        "app_mean_utilisation": 0.773,
+        "bottleneck": "app",
+        "cache_hit_rate": 0.5684,
+        "error_rate": 0.0,
+        "invalidations_per_write": 1.0,
+        "latency_ms": {
+          "p50": 1.29,
+          "p95": 4.22,
+          "p99": 5.47
+        },
+        "offered_per_s": 12000,
+        "retried": 0,
+        "throughput_per_s": 11842.5,
+        "utilisation": {
+          "app": 0.773,
+          "db primary": 0.647
+        }
+      },
+      "bottleneck_past_knee": "app",
+      "cores": 16,
+      "knee_per_s": 12000,
+      "name": "V2 one 16-core box, striped locks",
+      "past_knee": {
+        "app_mean_utilisation": 0.996,
+        "bottleneck": "app",
+        "cache_hit_rate": 0.5788,
+        "error_rate": 0.0,
+        "invalidations_per_write": 1.0,
+        "latency_ms": {
+          "p50": 14.89,
+          "p95": 26.44,
+          "p99": 29.0
+        },
+        "offered_per_s": 16000,
+        "retried": 0,
+        "throughput_per_s": 15225.0,
+        "utilisation": {
+          "app": 0.996,
+          "db primary": 0.829
+        }
+      },
+      "rows": [
+        {
+          "app_mean_utilisation": 0.071,
+          "bottleneck": "db primary",
+          "cache_hit_rate": 0.5039,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.25,
+            "p95": 4.5,
+            "p99": 5.42
+          },
+          "offered_per_s": 1000,
+          "retried": 0,
+          "throughput_per_s": 1087.5,
+          "utilisation": {
+            "app": 0.071,
+            "db primary": 0.071
+          }
+        },
+        {
+          "app_mean_utilisation": 0.13,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5304,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.27,
+            "p95": 4.26,
+            "p99": 5.64
+          },
+          "offered_per_s": 2000,
+          "retried": 0,
+          "throughput_per_s": 1967.5,
+          "utilisation": {
+            "app": 0.13,
+            "db primary": 0.113
+          }
+        },
+        {
+          "app_mean_utilisation": 0.271,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5692,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.21,
+            "p95": 4.25,
+            "p99": 5.41
+          },
+          "offered_per_s": 4000,
+          "retried": 0,
+          "throughput_per_s": 4155.0,
+          "utilisation": {
+            "app": 0.271,
+            "db primary": 0.23
+          }
+        },
+        {
+          "app_mean_utilisation": 0.384,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5482,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.24,
+            "p95": 4.29,
+            "p99": 5.56
+          },
+          "offered_per_s": 6000,
+          "retried": 0,
+          "throughput_per_s": 5945.0,
+          "utilisation": {
+            "app": 0.384,
+            "db primary": 0.348
+          }
+        },
+        {
+          "app_mean_utilisation": 0.519,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5788,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.23,
+            "p95": 4.21,
+            "p99": 5.46
+          },
+          "offered_per_s": 8000,
+          "retried": 0,
+          "throughput_per_s": 8002.5,
+          "utilisation": {
+            "app": 0.519,
+            "db primary": 0.422
+          }
+        },
+        {
+          "app_mean_utilisation": 0.773,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5684,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.29,
+            "p95": 4.22,
+            "p99": 5.47
+          },
+          "offered_per_s": 12000,
+          "retried": 0,
+          "throughput_per_s": 11842.5,
+          "utilisation": {
+            "app": 0.773,
+            "db primary": 0.647
+          }
+        },
+        {
+          "app_mean_utilisation": 0.996,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5788,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 14.89,
+            "p95": 26.44,
+            "p99": 29.0
+          },
+          "offered_per_s": 16000,
+          "retried": 0,
+          "throughput_per_s": 15225.0,
+          "utilisation": {
+            "app": 0.996,
+            "db primary": 0.829
+          }
+        },
+        {
+          "app_mean_utilisation": 1.0,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5964,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 93.88,
+            "p95": 149.72,
+            "p99": 155.58
+          },
+          "offered_per_s": 20000,
+          "retried": 0,
+          "throughput_per_s": 15342.5,
+          "utilisation": {
+            "app": 1.0,
+            "db primary": 0.827
+          }
+        },
+        {
+          "app_mean_utilisation": 1.0,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.612,
+          "error_rate": 0.4022,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 229.05,
+            "p95": 251.23,
+            "p99": 251.36
+          },
+          "offered_per_s": 24000,
+          "retried": 0,
+          "throughput_per_s": 15187.5,
+          "utilisation": {
+            "app": 1.0,
+            "db primary": 0.831
+          }
+        }
+      ],
+      "setup": {
+        "app_cores": 16,
+        "app_nodes": 1,
+        "cache_items": 40000,
+        "db_cores": 8,
+        "name": "V2 one 16-core box, striped locks",
+        "replica_cores": 8,
+        "replicas": 0,
+        "routing": "round_robin",
+        "shards": 1,
+        "stripes": 64,
+        "usd_per_month": 1681.92
+      },
+      "usd_per_month": 1681.92,
+      "usd_per_month_per_1k_rps": 140.16
+    },
+    {
+      "at_knee": {
+        "app_mean_utilisation": 0.99,
+        "bottleneck": "app",
+        "cache_hit_rate": 0.6661,
+        "error_rate": 0.0,
+        "invalidations_per_write": 1.0,
+        "latency_ms": {
+          "p50": 2.05,
+          "p95": 5.3,
+          "p99": 6.71
+        },
+        "offered_per_s": 48000,
+        "retried": 0,
+        "throughput_per_s": 47200.0,
+        "utilisation": {
+          "app": 0.99,
+          "db primary": 0.582
+        }
+      },
+      "bottleneck_past_knee": "app",
+      "cores": 64,
+      "knee_per_s": 48000,
+      "name": "V3 one 64-core box, 32-core database",
+      "past_knee": {
+        "app_mean_utilisation": 1.0,
+        "bottleneck": "app",
+        "cache_hit_rate": 0.6781,
+        "error_rate": 0.0,
+        "invalidations_per_write": 1.0,
+        "latency_ms": {
+          "p50": 38.67,
+          "p95": 71.52,
+          "p99": 74.82
+        },
+        "offered_per_s": 56000,
+        "retried": 0,
+        "throughput_per_s": 47775.0,
+        "utilisation": {
+          "app": 1.0,
+          "db primary": 0.585
+        }
+      },
+      "rows": [
+        {
+          "app_mean_utilisation": 0.021,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5493,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.5,
+            "p95": 4.75,
+            "p99": 6.54
+          },
+          "offered_per_s": 1000,
+          "retried": 0,
+          "throughput_per_s": 985.0,
+          "utilisation": {
+            "app": 0.021,
+            "db primary": 0.014
+          }
+        },
+        {
+          "app_mean_utilisation": 0.043,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5568,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.55,
+            "p95": 4.71,
+            "p99": 5.9
+          },
+          "offered_per_s": 2000,
+          "retried": 0,
+          "throughput_per_s": 2055.0,
+          "utilisation": {
+            "app": 0.043,
+            "db primary": 0.029
+          }
+        },
+        {
+          "app_mean_utilisation": 0.083,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5624,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.54,
+            "p95": 4.59,
+            "p99": 6.15
+          },
+          "offered_per_s": 4000,
+          "retried": 0,
+          "throughput_per_s": 3907.5,
+          "utilisation": {
+            "app": 0.083,
+            "db primary": 0.053
+          }
+        },
+        {
+          "app_mean_utilisation": 0.123,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5539,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.52,
+            "p95": 4.89,
+            "p99": 6.11
+          },
+          "offered_per_s": 6000,
+          "retried": 0,
+          "throughput_per_s": 5862.5,
+          "utilisation": {
+            "app": 0.123,
+            "db primary": 0.085
+          }
+        },
+        {
+          "app_mean_utilisation": 0.166,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5462,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.53,
+            "p95": 4.82,
+            "p99": 6.12
+          },
+          "offered_per_s": 8000,
+          "retried": 0,
+          "throughput_per_s": 7930.0,
+          "utilisation": {
+            "app": 0.166,
+            "db primary": 0.114
+          }
+        },
+        {
+          "app_mean_utilisation": 0.248,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.574,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.52,
+            "p95": 4.75,
+            "p99": 6.2
+          },
+          "offered_per_s": 12000,
+          "retried": 0,
+          "throughput_per_s": 11827.5,
+          "utilisation": {
+            "app": 0.248,
+            "db primary": 0.162
+          }
+        },
+        {
+          "app_mean_utilisation": 0.333,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5881,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.51,
+            "p95": 4.67,
+            "p99": 6.04
+          },
+          "offered_per_s": 16000,
+          "retried": 0,
+          "throughput_per_s": 16017.5,
+          "utilisation": {
+            "app": 0.333,
+            "db primary": 0.207
+          }
+        },
+        {
+          "app_mean_utilisation": 0.417,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5883,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.52,
+            "p95": 4.8,
+            "p99": 6.11
+          },
+          "offered_per_s": 20000,
+          "retried": 0,
+          "throughput_per_s": 19795.0,
+          "utilisation": {
+            "app": 0.417,
+            "db primary": 0.27
+          }
+        },
+        {
+          "app_mean_utilisation": 0.509,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.6056,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.51,
+            "p95": 4.82,
+            "p99": 6.07
+          },
+          "offered_per_s": 24000,
+          "retried": 0,
+          "throughput_per_s": 24295.0,
+          "utilisation": {
+            "app": 0.509,
+            "db primary": 0.328
+          }
+        },
+        {
+          "app_mean_utilisation": 0.585,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.6149,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.51,
+            "p95": 4.74,
+            "p99": 6.13
+          },
+          "offered_per_s": 28000,
+          "retried": 0,
+          "throughput_per_s": 27755.0,
+          "utilisation": {
+            "app": 0.585,
+            "db primary": 0.37
+          }
+        },
+        {
+          "app_mean_utilisation": 0.67,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.632,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.49,
+            "p95": 4.77,
+            "p99": 6.14
+          },
+          "offered_per_s": 32000,
+          "retried": 0,
+          "throughput_per_s": 31835.0,
+          "utilisation": {
+            "app": 0.67,
+            "db primary": 0.413
+          }
+        },
+        {
+          "app_mean_utilisation": 0.845,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.6504,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.5,
+            "p95": 4.83,
+            "p99": 6.16
+          },
+          "offered_per_s": 40000,
+          "retried": 0,
+          "throughput_per_s": 40002.5,
+          "utilisation": {
+            "app": 0.845,
+            "db primary": 0.519
+          }
+        },
+        {
+          "app_mean_utilisation": 0.99,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.6661,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 2.05,
+            "p95": 5.3,
+            "p99": 6.71
+          },
+          "offered_per_s": 48000,
+          "retried": 0,
+          "throughput_per_s": 47200.0,
+          "utilisation": {
+            "app": 0.99,
+            "db primary": 0.582
+          }
+        },
+        {
+          "app_mean_utilisation": 1.0,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.6781,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 38.67,
+            "p95": 71.52,
+            "p99": 74.82
+          },
+          "offered_per_s": 56000,
+          "retried": 0,
+          "throughput_per_s": 47775.0,
+          "utilisation": {
+            "app": 1.0,
+            "db primary": 0.585
+          }
+        },
+        {
+          "app_mean_utilisation": 1.0,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.6906,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 143.2,
+            "p95": 203.74,
+            "p99": 208.58
+          },
+          "offered_per_s": 64000,
+          "retried": 0,
+          "throughput_per_s": 47335.0,
+          "utilisation": {
+            "app": 1.0,
+            "db primary": 0.585
+          }
+        }
+      ],
+      "setup": {
+        "app_cores": 64,
+        "app_nodes": 1,
+        "cache_items": 100000,
+        "db_cores": 32,
+        "name": "V3 one 64-core box, 32-core database",
+        "replica_cores": 8,
+        "replicas": 0,
+        "routing": "round_robin",
+        "shards": 1,
+        "stripes": 64,
+        "usd_per_month": 6727.68
+      },
+      "usd_per_month": 6727.68,
+      "usd_per_month_per_1k_rps": 140.16
+    },
+    {
+      "at_knee": {
+        "app_mean_utilisation": 0.369,
+        "bottleneck": "db primary",
+        "cache_hit_rate": 0.2812,
+        "error_rate": 0.0,
+        "invalidations_per_write": 8.0,
+        "latency_ms": {
+          "p50": 1.51,
+          "p95": 4.34,
+          "p99": 5.68
+        },
+        "offered_per_s": 12000,
+        "retried": 0,
+        "throughput_per_s": 12170.0,
+        "utilisation": {
+          "app": 0.376,
+          "db primary": 0.855
+        }
+      },
+      "bottleneck_past_knee": "db primary",
+      "cores": 32,
+      "knee_per_s": 12000,
+      "name": "H1 8 x 4 cores, round robin, 1 primary",
+      "past_knee": {
+        "app_mean_utilisation": 0.483,
+        "bottleneck": "db primary",
+        "cache_hit_rate": 0.2686,
+        "error_rate": 0.0,
+        "invalidations_per_write": 8.0,
+        "latency_ms": {
+          "p50": 17.84,
+          "p95": 58.63,
+          "p99": 63.91
+        },
+        "offered_per_s": 16000,
+        "retried": 0,
+        "throughput_per_s": 14477.5,
+        "utilisation": {
+          "app": 0.492,
+          "db primary": 1.0
+        }
+      },
+      "rows": [
+        {
+          "app_mean_utilisation": 0.032,
+          "bottleneck": "db primary",
+          "cache_hit_rate": 0.2348,
+          "error_rate": 0.0,
+          "invalidations_per_write": 8.0,
+          "latency_ms": {
+            "p50": 1.36,
+            "p95": 4.29,
+            "p99": 5.55
+          },
+          "offered_per_s": 1000,
+          "retried": 0,
+          "throughput_per_s": 1050.0,
+          "utilisation": {
+            "app": 0.036,
+            "db primary": 0.079
+          }
+        },
+        {
+          "app_mean_utilisation": 0.063,
+          "bottleneck": "db primary",
+          "cache_hit_rate": 0.2534,
+          "error_rate": 0.0,
+          "invalidations_per_write": 8.0,
+          "latency_ms": {
+            "p50": 1.33,
+            "p95": 4.14,
+            "p99": 5.2
+          },
+          "offered_per_s": 2000,
+          "retried": 0,
+          "throughput_per_s": 2050.0,
+          "utilisation": {
+            "app": 0.064,
+            "db primary": 0.151
+          }
+        },
+        {
+          "app_mean_utilisation": 0.126,
+          "bottleneck": "db primary",
+          "cache_hit_rate": 0.2314,
+          "error_rate": 0.0,
+          "invalidations_per_write": 8.0,
+          "latency_ms": {
+            "p50": 1.34,
+            "p95": 4.1,
+            "p99": 5.29
+          },
+          "offered_per_s": 4000,
+          "retried": 0,
+          "throughput_per_s": 4097.5,
+          "utilisation": {
+            "app": 0.131,
+            "db primary": 0.302
+          }
+        },
+        {
+          "app_mean_utilisation": 0.18,
+          "bottleneck": "db primary",
+          "cache_hit_rate": 0.2459,
+          "error_rate": 0.0,
+          "invalidations_per_write": 8.0,
+          "latency_ms": {
+            "p50": 1.33,
+            "p95": 4.04,
+            "p99": 5.28
+          },
+          "offered_per_s": 6000,
+          "retried": 0,
+          "throughput_per_s": 5920.0,
+          "utilisation": {
+            "app": 0.185,
+            "db primary": 0.433
+          }
+        },
+        {
+          "app_mean_utilisation": 0.242,
+          "bottleneck": "db primary",
+          "cache_hit_rate": 0.2455,
+          "error_rate": 0.0,
+          "invalidations_per_write": 8.0,
+          "latency_ms": {
+            "p50": 1.34,
+            "p95": 4.2,
+            "p99": 5.31
+          },
+          "offered_per_s": 8000,
+          "retried": 0,
+          "throughput_per_s": 7940.0,
+          "utilisation": {
+            "app": 0.247,
+            "db primary": 0.593
+          }
+        },
+        {
+          "app_mean_utilisation": 0.369,
+          "bottleneck": "db primary",
+          "cache_hit_rate": 0.2812,
+          "error_rate": 0.0,
+          "invalidations_per_write": 8.0,
+          "latency_ms": {
+            "p50": 1.51,
+            "p95": 4.34,
+            "p99": 5.68
+          },
+          "offered_per_s": 12000,
+          "retried": 0,
+          "throughput_per_s": 12170.0,
+          "utilisation": {
+            "app": 0.376,
+            "db primary": 0.855
+          }
+        },
+        {
+          "app_mean_utilisation": 0.483,
+          "bottleneck": "db primary",
+          "cache_hit_rate": 0.2686,
+          "error_rate": 0.0,
+          "invalidations_per_write": 8.0,
+          "latency_ms": {
+            "p50": 17.84,
+            "p95": 58.63,
+            "p99": 63.91
+          },
+          "offered_per_s": 16000,
+          "retried": 0,
+          "throughput_per_s": 14477.5,
+          "utilisation": {
+            "app": 0.492,
+            "db primary": 1.0
+          }
+        },
+        {
+          "app_mean_utilisation": 0.599,
+          "bottleneck": "db primary",
+          "cache_hit_rate": 0.2607,
+          "error_rate": 0.0,
+          "invalidations_per_write": 8.0,
+          "latency_ms": {
+            "p50": 137.25,
+            "p95": 242.8,
+            "p99": 248.03
+          },
+          "offered_per_s": 20000,
+          "retried": 0,
+          "throughput_per_s": 14915.0,
+          "utilisation": {
+            "app": 0.61,
+            "db primary": 1.0
+          }
+        },
+        {
+          "app_mean_utilisation": 0.724,
+          "bottleneck": "db primary",
+          "cache_hit_rate": 0.2784,
+          "error_rate": 0.182,
+          "invalidations_per_write": 8.0,
+          "latency_ms": {
+            "p50": 249.85,
+            "p95": 250.58,
+            "p99": 252.62
+          },
+          "offered_per_s": 24000,
+          "retried": 0,
+          "throughput_per_s": 17532.5,
+          "utilisation": {
+            "app": 0.732,
+            "db primary": 1.0
+          }
+        }
+      ],
+      "setup": {
+        "app_cores": 4,
+        "app_nodes": 8,
+        "cache_items": 10000,
+        "db_cores": 8,
+        "name": "H1 8 x 4 cores, round robin, 1 primary",
+        "replica_cores": 8,
+        "replicas": 0,
+        "routing": "round_robin",
+        "shards": 1,
+        "stripes": 64,
+        "usd_per_month": 1706.92
+      },
+      "usd_per_month": 1706.92,
+      "usd_per_month_per_1k_rps": 142.24
+    },
+    {
+      "at_knee": {
+        "app_mean_utilisation": 0.723,
+        "bottleneck": "app",
+        "cache_hit_rate": 0.61,
+        "error_rate": 0.0,
+        "invalidations_per_write": 1.0,
+        "latency_ms": {
+          "p50": 1.45,
+          "p95": 5.91,
+          "p99": 11.51
+        },
+        "offered_per_s": 24000,
+        "retried": 0,
+        "throughput_per_s": 23702.5,
+        "utilisation": {
+          "app": 0.953,
+          "db primary": 0.739,
+          "db replica": 0.409
+        }
+      },
+      "bottleneck_past_knee": "app",
+      "cores": 32,
+      "knee_per_s": 24000,
+      "name": "H2 8 x 4 cores, hash routing, 2 replicas",
+      "past_knee": {
+        "app_mean_utilisation": 0.828,
+        "bottleneck": "app",
+        "cache_hit_rate": 0.6118,
+        "error_rate": 0.0,
+        "invalidations_per_write": 1.0,
+        "latency_ms": {
+          "p50": 2.04,
+          "p95": 59.67,
+          "p99": 68.49
+        },
+        "offered_per_s": 28000,
+        "retried": 0,
+        "throughput_per_s": 27097.5,
+        "utilisation": {
+          "app": 1.0,
+          "db primary": 0.848,
+          "db replica": 0.469
+        }
+      },
+      "rows": [
+        {
+          "app_mean_utilisation": 0.032,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5806,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.17,
+            "p95": 3.98,
+            "p99": 5.06
+          },
+          "offered_per_s": 1000,
+          "retried": 0,
+          "throughput_per_s": 1050.0,
+          "utilisation": {
+            "app": 0.039,
+            "db primary": 0.035,
+            "db replica": 0.021
+          }
+        },
+        {
+          "app_mean_utilisation": 0.062,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5625,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.16,
+            "p95": 4.12,
+            "p99": 5.45
+          },
+          "offered_per_s": 2000,
+          "retried": 0,
+          "throughput_per_s": 2055.0,
+          "utilisation": {
+            "app": 0.077,
+            "db primary": 0.059,
+            "db replica": 0.036
+          }
+        },
+        {
+          "app_mean_utilisation": 0.123,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5554,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.15,
+            "p95": 4.16,
+            "p99": 5.29
+          },
+          "offered_per_s": 4000,
+          "retried": 0,
+          "throughput_per_s": 4092.5,
+          "utilisation": {
+            "app": 0.158,
+            "db primary": 0.13,
+            "db replica": 0.077
+          }
+        },
+        {
+          "app_mean_utilisation": 0.179,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5498,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.17,
+            "p95": 4.2,
+            "p99": 5.32
+          },
+          "offered_per_s": 6000,
+          "retried": 0,
+          "throughput_per_s": 5935.0,
+          "utilisation": {
+            "app": 0.237,
+            "db primary": 0.185,
+            "db replica": 0.112
+          }
+        },
+        {
+          "app_mean_utilisation": 0.241,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5602,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.17,
+            "p95": 4.25,
+            "p99": 5.27
+          },
+          "offered_per_s": 8000,
+          "retried": 0,
+          "throughput_per_s": 7915.0,
+          "utilisation": {
+            "app": 0.326,
+            "db primary": 0.27,
+            "db replica": 0.153
+          }
+        },
+        {
+          "app_mean_utilisation": 0.367,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5794,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.16,
+            "p95": 4.16,
+            "p99": 5.36
+          },
+          "offered_per_s": 12000,
+          "retried": 0,
+          "throughput_per_s": 12215.0,
+          "utilisation": {
+            "app": 0.492,
+            "db primary": 0.381,
+            "db replica": 0.222
+          }
+        },
+        {
+          "app_mean_utilisation": 0.483,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5757,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.2,
+            "p95": 4.11,
+            "p99": 5.39
+          },
+          "offered_per_s": 16000,
+          "retried": 0,
+          "throughput_per_s": 15982.5,
+          "utilisation": {
+            "app": 0.653,
+            "db primary": 0.483,
+            "db replica": 0.29
+          }
+        },
+        {
+          "app_mean_utilisation": 0.603,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5937,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.27,
+            "p95": 4.32,
+            "p99": 5.6
+          },
+          "offered_per_s": 20000,
+          "retried": 0,
+          "throughput_per_s": 19840.0,
+          "utilisation": {
+            "app": 0.84,
+            "db primary": 0.594,
+            "db replica": 0.348
+          }
+        },
+        {
+          "app_mean_utilisation": 0.723,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.61,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.45,
+            "p95": 5.91,
+            "p99": 11.51
+          },
+          "offered_per_s": 24000,
+          "retried": 0,
+          "throughput_per_s": 23702.5,
+          "utilisation": {
+            "app": 0.953,
+            "db primary": 0.739,
+            "db replica": 0.409
+          }
+        },
+        {
+          "app_mean_utilisation": 0.828,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.6118,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 2.04,
+            "p95": 59.67,
+            "p99": 68.49
+          },
+          "offered_per_s": 28000,
+          "retried": 0,
+          "throughput_per_s": 27097.5,
+          "utilisation": {
+            "app": 1.0,
+            "db primary": 0.848,
+            "db replica": 0.469
+          }
+        },
+        {
+          "app_mean_utilisation": 0.906,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.6259,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 5.76,
+            "p95": 165.48,
+            "p99": 195.32
+          },
+          "offered_per_s": 32000,
+          "retried": 0,
+          "throughput_per_s": 30157.5,
+          "utilisation": {
+            "app": 1.0,
+            "db primary": 0.93,
+            "db replica": 0.507
+          }
+        },
+        {
+          "app_mean_utilisation": 0.971,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.6527,
+          "error_rate": 0.0908,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 51.53,
+            "p95": 250.11,
+            "p99": 250.97
+          },
+          "offered_per_s": 40000,
+          "retried": 0,
+          "throughput_per_s": 31687.5,
+          "utilisation": {
+            "app": 1.0,
+            "db primary": 0.983,
+            "db replica": 0.515
+          }
+        }
+      ],
+      "setup": {
+        "app_cores": 4,
+        "app_nodes": 8,
+        "cache_items": 10000,
+        "db_cores": 8,
+        "name": "H2 8 x 4 cores, hash routing, 2 replicas",
+        "replica_cores": 8,
+        "replicas": 2,
+        "routing": "consistent_hash",
+        "shards": 1,
+        "stripes": 64,
+        "usd_per_month": 2267.56
+      },
+      "usd_per_month": 2267.56,
+      "usd_per_month_per_1k_rps": 94.48
+    },
+    {
+      "at_knee": {
+        "app_mean_utilisation": 0.6,
+        "bottleneck": "app",
+        "cache_hit_rate": 0.6364,
+        "error_rate": 0.0,
+        "invalidations_per_write": 1.0,
+        "latency_ms": {
+          "p50": 1.28,
+          "p95": 5.82,
+          "p99": 13.81
+        },
+        "offered_per_s": 40000,
+        "retried": 0,
+        "throughput_per_s": 39430.0,
+        "utilisation": {
+          "app": 0.974,
+          "db primary": 0.377,
+          "db replica": 0.283
+        }
+      },
+      "bottleneck_past_knee": "app",
+      "cores": 64,
+      "knee_per_s": 40000,
+      "name": "H3 16 x 4 cores, hash routing, 4 shards",
+      "past_knee": {
+        "app_mean_utilisation": 0.718,
+        "bottleneck": "app",
+        "cache_hit_rate": 0.6587,
+        "error_rate": 0.0,
+        "invalidations_per_write": 1.0,
+        "latency_ms": {
+          "p50": 1.47,
+          "p95": 53.64,
+          "p99": 89.43
+        },
+        "offered_per_s": 48000,
+        "retried": 0,
+        "throughput_per_s": 47362.5,
+        "utilisation": {
+          "app": 1.0,
+          "db primary": 0.409,
+          "db replica": 0.326
+        }
+      },
+      "rows": [
+        {
+          "app_mean_utilisation": 0.015,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5639,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.19,
+            "p95": 3.96,
+            "p99": 5.02
+          },
+          "offered_per_s": 1000,
+          "retried": 0,
+          "throughput_per_s": 992.5,
+          "utilisation": {
+            "app": 0.026,
+            "db primary": 0.012,
+            "db replica": 0.009
+          }
+        },
+        {
+          "app_mean_utilisation": 0.031,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5294,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.2,
+            "p95": 4.48,
+            "p99": 5.61
+          },
+          "offered_per_s": 2000,
+          "retried": 0,
+          "throughput_per_s": 1972.5,
+          "utilisation": {
+            "app": 0.05,
+            "db primary": 0.023,
+            "db replica": 0.018
+          }
+        },
+        {
+          "app_mean_utilisation": 0.06,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5337,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.18,
+            "p95": 4.1,
+            "p99": 5.45
+          },
+          "offered_per_s": 4000,
+          "retried": 0,
+          "throughput_per_s": 3987.5,
+          "utilisation": {
+            "app": 0.1,
+            "db primary": 0.031,
+            "db replica": 0.034
+          }
+        },
+        {
+          "app_mean_utilisation": 0.093,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5627,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.17,
+            "p95": 4.07,
+            "p99": 5.32
+          },
+          "offered_per_s": 6000,
+          "retried": 0,
+          "throughput_per_s": 6122.5,
+          "utilisation": {
+            "app": 0.138,
+            "db primary": 0.052,
+            "db replica": 0.049
+          }
+        },
+        {
+          "app_mean_utilisation": 0.12,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5585,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.16,
+            "p95": 4.08,
+            "p99": 5.35
+          },
+          "offered_per_s": 8000,
+          "retried": 0,
+          "throughput_per_s": 7890.0,
+          "utilisation": {
+            "app": 0.191,
+            "db primary": 0.072,
+            "db replica": 0.069
+          }
+        },
+        {
+          "app_mean_utilisation": 0.18,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5661,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.16,
+            "p95": 4.21,
+            "p99": 5.37
+          },
+          "offered_per_s": 12000,
+          "retried": 0,
+          "throughput_per_s": 11792.5,
+          "utilisation": {
+            "app": 0.296,
+            "db primary": 0.104,
+            "db replica": 0.093
+          }
+        },
+        {
+          "app_mean_utilisation": 0.248,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5857,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.16,
+            "p95": 4.3,
+            "p99": 5.39
+          },
+          "offered_per_s": 16000,
+          "retried": 0,
+          "throughput_per_s": 16167.5,
+          "utilisation": {
+            "app": 0.393,
+            "db primary": 0.152,
+            "db replica": 0.13
+          }
+        },
+        {
+          "app_mean_utilisation": 0.301,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.5755,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.17,
+            "p95": 4.09,
+            "p99": 5.3
+          },
+          "offered_per_s": 20000,
+          "retried": 0,
+          "throughput_per_s": 19870.0,
+          "utilisation": {
+            "app": 0.501,
+            "db primary": 0.173,
+            "db replica": 0.159
+          }
+        },
+        {
+          "app_mean_utilisation": 0.356,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.6159,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.16,
+            "p95": 4.15,
+            "p99": 5.27
+          },
+          "offered_per_s": 24000,
+          "retried": 0,
+          "throughput_per_s": 23395.0,
+          "utilisation": {
+            "app": 0.569,
+            "db primary": 0.202,
+            "db replica": 0.173
+          }
+        },
+        {
+          "app_mean_utilisation": 0.429,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.6124,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.18,
+            "p95": 4.17,
+            "p99": 5.34
+          },
+          "offered_per_s": 28000,
+          "retried": 0,
+          "throughput_per_s": 28290.0,
+          "utilisation": {
+            "app": 0.685,
+            "db primary": 0.244,
+            "db replica": 0.206
+          }
+        },
+        {
+          "app_mean_utilisation": 0.487,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.6346,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.19,
+            "p95": 4.18,
+            "p99": 5.42
+          },
+          "offered_per_s": 32000,
+          "retried": 0,
+          "throughput_per_s": 32050.0,
+          "utilisation": {
+            "app": 0.771,
+            "db primary": 0.26,
+            "db replica": 0.226
+          }
+        },
+        {
+          "app_mean_utilisation": 0.6,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.6364,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.28,
+            "p95": 5.82,
+            "p99": 13.81
+          },
+          "offered_per_s": 40000,
+          "retried": 0,
+          "throughput_per_s": 39430.0,
+          "utilisation": {
+            "app": 0.974,
+            "db primary": 0.377,
+            "db replica": 0.283
+          }
+        },
+        {
+          "app_mean_utilisation": 0.718,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.6587,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 1.47,
+            "p95": 53.64,
+            "p99": 89.43
+          },
+          "offered_per_s": 48000,
+          "retried": 0,
+          "throughput_per_s": 47362.5,
+          "utilisation": {
+            "app": 1.0,
+            "db primary": 0.409,
+            "db replica": 0.326
+          }
+        },
+        {
+          "app_mean_utilisation": 0.806,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.6737,
+          "error_rate": 0.0,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 2.15,
+            "p95": 185.19,
+            "p99": 235.01
+          },
+          "offered_per_s": 56000,
+          "retried": 0,
+          "throughput_per_s": 53202.5,
+          "utilisation": {
+            "app": 1.0,
+            "db primary": 0.427,
+            "db replica": 0.337
+          }
+        },
+        {
+          "app_mean_utilisation": 0.883,
+          "bottleneck": "app",
+          "cache_hit_rate": 0.6929,
+          "error_rate": 0.0576,
+          "invalidations_per_write": 1.0,
+          "latency_ms": {
+            "p50": 3.8,
+            "p95": 152.9,
+            "p99": 250.91
+          },
+          "offered_per_s": 64000,
+          "retried": 0,
+          "throughput_per_s": 57815.0,
+          "utilisation": {
+            "app": 1.0,
+            "db primary": 0.466,
+            "db replica": 0.357
+          }
+        }
+      ],
+      "setup": {
+        "app_cores": 4,
+        "app_nodes": 16,
+        "cache_items": 10000,
+        "db_cores": 8,
+        "name": "H3 16 x 4 cores, hash routing, 4 shards",
+        "replica_cores": 8,
+        "replicas": 1,
+        "routing": "consistent_hash",
+        "shards": 4,
+        "stripes": 64,
+        "usd_per_month": 5631.4
+      },
+      "usd_per_month": 5631.4,
+      "usd_per_month_per_1k_rps": 140.78
+    }
+  ],
+  "step_ms": 400.0,
+  "traffic": {
+    "db_read_ms": 0.5,
+    "db_write_ms": 2.5,
+    "deadline_ms": 250.0,
+    "products": 200000,
+    "read_cpu_ms": 0.88,
+    "replica_apply_ms": 0.5,
+    "retry_after_ms": 5.0,
+    "slo_p99_ms": 25.0,
+    "ttl_ms": 30000.0,
+    "write_cpu_ms": 1.6,
+    "write_share": 0.1,
+    "zipf_s": 0.9
+  }
+}

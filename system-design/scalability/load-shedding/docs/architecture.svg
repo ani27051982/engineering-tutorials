@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1060" viewBox="0 0 1800 1060" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Load shedding: one API node and the fleet around it">
+<title>Load shedding: one API node and the fleet around it</title>
+<rect x="0" y="0" width="1800" height="1060" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Load shedding: one API node and the fleet around it</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">scalability/load-shedding/ (Go, standard library). Refuse early and cheaply, keep the important work, never shed after a side effect.</text>
+<rect x="20" y="140" width="310" height="750" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Clients</text>
+<rect x="40" y="190" width="270" height="330" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="175" y="245.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Callers</text>
+<text x="175" y="272.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">timeout sent as</text>
+<text x="175" y="298.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">X-Deadline-Ms</text>
+<text x="175" y="324.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve"></text>
+<text x="175" y="350.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">retry budget 10%</text>
+<text x="175" y="376.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">adaptive throttle</text>
+<text x="175" y="402.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">K = 2 per class</text>
+<text x="175" y="428.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve"></text>
+<text x="175" y="454.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">Idempotency-Key</text>
+<text x="175" y="480.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">on checkout</text>
+<text x="40" y="574" font-size="15" fill="#4b5563" xml:space="preserve">A shed request costs the caller one</text>
+<text x="40" y="595" font-size="15" fill="#4b5563" xml:space="preserve">fast 503. Retrying it right away</text>
+<text x="40" y="616" font-size="15" fill="#4b5563" xml:space="preserve">adds load, so retries are capped</text>
+<text x="40" y="637" font-size="15" fill="#4b5563" xml:space="preserve">and demoted.</text>
+<rect x="360" y="300" width="240" height="160" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="480" y="351.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Load balancer</text>
+<text x="480" y="377.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">probes GET /ready</text>
+<text x="480" y="401.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a 503 is not fast:</text>
+<text x="480" y="425.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">treat it as slow</text>
+<rect x="360" y="690" width="240" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="480" y="731.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Autoscaler</text>
+<text x="480" y="757.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">util &gt; 85% for 5 s</text>
+<text x="480" y="781.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">new node ready</text>
+<text x="480" y="805.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">about 30 s later</text>
+<rect x="630" y="140" width="1150" height="750" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="648" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">API node (service.go), one of N</text>
+<rect x="660" y="190" width="300" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="810" y="228.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP handler</text>
+<text x="810" y="254.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">route -&gt; class, cost</text>
+<text x="810" y="278.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">tenant, deadline, id</text>
+<rect x="1000" y="190" width="440" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1220" y="228.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Admission (core.go)</text>
+<text x="1220" y="254.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">deadline fits? tenant share?</text>
+<text x="1220" y="278.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">cost? class budget?</text>
+<rect x="1480" y="190" width="270" height="110" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1615" y="228.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Shed: fast 503</text>
+<text x="1615" y="254.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">Retry-After: 1</text>
+<text x="1615" y="278.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Shed-Reason</text>
+<rect x="660" y="340" width="690" height="220" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="678" y="366" font-size="17" fill="#0d9488" font-weight="bold" xml:space="preserve">Queue per class: CoDel + adaptive LIFO</text>
+<rect x="690" y="390" width="77.6" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="728.8" y="411.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">critical</text>
+<rect x="781.6" y="390" width="80.1" height="32" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="821.7" y="411.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">normal</text>
+<rect x="875.7" y="390" width="118.7" height="32" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="935" y="411.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">background</text>
+<rect x="1008.4" y="390" width="62.4" height="32" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1039.6" y="411.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">retry</text>
+<text x="690" y="458" font-size="15" fill="#4b5563" xml:space="preserve">Max wait 500 ms, 50 ms once the queue has stood for 500 ms. While it stands,</text>
+<text x="690" y="479" font-size="15" fill="#4b5563" xml:space="preserve">serve the newest first. A full queue evicts its newest lowest-class request.</text>
+<rect x="1390" y="350" width="360" height="200" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1570" y="397.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Workers</text>
+<text x="1570" y="423.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the concurrency limit</text>
+<text x="1570" y="447.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(8 by default)</text>
+<text x="1570" y="471.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
+<text x="1570" y="495.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">-per-shard: one limiter</text>
+<text x="1570" y="519.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">per data shard</text>
+<rect x="660" y="600" width="340" height="100" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="830" y="633.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Shards</text>
+<text x="830" y="659.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">hot shard sheds alone</text>
+<text x="830" y="683.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">with per-shard limiters</text>
+<rect x="1040" y="600" width="710" height="100" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1395" y="633.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Checkout store (store.go)</text>
+<text x="1395" y="659.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">admission is the last shed point; then reserve -&gt; create order</text>
+<text x="1395" y="683.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(Idempotency-Key replays skip it)</text>
+<rect x="660" y="750" width="340" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="830" y="788.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /ready</text>
+<text x="830" y="814.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">503 when 5% shed</text>
+<text x="830" y="838.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">over the last 2 s</text>
+<rect x="1040" y="750" width="340" height="110" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1210" y="788.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /health</text>
+<text x="1210" y="814.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">liveness: 200</text>
+<text x="1210" y="838.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">even while shedding</text>
+<rect x="1420" y="750" width="330" height="110" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1585" y="788.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /metrics</text>
+<text x="1585" y="814.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">shed by class and reason,</text>
+<text x="1585" y="838.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">queue, inflight, p99</text>
+<polyline points="310,380 350,380" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="360,380 345.4,386.5 345.4,373.5" fill="#646e7d"/>
+<polyline points="600,340 615,340 615,245 650,245" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="660,245 645.4,251.5 645.4,238.5" fill="#646e7d"/>
+<polyline points="960,245 990,245" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1000,245 985.4,251.5 985.4,238.5" fill="#646e7d"/>
+<polyline points="1440,245 1470,245" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1480,245 1465.4,251.5 1465.4,238.5" fill="#646e7d"/>
+<polyline points="1160,300 1160,330" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1160,340 1153.5,325.4 1166.5,325.4" fill="#646e7d"/>
+<rect x="1065.8" y="309" width="68.5" height="22" rx="6" fill="#ffffff"/>
+<text x="1100" y="325" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">queued</text>
+<polyline points="1420,300 1420,340" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1420,350 1413.5,335.4 1426.5,335.4" fill="#646e7d"/>
+<rect x="1320" y="309" width="80" height="22" rx="6" fill="#ffffff"/>
+<text x="1360" y="325" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">admitted</text>
+<polyline points="1350,470 1380,470" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1390,470 1375.4,476.5 1375.4,463.5" fill="#646e7d"/>
+<polyline points="1570,550 1570,590" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1570,600 1563.5,585.4 1576.5,585.4" fill="#646e7d"/>
+<polyline points="600,430 640,430 640,805 650,805" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="660,805 645.4,811.5 645.4,798.5" fill="#646e7d"/>
+<rect x="493.8" y="489" width="132.4" height="22" rx="6" fill="#ffffff"/>
+<text x="560" y="505" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">readiness probe</text>
+<polyline points="1585,860 1585,920 480,920 480,840" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="480,830 486.5,844.6 473.5,844.6" fill="#646e7d"/>
+<rect x="1002.7" y="909" width="194.6" height="22" rx="6" fill="#ffffff"/>
+<text x="1100" y="925" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">utilisation and shed rate</text>
+<rect x="20" y="996" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1026" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1009" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">request path</text>
+<rect x="327.5" y="1009" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="369.5" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">shed (no work done)</text>
+<rect x="584.9" y="1009" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="626.9" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">queue / shards</text>
+<rect x="790.5" y="1009" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="832.5" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">side effects / readiness</text>
+<rect x="1070.3" y="1009" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1112.3" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">fleet control</text>
+<polyline points="1251,1020 1287,1020" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1297,1020 1282.4,1026.5 1282.4,1013.5" fill="#646e7d"/>
+<text x="1309" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">request</text>
+<polyline points="1407.4,1020 1443.4,1020" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1453.4,1020 1438.8,1026.5 1438.8,1013.5" fill="#646e7d"/>
+<text x="1465.4" y="1026" font-size="18" fill="#4b5563" xml:space="preserve">probe / signal</text>
+</svg>

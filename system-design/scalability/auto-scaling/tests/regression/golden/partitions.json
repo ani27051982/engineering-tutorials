@@ -1,0 +1,175 @@
+{
+  "runs": [
+    {
+      "consumer_hours": 5.779,
+      "down_window_s": 300.0,
+      "idle_consumer_hours": 0.0,
+      "lag_drained_after_burst_s": 198.0,
+      "max_consumers": 12,
+      "name": "12 partitions, max 12 consumers",
+      "partitions": 12,
+      "partitions_moved": 60,
+      "paused_partition_s": 480.0,
+      "peak_lag": 144000,
+      "processed": 1439520,
+      "protocol": "eager",
+      "rebalances": 10,
+      "scale_events": 10
+    },
+    {
+      "consumer_hours": 9.806,
+      "down_window_s": 300.0,
+      "idle_consumer_hours": 3.882,
+      "lag_drained_after_burst_s": 218.0,
+      "max_consumers": 24,
+      "name": "12 partitions, max 24 consumers",
+      "partitions": 12,
+      "partitions_moved": 54,
+      "paused_partition_s": 720.0,
+      "peak_lag": 158400,
+      "processed": 1440000,
+      "protocol": "eager",
+      "rebalances": 15,
+      "scale_events": 15
+    },
+    {
+      "consumer_hours": 8.94,
+      "down_window_s": 300.0,
+      "idle_consumer_hours": 0.0,
+      "lag_drained_after_burst_s": 7.0,
+      "max_consumers": 24,
+      "name": "24 partitions, max 24 consumers",
+      "partitions": 24,
+      "partitions_moved": 342,
+      "paused_partition_s": 2496.0,
+      "peak_lag": 42060,
+      "processed": 1440000,
+      "protocol": "eager",
+      "rebalances": 26,
+      "scale_events": 26
+    },
+    {
+      "consumer_hours": 4.703,
+      "down_window_s": 0,
+      "idle_consumer_hours": 0.0,
+      "lag_drained_after_burst_s": null,
+      "max_consumers": 12,
+      "name": "12 partitions, eager, no down window",
+      "partitions": 12,
+      "partitions_moved": 214,
+      "paused_partition_s": 1584.0,
+      "peak_lag": 179020,
+      "processed": 1431700,
+      "protocol": "eager",
+      "rebalances": 36,
+      "scale_events": 49
+    },
+    {
+      "consumer_hours": 4.529,
+      "down_window_s": 0,
+      "idle_consumer_hours": 0.0,
+      "lag_drained_after_burst_s": null,
+      "max_consumers": 12,
+      "name": "12 partitions, cooperative, no down window",
+      "partitions": 12,
+      "partitions_moved": 251,
+      "paused_partition_s": 992.0,
+      "peak_lag": 174330,
+      "processed": 1433410,
+      "protocol": "cooperative",
+      "rebalances": 40,
+      "scale_events": 48
+    },
+    {
+      "consumer_hours": 5.659,
+      "down_window_s": 300.0,
+      "idle_consumer_hours": 0.0,
+      "lag_drained_after_burst_s": 198.0,
+      "max_consumers": 12,
+      "name": "12 partitions, cooperative, down window 300 s",
+      "partitions": 12,
+      "partitions_moved": 70,
+      "paused_partition_s": 280.0,
+      "peak_lag": 144000,
+      "processed": 1438960,
+      "protocol": "cooperative",
+      "rebalances": 11,
+      "scale_events": 11
+    },
+    {
+      "consumer_hours": 5.902,
+      "down_window_s": 300.0,
+      "idle_consumer_hours": 0.0,
+      "lag_drained_after_burst_s": null,
+      "max_consumers": 12,
+      "name": "12 partitions, 20% of keys on partition 0",
+      "partitions": 12,
+      "partitions_moved": 23,
+      "paused_partition_s": 192.0,
+      "peak_lag": 210629,
+      "processed": 1229371,
+      "protocol": "eager",
+      "rebalances": 4,
+      "scale_events": 4
+    }
+  ],
+  "uniform_load_ceiling": [
+    {
+      "busiest_owns": 4,
+      "consumers": 3,
+      "efficiency": 1.0,
+      "idle": 0,
+      "sustainable_msgs_per_s": 300.0
+    },
+    {
+      "busiest_owns": 3,
+      "consumers": 4,
+      "efficiency": 1.0,
+      "idle": 0,
+      "sustainable_msgs_per_s": 400.0
+    },
+    {
+      "busiest_owns": 2,
+      "consumers": 6,
+      "efficiency": 1.0,
+      "idle": 0,
+      "sustainable_msgs_per_s": 600.0
+    },
+    {
+      "busiest_owns": 2,
+      "consumers": 8,
+      "efficiency": 0.75,
+      "idle": 0,
+      "sustainable_msgs_per_s": 600.0
+    },
+    {
+      "busiest_owns": 1,
+      "consumers": 12,
+      "efficiency": 1.0,
+      "idle": 0,
+      "sustainable_msgs_per_s": 1200.0
+    },
+    {
+      "busiest_owns": 1,
+      "consumers": 16,
+      "efficiency": 0.75,
+      "idle": 4,
+      "sustainable_msgs_per_s": 1200.0
+    },
+    {
+      "busiest_owns": 1,
+      "consumers": 24,
+      "efficiency": 0.5,
+      "idle": 12,
+      "sustainable_msgs_per_s": 1200.0
+    }
+  ],
+  "workload": {
+    "base_msgs_per_s": 480.0,
+    "burst": "3x from 300 s to 900 s",
+    "consumer_boot_s": 30,
+    "consumer_capacity_msgs_per_s": 100.0,
+    "lag_per_consumer": 1000,
+    "rebalance_pause_s": 5
+  }
+}

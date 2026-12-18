@@ -1,0 +1,385 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1270" viewBox="0 0 1800 1270" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Graceful degradation at scale: chaos, partitions and consistency">
+<title>Graceful degradation at scale: chaos, partitions and consistency</title>
+<rect x="0" y="0" width="1800" height="1270" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Graceful degradation at scale: chaos, partitions and consistency</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Numbers from the deterministic simulation in scalability/graceful-degradation/tests/regression/golden/ (make golden).</text>
+<rect x="20" y="140" width="1760" height="330" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Chaos load test on a virtual clock (load_test.json)</text>
+<text x="40" y="194" font-size="15" fill="#4b5563" xml:space="preserve">eu 400, us 600, ap 200 page views/s for 60 s, us doubles 30 to 45 s; faults: eu recommendations hang, reviews +120 ms, us price 40% errors,</text>
+<text x="40" y="216" font-size="15" fill="#4b5563" xml:space="preserve">ap shard 2 slow, eu cart down. 20,000 SKUs, Zipf 1.0. Same seed, same numbers on every machine.</text>
+<text x="40" y="252" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">configuration</text>
+<text x="360" y="252" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">pages</text>
+<text x="470" y="252" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">served</text>
+<text x="590" y="252" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">full</text>
+<text x="690" y="252" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">degraded</text>
+<text x="810" y="252" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">revenue</text>
+<text x="930" y="252" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">p50 ms</text>
+<text x="1040" y="252" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">p95 ms</text>
+<text x="1150" y="252" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 ms</text>
+<text x="1260" y="252" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">levels</text>
+<text x="1350" y="252" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">opens</text>
+<text x="1450" y="252" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">eu / us / ap revenue</text>
+<text x="40" y="284" font-size="15" fill="#dc2626" xml:space="preserve">all or nothing</text>
+<text x="360" y="284" font-size="15" fill="#dc2626" xml:space="preserve">81,048</text>
+<text x="470" y="284" font-size="15" fill="#dc2626" xml:space="preserve">76.65%</text>
+<text x="590" y="284" font-size="15" fill="#dc2626" xml:space="preserve">71.1%</text>
+<text x="690" y="284" font-size="15" fill="#dc2626" xml:space="preserve">5.5%</text>
+<text x="810" y="284" font-size="15" fill="#dc2626" xml:space="preserve">72.8%</text>
+<text x="930" y="284" font-size="15" fill="#dc2626" xml:space="preserve">139</text>
+<text x="1040" y="284" font-size="15" fill="#dc2626" xml:space="preserve">1996</text>
+<text x="1150" y="284" font-size="15" fill="#dc2626" xml:space="preserve">1998</text>
+<text x="1260" y="284" font-size="15" fill="#dc2626" xml:space="preserve">0</text>
+<text x="1350" y="284" font-size="15" fill="#dc2626" xml:space="preserve">0</text>
+<text x="1450" y="284" font-size="15" fill="#dc2626" xml:space="preserve">65.2 / 69.6 / 100.0</text>
+<text x="40" y="314" font-size="15" fill="#1f2937" xml:space="preserve">timeouts + fallbacks</text>
+<text x="360" y="314" font-size="15" fill="#1f2937" xml:space="preserve">80,985</text>
+<text x="470" y="314" font-size="15" fill="#1f2937" xml:space="preserve">95.75%</text>
+<text x="590" y="314" font-size="15" fill="#1f2937" xml:space="preserve">44.8%</text>
+<text x="690" y="314" font-size="15" fill="#1f2937" xml:space="preserve">50.9%</text>
+<text x="810" y="314" font-size="15" fill="#1f2937" xml:space="preserve">84.9%</text>
+<text x="930" y="314" font-size="15" fill="#1f2937" xml:space="preserve">83</text>
+<text x="1040" y="314" font-size="15" fill="#1f2937" xml:space="preserve">197</text>
+<text x="1150" y="314" font-size="15" fill="#1f2937" xml:space="preserve">198</text>
+<text x="1260" y="314" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1350" y="314" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1450" y="314" font-size="15" fill="#1f2937" xml:space="preserve">85.0 / 81.0 / 99.2</text>
+<text x="40" y="344" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">full design</text>
+<text x="360" y="344" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">80,280</text>
+<text x="470" y="344" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">99.98%</text>
+<text x="590" y="344" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">41.5%</text>
+<text x="690" y="344" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">58.5%</text>
+<text x="810" y="344" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">91.0%</text>
+<text x="930" y="344" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">50</text>
+<text x="1040" y="344" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">104</text>
+<text x="1150" y="344" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">171</text>
+<text x="1260" y="344" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">2</text>
+<text x="1350" y="344" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">14</text>
+<text x="1450" y="344" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">84.7 / 92.2 / 99.2</text>
+<text x="40" y="374" font-size="15" fill="#dc2626" xml:space="preserve">full design, DB fallback</text>
+<text x="360" y="374" font-size="15" fill="#dc2626" xml:space="preserve">81,242</text>
+<text x="470" y="374" font-size="15" fill="#dc2626" xml:space="preserve">42.92%</text>
+<text x="590" y="374" font-size="15" fill="#dc2626" xml:space="preserve">15.1%</text>
+<text x="690" y="374" font-size="15" fill="#dc2626" xml:space="preserve">27.8%</text>
+<text x="810" y="374" font-size="15" fill="#dc2626" xml:space="preserve">41.8%</text>
+<text x="930" y="374" font-size="15" fill="#dc2626" xml:space="preserve">198</text>
+<text x="1040" y="374" font-size="15" fill="#dc2626" xml:space="preserve">520</text>
+<text x="1150" y="374" font-size="15" fill="#dc2626" xml:space="preserve">570</text>
+<text x="1260" y="374" font-size="15" fill="#dc2626" xml:space="preserve">6</text>
+<text x="1350" y="374" font-size="15" fill="#dc2626" xml:space="preserve">20</text>
+<text x="1450" y="374" font-size="15" fill="#dc2626" xml:space="preserve">16.9 / 40.3 / 98.7</text>
+<text x="40" y="404" font-size="15" fill="#1f2937" xml:space="preserve">full design, global scope</text>
+<text x="360" y="404" font-size="15" fill="#1f2937" xml:space="preserve">80,739</text>
+<text x="470" y="404" font-size="15" fill="#1f2937" xml:space="preserve">99.97%</text>
+<text x="590" y="404" font-size="15" fill="#1f2937" xml:space="preserve">30.4%</text>
+<text x="690" y="404" font-size="15" fill="#1f2937" xml:space="preserve">69.5%</text>
+<text x="810" y="404" font-size="15" fill="#1f2937" xml:space="preserve">89.6%</text>
+<text x="930" y="404" font-size="15" fill="#1f2937" xml:space="preserve">51</text>
+<text x="1040" y="404" font-size="15" fill="#1f2937" xml:space="preserve">105</text>
+<text x="1150" y="404" font-size="15" fill="#1f2937" xml:space="preserve">159</text>
+<text x="1260" y="404" font-size="15" fill="#1f2937" xml:space="preserve">2</text>
+<text x="1350" y="404" font-size="15" fill="#1f2937" xml:space="preserve">2</text>
+<text x="1450" y="404" font-size="15" fill="#1f2937" xml:space="preserve">81.5 / 92.4 / 95.7</text>
+<text x="40" y="442" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Revenue-weighted availability counts a page by what it can still sell: a missing price loses 40%, hidden ads 5%, a 503 everything.</text>
+<text x="40" y="463" font-size="15" fill="#4b5563" xml:space="preserve">Timeouts and fallbacks turn most failures into degraded pages; breakers and the brownout add the capacity to survive the flash sale; a database fallback undoes all of it; a global scope browns out healthy regions.</text>
+<rect x="20" y="490" width="880" height="370" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="518" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">2. The full design, second by second</text>
+<text x="40" y="569" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">eu</text>
+<rect x="120" y="544.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="132" y="544.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="144" y="544.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="156" y="544.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="168" y="544.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="180" y="544.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="192" y="544.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="204" y="544.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="216" y="544.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="228" y="544.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="240" y="547.5" width="10" height="56.5" rx="1" fill="#059669"/>
+<rect x="252" y="547.7" width="10" height="56.3" rx="1" fill="#059669"/>
+<rect x="264" y="547.8" width="10" height="56.2" rx="1" fill="#059669"/>
+<rect x="276" y="547.7" width="10" height="56.3" rx="1" fill="#059669"/>
+<rect x="288" y="547.7" width="10" height="56.3" rx="1" fill="#059669"/>
+<rect x="300" y="548.5" width="10" height="55.5" rx="1" fill="#059669"/>
+<rect x="312" y="548.4" width="10" height="55.6" rx="1" fill="#059669"/>
+<rect x="324" y="548.6" width="10" height="55.4" rx="1" fill="#059669"/>
+<rect x="336" y="548.6" width="10" height="55.4" rx="1" fill="#059669"/>
+<rect x="348" y="548.4" width="10" height="55.6" rx="1" fill="#059669"/>
+<rect x="360" y="548.6" width="10" height="55.4" rx="1" fill="#059669"/>
+<rect x="372" y="548.6" width="10" height="55.4" rx="1" fill="#059669"/>
+<rect x="384" y="548.5" width="10" height="55.5" rx="1" fill="#059669"/>
+<rect x="396" y="548.6" width="10" height="55.4" rx="1" fill="#059669"/>
+<rect x="408" y="548.5" width="10" height="55.5" rx="1" fill="#059669"/>
+<rect x="420" y="548.5" width="10" height="55.5" rx="1" fill="#059669"/>
+<rect x="432" y="548.6" width="10" height="55.4" rx="1" fill="#059669"/>
+<rect x="444" y="548.4" width="10" height="55.6" rx="1" fill="#059669"/>
+<rect x="456" y="548.6" width="10" height="55.4" rx="1" fill="#059669"/>
+<rect x="468" y="548.7" width="10" height="55.3" rx="1" fill="#059669"/>
+<rect x="480" y="544.8" width="10" height="59.2" rx="1" fill="#059669"/>
+<rect x="492" y="544.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="504" y="544.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="516" y="544.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="528" y="544.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="540" y="544.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="552" y="544.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="564" y="544.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="576" y="544.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="588" y="544.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="600" y="544.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="612" y="544.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="624" y="544.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="636" y="544.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="648" y="544.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="660" y="544.2" width="10" height="59.8" rx="1" fill="#7c3aed"/>
+<rect x="672" y="584.2" width="10" height="19.8" rx="1" fill="#7c3aed"/>
+<rect x="684" y="586.2" width="10" height="17.8" rx="1" fill="#7c3aed"/>
+<rect x="696" y="586.2" width="10" height="17.8" rx="1" fill="#7c3aed"/>
+<rect x="708" y="586.1" width="10" height="17.9" rx="1" fill="#7c3aed"/>
+<rect x="720" y="586.1" width="10" height="17.9" rx="1" fill="#7c3aed"/>
+<rect x="732" y="586.1" width="10" height="17.9" rx="1" fill="#7c3aed"/>
+<rect x="744" y="586.1" width="10" height="17.9" rx="1" fill="#7c3aed"/>
+<rect x="756" y="586.2" width="10" height="17.8" rx="1" fill="#7c3aed"/>
+<rect x="768" y="586.1" width="10" height="17.9" rx="1" fill="#7c3aed"/>
+<rect x="780" y="586.1" width="10" height="17.9" rx="1" fill="#7c3aed"/>
+<rect x="792" y="586.1" width="10" height="17.9" rx="1" fill="#059669"/>
+<rect x="804" y="546.2" width="10" height="57.8" rx="1" fill="#059669"/>
+<rect x="816" y="544.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="828" y="544.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<text x="40" y="653" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">us</text>
+<rect x="120" y="628.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="132" y="628.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="144" y="628.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="156" y="628.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="168" y="628.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="180" y="628.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="192" y="628.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="204" y="628.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="216" y="628.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="228" y="628.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="240" y="628.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="252" y="628.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="264" y="628.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="276" y="628.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="288" y="628.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="300" y="628.9" width="10" height="59.1" rx="1" fill="#059669"/>
+<rect x="312" y="628.9" width="10" height="59.1" rx="1" fill="#059669"/>
+<rect x="324" y="629" width="10" height="59" rx="1" fill="#059669"/>
+<rect x="336" y="628.9" width="10" height="59.1" rx="1" fill="#059669"/>
+<rect x="348" y="629" width="10" height="59" rx="1" fill="#059669"/>
+<rect x="360" y="628.8" width="10" height="59.2" rx="1" fill="#059669"/>
+<rect x="372" y="629" width="10" height="59" rx="1" fill="#059669"/>
+<rect x="384" y="629" width="10" height="59" rx="1" fill="#059669"/>
+<rect x="396" y="628.9" width="10" height="59.1" rx="1" fill="#059669"/>
+<rect x="408" y="628.8" width="10" height="59.2" rx="1" fill="#059669"/>
+<rect x="420" y="632.1" width="10" height="55.9" rx="1" fill="#059669"/>
+<rect x="432" y="632.5" width="10" height="55.5" rx="1" fill="#059669"/>
+<rect x="444" y="632.2" width="10" height="55.8" rx="1" fill="#059669"/>
+<rect x="456" y="632.4" width="10" height="55.6" rx="1" fill="#059669"/>
+<rect x="468" y="633.3" width="10" height="54.7" rx="1" fill="#059669"/>
+<rect x="480" y="634.1" width="10" height="53.9" rx="1" fill="#d97706"/>
+<rect x="492" y="640.1" width="10" height="47.9" rx="1" fill="#d97706"/>
+<rect x="504" y="638.6" width="10" height="49.4" rx="1" fill="#d97706"/>
+<rect x="516" y="638.9" width="10" height="49.1" rx="1" fill="#d97706"/>
+<rect x="528" y="638.9" width="10" height="49.1" rx="1" fill="#d97706"/>
+<rect x="540" y="639.1" width="10" height="48.9" rx="1" fill="#d97706"/>
+<rect x="552" y="637.8" width="10" height="50.2" rx="1" fill="#d97706"/>
+<rect x="564" y="638.4" width="10" height="49.6" rx="1" fill="#d97706"/>
+<rect x="576" y="638.9" width="10" height="49.1" rx="1" fill="#d97706"/>
+<rect x="588" y="638.1" width="10" height="49.9" rx="1" fill="#d97706"/>
+<rect x="600" y="635.3" width="10" height="52.7" rx="1" fill="#d97706"/>
+<rect x="612" y="635.2" width="10" height="52.8" rx="1" fill="#d97706"/>
+<rect x="624" y="635.1" width="10" height="52.9" rx="1" fill="#d97706"/>
+<rect x="636" y="635.1" width="10" height="52.9" rx="1" fill="#d97706"/>
+<rect x="648" y="635.2" width="10" height="52.8" rx="1" fill="#d97706"/>
+<rect x="660" y="634.9" width="10" height="53.1" rx="1" fill="#d97706"/>
+<rect x="672" y="634.6" width="10" height="53.4" rx="1" fill="#d97706"/>
+<rect x="684" y="634.6" width="10" height="53.4" rx="1" fill="#d97706"/>
+<rect x="696" y="634.6" width="10" height="53.4" rx="1" fill="#d97706"/>
+<rect x="708" y="634.6" width="10" height="53.4" rx="1" fill="#059669"/>
+<rect x="720" y="628.4" width="10" height="59.6" rx="1" fill="#059669"/>
+<rect x="732" y="628.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="744" y="628.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="756" y="628.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="768" y="628.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="780" y="628.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="792" y="628.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="804" y="628.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="816" y="628.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="828" y="628.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<text x="40" y="737" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">ap</text>
+<rect x="120" y="712.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="132" y="712.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="144" y="712.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="156" y="712.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="168" y="712.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="180" y="712.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="192" y="712.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="204" y="712.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="216" y="712.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="228" y="712.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="240" y="712.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="252" y="712.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="264" y="712.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="276" y="712.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="288" y="712.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="300" y="713.1" width="10" height="58.9" rx="1" fill="#059669"/>
+<rect x="312" y="713.3" width="10" height="58.7" rx="1" fill="#059669"/>
+<rect x="324" y="713.1" width="10" height="58.9" rx="1" fill="#059669"/>
+<rect x="336" y="713.1" width="10" height="58.9" rx="1" fill="#059669"/>
+<rect x="348" y="713.3" width="10" height="58.7" rx="1" fill="#059669"/>
+<rect x="360" y="713.3" width="10" height="58.7" rx="1" fill="#059669"/>
+<rect x="372" y="713.2" width="10" height="58.8" rx="1" fill="#059669"/>
+<rect x="384" y="713.2" width="10" height="58.8" rx="1" fill="#059669"/>
+<rect x="396" y="713.3" width="10" height="58.7" rx="1" fill="#059669"/>
+<rect x="408" y="713.2" width="10" height="58.8" rx="1" fill="#059669"/>
+<rect x="420" y="713.3" width="10" height="58.7" rx="1" fill="#059669"/>
+<rect x="432" y="713" width="10" height="59" rx="1" fill="#059669"/>
+<rect x="444" y="713.3" width="10" height="58.7" rx="1" fill="#059669"/>
+<rect x="456" y="713.4" width="10" height="58.6" rx="1" fill="#059669"/>
+<rect x="468" y="713.3" width="10" height="58.7" rx="1" fill="#059669"/>
+<rect x="480" y="712.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="492" y="712.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="504" y="712.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="516" y="712.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="528" y="712.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="540" y="712.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="552" y="712.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="564" y="712.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="576" y="712.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="588" y="712.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="600" y="712.5" width="10" height="59.5" rx="1" fill="#059669"/>
+<rect x="612" y="712.6" width="10" height="59.4" rx="1" fill="#059669"/>
+<rect x="624" y="712.5" width="10" height="59.5" rx="1" fill="#059669"/>
+<rect x="636" y="712.5" width="10" height="59.5" rx="1" fill="#059669"/>
+<rect x="648" y="712.7" width="10" height="59.3" rx="1" fill="#059669"/>
+<rect x="660" y="712.6" width="10" height="59.4" rx="1" fill="#059669"/>
+<rect x="672" y="712.5" width="10" height="59.5" rx="1" fill="#059669"/>
+<rect x="684" y="712.6" width="10" height="59.4" rx="1" fill="#059669"/>
+<rect x="696" y="712.5" width="10" height="59.5" rx="1" fill="#059669"/>
+<rect x="708" y="712.5" width="10" height="59.5" rx="1" fill="#059669"/>
+<rect x="720" y="712.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="732" y="712.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="744" y="712.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="756" y="712.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="768" y="712.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="780" y="712.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="792" y="712.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<rect x="804" y="712.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="816" y="712.1" width="10" height="59.9" rx="1" fill="#059669"/>
+<rect x="828" y="712.2" width="10" height="59.8" rx="1" fill="#059669"/>
+<text x="120" y="789" font-size="13" fill="#4b5563" xml:space="preserve">0 s</text>
+<text x="840" y="789" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">60 s</text>
+<text x="40" y="810" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Bar: revenue-weighted value served that second. Amber: brownout level 1; purple: read-only.</text>
+<text x="40" y="831" font-size="15" fill="#4b5563" xml:space="preserve">eu loses recommendations (10 to 25 s) then its cart: read-only from 45 s to 56 s. us goes to level 1 from 30 s</text>
+<text x="40" y="852" font-size="15" fill="#4b5563" xml:space="preserve">to 49 s for the flash sale. ap only notices shard 2.</text>
+<rect x="920" y="490" width="860" height="370" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="938" y="518" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">3. Degrade a shard or a region, not the world (partitioning.json)</text>
+<text x="940" y="544" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">ap shard 2 slow for 15 s: breaker key</text>
+<text x="1300" y="544" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">opens</text>
+<text x="1380" y="544" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">calls to shard 2</text>
+<text x="1560" y="544" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">p50 on shard 2</text>
+<text x="940" y="572" font-size="15" fill="#1f2937" xml:space="preserve">catalogue</text>
+<text x="1300" y="572" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1380" y="572" font-size="15" fill="#1f2937" xml:space="preserve">1,374</text>
+<text x="1560" y="572" font-size="15" fill="#1f2937" xml:space="preserve">87.0 ms</text>
+<text x="940" y="598" font-size="15" fill="#1f2937" xml:space="preserve">catalogue@ap</text>
+<text x="1300" y="598" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1380" y="598" font-size="15" fill="#1f2937" xml:space="preserve">1,374</text>
+<text x="1560" y="598" font-size="15" fill="#1f2937" xml:space="preserve">87.0 ms</text>
+<text x="940" y="624" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">catalogue@ap/2</text>
+<text x="1300" y="624" font-size="15" fill="#059669" xml:space="preserve">6</text>
+<text x="1380" y="624" font-size="15" fill="#059669" xml:space="preserve">440</text>
+<text x="1560" y="624" font-size="15" fill="#059669" xml:space="preserve">67.9 ms</text>
+<text x="940" y="651" font-size="14" fill="#4b5563" xml:space="preserve">One shard in four failing is 22% of calls: a global breaker never trips.</text>
+<text x="940" y="686" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">us flash sale: brownout scope</text>
+<text x="1300" y="686" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">eu / us / ap level</text>
+<text x="1560" y="686" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">total revenue</text>
+<text x="940" y="714" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">per region</text>
+<text x="1300" y="714" font-size="15" fill="#059669" xml:space="preserve">0 / 1 / 0</text>
+<text x="1560" y="714" font-size="15" fill="#059669" xml:space="preserve">94.2%</text>
+<text x="940" y="740" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">global</text>
+<text x="1300" y="740" font-size="15" fill="#dc2626" xml:space="preserve">1 / 1 / 1</text>
+<text x="1560" y="740" font-size="15" fill="#dc2626" xml:space="preserve">91.6%</text>
+<text x="940" y="776" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">ap evacuated to eu and us: CPU load after, max level</text>
+<text x="940" y="801" font-size="14" fill="#d97706" xml:space="preserve">headroom 1.2: eu 1.04x, level 1; us 0.97x, level 0; revenue 97.1%</text>
+<text x="940" y="823" font-size="14" fill="#059669" xml:space="preserve">headroom 1.6: eu 0.78x, level 0; us 0.73x, level 0; revenue 99.7%</text>
+<text x="940" y="851" font-size="14" fill="#4b5563" xml:space="preserve">Hot keys: a 4,000-entry cache holds 20% of SKUs and covers 84.6% of requests.</text>
+<rect x="20" y="880" width="1760" height="310" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="908" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">4. Consistency: what a stale page may promise (consistency.json)</text>
+<text x="40" y="934" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Stale price shown, price changed underneath</text>
+<text x="40" y="961" font-size="14" fill="#1f2937" xml:space="preserve">price rises 1999 -&gt; 2499</text>
+<text x="330" y="961" font-size="14" fill="#dc2626" xml:space="preserve">no re-check: charged 1999, error -500</text>
+<text x="640" y="961" font-size="14" fill="#059669" xml:space="preserve">re-check: charged 2499</text>
+<text x="40" y="985" font-size="14" fill="#1f2937" xml:space="preserve">price drops 1999 -&gt; 1499</text>
+<text x="330" y="985" font-size="14" fill="#dc2626" xml:space="preserve">no re-check: charged 1999, error +500</text>
+<text x="640" y="985" font-size="14" fill="#059669" xml:space="preserve">re-check: charged 1499</text>
+<text x="40" y="1015" font-size="14" fill="#4b5563" xml:space="preserve">With the re-check, checkout refuses while the price is unknown (503), then answers 409</text>
+<text x="40" y="1035" font-size="14" fill="#4b5563" xml:space="preserve">PRICE_CHANGED and charges only what the customer confirmed.</text>
+<text x="40" y="1055" font-size="14" fill="#4b5563" xml:space="preserve">Staleness bound: a price older than 10 minutes is not shown. Rewriting the cache time on every fallback kept a</text>
+<text x="40" y="1075" font-size="14" fill="#4b5563" xml:space="preserve">25-minute-old price on sale.</text>
+<text x="900" y="934" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Oversell risk: one SKU, 40 units, sold out in about 40 s</text>
+<text x="900" y="961" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">refresh</text>
+<text x="990" y="961" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">threshold</text>
+<text x="1100" y="961" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">"in stock" while sold out</text>
+<text x="1330" y="961" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">oversold, no re-check</text>
+<text x="1530" y="961" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">refused with re-check</text>
+<text x="910" y="985" font-size="13" fill="#dc2626" xml:space="preserve">5 s</text>
+<text x="1000" y="985" font-size="13" fill="#dc2626" xml:space="preserve">1</text>
+<text x="1110" y="985" font-size="13" fill="#dc2626" xml:space="preserve">7</text>
+<text x="1340" y="985" font-size="13" fill="#dc2626" xml:space="preserve">1</text>
+<text x="1540" y="985" font-size="13" fill="#dc2626" xml:space="preserve">1</text>
+<text x="910" y="1003" font-size="13" fill="#1f2937" xml:space="preserve">5 s</text>
+<text x="1000" y="1003" font-size="13" fill="#1f2937" xml:space="preserve">10</text>
+<text x="1110" y="1003" font-size="13" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1340" y="1003" font-size="13" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1540" y="1003" font-size="13" fill="#1f2937" xml:space="preserve">1</text>
+<text x="910" y="1021" font-size="13" fill="#1f2937" xml:space="preserve">5 s</text>
+<text x="1000" y="1021" font-size="13" fill="#1f2937" xml:space="preserve">25</text>
+<text x="1110" y="1021" font-size="13" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1340" y="1021" font-size="13" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1540" y="1021" font-size="13" fill="#1f2937" xml:space="preserve">1</text>
+<text x="910" y="1039" font-size="13" fill="#dc2626" xml:space="preserve">30 s</text>
+<text x="1000" y="1039" font-size="13" fill="#dc2626" xml:space="preserve">1</text>
+<text x="1110" y="1039" font-size="13" fill="#dc2626" xml:space="preserve">216</text>
+<text x="1340" y="1039" font-size="13" fill="#dc2626" xml:space="preserve">23</text>
+<text x="1540" y="1039" font-size="13" fill="#dc2626" xml:space="preserve">23</text>
+<text x="910" y="1057" font-size="13" fill="#dc2626" xml:space="preserve">30 s</text>
+<text x="1000" y="1057" font-size="13" fill="#dc2626" xml:space="preserve">10</text>
+<text x="1110" y="1057" font-size="13" fill="#dc2626" xml:space="preserve">216</text>
+<text x="1340" y="1057" font-size="13" fill="#dc2626" xml:space="preserve">23</text>
+<text x="1540" y="1057" font-size="13" fill="#dc2626" xml:space="preserve">23</text>
+<text x="910" y="1075" font-size="13" fill="#1f2937" xml:space="preserve">30 s</text>
+<text x="1000" y="1075" font-size="13" fill="#1f2937" xml:space="preserve">25</text>
+<text x="1110" y="1075" font-size="13" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1340" y="1075" font-size="13" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1540" y="1075" font-size="13" fill="#1f2937" xml:space="preserve">23</text>
+<text x="910" y="1093" font-size="13" fill="#dc2626" xml:space="preserve">120 s</text>
+<text x="1000" y="1093" font-size="13" fill="#dc2626" xml:space="preserve">1</text>
+<text x="1110" y="1093" font-size="13" fill="#dc2626" xml:space="preserve">851</text>
+<text x="1340" y="1093" font-size="13" fill="#dc2626" xml:space="preserve">88</text>
+<text x="1540" y="1093" font-size="13" fill="#dc2626" xml:space="preserve">88</text>
+<text x="910" y="1111" font-size="13" fill="#dc2626" xml:space="preserve">120 s</text>
+<text x="1000" y="1111" font-size="13" fill="#dc2626" xml:space="preserve">10</text>
+<text x="1110" y="1111" font-size="13" fill="#dc2626" xml:space="preserve">851</text>
+<text x="1340" y="1111" font-size="13" fill="#dc2626" xml:space="preserve">88</text>
+<text x="1540" y="1111" font-size="13" fill="#dc2626" xml:space="preserve">88</text>
+<text x="910" y="1129" font-size="13" fill="#dc2626" xml:space="preserve">120 s</text>
+<text x="1000" y="1129" font-size="13" fill="#dc2626" xml:space="preserve">25</text>
+<text x="1110" y="1129" font-size="13" fill="#dc2626" xml:space="preserve">851</text>
+<text x="1340" y="1129" font-size="13" fill="#dc2626" xml:space="preserve">88</text>
+<text x="1540" y="1129" font-size="13" fill="#dc2626" xml:space="preserve">88</text>
+<text x="900" y="1151" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">With the re-check nothing is ever oversold: the gap becomes a refusal at checkout.</text>
+<rect x="20" y="1206" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1236" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1219" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">the design, level 0</text>
+<rect x="378.9" y="1219" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="420.9" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">level 1</text>
+<rect x="510.8" y="1219" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="552.8" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">bug, global, level 2</text>
+<rect x="754.8" y="1219" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="796.8" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">read-only, level 3</text>
+<rect x="983.7" y="1219" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1025.7" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">partitioning</text>
+<rect x="1160" y="1219" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1202" y="1236" font-size="18" fill="#4b5563" xml:space="preserve">load test</text>
+</svg>

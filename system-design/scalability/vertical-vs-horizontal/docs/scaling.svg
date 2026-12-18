@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1630" viewBox="0 0 1800 1630" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Running it at scale: knees, crashes, cost and availability">
+<title>Running it at scale: knees, crashes, cost and availability</title>
+<rect x="0" y="0" width="1800" height="1630" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Running it at scale: knees, crashes, cost and availability</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Virtual-clock load test (400 ms per step, Poisson arrivals, 10% orders, Zipf products) and the cost model. Numbers from tests/regression/golden/.</text>
+<rect x="30" y="130" width="850" height="520" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="48" y="156" font-size="17" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Ramp until it breaks: the knee (p99 at most 25 ms, under 1% errors)</text>
+<polyline points="120,190 120,566" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="120" y="587" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">0k/s</text>
+<polyline points="266.7,190 266.7,566" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="266.7" y="587" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">20k/s</text>
+<polyline points="413.3,190 413.3,566" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="413.3" y="587" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">40k/s</text>
+<polyline points="560,190 560,566" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="560" y="587" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">60k/s</text>
+<text x="108" y="221" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">V1</text>
+<rect x="120" y="200" width="44" height="30" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="172" y="220" font-size="15" fill="#1f2937" xml:space="preserve">6,000/s</text>
+<text x="120" y="249" font-size="13" fill="#4b5563" xml:space="preserve">16 cores, $1,682/mo, $280 per 1k/s; then app saturates</text>
+<text x="108" y="285" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">V2</text>
+<rect x="120" y="264" width="88" height="30" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="216" y="284" font-size="15" fill="#1f2937" xml:space="preserve">12,000/s</text>
+<text x="120" y="313" font-size="13" fill="#4b5563" xml:space="preserve">16 cores, $1,682/mo, $140 per 1k/s; then app saturates</text>
+<text x="108" y="349" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">V3</text>
+<rect x="120" y="328" width="352" height="30" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="480" y="348" font-size="15" fill="#1f2937" xml:space="preserve">48,000/s</text>
+<text x="120" y="377" font-size="13" fill="#4b5563" xml:space="preserve">64 cores, $6,728/mo, $140 per 1k/s; then app saturates</text>
+<text x="108" y="413" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">H1</text>
+<rect x="120" y="392" width="88" height="30" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="216" y="412" font-size="15" fill="#1f2937" xml:space="preserve">12,000/s</text>
+<text x="120" y="441" font-size="13" fill="#4b5563" xml:space="preserve">32 cores, $1,707/mo, $142 per 1k/s; then db primary saturates</text>
+<text x="108" y="477" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">H2</text>
+<rect x="120" y="456" width="176" height="30" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="304" y="476" font-size="15" fill="#1f2937" xml:space="preserve">24,000/s</text>
+<text x="120" y="505" font-size="13" fill="#4b5563" xml:space="preserve">32 cores, $2,268/mo, $94 per 1k/s; then app saturates</text>
+<text x="108" y="541" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">H3</text>
+<rect x="120" y="520" width="293.3" height="30" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="421.3" y="540" font-size="15" fill="#1f2937" xml:space="preserve">40,000/s</text>
+<text x="120" y="569" font-size="13" fill="#4b5563" xml:space="preserve">64 cores, $5,631/mo, $141 per 1k/s; then app saturates</text>
+<text x="600" y="214" font-size="15" fill="#4b5563" xml:space="preserve">V1, V2, V3: one box (16, 16 and</text>
+<text x="600" y="234" font-size="15" fill="#4b5563" xml:space="preserve">64 cores) with a standby. H1, H2,</text>
+<text x="600" y="254" font-size="15" fill="#4b5563" xml:space="preserve">H3: 8 or 16 boxes of 4 cores.</text>
+<text x="600" y="274" font-size="15" fill="#4b5563" xml:space="preserve">Names in full in the README.</text>
+<text x="600" y="344" font-size="15" fill="#4b5563" xml:space="preserve">Past the knee, p99 climbs to the</text>
+<text x="600" y="364" font-size="15" fill="#4b5563" xml:space="preserve">250 ms client deadline within one</text>
+<text x="600" y="384" font-size="15" fill="#4b5563" xml:space="preserve">step.</text>
+<rect x="920" y="130" width="850" height="520" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="938" y="156" font-size="17" fill="#dc2626" font-weight="bold" xml:space="preserve">2. A crash 1 s into a 4 s run, at about 65% of the knee</text>
+<text x="1250" y="203" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">second 1</text>
+<text x="1390" y="203" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">second 2</text>
+<text x="1530" y="203" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">second 3</text>
+<text x="1670" y="203" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">second 4</text>
+<text x="950" y="254" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">one big box</text>
+<text x="950" y="277" font-size="14" fill="#4b5563" xml:space="preserve">10,000/s offered</text>
+<text x="950" y="301" font-size="14" fill="#4b5563" xml:space="preserve">standby after 2 s, cold cache</text>
+<rect x="1190" y="230" width="120" height="130" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1250" y="253" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0.13% errors</text>
+<text x="1250" y="279" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">p99 5.5 ms</text>
+<text x="1250" y="303" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">hit 56%</text>
+<rect x="1330" y="230" width="120" height="130" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1390" y="253" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">100% errors</text>
+<text x="1390" y="279" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">4 served</text>
+<text x="1390" y="329" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">10,064</text>
+<text x="1390" y="349" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">retried</text>
+<rect x="1470" y="230" width="120" height="130" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1530" y="253" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">100% errors</text>
+<text x="1530" y="279" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">0 served</text>
+<text x="1530" y="329" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">10,128</text>
+<text x="1530" y="349" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">retried</text>
+<rect x="1610" y="230" width="120" height="130" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1670" y="253" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">no errors</text>
+<text x="1670" y="279" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">p99 5.6 ms</text>
+<text x="1670" y="303" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">hit 38%</text>
+<text x="950" y="444" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">1 of 8 boxes</text>
+<text x="950" y="467" font-size="14" fill="#4b5563" xml:space="preserve">16,000/s offered</text>
+<text x="950" y="491" font-size="14" fill="#4b5563" xml:space="preserve">health check pulls it after 1 s</text>
+<rect x="1190" y="420" width="120" height="130" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1250" y="443" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0.01% errors</text>
+<text x="1250" y="469" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">p99 5.4 ms</text>
+<text x="1250" y="493" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">hit 56%</text>
+<rect x="1330" y="420" width="120" height="130" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1390" y="443" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">no errors</text>
+<text x="1390" y="469" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">p99 8.1 ms</text>
+<text x="1390" y="493" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">hit 58%</text>
+<text x="1390" y="519" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">1,638</text>
+<text x="1390" y="539" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">retried</text>
+<rect x="1470" y="420" width="120" height="130" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1530" y="443" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">no errors</text>
+<text x="1530" y="469" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">p99 5.5 ms</text>
+<text x="1530" y="493" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">hit 60%</text>
+<rect x="1610" y="420" width="120" height="130" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1670" y="443" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">no errors</text>
+<text x="1670" y="469" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">p99 5.4 ms</text>
+<text x="1670" y="493" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">hit 63%</text>
+<text x="950" y="623" font-size="14" fill="#4b5563" xml:space="preserve">Hit = node cache hit rate. Retried = clients that retried once on the next node.</text>
+<rect x="30" y="680" width="850" height="500" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="48" y="706" font-size="17" fill="#d97706" font-weight="bold" xml:space="preserve">3. Cost per month for the same load (illustrative prices)</text>
+<polyline points="120,1060 840,1060" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="112" y="1064.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">$0k</text>
+<polyline points="120,956.7 840,956.7" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="112" y="961.2" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">$8k</text>
+<polyline points="120,853.3 840,853.3" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="112" y="857.8" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">$16k</text>
+<polyline points="120,750 840,750" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="112" y="754.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">$24k</text>
+<polyline points="120,750 120,1060 840,1060" fill="none" stroke="#646e7d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="210" y="1083" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2,000/s</text>
+<text x="210" y="1105" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">picks vertical</text>
+<rect x="148" y="1054.6" width="56" height="5.4" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="176" y="1045.6" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">$420</text>
+<rect x="214" y="1052.4" width="56" height="7.6" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="242" y="1043.4" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">$586</text>
+<text x="390" y="1083" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">10,000/s</text>
+<text x="390" y="1105" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">picks horizontal</text>
+<rect x="328" y="1023.8" width="56" height="36.2" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="356" y="1014.8" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">$2.8k</text>
+<rect x="394" y="1039.8" width="56" height="20.2" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="422" y="1030.8" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">$1.6k</text>
+<text x="570" y="1083" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">40,000/s</text>
+<text x="570" y="1105" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">picks horizontal</text>
+<rect x="508" y="779.5" width="56" height="280.5" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="536" y="770.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">$21.7k</text>
+<rect x="574" y="990.9" width="56" height="69.1" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="602" y="981.9" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">$5.4k</text>
+<text x="750" y="1083" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">120,000/s</text>
+<text x="750" y="1105" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">picks horizontal</text>
+<polyline points="706,1030 726,1050" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="706,1050 726,1030" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="716" y="1019" font-size="13" fill="#dc2626" text-anchor="middle" xml:space="preserve">none</text>
+<rect x="754" y="889.5" width="56" height="170.5" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="782" y="880.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">$13.2k</text>
+<text x="60" y="1133" font-size="14" fill="#4b5563" xml:space="preserve">Blue: one box + standby per tier. Green: N + 1 boxes of 4 vCPU, primary + standby, replicas, load balancer. The</text>
+<text x="60" y="1152" font-size="14" fill="#4b5563" xml:space="preserve">40k/s box is past the price cliff.</text>
+<rect x="920" y="680" width="850" height="500" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="938" y="706" font-size="17" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. The price cliff: dollars per vCPU-hour vs the smallest box</text>
+<text x="1110" y="756" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">gp.large (2 vCPU)</text>
+<rect x="1125" y="740" width="70" height="24" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1203" y="756.5" font-size="14" fill="#4b5563" xml:space="preserve">1.00x</text>
+<text x="1110" y="790" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">gp.xlarge (4 vCPU)</text>
+<rect x="1125" y="774" width="70" height="24" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1203" y="790.5" font-size="14" fill="#4b5563" xml:space="preserve">1.00x</text>
+<text x="1110" y="824" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">gp.2xlarge (8 vCPU)</text>
+<rect x="1125" y="808" width="70" height="24" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1203" y="824.5" font-size="14" fill="#4b5563" xml:space="preserve">1.00x</text>
+<text x="1110" y="858" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">gp.4xlarge (16 vCPU)</text>
+<rect x="1125" y="842" width="70" height="24" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1203" y="858.5" font-size="14" fill="#4b5563" xml:space="preserve">1.00x</text>
+<text x="1110" y="892" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">gp.8xlarge (32 vCPU)</text>
+<rect x="1125" y="876" width="70" height="24" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1203" y="892.5" font-size="14" fill="#4b5563" xml:space="preserve">1.00x</text>
+<text x="1110" y="926" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">gp.16xlarge (64 vCPU)</text>
+<rect x="1125" y="910" width="70" height="24" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1203" y="926.5" font-size="14" fill="#4b5563" xml:space="preserve">1.00x</text>
+<text x="1110" y="960" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">gp.24xlarge (96 vCPU)</text>
+<rect x="1125" y="944" width="70" height="24" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1203" y="960.5" font-size="14" fill="#4b5563" xml:space="preserve">1.00x</text>
+<text x="1110" y="994" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">hm.32xlarge (128 vCPU)</text>
+<rect x="1125" y="978" width="151.9" height="24" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1284.9" y="994.5" font-size="14" fill="#4b5563" xml:space="preserve">2.17x</text>
+<text x="1110" y="1028" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">hm.56xlarge (224 vCPU)</text>
+<rect x="1125" y="1012" width="302.4" height="24" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1435.4" y="1028.5" font-size="14" fill="#4b5563" xml:space="preserve">4.32x</text>
+<text x="1110" y="1062" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">hm.112xlarge (448 vCPU)</text>
+<rect x="1125" y="1046" width="355.6" height="24" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1488.6" y="1062.5" font-size="14" fill="#4b5563" xml:space="preserve">5.08x</text>
+<text x="1560" y="753" font-size="14" fill="#4b5563" xml:space="preserve">Flat up to 96 vCPU: a big</text>
+<text x="1560" y="772" font-size="14" fill="#4b5563" xml:space="preserve">box costs the same per</text>
+<text x="1560" y="791" font-size="14" fill="#4b5563" xml:space="preserve">core as many small ones.</text>
+<text x="1560" y="873" font-size="14" fill="#4b5563" xml:space="preserve">Past it only high-memory</text>
+<text x="1560" y="892" font-size="14" fill="#4b5563" xml:space="preserve">sizes are left, at 2 to 5</text>
+<text x="1560" y="911" font-size="14" fill="#4b5563" xml:space="preserve">times the price per core.</text>
+<rect x="30" y="1210" width="1740" height="320" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="48" y="1236" font-size="17" fill="#0d9488" font-weight="bold" xml:space="preserve">5. Availability: what one failure takes out (2 failures per box per year, illustrative)</text>
+<text x="60" y="1274" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">setup</text>
+<text x="760" y="1274" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">nines</text>
+<text x="900" y="1274" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">down min/year</text>
+<text x="1090" y="1274" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">one failure takes out</text>
+<text x="60" y="1312" font-size="15" fill="#1f2937" xml:space="preserve">1 big box (app + database), no standby</text>
+<text x="760" y="1312" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">3.04</text>
+<text x="900" y="1312" font-size="15" fill="#1f2937" xml:space="preserve">480.0</text>
+<text x="1090" y="1312" font-size="15" fill="#4b5563" xml:space="preserve">everything until rebuilt (4 h)</text>
+<text x="60" y="1350" font-size="15" fill="#1f2937" xml:space="preserve">1 big box (app + database) + standby</text>
+<text x="760" y="1350" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">4.28</text>
+<text x="900" y="1350" font-size="15" fill="#1f2937" xml:space="preserve">27.8</text>
+<text x="1090" y="1350" font-size="15" fill="#4b5563" xml:space="preserve">everything for the failover (120 s)</text>
+<text x="60" y="1388" font-size="15" fill="#1f2937" xml:space="preserve">app box + standby, database box + standby</text>
+<text x="760" y="1388" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">3.98</text>
+<text x="900" y="1388" font-size="15" fill="#1f2937" xml:space="preserve">55.6</text>
+<text x="1090" y="1388" font-size="15" fill="#4b5563" xml:space="preserve">everything for either failover</text>
+<text x="60" y="1426" font-size="15" fill="#1f2937" xml:space="preserve">8 + 1 small app boxes (app tier alone)</text>
+<text x="760" y="1426" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">6.19</text>
+<text x="900" y="1426" font-size="15" fill="#1f2937" xml:space="preserve">0.3</text>
+<text x="1090" y="1426" font-size="15" fill="#4b5563" xml:space="preserve">1/9 of requests for 10 s</text>
+<text x="60" y="1464" font-size="15" fill="#1f2937" xml:space="preserve">8 + 1 app boxes x load balancer x database + standby</text>
+<text x="760" y="1464" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">3.81</text>
+<text x="900" y="1464" font-size="15" fill="#1f2937" xml:space="preserve">80.7</text>
+<text x="1090" y="1464" font-size="15" fill="#4b5563" xml:space="preserve">the shared parts set the total</text>
+<text x="60" y="1502" font-size="15" fill="#1f2937" xml:space="preserve">8 + 1 app boxes x load balancer x database, 30 s failover</text>
+<text x="760" y="1502" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">3.95</text>
+<text x="900" y="1502" font-size="15" fill="#1f2937" xml:space="preserve">58.7</text>
+<text x="1090" y="1502" font-size="15" fill="#4b5563" xml:space="preserve">now the load balancer dominates</text>
+<rect x="20" y="1566" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1596" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1579" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1596" font-size="18" fill="#4b5563" xml:space="preserve">one box (scale up)</text>
+<rect x="378.9" y="1579" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="420.9" y="1596" font-size="18" fill="#4b5563" xml:space="preserve">many boxes (scale out), no errors</text>
+<rect x="753.6" y="1579" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="795.6" y="1596" font-size="18" fill="#4b5563" xml:space="preserve">global lock, shared primary, errors</text>
+<rect x="1135.9" y="1579" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1177.9" y="1596" font-size="18" fill="#4b5563" xml:space="preserve">price above the flat rate</text>
+<polyline points="1428.3,1582 1444.3,1598" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1428.3,1598 1444.3,1582" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1454.3" y="1596" font-size="18" fill="#4b5563" xml:space="preserve">no box is big enough</text>
+</svg>

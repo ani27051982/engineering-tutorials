@@ -1,0 +1,202 @@
+{
+  "runs": [
+    {
+      "drop_rate": 0.48052,
+      "dropped": 60362,
+      "instance_hours": 1.0,
+      "latency_ms": {
+        "p50": 5308.7,
+        "p95": 5577.4,
+        "p99": 5719.5
+      },
+      "launches": 2,
+      "lost": 0,
+      "max_cpu": 0.101,
+      "max_queue": 671,
+      "mean_ready": 2.0,
+      "never_ready_hours": 0.0,
+      "peak_ready": 2,
+      "policy": "target CPU 60%",
+      "requests": 125618,
+      "scale_events": {
+        "down": 0,
+        "reversals": 0,
+        "up": 0
+      },
+      "served": 65256,
+      "shed": 0,
+      "timed_out": 60362
+    },
+    {
+      "drop_rate": 0.48052,
+      "dropped": 60362,
+      "instance_hours": 1.0,
+      "latency_ms": {
+        "p50": 5308.7,
+        "p95": 5577.4,
+        "p99": 5719.5
+      },
+      "launches": 2,
+      "lost": 0,
+      "max_cpu": 0.101,
+      "max_queue": 671,
+      "mean_ready": 2.0,
+      "never_ready_hours": 0.0,
+      "peak_ready": 2,
+      "policy": "threshold CPU 70/30",
+      "requests": 125618,
+      "scale_events": {
+        "down": 0,
+        "reversals": 0,
+        "up": 0
+      },
+      "served": 65256,
+      "shed": 0,
+      "timed_out": 60362
+    },
+    {
+      "drop_rate": 0.0,
+      "dropped": 0,
+      "instance_hours": 3.588,
+      "latency_ms": {
+        "p50": 386.6,
+        "p95": 635.1,
+        "p99": 777.1
+      },
+      "launches": 10,
+      "lost": 0,
+      "max_cpu": 0.091,
+      "max_queue": 23,
+      "mean_ready": 6.86,
+      "never_ready_hours": 0.0,
+      "peak_ready": 10,
+      "policy": "target in flight 4.8 (60% of 8 slots)",
+      "requests": 125618,
+      "scale_events": {
+        "down": 5,
+        "reversals": 1,
+        "up": 8
+      },
+      "served": 125618,
+      "shed": 0,
+      "timed_out": 0
+    },
+    {
+      "drop_rate": 0.0,
+      "dropped": 0,
+      "instance_hours": 3.621,
+      "latency_ms": {
+        "p50": 384.8,
+        "p95": 631.8,
+        "p99": 772.6
+      },
+      "launches": 10,
+      "lost": 0,
+      "max_cpu": 0.086,
+      "max_queue": 17,
+      "mean_ready": 6.93,
+      "never_ready_hours": 0.0,
+      "peak_ready": 10,
+      "policy": "target backlog 4.8",
+      "requests": 125618,
+      "scale_events": {
+        "down": 5,
+        "reversals": 1,
+        "up": 8
+      },
+      "served": 125618,
+      "shed": 0,
+      "timed_out": 0
+    },
+    {
+      "drop_rate": 0.0,
+      "dropped": 0,
+      "instance_hours": 3.579,
+      "latency_ms": {
+        "p50": 386.6,
+        "p95": 635.1,
+        "p99": 777.1
+      },
+      "launches": 10,
+      "lost": 0,
+      "max_cpu": 0.091,
+      "max_queue": 23,
+      "mean_ready": 6.85,
+      "never_ready_hours": 0.0,
+      "peak_ready": 10,
+      "policy": "target 12 req/s per instance",
+      "requests": 125618,
+      "scale_events": {
+        "down": 5,
+        "reversals": 1,
+        "up": 8
+      },
+      "served": 125618,
+      "shed": 0,
+      "timed_out": 0
+    },
+    {
+      "drop_rate": 0.0,
+      "dropped": 0,
+      "instance_hours": 16.867,
+      "latency_ms": {
+        "p50": 388.7,
+        "p95": 684.0,
+        "p99": 1978.8
+      },
+      "launches": 40,
+      "lost": 0,
+      "max_cpu": 0.1,
+      "max_queue": 108,
+      "mean_ready": 32.26,
+      "never_ready_hours": 0.0,
+      "peak_ready": 40,
+      "policy": "target p95 latency 0.6 s (below the floor)",
+      "requests": 125618,
+      "scale_events": {
+        "down": 0,
+        "reversals": 0,
+        "up": 7
+      },
+      "served": 125618,
+      "shed": 0,
+      "timed_out": 0
+    },
+    {
+      "drop_rate": 0.00525,
+      "dropped": 659,
+      "instance_hours": 9.835,
+      "latency_ms": {
+        "p50": 392.7,
+        "p95": 920.1,
+        "p99": 5340.8
+      },
+      "launches": 40,
+      "lost": 0,
+      "max_cpu": 0.101,
+      "max_queue": 323,
+      "mean_ready": 18.18,
+      "never_ready_hours": 0.0,
+      "peak_ready": 40,
+      "policy": "target p95 latency 1.0 s",
+      "requests": 125618,
+      "scale_events": {
+        "down": 7,
+        "reversals": 1,
+        "up": 5
+      },
+      "served": 124959,
+      "shed": 0,
+      "timed_out": 659
+    }
+  ],
+  "workload": {
+    "cores": 2,
+    "cpu_at_full_slots": 0.1,
+    "cpu_s": 0.01,
+    "io_s": 0.39,
+    "rps_per_instance_at_full_slots": 20.0,
+    "shape": "20 to 120 req/s, period 1800 s",
+    "slots": 8
+  }
+}

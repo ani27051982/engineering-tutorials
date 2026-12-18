@@ -1,0 +1,74 @@
+{
+  "scenario" : "failover",
+  "staleConnections" : [ {
+    "config" : "naive (no flush, no retry, 10 ms loop)",
+    "downtimeMs" : 0,
+    "requests" : 18041,
+    "broken" : 17,
+    "acquireTimeouts" : 0,
+    "errors" : 17,
+    "retried" : 0,
+    "connectAttempts" : 17,
+    "flushes" : 0,
+    "recoveredAfterMs" : 10,
+    "p99Ms" : 7.3
+  }, {
+    "config" : "flush + retry once + back-off",
+    "downtimeMs" : 0,
+    "requests" : 18041,
+    "broken" : 0,
+    "acquireTimeouts" : 0,
+    "errors" : 0,
+    "retried" : 4,
+    "connectAttempts" : 17,
+    "flushes" : 4,
+    "recoveredAfterMs" : 0,
+    "p99Ms" : 7.69
+  }, {
+    "config" : "naive (no flush, no retry, 10 ms loop)",
+    "downtimeMs" : 500,
+    "requests" : 18041,
+    "broken" : 17,
+    "acquireTimeouts" : 801,
+    "errors" : 818,
+    "retried" : 0,
+    "connectAttempts" : 209,
+    "flushes" : 0,
+    "recoveredAfterMs" : 270,
+    "p99Ms" : 230.0
+  }, {
+    "config" : "flush + retry once + back-off",
+    "downtimeMs" : 500,
+    "requests" : 18041,
+    "broken" : 0,
+    "acquireTimeouts" : 1189,
+    "errors" : 1189,
+    "retried" : 4,
+    "connectAttempts" : 25,
+    "flushes" : 4,
+    "recoveredAfterMs" : 390,
+    "p99Ms" : 222.97
+  } ],
+  "reconnectStorm" : [ {
+    "config" : "fixed 10 ms retry, 20 at a time",
+    "connectAttempts" : 341683,
+    "refused" : 328831,
+    "wastedConnects" : 13996,
+    "peakStartupQueue" : 984,
+    "allPoolsFullAtSec" : null,
+    "errorsDuring" : 8466,
+    "goodputPerSec" : 597.3,
+    "p99Ms" : 188.43
+  }, {
+    "config" : "back-off 50 ms to 2 s, full jitter, 2 at a time",
+    "connectAttempts" : 1426,
+    "refused" : 426,
+    "wastedConnects" : 0,
+    "peakStartupQueue" : 10,
+    "allPoolsFullAtSec" : 2.92,
+    "errorsDuring" : 3172,
+    "goodputPerSec" : 1581.4,
+    "p99Ms" : 189.18
+  } ],
+  "summary" : [ "Stale connections: one instance, pool 17, 3,000 requests/s; the primary fails over at 3 s:", "config                                   downtime  broken  timeouts   attempts   retried  recovered     flushes", "naive (no flush, no retry, 10 ms loop)       0 ms      17         0         17         0      10 ms           0", "flush + retry once + back-off                0 ms       0         0         17         4       0 ms           4", "naive (no flush, no retry, 10 ms loop)     500 ms      17       801        209         0     270 ms           0", "flush + retry once + back-off              500 ms       0      1189         25         4     390 ms           4", "Reconnect storm: 50 instances * pool 20 = 1,000 sessions, 2,000 requests/s; the new primary is down for 1 s and then starts 4 sessions at a time (3 ms CPU each); connect timeout 250 ms:", "reconnect policy                                    attempts  refused   wasted    queue all pools full errors 3-9 s  goodput", "fixed 10 ms retry, 20 at a time                       341683   328831    13996      984         never         8466    597.3", "back-off 50 ms to 2 s, full jitter, 2 at a time         1426      426        0       10        2.92 s         3172   1581.4" ]
+}

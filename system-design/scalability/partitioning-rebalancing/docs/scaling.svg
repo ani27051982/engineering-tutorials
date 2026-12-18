@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1180" viewBox="0 0 1800 1180" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Partitioning and rebalancing at scale: a node joins at 20 s, a node dies at 40 s">
+<title>Partitioning and rebalancing at scale: a node joins at 20 s, a node dies at 40 s</title>
+<rect x="0" y="0" width="1800" height="1180" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Partitioning and rebalancing at scale: a node joins at 20 s, a node dies at 40 s</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Virtual clock, seed 42, 60 s of traffic, 20,000 keys of 16 KiB on 4 nodes. Numbers from scalability/partitioning-rebalancing/tests/regression/golden/.</text>
+<rect x="20" y="140" width="1760" height="540" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. p99 latency per second, 2,000 req/s (loadtest.json, log scale)</text>
+<rect x="660" y="200" width="135" height="400" rx="0" fill="#fef3c7"/>
+<text x="668" y="221" font-size="14" fill="#d97706" xml:space="preserve">n5 joins at 20 s</text>
+<rect x="1200" y="200" width="108" height="400" rx="0" fill="#fee2e2"/>
+<text x="1208" y="221" font-size="14" fill="#dc2626" xml:space="preserve">n2 dies at 40 s</text>
+<polyline points="120,600 1740,600" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="110" y="604.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">1 ms</text>
+<polyline points="120,466.7 1740,466.7" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="110" y="471.2" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">10 ms</text>
+<polyline points="120,333.3 1740,333.3" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="110" y="337.8" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">100 ms</text>
+<polyline points="120,200 1740,200" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="110" y="204.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">1000 ms</text>
+<text x="120" y="623" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">0 s</text>
+<text x="390" y="623" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
+<text x="660" y="623" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">20 s</text>
+<text x="930" y="623" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">30 s</text>
+<text x="1200" y="623" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">40 s</text>
+<text x="1470" y="623" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">50 s</text>
+<text x="1740" y="623" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">60 s</text>
+<polyline points="120,200 120,600 1740,600" fill="none" stroke="#646e7d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="133.5,542.4 160.5,548.2 187.5,556.8 214.5,552.4 241.5,548.5 268.5,548.2 295.5,548.9 322.5,547.2 349.5,558.5 376.5,547.7 403.5,548.3 430.5,548.9 457.5,550.3 484.5,552.5 511.5,550.5 538.5,550.5 565.5,547.2 592.5,546.9 619.5,548.2 646.5,545.6 673.5,514.5 700.5,517 727.5,520.3 754.5,520.3 781.5,521.9 808.5,512.4 835.5,516.5 862.5,512.2 889.5,512.5 916.5,512.3 943.5,527.5 970.5,549.2 997.5,553.2 1024.5,548.1 1051.5,555.3 1078.5,553 1105.5,550.5 1132.5,547.8 1159.5,553.7 1186.5,551.7 1213.5,547.9 1240.5,547.4 1267.5,244.8 1294.5,499.6 1321.5,511.2 1348.5,515.5 1375.5,508.7 1402.5,516.4 1429.5,512.5 1456.5,513 1483.5,509.5 1510.5,511.6 1537.5,508.7 1564.5,515.2 1591.5,513.6 1618.5,509.3 1645.5,544.1 1672.5,556.2 1699.5,549.1 1726.5,540.9" fill="none" stroke="#d97706" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="133.5,542.4 160.5,548.2 187.5,556.8 214.5,552.4 241.5,548.5 268.5,548.2 295.5,548.9 322.5,547.2 349.5,558.5 376.5,547.7 403.5,548.3 430.5,548.9 457.5,550.3 484.5,552.5 511.5,550.5 538.5,550.5 565.5,547.2 592.5,546.9 619.5,548.2 646.5,545.6 673.5,388.7 700.5,552.1 727.5,549.7 754.5,548.1 781.5,539.9 808.5,550.2 835.5,549.3 862.5,551.2 889.5,548.4 916.5,549.5 943.5,550.1 970.5,547 997.5,548.5 1024.5,550 1051.5,549.8 1078.5,547.3 1105.5,549.2 1132.5,547.7 1159.5,552.1 1186.5,548.3 1213.5,549.4 1240.5,548.5 1267.5,237.9 1294.5,351.9 1321.5,549 1348.5,550.8 1375.5,555.7 1402.5,543.8 1429.5,550.8 1456.5,548.9 1483.5,549 1510.5,539 1537.5,551.9 1564.5,547.2 1591.5,549.6 1618.5,550.1 1645.5,550.2 1672.5,543.3 1699.5,544.3 1726.5,546.5" fill="none" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="133.5,542.4 160.5,548.2 187.5,556.8 214.5,552.4 241.5,548.5 268.5,548.2 295.5,548.9 322.5,547.2 349.5,558.5 376.5,547.7 403.5,548.3 430.5,548.9 457.5,550.3 484.5,552.5 511.5,550.5 538.5,550.5 565.5,547.2 592.5,546.9 619.5,548.2 646.5,545.6 673.5,520.5 700.5,522.6 727.5,524.3 754.5,514.2 781.5,520.6 808.5,548 835.5,549.4 862.5,552.7 889.5,549.3 916.5,549.1 943.5,549.3 970.5,548.8 997.5,548.9 1024.5,550.4 1051.5,559.1 1078.5,551.5 1105.5,551.8 1132.5,551 1159.5,546.2 1186.5,541.7 1213.5,553.5 1240.5,551.1 1267.5,245 1294.5,508 1321.5,507.4 1348.5,518.3 1375.5,509.1 1402.5,537.8 1429.5,550.3 1456.5,549.3 1483.5,551.8 1510.5,551.7 1537.5,550.6 1564.5,551.1 1591.5,544.5 1618.5,540.1 1645.5,554.2 1672.5,548.9 1699.5,544.4 1726.5,547.5" fill="none" stroke="#2563eb" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="713.5" y="391.7" font-size="14" fill="#dc2626" xml:space="preserve">unthrottled: p99 38 ms while 25 moves copy at full speed</text>
+<text x="1307.5" y="260" font-size="14" fill="#dc2626" xml:space="preserve">459 ms: requests to n2's partitions wait for the 3 s failure timeout</text>
+<text x="120" y="650" font-size="15" fill="#4b5563" xml:space="preserve">Every configuration fails about 1.1% of requests (1,341 of 119,922 throttled), all in seconds 40 to 43: the crash, before detection. The join costs no errors when throttled.</text>
+<rect x="20" y="700" width="1160" height="390" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="728" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Four configurations, same seeded traffic (loadtest.json)</text>
+<text x="40" y="759" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">configuration</text>
+<text x="520" y="759" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">p99</text>
+<text x="640" y="759" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">p99 join</text>
+<text x="780" y="759" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">join moves</text>
+<text x="900" y="759" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">join s</text>
+<text x="1030" y="759" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">freeze ms</text>
+<text x="1160" y="759" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">lost writes</text>
+<rect x="40" y="791" width="18" height="18" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="68" y="803" font-size="15" fill="#1f2937" xml:space="preserve">mod-N placement, throttled</text>
+<text x="520" y="803" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">3.9 ms</text>
+<text x="640" y="803" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">4.3 ms</text>
+<text x="780" y="803" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">73 (365 MiB)</text>
+<text x="900" y="803" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">10.3</text>
+<text x="1030" y="803" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">4.9</text>
+<text x="1160" y="803" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<rect x="40" y="835" width="18" height="18" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="68" y="847" font-size="15" fill="#1f2937" xml:space="preserve">minimal moves, unthrottled</text>
+<text x="520" y="847" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">28.7 ms</text>
+<text x="640" y="847" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">39.4 ms</text>
+<text x="780" y="847" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">25 (121 MiB)</text>
+<text x="900" y="847" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">0.6</text>
+<text x="1030" y="847" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">56.2</text>
+<text x="1160" y="847" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<rect x="40" y="879" width="18" height="18" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="68" y="891" font-size="15" fill="#1f2937" xml:space="preserve">minimal moves, throttled 32 MiB/s</text>
+<text x="520" y="891" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">3.0 ms</text>
+<text x="640" y="891" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">4.0 ms</text>
+<text x="780" y="891" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">25 (122 MiB)</text>
+<text x="900" y="891" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">4.8</text>
+<text x="1030" y="891" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">3.9</text>
+<text x="1160" y="891" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<rect x="40" y="923" width="18" height="18" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="68" y="935" font-size="15" fill="#1f2937" xml:space="preserve">throttled, flip NOT fenced (bug)</text>
+<text x="520" y="935" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">3.0 ms</text>
+<text x="640" y="935" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">3.8 ms</text>
+<text x="780" y="935" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">25 (122 MiB)</text>
+<text x="900" y="935" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">4.8</text>
+<text x="1030" y="935" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">0.0</text>
+<text x="1160" y="935" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="end" xml:space="preserve">56</text>
+<text x="40" y="989" font-size="15" fill="#4b5563" xml:space="preserve">Crash of n2: 13 followers promoted, 27 replicas re-made (134 MiB) in 7.1 s when throttled. The unfenced flip has the same latency and loses 56</text>
+<text x="40" y="1010" font-size="15" fill="#4b5563" xml:space="preserve">acknowledged writes, with 636 stale reads.</text>
+<text x="40" y="1037" font-size="15" fill="#4b5563" xml:space="preserve">Mod N reassigns most partitions (73 moves instead of 25), so its rebalance takes twice as long and copies three times the bytes.</text>
+<rect x="1200" y="700" width="580" height="390" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="1218" y="726" font-size="17" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Fan-out cost (indexes_and_cross_partition.json)</text>
+<text x="1220" y="754" font-size="15" fill="#4b5563" xml:space="preserve">p99 of a query that asks N partitions and waits for all (1% of partition</text>
+<text x="1220" y="775" font-size="15" fill="#4b5563" xml:space="preserve">calls stall 50 ms):</text>
+<text x="1220" y="816" font-size="14" fill="#1f2937" xml:space="preserve">1 asked</text>
+<rect x="1320" y="800" width="29.3" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1357.3" y="815.5" font-size="13" fill="#4b5563" xml:space="preserve">7.3 ms</text>
+<text x="1220" y="850" font-size="14" fill="#1f2937" xml:space="preserve">4 asked</text>
+<rect x="1320" y="834" width="206.7" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="1534.7" y="849.5" font-size="13" fill="#4b5563" xml:space="preserve">51.7 ms</text>
+<text x="1220" y="884" font-size="14" fill="#1f2937" xml:space="preserve">16 asked</text>
+<rect x="1320" y="868" width="209.7" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="1537.7" y="883.5" font-size="13" fill="#4b5563" xml:space="preserve">52.4 ms</text>
+<text x="1220" y="918" font-size="14" fill="#1f2937" xml:space="preserve">64 asked</text>
+<rect x="1320" y="902" width="212.3" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="1540.3" y="917.5" font-size="13" fill="#4b5563" xml:space="preserve">53.1 ms</text>
+<text x="1220" y="964" font-size="15" fill="#4b5563" xml:space="preserve">A 4-key transaction over 64 partitions touches 3.9 of them: 16</text>
+<text x="1220" y="985" font-size="15" fill="#4b5563" xml:space="preserve">messages and 2 round trips (two-phase commit). With a hash tag: 1</text>
+<text x="1220" y="1006" font-size="15" fill="#4b5563" xml:space="preserve">partition, 2 messages.</text>
+<text x="1220" y="1035" font-size="15" fill="#4b5563" xml:space="preserve">Scanning 100 consecutive keys: 48 of 64 hash partitions, or 1 range.</text>
+<rect x="20" y="1116" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1146" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1129" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">fewest moves, throttled</text>
+<rect x="427.1" y="1129" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="469.1" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">unthrottled / slow</text>
+<rect x="657.6" y="1129" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="699.6" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">mod N placement</text>
+<rect x="890" y="1129" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="932" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">unfenced flip (bug)</text>
+<rect x="1133.5" y="1129" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1175.5" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">fine</text>
+</svg>

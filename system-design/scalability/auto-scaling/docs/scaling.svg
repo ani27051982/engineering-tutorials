@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1600" viewBox="0 0 1800 1600" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Auto-scaling at scale: the load test">
+<title>Auto-scaling at scale: the load test</title>
+<rect x="0" y="0" width="1800" height="1600" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Auto-scaling at scale: the load test</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Virtual clock, same numbers on every machine (load_simulation.json, partitions.json); make load-test prints the tables and then runs a real HTTP burst.</text>
+<rect x="20" y="130" width="1760" height="470" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Flash crowd (x10 in 30 s at 600 s): demand against what the ready fleet can serve at 100% CPU</text>
+<polyline points="110,540 1180,540" fill="none" stroke="#ebeef2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="98" y="544" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<polyline points="110,457.5 1180,457.5" fill="none" stroke="#ebeef2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="98" y="461.5" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">100</text>
+<polyline points="110,375 1180,375" fill="none" stroke="#ebeef2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="98" y="379" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">200</text>
+<polyline points="110,292.5 1180,292.5" fill="none" stroke="#ebeef2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="98" y="296.5" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">300</text>
+<polyline points="110,210 1180,210" fill="none" stroke="#ebeef2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="98" y="214" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">400</text>
+<text x="110" y="560.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">0 s</text>
+<text x="288.3" y="560.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">300 s</text>
+<text x="466.7" y="560.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">600 s</text>
+<text x="645" y="560.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">900 s</text>
+<text x="823.3" y="560.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">1200 s</text>
+<text x="1001.7" y="560.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">1500 s</text>
+<text x="1180" y="560.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">1800 s</text>
+<polyline points="110,523.5 127.8,523.5 145.7,523.5 163.5,523.5 181.3,523.5 199.2,523.5 217,523.5 234.8,523.5 252.7,523.5 270.5,523.5 288.3,523.5 306.2,523.5 324,523.5 341.8,523.5 359.7,523.5 377.5,523.5 395.3,523.5 413.2,523.5 431,523.5 448.8,523.5 466.7,523.5 484.5,375 502.3,375 520.2,375 538,375 555.8,375 573.7,375 591.5,375 609.3,375 627.2,375 645,375 662.8,375 680.7,449.2 698.5,523.5 716.3,523.5 734.2,523.5 752,523.5 769.8,523.5 787.7,523.5 805.5,523.5 823.3,523.5 841.2,523.5 859,523.5 876.8,523.5 894.7,523.5 912.5,523.5 930.3,523.5 948.2,523.5 966,523.5 983.8,523.5 1001.7,523.5 1019.5,523.5 1037.3,523.5 1055.2,523.5 1073,523.5 1090.8,523.5 1108.7,523.5 1126.5,523.5 1144.3,523.5 1162.2,523.5 1180,523.5" fill="none" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110,507 127.8,507 127.8,507 145.7,507 145.7,507 163.5,507 163.5,507 181.3,507 181.3,507 199.2,507 199.2,507 217,507 217,507 234.8,507 234.8,507 252.7,507 252.7,507 270.5,507 270.5,507 288.3,507 288.3,507 306.2,507 306.2,507 324,507 324,507 341.8,507 341.8,507 359.7,507 359.7,507 377.5,507 377.5,507 395.3,507 395.3,507 413.2,507 413.2,507 431,507 431,507 448.8,507 448.8,507 466.7,507 466.7,507 484.5,507 484.5,507 502.3,507 502.3,507 520.2,507 520.2,507 538,507 538,490.5 555.8,490.5 555.8,482.2 573.7,482.2 573.7,482.2 591.5,482.2 591.5,482.2 609.3,482.2 609.3,474 627.2,474 627.2,457.5 645,457.5 645,441 662.8,441 662.8,441 680.7,441 680.7,424.5 698.5,424.5 698.5,424.5 716.3,424.5 716.3,399.8 734.2,399.8 734.2,375 752,375 752,375 769.8,375 769.8,375 787.7,375 787.7,375 805.5,375 805.5,375 823.3,375 823.3,375 841.2,375 841.2,375 859,375 859,375 876.8,375 876.8,399.8 894.7,399.8 894.7,465.8 912.5,465.8 912.5,507 930.3,507 930.3,507 948.2,507 948.2,507 966,507 966,507 983.8,507 983.8,507 1001.7,507 1001.7,507 1019.5,507 1019.5,507 1037.3,507 1037.3,507 1055.2,507 1055.2,507 1073,507 1073,507 1090.8,507 1090.8,507 1108.7,507 1108.7,507 1126.5,507 1126.5,507 1144.3,507 1144.3,507 1162.2,507 1162.2,507 1180,507 1180,507" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110,507 127.8,507 127.8,507 145.7,507 145.7,507 163.5,507 163.5,507 181.3,507 181.3,507 199.2,507 199.2,507 217,507 217,507 234.8,507 234.8,507 252.7,507 252.7,507 270.5,507 270.5,507 288.3,507 288.3,507 306.2,507 306.2,507 324,507 324,507 341.8,507 341.8,507 359.7,507 359.7,507 377.5,507 377.5,507 395.3,507 395.3,507 413.2,507 413.2,507 431,507 431,507 448.8,507 448.8,507 466.7,507 466.7,507 484.5,507 484.5,507 502.3,507 502.3,507 520.2,507 520.2,490.5 538,490.5 538,383.2 555.8,383.2 555.8,276 573.7,276 573.7,276 591.5,276 591.5,276 609.3,276 609.3,276 627.2,276 627.2,276 645,276 645,276 662.8,276 662.8,276 680.7,276 680.7,276 698.5,276 698.5,276 716.3,276 716.3,276 734.2,276 734.2,276 752,276 752,276 769.8,276 769.8,276 787.7,276 787.7,276 805.5,276 805.5,276 823.3,276 823.3,276 841.2,276 841.2,276 859,276 859,276 876.8,276 876.8,383.2 894.7,383.2 894.7,474 912.5,474 912.5,507 930.3,507 930.3,507 948.2,507 948.2,507 966,507 966,507 983.8,507 983.8,507 1001.7,507 1001.7,507 1019.5,507 1019.5,507 1037.3,507 1037.3,507 1055.2,507 1055.2,507 1073,507 1073,507 1090.8,507 1090.8,507 1108.7,507 1108.7,507 1126.5,507 1126.5,507 1144.3,507 1144.3,507 1162.2,507 1162.2,507 1180,507 1180,507" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110,259.5 127.8,259.5 127.8,259.5 145.7,259.5 145.7,259.5 163.5,259.5 163.5,259.5 181.3,259.5 181.3,259.5 199.2,259.5 199.2,259.5 217,259.5 217,259.5 234.8,259.5 234.8,259.5 252.7,259.5 252.7,259.5 270.5,259.5 270.5,259.5 288.3,259.5 288.3,259.5 306.2,259.5 306.2,259.5 324,259.5 324,259.5 341.8,259.5 341.8,259.5 359.7,259.5 359.7,259.5 377.5,259.5 377.5,259.5 395.3,259.5 395.3,259.5 413.2,259.5 413.2,259.5 431,259.5 431,259.5 448.8,259.5 448.8,259.5 466.7,259.5 466.7,259.5 484.5,259.5 484.5,259.5 502.3,259.5 502.3,259.5 520.2,259.5 520.2,259.5 538,259.5 538,259.5 555.8,259.5 555.8,259.5 573.7,259.5 573.7,259.5 591.5,259.5 591.5,259.5 609.3,259.5 609.3,259.5 627.2,259.5 627.2,259.5 645,259.5 645,259.5 662.8,259.5 662.8,259.5 680.7,259.5 680.7,259.5 698.5,259.5 698.5,259.5 716.3,259.5 716.3,259.5 734.2,259.5 734.2,259.5 752,259.5 752,259.5 769.8,259.5 769.8,259.5 787.7,259.5 787.7,259.5 805.5,259.5 805.5,259.5 823.3,259.5 823.3,259.5 841.2,259.5 841.2,259.5 859,259.5 859,259.5 876.8,259.5 876.8,259.5 894.7,259.5 894.7,259.5 912.5,259.5 912.5,259.5 930.3,259.5 930.3,259.5 948.2,259.5 948.2,259.5 966,259.5 966,259.5 983.8,259.5 983.8,259.5 1001.7,259.5 1001.7,259.5 1019.5,259.5 1019.5,259.5 1037.3,259.5 1037.3,259.5 1055.2,259.5 1055.2,259.5 1073,259.5 1073,259.5 1090.8,259.5 1090.8,259.5 1108.7,259.5 1108.7,259.5 1126.5,259.5 1126.5,259.5 1144.3,259.5 1144.3,259.5 1162.2,259.5 1162.2,259.5 1180,259.5 1180,259.5" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="110" y="189" font-size="13" fill="#4b5563" xml:space="preserve">req/s: demand (black) and ready instances x 10 req/s</text>
+<polyline points="1220,209 1260,209" fill="none" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1270" y="213" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">demand</text>
+<polyline points="1220,243 1260,243" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1270" y="247" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">target CPU 60%</text>
+<text x="1270" y="269" font-size="13" fill="#4b5563" xml:space="preserve">4.1 inst-h, 43,265 dropped (44%), p99 5,342 ms</text>
+<polyline points="1220,303 1260,303" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1270" y="307" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">target 6 req/s per instance</text>
+<text x="1270" y="329" font-size="13" fill="#4b5563" xml:space="preserve">7.1 inst-h, 16,660 dropped (17%), p99 5,294 ms</text>
+<polyline points="1220,363 1260,363" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1270" y="367" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">fixed for the peak</text>
+<text x="1270" y="389" font-size="13" fill="#4b5563" xml:space="preserve">17.0 inst-h, 0 dropped (0%), p99 383 ms</text>
+<text x="1220" y="433" font-size="14" fill="#4b5563" xml:space="preserve">Reactive scaling cannot beat a 70 s boot when demand jumps 10x in 30 s:</text>
+<text x="1220" y="453" font-size="14" fill="#4b5563" xml:space="preserve">plan for it (a scheduled floor, example 4) or keep headroom.</text>
+<rect x="20" y="620" width="1760" height="440" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="648" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">2. Cost against the SLO (p99 &lt;= 1 s, &lt;= 0.1% dropped): instance-hours and dropped share per 30-minute run</text>
+<text x="630" y="681" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">steady (peak 30 req/s)</text>
+<text x="950" y="681" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">daily (peak 60 req/s)</text>
+<text x="1270" y="681" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">flash (peak 200 req/s)</text>
+<text x="1590" y="681" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ramp (peak 90 req/s)</text>
+<text x="40" y="732" font-size="15" fill="#1f2937" xml:space="preserve">fixed for the peak</text>
+<rect x="480" y="706" width="300" height="42" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="630" y="731.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">2.50 h, 0.0% dropped</text>
+<rect x="800" y="706" width="300" height="42" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="950" y="731.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">5.00 h, 0.0% dropped</text>
+<rect x="1120" y="706" width="300" height="42" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1270" y="731.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">17.00 h, 0.0% dropped</text>
+<rect x="1440" y="706" width="300" height="42" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1590" y="731.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">7.50 h, 0.0% dropped</text>
+<text x="40" y="784" font-size="15" fill="#1f2937" xml:space="preserve">threshold CPU 70/30, cooldown 300 s</text>
+<rect x="480" y="758" width="300" height="42" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="630" y="783.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">2.50 h, 0.0% dropped</text>
+<rect x="800" y="758" width="300" height="42" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="950" y="783.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2.25 h, 12.1% dropped</text>
+<rect x="1120" y="758" width="300" height="42" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1270" y="783.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2.57 h, 52.4% dropped</text>
+<rect x="1440" y="758" width="300" height="42" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1590" y="783.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2.95 h, 1.0% dropped</text>
+<text x="40" y="836" font-size="15" fill="#1f2937" xml:space="preserve">step CPU, cooldown 60 s</text>
+<rect x="480" y="810" width="300" height="42" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="630" y="835.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">2.50 h, 0.0% dropped</text>
+<rect x="800" y="810" width="300" height="42" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="950" y="835.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">3.39 h, 0.0% dropped</text>
+<rect x="1120" y="810" width="300" height="42" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1270" y="835.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4.23 h, 42.5% dropped</text>
+<rect x="1440" y="810" width="300" height="42" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1590" y="835.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">4.09 h, 0.0% dropped</text>
+<text x="40" y="888" font-size="15" fill="#1f2937" xml:space="preserve">target CPU 60%</text>
+<rect x="480" y="862" width="300" height="42" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="630" y="887.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">2.50 h, 0.0% dropped</text>
+<rect x="800" y="862" width="300" height="42" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="950" y="887.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">3.61 h, 0.0% dropped</text>
+<rect x="1120" y="862" width="300" height="42" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1270" y="887.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4.13 h, 44.1% dropped</text>
+<rect x="1440" y="862" width="300" height="42" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1590" y="887.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">4.19 h, 0.0% dropped</text>
+<text x="40" y="940" font-size="15" fill="#1f2937" xml:space="preserve">target 6 req/s per instance</text>
+<rect x="480" y="914" width="300" height="42" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="630" y="939.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">2.50 h, 0.0% dropped</text>
+<rect x="800" y="914" width="300" height="42" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="950" y="939.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">3.60 h, 0.0% dropped</text>
+<rect x="1120" y="914" width="300" height="42" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1270" y="939.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">7.07 h, 17.0% dropped</text>
+<rect x="1440" y="914" width="300" height="42" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1590" y="939.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">4.23 h, 0.0% dropped</text>
+<text x="40" y="992" font-size="15" fill="#1f2937" xml:space="preserve">predictive + target CPU 60%</text>
+<rect x="480" y="966" width="300" height="42" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="630" y="991.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">3.00 h, 0.0% dropped</text>
+<rect x="800" y="966" width="300" height="42" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="950" y="991.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">4.47 h, 0.0% dropped</text>
+<rect x="1120" y="966" width="300" height="42" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1270" y="991.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4.13 h, 44.1% dropped</text>
+<rect x="1440" y="966" width="300" height="42" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1590" y="991.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">5.64 h, 0.0% dropped</text>
+<text x="40" y="1037" font-size="14" fill="#4b5563" xml:space="preserve">Green meets the SLO. Fixed-for-the-peak always does and costs the most; target tracking meets it for the smooth shapes at about half the cost; nothing reactive survives the flash crowd.</text>
+<rect x="20" y="1080" width="1160" height="420" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="1108" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">3. Failures, without and with the mitigation (dropped requests)</text>
+<text x="40" y="1138" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">metrics pipeline down 600 to 1100 s</text>
+<text x="60" y="1166" font-size="14" fill="#1f2937" xml:space="preserve">no outage</text>
+<rect x="420" y="1150" width="3" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="431" y="1165.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="60" y="1196" font-size="14" fill="#1f2937" xml:space="preserve">outage, missing data read as 0</text>
+<rect x="420" y="1180" width="499.3" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="927.3" y="1195.5" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">7,327</text>
+<text x="60" y="1226" font-size="14" fill="#1f2937" xml:space="preserve">outage, scaler freezes</text>
+<rect x="420" y="1210" width="3" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="431" y="1225.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="40" y="1262" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">bad deploy at 200 s</text>
+<text x="60" y="1290" font-size="14" fill="#1f2937" xml:space="preserve">no bad deploy</text>
+<rect x="420" y="1274" width="3" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="431" y="1289.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="60" y="1320" font-size="14" fill="#1f2937" xml:space="preserve">bad deploy, keeps launching</text>
+<rect x="420" y="1304" width="600" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1028" y="1319.5" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">8,805</text>
+<text x="60" y="1350" font-size="14" fill="#1f2937" xml:space="preserve">bad deploy, launch breaker</text>
+<rect x="420" y="1334" width="485.2" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="913.2" y="1349.5" font-size="13" fill="#d97706" font-weight="bold" xml:space="preserve">7,121</text>
+<text x="40" y="1386" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">cold caches hit the database</text>
+<text x="60" y="1414" font-size="14" fill="#1f2937" xml:space="preserve">all at once, no slow start</text>
+<rect x="420" y="1398" width="230.2" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="658.2" y="1413.5" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">3,378</text>
+<text x="60" y="1444" font-size="14" fill="#1f2937" xml:space="preserve">all at once, slow start</text>
+<rect x="420" y="1428" width="226.9" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="654.9" y="1443.5" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">3,330</text>
+<text x="60" y="1474" font-size="14" fill="#1f2937" xml:space="preserve">+max(2, 50%) a step, slow start</text>
+<rect x="420" y="1458" width="131.4" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="559.4" y="1473.5" font-size="13" fill="#d97706" font-weight="bold" xml:space="preserve">1,928</text>
+<rect x="1200" y="1080" width="580" height="420" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="1218" y="1108" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. Consumer group on 12 partitions</text>
+<text x="1220" y="1137" font-size="13" fill="#4b5563" font-weight="bold" xml:space="preserve">consumer-h</text>
+<text x="1350" y="1137" font-size="13" fill="#4b5563" font-weight="bold" xml:space="preserve">idle-h</text>
+<text x="1450" y="1137" font-size="13" fill="#4b5563" font-weight="bold" xml:space="preserve">paused s</text>
+<text x="1560" y="1137" font-size="13" fill="#4b5563" font-weight="bold" xml:space="preserve">lag drained</text>
+<text x="1220" y="1163" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">max 12 consumers</text>
+<text x="1220" y="1185" font-size="14" fill="#1f2937" xml:space="preserve">5.78</text>
+<text x="1350" y="1185" font-size="14" fill="#1f2937" xml:space="preserve">0.00</text>
+<text x="1450" y="1185" font-size="14" fill="#1f2937" xml:space="preserve">480</text>
+<text x="1560" y="1185" font-size="14" fill="#1f2937" xml:space="preserve">198 s</text>
+<text x="1220" y="1215" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">max 24 consumers</text>
+<text x="1220" y="1237" font-size="14" fill="#1f2937" xml:space="preserve">9.81</text>
+<text x="1350" y="1237" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">3.88</text>
+<text x="1450" y="1237" font-size="14" fill="#1f2937" xml:space="preserve">720</text>
+<text x="1560" y="1237" font-size="14" fill="#1f2937" xml:space="preserve">218 s</text>
+<text x="1220" y="1267" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">24 partitions</text>
+<text x="1220" y="1289" font-size="14" fill="#1f2937" xml:space="preserve">8.94</text>
+<text x="1350" y="1289" font-size="14" fill="#1f2937" xml:space="preserve">0.00</text>
+<text x="1450" y="1289" font-size="14" fill="#1f2937" xml:space="preserve">2,496</text>
+<text x="1560" y="1289" font-size="14" fill="#1f2937" xml:space="preserve">7 s</text>
+<text x="1220" y="1319" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">eager, no window</text>
+<text x="1220" y="1341" font-size="14" fill="#1f2937" xml:space="preserve">4.70</text>
+<text x="1350" y="1341" font-size="14" fill="#1f2937" xml:space="preserve">0.00</text>
+<text x="1450" y="1341" font-size="14" fill="#1f2937" xml:space="preserve">1,584</text>
+<text x="1560" y="1341" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">never</text>
+<text x="1220" y="1371" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">cooperative, 300 s</text>
+<text x="1220" y="1393" font-size="14" fill="#1f2937" xml:space="preserve">5.66</text>
+<text x="1350" y="1393" font-size="14" fill="#1f2937" xml:space="preserve">0.00</text>
+<text x="1450" y="1393" font-size="14" fill="#1f2937" xml:space="preserve">280</text>
+<text x="1560" y="1393" font-size="14" fill="#1f2937" xml:space="preserve">198 s</text>
+<text x="1220" y="1425" font-size="13" fill="#4b5563" xml:space="preserve">Consumers above the partition count sit idle.</text>
+<rect x="20" y="1536" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1566" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1549" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1566" font-size="18" fill="#4b5563" xml:space="preserve">meets the SLO or no loss</text>
+<rect x="437.3" y="1549" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="479.3" y="1566" font-size="18" fill="#4b5563" xml:space="preserve">mitigated, some loss</text>
+<rect x="696.9" y="1549" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="738.9" y="1566" font-size="18" fill="#4b5563" xml:space="preserve">fails the SLO</text>
+<rect x="881.6" y="1549" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="923.6" y="1566" font-size="18" fill="#4b5563" xml:space="preserve">consumer group</text>
+</svg>

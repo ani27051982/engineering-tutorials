@@ -1,0 +1,213 @@
+{
+  "results": [
+    {
+      "name": "2x retry twice, no limits",
+      "strategy": "inflight",
+      "load": 2,
+      "requests": 29879,
+      "goodput_rps": 1007.47,
+      "success_pct": 50.58,
+      "critical_success_pct": 48.17,
+      "class_success_pct": {
+        "background": 50.42,
+        "critical": 48.17,
+        "normal": 50.96
+      },
+      "p50_ms": 70.15,
+      "p95_ms": 213.39,
+      "p99_ms": 244.3,
+      "wasted_work_pct": 0,
+      "attempt_rps": 4810.53,
+      "retry_pct": 58.59,
+      "throttled_pct": 0,
+      "shed_pct": 79.06,
+      "shed_by_reason": {
+        "concurrency_limit": 57046
+      },
+      "work_goodput_units_per_s": 1606.53
+    },
+    {
+      "name": "2x retry budget 10%",
+      "strategy": "inflight",
+      "load": 2,
+      "requests": 29879,
+      "goodput_rps": 1005.2,
+      "success_pct": 50.46,
+      "critical_success_pct": 51.67,
+      "class_success_pct": {
+        "background": 50.25,
+        "critical": 51.67,
+        "normal": 50.35
+      },
+      "p50_ms": 26.95,
+      "p95_ms": 90.01,
+      "p99_ms": 116.31,
+      "wasted_work_pct": 0,
+      "attempt_rps": 2191.2,
+      "retry_pct": 9.09,
+      "throttled_pct": 0,
+      "shed_pct": 54.13,
+      "shed_by_reason": {
+        "concurrency_limit": 17790
+      },
+      "work_goodput_units_per_s": 1595.87
+    },
+    {
+      "name": "2x adaptive throttle K=2",
+      "strategy": "inflight",
+      "load": 2,
+      "requests": 29879,
+      "goodput_rps": 1000.8,
+      "success_pct": 50.24,
+      "critical_success_pct": 49.98,
+      "class_success_pct": {
+        "background": 50.6,
+        "critical": 49.98,
+        "normal": 50.18
+      },
+      "p50_ms": 30.27,
+      "p95_ms": 172.52,
+      "p99_ms": 224.71,
+      "wasted_work_pct": 0,
+      "attempt_rps": 2017.07,
+      "retry_pct": 31.85,
+      "throttled_pct": 45.49,
+      "shed_pct": 50.38,
+      "shed_by_reason": {
+        "concurrency_limit": 15244
+      },
+      "work_goodput_units_per_s": 1600.47
+    },
+    {
+      "name": "2x budget + throttle",
+      "strategy": "inflight",
+      "load": 2,
+      "requests": 29879,
+      "goodput_rps": 1003.67,
+      "success_pct": 50.39,
+      "critical_success_pct": 54.39,
+      "class_success_pct": {
+        "background": 48.47,
+        "critical": 54.39,
+        "normal": 50.36
+      },
+      "p50_ms": 26.44,
+      "p95_ms": 82.04,
+      "p99_ms": 102.27,
+      "wasted_work_pct": 0,
+      "attempt_rps": 2011.4,
+      "retry_pct": 3.12,
+      "throttled_pct": 9.02,
+      "shed_pct": 50.1,
+      "shed_by_reason": {
+        "concurrency_limit": 15116
+      },
+      "work_goodput_units_per_s": 1601.73
+    },
+    {
+      "name": "5x retry twice, no limits",
+      "strategy": "inflight",
+      "load": 5,
+      "requests": 74662,
+      "goodput_rps": 1012.07,
+      "success_pct": 20.33,
+      "critical_success_pct": 20.79,
+      "class_success_pct": {
+        "background": 20.23,
+        "critical": 20.79,
+        "normal": 20.3
+      },
+      "p50_ms": 79.17,
+      "p95_ms": 218.91,
+      "p99_ms": 249.36,
+      "wasted_work_pct": 0,
+      "attempt_rps": 13877.13,
+      "retry_pct": 64.13,
+      "throttled_pct": 0,
+      "shed_pct": 92.71,
+      "shed_by_reason": {
+        "concurrency_limit": 192976
+      },
+      "work_goodput_units_per_s": 1612.33
+    },
+    {
+      "name": "5x retry budget 10%",
+      "strategy": "inflight",
+      "load": 5,
+      "requests": 74662,
+      "goodput_rps": 1005.93,
+      "success_pct": 20.21,
+      "critical_success_pct": 19.78,
+      "class_success_pct": {
+        "background": 20.5,
+        "critical": 19.78,
+        "normal": 20.19
+      },
+      "p50_ms": 27.51,
+      "p95_ms": 90.85,
+      "p99_ms": 108.07,
+      "wasted_work_pct": 0,
+      "attempt_rps": 5475.13,
+      "retry_pct": 9.09,
+      "throttled_pct": 0,
+      "shed_pct": 81.63,
+      "shed_by_reason": {
+        "concurrency_limit": 67038
+      },
+      "work_goodput_units_per_s": 1602.8
+    },
+    {
+      "name": "5x adaptive throttle K=2",
+      "strategy": "inflight",
+      "load": 5,
+      "requests": 74662,
+      "goodput_rps": 1006.47,
+      "success_pct": 20.22,
+      "critical_success_pct": 20.51,
+      "class_success_pct": {
+        "background": 20.35,
+        "critical": 20.51,
+        "normal": 20.14
+      },
+      "p50_ms": 27.61,
+      "p95_ms": 100.02,
+      "p99_ms": 189.87,
+      "wasted_work_pct": 0,
+      "attempt_rps": 2016.8,
+      "retry_pct": 16.57,
+      "throttled_pct": 79.32,
+      "shed_pct": 50.1,
+      "shed_by_reason": {
+        "concurrency_limit": 15155
+      },
+      "work_goodput_units_per_s": 1606
+    },
+    {
+      "name": "5x budget + throttle",
+      "strategy": "inflight",
+      "load": 5,
+      "requests": 74662,
+      "goodput_rps": 1114,
+      "success_pct": 22.38,
+      "critical_success_pct": 42.29,
+      "class_success_pct": {
+        "background": 50.82,
+        "critical": 42.29,
+        "normal": 11.56
+      },
+      "p50_ms": 24.91,
+      "p95_ms": 72.01,
+      "p99_ms": 100.54,
+      "wasted_work_pct": 0,
+      "attempt_rps": 2194,
+      "retry_pct": 2.88,
+      "throttled_pct": 65.92,
+      "shed_pct": 49.23,
+      "shed_by_reason": {
+        "concurrency_limit": 16200
+      },
+      "work_goodput_units_per_s": 1594.4
+    }
+  ],
+  "workload": "same node with the max in-flight strategy; 2x and 5x; client retry budget and adaptive throttling (K = 2, 10 s window)"
+}

@@ -1,0 +1,95 @@
+{
+  "addOneShard": {
+    "ring": {
+      "moved": 22798,
+      "total": 100000,
+      "movedPct": 22.8
+    },
+    "modulo": {
+      "moved": 80080,
+      "total": 100000,
+      "movedPct": 80.1
+    }
+  },
+  "rebalance": [
+    {
+      "router": "ring",
+      "copy": false,
+      "keys": 100000,
+      "movedPct": 23,
+      "sessionsFoundPct": 77,
+      "maxOverMeanBefore": 1.12,
+      "maxOverMeanAfter": 1.46
+    },
+    {
+      "router": "modulo",
+      "copy": false,
+      "keys": 100000,
+      "movedPct": 79.9,
+      "sessionsFoundPct": 20.1,
+      "maxOverMeanBefore": 1.01,
+      "maxOverMeanAfter": 1.26
+    },
+    {
+      "router": "ring",
+      "copy": true,
+      "keys": 100000,
+      "movedPct": 23,
+      "sessionsFoundPct": 100,
+      "maxOverMeanBefore": 1.12,
+      "maxOverMeanAfter": 1.15
+    }
+  ],
+  "hotKeys": [
+    {
+      "config": "external-nocache",
+      "opsPerSec": 12807,
+      "top": [
+        {
+          "key": "config:shop",
+          "opsPerSec": 4000,
+          "sharePct": 31.2,
+          "shard": "s1"
+        },
+        {
+          "key": "channel:cart-events",
+          "opsPerSec": 967,
+          "sharePct": 7.6,
+          "shard": "s1"
+        },
+        {
+          "key": "rl:203.0.113.9",
+          "opsPerSec": 397,
+          "sharePct": 3.1,
+          "shard": "s0"
+        }
+      ],
+      "busiestShardOverMean": 2.05
+    },
+    {
+      "config": "external",
+      "opsPerSec": 8807,
+      "top": [
+        {
+          "key": "channel:cart-events",
+          "opsPerSec": 967,
+          "sharePct": 11,
+          "shard": "s1"
+        },
+        {
+          "key": "rl:203.0.113.9",
+          "opsPerSec": 397,
+          "sharePct": 4.5,
+          "shard": "s0"
+        },
+        {
+          "key": "rl:10.1.4.57",
+          "opsPerSec": 3,
+          "sharePct": 0,
+          "shard": "s3"
+        }
+      ],
+      "busiestShardOverMean": 1.16
+    }
+  ]
+}

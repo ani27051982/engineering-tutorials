@@ -1,0 +1,165 @@
+{
+  "cache_sweep": [
+    {
+      "cache_users_per_node": 200,
+      "round_robin_hit_pct": 46.2,
+      "consistent_hash_hit_pct": 62.8,
+      "database_reads_saved_pct": 30.9
+    },
+    {
+      "cache_users_per_node": 400,
+      "round_robin_hit_pct": 54.3,
+      "consistent_hash_hit_pct": 71.5,
+      "database_reads_saved_pct": 37.6
+    },
+    {
+      "cache_users_per_node": 800,
+      "round_robin_hit_pct": 62.2,
+      "consistent_hash_hit_pct": 80.1,
+      "database_reads_saved_pct": 47.4
+    },
+    {
+      "cache_users_per_node": 1600,
+      "round_robin_hit_pct": 70.3,
+      "consistent_hash_hit_pct": 88.3,
+      "database_reads_saved_pct": 60.6
+    },
+    {
+      "cache_users_per_node": 3200,
+      "round_robin_hit_pct": 77.5,
+      "consistent_hash_hit_pct": 91.5,
+      "database_reads_saved_pct": 62.2
+    }
+  ],
+  "methods": [
+    {
+      "method": "round-robin",
+      "requests_per_node": {
+        "b1": 30000,
+        "b2": 30000,
+        "b3": 30000,
+        "b4": 30000
+      },
+      "users_per_node": {
+        "b1": 2475,
+        "b2": 2577,
+        "b3": 2610,
+        "b4": 2585
+      },
+      "spread": {
+        "cv": 0,
+        "max_over_avg": 1,
+        "min_over_avg": 1
+      },
+      "cache_hit_pct": 62.2
+    },
+    {
+      "method": "source-ip",
+      "requests_per_node": {
+        "b1": 14177,
+        "b2": 15313,
+        "b3": 13270,
+        "b4": 77240
+      },
+      "users_per_node": {
+        "b1": 1557,
+        "b2": 1585,
+        "b3": 1509,
+        "b4": 5596
+      },
+      "spread": {
+        "cv": 0.909,
+        "max_over_avg": 2.575,
+        "min_over_avg": 0.442
+      },
+      "cache_hit_pct": 77.6,
+      "nat_big_node": "b4"
+    },
+    {
+      "method": "source-ip-/24",
+      "requests_per_node": {
+        "b1": 18572,
+        "b2": 78413,
+        "b3": 10830,
+        "b4": 12185
+      },
+      "users_per_node": {
+        "b1": 1952,
+        "b2": 5664,
+        "b3": 1227,
+        "b4": 1404
+      },
+      "spread": {
+        "cv": 0.937,
+        "max_over_avg": 2.614,
+        "min_over_avg": 0.361
+      },
+      "cache_hit_pct": 77.5,
+      "nat_big_node": "b2"
+    },
+    {
+      "method": "cookie",
+      "requests_per_node": {
+        "b1": 33170,
+        "b2": 40682,
+        "b3": 20549,
+        "b4": 25599
+      },
+      "users_per_node": {
+        "b1": 2562,
+        "b2": 2562,
+        "b3": 2562,
+        "b4": 2561
+      },
+      "spread": {
+        "cv": 0.254,
+        "max_over_avg": 1.356,
+        "min_over_avg": 0.685
+      },
+      "cache_hit_pct": 80.1
+    },
+    {
+      "method": "session-hash",
+      "requests_per_node": {
+        "b1": 22382,
+        "b2": 21419,
+        "b3": 24955,
+        "b4": 51244
+      },
+      "users_per_node": {
+        "b1": 2533,
+        "b2": 2551,
+        "b3": 2594,
+        "b4": 2569
+      },
+      "spread": {
+        "cv": 0.411,
+        "max_over_avg": 1.708,
+        "min_over_avg": 0.714
+      },
+      "cache_hit_pct": 80.1
+    },
+    {
+      "method": "consistent-hash",
+      "requests_per_node": {
+        "b1": 23525,
+        "b2": 29351,
+        "b3": 41974,
+        "b4": 25150
+      },
+      "users_per_node": {
+        "b1": 2559,
+        "b2": 2427,
+        "b3": 2769,
+        "b4": 2492
+      },
+      "spread": {
+        "cv": 0.241,
+        "max_over_avg": 1.399,
+        "min_over_avg": 0.784
+      },
+      "cache_hit_pct": 80.1
+    }
+  ],
+  "setup": "12000 users (Zipf s=1.0), 120000 requests, 4 backends with an LRU of 800 users each; 3619 users (30%) behind 198.51.100.7, 10% behind 198.51.100.8"
+}

@@ -1,0 +1,124 @@
+{
+  "scan_100_consecutive_keys": {
+    "hash_partitions_touched_of_64": 48,
+    "range_partitions_total": 79,
+    "range_partitions_touched": 1
+  },
+  "scatter_gather": {
+    "per_partition": "1 ms + exponential(0.5 ms); 1% stall 50 ms",
+    "rows": [
+      {
+        "chance_a_partition_stalls_pct": 1.0,
+        "p50_ms": 1.341,
+        "p95_ms": 2.608,
+        "p99_ms": 7.319,
+        "partitions_asked": 1
+      },
+      {
+        "chance_a_partition_stalls_pct": 3.94,
+        "p50_ms": 1.948,
+        "p95_ms": 3.947,
+        "p99_ms": 51.679,
+        "partitions_asked": 4
+      },
+      {
+        "chance_a_partition_stalls_pct": 14.854,
+        "p50_ms": 2.715,
+        "p95_ms": 51.585,
+        "p99_ms": 52.415,
+        "partitions_asked": 16
+      },
+      {
+        "chance_a_partition_stalls_pct": 47.44,
+        "p50_ms": 4.602,
+        "p95_ms": 52.261,
+        "p99_ms": 53.081,
+        "partitions_asked": 64
+      }
+    ]
+  },
+  "secondary_index": {
+    "global": {
+      "index_lag_ms": 50,
+      "partitions_asked_per_query": 1,
+      "partitions_written_per_put": 2.0,
+      "query_pune_results": 125,
+      "user_0002_in_rome_10_ms_after_the_write": false,
+      "user_0002_in_rome_50_ms_after_the_write": true
+    },
+    "local": {
+      "partitions_asked_per_query": 16,
+      "partitions_written_per_put": 1.0,
+      "query_pune_results": 125,
+      "sees_a_move_at_once": true
+    },
+    "partitions": 16,
+    "users": 1000
+  },
+  "transactions": {
+    "partitions": 64,
+    "rows": [
+      {
+        "fail_pct_if_each_partition_is_down_0_1_pct": 0.198,
+        "hash_tag": false,
+        "keys": 2,
+        "mean_messages": 7.912,
+        "mean_partitions": 1.985,
+        "mean_round_trips": 1.985,
+        "single_partition_pct": 1.47
+      },
+      {
+        "fail_pct_if_each_partition_is_down_0_1_pct": 0.1,
+        "hash_tag": true,
+        "keys": 2,
+        "mean_messages": 2.0,
+        "mean_partitions": 1.0,
+        "mean_round_trips": 1.0,
+        "single_partition_pct": 100.0
+      },
+      {
+        "fail_pct_if_each_partition_is_down_0_1_pct": 0.39,
+        "hash_tag": false,
+        "keys": 4,
+        "mean_messages": 15.623,
+        "mean_partitions": 3.906,
+        "mean_round_trips": 2.0,
+        "single_partition_pct": 0.0
+      },
+      {
+        "fail_pct_if_each_partition_is_down_0_1_pct": 0.1,
+        "hash_tag": true,
+        "keys": 4,
+        "mean_messages": 2.0,
+        "mean_partitions": 1.0,
+        "mean_round_trips": 1.0,
+        "single_partition_pct": 100.0
+      },
+      {
+        "fail_pct_if_each_partition_is_down_0_1_pct": 0.575,
+        "hash_tag": false,
+        "keys": 8,
+        "mean_messages": 23.058,
+        "mean_partitions": 5.765,
+        "mean_round_trips": 2.0,
+        "single_partition_pct": 0.0
+      },
+      {
+        "fail_pct_if_each_partition_is_down_0_1_pct": 0.1,
+        "hash_tag": true,
+        "keys": 8,
+        "mean_messages": 2.0,
+        "mean_partitions": 1.0,
+        "mean_round_trips": 1.0,
+        "single_partition_pct": 100.0
+      }
+    ],
+    "transactions": 10000
+  },
+  "transfer_across_partitions_during_a_move": {
+    "balance_before": 200,
+    "credit_reply": "TRY_AGAIN (partition frozen for a move)",
+    "sum_after": 200,
+    "sum_read_mid_transfer": 190
+  }
+}

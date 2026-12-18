@@ -1,0 +1,274 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1080" viewBox="0 0 1800 1080" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="How the shop becomes stateless, and what each piece costs">
+<title>How the shop becomes stateless, and what each piece costs</title>
+<rect x="0" y="0" width="1800" height="1080" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">How the shop becomes stateless, and what each piece costs</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Worked examples on a virtual clock: every number below comes from the lesson's golden files.</text>
+<rect x="20" y="130" width="1150" height="510" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Stateful to stateless, one step at a time (4 instances, round robin; steps.json)</text>
+<text x="390.5" y="193" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">logged out /8</text>
+<text x="491.5" y="193" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">items /8</text>
+<text x="592.5" y="193" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">bot /100</text>
+<text x="693.5" y="193" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">upload fail /4</text>
+<text x="794.5" y="193" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">cron /10</text>
+<text x="895.5" y="193" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">notify /16</text>
+<text x="996.5" y="193" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stale price /4</text>
+<text x="1097.5" y="193" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">old config /4</text>
+<text x="40" y="232" font-size="14" fill="#1f2937" xml:space="preserve">0. everything in the process, stateful</text>
+<rect x="344" y="210" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="390.5" y="232" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="445" y="210" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="491.5" y="232" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="546" y="210" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="592.5" y="232" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">80</text>
+<rect x="647" y="210" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="693.5" y="232" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="748" y="210" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="794.5" y="232" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">40</text>
+<rect x="849" y="210" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="895.5" y="232" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="950" y="210" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="996.5" y="232" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="1051" y="210" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1097.5" y="232" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<text x="40" y="276" font-size="14" fill="#1f2937" xml:space="preserve">1. sessions in the session store</text>
+<rect x="344" y="254" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="390.5" y="276" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="445" y="254" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="491.5" y="276" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="546" y="254" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="592.5" y="276" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">80</text>
+<rect x="647" y="254" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="693.5" y="276" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="748" y="254" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="794.5" y="276" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">40</text>
+<rect x="849" y="254" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="895.5" y="276" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="950" y="254" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="996.5" y="276" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="1051" y="254" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1097.5" y="276" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<text x="40" y="320" font-size="14" fill="#1f2937" xml:space="preserve">2. + cart in the store</text>
+<rect x="344" y="298" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="390.5" y="320" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="445" y="298" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="491.5" y="320" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">8</text>
+<rect x="546" y="298" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="592.5" y="320" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">80</text>
+<rect x="647" y="298" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="693.5" y="320" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="748" y="298" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="794.5" y="320" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">40</text>
+<rect x="849" y="298" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="895.5" y="320" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="950" y="298" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="996.5" y="320" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="1051" y="298" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1097.5" y="320" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<text x="40" y="364" font-size="14" fill="#1f2937" xml:space="preserve">3. + shared rate limiter</text>
+<rect x="344" y="342" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="390.5" y="364" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="445" y="342" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="491.5" y="364" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">8</text>
+<rect x="546" y="342" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="592.5" y="364" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">20</text>
+<rect x="647" y="342" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="693.5" y="364" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="748" y="342" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="794.5" y="364" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">40</text>
+<rect x="849" y="342" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="895.5" y="364" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="950" y="342" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="996.5" y="364" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="1051" y="342" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1097.5" y="364" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<text x="40" y="408" font-size="14" fill="#1f2937" xml:space="preserve">4. + uploads in object storage</text>
+<rect x="344" y="386" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="390.5" y="408" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="445" y="386" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="491.5" y="408" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">8</text>
+<rect x="546" y="386" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="592.5" y="408" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">20</text>
+<rect x="647" y="386" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="693.5" y="408" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="748" y="386" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="794.5" y="408" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">40</text>
+<rect x="849" y="386" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="895.5" y="408" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="950" y="386" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="996.5" y="408" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="1051" y="386" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1097.5" y="408" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<text x="40" y="452" font-size="14" fill="#1f2937" xml:space="preserve">5. + leader-elected cron (lease)</text>
+<rect x="344" y="430" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="390.5" y="452" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="445" y="430" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="491.5" y="452" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">8</text>
+<rect x="546" y="430" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="592.5" y="452" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">20</text>
+<rect x="647" y="430" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="693.5" y="452" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="748" y="430" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="794.5" y="452" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">10</text>
+<rect x="849" y="430" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="895.5" y="452" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="950" y="430" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="996.5" y="452" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="1051" y="430" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1097.5" y="452" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<text x="40" y="496" font-size="14" fill="#1f2937" xml:space="preserve">6. + pub/sub fan-out</text>
+<rect x="344" y="474" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="390.5" y="496" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="445" y="474" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="491.5" y="496" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">8</text>
+<rect x="546" y="474" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="592.5" y="496" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">20</text>
+<rect x="647" y="474" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="693.5" y="496" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="748" y="474" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="794.5" y="496" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">10</text>
+<rect x="849" y="474" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="895.5" y="496" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">16</text>
+<rect x="950" y="474" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="996.5" y="496" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="1051" y="474" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1097.5" y="496" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<text x="40" y="540" font-size="14" fill="#1f2937" xml:space="preserve">7. + cache invalidation by pub/sub</text>
+<rect x="344" y="518" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="390.5" y="540" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="445" y="518" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="491.5" y="540" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">8</text>
+<rect x="546" y="518" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="592.5" y="540" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">20</text>
+<rect x="647" y="518" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="693.5" y="540" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="748" y="518" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="794.5" y="540" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">10</text>
+<rect x="849" y="518" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="895.5" y="540" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">16</text>
+<rect x="950" y="518" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="996.5" y="540" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="1051" y="518" width="93" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1097.5" y="540" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<text x="40" y="584" font-size="14" fill="#1f2937" xml:space="preserve">8. + external config</text>
+<rect x="344" y="562" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="390.5" y="584" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="445" y="562" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="491.5" y="584" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">8</text>
+<rect x="546" y="562" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="592.5" y="584" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">20</text>
+<rect x="647" y="562" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="693.5" y="584" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="748" y="562" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="794.5" y="584" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">10</text>
+<rect x="849" y="562" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="895.5" y="584" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">16</text>
+<rect x="950" y="562" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="996.5" y="584" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="1051" y="562" width="93" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1097.5" y="584" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0</text>
+<text x="40" y="623" font-size="14" fill="#4b5563" xml:space="preserve">Each row keeps the changes above it. Zombie leader paused past its lease: tick 2 ran 2 times without fencing, 1 with it.</text>
+<rect x="1190" y="130" width="590" height="510" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="1208" y="158" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">2. Session store or signed token (sessions.json)</text>
+<text x="1210" y="189" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Added latency of GET /cart (store hop p50 / p99)</text>
+<text x="1210" y="221" font-size="14" fill="#1f2937" xml:space="preserve">in memory</text>
+<rect x="1310" y="205" width="3" height="22" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1321" y="220.5" font-size="13" fill="#4b5563" xml:space="preserve">0 hops, 0 / 0 ms</text>
+<text x="1210" y="253" font-size="14" fill="#1f2937" xml:space="preserve">store</text>
+<rect x="1310" y="237" width="230" height="22" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1548" y="252.5" font-size="13" fill="#4b5563" xml:space="preserve">2 hops, 0.76 / 7.97 ms</text>
+<text x="1210" y="285" font-size="14" fill="#1f2937" xml:space="preserve">token</text>
+<rect x="1310" y="269" width="87.7" height="22" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1405.7" y="284.5" font-size="13" fill="#4b5563" xml:space="preserve">1 hop, 0.36 / 3.04 ms</text>
+<text x="1210" y="321" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Cookie bytes on every request</text>
+<text x="1210" y="353" font-size="14" fill="#1f2937" xml:space="preserve">0 items</text>
+<rect x="1310" y="337" width="24.4" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1342.4" y="352.5" font-size="13" fill="#4b5563" xml:space="preserve">267 B (id 30 B)</text>
+<text x="1210" y="385" font-size="14" fill="#1f2937" xml:space="preserve">10 items</text>
+<rect x="1310" y="369" width="76.6" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1394.6" y="384.5" font-size="13" fill="#4b5563" xml:space="preserve">839 B (id 30 B)</text>
+<text x="1210" y="417" font-size="14" fill="#1f2937" xml:space="preserve">40 items</text>
+<rect x="1310" y="401" width="230" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1548" y="416.5" font-size="13" fill="#4b5563" xml:space="preserve">2,519 B (id 30 B)</text>
+<text x="1210" y="453" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Key rotation at 10 min</text>
+<text x="1210" y="478" font-size="14" fill="#4b5563" xml:space="preserve">old key retired at 15 min: 59 of 241 logged out</text>
+<text x="1210" y="500" font-size="14" fill="#4b5563" xml:space="preserve">retired one lifetime later: 0</text>
+<text x="1210" y="531" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Logout, then replay the token</text>
+<text x="1210" y="556" font-size="14" fill="#4b5563" xml:space="preserve">deny list none: 4/4 right after, 30/32 later</text>
+<text x="1210" y="578" font-size="14" fill="#4b5563" xml:space="preserve">deny list store: 0/4 right after, 0/32 later</text>
+<text x="1210" y="600" font-size="14" fill="#4b5563" xml:space="preserve">deny list pushed: 3/4 right after, 0/32 later</text>
+<rect x="20" y="660" width="870" height="330" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="688" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">3. Read-your-writes on a lagging replica (consistency.json)</text>
+<text x="40" y="719" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">add an item, read the cart 2 ms later on another instance</text>
+<text x="40" y="757" font-size="15" fill="#1f2937" xml:space="preserve">replica</text>
+<rect x="200" y="739" width="140.7" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="348.7" y="756.5" font-size="14" fill="#4b5563" xml:space="preserve">40.2% stale</text>
+<rect x="560" y="739" width="3" height="26" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="571" y="756.5" font-size="14" fill="#4b5563" xml:space="preserve">0% primary</text>
+<text x="40" y="799" font-size="15" fill="#1f2937" xml:space="preserve">replica-ryw</text>
+<rect x="200" y="781" width="3" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="211" y="798.5" font-size="14" fill="#4b5563" xml:space="preserve">0% stale</text>
+<rect x="560" y="781" width="76.4" height="26" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="644.4" y="798.5" font-size="14" fill="#4b5563" xml:space="preserve">40.2% primary</text>
+<text x="40" y="841" font-size="15" fill="#1f2937" xml:space="preserve">primary</text>
+<rect x="200" y="823" width="3" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="211" y="840.5" font-size="14" fill="#4b5563" xml:space="preserve">0% stale</text>
+<rect x="560" y="823" width="190" height="26" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="758" y="840.5" font-size="14" fill="#4b5563" xml:space="preserve">100% primary</text>
+<text x="40" y="884" font-size="14" fill="#4b5563" xml:space="preserve">The client sends the cart version it last wrote (X-Cart-Version or the cv cookie); a replica that has not reached it is</text>
+<text x="40" y="904" font-size="14" fill="#4b5563" xml:space="preserve">skipped for the primary, so only fresh writers pay the primary read.</text>
+<text x="40" y="930" font-size="14" fill="#4b5563" xml:space="preserve">Failover with 100 ms of lag at 1,000 writes/s: 198 writes lost, 99 of 1,000 acknowledged items gone (async</text>
+<text x="40" y="950" font-size="14" fill="#4b5563" xml:space="preserve">replication).</text>
+<rect x="910" y="660" width="870" height="330" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="928" y="688" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">4. One instance leaves a fleet of 4 under load (shutdown.json)</text>
+<rect x="930" y="705" width="78.6" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="969.3" y="724.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">SIGTERM</text>
+<polyline points="1010.6,720 1022.6,720" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1032.6,720 1018,726.5 1018,713.5" fill="#646e7d"/>
+<rect x="1034.6" y="705" width="109.7" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1089.4" y="724.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">ready = false</text>
+<polyline points="1146.3,720 1158.3,720" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1168.3,720 1153.7,726.5 1153.7,713.5" fill="#646e7d"/>
+<rect x="1170.3" y="705" width="104.2" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1222.4" y="724.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">balancer out</text>
+<polyline points="1276.5,720 1288.5,720" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1298.5,720 1283.9,726.5 1283.9,713.5" fill="#646e7d"/>
+<rect x="1300.5" y="705" width="108.9" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1355" y="724.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">close listener</text>
+<polyline points="1411.5,720 1423.5,720" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1433.5,720 1418.9,726.5 1418.9,713.5" fill="#646e7d"/>
+<rect x="1435.5" y="705" width="52" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1461.5" y="724.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">drain</text>
+<polyline points="1489.5,720 1501.5,720" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1511.5,720 1496.8,726.5 1496.8,713.5" fill="#646e7d"/>
+<rect x="1513.5" y="705" width="55.4" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1541.1" y="724.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">exit 0</text>
+<text x="930" y="775" font-size="15" fill="#1f2937" xml:space="preserve">hard</text>
+<rect x="1110" y="757" width="330" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1448" y="774.5" font-size="14" fill="#4b5563" xml:space="preserve">330 refused, 1 cut, exit after 0 s</text>
+<text x="930" y="817" font-size="15" fill="#1f2937" xml:space="preserve">close-first</text>
+<rect x="1110" y="799" width="329" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1447" y="816.5" font-size="14" fill="#4b5563" xml:space="preserve">330 refused, 0 cut, exit after 0.09 s</text>
+<text x="930" y="859" font-size="15" fill="#1f2937" xml:space="preserve">graceful 1 s</text>
+<rect x="1110" y="841" width="229.3" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1347.3" y="858.5" font-size="14" fill="#4b5563" xml:space="preserve">230 refused, 0 cut, exit after 1.11 s</text>
+<text x="930" y="901" font-size="15" fill="#1f2937" xml:space="preserve">graceful 5 s</text>
+<rect x="1110" y="883" width="3" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1121" y="900.5" font-size="14" fill="#4b5563" xml:space="preserve">0 refused, 0 cut, exit after 5 s</text>
+<text x="930" y="944" font-size="14" fill="#4b5563" xml:space="preserve">The balancer takes 3.3 s to notice (2 failed checks, 2 s apart). The pre-stop wait must cover that window, or requests</text>
+<text x="930" y="964" font-size="14" fill="#4b5563" xml:space="preserve">still routed to the instance are refused.</text>
+<rect x="20" y="1016" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1046" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1029" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">correct / fixed</text>
+<rect x="337" y="1029" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="379" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">bug or loss</text>
+<rect x="507.8" y="1029" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="549.8" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">store hop</text>
+<rect x="665" y="1029" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="707" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">token bytes</text>
+<rect x="842.6" y="1029" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="884.6" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">primary reads</text>
+<polyline points="1040.7,1040 1076.7,1040" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1086.7,1040 1072.1,1046.5 1072.1,1033.5" fill="#646e7d"/>
+<text x="1098.7" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">next step</text>
+</svg>

@@ -1,0 +1,158 @@
+{
+  "missing_requests_naive": 199,
+  "open_vs_closed": {
+    "duration_s": 30.0,
+    "rows": [
+      {
+        "closed": {
+          "littles_law_response_ms": 1.6693,
+          "max_in_system": 10,
+          "mean_ms": 1.8033,
+          "p99_ms": 7.9205,
+          "think_ms": 50.0,
+          "throughput_per_s": 503.2,
+          "users": 26
+        },
+        "offered_per_s": 500,
+        "open": {
+          "max_in_system": 15,
+          "mean_ms": 2.0544,
+          "p99_ms": 10.0978,
+          "throughput_per_s": 507.8333
+        }
+      },
+      {
+        "closed": {
+          "littles_law_response_ms": 3.6579,
+          "max_in_system": 23,
+          "mean_ms": 3.5075,
+          "p99_ms": 14.1843,
+          "think_ms": 50.0,
+          "throughput_per_s": 764.1,
+          "users": 41
+        },
+        "offered_per_s": 800,
+        "open": {
+          "max_in_system": 34,
+          "mean_ms": 4.6253,
+          "p99_ms": 20.5746,
+          "throughput_per_s": 796.9667
+        }
+      },
+      {
+        "closed": {
+          "littles_law_response_ms": 4.6513,
+          "max_in_system": 21,
+          "mean_ms": 4.4487,
+          "p99_ms": 16.2512,
+          "think_ms": 50.0,
+          "throughput_per_s": 841.7,
+          "users": 46
+        },
+        "offered_per_s": 900,
+        "open": {
+          "max_in_system": 61,
+          "mean_ms": 9.9903,
+          "p99_ms": 41.4632,
+          "throughput_per_s": 902.5
+        }
+      },
+      {
+        "closed": {
+          "littles_law_response_ms": 5.164,
+          "max_in_system": 23,
+          "mean_ms": 5.0874,
+          "p99_ms": 18.5662,
+          "think_ms": 50.0,
+          "throughput_per_s": 870.1333,
+          "users": 48
+        },
+        "offered_per_s": 950,
+        "open": {
+          "max_in_system": 110,
+          "mean_ms": 21.4596,
+          "p99_ms": 90.9359,
+          "throughput_per_s": 954.8
+        }
+      },
+      {
+        "closed": {
+          "littles_law_response_ms": 8.4958,
+          "max_in_system": 29,
+          "mean_ms": 8.5684,
+          "p99_ms": 24.59,
+          "think_ms": 50.0,
+          "throughput_per_s": 957.3333,
+          "users": 56
+        },
+        "offered_per_s": 1100,
+        "open": {
+          "max_in_system": 2982,
+          "mean_ms": 1617.0889,
+          "p99_ms": 2925.038,
+          "throughput_per_s": 1100.0333
+        }
+      }
+    ],
+    "server": "one worker, exponential service, mean 1 ms (1,000/s at 100%)"
+  },
+  "server": {
+    "duration_s": 100.0,
+    "rate_per_s": 100.0,
+    "service": "1 ms + Exp(0.8 ms)",
+    "stall": "2,000 ms at t = 50 s",
+    "workers": 1
+  },
+  "stall": [
+    {
+      "count": 9801,
+      "max_ms": 2001.8369,
+      "mean_ms": 2.0223,
+      "name": "closed loop, waits then continues, measured from send",
+      "p50_ms": 1.5587,
+      "p95_ms": 3.4647,
+      "p99.9_ms": 6.6542,
+      "p99_ms": 4.8288
+    },
+    {
+      "count": 10000,
+      "max_ms": 2001.837,
+      "mean_ms": 21.9186,
+      "name": "same samples, record_corrected(expected interval 10 ms)",
+      "p50_ms": 1.5755,
+      "p95_ms": 3.8555,
+      "p99.9_ms": 1908.7355,
+      "p99_ms": 1003.5195
+    },
+    {
+      "count": 10000,
+      "max_ms": 2001.8369,
+      "mean_ms": 2.0195,
+      "name": "closed loop keeping its schedule, measured from send",
+      "p50_ms": 1.5588,
+      "p95_ms": 3.4665,
+      "p99.9_ms": 6.6542,
+      "p99_ms": 4.8463
+    },
+    {
+      "count": 10000,
+      "max_ms": 2001.8369,
+      "mean_ms": 26.3869,
+      "name": "closed loop keeping its schedule, measured from intended start",
+      "p50_ms": 1.579,
+      "p95_ms": 3.9641,
+      "p99.9_ms": 1920.8021,
+      "p99_ms": 1185.4799
+    },
+    {
+      "count": 9999,
+      "max_ms": 2001.0332,
+      "mean_ms": 26.3702,
+      "name": "open loop (a request every 10 ms regardless)",
+      "p50_ms": 1.579,
+      "p95_ms": 3.9643,
+      "p99.9_ms": 1927.6157,
+      "p99_ms": 1193.3044
+    }
+  ]
+}

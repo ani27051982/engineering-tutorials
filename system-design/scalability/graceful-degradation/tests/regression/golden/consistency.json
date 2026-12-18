@@ -1,0 +1,239 @@
+{
+  "stalePriceAtCheckout" : [ {
+    "case" : "price rises 1999 -> 2499 during a price-service outage",
+    "withRevalidation" : {
+      "steps" : [ {
+        "atS" : 120,
+        "step" : "page shows 1999, X-Degraded price=stale-119s"
+      }, {
+        "atS" : 130,
+        "chargedMinor" : 0,
+        "result" : "PRICE_UNAVAILABLE",
+        "step" : "checkout with shown price 1999"
+      }, {
+        "atS" : 210,
+        "livePriceMinor" : 2499,
+        "result" : "PRICE_CHANGED",
+        "step" : "price service back; checkout with shown price 1999"
+      }, {
+        "atS" : 210,
+        "chargedMinor" : 2499,
+        "result" : "CHARGED",
+        "step" : "customer confirms 2499"
+      } ],
+      "chargedMinor" : 2499,
+      "livePriceMinor" : 2499,
+      "errorMinor" : 0
+    },
+    "withoutRevalidation (the bug)" : {
+      "steps" : [ {
+        "atS" : 120,
+        "step" : "page shows 1999, X-Degraded price=stale-119s"
+      }, {
+        "atS" : 130,
+        "chargedMinor" : 1999,
+        "result" : "CHARGED",
+        "step" : "checkout with shown price 1999"
+      } ],
+      "chargedMinor" : 1999,
+      "livePriceMinor" : 2499,
+      "errorMinor" : -500
+    }
+  }, {
+    "case" : "price drops 1999 -> 1499 during a price-service outage",
+    "withRevalidation" : {
+      "steps" : [ {
+        "atS" : 120,
+        "step" : "page shows 1999, X-Degraded price=stale-119s"
+      }, {
+        "atS" : 130,
+        "chargedMinor" : 0,
+        "result" : "PRICE_UNAVAILABLE",
+        "step" : "checkout with shown price 1999"
+      }, {
+        "atS" : 210,
+        "livePriceMinor" : 1499,
+        "result" : "PRICE_CHANGED",
+        "step" : "price service back; checkout with shown price 1999"
+      }, {
+        "atS" : 210,
+        "chargedMinor" : 1499,
+        "result" : "CHARGED",
+        "step" : "customer confirms 1499"
+      } ],
+      "chargedMinor" : 1499,
+      "livePriceMinor" : 1499,
+      "errorMinor" : 0
+    },
+    "withoutRevalidation (the bug)" : {
+      "steps" : [ {
+        "atS" : 120,
+        "step" : "page shows 1999, X-Degraded price=stale-119s"
+      }, {
+        "atS" : 130,
+        "chargedMinor" : 1999,
+        "result" : "CHARGED",
+        "step" : "checkout with shown price 1999"
+      } ],
+      "chargedMinor" : 1999,
+      "livePriceMinor" : 1499,
+      "errorMinor" : 500
+    }
+  } ],
+  "staleBoundPriceS" : 600,
+  "stalenessBound" : [ {
+    "atS" : 300,
+    "boundEnforced" : {
+      "source" : "stale",
+      "reason" : "error",
+      "ageS" : 299,
+      "buyable" : true
+    },
+    "timestampRewrittenOnFallback (the bug)" : {
+      "source" : "stale",
+      "reason" : "error",
+      "ageS" : 299,
+      "buyable" : true
+    }
+  }, {
+    "atS" : 540,
+    "boundEnforced" : {
+      "source" : "stale",
+      "reason" : "error",
+      "ageS" : 539,
+      "buyable" : true
+    },
+    "timestampRewrittenOnFallback (the bug)" : {
+      "source" : "stale",
+      "reason" : "error",
+      "ageS" : 239,
+      "buyable" : true
+    }
+  }, {
+    "atS" : 660,
+    "boundEnforced" : {
+      "source" : "missing",
+      "reason" : "error",
+      "buyable" : false
+    },
+    "timestampRewrittenOnFallback (the bug)" : {
+      "source" : "stale",
+      "reason" : "error",
+      "ageS" : 119,
+      "buyable" : true
+    }
+  }, {
+    "atS" : 900,
+    "boundEnforced" : {
+      "source" : "missing",
+      "reason" : "error",
+      "buyable" : false
+    },
+    "timestampRewrittenOnFallback (the bug)" : {
+      "source" : "stale",
+      "reason" : "error",
+      "ageS" : 239,
+      "buyable" : true
+    }
+  }, {
+    "atS" : 1200,
+    "boundEnforced" : {
+      "source" : "missing",
+      "reason" : "error",
+      "buyable" : false
+    },
+    "timestampRewrittenOnFallback (the bug)" : {
+      "source" : "stale",
+      "reason" : "error",
+      "ageS" : 299,
+      "buyable" : true
+    }
+  }, {
+    "atS" : 1500,
+    "boundEnforced" : {
+      "source" : "missing",
+      "reason" : "error",
+      "buyable" : false
+    },
+    "timestampRewrittenOnFallback (the bug)" : {
+      "source" : "stale",
+      "reason" : "error",
+      "ageS" : 300,
+      "buyable" : true
+    }
+  } ],
+  "oversellWorkload" : "one SKU, 40 units, 10 page views/s, 10% of orderable views buy one, 120 s; below the threshold the page says \"few left, confirmed at checkout\" and that order checks live stock",
+  "oversellRisk" : [ {
+    "cacheRefreshS" : 5,
+    "safeThreshold" : 1,
+    "inStockShownWhenSoldOut" : 7,
+    "soldWithoutRecheck" : 41,
+    "oversoldWithoutRecheck" : 1,
+    "refusedAtCheckoutWithRecheck" : 1,
+    "oversoldWithRecheck" : 0
+  }, {
+    "cacheRefreshS" : 5,
+    "safeThreshold" : 10,
+    "inStockShownWhenSoldOut" : 0,
+    "soldWithoutRecheck" : 40,
+    "oversoldWithoutRecheck" : 0,
+    "refusedAtCheckoutWithRecheck" : 1,
+    "oversoldWithRecheck" : 0
+  }, {
+    "cacheRefreshS" : 5,
+    "safeThreshold" : 25,
+    "inStockShownWhenSoldOut" : 0,
+    "soldWithoutRecheck" : 40,
+    "oversoldWithoutRecheck" : 0,
+    "refusedAtCheckoutWithRecheck" : 1,
+    "oversoldWithRecheck" : 0
+  }, {
+    "cacheRefreshS" : 30,
+    "safeThreshold" : 1,
+    "inStockShownWhenSoldOut" : 216,
+    "soldWithoutRecheck" : 63,
+    "oversoldWithoutRecheck" : 23,
+    "refusedAtCheckoutWithRecheck" : 23,
+    "oversoldWithRecheck" : 0
+  }, {
+    "cacheRefreshS" : 30,
+    "safeThreshold" : 10,
+    "inStockShownWhenSoldOut" : 216,
+    "soldWithoutRecheck" : 63,
+    "oversoldWithoutRecheck" : 23,
+    "refusedAtCheckoutWithRecheck" : 23,
+    "oversoldWithRecheck" : 0
+  }, {
+    "cacheRefreshS" : 30,
+    "safeThreshold" : 25,
+    "inStockShownWhenSoldOut" : 0,
+    "soldWithoutRecheck" : 40,
+    "oversoldWithoutRecheck" : 0,
+    "refusedAtCheckoutWithRecheck" : 23,
+    "oversoldWithRecheck" : 0
+  }, {
+    "cacheRefreshS" : 120,
+    "safeThreshold" : 1,
+    "inStockShownWhenSoldOut" : 851,
+    "soldWithoutRecheck" : 128,
+    "oversoldWithoutRecheck" : 88,
+    "refusedAtCheckoutWithRecheck" : 88,
+    "oversoldWithRecheck" : 0
+  }, {
+    "cacheRefreshS" : 120,
+    "safeThreshold" : 10,
+    "inStockShownWhenSoldOut" : 851,
+    "soldWithoutRecheck" : 128,
+    "oversoldWithoutRecheck" : 88,
+    "refusedAtCheckoutWithRecheck" : 88,
+    "oversoldWithRecheck" : 0
+  }, {
+    "cacheRefreshS" : 120,
+    "safeThreshold" : 25,
+    "inStockShownWhenSoldOut" : 851,
+    "soldWithoutRecheck" : 128,
+    "oversoldWithoutRecheck" : 88,
+    "refusedAtCheckoutWithRecheck" : 88,
+    "oversoldWithRecheck" : 0
+  } ]
+}

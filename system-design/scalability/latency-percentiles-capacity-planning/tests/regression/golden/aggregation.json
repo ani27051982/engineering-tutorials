@@ -1,0 +1,330 @@
+{
+  "clocks": {
+    "host B 25 s ahead": [
+      {
+        "count": 9500,
+        "p99_ms": 913.4075,
+        "samples_above_500_ms": 1000,
+        "window": "0-60 s"
+      },
+      {
+        "count": 12000,
+        "p99_ms": 905.2155,
+        "samples_above_500_ms": 1000,
+        "window": "60-120 s"
+      }
+    ],
+    "host clocks in sync": [
+      {
+        "count": 12000,
+        "p99_ms": 946.1755,
+        "samples_above_500_ms": 2000,
+        "window": "0-60 s"
+      },
+      {
+        "count": 12000,
+        "p99_ms": 44.7995,
+        "samples_above_500_ms": 0,
+        "window": "60-120 s"
+      }
+    ],
+    "service_check": {
+      "max_future_skew_ms": 5000.0,
+      "timestamp_25s_ahead": "future",
+      "timestamp_4s_ahead": "ok"
+    }
+  },
+  "hosts": [
+    {
+      "average_of_host_p99_ms": 225.4715,
+      "case": "slow host carries 10% of requests",
+      "exact_pooled_p99_ms": 502.587,
+      "host_p99_ms": {
+        "web-1": 45.3115,
+        "web-2": 45.3115,
+        "web-3": 45.3115,
+        "web-4-slow": 765.9515
+      },
+      "max_of_host_p99_ms": 765.9515,
+      "merged_histogram_p99_ms": 501.7595,
+      "requests_per_host": {
+        "web-1": 30000,
+        "web-2": 30000,
+        "web-3": 30000,
+        "web-4-slow": 10000
+      },
+      "share_of_requests_on_slow_host": 0.1
+    },
+    {
+      "average_of_host_p99_ms": 204.7355,
+      "case": "slow host carries 0.2% of requests",
+      "exact_pooled_p99_ms": 46.429,
+      "host_p99_ms": {
+        "web-1": 45.3115,
+        "web-2": 44.7995,
+        "web-3": 44.7995,
+        "web-4-slow": 684.0315
+      },
+      "max_of_host_p99_ms": 684.0315,
+      "merged_histogram_p99_ms": 46.3355,
+      "requests_per_host": {
+        "web-1": 30000,
+        "web-2": 30000,
+        "web-3": 30000,
+        "web-4-slow": 200
+      },
+      "share_of_requests_on_slow_host": 0.0022
+    }
+  ],
+  "shards": {
+    "after": {
+      "average_of_shard_p99_ms": 10.0635,
+      "global_p50_ms": 1.7675,
+      "global_p99_ms": 10.1755,
+      "hottest_shard": 4,
+      "hottest_share_of_requests": 0.1454,
+      "hottest_share_of_slowest_1_percent": 0.2013,
+      "shards": [
+        {
+          "p50_ms": 1.6395,
+          "p99_ms": 10.0475,
+          "requests": 11498,
+          "shard": 0,
+          "share_of_global_slowest_1_percent": 0.1055,
+          "utilisation": 0.5519
+        },
+        {
+          "p50_ms": 1.6235,
+          "p99_ms": 9.4075,
+          "requests": 11573,
+          "shard": 1,
+          "share_of_global_slowest_1_percent": 0.0844,
+          "utilisation": 0.5555
+        },
+        {
+          "p50_ms": 1.7355,
+          "p99_ms": 9.7915,
+          "requests": 12419,
+          "shard": 2,
+          "share_of_global_slowest_1_percent": 0.0997,
+          "utilisation": 0.5961
+        },
+        {
+          "p50_ms": 1.6715,
+          "p99_ms": 9.6635,
+          "requests": 11390,
+          "shard": 3,
+          "share_of_global_slowest_1_percent": 0.0853,
+          "utilisation": 0.5467
+        },
+        {
+          "p50_ms": 2.0635,
+          "p99_ms": 10.9435,
+          "requests": 14535,
+          "shard": 4,
+          "share_of_global_slowest_1_percent": 0.2013,
+          "utilisation": 0.6977
+        },
+        {
+          "p50_ms": 1.6075,
+          "p99_ms": 9.5355,
+          "requests": 11509,
+          "shard": 5,
+          "share_of_global_slowest_1_percent": 0.0757,
+          "utilisation": 0.5524
+        },
+        {
+          "p50_ms": 2.0235,
+          "p99_ms": 11.1995,
+          "requests": 14498,
+          "shard": 6,
+          "share_of_global_slowest_1_percent": 0.2359,
+          "utilisation": 0.6959
+        },
+        {
+          "p50_ms": 1.7675,
+          "p99_ms": 9.9195,
+          "requests": 12578,
+          "shard": 7,
+          "share_of_global_slowest_1_percent": 0.1122,
+          "utilisation": 0.6038
+        }
+      ]
+    },
+    "before": {
+      "average_of_shard_p99_ms": 12.5995,
+      "global_p50_ms": 2.1275,
+      "global_p99_ms": 20.0955,
+      "hottest_shard": 4,
+      "hottest_share_of_requests": 0.192,
+      "hottest_share_of_slowest_1_percent": 0.9932,
+      "shards": [
+        {
+          "p50_ms": 1.6395,
+          "p99_ms": 10.0475,
+          "requests": 11498,
+          "shard": 0,
+          "share_of_global_slowest_1_percent": 0.001,
+          "utilisation": 0.5519
+        },
+        {
+          "p50_ms": 1.5115,
+          "p99_ms": 9.4075,
+          "requests": 9965,
+          "shard": 1,
+          "share_of_global_slowest_1_percent": 0.001,
+          "utilisation": 0.4783
+        },
+        {
+          "p50_ms": 1.7355,
+          "p99_ms": 9.9195,
+          "requests": 12419,
+          "shard": 2,
+          "share_of_global_slowest_1_percent": 0.0,
+          "utilisation": 0.5961
+        },
+        {
+          "p50_ms": 1.4955,
+          "p99_ms": 9.6635,
+          "requests": 8441,
+          "shard": 3,
+          "share_of_global_slowest_1_percent": 0.0,
+          "utilisation": 0.4052
+        },
+        {
+          "p50_ms": 5.4715,
+          "p99_ms": 30.0795,
+          "requests": 19201,
+          "shard": 4,
+          "share_of_global_slowest_1_percent": 0.9932,
+          "utilisation": 0.9217
+        },
+        {
+          "p50_ms": 1.5275,
+          "p99_ms": 8.8955,
+          "requests": 9792,
+          "shard": 5,
+          "share_of_global_slowest_1_percent": 0.001,
+          "utilisation": 0.47
+        },
+        {
+          "p50_ms": 2.4795,
+          "p99_ms": 12.7355,
+          "requests": 16106,
+          "shard": 6,
+          "share_of_global_slowest_1_percent": 0.0039,
+          "utilisation": 0.7731
+        },
+        {
+          "p50_ms": 1.7515,
+          "p99_ms": 10.0475,
+          "requests": 12578,
+          "shard": 7,
+          "share_of_global_slowest_1_percent": 0.0,
+          "utilisation": 0.6038
+        }
+      ]
+    },
+    "largest_tenant_per_s": 1335.8022,
+    "rebalance": {
+      "moved_share_of_load": 0.0627,
+      "moved_share_of_tenants": 0.0625,
+      "moves": [
+        {
+          "from": 4,
+          "key": "tenant-005",
+          "load": 266.3214,
+          "to": 3
+        },
+        {
+          "from": 4,
+          "key": "tenant-055",
+          "load": 35.6757,
+          "to": 5
+        },
+        {
+          "from": 6,
+          "key": "tenant-010",
+          "load": 154.3436,
+          "to": 1
+        },
+        {
+          "from": 4,
+          "key": "tenant-076",
+          "load": 26.7855,
+          "to": 5
+        },
+        {
+          "from": 4,
+          "key": "tenant-078",
+          "load": 26.1745,
+          "to": 5
+        },
+        {
+          "from": 4,
+          "key": "tenant-094",
+          "load": 22.1713,
+          "to": 5
+        },
+        {
+          "from": 4,
+          "key": "tenant-105",
+          "load": 20.0894,
+          "to": 5
+        },
+        {
+          "from": 4,
+          "key": "tenant-117",
+          "load": 18.241,
+          "to": 5
+        },
+        {
+          "from": 4,
+          "key": "tenant-128",
+          "load": 16.8349,
+          "to": 3
+        },
+        {
+          "from": 4,
+          "key": "tenant-139",
+          "load": 15.6396,
+          "to": 5
+        }
+      ],
+      "target_utilisation": 0.7,
+      "too_big_to_move": []
+    },
+    "service_ms": 2.0,
+    "shard_capacity_per_s": 2000.0,
+    "shards": 8,
+    "tenants": 160,
+    "total_rate_per_s": 9600.0,
+    "workers_per_shard": 4,
+    "zipf_s": 0.9
+  },
+  "windows": {
+    "count_last_60s": 2500,
+    "count_since_start": 195000,
+    "counter_reset": {
+      "buckets_that_went_down": 259,
+      "delta_count_after_reset_handling": 9000,
+      "reset_detected": true,
+      "restart_at_min": 62,
+      "samples_lost_between_last_scrape_and_restart": 6000
+    },
+    "delta_of_cumulative_snapshots": {
+      "count": 15000,
+      "from_min": 60,
+      "p99_ms": 765.9515,
+      "reset_detected": false,
+      "to_min": 65
+    },
+    "normal_minutes": 60,
+    "p99_last_300s_ms": 765.9515,
+    "p99_last_60s_ms": 790.5275,
+    "p99_since_start_ms": 52.4795,
+    "regression": "10% of requests take about 600 ms",
+    "regression_minutes": 5,
+    "requests_per_s": 50
+  }
+}

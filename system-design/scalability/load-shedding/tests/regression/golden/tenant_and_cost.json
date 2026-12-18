@@ -1,0 +1,125 @@
+{
+  "cost": {
+    "results": [
+      {
+        "name": "same limit for every request",
+        "load": 2,
+        "requests": 29941,
+        "goodput_rps": 995.87,
+        "success_pct": 49.89,
+        "critical_success_pct": 48.03,
+        "class_success_pct": {
+          "background": 50.01,
+          "critical": 48.03,
+          "normal": 50.12
+        },
+        "p50_ms": 120.62,
+        "p95_ms": 264.05,
+        "p99_ms": 293.73,
+        "wasted_work_pct": 0,
+        "attempt_rps": 4855.53,
+        "retry_pct": 58.89,
+        "throttled_pct": 0,
+        "shed_pct": 79.49,
+        "shed_by_reason": {
+          "concurrency_limit": 57895
+        },
+        "work_goodput_units_per_s": 1610.2
+      },
+      {
+        "name": "+ shed expensive first",
+        "load": 2,
+        "requests": 29941,
+        "goodput_rps": 1446.67,
+        "success_pct": 72.48,
+        "critical_success_pct": 80.31,
+        "class_success_pct": {
+          "background": 80.35,
+          "critical": 80.31,
+          "normal": 69.18
+        },
+        "p50_ms": 66.85,
+        "p95_ms": 226.84,
+        "p99_ms": 255.45,
+        "wasted_work_pct": 0,
+        "attempt_rps": 4048,
+        "retry_pct": 50.69,
+        "throttled_pct": 0,
+        "shed_pct": 64.26,
+        "shed_by_reason": {
+          "concurrency_limit": 29908,
+          "expensive": 9112
+        },
+        "work_goodput_units_per_s": 1607.07
+      }
+    ],
+    "workload": "2,000 req/s on one node (2x); search is 10% of requests but 6 of every 16 units of work; queue 64; requests with cost \u003e= 5 refused once 25% of capacity is held"
+  },
+  "tenants": {
+    "results": [
+      {
+        "name": "max in-flight only",
+        "load": 2,
+        "requests": 30285,
+        "goodput_rps": 1015.8,
+        "success_pct": 50.31,
+        "critical_success_pct": 50.64,
+        "class_success_pct": {
+          "background": 50.15,
+          "critical": 50.64,
+          "normal": 50.31
+        },
+        "tenant_success_pct": {
+          "big": 50.1,
+          "small-1": 50.16,
+          "small-2": 51,
+          "small-3": 51.67
+        },
+        "p50_ms": 117.54,
+        "p95_ms": 261,
+        "p99_ms": 295.7,
+        "wasted_work_pct": 0,
+        "attempt_rps": 4884.07,
+        "retry_pct": 58.66,
+        "throttled_pct": 0,
+        "shed_pct": 79.2,
+        "shed_by_reason": {
+          "concurrency_limit": 58024
+        },
+        "work_goodput_units_per_s": 1617.2
+      },
+      {
+        "name": "+ per-tenant fair share",
+        "load": 2,
+        "requests": 30285,
+        "goodput_rps": 1005.67,
+        "success_pct": 49.81,
+        "critical_success_pct": 49.79,
+        "class_success_pct": {
+          "background": 48.76,
+          "critical": 49.79,
+          "normal": 50.11
+        },
+        "tenant_success_pct": {
+          "big": 33,
+          "small-1": 100,
+          "small-2": 100,
+          "small-3": 100
+        },
+        "p50_ms": 44.25,
+        "p95_ms": 203.47,
+        "p99_ms": 241.8,
+        "wasted_work_pct": 0,
+        "attempt_rps": 4499.13,
+        "retry_pct": 55.12,
+        "throttled_pct": 0,
+        "shed_pct": 77.65,
+        "shed_by_reason": {
+          "tenant_share": 52402
+        },
+        "work_goodput_units_per_s": 1612
+      }
+    ],
+    "workload": "2,000 req/s on one node (2x); tenant big sends 75%, three small tenants 8.3% each; queue 64; fair share with TenantBurst 1.0"
+  }
+}

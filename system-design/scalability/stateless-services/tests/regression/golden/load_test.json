@@ -1,0 +1,505 @@
+{
+  "workload": {
+    "seed": 42,
+    "startMs": 1765000000000,
+    "durationSec": 300,
+    "phases": [
+      {
+        "fromSec": 0,
+        "usersPerSec": 15
+      },
+      {
+        "fromSec": 60,
+        "usersPerSec": 60
+      },
+      {
+        "fromSec": 180,
+        "usersPerSec": 24
+      }
+    ],
+    "scale": [
+      {
+        "atSec": 0,
+        "instances": 2
+      },
+      {
+        "atSec": 55,
+        "instances": 8
+      },
+      {
+        "atSec": 180,
+        "instances": 3
+      }
+    ],
+    "steps": [
+      "login",
+      "browse",
+      "add",
+      "view",
+      "browse",
+      "add",
+      "view",
+      "add",
+      "view",
+      "checkout"
+    ],
+    "thinkMeanMs": 4000,
+    "refreshGapMs": 2,
+    "bot": {
+      "perSec": 20
+    },
+    "rateLimit": {
+      "limit": 20,
+      "windowMs": 10000
+    },
+    "cpu": {
+      "baseMs": 1.5,
+      "meanExtraMs": 1
+    },
+    "storeLatency": {
+      "baseMs": 0.25,
+      "meanExtraMs": 0.15,
+      "tailP": 0.01,
+      "tailMinMs": 2,
+      "tailMaxMs": 12
+    },
+    "objectLatency": {
+      "baseMs": 15,
+      "meanExtraMs": 10,
+      "tailP": 0.01,
+      "tailMinMs": 50,
+      "tailMaxMs": 200
+    },
+    "replicaLag": {
+      "baseMs": 0.5,
+      "meanExtraMs": 1,
+      "tailP": 0.01,
+      "tailMinMs": 20,
+      "tailMaxMs": 100
+    },
+    "paymentMs": 80,
+    "lb": {
+      "hcIntervalMs": 2000,
+      "hcOffsetMs": 1300,
+      "unhealthyThreshold": 2,
+      "preStopMs": 5000,
+      "drainTimeoutMs": 30000,
+      "bootMs": 5000
+    },
+    "shards": 4
+  },
+  "results": [
+    {
+      "config": "stateful, round robin",
+      "users": 10853,
+      "requests": 228286,
+      "errors": 0,
+      "errorPct": 0,
+      "refused": 0,
+      "cut": 0,
+      "loggedOut": 113818,
+      "failedSteps": 54905,
+      "staleViews": 2480,
+      "staleViewPct": 26.13,
+      "checkouts": 2204,
+      "brokenCheckouts": 1569,
+      "itemsAdded": 9372,
+      "itemsLost": 2061,
+      "sessionsDestroyed": 29770,
+      "p50Ms": 2.33,
+      "p95Ms": 5.55,
+      "p99Ms": 9.64,
+      "hopsPerRequest": 0.04,
+      "rywPrimaryPct": 0,
+      "botAllowedPerSec": [
+        3.8,
+        14.4,
+        5.7
+      ],
+      "loadMaxOverMean": 1,
+      "notFinished": 0,
+      "hotKeys": [
+        {
+          "key": "product:sku-1",
+          "sharePct": 0.3,
+          "shard": "s3"
+        },
+        {
+          "key": "product:sku-43",
+          "sharePct": 0.2,
+          "shard": "s0"
+        },
+        {
+          "key": "product:sku-127",
+          "sharePct": 0.2,
+          "shard": "s1"
+        }
+      ]
+    },
+    {
+      "config": "stateful, sticky sessions",
+      "users": 11098,
+      "requests": 112708,
+      "errors": 0,
+      "errorPct": 0,
+      "refused": 0,
+      "cut": 0,
+      "loggedOut": 864,
+      "failedSteps": 0,
+      "staleViews": 753,
+      "staleViewPct": 2.26,
+      "checkouts": 11098,
+      "brokenCheckouts": 624,
+      "itemsAdded": 33294,
+      "itemsLost": 1119,
+      "sessionsDestroyed": 4603,
+      "p50Ms": 2.49,
+      "p95Ms": 6.14,
+      "p99Ms": 9.16,
+      "hopsPerRequest": 0.07,
+      "rywPrimaryPct": 0,
+      "botAllowedPerSec": [
+        1.9,
+        1.9,
+        1.9
+      ],
+      "loadMaxOverMean": 1.18,
+      "notFinished": 0,
+      "hotKeys": [
+        {
+          "key": "product:sku-1",
+          "sharePct": 0.2,
+          "shard": "s3"
+        },
+        {
+          "key": "product:sku-100",
+          "sharePct": 0.2,
+          "shard": "s2"
+        },
+        {
+          "key": "product:sku-102",
+          "sharePct": 0.2,
+          "shard": "s3"
+        }
+      ]
+    },
+    {
+      "config": "stateless, session store",
+      "users": 11012,
+      "requests": 110120,
+      "errors": 0,
+      "errorPct": 0,
+      "refused": 0,
+      "cut": 0,
+      "loggedOut": 0,
+      "failedSteps": 0,
+      "staleViews": 0,
+      "staleViewPct": 0,
+      "checkouts": 11012,
+      "brokenCheckouts": 0,
+      "itemsAdded": 33036,
+      "itemsLost": 0,
+      "sessionsDestroyed": 0,
+      "p50Ms": 3.48,
+      "p95Ms": 6.59,
+      "p99Ms": 12.37,
+      "hopsPerRequest": 2.98,
+      "rywPrimaryPct": 11.1,
+      "botAllowedPerSec": [
+        1.9,
+        1.9,
+        1.9
+      ],
+      "loadMaxOverMean": 1,
+      "notFinished": 0,
+      "hotKeys": [
+        {
+          "key": "channel:cart-events",
+          "sharePct": 9.9,
+          "shard": "s1"
+        },
+        {
+          "key": "rl:bot",
+          "sharePct": 1.8,
+          "shard": "s1"
+        },
+        {
+          "key": "config:shop",
+          "sharePct": 0.1,
+          "shard": "s1"
+        }
+      ]
+    },
+    {
+      "config": "stateless, session store, hard kill",
+      "users": 10946,
+      "requests": 109552,
+      "errors": 1164,
+      "errorPct": 1.06,
+      "refused": 1159,
+      "cut": 5,
+      "loggedOut": 0,
+      "failedSteps": 1121,
+      "staleViews": 0,
+      "staleViewPct": 0,
+      "checkouts": 10808,
+      "brokenCheckouts": 0,
+      "itemsAdded": 32475,
+      "itemsLost": 0,
+      "sessionsDestroyed": 0,
+      "p50Ms": 3.48,
+      "p95Ms": 6.6,
+      "p99Ms": 12.37,
+      "hopsPerRequest": 2.95,
+      "rywPrimaryPct": 10.8,
+      "botAllowedPerSec": [
+        1.9,
+        1.9,
+        1.9
+      ],
+      "loadMaxOverMean": 1,
+      "notFinished": 0,
+      "hotKeys": [
+        {
+          "key": "channel:cart-events",
+          "sharePct": 9.9,
+          "shard": "s1"
+        },
+        {
+          "key": "rl:bot",
+          "sharePct": 1.8,
+          "shard": "s1"
+        },
+        {
+          "key": "config:shop",
+          "sharePct": 0.1,
+          "shard": "s1"
+        }
+      ]
+    },
+    {
+      "config": "stateless, replica reads, no read-your-writes",
+      "users": 11012,
+      "requests": 110120,
+      "errors": 0,
+      "errorPct": 0,
+      "refused": 0,
+      "cut": 0,
+      "loggedOut": 0,
+      "failedSteps": 0,
+      "staleViews": 3665,
+      "staleViewPct": 11.09,
+      "checkouts": 11012,
+      "brokenCheckouts": 0,
+      "itemsAdded": 33036,
+      "itemsLost": 0,
+      "sessionsDestroyed": 0,
+      "p50Ms": 3.48,
+      "p95Ms": 6.59,
+      "p99Ms": 12.37,
+      "hopsPerRequest": 2.98,
+      "rywPrimaryPct": 0,
+      "botAllowedPerSec": [
+        1.9,
+        1.9,
+        1.9
+      ],
+      "loadMaxOverMean": 1,
+      "notFinished": 0,
+      "hotKeys": [
+        {
+          "key": "channel:cart-events",
+          "sharePct": 9.9,
+          "shard": "s1"
+        },
+        {
+          "key": "rl:bot",
+          "sharePct": 1.8,
+          "shard": "s1"
+        },
+        {
+          "key": "config:shop",
+          "sharePct": 0.1,
+          "shard": "s1"
+        }
+      ]
+    },
+    {
+      "config": "stateless, signed tokens",
+      "users": 10976,
+      "requests": 109760,
+      "errors": 0,
+      "errorPct": 0,
+      "refused": 0,
+      "cut": 0,
+      "loggedOut": 0,
+      "failedSteps": 0,
+      "staleViews": 0,
+      "staleViewPct": 0,
+      "checkouts": 10976,
+      "brokenCheckouts": 0,
+      "itemsAdded": 32928,
+      "itemsLost": 0,
+      "sessionsDestroyed": 0,
+      "p50Ms": 3.13,
+      "p95Ms": 5.99,
+      "p99Ms": 10.82,
+      "hopsPerRequest": 2.18,
+      "rywPrimaryPct": 10.4,
+      "botAllowedPerSec": [
+        1.9,
+        1.9,
+        1.9
+      ],
+      "loadMaxOverMean": 1,
+      "notFinished": 0,
+      "hotKeys": [
+        {
+          "key": "channel:cart-events",
+          "sharePct": 13.4,
+          "shard": "s1"
+        },
+        {
+          "key": "rl:bot",
+          "sharePct": 2.4,
+          "shard": "s1"
+        },
+        {
+          "key": "config:shop",
+          "sharePct": 0.1,
+          "shard": "s1"
+        }
+      ]
+    }
+  ],
+  "deploy": {
+    "usersPerSec": 50,
+    "instances": 8,
+    "startSec": 30,
+    "durationSec": 150,
+    "rows": [
+      {
+        "config": "stateless, hard kill",
+        "requests": 75796,
+        "errors": 1810,
+        "errorPct": 2.39,
+        "refused": 1804,
+        "cut": 6,
+        "loggedOut": 0,
+        "itemsLost": 0,
+        "brokenCheckouts": 0,
+        "sessionsDestroyed": 0,
+        "p99Ms": 12.23,
+        "deploySec": 47.3,
+        "notFinished": 0
+      },
+      {
+        "config": "stateless, close listener first",
+        "requests": 75678,
+        "errors": 1763,
+        "errorPct": 2.33,
+        "refused": 1763,
+        "cut": 0,
+        "loggedOut": 0,
+        "itemsLost": 0,
+        "brokenCheckouts": 0,
+        "sessionsDestroyed": 0,
+        "p99Ms": 12.37,
+        "deploySec": 47.4,
+        "notFinished": 0
+      },
+      {
+        "config": "stateless, graceful drain",
+        "requests": 74190,
+        "errors": 0,
+        "errorPct": 0,
+        "refused": 0,
+        "cut": 0,
+        "loggedOut": 0,
+        "itemsLost": 0,
+        "brokenCheckouts": 0,
+        "sessionsDestroyed": 0,
+        "p99Ms": 12.48,
+        "deploySec": 86.4,
+        "notFinished": 0
+      },
+      {
+        "config": "stateful (sticky), graceful drain",
+        "requests": 77608,
+        "errors": 0,
+        "errorPct": 0,
+        "refused": 0,
+        "cut": 0,
+        "loggedOut": 1194,
+        "itemsLost": 1427,
+        "brokenCheckouts": 798,
+        "sessionsDestroyed": 4228,
+        "p99Ms": 7.95,
+        "deploySec": 86.4,
+        "notFinished": 0
+      }
+    ]
+  },
+  "outage": {
+    "usersPerSec": 50,
+    "instances": 8,
+    "downFromSec": 30,
+    "downForSec": 10,
+    "rows": [
+      {
+        "config": "session store, no failover",
+        "requests": 46935,
+        "errors": 4299,
+        "errorPct": 9.16,
+        "failedSteps": 3846,
+        "okDuringOutagePct": {
+          "login": 0,
+          "browse": 41.2,
+          "cart": 0,
+          "checkout": 0
+        },
+        "promotedAtSec": null,
+        "lostWrites": 0,
+        "itemsLost": 0,
+        "brokenCheckouts": 0,
+        "notFinished": 0
+      },
+      {
+        "config": "signed tokens, no failover",
+        "requests": 44000,
+        "errors": 3635,
+        "errorPct": 8.26,
+        "failedSteps": 3673,
+        "okDuringOutagePct": {
+          "login": 100,
+          "browse": 42.1,
+          "cart": 0,
+          "checkout": 0
+        },
+        "promotedAtSec": null,
+        "lostWrites": 0,
+        "itemsLost": 0,
+        "brokenCheckouts": 0,
+        "notFinished": 0
+      },
+      {
+        "config": "session store, replica promoted after 2 s",
+        "requests": 45790,
+        "errors": 812,
+        "errorPct": 1.77,
+        "failedSteps": 709,
+        "okDuringOutagePct": {
+          "login": 81.6,
+          "browse": 87.1,
+          "cart": 81,
+          "checkout": 83.1
+        },
+        "promotedAtSec": 32,
+        "lostWrites": 1,
+        "itemsLost": 0,
+        "brokenCheckouts": 0,
+        "notFinished": 0
+      }
+    ]
+  }
+}

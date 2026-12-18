@@ -1,0 +1,258 @@
+{
+  "workload" : "eu 400, us 600, ap 200 page views/s for 60 s; us doubles from 30 s to 45 s; 20000 SKUs, Zipf 1.0; page tier at 1.6x and database at 2.5x normal load",
+  "chaos" : [ {
+    "region" : "eu",
+    "dependency" : "recommendations",
+    "fromS" : 10.0,
+    "toS" : 25.0,
+    "mode" : "hang"
+  }, {
+    "region" : "all",
+    "dependency" : "reviews",
+    "fromS" : 15.0,
+    "toS" : 30.0,
+    "mode" : "slow",
+    "addMs" : 120.0
+  }, {
+    "region" : "us",
+    "dependency" : "price",
+    "fromS" : 25.0,
+    "toS" : 40.0,
+    "mode" : "errors",
+    "errorRate" : 0.4
+  }, {
+    "region" : "ap",
+    "dependency" : "catalogue",
+    "shard" : 2,
+    "fromS" : 40.0,
+    "toS" : 50.0,
+    "mode" : "slow",
+    "addMs" : 150.0
+  }, {
+    "region" : "ap",
+    "dependency" : "inventory",
+    "shard" : 2,
+    "fromS" : 40.0,
+    "toS" : 50.0,
+    "mode" : "slow",
+    "addMs" : 150.0
+  }, {
+    "region" : "eu",
+    "dependency" : "cart",
+    "fromS" : 45.0,
+    "toS" : 55.0,
+    "mode" : "errors",
+    "errorRate" : 1.0
+  } ],
+  "fullDesignTimeline" : {
+    "eu" : {
+      "levelBySecond" : [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
+      "servedPctBySecond" : [ 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0 ],
+      "revenuePctBySecond" : [ 99.8, 99.7, 99.7, 99.7, 99.7, 99.8, 99.8, 99.8, 99.7, 99.8, 94.2, 93.9, 93.7, 93.9, 93.8, 92.5, 92.7, 92.3, 92.4, 92.6, 92.3, 92.3, 92.5, 92.3, 92.5, 92.5, 92.3, 92.6, 92.4, 92.2, 98.7, 99.8, 99.8, 99.8, 99.8, 99.8, 99.7, 99.8, 99.8, 99.8, 99.8, 99.7, 99.8, 99.8, 99.7, 99.7, 33.0, 29.7, 29.7, 29.8, 29.8, 29.8, 29.8, 29.7, 29.8, 29.8, 29.8, 96.4, 99.7, 99.7 ],
+      "readOnlyBySecond" : [ false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false ]
+    },
+    "us" : {
+      "levelBySecond" : [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
+      "servedPctBySecond" : [ 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 98.1, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0 ],
+      "revenuePctBySecond" : [ 99.7, 99.7, 99.8, 99.7, 99.8, 99.7, 99.7, 99.8, 99.8, 99.7, 99.7, 99.7, 99.7, 99.7, 99.7, 98.5, 98.5, 98.4, 98.5, 98.4, 98.6, 98.4, 98.4, 98.5, 98.6, 93.1, 92.5, 93.0, 92.6, 91.1, 89.9, 79.9, 82.4, 81.9, 81.9, 81.5, 83.6, 82.7, 81.8, 83.1, 87.8, 88.0, 88.1, 88.1, 88.0, 88.5, 89.0, 89.0, 89.0, 89.0, 99.3, 99.7, 99.7, 99.8, 99.7, 99.7, 99.8, 99.8, 99.7, 99.8 ],
+      "readOnlyBySecond" : [ false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false ]
+    },
+    "ap" : {
+      "levelBySecond" : [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
+      "servedPctBySecond" : [ 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0 ],
+      "revenuePctBySecond" : [ 99.8, 99.7, 99.8, 99.7, 99.9, 99.6, 99.7, 99.8, 99.9, 99.8, 99.7, 99.7, 99.7, 99.8, 99.7, 98.2, 97.8, 98.1, 98.1, 97.8, 97.8, 98.0, 98.0, 97.8, 98.0, 97.9, 98.3, 97.9, 97.7, 97.8, 99.7, 99.6, 99.7, 99.7, 99.7, 99.7, 99.8, 99.8, 99.7, 99.7, 99.2, 99.0, 99.2, 99.1, 98.9, 99.0, 99.1, 99.0, 99.1, 99.1, 99.7, 99.7, 99.6, 99.8, 99.7, 99.8, 99.6, 99.9, 99.8, 99.7 ],
+      "readOnlyBySecond" : [ false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false ]
+    }
+  },
+  "results" : [ {
+    "configuration" : "all or nothing",
+    "pages" : 81048,
+    "successPct" : 76.647,
+    "fullPct" : 71.137,
+    "degradedPct" : 5.51,
+    "failedPct" : 23.353,
+    "revenuePct" : 72.79,
+    "p50Ms" : 138.64,
+    "p95Ms" : 1996.085,
+    "p99Ms" : 1997.772,
+    "levelChanges" : 0,
+    "breakerOpens" : 0,
+    "shed" : 1815,
+    "staleServed" : 0,
+    "regions" : {
+      "eu" : {
+        "pages" : 23917,
+        "successPct" : 78.246,
+        "revenuePct" : 65.175,
+        "p99Ms" : 1996.0,
+        "maxLevel" : 0
+      },
+      "us" : {
+        "pages" : 45147,
+        "successPct" : 69.602,
+        "revenuePct" : 69.602,
+        "p99Ms" : 1997.897,
+        "maxLevel" : 0
+      },
+      "ap" : {
+        "pages" : 11984,
+        "successPct" : 100.0,
+        "revenuePct" : 100.0,
+        "p99Ms" : 243.749,
+        "maxLevel" : 0
+      }
+    }
+  }, {
+    "configuration" : "timeouts + fallbacks",
+    "pages" : 80985,
+    "successPct" : 95.751,
+    "fullPct" : 44.811,
+    "degradedPct" : 50.94,
+    "failedPct" : 4.249,
+    "revenuePct" : 84.946,
+    "p50Ms" : 83.042,
+    "p95Ms" : 197.261,
+    "p99Ms" : 197.912,
+    "levelChanges" : 0,
+    "breakerOpens" : 0,
+    "shed" : 3441,
+    "staleServed" : 49357,
+    "regions" : {
+      "eu" : {
+        "pages" : 24099,
+        "successPct" : 100.0,
+        "revenuePct" : 85.05,
+        "p99Ms" : 109.476,
+        "maxLevel" : 0
+      },
+      "us" : {
+        "pages" : 44788,
+        "successPct" : 92.317,
+        "revenuePct" : 81.038,
+        "p99Ms" : 197.973,
+        "maxLevel" : 0
+      },
+      "ap" : {
+        "pages" : 12098,
+        "successPct" : 100.0,
+        "revenuePct" : 99.204,
+        "p99Ms" : 106.403,
+        "maxLevel" : 0
+      }
+    }
+  }, {
+    "configuration" : "full design",
+    "pages" : 80280,
+    "successPct" : 99.976,
+    "fullPct" : 41.467,
+    "degradedPct" : 58.509,
+    "failedPct" : 0.024,
+    "revenuePct" : 91.015,
+    "p50Ms" : 50.317,
+    "p95Ms" : 103.562,
+    "p99Ms" : 171.005,
+    "levelChanges" : 2,
+    "breakerOpens" : 14,
+    "shed" : 19,
+    "staleServed" : 21836,
+    "regions" : {
+      "eu" : {
+        "pages" : 23951,
+        "successPct" : 100.0,
+        "revenuePct" : 84.728,
+        "p99Ms" : 107.184,
+        "maxLevel" : 0
+      },
+      "us" : {
+        "pages" : 44432,
+        "successPct" : 99.957,
+        "revenuePct" : 92.218,
+        "p99Ms" : 196.0,
+        "maxLevel" : 1
+      },
+      "ap" : {
+        "pages" : 11897,
+        "successPct" : 100.0,
+        "revenuePct" : 99.183,
+        "p99Ms" : 106.697,
+        "maxLevel" : 0
+      }
+    }
+  }, {
+    "configuration" : "full design, DB fallback",
+    "pages" : 81242,
+    "successPct" : 42.92,
+    "fullPct" : 15.147,
+    "degradedPct" : 27.773,
+    "failedPct" : 57.08,
+    "revenuePct" : 41.811,
+    "p50Ms" : 198.15,
+    "p95Ms" : 520.032,
+    "p99Ms" : 570.404,
+    "levelChanges" : 6,
+    "breakerOpens" : 20,
+    "shed" : 23052,
+    "staleServed" : 73794,
+    "regions" : {
+      "eu" : {
+        "pages" : 24311,
+        "successPct" : 17.107,
+        "revenuePct" : 16.871,
+        "p99Ms" : 572.853,
+        "maxLevel" : 3
+      },
+      "us" : {
+        "pages" : 45046,
+        "successPct" : 41.791,
+        "revenuePct" : 40.255,
+        "p99Ms" : 522.287,
+        "maxLevel" : 3
+      },
+      "ap" : {
+        "pages" : 11885,
+        "successPct" : 100.0,
+        "revenuePct" : 98.721,
+        "p99Ms" : 152.399,
+        "maxLevel" : 0
+      }
+    }
+  }, {
+    "configuration" : "full design, global scope",
+    "pages" : 80739,
+    "successPct" : 99.967,
+    "fullPct" : 30.447,
+    "degradedPct" : 69.519,
+    "failedPct" : 0.033,
+    "revenuePct" : 89.629,
+    "p50Ms" : 50.799,
+    "p95Ms" : 104.743,
+    "p99Ms" : 158.874,
+    "levelChanges" : 2,
+    "breakerOpens" : 2,
+    "shed" : 27,
+    "staleServed" : 23352,
+    "regions" : {
+      "eu" : {
+        "pages" : 24147,
+        "successPct" : 100.0,
+        "revenuePct" : 81.541,
+        "p99Ms" : 108.694,
+        "maxLevel" : 1
+      },
+      "us" : {
+        "pages" : 44490,
+        "successPct" : 99.939,
+        "revenuePct" : 92.355,
+        "p99Ms" : 196.0,
+        "maxLevel" : 1
+      },
+      "ap" : {
+        "pages" : 12102,
+        "successPct" : 100.0,
+        "revenuePct" : 95.749,
+        "p99Ms" : 105.125,
+        "maxLevel" : 1
+      }
+    }
+  } ]
+}

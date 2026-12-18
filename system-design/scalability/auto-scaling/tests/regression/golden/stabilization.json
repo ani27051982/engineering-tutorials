@@ -1,0 +1,168 @@
+{
+  "policy": "target 6 req/s per instance",
+  "runs": [
+    {
+      "config": "tolerance 0, no windows",
+      "drop_rate": 0.00794,
+      "dropped": 548,
+      "instance_hours": 3.492,
+      "latency_ms": {
+        "p50": 221.0,
+        "p95": 3019.9,
+        "p99": 5150.3
+      },
+      "launches": 31,
+      "lost": 0,
+      "max_cpu": 1.0,
+      "max_queue": 426,
+      "mean_ready": 6.12,
+      "never_ready_hours": 0.079,
+      "peak_ready": 10,
+      "requests": 69043,
+      "scale_events": {
+        "down": 23,
+        "reversals": 17,
+        "up": 24
+      },
+      "served": 68495,
+      "shed": 0,
+      "timed_out": 548
+    },
+    {
+      "config": "tolerance 10%, no windows",
+      "drop_rate": 0.0086,
+      "dropped": 594,
+      "instance_hours": 3.354,
+      "latency_ms": {
+        "p50": 224.9,
+        "p95": 3033.7,
+        "p99": 5150.1
+      },
+      "launches": 27,
+      "lost": 0,
+      "max_cpu": 1.0,
+      "max_queue": 426,
+      "mean_ready": 5.97,
+      "never_ready_hours": 0.075,
+      "peak_ready": 10,
+      "requests": 69043,
+      "scale_events": {
+        "down": 20,
+        "reversals": 15,
+        "up": 14
+      },
+      "served": 68449,
+      "shed": 0,
+      "timed_out": 594
+    },
+    {
+      "config": "tolerance 10%, down window 60 s",
+      "drop_rate": 0.00138,
+      "dropped": 95,
+      "instance_hours": 3.671,
+      "latency_ms": {
+        "p50": 202.2,
+        "p95": 484.8,
+        "p99": 4599.7
+      },
+      "launches": 15,
+      "lost": 0,
+      "max_cpu": 1.0,
+      "max_queue": 368,
+      "mean_ready": 6.95,
+      "never_ready_hours": 0.0,
+      "peak_ready": 12,
+      "requests": 69043,
+      "scale_events": {
+        "down": 9,
+        "reversals": 6,
+        "up": 6
+      },
+      "served": 68948,
+      "shed": 0,
+      "timed_out": 95
+    },
+    {
+      "config": "tolerance 10%, down window 300 s",
+      "drop_rate": 0.0,
+      "dropped": 0,
+      "instance_hours": 4.321,
+      "latency_ms": {
+        "p50": 197.3,
+        "p95": 364.1,
+        "p99": 1949.5
+      },
+      "launches": 13,
+      "lost": 0,
+      "max_cpu": 1.0,
+      "max_queue": 164,
+      "mean_ready": 8.33,
+      "never_ready_hours": 0.0,
+      "peak_ready": 13,
+      "requests": 69043,
+      "scale_events": {
+        "down": 6,
+        "reversals": 1,
+        "up": 4
+      },
+      "served": 69043,
+      "shed": 0,
+      "timed_out": 0
+    },
+    {
+      "config": "tolerance 10%, down window 1800 s",
+      "drop_rate": 0.0,
+      "dropped": 0,
+      "instance_hours": 5.158,
+      "latency_ms": {
+        "p50": 197.1,
+        "p95": 363.1,
+        "p99": 1949.5
+      },
+      "launches": 13,
+      "lost": 0,
+      "max_cpu": 1.0,
+      "max_queue": 164,
+      "mean_ready": 10.01,
+      "never_ready_hours": 0.0,
+      "peak_ready": 13,
+      "requests": 69043,
+      "scale_events": {
+        "down": 0,
+        "reversals": 0,
+        "up": 4
+      },
+      "served": 69043,
+      "shed": 0,
+      "timed_out": 0
+    },
+    {
+      "config": "tolerance 10%, up 300 s, down 300 s",
+      "drop_rate": 0.04303,
+      "dropped": 2971,
+      "instance_hours": 2.879,
+      "latency_ms": {
+        "p50": 244.0,
+        "p95": 5163.4,
+        "p99": 5257.6
+      },
+      "launches": 7,
+      "lost": 0,
+      "max_cpu": 1.0,
+      "max_queue": 459,
+      "mean_ready": 5.68,
+      "never_ready_hours": 0.0,
+      "peak_ready": 7,
+      "requests": 69043,
+      "scale_events": {
+        "down": 1,
+        "reversals": 1,
+        "up": 1
+      },
+      "served": 66072,
+      "shed": 0,
+      "timed_out": 2971
+    }
+  ],
+  "shape": "30 req/s, x2 within 60 s at 600 s, held 420 s, noise sigma 0.25 every 20 s"
+}

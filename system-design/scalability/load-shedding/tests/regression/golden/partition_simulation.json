@@ -1,0 +1,67 @@
+{
+  "results": [
+    {
+      "name": "one global limit (16 + 16)",
+      "per_shard": false,
+      "success_pct": 84.31,
+      "shards": [
+        {
+          "shard": 0,
+          "offered_rps": 593.35,
+          "success_pct": 84.44,
+          "shed_pct": 15.56
+        },
+        {
+          "shard": 1,
+          "offered_rps": 196.05,
+          "success_pct": 83.78,
+          "shed_pct": 16.22
+        },
+        {
+          "shard": 2,
+          "offered_rps": 197.05,
+          "success_pct": 83.53,
+          "shed_pct": 16.47
+        },
+        {
+          "shard": 3,
+          "offered_rps": 207.25,
+          "success_pct": 85.16,
+          "shed_pct": 14.84
+        }
+      ]
+    },
+    {
+      "name": "a limit per shard (4 + 4 each)",
+      "per_shard": true,
+      "success_pct": 90.25,
+      "shards": [
+        {
+          "shard": 0,
+          "offered_rps": 593.35,
+          "success_pct": 80.43,
+          "shed_pct": 19.57
+        },
+        {
+          "shard": 1,
+          "offered_rps": 196.05,
+          "success_pct": 100,
+          "shed_pct": 0
+        },
+        {
+          "shard": 2,
+          "offered_rps": 197.05,
+          "success_pct": 99.95,
+          "shed_pct": 0.05
+        },
+        {
+          "shard": 3,
+          "offered_rps": 207.25,
+          "success_pct": 99.9,
+          "shed_pct": 0.1
+        }
+      ]
+    }
+  ],
+  "workload": "1 node, 4 shards with 4 database connections each (8 ms per query, 500/s per shard); 1,200 req/s, 50% for shard 0; no retries"
+}

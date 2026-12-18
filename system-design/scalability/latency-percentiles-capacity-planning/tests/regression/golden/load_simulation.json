@@ -1,0 +1,128 @@
+{
+  "runs": [
+    {
+      "average_of_connection_p99_ms": 5.8299,
+      "connections": 10,
+      "corrected_added": 0,
+      "error_rate": 0.0004,
+      "errors": 10,
+      "exact_p99_ms": 5.8391,
+      "latency_ms": {
+        "p50": 1.7995,
+        "p95": 4.1275,
+        "p99": 5.8555,
+        "p99.9": 8.6395
+      },
+      "max_ms": 2002.883,
+      "name": "closed loop, waits (coordinated omission)",
+      "requests_sent": 28009,
+      "samples_recorded": 28009,
+      "throughput_per_s": 933.6333,
+      "windows_p99_ms": {
+        "calm window 20-30 s": 5.7915,
+        "stall window 10-20 s": 6.1755
+      }
+    },
+    {
+      "average_of_connection_p99_ms": 1708.8507,
+      "connections": 10,
+      "corrected_added": 1983,
+      "error_rate": 0.0004,
+      "errors": 10,
+      "exact_p99_ms": null,
+      "latency_ms": {
+        "p50": 1.8795,
+        "p95": 505.8555,
+        "p99": 1712.1275,
+        "p99.9": 1974.2715
+      },
+      "max_ms": 2002.883,
+      "name": "closed loop + expected-interval correction",
+      "requests_sent": 28009,
+      "samples_recorded": 29992,
+      "throughput_per_s": 933.6333,
+      "windows_p99_ms": {
+        "calm window 20-30 s": 5.7915,
+        "stall window 10-20 s": 1908.7355
+      }
+    },
+    {
+      "average_of_connection_p99_ms": 1846.4763,
+      "connections": 10,
+      "corrected_added": 0,
+      "error_rate": 0.0658,
+      "errors": 1975,
+      "exact_p99_ms": 1849.5555,
+      "latency_ms": {
+        "p50": 1.8635,
+        "p95": 1236.9915,
+        "p99": 1843.1995,
+        "p99.9": 1990.6555
+      },
+      "max_ms": 2002.883,
+      "name": "closed loop, from intended start",
+      "requests_sent": 30000,
+      "samples_recorded": 30000,
+      "throughput_per_s": 1000.0,
+      "windows_p99_ms": {
+        "calm window 20-30 s": 5.5995,
+        "stall window 10-20 s": 1957.8875
+      }
+    },
+    {
+      "average_of_connection_p99_ms": 1826.8155,
+      "connections": 1,
+      "corrected_added": 0,
+      "error_rate": 0.0677,
+      "errors": 2036,
+      "exact_p99_ms": 1830.5797,
+      "latency_ms": {
+        "p50": 2.0075,
+        "p95": 1253.3755,
+        "p99": 1826.8155,
+        "p99.9": 1990.6555
+      },
+      "max_ms": 2001.343,
+      "name": "open loop, Poisson arrivals",
+      "requests_sent": 30067,
+      "samples_recorded": 30067,
+      "throughput_per_s": 1002.2333,
+      "windows_p99_ms": {
+        "calm window 20-30 s": 5.9835,
+        "stall window 10-20 s": 1925.1195
+      }
+    }
+  ],
+  "service_views": [
+    {
+      "p99_ms": 1843.1995,
+      "question": "p99 of the whole run, histograms merged across connections"
+    },
+    {
+      "p99_ms": 1849.5555,
+      "question": "p99 of the whole run, exact (every sample sorted)"
+    },
+    {
+      "p99_ms": 1846.4763,
+      "question": "average of the 10 connections' p99s (wrong)"
+    },
+    {
+      "p99_ms": 1957.8875,
+      "question": "p99 of the 10 s window with the stall"
+    },
+    {
+      "p99_ms": 5.5995,
+      "question": "p99 of a 10 s window without it"
+    }
+  ],
+  "workload": {
+    "backend": "4 workers, service 1 ms + Exp(1 ms) (about 2,000/s at 100%)",
+    "batch": "1 s per connection, with a batch id",
+    "connections": 10,
+    "deadline_ms": 1000.0,
+    "duration_s": 30.0,
+    "rate_per_s": 1000.0,
+    "seed": 71,
+    "stall": "2,000 ms at t = 10 s"
+  }
+}

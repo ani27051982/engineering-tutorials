@@ -1,0 +1,166 @@
+{
+  "scenario" : "lifecycle",
+  "leak" : {
+    "buggy" : {
+      "requests" : 5086,
+      "errors" : 4158,
+      "acquireTimeouts" : 4148,
+      "exportErrors" : 10,
+      "leaked" : 10,
+      "exhaustedAtSec" : 2.02,
+      "leakWarnings" : 10,
+      "firstWarning" : "{\"t\":\"3.078\",\"level\":\"WARN\",\"msg\":\"connection leak suspected\",\"pool\":\"app\",\"conn\":\"db#7\",\"requestId\":\"req-37\",\"origin\":\"OrderExport.exportCsv(OrderExport.java:42) <- ReportController.export(ReportController.java:17) <- ConnectionPool.acquire\",\"heldMs\":2000.0}"
+    },
+    "fixed" : {
+      "requests" : 5026,
+      "errors" : 50,
+      "acquireTimeouts" : 0,
+      "exportErrors" : 50,
+      "leaked" : 0,
+      "exhaustedAtSec" : null,
+      "leakWarnings" : 0,
+      "firstWarning" : null
+    }
+  },
+  "maxLifetime" : [ {
+    "jitterPct" : 0.0,
+    "reconnects" : 4000,
+    "cycles" : [ {
+      "cycle" : 1,
+      "maxOpensPer100ms" : 132,
+      "peakStartupQueue" : 16
+    }, {
+      "cycle" : 2,
+      "maxOpensPer100ms" : 132,
+      "peakStartupQueue" : 4
+    }, {
+      "cycle" : 3,
+      "maxOpensPer100ms" : 132,
+      "peakStartupQueue" : 4
+    }, {
+      "cycle" : 4,
+      "maxOpensPer100ms" : 136,
+      "peakStartupQueue" : 4
+    } ],
+    "smallestPool" : 4,
+    "p99QuietMs" : 7.09,
+    "p99AroundExpiryMs" : 7.3,
+    "requests" : 159763,
+    "ok" : 159763,
+    "errors" : 0,
+    "errorRatePct" : 0.0,
+    "goodputPerSec" : 1997.0,
+    "p50Ms" : 2.18,
+    "p95Ms" : 5.25,
+    "p99Ms" : 7.14,
+    "waitP50Ms" : 0.0,
+    "waitP99Ms" : 0.0,
+    "failures" : { }
+  }, {
+    "jitterPct" : 2.5,
+    "reconnects" : 4000,
+    "cycles" : [ {
+      "cycle" : 1,
+      "maxOpensPer100ms" : 132,
+      "peakStartupQueue" : 23
+    }, {
+      "cycle" : 2,
+      "maxOpensPer100ms" : 131,
+      "peakStartupQueue" : 13
+    }, {
+      "cycle" : 3,
+      "maxOpensPer100ms" : 122,
+      "peakStartupQueue" : 13
+    }, {
+      "cycle" : 4,
+      "maxOpensPer100ms" : 114,
+      "peakStartupQueue" : 9
+    } ],
+    "smallestPool" : 16,
+    "p99QuietMs" : 7.09,
+    "p99AroundExpiryMs" : 7.31,
+    "requests" : 159763,
+    "ok" : 159763,
+    "errors" : 0,
+    "errorRatePct" : 0.0,
+    "goodputPerSec" : 1997.0,
+    "p50Ms" : 2.18,
+    "p95Ms" : 5.25,
+    "p99Ms" : 7.14,
+    "waitP50Ms" : 0.0,
+    "waitP99Ms" : 0.0,
+    "failures" : { }
+  }, {
+    "jitterPct" : 10.0,
+    "reconnects" : 4000,
+    "cycles" : [ {
+      "cycle" : 1,
+      "maxOpensPer100ms" : 57,
+      "peakStartupQueue" : 2
+    }, {
+      "cycle" : 2,
+      "maxOpensPer100ms" : 53,
+      "peakStartupQueue" : 3
+    }, {
+      "cycle" : 3,
+      "maxOpensPer100ms" : 47,
+      "peakStartupQueue" : 2
+    }, {
+      "cycle" : 4,
+      "maxOpensPer100ms" : 44,
+      "peakStartupQueue" : 2
+    } ],
+    "smallestPool" : 17,
+    "p99QuietMs" : 7.09,
+    "p99AroundExpiryMs" : 7.29,
+    "requests" : 159763,
+    "ok" : 159763,
+    "errors" : 0,
+    "errorRatePct" : 0.0,
+    "goodputPerSec" : 1997.0,
+    "p50Ms" : 2.18,
+    "p95Ms" : 5.25,
+    "p99Ms" : 7.14,
+    "waitP50Ms" : 0.0,
+    "waitP99Ms" : 0.0,
+    "failures" : { }
+  } ],
+  "idleTimeout" : {
+    "peakSize" : 30,
+    "closedIdle" : 25,
+    "endSize" : 5,
+    "timeline" : [ [ 0.0, 0, 0 ], [ 0.5, 5, 50 ], [ 1.0, 5, 50 ], [ 1.5, 30, 300 ], [ 2.0, 30, 300 ], [ 2.5, 30, 300 ], [ 3.0, 30, 300 ], [ 3.5, 30, 300 ], [ 4.0, 30, 300 ], [ 4.5, 30, 300 ], [ 5.0, 30, 300 ], [ 5.5, 30, 300 ], [ 6.0, 30, 300 ], [ 6.5, 30, 300 ], [ 7.0, 30, 300 ], [ 7.5, 30, 300 ], [ 8.0, 5, 50 ], [ 8.5, 5, 50 ], [ 9.0, 5, 50 ], [ 9.5, 5, 50 ], [ 10.0, 5, 50 ], [ 10.5, 5, 50 ], [ 11.0, 5, 50 ], [ 11.5, 5, 50 ], [ 12.0, 5, 50 ] ]
+  },
+  "validation" : [ {
+    "validation" : "NONE",
+    "requests" : 120,
+    "ok" : 95,
+    "errors" : 25,
+    "queryTimeouts" : 25,
+    "p99Ms" : 1758.0,
+    "pings" : 0,
+    "pingFailures" : 0,
+    "silentDrops" : 25
+  }, {
+    "validation" : "ON_BORROW",
+    "requests" : 120,
+    "ok" : 120,
+    "errors" : 0,
+    "queryTimeouts" : 0,
+    "p99Ms" : 258.0,
+    "pings" : 26,
+    "pingFailures" : 25,
+    "silentDrops" : 25
+  }, {
+    "validation" : "KEEPALIVE",
+    "requests" : 120,
+    "ok" : 120,
+    "errors" : 0,
+    "queryTimeouts" : 0,
+    "p99Ms" : 2.5,
+    "pings" : 160,
+    "pingFailures" : 0,
+    "silentDrops" : 0
+  } ],
+  "summary" : [ "Leak: pool 10, 500 requests/s for 10 s; 1% go through an export path that forgets to return the connection on its error branch; leak threshold 2 s:", "  buggy: 10 leaked, pool exhausted at 2.02 s, then 4148 of 5086 requests timed out waiting; 10 leak warnings", "  first warning: {\"t\":\"3.078\",\"level\":\"WARN\",\"msg\":\"connection leak suspected\",\"pool\":\"app\",\"conn\":\"db#7\",\"requestId\":\"req-37\",\"origin\":\"OrderExport.exportCsv(OrderExport.java:42) <- ReportController.export(ReportController.java:17) <- ConnectionPool.acquire\",\"heldMs\":2000.0}", "  fixed (return in finally): 0 leaked, 0 timed out, 0 warnings (the 50 exports still fail on the bad row, as they should)", "Max lifetime 20 s, 50 instances * pool 20 = 1,000 sessions opened at deploy, 2,000 requests/s for 80 s; most sessions opened per 100 ms around each expiry (cycle 1 to 4):", "jitter   reconnects  opens/100 ms by cycle  startup queue smallest pool   p99 quiet   p99 expiry", "0.0%           4000     132, 132, 132, 136             16             4        7.09         7.30", "2.5%           4000     132, 131, 122, 114             23            16        7.09         7.31", "10.0%          4000         57, 53, 47, 44              3            17        7.09         7.29", "Idle timeout 5 s (min idle 5, max 30): a burst of 6,000/s for 1 s grew the pool to 30; 25 connections closed for idle timeout; 5 left at the end.", "Firewall drops connections idle over 350 s; pool 5; 20 requests every 10 minutes for 1 hour:", "validation       ok   errors query timeouts   p99 ms      pings silent drops", "NONE             95       25            25  1758.00          0           25", "ON_BORROW       120        0             0   258.00         26           25", "KEEPALIVE       120        0             0     2.50        160            0" ]
+}

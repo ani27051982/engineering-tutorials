@@ -1,0 +1,123 @@
+{
+  "hops": {
+    "whoami": [
+      {
+        "how": "in-process memory (sticky)",
+        "hops": 0,
+        "p50Ms": 0,
+        "p95Ms": 0,
+        "p99Ms": 0
+      },
+      {
+        "how": "session store",
+        "hops": 1,
+        "p50Ms": 0.36,
+        "p95Ms": 0.73,
+        "p99Ms": 3.04
+      },
+      {
+        "how": "signed token, no deny list",
+        "hops": 0,
+        "p50Ms": 0,
+        "p95Ms": 0,
+        "p99Ms": 0
+      },
+      {
+        "how": "signed token + deny list in the store",
+        "hops": 1,
+        "p50Ms": 0.36,
+        "p95Ms": 0.73,
+        "p99Ms": 3.04
+      },
+      {
+        "how": "signed token + deny list pushed by pub/sub",
+        "hops": 0,
+        "p50Ms": 0,
+        "p95Ms": 0,
+        "p99Ms": 0
+      }
+    ],
+    "cart": [
+      {
+        "how": "in-process memory (sticky)",
+        "hops": 0,
+        "p50Ms": 0,
+        "p95Ms": 0,
+        "p99Ms": 0
+      },
+      {
+        "how": "session store",
+        "hops": 2,
+        "p50Ms": 0.76,
+        "p95Ms": 1.29,
+        "p99Ms": 7.97
+      },
+      {
+        "how": "signed token, no deny list",
+        "hops": 1,
+        "p50Ms": 0.36,
+        "p95Ms": 0.73,
+        "p99Ms": 3.04
+      }
+    ]
+  },
+  "size": {
+    "rows": [
+      {
+        "cartItems": 0,
+        "sessionIdCookie": 30,
+        "tokenCookie": 267,
+        "overhead": 237
+      },
+      {
+        "cartItems": 10,
+        "sessionIdCookie": 30,
+        "tokenCookie": 839,
+        "overhead": 809
+      },
+      {
+        "cartItems": 40,
+        "sessionIdCookie": 30,
+        "tokenCookie": 2519,
+        "overhead": 2489
+      }
+    ],
+    "cookieLimitBytes": 4096,
+    "overheadMBpsAt10kRps": 2.37
+  },
+  "rotation": {
+    "lifetimeMin": 15,
+    "retireTooEarly": {
+      "rotateAtMin": 10,
+      "retireAtMin": 15,
+      "tokensIssued": 241,
+      "loggedOutEarly": 59
+    },
+    "retireAfterOneLifetime": {
+      "rotateAtMin": 10,
+      "retireAtMin": 25,
+      "tokensIssued": 241,
+      "loggedOutEarly": 0
+    }
+  },
+  "revocation": [
+    {
+      "denyList": "none",
+      "acceptedRightAfterLogoutOf4": 4,
+      "acceptedLaterOf": 32,
+      "acceptedLater": 30
+    },
+    {
+      "denyList": "store",
+      "acceptedRightAfterLogoutOf4": 0,
+      "acceptedLaterOf": 32,
+      "acceptedLater": 0
+    },
+    {
+      "denyList": "pushed",
+      "acceptedRightAfterLogoutOf4": 3,
+      "acceptedLaterOf": 32,
+      "acceptedLater": 0
+    }
+  ]
+}

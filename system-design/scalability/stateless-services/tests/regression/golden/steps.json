@@ -1,0 +1,168 @@
+{
+  "setup": "4 instances behind a round-robin balancer; rate limit 20 per 10 s per IP; each step keeps the changes before it",
+  "rows": [
+    {
+      "step": "0. everything in the process (stateful)",
+      "loggedOutOf8": 6,
+      "checkoutItemsOf8": 0,
+      "relogins": 9,
+      "botAllowedOf100": 80,
+      "uploadReadsFailedOf4": 4,
+      "cronRunsFor10Ticks": 40,
+      "notificationsOf16": 0,
+      "stalePriceOf4": 3,
+      "instancesOnOldConfigOf4": 4,
+      "sessionSurvivesDeploy": false,
+      "cartItemsAfterDeployOf2": 0
+    },
+    {
+      "step": "1. sessions in the session store",
+      "loggedOutOf8": 0,
+      "checkoutItemsOf8": 2,
+      "relogins": 0,
+      "botAllowedOf100": 80,
+      "uploadReadsFailedOf4": 3,
+      "cronRunsFor10Ticks": 40,
+      "notificationsOf16": 4,
+      "stalePriceOf4": 3,
+      "instancesOnOldConfigOf4": 4,
+      "sessionSurvivesDeploy": true,
+      "cartItemsAfterDeployOf2": 0
+    },
+    {
+      "step": "2. + cart in the store",
+      "loggedOutOf8": 0,
+      "checkoutItemsOf8": 8,
+      "relogins": 0,
+      "botAllowedOf100": 80,
+      "uploadReadsFailedOf4": 3,
+      "cronRunsFor10Ticks": 40,
+      "notificationsOf16": 4,
+      "stalePriceOf4": 3,
+      "instancesOnOldConfigOf4": 4,
+      "sessionSurvivesDeploy": true,
+      "cartItemsAfterDeployOf2": 2
+    },
+    {
+      "step": "3. + shared rate limiter",
+      "loggedOutOf8": 0,
+      "checkoutItemsOf8": 8,
+      "relogins": 0,
+      "botAllowedOf100": 20,
+      "uploadReadsFailedOf4": 3,
+      "cronRunsFor10Ticks": 40,
+      "notificationsOf16": 4,
+      "stalePriceOf4": 3,
+      "instancesOnOldConfigOf4": 4,
+      "sessionSurvivesDeploy": true,
+      "cartItemsAfterDeployOf2": 2
+    },
+    {
+      "step": "4. + uploads in object storage",
+      "loggedOutOf8": 0,
+      "checkoutItemsOf8": 8,
+      "relogins": 0,
+      "botAllowedOf100": 20,
+      "uploadReadsFailedOf4": 0,
+      "cronRunsFor10Ticks": 40,
+      "notificationsOf16": 4,
+      "stalePriceOf4": 3,
+      "instancesOnOldConfigOf4": 4,
+      "sessionSurvivesDeploy": true,
+      "cartItemsAfterDeployOf2": 2
+    },
+    {
+      "step": "5. + leader-elected cron (lease)",
+      "loggedOutOf8": 0,
+      "checkoutItemsOf8": 8,
+      "relogins": 0,
+      "botAllowedOf100": 20,
+      "uploadReadsFailedOf4": 0,
+      "cronRunsFor10Ticks": 10,
+      "notificationsOf16": 4,
+      "stalePriceOf4": 3,
+      "instancesOnOldConfigOf4": 4,
+      "sessionSurvivesDeploy": true,
+      "cartItemsAfterDeployOf2": 2
+    },
+    {
+      "step": "6. + pub/sub fan-out",
+      "loggedOutOf8": 0,
+      "checkoutItemsOf8": 8,
+      "relogins": 0,
+      "botAllowedOf100": 20,
+      "uploadReadsFailedOf4": 0,
+      "cronRunsFor10Ticks": 10,
+      "notificationsOf16": 16,
+      "stalePriceOf4": 3,
+      "instancesOnOldConfigOf4": 4,
+      "sessionSurvivesDeploy": true,
+      "cartItemsAfterDeployOf2": 2
+    },
+    {
+      "step": "7. + cache invalidation by pub/sub",
+      "loggedOutOf8": 0,
+      "checkoutItemsOf8": 8,
+      "relogins": 0,
+      "botAllowedOf100": 20,
+      "uploadReadsFailedOf4": 0,
+      "cronRunsFor10Ticks": 10,
+      "notificationsOf16": 16,
+      "stalePriceOf4": 0,
+      "instancesOnOldConfigOf4": 4,
+      "sessionSurvivesDeploy": true,
+      "cartItemsAfterDeployOf2": 2
+    },
+    {
+      "step": "8. + external config",
+      "loggedOutOf8": 0,
+      "checkoutItemsOf8": 8,
+      "relogins": 0,
+      "botAllowedOf100": 20,
+      "uploadReadsFailedOf4": 0,
+      "cronRunsFor10Ticks": 10,
+      "notificationsOf16": 16,
+      "stalePriceOf4": 0,
+      "instancesOnOldConfigOf4": 0,
+      "sessionSurvivesDeploy": true,
+      "cartItemsAfterDeployOf2": 2
+    }
+  ],
+  "tokens": {
+    "step": "8b. sessions as signed tokens instead",
+    "loggedOutOf8": 0,
+    "checkoutItemsOf8": 8,
+    "relogins": 0,
+    "botAllowedOf100": 20,
+    "uploadReadsFailedOf4": 0,
+    "cronRunsFor10Ticks": 10,
+    "notificationsOf16": 16,
+    "stalePriceOf4": 0,
+    "instancesOnOldConfigOf4": 0,
+    "sessionSurvivesDeploy": true,
+    "cartItemsAfterDeployOf2": 2
+  },
+  "leader": {
+    "withoutFencing": {
+      "fencing": false,
+      "tokens": {
+        "a": 1,
+        "b": 2
+      },
+      "runsOfTick2": 2,
+      "rejected": 0
+    },
+    "withFencing": {
+      "fencing": true,
+      "tokens": {
+        "a": 1,
+        "b": 2
+      },
+      "runsOfTick2": 1,
+      "rejected": 1
+    }
+  },
+  "onceMode": {
+    "cronRunsFor10Ticks": 10
+  }
+}

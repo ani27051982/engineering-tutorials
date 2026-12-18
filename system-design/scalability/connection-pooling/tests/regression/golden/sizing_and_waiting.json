@@ -1,0 +1,357 @@
+{
+  "scenario" : "sizing_and_waiting",
+  "formula" : 17,
+  "holdMs" : 2.46,
+  "littlesLawBusy" : 9.84,
+  "closedLoop" : [ {
+    "size" : 4,
+    "throughputPerSec" : 1618.5,
+    "p50Ms" : 244.81,
+    "p99Ms" : 260.02,
+    "peakDbActive" : 4
+  }, {
+    "size" : 8,
+    "throughputPerSec" : 3238.0,
+    "p50Ms" : 123.03,
+    "p99Ms" : 132.1,
+    "peakDbActive" : 8
+  }, {
+    "size" : 12,
+    "throughputPerSec" : 4710.0,
+    "p50Ms" : 84.5,
+    "p99Ms" : 92.22,
+    "peakDbActive" : 12
+  }, {
+    "size" : 16,
+    "throughputPerSec" : 5852.5,
+    "p50Ms" : 67.91,
+    "p99Ms" : 76.33,
+    "peakDbActive" : 16
+  }, {
+    "size" : 17,
+    "throughputPerSec" : 6034.5,
+    "p50Ms" : 65.78,
+    "p99Ms" : 74.58,
+    "peakDbActive" : 17
+  }, {
+    "size" : 20,
+    "throughputPerSec" : 6204.0,
+    "p50Ms" : 63.84,
+    "p99Ms" : 75.03,
+    "peakDbActive" : 20
+  }, {
+    "size" : 24,
+    "throughputPerSec" : 5790.5,
+    "p50Ms" : 68.18,
+    "p99Ms" : 82.55,
+    "peakDbActive" : 24
+  }, {
+    "size" : 32,
+    "throughputPerSec" : 4913.0,
+    "p50Ms" : 79.86,
+    "p99Ms" : 102.88,
+    "peakDbActive" : 32
+  }, {
+    "size" : 48,
+    "throughputPerSec" : 3755.0,
+    "p50Ms" : 103.44,
+    "p99Ms" : 151.2,
+    "peakDbActive" : 48
+  }, {
+    "size" : 64,
+    "throughputPerSec" : 3089.0,
+    "p50Ms" : 123.34,
+    "p99Ms" : 202.38,
+    "peakDbActive" : 64
+  }, {
+    "size" : 128,
+    "throughputPerSec" : 1790.0,
+    "p50Ms" : 195.15,
+    "p99Ms" : 460.86,
+    "peakDbActive" : 128
+  }, {
+    "size" : 256,
+    "throughputPerSec" : 958.5,
+    "p50Ms" : 293.46,
+    "p99Ms" : 1161.25,
+    "peakDbActive" : 256
+  } ],
+  "bestSize" : 20,
+  "openLoop" : [ {
+    "size" : 8,
+    "requests" : 36430,
+    "ok" : 28798,
+    "errors" : 7632,
+    "errorRatePct" : 20.95,
+    "goodputPerSec" : 3599.8,
+    "p50Ms" : 1000.55,
+    "p95Ms" : 1004.07,
+    "p99Ms" : 1005.97,
+    "waitP50Ms" : 998.75,
+    "waitP99Ms" : 999.99,
+    "failures" : {
+      "ACQUIRE_TIMEOUT" : 7632
+    },
+    "peakDbActive" : 8,
+    "timeline" : [ [ 0.0, 3998, 0 ], [ 0.5, 4176, 0 ], [ 1.0, 3972, 0 ], [ 1.5, 4068, 0 ], [ 2.0, 6026, 2178 ], [ 2.5, 3208, 4814 ], [ 3.0, 3136, 1160 ], [ 3.5, 3152, 826 ], [ 4.0, 3260, 722 ], [ 4.5, 3206, 750 ], [ 5.0, 3222, 830 ], [ 5.5, 3232, 750 ], [ 6.0, 3228, 832 ], [ 6.5, 3232, 948 ], [ 7.0, 3260, 690 ], [ 7.5, 3220, 764 ] ]
+  }, {
+    "size" : 12,
+    "requests" : 36430,
+    "ok" : 36430,
+    "errors" : 0,
+    "errorRatePct" : 0.0,
+    "goodputPerSec" : 4553.8,
+    "p50Ms" : 309.16,
+    "p95Ms" : 737.91,
+    "p99Ms" : 759.78,
+    "waitP50Ms" : 307.21,
+    "waitP99Ms" : 757.55,
+    "failures" : { },
+    "peakDbActive" : 12,
+    "timeline" : [ [ 0.0, 3998, 0 ], [ 0.5, 4176, 0 ], [ 1.0, 3972, 0 ], [ 1.5, 4068, 0 ], [ 2.0, 8204, 0 ], [ 2.5, 8022, 0 ], [ 3.0, 4296, 0 ], [ 3.5, 3978, 0 ], [ 4.0, 3982, 0 ], [ 4.5, 3956, 0 ], [ 5.0, 4052, 0 ], [ 5.5, 3982, 0 ], [ 6.0, 4060, 0 ], [ 6.5, 4180, 0 ], [ 7.0, 3950, 0 ], [ 7.5, 3984, 0 ] ]
+  }, {
+    "size" : 17,
+    "requests" : 36430,
+    "ok" : 36430,
+    "errors" : 0,
+    "errorRatePct" : 0.0,
+    "goodputPerSec" : 4553.8,
+    "p50Ms" : 3.56,
+    "p95Ms" : 340.5,
+    "p99Ms" : 376.16,
+    "waitP50Ms" : 0.0,
+    "waitP99Ms" : 373.46,
+    "failures" : { },
+    "peakDbActive" : 17,
+    "timeline" : [ [ 0.0, 3998, 0 ], [ 0.5, 4176, 0 ], [ 1.0, 3972, 0 ], [ 1.5, 4068, 0 ], [ 2.0, 8204, 0 ], [ 2.5, 8022, 0 ], [ 3.0, 4296, 0 ], [ 3.5, 3978, 0 ], [ 4.0, 3982, 0 ], [ 4.5, 3956, 0 ], [ 5.0, 4052, 0 ], [ 5.5, 3982, 0 ], [ 6.0, 4060, 0 ], [ 6.5, 4180, 0 ], [ 7.0, 3950, 0 ], [ 7.5, 3984, 0 ] ]
+  }, {
+    "size" : 24,
+    "requests" : 36430,
+    "ok" : 36430,
+    "errors" : 0,
+    "errorRatePct" : 0.0,
+    "goodputPerSec" : 4553.8,
+    "p50Ms" : 3.91,
+    "p95Ms" : 408.41,
+    "p99Ms" : 445.29,
+    "waitP50Ms" : 0.0,
+    "waitP99Ms" : 440.6,
+    "failures" : { },
+    "peakDbActive" : 24,
+    "timeline" : [ [ 0.0, 3998, 0 ], [ 0.5, 4176, 0 ], [ 1.0, 3972, 0 ], [ 1.5, 4068, 0 ], [ 2.0, 8204, 0 ], [ 2.5, 8022, 0 ], [ 3.0, 4296, 0 ], [ 3.5, 3978, 0 ], [ 4.0, 3982, 0 ], [ 4.5, 3956, 0 ], [ 5.0, 4052, 0 ], [ 5.5, 3982, 0 ], [ 6.0, 4060, 0 ], [ 6.5, 4180, 0 ], [ 7.0, 3950, 0 ], [ 7.5, 3984, 0 ] ]
+  }, {
+    "size" : 32,
+    "requests" : 36430,
+    "ok" : 36430,
+    "errors" : 0,
+    "errorRatePct" : 0.0,
+    "goodputPerSec" : 4553.8,
+    "p50Ms" : 210.02,
+    "p95Ms" : 677.1,
+    "p99Ms" : 708.88,
+    "waitP50Ms" : 203.71,
+    "waitP99Ms" : 703.32,
+    "failures" : { },
+    "peakDbActive" : 32,
+    "timeline" : [ [ 0.0, 3998, 0 ], [ 0.5, 4176, 0 ], [ 1.0, 3972, 0 ], [ 1.5, 4068, 0 ], [ 2.0, 8204, 0 ], [ 2.5, 8022, 0 ], [ 3.0, 4296, 0 ], [ 3.5, 3978, 0 ], [ 4.0, 3982, 0 ], [ 4.5, 3956, 0 ], [ 5.0, 4052, 0 ], [ 5.5, 3982, 0 ], [ 6.0, 4060, 0 ], [ 6.5, 4180, 0 ], [ 7.0, 3950, 0 ], [ 7.5, 3984, 0 ] ]
+  }, {
+    "size" : 48,
+    "requests" : 36430,
+    "ok" : 34027,
+    "errors" : 2403,
+    "errorRatePct" : 6.6,
+    "goodputPerSec" : 4253.4,
+    "p50Ms" : 999.73,
+    "p95Ms" : 1026.73,
+    "p99Ms" : 1044.49,
+    "waitP50Ms" : 993.36,
+    "waitP99Ms" : 999.96,
+    "failures" : {
+      "ACQUIRE_TIMEOUT" : 2403
+    },
+    "peakDbActive" : 48,
+    "timeline" : [ [ 0.0, 3998, 0 ], [ 0.5, 4176, 0 ], [ 1.0, 3972, 0 ], [ 1.5, 4068, 0 ], [ 2.0, 8204, 0 ], [ 2.5, 6392, 1630 ], [ 3.0, 3752, 544 ], [ 3.5, 3626, 352 ], [ 4.0, 3748, 234 ], [ 4.5, 3748, 208 ], [ 5.0, 3690, 362 ], [ 5.5, 3754, 228 ], [ 6.0, 3846, 214 ], [ 6.5, 3674, 506 ], [ 7.0, 3736, 214 ], [ 7.5, 3670, 314 ] ]
+  }, {
+    "size" : 64,
+    "requests" : 36430,
+    "ok" : 29077,
+    "errors" : 7353,
+    "errorRatePct" : 20.18,
+    "goodputPerSec" : 3634.6,
+    "p50Ms" : 1002.97,
+    "p95Ms" : 1048.89,
+    "p99Ms" : 1079.73,
+    "waitP50Ms" : 997.83,
+    "waitP99Ms" : 999.99,
+    "failures" : {
+      "ACQUIRE_TIMEOUT" : 7353
+    },
+    "peakDbActive" : 64,
+    "timeline" : [ [ 0.0, 3998, 0 ], [ 0.5, 4176, 0 ], [ 1.0, 3972, 0 ], [ 1.5, 4068, 0 ], [ 2.0, 8204, 0 ], [ 2.5, 3736, 4286 ], [ 3.0, 2978, 1318 ], [ 3.5, 2920, 1058 ], [ 4.0, 3010, 972 ], [ 4.5, 3034, 922 ], [ 5.0, 2976, 1076 ], [ 5.5, 2980, 1002 ], [ 6.0, 3076, 984 ], [ 6.5, 2980, 1200 ], [ 7.0, 3080, 870 ], [ 7.5, 2966, 1018 ] ]
+  }, {
+    "size" : 128,
+    "requests" : 36430,
+    "ok" : 20387,
+    "errors" : 16043,
+    "errorRatePct" : 44.04,
+    "goodputPerSec" : 2548.4,
+    "p50Ms" : 985.68,
+    "p95Ms" : 1166.8,
+    "p99Ms" : 1277.08,
+    "waitP50Ms" : 899.11,
+    "waitP99Ms" : 999.99,
+    "failures" : {
+      "ACQUIRE_TIMEOUT" : 16043
+    },
+    "peakDbActive" : 128,
+    "timeline" : [ [ 0.0, 3998, 0 ], [ 0.5, 4176, 0 ], [ 1.0, 3972, 0 ], [ 1.5, 4068, 0 ], [ 2.0, 5292, 2912 ], [ 2.5, 1866, 6156 ], [ 3.0, 1794, 2502 ], [ 3.5, 1756, 2222 ], [ 4.0, 1732, 2250 ], [ 4.5, 1648, 2308 ], [ 5.0, 1720, 2332 ], [ 5.5, 1708, 2274 ], [ 6.0, 1848, 2212 ], [ 6.5, 1754, 2426 ], [ 7.0, 1748, 2202 ], [ 7.5, 1694, 2290 ] ]
+  } ],
+  "acquireTimeout" : [ {
+    "config" : "fail fast (0)",
+    "rate" : 9000,
+    "clientDeadlineMs" : 1000,
+    "requests" : 33001,
+    "ok" : 23024,
+    "errors" : 9977,
+    "errorRatePct" : 30.23,
+    "goodputPerSec" : 3837.3,
+    "p50Ms" : 2.31,
+    "p95Ms" : 5.68,
+    "p99Ms" : 7.85,
+    "waitP50Ms" : 0.0,
+    "waitP99Ms" : 0.0,
+    "failures" : {
+      "REJECTED" : 9977
+    },
+    "late" : 0,
+    "rejectedOrTimedOut" : 9977,
+    "peakQueue" : 0,
+    "drainedAtMs" : 0
+  }, {
+    "config" : "bounded (100 ms)",
+    "rate" : 9000,
+    "clientDeadlineMs" : 1000,
+    "requests" : 33001,
+    "ok" : 24641,
+    "errors" : 8360,
+    "errorRatePct" : 25.33,
+    "goodputPerSec" : 4106.8,
+    "p50Ms" : 101.36,
+    "p95Ms" : 105.24,
+    "p99Ms" : 107.48,
+    "waitP50Ms" : 99.61,
+    "waitP99Ms" : 100.0,
+    "failures" : {
+      "ACQUIRE_TIMEOUT" : 8360
+    },
+    "late" : 0,
+    "rejectedOrTimedOut" : 8360,
+    "peakQueue" : 993,
+    "drainedAtMs" : 150
+  }, {
+    "config" : "unbounded",
+    "rate" : 9000,
+    "clientDeadlineMs" : 1000,
+    "requests" : 33001,
+    "ok" : 22281,
+    "errors" : 10720,
+    "errorRatePct" : 32.48,
+    "goodputPerSec" : 3713.5,
+    "p50Ms" : 477.58,
+    "p95Ms" : 956.79,
+    "p99Ms" : 992.97,
+    "waitP50Ms" : 737.93,
+    "waitP99Ms" : 1498.05,
+    "failures" : {
+      "LATE" : 10720
+    },
+    "late" : 10720,
+    "rejectedOrTimedOut" : 0,
+    "peakQueue" : 9075,
+    "drainedAtMs" : 2260
+  } ],
+  "fairness" : [ {
+    "config" : "FIFO",
+    "rate" : 5500,
+    "clientDeadlineMs" : 500,
+    "requests" : 22524,
+    "ok" : 22524,
+    "errors" : 0,
+    "errorRatePct" : 0.0,
+    "goodputPerSec" : 3754.0,
+    "p50Ms" : 2.86,
+    "p95Ms" : 7.29,
+    "p99Ms" : 9.96,
+    "waitP50Ms" : 0.0,
+    "waitP99Ms" : 6.14,
+    "failures" : { },
+    "late" : 0,
+    "rejectedOrTimedOut" : 0,
+    "peakQueue" : 48,
+    "drainedAtMs" : 0
+  }, {
+    "config" : "LIFO",
+    "rate" : 5500,
+    "clientDeadlineMs" : 500,
+    "requests" : 22524,
+    "ok" : 22524,
+    "errors" : 0,
+    "errorRatePct" : 0.0,
+    "goodputPerSec" : 3754.0,
+    "p50Ms" : 2.53,
+    "p95Ms" : 6.89,
+    "p99Ms" : 16.94,
+    "waitP50Ms" : 0.0,
+    "waitP99Ms" : 13.68,
+    "failures" : { },
+    "late" : 0,
+    "rejectedOrTimedOut" : 0,
+    "peakQueue" : 47,
+    "drainedAtMs" : 0
+  }, {
+    "config" : "FIFO",
+    "rate" : 9000,
+    "clientDeadlineMs" : 500,
+    "requests" : 33001,
+    "ok" : 13224,
+    "errors" : 19777,
+    "errorRatePct" : 59.93,
+    "goodputPerSec" : 2204.0,
+    "p50Ms" : 175.06,
+    "p95Ms" : 469.97,
+    "p99Ms" : 493.61,
+    "waitP50Ms" : 582.29,
+    "waitP99Ms" : 999.98,
+    "failures" : {
+      "ACQUIRE_TIMEOUT" : 3049,
+      "LATE" : 16728
+    },
+    "late" : 16728,
+    "rejectedOrTimedOut" : 3049,
+    "peakQueue" : 9052,
+    "drainedAtMs" : 1500
+  }, {
+    "config" : "LIFO",
+    "rate" : 9000,
+    "clientDeadlineMs" : 500,
+    "requests" : 33001,
+    "ok" : 24781,
+    "errors" : 8220,
+    "errorRatePct" : 24.91,
+    "goodputPerSec" : 4130.2,
+    "p50Ms" : 2.67,
+    "p95Ms" : 7.93,
+    "p99Ms" : 350.67,
+    "waitP50Ms" : 0.07,
+    "waitP99Ms" : 827.5,
+    "failures" : {
+      "ACQUIRE_TIMEOUT" : 7364,
+      "LATE" : 856
+    },
+    "late" : 856,
+    "rejectedOrTimedOut" : 7364,
+    "peakQueue" : 3307,
+    "drainedAtMs" : 420
+  } ],
+  "summary" : [ "Formula: 8 cores * 2 + 1 spindle = 17 connections for the whole database.", "Little's law: 4,000 requests/s * 2.46 ms held per request (measured at low load) = 9.8 busy connections on average.", "Closed loop: 400 clients, no think time, 2 s per size (throughput the database can give):", "  size    queries/s   p50 ms   p99 ms db active", "     4         1619   244.81   260.02        4", "     8         3238   123.03   132.10        8", "    12         4710    84.50    92.22       12", "    16         5853    67.91    76.33       16", "    17         6035    65.78    74.58       17", "    20         6204    63.84    75.03       20", "    24         5791    68.18    82.55       24", "    32         4913    79.86   102.88       32", "    48         3755   103.44   151.20       48", "    64         3089   123.34   202.38       64", "   128         1790   195.15   460.86      128", "   256          959   293.46  1161.25      256", "Peak at 20 connections (6204 queries/s); the formula's 17 is within 2.7% of it.", "Open loop: 4,000 requests/s for 8 s with a burst to 8,000/s from 2 s to 3 s, acquire timeout 1 s:", "  size goodput/s  errors   p50 ms   p95 ms   p99 ms   wait p99 db active", "     8    3599.8    7632  1000.55  1004.07  1005.97     999.99         8", "    12    4553.8       0   309.16   737.91   759.78     757.55        12", "    17    4553.8       0     3.56   340.50   376.16     373.46        17", "    24    4553.8       0     3.91   408.41   445.29     440.60        24", "    32    4553.8       0   210.02   677.10   708.88     703.32        32", "    48    4253.4    2403   999.73  1026.73  1044.49     999.96        48", "    64    3634.6    7353  1002.97  1048.89  1079.73     999.99        64", "   128    2548.4   16043   985.68  1166.80  1277.08     999.99       128", "Overload: pool 17, 9,000 requests/s for 3 s then 2,000/s for 3 s; clients give up after 1 s:", "acquire timeout          good   late  timeouts   queue   p50 ms   p99 ms  drained", "fail fast (0)           23024      0      9977       0     2.31     7.85     0 ms", "bounded (100 ms)        24641      0      8360     993   101.36   107.48   150 ms", "unbounded               22281  10720         0    9075   477.58   992.97  2260 ms", "Fairness: pool 17, acquire timeout 1 s, clients give up after 500 ms; 3 s at 5,500/s (busy) or 9,000/s (overload), then 2,000/s:", "order       rate    good    late  timeouts   p50 ms   p99 ms", "FIFO        5500   22524       0         0     2.86     9.96", "LIFO        5500   22524       0         0     2.53    16.94", "FIFO        9000   13224   16728      3049   175.06   493.61", "LIFO        9000   24781     856      7364     2.67   350.67" ]
+}

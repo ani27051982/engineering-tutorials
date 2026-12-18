@@ -1,0 +1,447 @@
+{
+  "budgetMs" : 200.0,
+  "dependencies" : [ {
+    "dependency" : "catalogue",
+    "criticality" : "critical",
+    "timeoutMs" : 80.0,
+    "medianMs" : 8.0,
+    "revenueShare" : 0.0,
+    "staleBoundS" : 3600,
+    "fallback" : "stale cache (1 h), then the static snapshot (24 h), else the page fails"
+  }, {
+    "dependency" : "price",
+    "criticality" : "purchase",
+    "timeoutMs" : 60.0,
+    "medianMs" : 6.0,
+    "revenueShare" : 0.4,
+    "staleBoundS" : 600,
+    "fallback" : "stale cache (10 min), marked stale and re-validated at checkout; else no buy box"
+  }, {
+    "dependency" : "inventory",
+    "criticality" : "purchase",
+    "timeoutMs" : 60.0,
+    "medianMs" : 7.0,
+    "revenueShare" : 0.3,
+    "staleBoundS" : 120,
+    "fallback" : "approximate: cached count (2 min), \"in stock\" only at or above a safe threshold; re-checked at checkout"
+  }, {
+    "dependency" : "reviews",
+    "criticality" : "optional",
+    "timeoutMs" : 80.0,
+    "medianMs" : 20.0,
+    "revenueShare" : 0.05,
+    "staleBoundS" : 3600,
+    "fallback" : "stale cache (1 h), else hide the widget"
+  }, {
+    "dependency" : "recommendations",
+    "criticality" : "optional",
+    "timeoutMs" : 100.0,
+    "medianMs" : 35.0,
+    "revenueShare" : 0.12,
+    "staleBoundS" : 0,
+    "fallback" : "static default: the region's precomputed top sellers"
+  }, {
+    "dependency" : "personalisation",
+    "criticality" : "optional",
+    "timeoutMs" : 80.0,
+    "medianMs" : 25.0,
+    "revenueShare" : 0.05,
+    "staleBoundS" : 0,
+    "fallback" : "static default: the generic, non-personal page"
+  }, {
+    "dependency" : "ads",
+    "criticality" : "optional",
+    "timeoutMs" : 80.0,
+    "medianMs" : 30.0,
+    "revenueShare" : 0.05,
+    "staleBoundS" : 0,
+    "fallback" : "hide the widget"
+  }, {
+    "dependency" : "shipping",
+    "criticality" : "optional",
+    "timeoutMs" : 60.0,
+    "medianMs" : 12.0,
+    "revenueShare" : 0.03,
+    "staleBoundS" : 0,
+    "fallback" : "static default: a conservative \"ships in 3 to 5 days\""
+  }, {
+    "dependency" : "cart",
+    "criticality" : "write",
+    "timeoutMs" : 50.0,
+    "medianMs" : 5.0,
+    "revenueShare" : 0.0,
+    "staleBoundS" : 0,
+    "fallback" : "read-only mode: browse, no add to cart, no checkout"
+  } ],
+  "oneDependencyDown" : [ {
+    "down" : "catalogue",
+    "hotSku" : {
+      "component" : {
+        "source" : "stale",
+        "reason" : "error",
+        "ageS" : 89
+      },
+      "page" : {
+        "status" : "DEGRADED",
+        "httpStatus" : 200,
+        "latencyMs" : 50.5,
+        "level" : 0,
+        "buyable" : true,
+        "readOnly" : false,
+        "revenueFraction" : 1.0,
+        "xDegraded" : "catalogue=stale-89s"
+      }
+    },
+    "coldSku" : {
+      "component" : {
+        "source" : "stale",
+        "reason" : "error",
+        "ageS" : 21690
+      },
+      "page" : {
+        "status" : "DEGRADED",
+        "httpStatus" : 200,
+        "latencyMs" : 53.9,
+        "level" : 0,
+        "buyable" : true,
+        "readOnly" : false,
+        "revenueFraction" : 1.0,
+        "xDegraded" : "catalogue=stale-21690s"
+      }
+    }
+  }, {
+    "down" : "price",
+    "hotSku" : {
+      "component" : {
+        "source" : "stale",
+        "reason" : "error",
+        "ageS" : 89
+      },
+      "page" : {
+        "status" : "DEGRADED",
+        "httpStatus" : 200,
+        "latencyMs" : 50.5,
+        "level" : 0,
+        "buyable" : true,
+        "readOnly" : false,
+        "revenueFraction" : 1.0,
+        "xDegraded" : "price=stale-89s"
+      }
+    },
+    "coldSku" : {
+      "component" : {
+        "source" : "missing",
+        "reason" : "error"
+      },
+      "page" : {
+        "status" : "DEGRADED",
+        "httpStatus" : 200,
+        "latencyMs" : 53.9,
+        "level" : 0,
+        "buyable" : false,
+        "readOnly" : false,
+        "revenueFraction" : 0.3,
+        "xDegraded" : "price=missing"
+      }
+    }
+  }, {
+    "down" : "inventory",
+    "hotSku" : {
+      "component" : {
+        "source" : "approximate",
+        "reason" : "error",
+        "ageS" : 89
+      },
+      "page" : {
+        "status" : "DEGRADED",
+        "httpStatus" : 200,
+        "latencyMs" : 50.5,
+        "level" : 0,
+        "buyable" : true,
+        "readOnly" : false,
+        "revenueFraction" : 0.97,
+        "xDegraded" : "inventory=approximate-89s"
+      }
+    },
+    "coldSku" : {
+      "component" : {
+        "source" : "approximate",
+        "reason" : "error"
+      },
+      "page" : {
+        "status" : "DEGRADED",
+        "httpStatus" : 200,
+        "latencyMs" : 53.9,
+        "level" : 0,
+        "buyable" : true,
+        "readOnly" : false,
+        "revenueFraction" : 0.97,
+        "xDegraded" : "inventory=approximate"
+      }
+    }
+  }, {
+    "down" : "reviews",
+    "hotSku" : {
+      "component" : {
+        "source" : "stale",
+        "reason" : "error",
+        "ageS" : 89
+      },
+      "page" : {
+        "status" : "DEGRADED",
+        "httpStatus" : 200,
+        "latencyMs" : 50.5,
+        "level" : 0,
+        "buyable" : true,
+        "readOnly" : false,
+        "revenueFraction" : 1.0,
+        "xDegraded" : "reviews=stale-89s"
+      }
+    },
+    "coldSku" : {
+      "component" : {
+        "source" : "hidden",
+        "reason" : "error"
+      },
+      "page" : {
+        "status" : "DEGRADED",
+        "httpStatus" : 200,
+        "latencyMs" : 53.9,
+        "level" : 0,
+        "buyable" : true,
+        "readOnly" : false,
+        "revenueFraction" : 0.95,
+        "xDegraded" : "reviews=hidden"
+      }
+    }
+  }, {
+    "down" : "recommendations",
+    "hotSku" : {
+      "component" : {
+        "source" : "static",
+        "reason" : "error"
+      },
+      "page" : {
+        "status" : "DEGRADED",
+        "httpStatus" : 200,
+        "latencyMs" : 50.5,
+        "level" : 0,
+        "buyable" : true,
+        "readOnly" : false,
+        "revenueFraction" : 0.94,
+        "xDegraded" : "recommendations=static"
+      }
+    },
+    "coldSku" : {
+      "component" : {
+        "source" : "static",
+        "reason" : "error"
+      },
+      "page" : {
+        "status" : "DEGRADED",
+        "httpStatus" : 200,
+        "latencyMs" : 53.9,
+        "level" : 0,
+        "buyable" : true,
+        "readOnly" : false,
+        "revenueFraction" : 0.94,
+        "xDegraded" : "recommendations=static"
+      }
+    }
+  }, {
+    "down" : "personalisation",
+    "hotSku" : {
+      "component" : {
+        "source" : "static",
+        "reason" : "error"
+      },
+      "page" : {
+        "status" : "DEGRADED",
+        "httpStatus" : 200,
+        "latencyMs" : 50.5,
+        "level" : 0,
+        "buyable" : true,
+        "readOnly" : false,
+        "revenueFraction" : 0.975,
+        "xDegraded" : "personalisation=static"
+      }
+    },
+    "coldSku" : {
+      "component" : {
+        "source" : "static",
+        "reason" : "error"
+      },
+      "page" : {
+        "status" : "DEGRADED",
+        "httpStatus" : 200,
+        "latencyMs" : 50.1,
+        "level" : 0,
+        "buyable" : true,
+        "readOnly" : false,
+        "revenueFraction" : 0.975,
+        "xDegraded" : "personalisation=static"
+      }
+    }
+  }, {
+    "down" : "ads",
+    "hotSku" : {
+      "component" : {
+        "source" : "hidden",
+        "reason" : "error"
+      },
+      "page" : {
+        "status" : "DEGRADED",
+        "httpStatus" : 200,
+        "latencyMs" : 28.3,
+        "level" : 0,
+        "buyable" : true,
+        "readOnly" : false,
+        "revenueFraction" : 0.95,
+        "xDegraded" : "ads=hidden"
+      }
+    },
+    "coldSku" : {
+      "component" : {
+        "source" : "hidden",
+        "reason" : "error"
+      },
+      "page" : {
+        "status" : "DEGRADED",
+        "httpStatus" : 200,
+        "latencyMs" : 33.3,
+        "level" : 0,
+        "buyable" : true,
+        "readOnly" : false,
+        "revenueFraction" : 0.95,
+        "xDegraded" : "ads=hidden"
+      }
+    }
+  }, {
+    "down" : "shipping",
+    "hotSku" : {
+      "component" : {
+        "source" : "static",
+        "reason" : "error"
+      },
+      "page" : {
+        "status" : "DEGRADED",
+        "httpStatus" : 200,
+        "latencyMs" : 45.0,
+        "level" : 0,
+        "buyable" : true,
+        "readOnly" : false,
+        "revenueFraction" : 0.985,
+        "xDegraded" : "shipping=static"
+      }
+    },
+    "coldSku" : {
+      "component" : {
+        "source" : "static",
+        "reason" : "error"
+      },
+      "page" : {
+        "status" : "DEGRADED",
+        "httpStatus" : 200,
+        "latencyMs" : 64.2,
+        "level" : 0,
+        "buyable" : true,
+        "readOnly" : false,
+        "revenueFraction" : 0.985,
+        "xDegraded" : "shipping=static"
+      }
+    }
+  } ],
+  "otherCases" : [ {
+    "case" : "catalogue down, no static snapshot, SKU never cached",
+    "page" : {
+      "status" : "FAILED",
+      "failure" : "catalogue_missing",
+      "httpStatus" : 503,
+      "latencyMs" : 65.2,
+      "level" : 0,
+      "buyable" : false,
+      "readOnly" : false,
+      "revenueFraction" : 0.0,
+      "xDegraded" : "catalogue=missing"
+    }
+  }, {
+    "case" : "cart (write path) down: read-only mode",
+    "page" : {
+      "status" : "DEGRADED",
+      "httpStatus" : 200,
+      "latencyMs" : 59.7,
+      "level" : 0,
+      "buyable" : false,
+      "readOnly" : true,
+      "revenueFraction" : 0.3,
+      "xDegraded" : "cart=read-only"
+    }
+  }, {
+    "ads" : {
+      "source" : "hidden",
+      "reason" : "kill_switch"
+    },
+    "case" : "kill switch: ads off in eu",
+    "page" : {
+      "status" : "DEGRADED",
+      "httpStatus" : 200,
+      "latencyMs" : 47.2,
+      "level" : 0,
+      "buyable" : true,
+      "readOnly" : false,
+      "revenueFraction" : 0.95,
+      "xDegraded" : "ads=hidden"
+    }
+  }, {
+    "callsMade" : 0,
+    "case" : "brownout level 3 (pinned): static catalogue only",
+    "components" : {
+      "catalogue" : {
+        "source" : "stale",
+        "reason" : "level_3",
+        "ageS" : 89
+      },
+      "price" : {
+        "source" : "stale",
+        "reason" : "level_3",
+        "ageS" : 89
+      },
+      "inventory" : {
+        "source" : "approximate",
+        "reason" : "level_3",
+        "ageS" : 89
+      },
+      "reviews" : {
+        "source" : "stale",
+        "reason" : "level_3",
+        "ageS" : 89
+      },
+      "recommendations" : {
+        "source" : "static",
+        "reason" : "level_3"
+      },
+      "personalisation" : {
+        "source" : "static",
+        "reason" : "level_3"
+      },
+      "ads" : {
+        "source" : "hidden",
+        "reason" : "level_3"
+      },
+      "shipping" : {
+        "source" : "static",
+        "reason" : "level_3"
+      }
+    },
+    "page" : {
+      "status" : "DEGRADED",
+      "httpStatus" : 200,
+      "latencyMs" : 2.0,
+      "level" : 3,
+      "buyable" : true,
+      "readOnly" : false,
+      "revenueFraction" : 0.82,
+      "xDegraded" : "catalogue=stale-89s,price=stale-89s,inventory=approximate-89s,reviews=stale-89s,recommendations=static,personalisation=static,ads=hidden,shipping=static"
+    }
+  } ]
+}

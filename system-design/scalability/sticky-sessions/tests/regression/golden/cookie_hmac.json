@@ -1,0 +1,109 @@
+{
+  "format": "v1.\u003ckey id\u003e.\u003cprimary\u003e.\u003csecondary\u003e.\u003cexpiry unix\u003e.\u003cmac: HMAC-SHA256, base64url, 22 chars\u003e",
+  "steps": [
+    {
+      "at_s": 0,
+      "action": "first request, no cookie",
+      "node": "b3",
+      "reason": "new",
+      "cookie_issued": "v1.k1.b3.b4.1767254400.29RVcqaXT9JBSrBmRKaOLs",
+      "comment": "placed round robin; the cookie names b3 and its replica holder b4"
+    },
+    {
+      "at_s": 5,
+      "action": "next request with the cookie",
+      "cookie_sent": "v1.k1.b3.b4.1767254400.29RVcqaXT9JBSrBmRKaOLs",
+      "node": "b3",
+      "reason": "cookie",
+      "comment": "valid MAC: same backend, nothing reissued"
+    },
+    {
+      "at_s": 5,
+      "action": "client edits the backend to b1",
+      "cookie_sent": "v1.k1.b1.b4.1767254400.29RVcqaXT9JBSrBmRKaOLs",
+      "node": "b4",
+      "reason": "tampered",
+      "cookie_issued": "v1.k1.b4.b3.1767254405.69hGT9BYQWpEc0hK7cyGXw",
+      "comment": "MAC fails: the edit is ignored and the client is placed again"
+    },
+    {
+      "at_s": 5,
+      "action": "client pushes the expiry to 2100",
+      "cookie_sent": "v1.k1.b3.b4.4102444800.29RVcqaXT9JBSrBmRKaOLs",
+      "node": "b1",
+      "reason": "tampered",
+      "cookie_issued": "v1.k1.b1.b3.1767254405.hegeNQ4Qtt8QihTes4aHoY",
+      "comment": "the expiry is inside the MAC, so this is tampering too"
+    },
+    {
+      "at_s": 5,
+      "action": "cookie with a missing field",
+      "cookie_sent": "v1.k1.b3.1767268800.abc",
+      "node": "b2",
+      "reason": "malformed",
+      "cookie_issued": "v1.k1.b2.b3.1767254405.Cg6558YFWy6MOUIbP49wtj",
+      "comment": "malformed: placed as new"
+    },
+    {
+      "at_s": 28805,
+      "action": "the same cookie 8 hours later",
+      "cookie_sent": "v1.k1.b3.b4.1767254400.29RVcqaXT9JBSrBmRKaOLs",
+      "node": "b3",
+      "reason": "expired",
+      "cookie_issued": "v1.k1.b3.b4.1767283205.2Iuux4MKDFg8fUSSFP1a0t",
+      "comment": "expired: placed as new, a new cookie is issued"
+    },
+    {
+      "at_s": 28865,
+      "action": "key rotation starts: k2 signs, k1 still verifies",
+      "cookie_sent": "v1.k1.b3.b4.1767283205.2Iuux4MKDFg8fUSSFP1a0t",
+      "node": "b3",
+      "reason": "cookie",
+      "comment": "accepted under k1, nothing reissued yet"
+    },
+    {
+      "at_s": 46865,
+      "action": "a request past half the TTL",
+      "cookie_sent": "v1.k1.b3.b4.1767283205.2Iuux4MKDFg8fUSSFP1a0t",
+      "node": "b3",
+      "reason": "cookie",
+      "cookie_issued": "v1.k2.b3.b4.1767301265.7Pz37hMScxo18AS1OUzg0G",
+      "comment": "sliding expiry: reissued, now signed with k2"
+    },
+    {
+      "at_s": 46865,
+      "action": "k1 retired; a client still holding a k1 cookie",
+      "cookie_sent": "v1.k1.b3.b4.1767283205.2Iuux4MKDFg8fUSSFP1a0t",
+      "node": "b4",
+      "reason": "tampered",
+      "cookie_issued": "v1.k2.b4.b3.1767301265.YwO6ivLjyBRkf-gh5A2Ok3",
+      "comment": "unknown key: placed again (counted as tampered)"
+    },
+    {
+      "at_s": 46865,
+      "action": "the cookie's backend crashed",
+      "cookie_sent": "v1.k2.b3.b4.1767301265.7Pz37hMScxo18AS1OUzg0G",
+      "node": "b4",
+      "reason": "failover",
+      "cookie_issued": "v1.k2.b4.b1.1767301265.kvjs5oBSwUekE2iZadx1tU",
+      "comment": "failover to the replica holder named in the cookie; cookie rewritten"
+    },
+    {
+      "at_s": 46865,
+      "action": "its new backend starts draining",
+      "cookie_sent": "v1.k2.b4.b1.1767301265.kvjs5oBSwUekE2iZadx1tU",
+      "node": "b4",
+      "reason": "cookie",
+      "comment": "an existing session keeps its draining backend"
+    },
+    {
+      "at_s": 46865,
+      "action": "a brand new client during the drain",
+      "node": "b1",
+      "reason": "new",
+      "cookie_issued": "v1.k2.b1.b3.1767301265.3oDmB9kLmk6ogAI6QazAxx",
+      "comment": "new sessions skip the draining backend"
+    }
+  ],
+  "ttl_h": 8
+}

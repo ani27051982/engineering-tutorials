@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1370" viewBox="0 0 1800 1370" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Sticky sessions at scale: latency, state, drains and cache capacity">
+<title>Sticky sessions at scale: latency, state, drains and cache capacity</title>
+<rect x="0" y="0" width="1800" height="1370" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Sticky sessions at scale: latency, state, drains and cache capacity</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Virtual-clock simulations of the real methods, stick table, cookie codec, stores and caches; numbers from tests/regression/golden/.</text>
+<rect x="20" y="130" width="1760" height="430" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Virtual-clock load test (load_test_simulation.json)</text>
+<text x="40" y="182" font-size="15" fill="#4b5563" xml:space="preserve">20,000 users, 2,000 req/s for 90 s, 20% writes, 30% of users behind one NAT address; 4 backends x 4 slots, LRU of 1,000 users (hit 1 ms, miss 8 ms); b2 crashes at 30 s, b5 joins at 60 s. Sync replica and migration in every</text>
+<text x="40" y="203" font-size="15" fill="#4b5563" xml:space="preserve">row.</text>
+<text x="40" y="244" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">configuration</text>
+<text x="380" y="244" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 latency</text>
+<text x="760" y="244" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">load CV (0-30 s)</text>
+<text x="1080" y="244" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">cache hit</text>
+<text x="1330" y="244" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">moved when b5 joined</text>
+<text x="1640" y="244" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">lost</text>
+<text x="40" y="282" font-size="15" fill="#1f2937" xml:space="preserve">round robin + shared store</text>
+<rect x="380" y="268" width="18" height="20" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="406" y="282.5" font-size="14" fill="#4b5563" xml:space="preserve">14.99 ms</text>
+<rect x="760" y="268" width="3" height="20" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="771" y="282.5" font-size="14" fill="#4b5563" xml:space="preserve">0.000</text>
+<rect x="1080" y="268" width="121.6" height="20" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1209.6" y="282.5" font-size="14" fill="#4b5563" xml:space="preserve">60.8%</text>
+<rect x="1330" y="268" width="165.2" height="20" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1503.2" y="282.5" font-size="14" fill="#4b5563" xml:space="preserve">75.1%</text>
+<text x="1640" y="282" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="40" y="320" font-size="15" fill="#1f2937" xml:space="preserve">source IP hash</text>
+<rect x="380" y="306" width="286.8" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="674.8" y="320.5" font-size="14" fill="#4b5563" xml:space="preserve">239.01 ms</text>
+<rect x="760" y="306" width="209.6" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="977.6" y="320.5" font-size="14" fill="#4b5563" xml:space="preserve">0.806</text>
+<rect x="1080" y="306" width="147.2" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1235.2" y="320.5" font-size="14" fill="#4b5563" xml:space="preserve">73.6%</text>
+<rect x="1330" y="306" width="89.1" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1427.1" y="320.5" font-size="14" fill="#4b5563" xml:space="preserve">40.5%</text>
+<text x="1640" y="320" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="40" y="358" font-size="15" fill="#1f2937" xml:space="preserve">cookie (HMAC)</text>
+<rect x="380" y="344" width="11.1" height="20" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="399.1" y="358.5" font-size="14" fill="#4b5563" xml:space="preserve">9.29 ms</text>
+<rect x="760" y="344" width="71" height="20" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="839" y="358.5" font-size="14" fill="#4b5563" xml:space="preserve">0.273</text>
+<rect x="1080" y="344" width="150.6" height="20" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1238.6" y="358.5" font-size="14" fill="#4b5563" xml:space="preserve">75.3%</text>
+<rect x="1330" y="344" width="3" height="20" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1341" y="358.5" font-size="14" fill="#4b5563" xml:space="preserve">0%</text>
+<text x="1640" y="358" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="40" y="396" font-size="15" fill="#1f2937" xml:space="preserve">session id hash (mod N)</text>
+<rect x="380" y="382" width="24.9" height="20" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="412.9" y="396.5" font-size="14" fill="#4b5563" xml:space="preserve">20.78 ms</text>
+<rect x="760" y="382" width="41.9" height="20" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="809.9" y="396.5" font-size="14" fill="#4b5563" xml:space="preserve">0.161</text>
+<rect x="1080" y="382" width="150.6" height="20" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1238.6" y="396.5" font-size="14" fill="#4b5563" xml:space="preserve">75.3%</text>
+<rect x="1330" y="382" width="153.1" height="20" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1491.1" y="396.5" font-size="14" fill="#4b5563" xml:space="preserve">69.6%</text>
+<text x="1640" y="396" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="40" y="434" font-size="15" fill="#1f2937" xml:space="preserve">consistent hash</text>
+<rect x="380" y="420" width="12.6" height="20" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="400.6" y="434.5" font-size="14" fill="#4b5563" xml:space="preserve">10.5 ms</text>
+<rect x="760" y="420" width="47.1" height="20" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="815.1" y="434.5" font-size="14" fill="#4b5563" xml:space="preserve">0.181</text>
+<rect x="1080" y="420" width="152.2" height="20" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1240.2" y="434.5" font-size="14" fill="#4b5563" xml:space="preserve">76.1%</text>
+<rect x="1330" y="420" width="48.4" height="20" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1386.4" y="434.5" font-size="14" fill="#4b5563" xml:space="preserve">22%</text>
+<text x="1640" y="434" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="40" y="472" font-size="15" fill="#1f2937" xml:space="preserve">consistent hash, bounded 1.25</text>
+<rect x="380" y="458" width="15" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="403" y="472.5" font-size="14" fill="#4b5563" xml:space="preserve">12.5 ms</text>
+<rect x="760" y="458" width="31.2" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="799.2" y="472.5" font-size="14" fill="#4b5563" xml:space="preserve">0.120</text>
+<rect x="1080" y="458" width="139.2" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1227.2" y="472.5" font-size="14" fill="#4b5563" xml:space="preserve">69.6%</text>
+<rect x="1330" y="458" width="48.4" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1386.4" y="472.5" font-size="14" fill="#4b5563" xml:space="preserve">22%</text>
+<text x="1640" y="472" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="40" y="516" font-size="15" fill="#4b5563" xml:space="preserve">Source IP hashing queues on the backend the NAT address lands on. The cookie keeps everyone where they are when b5 joins, so b5 fills only with new users; the ring moves about a fifth; modulo moves most users and pays</text>
+<text x="40" y="537" font-size="15" fill="#4b5563" xml:space="preserve">for it in transfers and misses.</text>
+<rect x="20" y="580" width="870" height="390" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="608" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">2. Session state across the crash and the new node (state_simulation.json)</text>
+<text x="40" y="634" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">configuration</text>
+<text x="380" y="634" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">carts lost</text>
+<text x="640" y="634" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">stale reads</text>
+<text x="790" y="634" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">moved</text>
+<text x="40" y="673" font-size="14" fill="#1f2937" xml:space="preserve">ring, no replica, no migration</text>
+<rect x="380" y="660" width="131.5" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="519.5" y="674.5" font-size="14" fill="#4b5563" xml:space="preserve">1,589</text>
+<text x="640" y="673" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="790" y="673" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">22%</text>
+<text x="40" y="713" font-size="14" fill="#1f2937" xml:space="preserve">ring, no replica, migration</text>
+<rect x="380" y="700" width="63.9" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="451.9" y="714.5" font-size="14" fill="#4b5563" xml:space="preserve">773</text>
+<text x="640" y="713" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="790" y="713" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">22%</text>
+<text x="40" y="753" font-size="14" fill="#1f2937" xml:space="preserve">ring, async replica, migration</text>
+<rect x="380" y="740" width="3" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="391" y="754.5" font-size="14" fill="#4b5563" xml:space="preserve">5</text>
+<text x="640" y="753" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">15</text>
+<text x="790" y="753" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">22%</text>
+<text x="40" y="793" font-size="14" fill="#1f2937" xml:space="preserve">ring, sync replica, migration</text>
+<rect x="380" y="780" width="3" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="391" y="794.5" font-size="14" fill="#4b5563" xml:space="preserve">0</text>
+<text x="640" y="793" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="790" y="793" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">22%</text>
+<text x="40" y="833" font-size="14" fill="#1f2937" xml:space="preserve">mod N, sync replica, no migration</text>
+<rect x="380" y="820" width="170" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="558" y="834.5" font-size="14" fill="#4b5563" xml:space="preserve">2,055</text>
+<text x="640" y="833" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1</text>
+<text x="790" y="833" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">69.6%</text>
+<text x="40" y="878" font-size="15" fill="#4b5563" xml:space="preserve">Only a synchronous replica plus migration (pull the session from its previous owner, or from that owner's</text>
+<text x="40" y="899" font-size="15" fill="#4b5563" xml:space="preserve">replica holder) loses nothing. Async loses the writes still in flight.</text>
+<rect x="910" y="580" width="870" height="390" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="608" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Draining b3 at 30 s (drain_and_connections.json)</text>
+<polyline points="990,865 1740,865" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="990,655 990,865" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="990" y="888" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">0 s</text>
+<text x="1126.4" y="888" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">120 s</text>
+<text x="1262.7" y="888" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">240 s</text>
+<text x="1399.1" y="888" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">360 s</text>
+<text x="1535.5" y="888" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">480 s</text>
+<text x="1671.8" y="888" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">600 s</text>
+<text x="982" y="764" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">50</text>
+<text x="982" y="659" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">100</text>
+<polyline points="990,865 1001.4,795.7 1012.7,726.4 1024.1,657.1 1035.5,659.2 1046.8,669.7 1058.2,688.6 1069.5,703.3 1080.9,713.8 1092.3,720.1 1103.6,739 1115,749.5 1126.4,755.8 1137.7,856.6 1149.1,860.8 1160.5,865 1171.8,865 1183.2,865 1194.5,865" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="990,865 1001.4,795.7 1012.7,726.4 1024.1,657.1 1035.5,659.2 1046.8,669.7 1058.2,688.6 1069.5,703.3 1080.9,713.8 1092.3,720.1 1103.6,739 1115,749.5 1126.4,755.8 1137.7,760 1149.1,764.2 1160.5,768.4 1171.8,772.6 1183.2,774.7 1194.5,778.9 1205.9,781 1217.3,785.2 1228.6,789.4 1240,789.4 1251.4,789.4 1262.7,793.6 1330.9,814.6 1399.1,827.2 1467.3,833.5 1535.5,841.9 1603.6,844 1671.8,846.1 1740,865" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1131.7" y="663" width="331.9" height="21" rx="6" fill="#ffffff"/>
+<text x="1137.7" y="678" font-size="13" fill="#d97706" xml:space="preserve">max drain 90 s: cut at 120 s with 52 sessions left</text>
+<rect x="1268.1" y="763" width="355.5" height="21" rx="6" fill="#ffffff"/>
+<text x="1274.1" y="778" font-size="13" fill="#7c3aed" xml:space="preserve">max drain 600 s: 9 left at 630 s, held by connections</text>
+<text x="998" y="638" font-size="14" fill="#4b5563" xml:space="preserve">active sessions on b3 (time from the start; the drain begins at 30 s)</text>
+<text x="930" y="918" font-size="15" fill="#4b5563" xml:space="preserve">Sessions left at the deadline move on their next request (46 pulled, 0 lost); long-lived connections never go</text>
+<text x="930" y="939" font-size="15" fill="#4b5563" xml:space="preserve">idle, so they decide the drain time: they are closed with a goodbye and reconnect elsewhere.</text>
+<rect x="20" y="990" width="1760" height="290" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="1018" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. Capacity: what affinity buys in cache hits (load_and_cache.json, cache sweep)</text>
+<text x="40" y="1044" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">LRU per backend</text>
+<text x="260" y="1044" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">round robin hit</text>
+<text x="760" y="1044" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">with affinity</text>
+<text x="1260" y="1044" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">database reads saved</text>
+<text x="40" y="1080" font-size="15" fill="#1f2937" xml:space="preserve">200 users</text>
+<rect x="260" y="1066" width="203.3" height="20" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="471.3" y="1080.5" font-size="14" fill="#4b5563" xml:space="preserve">46.2%</text>
+<rect x="760" y="1066" width="276.3" height="20" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1044.3" y="1080.5" font-size="14" fill="#4b5563" xml:space="preserve">62.8%</text>
+<text x="1260" y="1080" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">30.9%</text>
+<text x="40" y="1116" font-size="15" fill="#1f2937" xml:space="preserve">400 users</text>
+<rect x="260" y="1102" width="238.9" height="20" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="506.9" y="1116.5" font-size="14" fill="#4b5563" xml:space="preserve">54.3%</text>
+<rect x="760" y="1102" width="314.6" height="20" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1082.6" y="1116.5" font-size="14" fill="#4b5563" xml:space="preserve">71.5%</text>
+<text x="1260" y="1116" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">37.6%</text>
+<text x="40" y="1152" font-size="15" fill="#1f2937" xml:space="preserve">800 users</text>
+<rect x="260" y="1138" width="273.7" height="20" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="541.7" y="1152.5" font-size="14" fill="#4b5563" xml:space="preserve">62.2%</text>
+<rect x="760" y="1138" width="352.4" height="20" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1120.4" y="1152.5" font-size="14" fill="#4b5563" xml:space="preserve">80.1%</text>
+<text x="1260" y="1152" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">47.4%</text>
+<text x="40" y="1188" font-size="15" fill="#1f2937" xml:space="preserve">1,600 users</text>
+<rect x="260" y="1174" width="309.3" height="20" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="577.3" y="1188.5" font-size="14" fill="#4b5563" xml:space="preserve">70.3%</text>
+<rect x="760" y="1174" width="388.5" height="20" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1156.5" y="1188.5" font-size="14" fill="#4b5563" xml:space="preserve">88.3%</text>
+<text x="1260" y="1188" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">60.6%</text>
+<text x="40" y="1224" font-size="15" fill="#1f2937" xml:space="preserve">3,200 users</text>
+<rect x="260" y="1210" width="341" height="20" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="609" y="1224.5" font-size="14" fill="#4b5563" xml:space="preserve">77.5%</text>
+<rect x="760" y="1210" width="402.6" height="20" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1170.6" y="1224.5" font-size="14" fill="#4b5563" xml:space="preserve">91.5%</text>
+<text x="1260" y="1224" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">62.2%</text>
+<text x="1480" y="1080" font-size="15" fill="#4b5563" xml:space="preserve">With affinity each backend caches</text>
+<text x="1480" y="1101" font-size="15" fill="#4b5563" xml:space="preserve">only its own quarter of the users, so</text>
+<text x="1480" y="1122" font-size="15" fill="#4b5563" xml:space="preserve">the same memory holds four times</text>
+<text x="1480" y="1143" font-size="15" fill="#4b5563" xml:space="preserve">the share. Round robin needs about</text>
+<text x="1480" y="1164" font-size="15" fill="#4b5563" xml:space="preserve">4x the cache (or a shared cache tier)</text>
+<text x="1480" y="1185" font-size="15" fill="#4b5563" xml:space="preserve">for the same hit rate.</text>
+<rect x="20" y="1306" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1336" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1319" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="1336" font-size="18" fill="#4b5563" xml:space="preserve">round robin</text>
+<rect x="316.3" y="1319" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="358.3" y="1336" font-size="18" fill="#4b5563" xml:space="preserve">source IP / loss</text>
+<rect x="522.2" y="1319" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="564.2" y="1336" font-size="18" fill="#4b5563" xml:space="preserve">cookie</text>
+<rect x="652.7" y="1319" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="694.7" y="1336" font-size="18" fill="#4b5563" xml:space="preserve">mod N / 90 s drain</text>
+<rect x="891.3" y="1319" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="933.3" y="1336" font-size="18" fill="#4b5563" xml:space="preserve">ring</text>
+<rect x="998.5" y="1319" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1040.5" y="1336" font-size="18" fill="#4b5563" xml:space="preserve">bounded / none lost</text>
+<rect x="1250.3" y="1319" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1292.3" y="1336" font-size="18" fill="#4b5563" xml:space="preserve">600 s drain</text>
+</svg>

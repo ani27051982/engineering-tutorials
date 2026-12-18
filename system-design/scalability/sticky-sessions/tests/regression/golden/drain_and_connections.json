@@ -1,0 +1,398 @@
+{
+  "runs": [
+    {
+      "max_drain_s": 90,
+      "ended": {
+        "node": "b3",
+        "reason": "deadline",
+        "after_s": 90,
+        "sessions_remaining": 52
+      },
+      "sessions_migrated_after": 46,
+      "sessions_lost": 0,
+      "connections_reconnected_to": {
+        "b1": 3,
+        "b2": 3,
+        "b4": 3
+      },
+      "timeline": [
+        {
+          "at_s": 0,
+          "active_sessions_on_b3": 0,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 0,
+          "connections_on_b3": 0
+        },
+        {
+          "at_s": 10,
+          "active_sessions_on_b3": 33,
+          "new_sessions_placed_on_b3": 33,
+          "requests_on_b3": 49,
+          "connections_on_b3": 3
+        },
+        {
+          "at_s": 20,
+          "active_sessions_on_b3": 66,
+          "new_sessions_placed_on_b3": 33,
+          "requests_on_b3": 111,
+          "connections_on_b3": 6
+        },
+        {
+          "at_s": 30,
+          "active_sessions_on_b3": 99,
+          "new_sessions_placed_on_b3": 33,
+          "requests_on_b3": 165,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 40,
+          "active_sessions_on_b3": 98,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 163,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 50,
+          "active_sessions_on_b3": 93,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 151,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 60,
+          "active_sessions_on_b3": 84,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 144,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 70,
+          "active_sessions_on_b3": 77,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 133,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 80,
+          "active_sessions_on_b3": 72,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 118,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 90,
+          "active_sessions_on_b3": 69,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 110,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 100,
+          "active_sessions_on_b3": 60,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 104,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 110,
+          "active_sessions_on_b3": 55,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 100,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 120,
+          "active_sessions_on_b3": 52,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 96,
+          "connections_on_b3": 0
+        },
+        {
+          "at_s": 130,
+          "active_sessions_on_b3": 4,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 0,
+          "connections_on_b3": 0
+        },
+        {
+          "at_s": 140,
+          "active_sessions_on_b3": 2,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 0,
+          "connections_on_b3": 0
+        },
+        {
+          "at_s": 150,
+          "active_sessions_on_b3": 0,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 0,
+          "connections_on_b3": 0
+        },
+        {
+          "at_s": 160,
+          "active_sessions_on_b3": 0,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 0,
+          "connections_on_b3": 0
+        },
+        {
+          "at_s": 170,
+          "active_sessions_on_b3": 0,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 0,
+          "connections_on_b3": 0
+        },
+        {
+          "at_s": 180,
+          "active_sessions_on_b3": 0,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 0,
+          "connections_on_b3": 0
+        }
+      ]
+    },
+    {
+      "max_drain_s": 600,
+      "ended": {
+        "node": "b3",
+        "reason": "deadline",
+        "after_s": 600,
+        "sessions_remaining": 9
+      },
+      "sessions_migrated_after": 9,
+      "sessions_lost": 0,
+      "connections_reconnected_to": {
+        "b1": 3,
+        "b2": 3,
+        "b4": 3
+      },
+      "timeline": [
+        {
+          "at_s": 0,
+          "active_sessions_on_b3": 0,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 0,
+          "connections_on_b3": 0
+        },
+        {
+          "at_s": 10,
+          "active_sessions_on_b3": 33,
+          "new_sessions_placed_on_b3": 33,
+          "requests_on_b3": 49,
+          "connections_on_b3": 3
+        },
+        {
+          "at_s": 20,
+          "active_sessions_on_b3": 66,
+          "new_sessions_placed_on_b3": 33,
+          "requests_on_b3": 111,
+          "connections_on_b3": 6
+        },
+        {
+          "at_s": 30,
+          "active_sessions_on_b3": 99,
+          "new_sessions_placed_on_b3": 33,
+          "requests_on_b3": 165,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 40,
+          "active_sessions_on_b3": 98,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 163,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 50,
+          "active_sessions_on_b3": 93,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 151,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 60,
+          "active_sessions_on_b3": 84,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 144,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 70,
+          "active_sessions_on_b3": 77,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 133,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 80,
+          "active_sessions_on_b3": 72,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 118,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 90,
+          "active_sessions_on_b3": 69,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 110,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 100,
+          "active_sessions_on_b3": 60,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 104,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 110,
+          "active_sessions_on_b3": 55,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 100,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 120,
+          "active_sessions_on_b3": 52,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 96,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 130,
+          "active_sessions_on_b3": 50,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 91,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 140,
+          "active_sessions_on_b3": 48,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 88,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 150,
+          "active_sessions_on_b3": 46,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 85,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 160,
+          "active_sessions_on_b3": 44,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 81,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 170,
+          "active_sessions_on_b3": 43,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 79,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 180,
+          "active_sessions_on_b3": 41,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 74,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 190,
+          "active_sessions_on_b3": 40,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 72,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 200,
+          "active_sessions_on_b3": 38,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 72,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 210,
+          "active_sessions_on_b3": 36,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 72,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 220,
+          "active_sessions_on_b3": 36,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 68,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 230,
+          "active_sessions_on_b3": 36,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 67,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 240,
+          "active_sessions_on_b3": 34,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 64,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 300,
+          "active_sessions_on_b3": 24,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 43,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 360,
+          "active_sessions_on_b3": 18,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 32,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 420,
+          "active_sessions_on_b3": 15,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 25,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 480,
+          "active_sessions_on_b3": 11,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 22,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 540,
+          "active_sessions_on_b3": 10,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 20,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 600,
+          "active_sessions_on_b3": 9,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 18,
+          "connections_on_b3": 9
+        },
+        {
+          "at_s": 660,
+          "active_sessions_on_b3": 0,
+          "new_sessions_placed_on_b3": 0,
+          "requests_on_b3": 0,
+          "connections_on_b3": 0
+        }
+      ]
+    }
+  ],
+  "setup": "4 backends, cookie affinity; 800 users arrive over the first 60 s, send a request every 5 s for an exponential session length (mean 120 s); 80 hold a long-lived connection; b3 drains at 30 s; idle timeout 30 s"
+}

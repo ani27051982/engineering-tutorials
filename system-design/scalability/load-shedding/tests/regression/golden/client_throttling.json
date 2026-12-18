@@ -1,0 +1,431 @@
+{
+  "retry_budget": {
+    "first_attempts": 100,
+    "max_tokens": 10,
+    "ratio": 0.1,
+    "retries_denied": 181,
+    "retries_granted": 19,
+    "retries_wanted": 200,
+    "tokens_left": 0.9
+  },
+  "seconds": [
+    {
+      "t": 0,
+      "phase": "healthy",
+      "wanted": 100,
+      "sent": 100,
+      "accepted": 100,
+      "rejected_locally": 0,
+      "requests_in_window": 100,
+      "accepts_in_window": 100,
+      "reject_probability_pct": 0
+    },
+    {
+      "t": 1,
+      "phase": "healthy",
+      "wanted": 100,
+      "sent": 100,
+      "accepted": 100,
+      "rejected_locally": 0,
+      "requests_in_window": 200,
+      "accepts_in_window": 200,
+      "reject_probability_pct": 0
+    },
+    {
+      "t": 2,
+      "phase": "healthy",
+      "wanted": 100,
+      "sent": 100,
+      "accepted": 100,
+      "rejected_locally": 0,
+      "requests_in_window": 300,
+      "accepts_in_window": 300,
+      "reject_probability_pct": 0
+    },
+    {
+      "t": 3,
+      "phase": "healthy",
+      "wanted": 100,
+      "sent": 100,
+      "accepted": 100,
+      "rejected_locally": 0,
+      "requests_in_window": 400,
+      "accepts_in_window": 400,
+      "reject_probability_pct": 0
+    },
+    {
+      "t": 4,
+      "phase": "healthy",
+      "wanted": 100,
+      "sent": 100,
+      "accepted": 100,
+      "rejected_locally": 0,
+      "requests_in_window": 500,
+      "accepts_in_window": 500,
+      "reject_probability_pct": 0
+    },
+    {
+      "t": 5,
+      "phase": "overloaded (accepts 20/s)",
+      "wanted": 100,
+      "sent": 100,
+      "accepted": 20,
+      "rejected_locally": 0,
+      "requests_in_window": 600,
+      "accepts_in_window": 520,
+      "reject_probability_pct": 0
+    },
+    {
+      "t": 6,
+      "phase": "overloaded (accepts 20/s)",
+      "wanted": 100,
+      "sent": 100,
+      "accepted": 20,
+      "rejected_locally": 0,
+      "requests_in_window": 700,
+      "accepts_in_window": 540,
+      "reject_probability_pct": 0
+    },
+    {
+      "t": 7,
+      "phase": "overloaded (accepts 20/s)",
+      "wanted": 100,
+      "sent": 100,
+      "accepted": 20,
+      "rejected_locally": 0,
+      "requests_in_window": 800,
+      "accepts_in_window": 560,
+      "reject_probability_pct": 0
+    },
+    {
+      "t": 8,
+      "phase": "overloaded (accepts 20/s)",
+      "wanted": 100,
+      "sent": 100,
+      "accepted": 20,
+      "rejected_locally": 0,
+      "requests_in_window": 900,
+      "accepts_in_window": 580,
+      "reject_probability_pct": 0
+    },
+    {
+      "t": 9,
+      "phase": "overloaded (accepts 20/s)",
+      "wanted": 100,
+      "sent": 100,
+      "accepted": 20,
+      "rejected_locally": 0,
+      "requests_in_window": 1000,
+      "accepts_in_window": 600,
+      "reject_probability_pct": 0
+    },
+    {
+      "t": 10,
+      "phase": "overloaded (accepts 20/s)",
+      "wanted": 100,
+      "sent": 100,
+      "accepted": 20,
+      "rejected_locally": 0,
+      "requests_in_window": 1000,
+      "accepts_in_window": 520,
+      "reject_probability_pct": 0
+    },
+    {
+      "t": 11,
+      "phase": "overloaded (accepts 20/s)",
+      "wanted": 100,
+      "sent": 88,
+      "accepted": 20,
+      "rejected_locally": 12,
+      "requests_in_window": 1000,
+      "accepts_in_window": 440,
+      "reject_probability_pct": 12
+    },
+    {
+      "t": 12,
+      "phase": "overloaded (accepts 20/s)",
+      "wanted": 100,
+      "sent": 69,
+      "accepted": 20,
+      "rejected_locally": 31,
+      "requests_in_window": 1000,
+      "accepts_in_window": 360,
+      "reject_probability_pct": 28
+    },
+    {
+      "t": 13,
+      "phase": "overloaded (accepts 20/s)",
+      "wanted": 100,
+      "sent": 54,
+      "accepted": 20,
+      "rejected_locally": 46,
+      "requests_in_window": 1000,
+      "accepts_in_window": 280,
+      "reject_probability_pct": 44
+    },
+    {
+      "t": 14,
+      "phase": "overloaded (accepts 20/s)",
+      "wanted": 100,
+      "sent": 38,
+      "accepted": 20,
+      "rejected_locally": 62,
+      "requests_in_window": 1000,
+      "accepts_in_window": 200,
+      "reject_probability_pct": 59.9
+    },
+    {
+      "t": 15,
+      "phase": "overloaded (accepts 20/s)",
+      "wanted": 100,
+      "sent": 46,
+      "accepted": 20,
+      "rejected_locally": 54,
+      "requests_in_window": 1000,
+      "accepts_in_window": 200,
+      "reject_probability_pct": 59.9
+    },
+    {
+      "t": 16,
+      "phase": "overloaded (accepts 20/s)",
+      "wanted": 100,
+      "sent": 40,
+      "accepted": 20,
+      "rejected_locally": 60,
+      "requests_in_window": 1000,
+      "accepts_in_window": 200,
+      "reject_probability_pct": 59.9
+    },
+    {
+      "t": 17,
+      "phase": "overloaded (accepts 20/s)",
+      "wanted": 100,
+      "sent": 42,
+      "accepted": 20,
+      "rejected_locally": 58,
+      "requests_in_window": 1000,
+      "accepts_in_window": 200,
+      "reject_probability_pct": 59.9
+    },
+    {
+      "t": 18,
+      "phase": "overloaded (accepts 20/s)",
+      "wanted": 100,
+      "sent": 34,
+      "accepted": 20,
+      "rejected_locally": 66,
+      "requests_in_window": 1000,
+      "accepts_in_window": 200,
+      "reject_probability_pct": 59.9
+    },
+    {
+      "t": 19,
+      "phase": "overloaded (accepts 20/s)",
+      "wanted": 100,
+      "sent": 32,
+      "accepted": 20,
+      "rejected_locally": 68,
+      "requests_in_window": 1000,
+      "accepts_in_window": 200,
+      "reject_probability_pct": 59.9
+    },
+    {
+      "t": 20,
+      "phase": "healthy",
+      "wanted": 100,
+      "sent": 46,
+      "accepted": 46,
+      "rejected_locally": 54,
+      "requests_in_window": 1000,
+      "accepts_in_window": 226,
+      "reject_probability_pct": 54.7
+    },
+    {
+      "t": 21,
+      "phase": "healthy",
+      "wanted": 100,
+      "sent": 48,
+      "accepted": 48,
+      "rejected_locally": 52,
+      "requests_in_window": 1000,
+      "accepts_in_window": 254,
+      "reject_probability_pct": 49.2
+    },
+    {
+      "t": 22,
+      "phase": "healthy",
+      "wanted": 100,
+      "sent": 56,
+      "accepted": 56,
+      "rejected_locally": 44,
+      "requests_in_window": 1000,
+      "accepts_in_window": 290,
+      "reject_probability_pct": 42
+    },
+    {
+      "t": 23,
+      "phase": "healthy",
+      "wanted": 100,
+      "sent": 60,
+      "accepted": 60,
+      "rejected_locally": 40,
+      "requests_in_window": 1000,
+      "accepts_in_window": 330,
+      "reject_probability_pct": 34
+    },
+    {
+      "t": 24,
+      "phase": "healthy",
+      "wanted": 100,
+      "sent": 72,
+      "accepted": 72,
+      "rejected_locally": 28,
+      "requests_in_window": 1000,
+      "accepts_in_window": 382,
+      "reject_probability_pct": 23.6
+    },
+    {
+      "t": 25,
+      "phase": "healthy",
+      "wanted": 100,
+      "sent": 79,
+      "accepted": 79,
+      "rejected_locally": 21,
+      "requests_in_window": 1000,
+      "accepts_in_window": 441,
+      "reject_probability_pct": 11.8
+    },
+    {
+      "t": 26,
+      "phase": "healthy",
+      "wanted": 100,
+      "sent": 95,
+      "accepted": 95,
+      "rejected_locally": 5,
+      "requests_in_window": 1000,
+      "accepts_in_window": 516,
+      "reject_probability_pct": 0
+    },
+    {
+      "t": 27,
+      "phase": "healthy",
+      "wanted": 100,
+      "sent": 100,
+      "accepted": 100,
+      "rejected_locally": 0,
+      "requests_in_window": 1000,
+      "accepts_in_window": 596,
+      "reject_probability_pct": 0
+    },
+    {
+      "t": 28,
+      "phase": "healthy",
+      "wanted": 100,
+      "sent": 100,
+      "accepted": 100,
+      "rejected_locally": 0,
+      "requests_in_window": 1000,
+      "accepts_in_window": 676,
+      "reject_probability_pct": 0
+    },
+    {
+      "t": 29,
+      "phase": "healthy",
+      "wanted": 100,
+      "sent": 100,
+      "accepted": 100,
+      "rejected_locally": 0,
+      "requests_in_window": 1000,
+      "accepts_in_window": 756,
+      "reject_probability_pct": 0
+    },
+    {
+      "t": 30,
+      "phase": "healthy",
+      "wanted": 100,
+      "sent": 100,
+      "accepted": 100,
+      "rejected_locally": 0,
+      "requests_in_window": 1000,
+      "accepts_in_window": 810,
+      "reject_probability_pct": 0
+    },
+    {
+      "t": 31,
+      "phase": "healthy",
+      "wanted": 100,
+      "sent": 100,
+      "accepted": 100,
+      "rejected_locally": 0,
+      "requests_in_window": 1000,
+      "accepts_in_window": 862,
+      "reject_probability_pct": 0
+    },
+    {
+      "t": 32,
+      "phase": "healthy",
+      "wanted": 100,
+      "sent": 100,
+      "accepted": 100,
+      "rejected_locally": 0,
+      "requests_in_window": 1000,
+      "accepts_in_window": 906,
+      "reject_probability_pct": 0
+    },
+    {
+      "t": 33,
+      "phase": "healthy",
+      "wanted": 100,
+      "sent": 100,
+      "accepted": 100,
+      "rejected_locally": 0,
+      "requests_in_window": 1000,
+      "accepts_in_window": 946,
+      "reject_probability_pct": 0
+    },
+    {
+      "t": 34,
+      "phase": "healthy",
+      "wanted": 100,
+      "sent": 100,
+      "accepted": 100,
+      "rejected_locally": 0,
+      "requests_in_window": 1000,
+      "accepts_in_window": 974,
+      "reject_probability_pct": 0
+    }
+  ],
+  "steady_state": [
+    {
+      "demand_over_capacity": 1,
+      "reject_probability_pct": 0,
+      "sent_over_capacity": 1
+    },
+    {
+      "demand_over_capacity": 1.5,
+      "reject_probability_pct": 0,
+      "sent_over_capacity": 1.5
+    },
+    {
+      "demand_over_capacity": 2,
+      "reject_probability_pct": 0,
+      "sent_over_capacity": 2
+    },
+    {
+      "demand_over_capacity": 4,
+      "reject_probability_pct": 50,
+      "sent_over_capacity": 2
+    },
+    {
+      "demand_over_capacity": 10,
+      "reject_probability_pct": 80,
+      "sent_over_capacity": 2
+    },
+    {
+      "demand_over_capacity": 100,
+      "reject_probability_pct": 98,
+      "sent_over_capacity": 2
+    }
+  ],
+  "throttle": "K = 2, window 10 s in 10 buckets; the client wants to send 100 requests a second"
+}

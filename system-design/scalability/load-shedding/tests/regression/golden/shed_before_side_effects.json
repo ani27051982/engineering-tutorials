@@ -1,0 +1,49 @@
+{
+  "bug": {
+    "elapsed_virtual_ms": 80,
+    "leaked_units": 1,
+    "ordered_units": 1,
+    "orders": 1,
+    "partial_writes": 1,
+    "reserved_units": 2,
+    "steps": [
+      {
+        "request": "first attempt, deadline 25 ms",
+        "status": 503,
+        "reason": "deadline (after the first write)",
+        "reserved_units_after": 1,
+        "ordered_units_after": 0
+      },
+      {
+        "request": "retry, same key, deadline 1 s",
+        "status": 200,
+        "reserved_units_after": 2,
+        "ordered_units_after": 1
+      }
+    ]
+  },
+  "fixed": {
+    "elapsed_virtual_ms": 40,
+    "leaked_units": 0,
+    "ordered_units": 1,
+    "orders": 1,
+    "partial_writes": 0,
+    "reserved_units": 1,
+    "steps": [
+      {
+        "request": "first attempt, deadline 25 ms",
+        "status": 200,
+        "reserved_units_after": 1,
+        "ordered_units_after": 1
+      },
+      {
+        "request": "retry, same key, deadline 1 s",
+        "status": 200,
+        "replayed": true,
+        "reserved_units_after": 1,
+        "ordered_units_after": 1
+      }
+    ]
+  },
+  "setup": "checkout cost 2 x 10 ms (estimated 20 ms), each half really takes 2x its estimate; deadline 25 ms; then a retry with the same Idempotency-Key and a fresh 1 s deadline"
+}

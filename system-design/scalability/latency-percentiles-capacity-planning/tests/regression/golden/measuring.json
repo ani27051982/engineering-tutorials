@@ -1,0 +1,182 @@
+{
+  "averages": [
+    {
+      "count": 10000,
+      "max_ms": 1660.73986,
+      "mean_ms": 82.688966,
+      "name": "cache hit 92% at about 8 ms, miss 8% at about 1 s",
+      "p50_ms": 8.132438,
+      "p90_ms": 11.732635,
+      "p95_ms": 936.504612,
+      "p99.9_ms": 1409.693345,
+      "p99_ms": 1180.359263,
+      "share_within_20_percent_of_mean": 0.0
+    },
+    {
+      "count": 10000,
+      "max_ms": 199.614517,
+      "mean_ms": 82.667818,
+      "name": "one mode with the same mean",
+      "p50_ms": 80.006137,
+      "p90_ms": 110.222195,
+      "p95_ms": 120.525633,
+      "p99.9_ms": 176.496742,
+      "p99_ms": 144.598674,
+      "share_within_20_percent_of_mean": 0.5862
+    }
+  ],
+  "dataset": {
+    "mix": "90% about 20 ms, 9% about 120 ms, 1% about 900 ms (lognormal)",
+    "samples": 100000
+  },
+  "layout": {
+    "buckets_by_digits": {
+      "1": 238,
+      "2": 1708,
+      "3": 12123
+    },
+    "examples": [
+      {
+        "bucket_high_us": 7,
+        "bucket_low_us": 7,
+        "index": 7,
+        "value_us": 7,
+        "width_over_low": 0.142857
+      },
+      {
+        "bucket_high_us": 100,
+        "bucket_low_us": 100,
+        "index": 100,
+        "value_us": 100,
+        "width_over_low": 0.01
+      },
+      {
+        "bucket_high_us": 127,
+        "bucket_low_us": 127,
+        "index": 127,
+        "value_us": 127,
+        "width_over_low": 0.007874
+      },
+      {
+        "bucket_high_us": 129,
+        "bucket_low_us": 128,
+        "index": 128,
+        "value_us": 128,
+        "width_over_low": 0.015625
+      },
+      {
+        "bucket_high_us": 1007,
+        "bucket_low_us": 1000,
+        "index": 317,
+        "value_us": 1000,
+        "width_over_low": 0.008
+      },
+      {
+        "bucket_high_us": 12415,
+        "bucket_low_us": 12288,
+        "index": 544,
+        "value_us": 12345,
+        "width_over_low": 0.010417
+      },
+      {
+        "bucket_high_us": 1007615,
+        "bucket_low_us": 999424,
+        "index": 954,
+        "value_us": 1000000,
+        "width_over_low": 0.008197
+      },
+      {
+        "bucket_high_us": 3623878655,
+        "bucket_low_us": 3590324224,
+        "index": 1707,
+        "value_us": 3600000000,
+        "width_over_low": 0.009346
+      }
+    ],
+    "memory_bytes_by_digits": {
+      "1": 1904,
+      "2": 13664,
+      "3": 96984
+    },
+    "memory_with_all_samples": 13664,
+    "memory_with_one_sample": 13664,
+    "precision_bits_by_digits": {
+      "1": 4,
+      "2": 7,
+      "3": 10
+    },
+    "relative_error_bound": 0.007812
+  },
+  "structures": [
+    {
+      "max_relative_error": 0.0,
+      "memory_bytes": 800000,
+      "mergeable": "only by shipping every sample",
+      "p99_relative_error": 0.0,
+      "structure": "exact (sort every sample)",
+      "values_ms": {
+        "p50": 21.498,
+        "p90": 72.376,
+        "p99": 265.063,
+        "p99.9": 1167.694,
+        "p99.99": 1482.224
+      }
+    },
+    {
+      "max_relative_error": 0.005698,
+      "memory_bytes": 13664,
+      "mergeable": "add counts",
+      "p99_relative_error": 0.003288,
+      "structure": "log-linear histogram, 2 digits",
+      "values_ms": {
+        "p50": 21.3755,
+        "p90": 72.1915,
+        "p99": 264.1915,
+        "p99.9": 1171.4555,
+        "p99.99": 1482.7515
+      }
+    },
+    {
+      "max_relative_error": 0.00059,
+      "memory_bytes": 96984,
+      "mergeable": "add counts",
+      "p99_relative_error": 0.00039,
+      "structure": "log-linear histogram, 3 digits",
+      "values_ms": {
+        "p50": 21.4875,
+        "p90": 72.3835,
+        "p99": 264.9595,
+        "p99.9": 1168.3835,
+        "p99.99": 1481.7275
+      }
+    },
+    {
+      "max_relative_error": 0.005418,
+      "memory_bytes": 2688,
+      "mergeable": "add counts",
+      "p99_relative_error": 0.002647,
+      "structure": "DDSketch, alpha 1%",
+      "values_ms": {
+        "p50": 21.381522,
+        "p90": 72.426173,
+        "p99": 265.764632,
+        "p99.9": 1167.547195,
+        "p99.99": 1484.255255
+      }
+    },
+    {
+      "max_relative_error": 0.688654,
+      "memory_bytes": 120,
+      "mergeable": "add counts",
+      "p99_relative_error": 0.384333,
+      "structure": "Prometheus default buckets",
+      "values_ms": {
+        "p50": 22.064418,
+        "p90": 73.663473,
+        "p99": 366.935484,
+        "p99.9": 1971.830986,
+        "p99.99": 2447.183099
+      }
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "average_per_node": 2000,
+  "hot_user": "s-u00000",
+  "hot_user_home": "b1",
+  "hot_user_share": 17.4,
+  "ring_share_pct": {
+    "b1": 19.6,
+    "b2": 21,
+    "b3": 21.5,
+    "b4": 20.8,
+    "b5": 17
+  },
+  "rows": [
+    {
+      "bound": 0,
+      "cap": 0,
+      "requests_per_node": {
+        "b1": 3040,
+        "b2": 1961,
+        "b3": 1453,
+        "b4": 1949,
+        "b5": 1597
+      },
+      "max_over_avg": 1.52,
+      "cv": 0.278,
+      "on_home_node_pct": 100,
+      "users_on_more_than_one_node": 0,
+      "hot_user_requests_per_node": {
+        "b1": 1741
+      },
+      "hot_user_on_home_pct": 100
+    },
+    {
+      "bound": 1.1,
+      "cap": 2200,
+      "requests_per_node": {
+        "b1": 2199,
+        "b2": 2199,
+        "b3": 1767,
+        "b4": 2128,
+        "b5": 1707
+      },
+      "max_over_avg": 1.1,
+      "cv": 0.109,
+      "on_home_node_pct": 88.1,
+      "users_on_more_than_one_node": 169,
+      "hot_user_requests_per_node": {
+        "b1": 1241,
+        "b2": 402,
+        "b3": 98
+      },
+      "hot_user_on_home_pct": 71.3
+    },
+    {
+      "bound": 1.25,
+      "cap": 2500,
+      "requests_per_node": {
+        "b1": 2499,
+        "b2": 2337,
+        "b3": 1486,
+        "b4": 2046,
+        "b5": 1632
+      },
+      "max_over_avg": 1.25,
+      "cv": 0.195,
+      "on_home_node_pct": 94.6,
+      "users_on_more_than_one_node": 65,
+      "hot_user_requests_per_node": {
+        "b1": 1449,
+        "b2": 291,
+        "b3": 1
+      },
+      "hot_user_on_home_pct": 83.2
+    },
+    {
+      "bound": 1.5,
+      "cap": 3000,
+      "requests_per_node": {
+        "b1": 2989,
+        "b2": 1999,
+        "b3": 1456,
+        "b4": 1955,
+        "b5": 1601
+      },
+      "max_over_avg": 1.495,
+      "cv": 0.268,
+      "on_home_node_pct": 99.5,
+      "users_on_more_than_one_node": 15,
+      "hot_user_requests_per_node": {
+        "b1": 1711,
+        "b2": 30
+      },
+      "hot_user_on_home_pct": 98.3
+    },
+    {
+      "bound": 2,
+      "cap": 4000,
+      "requests_per_node": {
+        "b1": 3040,
+        "b2": 1961,
+        "b3": 1453,
+        "b4": 1949,
+        "b5": 1597
+      },
+      "max_over_avg": 1.52,
+      "cv": 0.278,
+      "on_home_node_pct": 100,
+      "users_on_more_than_one_node": 0,
+      "hot_user_requests_per_node": {
+        "b1": 1741
+      },
+      "hot_user_on_home_pct": 100
+    }
+  ],
+  "setup": "10000 requests from 2000 users (Zipf s=1.1), 5 nodes, ring of 160 points per node"
+}

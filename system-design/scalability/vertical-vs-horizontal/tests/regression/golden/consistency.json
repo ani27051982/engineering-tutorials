@@ -1,0 +1,137 @@
+{
+  "failover": [
+    {
+      "acknowledged_writes_lost": 0,
+      "replica_lag_ms": 0.0,
+      "writes_per_s": 1000
+    },
+    {
+      "acknowledged_writes_lost": 49,
+      "replica_lag_ms": 50.0,
+      "writes_per_s": 1000
+    },
+    {
+      "acknowledged_writes_lost": 199,
+      "replica_lag_ms": 200.0,
+      "writes_per_s": 1000
+    }
+  ],
+  "lost_update": [
+    {
+      "orders_accepted": 2,
+      "oversold_units": 1,
+      "stock_left": 1,
+      "stripes": 0,
+      "units_sold": 4
+    },
+    {
+      "orders_accepted": 1,
+      "oversold_units": 0,
+      "stock_left": 1,
+      "stripes": 1,
+      "units_sold": 2
+    },
+    {
+      "orders_accepted": 1,
+      "oversold_units": 0,
+      "stock_left": 1,
+      "stripes": 64,
+      "units_sold": 2
+    }
+  ],
+  "monotonic_reads": {
+    "eventual": 858,
+    "monotonic": 0,
+    "primary": 0
+  },
+  "read_after_write": [
+    {
+      "policy": "primary",
+      "read_after_ms": 10.0,
+      "reads_on_primary_share": 1.0,
+      "stale_reads": 0,
+      "stale_share": 0.0
+    },
+    {
+      "policy": "eventual",
+      "read_after_ms": 10.0,
+      "reads_on_primary_share": 0.0,
+      "stale_reads": 1000,
+      "stale_share": 1.0
+    },
+    {
+      "policy": "read_your_writes",
+      "read_after_ms": 10.0,
+      "reads_on_primary_share": 1.0,
+      "stale_reads": 0,
+      "stale_share": 0.0
+    },
+    {
+      "policy": "monotonic",
+      "read_after_ms": 10.0,
+      "reads_on_primary_share": 0.0,
+      "stale_reads": 1000,
+      "stale_share": 1.0
+    },
+    {
+      "policy": "primary",
+      "read_after_ms": 100.0,
+      "reads_on_primary_share": 1.0,
+      "stale_reads": 0,
+      "stale_share": 0.0
+    },
+    {
+      "policy": "eventual",
+      "read_after_ms": 100.0,
+      "reads_on_primary_share": 0.0,
+      "stale_reads": 500,
+      "stale_share": 0.5
+    },
+    {
+      "policy": "read_your_writes",
+      "read_after_ms": 100.0,
+      "reads_on_primary_share": 0.0,
+      "stale_reads": 0,
+      "stale_share": 0.0
+    },
+    {
+      "policy": "monotonic",
+      "read_after_ms": 100.0,
+      "reads_on_primary_share": 0.0,
+      "stale_reads": 521,
+      "stale_share": 0.521
+    },
+    {
+      "policy": "primary",
+      "read_after_ms": 300.0,
+      "reads_on_primary_share": 1.0,
+      "stale_reads": 0,
+      "stale_share": 0.0
+    },
+    {
+      "policy": "eventual",
+      "read_after_ms": 300.0,
+      "reads_on_primary_share": 0.0,
+      "stale_reads": 0,
+      "stale_share": 0.0
+    },
+    {
+      "policy": "read_your_writes",
+      "read_after_ms": 300.0,
+      "reads_on_primary_share": 0.0,
+      "stale_reads": 0,
+      "stale_share": 0.0
+    },
+    {
+      "policy": "monotonic",
+      "read_after_ms": 300.0,
+      "reads_on_primary_share": 0.0,
+      "stale_reads": 0,
+      "stale_share": 0.0
+    }
+  ],
+  "replica_lags_ms": [
+    50.0,
+    200.0
+  ]
+}

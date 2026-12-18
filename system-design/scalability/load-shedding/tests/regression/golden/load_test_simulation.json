@@ -1,0 +1,795 @@
+{
+  "results": [
+    {
+      "name": "1.5x no shedding (unbounded FIFO)",
+      "strategy": "none",
+      "load": 1.5,
+      "requests": 22343,
+      "goodput_rps": 0,
+      "success_pct": 0,
+      "critical_success_pct": 0,
+      "class_success_pct": {
+        "background": 0,
+        "critical": 0,
+        "normal": 0
+      },
+      "tenant_success_pct": {
+        "t1": 0,
+        "t2": 0,
+        "t3": 0,
+        "t4": 0
+      },
+      "p50_ms": 0,
+      "p95_ms": 0,
+      "p99_ms": 0,
+      "wasted_work_pct": 100,
+      "attempt_rps": 4468.6,
+      "retry_pct": 66.67,
+      "throttled_pct": 0,
+      "shed_pct": 0,
+      "shed_by_reason": {},
+      "work_goodput_units_per_s": 0
+    },
+    {
+      "name": "1.5x max in-flight, fast 503",
+      "strategy": "inflight",
+      "load": 1.5,
+      "requests": 22343,
+      "goodput_rps": 1004.2,
+      "success_pct": 67.42,
+      "critical_success_pct": 68.28,
+      "class_success_pct": {
+        "background": 67.41,
+        "critical": 68.28,
+        "normal": 67.3
+      },
+      "tenant_success_pct": {
+        "t1": 67.69,
+        "t2": 67.2,
+        "t3": 67.1,
+        "t4": 67.66
+      },
+      "p50_ms": 64.05,
+      "p95_ms": 209.47,
+      "p99_ms": 242.63,
+      "wasted_work_pct": 0,
+      "attempt_rps": 3229.93,
+      "retry_pct": 53.88,
+      "throttled_pct": 0,
+      "shed_pct": 68.91,
+      "shed_by_reason": {
+        "concurrency_limit": 33386
+      },
+      "work_goodput_units_per_s": 1608.33
+    },
+    {
+      "name": "1.5x queue + deadline drop",
+      "strategy": "deadline",
+      "load": 1.5,
+      "requests": 22343,
+      "goodput_rps": 1033.07,
+      "success_pct": 69.36,
+      "critical_success_pct": 72.36,
+      "class_success_pct": {
+        "background": 72.11,
+        "critical": 72.36,
+        "normal": 68.13
+      },
+      "tenant_success_pct": {
+        "t1": 70.22,
+        "t2": 69.48,
+        "t3": 69.64,
+        "t4": 68.04
+      },
+      "p50_ms": 973.28,
+      "p95_ms": 1132.43,
+      "p99_ms": 1944.41,
+      "wasted_work_pct": 14.62,
+      "attempt_rps": 3161.13,
+      "retry_pct": 52.88,
+      "throttled_pct": 0,
+      "shed_pct": 66.37,
+      "shed_by_reason": {
+        "concurrency_limit": 30829,
+        "deadline": 643
+      },
+      "work_goodput_units_per_s": 1455.13
+    },
+    {
+      "name": "1.5x CoDel + adaptive LIFO",
+      "strategy": "codel",
+      "load": 1.5,
+      "requests": 22343,
+      "goodput_rps": 1016.67,
+      "success_pct": 68.25,
+      "critical_success_pct": 68.92,
+      "class_success_pct": {
+        "background": 67.72,
+        "critical": 68.92,
+        "normal": 68.32
+      },
+      "tenant_success_pct": {
+        "t1": 68.37,
+        "t2": 67.26,
+        "t3": 67.98,
+        "t4": 69.4
+      },
+      "p50_ms": 91.28,
+      "p95_ms": 295.37,
+      "p99_ms": 326.87,
+      "wasted_work_pct": 0,
+      "attempt_rps": 3193.13,
+      "retry_pct": 53.35,
+      "throttled_pct": 0,
+      "shed_pct": 68.16,
+      "shed_by_reason": {
+        "queue_timeout": 32647
+      },
+      "work_goodput_units_per_s": 1617.07
+    },
+    {
+      "name": "1.5x priority classes",
+      "strategy": "priority",
+      "load": 1.5,
+      "requests": 22343,
+      "goodput_rps": 922.8,
+      "success_pct": 61.95,
+      "critical_success_pct": 100,
+      "class_success_pct": {
+        "background": 4.17,
+        "critical": 100,
+        "normal": 73.58
+      },
+      "tenant_success_pct": {
+        "t1": 61.69,
+        "t2": 62.38,
+        "t3": 61.34,
+        "t4": 62.42
+      },
+      "p50_ms": 13.83,
+      "p95_ms": 71.11,
+      "p99_ms": 93.91,
+      "wasted_work_pct": 0,
+      "attempt_rps": 2635.87,
+      "retry_pct": 43.49,
+      "throttled_pct": 0,
+      "shed_pct": 64.99,
+      "shed_by_reason": {
+        "class_budget": 17482,
+        "queue_timeout": 8214
+      },
+      "work_goodput_units_per_s": 1616.13
+    },
+    {
+      "name": "1.5x all server-side",
+      "strategy": "full",
+      "load": 1.5,
+      "requests": 22343,
+      "goodput_rps": 1189.67,
+      "success_pct": 79.87,
+      "critical_success_pct": 100,
+      "class_success_pct": {
+        "background": 41.79,
+        "critical": 100,
+        "normal": 88.22
+      },
+      "tenant_success_pct": {
+        "t1": 80.07,
+        "t2": 80.12,
+        "t3": 79.57,
+        "t4": 79.71
+      },
+      "p50_ms": 13.42,
+      "p95_ms": 51.58,
+      "p99_ms": 97.23,
+      "wasted_work_pct": 0,
+      "attempt_rps": 2107.87,
+      "retry_pct": 29.33,
+      "throttled_pct": 0,
+      "shed_pct": 43.56,
+      "shed_by_reason": {
+        "class_budget": 4414,
+        "expensive": 3337,
+        "queue_timeout": 6022
+      },
+      "work_goodput_units_per_s": 1607.67
+    },
+    {
+      "name": "1.5x all + clients: budget, one throttle",
+      "strategy": "full",
+      "load": 1.5,
+      "requests": 22343,
+      "goodput_rps": 1126.73,
+      "success_pct": 75.64,
+      "critical_success_pct": 100,
+      "class_success_pct": {
+        "background": 27.93,
+        "critical": 100,
+        "normal": 86.23
+      },
+      "tenant_success_pct": {
+        "t1": 75.89,
+        "t2": 76.16,
+        "t3": 75.19,
+        "t4": 75.33
+      },
+      "p50_ms": 13.94,
+      "p95_ms": 59.88,
+      "p99_ms": 97.12,
+      "wasted_work_pct": 0,
+      "attempt_rps": 1637.67,
+      "retry_pct": 9.05,
+      "throttled_pct": 0,
+      "shed_pct": 31.2,
+      "shed_by_reason": {
+        "class_budget": 1251,
+        "expensive": 1509,
+        "queue_timeout": 4904
+      },
+      "work_goodput_units_per_s": 1605.07
+    },
+    {
+      "name": "1.5x all + clients: budget, throttle per class",
+      "strategy": "full",
+      "load": 1.5,
+      "requests": 22343,
+      "goodput_rps": 1091.33,
+      "success_pct": 73.27,
+      "critical_success_pct": 100,
+      "class_success_pct": {
+        "background": 13.51,
+        "critical": 100,
+        "normal": 87.06
+      },
+      "tenant_success_pct": {
+        "t1": 72.88,
+        "t2": 73.77,
+        "t3": 73.07,
+        "t4": 73.36
+      },
+      "p50_ms": 19.41,
+      "p95_ms": 75.92,
+      "p99_ms": 223.97,
+      "wasted_work_pct": 0,
+      "attempt_rps": 1297.53,
+      "retry_pct": 0.01,
+      "throttled_pct": 21.71,
+      "shed_pct": 15.89,
+      "shed_by_reason": {
+        "class_budget": 317,
+        "expensive": 1062,
+        "queue_timeout": 1714
+      },
+      "work_goodput_units_per_s": 1595.33
+    },
+    {
+      "name": "2x no shedding (unbounded FIFO)",
+      "strategy": "none",
+      "load": 2,
+      "requests": 30030,
+      "goodput_rps": 0,
+      "success_pct": 0,
+      "critical_success_pct": 0,
+      "class_success_pct": {
+        "background": 0,
+        "critical": 0,
+        "normal": 0
+      },
+      "tenant_success_pct": {
+        "t1": 0,
+        "t2": 0,
+        "t3": 0,
+        "t4": 0
+      },
+      "p50_ms": 0,
+      "p95_ms": 0,
+      "p99_ms": 0,
+      "wasted_work_pct": 100,
+      "attempt_rps": 6006,
+      "retry_pct": 66.67,
+      "throttled_pct": 0,
+      "shed_pct": 0,
+      "shed_by_reason": {},
+      "work_goodput_units_per_s": 0
+    },
+    {
+      "name": "2x max in-flight, fast 503",
+      "strategy": "inflight",
+      "load": 2,
+      "requests": 30030,
+      "goodput_rps": 991.07,
+      "success_pct": 49.5,
+      "critical_success_pct": 49.04,
+      "class_success_pct": {
+        "background": 49.37,
+        "critical": 49.04,
+        "normal": 49.61
+      },
+      "tenant_success_pct": {
+        "t1": 49.16,
+        "t2": 49.74,
+        "t3": 49.28,
+        "t4": 49.85
+      },
+      "p50_ms": 72.25,
+      "p95_ms": 216.97,
+      "p99_ms": 246.76,
+      "wasted_work_pct": 0,
+      "attempt_rps": 4874.33,
+      "retry_pct": 58.93,
+      "throttled_pct": 0,
+      "shed_pct": 79.67,
+      "shed_by_reason": {
+        "concurrency_limit": 58249
+      },
+      "work_goodput_units_per_s": 1611.8
+    },
+    {
+      "name": "2x queue + deadline drop",
+      "strategy": "deadline",
+      "load": 2,
+      "requests": 30030,
+      "goodput_rps": 1034.73,
+      "success_pct": 51.68,
+      "critical_success_pct": 53.94,
+      "class_success_pct": {
+        "background": 53.66,
+        "critical": 53.94,
+        "normal": 50.8
+      },
+      "tenant_success_pct": {
+        "t1": 51.43,
+        "t2": 51.91,
+        "t3": 52.02,
+        "t4": 51.39
+      },
+      "p50_ms": 985.64,
+      "p95_ms": 1134.3,
+      "p99_ms": 1183.59,
+      "wasted_work_pct": 14.29,
+      "attempt_rps": 4812.27,
+      "retry_pct": 58.4,
+      "throttled_pct": 0,
+      "shed_pct": 77.89,
+      "shed_by_reason": {
+        "concurrency_limit": 55614,
+        "deadline": 610
+      },
+      "work_goodput_units_per_s": 1454.13
+    },
+    {
+      "name": "2x CoDel + adaptive LIFO",
+      "strategy": "codel",
+      "load": 2,
+      "requests": 30030,
+      "goodput_rps": 1004.27,
+      "success_pct": 50.16,
+      "critical_success_pct": 50.56,
+      "class_success_pct": {
+        "background": 51.7,
+        "critical": 50.56,
+        "normal": 49.66
+      },
+      "tenant_success_pct": {
+        "t1": 49.82,
+        "t2": 49.95,
+        "t3": 50.54,
+        "t4": 50.35
+      },
+      "p50_ms": 102.31,
+      "p95_ms": 300.79,
+      "p99_ms": 331.53,
+      "wasted_work_pct": 0,
+      "attempt_rps": 4861.27,
+      "retry_pct": 58.82,
+      "throttled_pct": 0,
+      "shed_pct": 79.34,
+      "shed_by_reason": {
+        "concurrency_limit": 6,
+        "queue_timeout": 57849
+      },
+      "work_goodput_units_per_s": 1617
+    },
+    {
+      "name": "2x priority classes",
+      "strategy": "priority",
+      "load": 2,
+      "requests": 30030,
+      "goodput_rps": 908.4,
+      "success_pct": 45.37,
+      "critical_success_pct": 100,
+      "class_success_pct": {
+        "background": 0.76,
+        "critical": 100,
+        "normal": 50.59
+      },
+      "tenant_success_pct": {
+        "t1": 46.15,
+        "t2": 45.63,
+        "t3": 44.19,
+        "t4": 45.52
+      },
+      "p50_ms": 13.51,
+      "p95_ms": 70.17,
+      "p99_ms": 101.03,
+      "wasted_work_pct": 0,
+      "attempt_rps": 4205.8,
+      "retry_pct": 52.4,
+      "throttled_pct": 0,
+      "shed_pct": 78.4,
+      "shed_by_reason": {
+        "class_budget": 38075,
+        "queue_timeout": 11386
+      },
+      "work_goodput_units_per_s": 1613.67
+    },
+    {
+      "name": "2x all server-side",
+      "strategy": "full",
+      "load": 2,
+      "requests": 30030,
+      "goodput_rps": 1331.6,
+      "success_pct": 66.51,
+      "critical_success_pct": 100,
+      "class_success_pct": {
+        "background": 10.63,
+        "critical": 100,
+        "normal": 77.96
+      },
+      "tenant_success_pct": {
+        "t1": 66.81,
+        "t2": 66.55,
+        "t3": 66.6,
+        "t4": 66.09
+      },
+      "p50_ms": 12.91,
+      "p95_ms": 31.41,
+      "p99_ms": 67.33,
+      "wasted_work_pct": 0,
+      "attempt_rps": 3354.6,
+      "retry_pct": 40.32,
+      "throttled_pct": 0,
+      "shed_pct": 60.31,
+      "shed_by_reason": {
+        "class_budget": 14844,
+        "expensive": 8028,
+        "queue_timeout": 7473
+      },
+      "work_goodput_units_per_s": 1617.2
+    },
+    {
+      "name": "2x all + clients: budget, one throttle",
+      "strategy": "full",
+      "load": 2,
+      "requests": 30030,
+      "goodput_rps": 1253.67,
+      "success_pct": 62.62,
+      "critical_success_pct": 100,
+      "class_success_pct": {
+        "background": 3.41,
+        "critical": 100,
+        "normal": 74.49
+      },
+      "tenant_success_pct": {
+        "t1": 62.99,
+        "t2": 62.08,
+        "t3": 62.89,
+        "t4": 62.51
+      },
+      "p50_ms": 13.01,
+      "p95_ms": 33.1,
+      "p99_ms": 67.34,
+      "wasted_work_pct": 0,
+      "attempt_rps": 2202,
+      "retry_pct": 9.08,
+      "throttled_pct": 0,
+      "shed_pct": 43.07,
+      "shed_by_reason": {
+        "class_budget": 3584,
+        "expensive": 3178,
+        "queue_timeout": 7463
+      },
+      "work_goodput_units_per_s": 1609.93
+    },
+    {
+      "name": "2x all + clients: budget, throttle per class",
+      "strategy": "full",
+      "load": 2,
+      "requests": 30030,
+      "goodput_rps": 1127.6,
+      "success_pct": 56.32,
+      "critical_success_pct": 100,
+      "class_success_pct": {
+        "background": 0,
+        "critical": 100,
+        "normal": 66.47
+      },
+      "tenant_success_pct": {
+        "t1": 56.71,
+        "t2": 56.17,
+        "t3": 56.18,
+        "t4": 56.23
+      },
+      "p50_ms": 15.11,
+      "p95_ms": 61.61,
+      "p99_ms": 81.27,
+      "wasted_work_pct": 0,
+      "attempt_rps": 1599.13,
+      "retry_pct": 0,
+      "throttled_pct": 30.01,
+      "shed_pct": 29.49,
+      "shed_by_reason": {
+        "class_budget": 212,
+        "expensive": 1819,
+        "queue_timeout": 5042
+      },
+      "work_goodput_units_per_s": 1595.87
+    },
+    {
+      "name": "5x no shedding (unbounded FIFO)",
+      "strategy": "none",
+      "load": 5,
+      "requests": 75226,
+      "goodput_rps": 0,
+      "success_pct": 0,
+      "critical_success_pct": 0,
+      "class_success_pct": {
+        "background": 0,
+        "critical": 0,
+        "normal": 0
+      },
+      "tenant_success_pct": {
+        "t1": 0,
+        "t2": 0,
+        "t3": 0,
+        "t4": 0
+      },
+      "p50_ms": 0,
+      "p95_ms": 0,
+      "p99_ms": 0,
+      "wasted_work_pct": 100,
+      "attempt_rps": 15045.2,
+      "retry_pct": 66.67,
+      "throttled_pct": 0,
+      "shed_pct": 0,
+      "shed_by_reason": {},
+      "work_goodput_units_per_s": 0
+    },
+    {
+      "name": "5x max in-flight, fast 503",
+      "strategy": "inflight",
+      "load": 5,
+      "requests": 75226,
+      "goodput_rps": 993.33,
+      "success_pct": 19.81,
+      "critical_success_pct": 19.79,
+      "class_success_pct": {
+        "background": 20.23,
+        "critical": 19.79,
+        "normal": 19.69
+      },
+      "tenant_success_pct": {
+        "t1": 19.71,
+        "t2": 19.87,
+        "t3": 19.83,
+        "t4": 19.82
+      },
+      "p50_ms": 79.8,
+      "p95_ms": 219.87,
+      "p99_ms": 249.88,
+      "wasted_work_pct": 0,
+      "attempt_rps": 14018.47,
+      "retry_pct": 64.23,
+      "throttled_pct": 0,
+      "shed_pct": 92.91,
+      "shed_by_reason": {
+        "concurrency_limit": 195377
+      },
+      "work_goodput_units_per_s": 1610.93
+    },
+    {
+      "name": "5x queue + deadline drop",
+      "strategy": "deadline",
+      "load": 5,
+      "requests": 75226,
+      "goodput_rps": 1052.27,
+      "success_pct": 20.98,
+      "critical_success_pct": 21.54,
+      "class_success_pct": {
+        "background": 22.05,
+        "critical": 21.54,
+        "normal": 20.6
+      },
+      "tenant_success_pct": {
+        "t1": 20.8,
+        "t2": 20.91,
+        "t3": 21.14,
+        "t4": 21.07
+      },
+      "p50_ms": 992,
+      "p95_ms": 1135.01,
+      "p99_ms": 1166.19,
+      "wasted_work_pct": 13.23,
+      "attempt_rps": 13946.33,
+      "retry_pct": 64.04,
+      "throttled_pct": 0,
+      "shed_pct": 92.26,
+      "shed_by_reason": {
+        "concurrency_limit": 192562,
+        "deadline": 440
+      },
+      "work_goodput_units_per_s": 1463.2
+    },
+    {
+      "name": "5x CoDel + adaptive LIFO",
+      "strategy": "codel",
+      "load": 5,
+      "requests": 75226,
+      "goodput_rps": 1005.8,
+      "success_pct": 20.06,
+      "critical_success_pct": 20,
+      "class_success_pct": {
+        "background": 20.38,
+        "critical": 20,
+        "normal": 19.97
+      },
+      "tenant_success_pct": {
+        "t1": 20.2,
+        "t2": 19.59,
+        "t3": 20.2,
+        "t4": 20.23
+      },
+      "p50_ms": 79.98,
+      "p95_ms": 258.82,
+      "p99_ms": 305.58,
+      "wasted_work_pct": 0,
+      "attempt_rps": 14016.27,
+      "retry_pct": 64.22,
+      "throttled_pct": 0,
+      "shed_pct": 92.82,
+      "shed_by_reason": {
+        "concurrency_limit": 118374,
+        "queue_timeout": 76783
+      },
+      "work_goodput_units_per_s": 1615.13
+    },
+    {
+      "name": "5x priority classes",
+      "strategy": "priority",
+      "load": 5,
+      "requests": 75226,
+      "goodput_rps": 863.27,
+      "success_pct": 17.21,
+      "critical_success_pct": 100,
+      "class_success_pct": {
+        "background": 0.27,
+        "critical": 100,
+        "normal": 10.43
+      },
+      "tenant_success_pct": {
+        "t1": 17.16,
+        "t2": 17.45,
+        "t3": 16.97,
+        "t4": 17.28
+      },
+      "p50_ms": 17.47,
+      "p95_ms": 57.22,
+      "p99_ms": 176.41,
+      "wasted_work_pct": 0,
+      "attempt_rps": 13345.2,
+      "retry_pct": 62.42,
+      "throttled_pct": 0,
+      "shed_pct": 93.53,
+      "shed_by_reason": {
+        "class_budget": 171034,
+        "queue_timeout": 16195
+      },
+      "work_goodput_units_per_s": 1625.2
+    },
+    {
+      "name": "5x all server-side",
+      "strategy": "full",
+      "load": 5,
+      "requests": 75226,
+      "goodput_rps": 1123.67,
+      "success_pct": 22.41,
+      "critical_success_pct": 100,
+      "class_success_pct": {
+        "background": 0.29,
+        "critical": 100,
+        "normal": 17.82
+      },
+      "tenant_success_pct": {
+        "t1": 22.16,
+        "t2": 22.38,
+        "t3": 22.32,
+        "t4": 22.76
+      },
+      "p50_ms": 13.93,
+      "p95_ms": 29.98,
+      "p99_ms": 164.52,
+      "wasted_work_pct": 0,
+      "attempt_rps": 12827.6,
+      "retry_pct": 60.9,
+      "throttled_pct": 0,
+      "shed_pct": 91.24,
+      "shed_by_reason": {
+        "class_budget": 136306,
+        "expensive": 23087,
+        "queue_timeout": 16027,
+        "tenant_share": 139
+      },
+      "work_goodput_units_per_s": 1622.93
+    },
+    {
+      "name": "5x all + clients: budget, one throttle",
+      "strategy": "full",
+      "load": 5,
+      "requests": 75226,
+      "goodput_rps": 1306.33,
+      "success_pct": 26.05,
+      "critical_success_pct": 47.07,
+      "class_success_pct": {
+        "background": 0.14,
+        "critical": 47.07,
+        "normal": 30.47
+      },
+      "tenant_success_pct": {
+        "t1": 26.22,
+        "t2": 26.35,
+        "t3": 25.74,
+        "t4": 25.89
+      },
+      "p50_ms": 12.63,
+      "p95_ms": 28.39,
+      "p99_ms": 48.43,
+      "wasted_work_pct": 0,
+      "attempt_rps": 2637.8,
+      "retry_pct": 9.2,
+      "throttled_pct": 57.38,
+      "shed_pct": 50.48,
+      "shed_by_reason": {
+        "class_budget": 6619,
+        "expensive": 4262,
+        "queue_timeout": 9091
+      },
+      "work_goodput_units_per_s": 1599.2
+    },
+    {
+      "name": "5x all + clients: budget, throttle per class",
+      "strategy": "full",
+      "load": 5,
+      "requests": 75226,
+      "goodput_rps": 963.07,
+      "success_pct": 19.2,
+      "critical_success_pct": 100,
+      "class_success_pct": {
+        "background": 0,
+        "critical": 100,
+        "normal": 13.34
+      },
+      "tenant_success_pct": {
+        "t1": 19.34,
+        "t2": 19.34,
+        "t3": 19.23,
+        "t4": 18.92
+      },
+      "p50_ms": 18.3,
+      "p95_ms": 88.55,
+      "p99_ms": 126.69,
+      "wasted_work_pct": 0,
+      "attempt_rps": 1463.2,
+      "retry_pct": 0.03,
+      "throttled_pct": 79.1,
+      "shed_pct": 34.18,
+      "shed_by_reason": {
+        "class_budget": 468,
+        "expensive": 1259,
+        "queue_timeout": 5773,
+        "tenant_share": 2
+      },
+      "work_goodput_units_per_s": 1602
+    }
+  ],
+  "workload": "1 node, 16 workers, mix 10% checkout (20 ms) / 60% browse (10 ms) / 10% search (60 ms) / 20% prefetch (10 ms) = 1,000 req/s of capacity; Poisson arrivals at 1.5x, 2x and 5x for 20 s, measured from 5 s; 4 equal tenants; clients time out after 1 s and retry twice with 50 ms backoff"
+}

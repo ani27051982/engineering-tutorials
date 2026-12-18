@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1240" viewBox="0 0 1800 1240" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Auto-scaling: a control loop around a fleet">
+<title>Auto-scaling: a control loop around a fleet</title>
+<rect x="0" y="0" width="1800" height="1240" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Auto-scaling: a control loop around a fleet</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">scalability/auto-scaling/ (Python 3.12, standard library). Delays and limits of the load test (load_simulation.json); make run serves the same loop on port 18134.</text>
+<rect x="20" y="130" width="1760" height="390" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Request path: every request waits in one queue for a free slot on a ready instance</text>
+<rect x="40" y="200" width="210" height="160" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="145" y="252.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Clients</text>
+<text x="145" y="276.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">steady, daily,</text>
+<text x="145" y="299.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">flash crowd,</text>
+<text x="145" y="322.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">slow ramp</text>
+<rect x="330" y="190" width="360" height="180" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="510" y="241" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Load balancer queue</text>
+<text x="510" y="265" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">FIFO, least outstanding</text>
+<text x="510" y="288" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">queue limit 1,000 -&gt; shed</text>
+<text x="510" y="311" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">deadline 5 s -&gt; timed out</text>
+<text x="510" y="334" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">only READY instances</text>
+<polyline points="250,280 320,280" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="330,280 315.4,286.5 315.4,273.5" fill="#646e7d"/>
+<rect x="244" y="239.5" width="91.9" height="21" rx="6" fill="#ffffff"/>
+<text x="290" y="254.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /work</text>
+<rect x="780" y="170" width="550" height="300" rx="16" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="798" y="200" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Fleet (instances by state)</text>
+<rect x="804" y="224" width="120" height="34" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="864" y="246" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">i-0001  ready</text>
+<text x="938" y="245" font-size="14" fill="#4b5563" xml:space="preserve">serving, all slots</text>
+<rect x="804" y="270" width="120" height="34" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="864" y="292" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">i-0002  ready</text>
+<text x="938" y="291" font-size="14" fill="#4b5563" xml:space="preserve">serving, all slots</text>
+<rect x="804" y="316" width="194.6" height="34" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="901.3" y="338" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">i-0003  ready, warming</text>
+<text x="1012.6" y="337" font-size="14" fill="#4b5563" xml:space="preserve">slow start, cold cache</text>
+<rect x="804" y="362" width="134.2" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="871.1" y="384" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">i-0004  booting</text>
+<text x="952.2" y="383" font-size="14" fill="#4b5563" xml:space="preserve">billed, not serving</text>
+<rect x="804" y="408" width="139" height="34" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="873.5" y="430" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">i-0005  draining</text>
+<text x="957" y="429" font-size="14" fill="#4b5563" xml:space="preserve">finishing work, no new</text>
+<polyline points="690,280 770,280" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="780,280 765.4,286.5 765.4,273.5" fill="#646e7d"/>
+<rect x="699.2" y="239.5" width="71.6" height="21" rx="6" fill="#ffffff"/>
+<text x="735" y="254.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">dispatch</text>
+<rect x="1420" y="200" width="340" height="160" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1590" y="252.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Database</text>
+<text x="1590" y="276.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">cache misses from</text>
+<text x="1590" y="299.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">cold instances</text>
+<text x="1590" y="322.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">(a herd: example 7)</text>
+<polyline points="1330,280 1410,280" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1420,280 1405.4,286.5 1405.4,273.5" fill="#646e7d"/>
+<rect x="1361.4" y="239.5" width="27.1" height="21" rx="6" fill="#ffffff"/>
+<text x="1375" y="254.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">IO</text>
+<text x="40" y="405" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">Above max, demand queues and then is dropped:</text>
+<text x="40" y="425" font-size="14" fill="#4b5563" xml:space="preserve">shed when the queue is full (fast 503), timed out after the deadline (slow 503), lost when scale-in</text>
+<text x="40" y="445" font-size="14" fill="#4b5563" xml:space="preserve">kills an instance with requests in flight (draining prevents it).</text>
+<rect x="20" y="540" width="1760" height="360" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="568" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Control loop: scrape every 15 s, decide every 15 s on a window, write desired with compare-and-set</text>
+<rect x="40" y="600" width="340" height="220" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="210" y="659.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Metrics pipeline</text>
+<text x="210" y="683.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">scrape every 15 s</text>
+<text x="210" y="706.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">window 60 s, lag</text>
+<text x="210" y="729.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">CPU, in flight, backlog,</text>
+<text x="210" y="752.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">req/s, p95 latency</text>
+<text x="210" y="775.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">can go down (outage)</text>
+<rect x="470" y="590" width="460" height="240" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="700" y="648" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Controller</text>
+<text x="700" y="672" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1. read the window; stale &gt; 90 s: freeze</text>
+<text x="700" y="695" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">2. policy recommends a size</text>
+<text x="700" y="718" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">3. stabilise: up and down windows</text>
+<text x="700" y="741" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">4. rate limit: max(4, 100%) a step</text>
+<text x="700" y="764" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">5. clamp to [min 2, max 40]</text>
+<text x="700" y="787" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">6. write desired if generation unchanged</text>
+<text x="470" y="859" font-size="14" fill="#4b5563" xml:space="preserve">policies: threshold, step, target tracking, predictive, scheduled</text>
+<rect x="1010" y="620" width="240" height="180" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1130" y="671" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">desired</text>
+<text x="1130" y="695" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">with a generation</text>
+<text x="1130" y="718" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">(compare-and-set:</text>
+<text x="1130" y="741" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">a stale writer gets</text>
+<text x="1130" y="764" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">a conflict)</text>
+<rect x="1330" y="600" width="430" height="220" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1545" y="659.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Reconciler</text>
+<text x="1545" y="683.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">launch until active = desired</text>
+<text x="1545" y="706.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">scale-in victims: not ready first,</text>
+<text x="1545" y="729.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">then least busy, newest first</text>
+<text x="1545" y="752.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">drain, then terminate</text>
+<text x="1545" y="775.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">breaker: 3 failed launches -&gt; pause</text>
+<polyline points="1180,470 1180,588 210,588 210,590" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="210,600 203.5,585.4 216.5,585.4" fill="#646e7d"/>
+<rect x="1144.9" y="494.5" width="70.2" height="21" rx="6" fill="#ffffff"/>
+<text x="1180" y="509.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">samples</text>
+<polyline points="380,710 460,710" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="470,710 455.4,716.5 455.4,703.5" fill="#646e7d"/>
+<polyline points="930,710 1000,710" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1010,710 995.4,716.5 995.4,703.5" fill="#646e7d"/>
+<polyline points="1250,710 1320,710" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1330,710 1315.4,716.5 1315.4,703.5" fill="#646e7d"/>
+<polyline points="1450,600 1450,500 1250,500 1250,480" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1250,470 1256.5,484.6 1243.5,484.6" fill="#646e7d"/>
+<rect x="1395.8" y="534.5" width="108.4" height="21" rx="6" fill="#ffffff"/>
+<text x="1450" y="549.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">launch / drain</text>
+<polyline points="1130,840 1130,810" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1130,800 1136.5,814.6 1123.5,814.6" fill="#646e7d"/>
+<rect x="1138" y="820" width="238.5" height="21" rx="6" fill="#ffffff"/>
+<text x="1144" y="835" font-size="14" fill="#4b5563" xml:space="preserve">operator, schedule (PUT /config)</text>
+<rect x="20" y="920" width="1760" height="240" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="948" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">One instance's life: billed from launch, useful from ready (load-test settings)</text>
+<rect x="60" y="990" width="360" height="40" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="240" y="1015" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">booting</text>
+<rect x="420" y="990" width="60" height="40" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="450" y="1015" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">app</text>
+<rect x="480" y="990" width="360" height="40" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="660" y="1015" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">ready, warming up</text>
+<rect x="840" y="990" width="300" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="990" y="1015" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">ready</text>
+<text x="60" y="1052.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">0 s</text>
+<text x="420" y="1052.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">60 s</text>
+<text x="480" y="1052.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">70 s</text>
+<text x="840" y="1052.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">130 s</text>
+<rect x="1260" y="990" width="300" height="40" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1410" y="1015" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">draining, up to 30 s</text>
+<polyline points="1146,1010 1246,1010" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1256,1010 1241.4,1016.5 1241.4,1003.5" fill="#646e7d"/>
+<text x="60" y="1086" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">A decision made now is capacity 70 s from now: scale on the signal that leads demand, and keep enough headroom to cover the delay.</text>
+<text x="60" y="1108" font-size="15" fill="#4b5563" xml:space="preserve">Readiness: the probe passes only after boot and app start; not-ready instances get no traffic and count as using nothing in the formula, so the controller does not scale up twice for one spike.</text>
+<rect x="20" y="1176" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1206" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1189" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">ready</text>
+<rect x="263.7" y="1189" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="305.7" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">warming up</text>
+<rect x="442.4" y="1189" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="484.4" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">booting or desired</text>
+<rect x="679" y="1189" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="721" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">draining or controller</text>
+<rect x="940.9" y="1189" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="982.9" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">outside the fleet</text>
+<polyline points="1160.8,1200 1196.8,1200" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1206.8,1200 1192.2,1206.5 1192.2,1193.5" fill="#646e7d"/>
+<text x="1218.8" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">flow</text>
+<polyline points="1285.8,1200 1321.8,1200" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1331.8,1200 1317.2,1206.5 1317.2,1193.5" fill="#646e7d"/>
+<text x="1343.8" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">other writers</text>
+</svg>

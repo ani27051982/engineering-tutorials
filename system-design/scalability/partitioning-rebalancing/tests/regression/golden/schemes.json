@@ -1,0 +1,101 @@
+{
+  "fixed_partitions_add_node": {
+    "first_moved": [
+      252,
+      253,
+      254,
+      255,
+      248,
+      249,
+      250,
+      251
+    ],
+    "partitions": 256,
+    "partitions_moved": 51,
+    "per_node_after": [
+      51,
+      51,
+      51,
+      52,
+      51
+    ],
+    "per_node_before": [
+      64,
+      64,
+      64,
+      64
+    ]
+  },
+  "ideal_moved_on_add_pct": 20.0,
+  "ideal_moved_on_remove_pct": 20.0,
+  "keys": 100000,
+  "node_added": 4,
+  "node_removed": 2,
+  "nodes_before": 4,
+  "rows": [
+    {
+      "lookup_ops": 1.0,
+      "metadata_entries": 0,
+      "moved_on_add_pct": 79.891,
+      "moved_on_remove_pct": 79.957,
+      "scheme": "hash mod N",
+      "skew_max_over_mean": 1.013
+    },
+    {
+      "lookup_ops": 3.826,
+      "metadata_entries": 5,
+      "moved_on_add_pct": 10.533,
+      "moved_on_remove_pct": 20.189,
+      "scheme": "consistent hashing, 1 point per node",
+      "skew_max_over_mean": 2.379
+    },
+    {
+      "lookup_ops": 7.497,
+      "metadata_entries": 80,
+      "moved_on_add_pct": 16.695,
+      "moved_on_remove_pct": 19.803,
+      "scheme": "consistent hashing, 16 vnodes",
+      "skew_max_over_mean": 1.229
+    },
+    {
+      "lookup_ops": 11.399,
+      "metadata_entries": 1280,
+      "moved_on_add_pct": 17.766,
+      "moved_on_remove_pct": 21.042,
+      "scheme": "consistent hashing, 256 vnodes",
+      "skew_max_over_mean": 1.16
+    },
+    {
+      "lookup_ops": 6.0,
+      "metadata_entries": 0,
+      "moved_on_add_pct": 20.061,
+      "moved_on_remove_pct": 19.799,
+      "scheme": "rendezvous (HRW)",
+      "skew_max_over_mean": 1.01
+    },
+    {
+      "lookup_ops": 3.284,
+      "metadata_entries": 0,
+      "moved_on_add_pct": 20.084,
+      "moved_on_remove_pct": 55.13,
+      "scheme": "jump consistent hash",
+      "skew_max_over_mean": 1.005
+    },
+    {
+      "lookup_ops": 2.0,
+      "metadata_entries": 256,
+      "moved_on_add_pct": 20.195,
+      "moved_on_remove_pct": 19.846,
+      "scheme": "fixed 256 partitions",
+      "skew_max_over_mean": 1.014
+    },
+    {
+      "lookup_ops": 6.388,
+      "metadata_entries": 79,
+      "moved_on_add_pct": 20.0,
+      "moved_on_remove_pct": 20.0,
+      "scheme": "range partitions, split at 2500 keys",
+      "skew_max_over_mean": 1.0
+    }
+  ]
+}

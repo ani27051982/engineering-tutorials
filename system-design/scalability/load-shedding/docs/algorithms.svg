@@ -1,0 +1,296 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1340" viewBox="0 0 1800 1340" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Load shedding: collapse, admission, client throttling, side effects">
+<title>Load shedding: collapse, admission, client throttling, side effects</title>
+<rect x="0" y="0" width="1800" height="1340" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Load shedding: collapse, admission, client throttling, side effects</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is read from scalability/load-shedding/tests/regression/golden/ (virtual clock, fixed seeds).</text>
+<rect x="20" y="140" width="870" height="560" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">1. Congestive collapse at 2x (congestive_collapse.json)</text>
+<text x="40" y="191" font-size="16" fill="#4b5563" xml:space="preserve">1 node (1,000 req/s), 800 req/s until 5 s, then 2,000 req/s; clients time out after 1 s and retry twice.</text>
+<text x="40" y="213" font-size="16" fill="#4b5563" xml:space="preserve">Bars: requests per second that succeeded in time (goodput).</text>
+<polyline points="110,560 870,560" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110,560 870,560" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="102" y="564.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<polyline points="110,485 870,485" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="102" y="489.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">500</text>
+<polyline points="110,410 870,410" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="102" y="414.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">1,000</text>
+<polyline points="110,335 870,335" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="102" y="339.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">1,500</text>
+<polyline points="110,260 870,260" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="102" y="264.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">2,000</text>
+<rect x="113" y="439.2" width="16" height="120.8" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="130" y="439.2" width="16" height="120.8" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="113" y="579" font-size="13" fill="#4b5563" xml:space="preserve">0 s</text>
+<rect x="151" y="442.1" width="16" height="117.9" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="168" y="444.8" width="16" height="115.2" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="189" y="436.1" width="16" height="123.9" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="206" y="433.7" width="16" height="126.3" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="227" y="443.1" width="16" height="116.9" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="244" y="443" width="16" height="117" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="265" y="433.2" width="16" height="126.8" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="282" y="433.1" width="16" height="126.9" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="303" y="413.3" width="16" height="146.7" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="320" y="426.5" width="16" height="133.5" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="303" y="579" font-size="13" fill="#4b5563" xml:space="preserve">5 s</text>
+<rect x="341" y="406.1" width="16" height="153.9" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="358" y="426.4" width="16" height="133.6" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="379" y="554" width="16" height="6" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="396" y="419.3" width="16" height="140.7" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="417,560 433,560" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="434" y="427.1" width="16" height="132.9" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="455,560 471,560" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="472" y="423.1" width="16" height="136.9" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="493,560 509,560" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="510" y="428.8" width="16" height="131.2" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="493" y="579" font-size="13" fill="#4b5563" xml:space="preserve">10 s</text>
+<polyline points="531,560 547,560" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="548" y="417.1" width="16" height="142.9" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="569,560 585,560" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="586" y="425.8" width="16" height="134.2" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="607,560 623,560" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="624" y="423.1" width="16" height="136.9" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="645,560 661,560" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="662" y="425" width="16" height="135" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="683,560 699,560" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="700" y="425.9" width="16" height="134.1" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="683" y="579" font-size="13" fill="#4b5563" xml:space="preserve">15 s</text>
+<polyline points="721,560 737,560" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="738" y="420.1" width="16" height="139.9" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="759,560 775,560" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="776" y="422.4" width="16" height="137.6" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="797,560 813,560" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="814" y="422.4" width="16" height="137.6" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="835,560 851,560" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="852" y="425.3" width="16" height="134.7" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="300,250 300,560" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="308" y="255" font-size="14" fill="#d97706" xml:space="preserve">2x load from 5 s</text>
+<text x="40" y="614" font-size="15" fill="#4b5563" xml:space="preserve">No shedding (red): the queue grows to 64,227 requests, every one waits longer than the 1 s client timeout,</text>
+<text x="40" y="635" font-size="15" fill="#4b5563" xml:space="preserve">and retries triple the attempts. Goodput 136 req/s, 87% of the work wasted. Priority shedding (green): 907</text>
+<text x="40" y="656" font-size="15" fill="#4b5563" xml:space="preserve">req/s, 0% wasted.</text>
+<rect x="910" y="140" width="870" height="560" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">2. Admission decisions, step by step (admission_decisions.json)</text>
+<text x="930" y="190" font-size="15" fill="#4b5563" xml:space="preserve">2 workers, queue 3 (capacity 5), class limits critical 100% / normal 90% / background 60% / retry 50%,</text>
+<text x="930" y="211" font-size="15" fill="#4b5563" xml:space="preserve">deadlines with cost unit 10 ms, CoDel target 50ms interval 500ms.</text>
+<text x="930" y="262" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">ms</text>
+<text x="985" y="262" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">event</text>
+<text x="1405" y="262" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">decision</text>
+<text x="1530" y="262" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">why / effect</text>
+<text x="930" y="301" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="985" y="301" font-size="14" fill="#1f2937" xml:space="preserve">checkout-1 (critical, cost 2)</text>
+<rect x="1405" y="284" width="74.9" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1442.5" y="301.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">admitted</text>
+<text x="930" y="337" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="985" y="337" font-size="14" fill="#1f2937" xml:space="preserve">browse-1 (normal, cost 1)</text>
+<rect x="1405" y="320" width="74.9" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1442.5" y="337.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">admitted</text>
+<text x="930" y="373" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1</text>
+<text x="985" y="373" font-size="14" fill="#1f2937" xml:space="preserve">prefetch-1 (background, cost 1)</text>
+<rect x="1405" y="356" width="65" height="26" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1437.5" y="373.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">queued</text>
+<text x="930" y="409" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2</text>
+<text x="985" y="409" font-size="14" fill="#1f2937" xml:space="preserve">browse-retry-1 (retry, cost 1)</text>
+<rect x="1405" y="392" width="69.2" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1439.6" y="409.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">rejected</text>
+<text x="1530" y="409" font-size="13" fill="#4b5563" xml:space="preserve">class_budget</text>
+<text x="930" y="445" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">3</text>
+<text x="985" y="445" font-size="14" fill="#1f2937" xml:space="preserve">browse-2 (normal, cost 1)</text>
+<rect x="1405" y="428" width="65" height="26" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1437.5" y="445.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">queued</text>
+<text x="930" y="481" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">4</text>
+<text x="985" y="481" font-size="14" fill="#1f2937" xml:space="preserve">search-1 (normal, cost 6)</text>
+<rect x="1405" y="464" width="69.2" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1439.6" y="481.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">rejected</text>
+<text x="1530" y="481" font-size="13" fill="#4b5563" xml:space="preserve">class_budget</text>
+<text x="930" y="517" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">5</text>
+<text x="985" y="517" font-size="14" fill="#1f2937" xml:space="preserve">checkout-2 (critical, cost 2)</text>
+<rect x="1405" y="500" width="65" height="26" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1437.5" y="517.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">queued</text>
+<text x="930" y="553" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">6</text>
+<text x="985" y="553" font-size="14" fill="#1f2937" xml:space="preserve">checkout-3 (critical, cost 2)</text>
+<rect x="1405" y="536" width="65" height="26" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1437.5" y="553.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">queued</text>
+<text x="1530" y="553" font-size="13" fill="#4b5563" xml:space="preserve">prefetch-1 evicted</text>
+<text x="930" y="589" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">20</text>
+<text x="985" y="589" font-size="14" fill="#1f2937" xml:space="preserve">finish checkout-1</text>
+<rect x="1405" y="572" width="71.7" height="26" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1440.8" y="589.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">released</text>
+<text x="1530" y="589" font-size="13" fill="#4b5563" xml:space="preserve">started checkout-2</text>
+<text x="930" y="625" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">21</text>
+<text x="985" y="625" font-size="14" fill="#1f2937" xml:space="preserve">checkout-4 (critical, cost 2, due at 30 ms)</text>
+<rect x="1405" y="608" width="69.2" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1439.6" y="625.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">rejected</text>
+<text x="1530" y="625" font-size="13" fill="#4b5563" xml:space="preserve">deadline</text>
+<text x="930" y="661" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">600</text>
+<text x="985" y="661" font-size="14" fill="#1f2937" xml:space="preserve">finish browse-1</text>
+<rect x="1405" y="644" width="71.7" height="26" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1440.8" y="661.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">released</text>
+<text x="1530" y="661" font-size="13" fill="#4b5563" xml:space="preserve">checkout-3, browse-2 queue_timeout</text>
+<rect x="20" y="720" width="870" height="530" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="748" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Client-side adaptive throttle (client_throttling.json)</text>
+<text x="40" y="770" font-size="15" fill="#4b5563" xml:space="preserve">K = 2, window 10 s in 10 buckets; the client wants to send 100 requests a second. The backend accepts only</text>
+<text x="40" y="791" font-size="15" fill="#4b5563" xml:space="preserve">20/s from 5 s to 20 s.</text>
+<polyline points="90,1080 870,1080" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="90,1080 870,1080" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82" y="1084.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<polyline points="90,955 870,955" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82" y="959.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">50</text>
+<polyline points="90,830 870,830" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82" y="834.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">100</text>
+<rect x="92" y="830" width="18.3" height="250" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="92" y="830" width="18.3" height="250" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="92,830 110.3,830" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="92" y="1099" font-size="13" fill="#4b5563" xml:space="preserve">0 s</text>
+<rect x="114.3" y="830" width="18.3" height="250" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="114.3" y="830" width="18.3" height="250" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="114.3,830 132.6,830" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="136.6" y="830" width="18.3" height="250" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="136.6" y="830" width="18.3" height="250" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="136.6,830 154.9,830" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="158.9" y="830" width="18.3" height="250" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="158.9" y="830" width="18.3" height="250" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="158.9,830 177.1,830" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="181.1" y="830" width="18.3" height="250" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="181.1" y="830" width="18.3" height="250" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="181.1,830 199.4,830" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="203.4" y="830" width="18.3" height="250" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="203.4" y="1030" width="18.3" height="50" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="203.4,830 221.7,830" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="203.4" y="1099" font-size="13" fill="#4b5563" xml:space="preserve">5 s</text>
+<rect x="225.7" y="830" width="18.3" height="250" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="225.7" y="1030" width="18.3" height="50" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="225.7,830 244,830" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="248" y="830" width="18.3" height="250" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="248" y="1030" width="18.3" height="50" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="248,830 266.3,830" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="270.3" y="830" width="18.3" height="250" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="270.3" y="1030" width="18.3" height="50" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="270.3,830 288.6,830" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="292.6" y="830" width="18.3" height="250" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="292.6" y="1030" width="18.3" height="50" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="292.6,830 310.9,830" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="314.9" y="830" width="18.3" height="250" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="314.9" y="1030" width="18.3" height="50" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="314.9,830 333.1,830" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="314.9" y="1099" font-size="13" fill="#4b5563" xml:space="preserve">10 s</text>
+<rect x="337.1" y="860" width="18.3" height="220" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="337.1" y="1030" width="18.3" height="50" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="337.1" y="830" width="18.3" height="30" rx="2" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+<rect x="359.4" y="907.5" width="18.3" height="172.5" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="359.4" y="1030" width="18.3" height="50" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="359.4" y="830" width="18.3" height="77.5" rx="2" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+<rect x="381.7" y="945" width="18.3" height="135" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="381.7" y="1030" width="18.3" height="50" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="381.7" y="830" width="18.3" height="115" rx="2" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+<rect x="404" y="985" width="18.3" height="95" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="404" y="1030" width="18.3" height="50" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="404" y="830" width="18.3" height="155" rx="2" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+<rect x="426.3" y="965" width="18.3" height="115" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="426.3" y="1030" width="18.3" height="50" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="426.3" y="830" width="18.3" height="135" rx="2" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+<text x="426.3" y="1099" font-size="13" fill="#4b5563" xml:space="preserve">15 s</text>
+<rect x="448.6" y="980" width="18.3" height="100" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="448.6" y="1030" width="18.3" height="50" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="448.6" y="830" width="18.3" height="150" rx="2" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+<rect x="470.9" y="975" width="18.3" height="105" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="470.9" y="1030" width="18.3" height="50" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="470.9" y="830" width="18.3" height="145" rx="2" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+<rect x="493.1" y="995" width="18.3" height="85" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="493.1" y="1030" width="18.3" height="50" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="493.1" y="830" width="18.3" height="165" rx="2" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+<rect x="515.4" y="1000" width="18.3" height="80" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="515.4" y="1030" width="18.3" height="50" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="515.4" y="830" width="18.3" height="170" rx="2" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+<rect x="537.7" y="965" width="18.3" height="115" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="537.7" y="965" width="18.3" height="115" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="537.7" y="830" width="18.3" height="135" rx="2" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+<text x="537.7" y="1099" font-size="13" fill="#4b5563" xml:space="preserve">20 s</text>
+<rect x="560" y="960" width="18.3" height="120" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="560" y="960" width="18.3" height="120" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="560" y="830" width="18.3" height="130" rx="2" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+<rect x="582.3" y="940" width="18.3" height="140" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="582.3" y="940" width="18.3" height="140" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="582.3" y="830" width="18.3" height="110" rx="2" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+<rect x="604.6" y="930" width="18.3" height="150" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="604.6" y="930" width="18.3" height="150" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="604.6" y="830" width="18.3" height="100" rx="2" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+<rect x="626.9" y="900" width="18.3" height="180" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="626.9" y="900" width="18.3" height="180" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="626.9" y="830" width="18.3" height="70" rx="2" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+<rect x="649.1" y="882.5" width="18.3" height="197.5" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="649.1" y="882.5" width="18.3" height="197.5" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="649.1" y="830" width="18.3" height="52.5" rx="2" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+<text x="649.1" y="1099" font-size="13" fill="#4b5563" xml:space="preserve">25 s</text>
+<rect x="671.4" y="842.5" width="18.3" height="237.5" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="671.4" y="842.5" width="18.3" height="237.5" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="671.4" y="830" width="18.3" height="12.5" rx="2" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+<rect x="693.7" y="830" width="18.3" height="250" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="693.7" y="830" width="18.3" height="250" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="693.7,830 712,830" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="716" y="830" width="18.3" height="250" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="716" y="830" width="18.3" height="250" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="716,830 734.3,830" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="738.3" y="830" width="18.3" height="250" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="738.3" y="830" width="18.3" height="250" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="738.3,830 756.6,830" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="760.6" y="830" width="18.3" height="250" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="760.6" y="830" width="18.3" height="250" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="760.6,830 778.9,830" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="760.6" y="1099" font-size="13" fill="#4b5563" xml:space="preserve">30 s</text>
+<rect x="782.9" y="830" width="18.3" height="250" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="782.9" y="830" width="18.3" height="250" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="782.9,830 801.1,830" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="805.1" y="830" width="18.3" height="250" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="805.1" y="830" width="18.3" height="250" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="805.1,830 823.4,830" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="827.4" y="830" width="18.3" height="250" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="827.4" y="830" width="18.3" height="250" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="827.4,830 845.7,830" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="849.7" y="830" width="18.3" height="250" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="849.7" y="830" width="18.3" height="250" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<polyline points="849.7,830 868,830" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="40" y="1130" font-size="15" fill="#4b5563" xml:space="preserve">Green: accepted. Blue: sent and refused by the backend. Amber: refused by the client itself. In steady state</text>
+<text x="40" y="1151" font-size="15" fill="#4b5563" xml:space="preserve">the client sends at most 2x what is accepted: at 10x demand it drops 80% locally. Retry budget: 200 retries</text>
+<text x="40" y="1172" font-size="15" fill="#4b5563" xml:space="preserve">wanted after 100 failures, 19 granted.</text>
+<rect x="910" y="720" width="870" height="530" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="748" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. Shed only before side effects (shed_before_side_effects.json)</text>
+<text x="930" y="770" font-size="15" fill="#4b5563" xml:space="preserve">checkout cost 2 x 10 ms (estimated 20 ms), each half really takes 2x its estimate; deadline 25 ms; then a</text>
+<text x="930" y="791" font-size="15" fill="#4b5563" xml:space="preserve">retry with the same Idempotency-Key and a fresh 1 s deadline.</text>
+<text x="930" y="865" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">Bug: a second shed point after reserve</text>
+<rect x="930" y="884" width="73.6" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="966.8" y="902.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">1st: 503</text>
+<text x="1090" y="902" font-size="14" fill="#1f2937" xml:space="preserve">reserved 1, ordered 0</text>
+<rect x="930" y="924" width="84.4" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="972.2" y="942.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">retry: 200</text>
+<text x="1090" y="942" font-size="14" fill="#1f2937" xml:space="preserve">reserved 2, ordered 1</text>
+<rect x="930" y="972" width="120" height="24" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1058" y="988.5" font-size="14" fill="#4b5563" xml:space="preserve">reserved 2</text>
+<rect x="930" y="1004" width="60" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="998" y="1020.5" font-size="14" fill="#4b5563" xml:space="preserve">ordered 1</text>
+<text x="930" y="1058" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">leaked units: 1, partial writes: 1</text>
+<text x="1360" y="865" font-size="16" fill="#059669" font-weight="bold" xml:space="preserve">Fix: admission is the only shed point</text>
+<rect x="1360" y="884" width="73.6" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1396.8" y="902.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">1st: 200</text>
+<text x="1520" y="902" font-size="14" fill="#1f2937" xml:space="preserve">reserved 1, ordered 1</text>
+<rect x="1360" y="924" width="132.6" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1426.3" y="942.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">retry: 200 replay</text>
+<text x="1520" y="942" font-size="14" fill="#1f2937" xml:space="preserve">reserved 1, ordered 1</text>
+<rect x="1360" y="972" width="60" height="24" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1428" y="988.5" font-size="14" fill="#4b5563" xml:space="preserve">reserved 1</text>
+<rect x="1360" y="1004" width="60" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1428" y="1020.5" font-size="14" fill="#4b5563" xml:space="preserve">ordered 1</text>
+<text x="1360" y="1058" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">leaked units: 0, partial writes: 0</text>
+<text x="930" y="1154" font-size="15" fill="#4b5563" xml:space="preserve">Admission compares the whole checkout cost with the deadline. After the first write the work runs to the end</text>
+<text x="930" y="1175" font-size="15" fill="#4b5563" xml:space="preserve">on a context the client cannot cancel, and the retry gets the same order back.</text>
+<rect x="20" y="1276" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1306" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1289" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">served / admitted</text>
+<rect x="372.6" y="1289" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="414.6" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">no shedding / rejected</text>
+<rect x="646.4" y="1289" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="688.4" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">queued / sent</text>
+<rect x="842.6" y="1289" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="884.6" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">refused by the client / reserved</text>
+<rect x="1197.2" y="1289" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1239.2" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">released</text>
+</svg>

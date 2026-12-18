@@ -1,0 +1,353 @@
+{
+  "daily": [
+    {
+      "boot_s": 60.0,
+      "drop_rate": 0.0,
+      "dropped": 0,
+      "instance_hours": 3.608,
+      "latency_ms": {
+        "p50": 200.5,
+        "p95": 355.6,
+        "p99": 490.4
+      },
+      "launches": 10,
+      "lost": 0,
+      "max_cpu": 0.904,
+      "max_queue": 17,
+      "mean_ready": 6.9,
+      "never_ready_hours": 0.0,
+      "peak_ready": 10,
+      "policy": "reactive: target CPU 60%",
+      "requests": 62744,
+      "scale_events": {
+        "down": 5,
+        "reversals": 1,
+        "up": 7
+      },
+      "served": 62744,
+      "shed": 0,
+      "timed_out": 0
+    },
+    {
+      "boot_s": 60.0,
+      "drop_rate": 0.0,
+      "dropped": 0,
+      "instance_hours": 4.242,
+      "latency_ms": {
+        "p50": 192.4,
+        "p95": 315.7,
+        "p99": 385.1
+      },
+      "launches": 11,
+      "lost": 0,
+      "max_cpu": 0.58,
+      "max_queue": 7,
+      "mean_ready": 8.13,
+      "never_ready_hours": 0.0,
+      "peak_ready": 11,
+      "policy": "predictive, margin 0%, lead 140 s",
+      "requests": 62744,
+      "scale_events": {
+        "down": 6,
+        "reversals": 1,
+        "up": 9
+      },
+      "served": 62744,
+      "shed": 0,
+      "timed_out": 0
+    },
+    {
+      "boot_s": 60.0,
+      "drop_rate": 0.0,
+      "dropped": 0,
+      "instance_hours": 4.475,
+      "latency_ms": {
+        "p50": 192.3,
+        "p95": 315.4,
+        "p99": 385.3
+      },
+      "launches": 12,
+      "lost": 0,
+      "max_cpu": 0.553,
+      "max_queue": 7,
+      "mean_ready": 8.56,
+      "never_ready_hours": 0.0,
+      "peak_ready": 12,
+      "policy": "predictive, margin 10%, lead 140 s",
+      "requests": 62744,
+      "scale_events": {
+        "down": 7,
+        "reversals": 1,
+        "up": 10
+      },
+      "served": 62744,
+      "shed": 0,
+      "timed_out": 0
+    },
+    {
+      "boot_s": 60.0,
+      "drop_rate": 0.0,
+      "dropped": 0,
+      "instance_hours": 4.242,
+      "latency_ms": {
+        "p50": 193.8,
+        "p95": 319.3,
+        "p99": 391.3
+      },
+      "launches": 12,
+      "lost": 0,
+      "max_cpu": 0.675,
+      "max_queue": 11,
+      "mean_ready": 8.09,
+      "never_ready_hours": 0.0,
+      "peak_ready": 12,
+      "policy": "predictive, margin 10%, no lead",
+      "requests": 62744,
+      "scale_events": {
+        "down": 7,
+        "reversals": 1,
+        "up": 10
+      },
+      "served": 62744,
+      "shed": 0,
+      "timed_out": 0
+    },
+    {
+      "boot_s": 60.0,
+      "drop_rate": 0.0,
+      "dropped": 0,
+      "instance_hours": 4.275,
+      "latency_ms": {
+        "p50": 192.3,
+        "p95": 315.4,
+        "p99": 385.3
+      },
+      "launches": 12,
+      "lost": 0,
+      "max_cpu": 0.553,
+      "max_queue": 7,
+      "mean_ready": 8.16,
+      "never_ready_hours": 0.0,
+      "peak_ready": 12,
+      "policy": "predictive alone, margin 10%",
+      "requests": 62744,
+      "scale_events": {
+        "down": 9,
+        "reversals": 1,
+        "up": 10
+      },
+      "served": 62744,
+      "shed": 0,
+      "timed_out": 0
+    },
+    {
+      "boot_s": 240.0,
+      "drop_rate": 0.11222,
+      "dropped": 7041,
+      "instance_hours": 3.375,
+      "latency_ms": {
+        "p50": 423.9,
+        "p95": 5227.2,
+        "p99": 5305.2
+      },
+      "launches": 11,
+      "lost": 0,
+      "max_cpu": 1.0,
+      "max_queue": 341,
+      "mean_ready": 5.5,
+      "never_ready_hours": 0.0,
+      "peak_ready": 11,
+      "policy": "reactive: target CPU 60%",
+      "requests": 62744,
+      "scale_events": {
+        "down": 6,
+        "reversals": 1,
+        "up": 8
+      },
+      "served": 55703,
+      "shed": 0,
+      "timed_out": 7041
+    },
+    {
+      "boot_s": 240.0,
+      "drop_rate": 0.0,
+      "dropped": 0,
+      "instance_hours": 4.821,
+      "latency_ms": {
+        "p50": 193.8,
+        "p95": 325.0,
+        "p99": 421.8
+      },
+      "launches": 12,
+      "lost": 0,
+      "max_cpu": 0.94,
+      "max_queue": 18,
+      "mean_ready": 8.25,
+      "never_ready_hours": 0.0,
+      "peak_ready": 12,
+      "policy": "predictive, margin 10%, lead 320 s",
+      "requests": 62744,
+      "scale_events": {
+        "down": 7,
+        "reversals": 1,
+        "up": 8
+      },
+      "served": 62744,
+      "shed": 0,
+      "timed_out": 0
+    }
+  ],
+  "flash_known_in_advance": {
+    "needed_at_peak": 34,
+    "runs": [
+      {
+        "drop_rate": 0.16969,
+        "dropped": 16660,
+        "instance_hours": 7.067,
+        "latency_ms": {
+          "p50": 214.0,
+          "p95": 5207.7,
+          "p99": 5294.4
+        },
+        "launches": 32,
+        "lost": 0,
+        "max_cpu": 1.0,
+        "max_queue": 1000,
+        "mean_ready": 13.04,
+        "never_ready_hours": 0.0,
+        "peak_ready": 32,
+        "policy": "reactive: target 6 req/s per instance",
+        "requests": 98180,
+        "scale_events": {
+          "down": 6,
+          "reversals": 1,
+          "up": 5
+        },
+        "served": 81520,
+        "shed": 638,
+        "timed_out": 16022
+      },
+      {
+        "drop_rate": 0.0,
+        "dropped": 0,
+        "instance_hours": 8.925,
+        "latency_ms": {
+          "p50": 193.0,
+          "p95": 316.1,
+          "p99": 386.2
+        },
+        "launches": 34,
+        "lost": 0,
+        "max_cpu": 0.612,
+        "max_queue": 12,
+        "mean_ready": 16.68,
+        "never_ready_hours": 0.0,
+        "peak_ready": 34,
+        "policy": "scheduled floor 34 from 450 s to 990 s",
+        "requests": 98180,
+        "scale_events": {
+          "down": 5,
+          "reversals": 1,
+          "up": 4
+        },
+        "served": 98180,
+        "shed": 0,
+        "timed_out": 0
+      },
+      {
+        "drop_rate": 0.1236,
+        "dropped": 12135,
+        "instance_hours": 7.675,
+        "latency_ms": {
+          "p50": 210.0,
+          "p95": 5195.8,
+          "p99": 5286.8
+        },
+        "launches": 34,
+        "lost": 0,
+        "max_cpu": 1.0,
+        "max_queue": 1000,
+        "mean_ready": 14.18,
+        "never_ready_hours": 0.0,
+        "peak_ready": 34,
+        "policy": "scheduled floor 34 from 600 s (the event time)",
+        "requests": 98180,
+        "scale_events": {
+          "down": 5,
+          "reversals": 1,
+          "up": 4
+        },
+        "served": 86045,
+        "shed": 523,
+        "timed_out": 11612
+      }
+    ]
+  },
+  "forecast": {
+    "blocks": [
+      {
+        "actual_rps": 11.1,
+        "block": 0,
+        "forecast_rps": 11.6
+      },
+      {
+        "actual_rps": 17.5,
+        "block": 1,
+        "forecast_rps": 17.8
+      },
+      {
+        "actual_rps": 28.6,
+        "block": 2,
+        "forecast_rps": 28.7
+      },
+      {
+        "actual_rps": 41.4,
+        "block": 3,
+        "forecast_rps": 41.5
+      },
+      {
+        "actual_rps": 52.4,
+        "block": 4,
+        "forecast_rps": 54.3
+      },
+      {
+        "actual_rps": 58.9,
+        "block": 5,
+        "forecast_rps": 60.1
+      },
+      {
+        "actual_rps": 58.9,
+        "block": 6,
+        "forecast_rps": 58.9
+      },
+      {
+        "actual_rps": 52.5,
+        "block": 7,
+        "forecast_rps": 53.9
+      },
+      {
+        "actual_rps": 41.4,
+        "block": 8,
+        "forecast_rps": 42.6
+      },
+      {
+        "actual_rps": 28.6,
+        "block": 9,
+        "forecast_rps": 28.5
+      },
+      {
+        "actual_rps": 17.6,
+        "block": 10,
+        "forecast_rps": 18.4
+      },
+      {
+        "actual_rps": 11.1,
+        "block": 11,
+        "forecast_rps": 11.2
+      }
+    ],
+    "bucket_s": 60,
+    "history_days": 7,
+    "mape": 0.02
+  }
+}

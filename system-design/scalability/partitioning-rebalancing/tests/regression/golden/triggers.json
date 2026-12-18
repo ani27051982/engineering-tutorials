@@ -1,0 +1,159 @@
+{
+  "cluster": {
+    "keys": 2000,
+    "nodes": 4,
+    "partitions": 64,
+    "replication": 2,
+    "value_bytes": 100
+  },
+  "hot_spot": {
+    "noise_only_30_windows": {
+      "loads": "8 partitions, each 100 to 299 requests per window, drawn afresh",
+      "with_hysteresis": {
+        "actions": 0,
+        "cooldown_windows": 3,
+        "first_actions": [],
+        "min_gain": 0.1,
+        "same_partition_again_within_3_windows": 0,
+        "threshold": 1.3
+      },
+      "without_hysteresis": {
+        "actions": 14,
+        "cooldown_windows": 0,
+        "first_actions": [
+          "window 3: leader of p1 -> n3 (hot spot)",
+          "window 4: leader of p2 -> n4 (hot spot)",
+          "window 5: leader of p2 -> n3 (hot spot)",
+          "window 6: leader of p1 -> n2 (hot spot)",
+          "window 8: move p0 n1 -> n4 (hot spot)",
+          "window 9: move p0 n4 -> n1 (hot spot)"
+        ],
+        "min_gain": 0.0,
+        "same_partition_again_within_3_windows": 4,
+        "threshold": 1.1
+      }
+    },
+    "one_partition_with_all_the_load": {
+      "action": null,
+      "loads": [
+        300,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "max_over_mean": 3.351,
+      "note": "no move lowers n1 by 10%: one partition carries the load (split the hot key)"
+    },
+    "two_hot_partitions_on_n1": {
+      "action": "leader of p0 -> n2 (hot spot)",
+      "loads": [
+        100,
+        10,
+        10,
+        10,
+        100,
+        10,
+        10,
+        10
+      ],
+      "max_over_mean": 3.077
+    }
+  },
+  "node_added": [
+    {
+      "bytes_copied": 76000,
+      "keys_copied": 760,
+      "keys_readable": 2000,
+      "leader_transfers": 11,
+      "leaders_per_node": {
+        "n1": 13,
+        "n2": 13,
+        "n3": 13,
+        "n4": 12,
+        "n5": 13
+      },
+      "moves_planned": 25,
+      "of_replicas": 128,
+      "replicas_moved": 25,
+      "replicas_per_node": {
+        "n1": 25,
+        "n2": 26,
+        "n3": 26,
+        "n4": 26,
+        "n5": 25
+      },
+      "strategy": "fewest moves"
+    },
+    {
+      "bytes_copied": 231300,
+      "keys_copied": 2313,
+      "keys_readable": 2000,
+      "leader_transfers": 24,
+      "leaders_per_node": {
+        "n1": 13,
+        "n2": 13,
+        "n3": 13,
+        "n4": 13,
+        "n5": 12
+      },
+      "moves_planned": 73,
+      "of_replicas": 128,
+      "replicas_moved": 73,
+      "replicas_per_node": {
+        "n1": 25,
+        "n2": 26,
+        "n3": 26,
+        "n4": 26,
+        "n5": 25
+      },
+      "strategy": "mod N placement"
+    }
+  ],
+  "node_drained": {
+    "keys_readable": 2000,
+    "moves": 26,
+    "node": "n3",
+    "replicas_after": 0,
+    "replicas_before": 26
+  },
+  "node_failed": {
+    "bytes_copied": 100300,
+    "failure_timeout_ms": 3000,
+    "keys_readable": 2000,
+    "lease_ms": 2000,
+    "re_replication_moves": 32,
+    "timeline": [
+      {
+        "event": "n2 cut off (last heartbeat; its lease runs to 3,000 ms)",
+        "t_ms": 1000
+      },
+      {
+        "event": "GET key-203 at n2 (lease still valid)",
+        "reply": "200 FOUND \"v\" (version 204)",
+        "t_ms": 2000
+      },
+      {
+        "event": "GET key-203 at n2 (lease expired, not yet declared dead: true)",
+        "reply": "503 UNAVAILABLE (n2 lease expired)",
+        "t_ms": 3100
+      },
+      {
+        "event": "declared dead: n2; partition 1 now led by n3 at epoch 2",
+        "promotions": 16,
+        "t_ms": 4100,
+        "under_replicated_partitions": 32
+      },
+      {
+        "event": "GET key-203 at the new leader",
+        "reply": "200 FOUND \"v\" (version 204)",
+        "t_ms": 4100
+      }
+    ],
+    "under_replicated_after": 0,
+    "unsafe_config_rejected": "failure_timeout_ms (2000) must exceed lease_ms (3000): otherwise a follower is promoted while the old leader still serves"
+  }
+}

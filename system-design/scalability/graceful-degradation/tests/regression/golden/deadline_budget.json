@@ -1,0 +1,304 @@
+{
+  "budgetMs" : 200.0,
+  "reserveMs" : 5.0,
+  "sumOfTimeoutsMs" : 600.0,
+  "longestTimeoutMs" : 100.0,
+  "faults" : [ "reviews +100 ms (timeout 80 ms)", "recommendations hang (timeout 100 ms)" ],
+  "variants" : {
+    "parallel, per-call timeouts (the design)" : {
+      "page" : {
+        "status" : "DEGRADED",
+        "httpStatus" : 200,
+        "latencyMs" : 102.0,
+        "level" : 0,
+        "buyable" : true,
+        "readOnly" : false,
+        "revenueFraction" : 0.94,
+        "xDegraded" : "reviews=stale-9s,recommendations=static"
+      },
+      "calls" : [ {
+        "dependency" : "catalogue",
+        "startMs" : 1.0,
+        "endMs" : 11.1,
+        "waitLimitMs" : 80.0,
+        "outcome" : "ok"
+      }, {
+        "dependency" : "price",
+        "startMs" : 1.0,
+        "endMs" : 4.9,
+        "waitLimitMs" : 60.0,
+        "outcome" : "ok"
+      }, {
+        "dependency" : "inventory",
+        "startMs" : 1.0,
+        "endMs" : 8.0,
+        "waitLimitMs" : 60.0,
+        "outcome" : "ok"
+      }, {
+        "dependency" : "reviews",
+        "startMs" : 1.0,
+        "endMs" : 81.0,
+        "waitLimitMs" : 80.0,
+        "outcome" : "timeout"
+      }, {
+        "dependency" : "recommendations",
+        "startMs" : 1.0,
+        "endMs" : 101.0,
+        "waitLimitMs" : 100.0,
+        "outcome" : "timeout"
+      }, {
+        "dependency" : "personalisation",
+        "startMs" : 1.0,
+        "endMs" : 18.3,
+        "waitLimitMs" : 80.0,
+        "outcome" : "ok"
+      }, {
+        "dependency" : "ads",
+        "startMs" : 1.0,
+        "endMs" : 18.5,
+        "waitLimitMs" : 80.0,
+        "outcome" : "ok"
+      }, {
+        "dependency" : "shipping",
+        "startMs" : 1.0,
+        "endMs" : 14.4,
+        "waitLimitMs" : 60.0,
+        "outcome" : "ok"
+      } ],
+      "notLive" : {
+        "reviews" : {
+          "source" : "stale",
+          "reason" : "timeout",
+          "ageS" : 9
+        },
+        "recommendations" : {
+          "source" : "static",
+          "reason" : "timeout"
+        }
+      }
+    },
+    "sequential calls" : {
+      "page" : {
+        "status" : "DEGRADED",
+        "httpStatus" : 200,
+        "latencyMs" : 196.0,
+        "level" : 0,
+        "buyable" : true,
+        "readOnly" : false,
+        "revenueFraction" : 0.85,
+        "xDegraded" : "reviews=stale-9s,recommendations=static,personalisation=static,ads=hidden,shipping=static"
+      },
+      "calls" : [ {
+        "dependency" : "catalogue",
+        "startMs" : 1.0,
+        "endMs" : 11.1,
+        "waitLimitMs" : 80.0,
+        "outcome" : "ok"
+      }, {
+        "dependency" : "price",
+        "startMs" : 11.1,
+        "endMs" : 15.0,
+        "waitLimitMs" : 60.0,
+        "outcome" : "ok"
+      }, {
+        "dependency" : "inventory",
+        "startMs" : 15.0,
+        "endMs" : 21.9,
+        "waitLimitMs" : 60.0,
+        "outcome" : "ok"
+      }, {
+        "dependency" : "reviews",
+        "startMs" : 21.9,
+        "endMs" : 101.9,
+        "waitLimitMs" : 80.0,
+        "outcome" : "timeout"
+      }, {
+        "dependency" : "recommendations",
+        "startMs" : 101.9,
+        "endMs" : 195.0,
+        "waitLimitMs" : 93.1,
+        "outcome" : "timeout"
+      }, {
+        "dependency" : "personalisation",
+        "startMs" : 195.0,
+        "endMs" : 195.0,
+        "waitLimitMs" : 0.0,
+        "outcome" : "timeout"
+      }, {
+        "dependency" : "ads",
+        "startMs" : 195.0,
+        "endMs" : 195.0,
+        "waitLimitMs" : 0.0,
+        "outcome" : "timeout"
+      }, {
+        "dependency" : "shipping",
+        "startMs" : 195.0,
+        "endMs" : 195.0,
+        "waitLimitMs" : 0.0,
+        "outcome" : "timeout"
+      } ],
+      "notLive" : {
+        "reviews" : {
+          "source" : "stale",
+          "reason" : "timeout",
+          "ageS" : 9
+        },
+        "recommendations" : {
+          "source" : "static",
+          "reason" : "timeout"
+        },
+        "personalisation" : {
+          "source" : "static",
+          "reason" : "timeout"
+        },
+        "ads" : {
+          "source" : "hidden",
+          "reason" : "timeout"
+        },
+        "shipping" : {
+          "source" : "static",
+          "reason" : "timeout"
+        }
+      }
+    },
+    "parallel, no per-call timeouts" : {
+      "page" : {
+        "status" : "DEGRADED",
+        "httpStatus" : 200,
+        "latencyMs" : 196.0,
+        "level" : 0,
+        "buyable" : true,
+        "readOnly" : false,
+        "revenueFraction" : 0.94,
+        "xDegraded" : "recommendations=static"
+      },
+      "calls" : [ {
+        "dependency" : "catalogue",
+        "startMs" : 1.0,
+        "endMs" : 11.1,
+        "waitLimitMs" : 194.0,
+        "outcome" : "ok"
+      }, {
+        "dependency" : "price",
+        "startMs" : 1.0,
+        "endMs" : 4.9,
+        "waitLimitMs" : 194.0,
+        "outcome" : "ok"
+      }, {
+        "dependency" : "inventory",
+        "startMs" : 1.0,
+        "endMs" : 8.0,
+        "waitLimitMs" : 194.0,
+        "outcome" : "ok"
+      }, {
+        "dependency" : "reviews",
+        "startMs" : 1.0,
+        "endMs" : 123.1,
+        "waitLimitMs" : 194.0,
+        "outcome" : "ok"
+      }, {
+        "dependency" : "recommendations",
+        "startMs" : 1.0,
+        "endMs" : 195.0,
+        "waitLimitMs" : 194.0,
+        "outcome" : "timeout"
+      }, {
+        "dependency" : "personalisation",
+        "startMs" : 1.0,
+        "endMs" : 18.3,
+        "waitLimitMs" : 194.0,
+        "outcome" : "ok"
+      }, {
+        "dependency" : "ads",
+        "startMs" : 1.0,
+        "endMs" : 18.5,
+        "waitLimitMs" : 194.0,
+        "outcome" : "ok"
+      }, {
+        "dependency" : "shipping",
+        "startMs" : 1.0,
+        "endMs" : 14.4,
+        "waitLimitMs" : 194.0,
+        "outcome" : "ok"
+      } ],
+      "notLive" : {
+        "recommendations" : {
+          "source" : "static",
+          "reason" : "timeout"
+        }
+      }
+    },
+    "the design, after 150 ms in a queue" : {
+      "page" : {
+        "status" : "DEGRADED",
+        "httpStatus" : 200,
+        "latencyMs" : 196.0,
+        "level" : 0,
+        "buyable" : true,
+        "readOnly" : false,
+        "revenueFraction" : 0.94,
+        "xDegraded" : "reviews=stale-9s,recommendations=static"
+      },
+      "calls" : [ {
+        "dependency" : "catalogue",
+        "startMs" : 151.0,
+        "endMs" : 161.1,
+        "waitLimitMs" : 44.0,
+        "outcome" : "ok"
+      }, {
+        "dependency" : "price",
+        "startMs" : 151.0,
+        "endMs" : 154.9,
+        "waitLimitMs" : 44.0,
+        "outcome" : "ok"
+      }, {
+        "dependency" : "inventory",
+        "startMs" : 151.0,
+        "endMs" : 158.0,
+        "waitLimitMs" : 44.0,
+        "outcome" : "ok"
+      }, {
+        "dependency" : "reviews",
+        "startMs" : 151.0,
+        "endMs" : 195.0,
+        "waitLimitMs" : 44.0,
+        "outcome" : "timeout"
+      }, {
+        "dependency" : "recommendations",
+        "startMs" : 151.0,
+        "endMs" : 195.0,
+        "waitLimitMs" : 44.0,
+        "outcome" : "timeout"
+      }, {
+        "dependency" : "personalisation",
+        "startMs" : 151.0,
+        "endMs" : 168.3,
+        "waitLimitMs" : 44.0,
+        "outcome" : "ok"
+      }, {
+        "dependency" : "ads",
+        "startMs" : 151.0,
+        "endMs" : 168.5,
+        "waitLimitMs" : 44.0,
+        "outcome" : "ok"
+      }, {
+        "dependency" : "shipping",
+        "startMs" : 151.0,
+        "endMs" : 164.4,
+        "waitLimitMs" : 44.0,
+        "outcome" : "ok"
+      } ],
+      "notLive" : {
+        "reviews" : {
+          "source" : "stale",
+          "reason" : "timeout",
+          "ageS" : 9
+        },
+        "recommendations" : {
+          "source" : "static",
+          "reason" : "timeout"
+        }
+      }
+    }
+  }
+}
