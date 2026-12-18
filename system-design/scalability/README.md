@@ -1,0 +1,66 @@
+# Scalability
+
+Author: Animesh Kumar Dubey
+
+Nine lessons on growing a service and keeping it up under load. They cover the
+choices made before the traffic arrives (scale up or out, keep servers stateless or
+pin users to them, size the connection pools, split the data), the ones made while
+it grows (auto-scaling, rebalancing partitions) and the ones that matter when it is
+too much (measuring the tail, shedding load, degrading gracefully). Each lesson
+measures the effect in a load test, so the answer to "how many servers?" comes with
+the arithmetic behind it.
+
+Back to [the system-design index](../README.md).
+
+## Lessons
+
+| Lesson | Language | Summary |
+|---|---|---|
+| [Vertical vs horizontal scaling](vertical-vs-horizontal/README.md) | Python 3.12 | Where a bigger machine stops helping (USL and Amdahl), what more machines cost, and when each is cheaper |
+| [Stateless services](stateless-services/README.md) | Node.js 22 | Moving sessions, carts, uploads, cron jobs and caches out of the server so any instance can serve any request |
+| [Sticky sessions](sticky-sessions/README.md) | Go | Pinning a user to a server by IP, cookie or hash, and what that costs in balance, failover and draining |
+| [Auto-scaling](auto-scaling/README.md) | Python 3.12 | Scaling policies, the right metric, stabilisation windows, predictive scaling and safe scale-in, against a live service |
+| [Partitioning and rebalancing](partitioning-rebalancing/README.md) | Rust | Eight placement schemes, range splits, a fenced online move, hot keys and throttled rebalancing |
+| [Connection pooling](connection-pooling/README.md) | Java 21 | Sizing a pool, timeouts, leaks and lifetimes, and many instances against one database's connection limit |
+| [Latency percentiles and capacity planning](latency-percentiles-capacity-planning/README.md) | Python 3.12 | Measuring the tail correctly, merging histograms, tail at scale, queueing models and SLO burn-rate alerts |
+| [Load shedding](load-shedding/README.md) | Go | Refusing work early and fairly when overloaded, so the requests that are accepted still succeed |
+| [Graceful degradation](graceful-degradation/README.md) | Java 21 | Serving a useful page when dependencies fail: fallbacks, deadline budgets, breakers and brownout levels |
+
+Every lesson has the same three images in `docs/` (`architecture.png`,
+`algorithms.png` and `scaling.png`) and serves its metrics at `GET /metrics`.
+
+## Suggested order
+
+1. **Vertical vs horizontal scaling**: the first decision, made with a measured curve.
+2. **Stateless services**: what has to change before a service can scale out.
+3. **Sticky sessions**: the alternative when some state stays on the server.
+4. **Connection pooling**: the shared resource that breaks first when instances multiply.
+5. **Partitioning and rebalancing**: scaling the data, not only the servers.
+6. **Auto-scaling**: adding and removing instances as the load changes.
+7. **Latency percentiles and capacity planning**: measuring the tail and sizing for it.
+8. **Load shedding**: staying up when the load is more than the capacity.
+9. **Graceful degradation**: staying useful when parts of the system are down.
+
+## How to run
+
+Each lesson is a folder on its own. From the repository root:
+
+```bash
+cd system-design/scalability/stateless-services     # or any other lesson folder
+make test          # unit, integration and regression tests
+make load-test     # the load test with its numbers
+make run-all       # every demo, or start the server, check it answers and stop it
+```
+
+Each lesson's README has a **How to run** section with its own commands, and
+[../README.md](../README.md#running-the-tests) lists the toolchain each language needs.
+
+## Related core lessons
+
+* [Load balancing](../load-balancing/README.md): spreading requests over the instances
+  these lessons add.
+* [Consistent hashing](../consistent-hashing/README.md) and [Sharding](../sharding/README.md):
+  the placement schemes behind sticky routing and partitioning.
+* [Rate limiting](../rate-limiting/README.md): the per-client side of load shedding.
+* [Distributed cache](../distributed-cache/README.md) and [Chat app](../chat-app/README.md):
+  shared state and long-lived connections at scale.

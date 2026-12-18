@@ -1301,7 +1301,7 @@ def load_plugins() -> None:
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         # A pattern may get extra diagrams from a second module (for example
-        # ``caching_advanced.py`` adds ``docs/scaling.png`` to ``caching``), but
+        # ``caching_scaling.py`` adds ``docs/scaling.png`` to ``caching``), but
         # two modules may never define the same image.
         existing = DIAGRAMS.setdefault(module.PATTERN, {})
         clash = sorted(set(existing) & set(module.DIAGRAMS))

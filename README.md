@@ -55,7 +55,7 @@ Rust and compare.
 |---|---|---|
 | [`dsa/`](dsa/) | 15 data structures and 74 algorithms in 15 categories | language, then `datastructures/<topic>/` or `algorithms/<category>/<algorithm>/` |
 | [`designpatterns/`](designpatterns/) | 23 GoF patterns and 27 microservices patterns | language, then category, then pattern |
-| [`system-design/`](system-design/) | 21 system-design patterns and case studies with diagrams and real-world examples | pattern (each uses the language that fits it) |
+| [`system-design/`](system-design/) | 70 advanced system-design lessons with diagrams, load tests and real-world examples: 21 core patterns and case studies plus 49 lessons in seven sections (patterns, caching layers, databases, architectures, messaging, scalability and 10 full systems) | lesson, or section then lesson (each uses the language that fits it) |
 | [`frontend/`](frontend/) | The same five-screen app in Angular 12 to 19, React 15 to 19 and Next.js 12 to 15, plus its API in NestJS 10 and 11 (TypeORM on sql.js, PostgreSQL, MySQL, Oracle or SQL Server) | framework, then version |
 | [`java/`](java/) | What every Java release added, Java 8 to 26: one folder per version, one package per feature, previews marked | version (`java-8` … `java-26`) |
 | [`java/jdbc/`](java/jdbc/) | Plain-Java JDBC in ten lessons (DriverManager to HikariCP, transactions, batches, stored procedures, errors) on H2 by default and on PostgreSQL, MySQL, Oracle and SQL Server with `DB=` | lesson |
@@ -110,6 +110,14 @@ tutorials/
 │   ├── notification-service/  (Python)  news-feed/  (Python)    search-autocomplete/  (Python)
 │   ├── web-crawler/  (Go)           chat-app/  (Node.js)        file-storage/  (Node.js)
 │   ├── video-streaming/  (Node.js)  ride-sharing/  (Java)       payment-system/  (Java)
+│   ├── patterns/<lesson>/           10 lessons: saga, transactional-outbox, circuit-breaker, retry-backoff, ...
+│   ├── caching-layers/<lesson>/     5 lessons: cdn-edge-cache, write-policies, multi-level-cache, ...
+│   ├── databases/<lesson>/          5 lessons: replication-read-replicas, sql-vs-nosql, ...
+│   ├── architectures/<lesson>/      5 lessons: event-driven, microservices-vs-modular-monolith, ...
+│   ├── messaging/<lesson>/          5 lessons: kafka-partitions-consumer-groups, rabbitmq-routing, ...
+│   ├── scalability/<lesson>/        9 lessons: vertical-vs-horizontal, stateless-services, ...
+│   ├── full-systems/<lesson>/       10 lessons: parking-lot, ticket-booking, photo-feed, messaging-app, ...
+│   │                                (each section has a README.md; each lesson picks its own language)
 │   └── tools/render_diagrams.py      regenerates every diagram image (+ tools/diagrams/ modules)
 ├── frontend/
 │   ├── angular/v12 … v19   react/v15 … v19   nextjs/v12 … v15   nestjs/v10  v11
@@ -215,7 +223,7 @@ CI runs `make run-all` after the tests. `java/java-<N>`: `make run DEMO=<class>`
 Every project has the same four targets:
 
 ```bash
-cd dsa/python            # or any language folder, or any system-design/<pattern>
+cd dsa/python            # or any language folder, or any system-design/<lesson> or system-design/<section>/<lesson>
 make test-unit
 make test-integration
 make test-regression
@@ -261,7 +269,7 @@ make -C frontend/nestjs/v11 test-db DB=postgres
 
 GitHub Actions runs one workflow per language
 ([`.github/workflows`](.github/workflows)). Each workflow tests that language's
-DSA and design-pattern projects and the system-design patterns written in it,
+DSA and design-pattern projects and the system-design lessons written in it,
 running unit, integration and regression as separate steps. The Frontend
 workflow builds and tests every framework version with its own Node.js version
 and runs the shared Playwright journeys in a real browser. Another workflow

@@ -27,7 +27,10 @@ tutorials/
 │   └── java/ python/ nodejs/ go/ rust/ r/
 │       ├── creational/<pattern>/  structural/<pattern>/  behavioral/<pattern>/  microservices/<pattern>/
 │       └── tests/  Makefile  README.md
-├── system-design/<pattern>/               one folder per pattern, language chosen per pattern
+├── system-design/<pattern>/               one folder per core pattern, language chosen per pattern
+├── system-design/<section>/<lesson>/      one folder per lesson in a section (patterns, caching-layers,
+│                                          databases, architectures, messaging, scalability, full-systems);
+│                                          each section has its own README.md
 └── tools/
     ├── generate_fixtures.py               writes every fixture file (python3 tools/generate_fixtures.py)
     └── reference/*.py                     reference implementations for the DSA catalogue and the
@@ -70,6 +73,13 @@ make test-integration   # several topics working together
 make test-regression    # shared JSON fixtures + named bug regressions
 make test               # all three
 ```
+
+Every system-design lesson folder (`system-design/<pattern>/` and
+`system-design/<section>/<lesson>/`) has these four targets plus `make golden`,
+`make run`, `make run-all` and `make load-test`, serves its metrics at
+`GET /metrics`, and keeps three rendered images in `docs/`: `architecture.png`,
+`algorithms.png` and `scaling.png` (each with an `.svg`), written by
+`system-design/tools/render_diagrams.py`.
 
 ## 3. Three kinds of tests
 
