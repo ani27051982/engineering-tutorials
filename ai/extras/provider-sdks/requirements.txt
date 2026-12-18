@@ -1,0 +1,7 @@
+# ai/extras/provider-sdks: pinned versions (Author: Animesh Kumar Dubey)
+# The SDKs pull in httpx2 (their HTTP client); httpx is only here for respx.
+anthropic==2.22.0
+openai==3.73.0
+respx==0.23.1
+httpx==0.29.0
+pytest==9.2.0

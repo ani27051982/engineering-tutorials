@@ -1,0 +1,40 @@
+{
+  "anthropic": [
+    {
+      "max_tokens": 1024,
+      "messages": [
+        {
+          "content": "What is MVCC?",
+          "role": "user"
+        }
+      ],
+      "model": "claude-sonnet-5-5",
+      "system": "One sentence."
+    },
+    {
+      "max_tokens": 1024,
+      "messages": [
+        {
+          "content": "What is a WAL?",
+          "role": "user"
+        }
+      ],
+      "model": "claude-sonnet-5-5",
+      "stream": true
+    }
+  ],
+  "openai": [
+    {
+      "input": "What is MVCC?",
+      "instructions": "One sentence.",
+      "model": "gpt-5.5",
+      "store": false
+    },
+    {
+      "input": "What is a WAL?",
+      "model": "gpt-5.5",
+      "store": false,
+      "stream": true
+    }
+  ]
+}

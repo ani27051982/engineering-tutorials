@@ -1,0 +1,70 @@
+{
+  "anthropic_ask": {
+    "input_tokens": 42,
+    "output_tokens": 27,
+    "provider": "anthropic",
+    "stop_reason": "end_turn",
+    "text": "MVCC lets readers see a consistent snapshot while writers create new row versions, so reads never block writes."
+  },
+  "anthropic_stream": {
+    "deltas": [
+      "WAL writes",
+      " changes to a log",
+      " before the data pages."
+    ],
+    "event_types": [
+      "message_start",
+      "content_block_start",
+      "content_block_delta",
+      "text",
+      "content_block_delta",
+      "text",
+      "content_block_delta",
+      "text",
+      "content_block_stop",
+      "message_delta",
+      "message_stop"
+    ],
+    "reply": {
+      "input_tokens": 31,
+      "output_tokens": 12,
+      "provider": "anthropic",
+      "stop_reason": "end_turn",
+      "text": "WAL writes changes to a log before the data pages."
+    }
+  },
+  "openai_ask": {
+    "input_tokens": 38,
+    "output_tokens": 21,
+    "provider": "openai",
+    "stop_reason": "completed",
+    "text": "MVCC keeps old row versions so readers get a snapshot and never block writers."
+  },
+  "openai_stream": {
+    "deltas": [
+      "WAL writes",
+      " changes to a log",
+      " before the data pages."
+    ],
+    "event_types": [
+      "response.created",
+      "response.in_progress",
+      "response.output_item.added",
+      "response.content_part.added",
+      "response.output_text.delta",
+      "response.output_text.delta",
+      "response.output_text.delta",
+      "response.output_text.done",
+      "response.content_part.done",
+      "response.output_item.done",
+      "response.completed"
+    ],
+    "reply": {
+      "input_tokens": 29,
+      "output_tokens": 12,
+      "provider": "openai",
+      "stop_reason": "completed",
+      "text": "WAL writes changes to a log before the data pages."
+    }
+  }
+}

@@ -1,0 +1,36 @@
+[
+  {
+    "anthropic": {
+      "billed": 7674.0,
+      "hit_ratio": 0.0,
+      "prefix": "3d06e136ba4f4bc3",
+      "read": 0,
+      "uncached": 24,
+      "written": 6120
+    },
+    "openai": {
+      "hit_ratio": 0.0,
+      "prefix": "b26ef669309c5629",
+      "read": 0,
+      "uncached": 134,
+      "written": 6016
+    }
+  },
+  {
+    "anthropic": {
+      "billed": 638.0,
+      "hit_ratio": 0.9958,
+      "prefix": "3d06e136ba4f4bc3",
+      "read": 6120,
+      "uncached": 26,
+      "written": 0
+    },
+    "openai": {
+      "hit_ratio": 0.9779,
+      "prefix": "b26ef669309c5629",
+      "read": 6016,
+      "uncached": 136,
+      "written": 0
+    }
+  }
+]

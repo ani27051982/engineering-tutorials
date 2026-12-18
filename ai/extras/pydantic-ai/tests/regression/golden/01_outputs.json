@@ -1,0 +1,26 @@
+[
+  {
+    "category": "outage",
+    "priority": 1,
+    "summary": "The dashboard has been down since 09:00, every page returns 500.",
+    "ticket": "The dashboard has been down since 09:00, every page returns 500."
+  },
+  {
+    "category": "billing",
+    "priority": 2,
+    "summary": "I was charged twice for the March invoice, please refund one.",
+    "ticket": "I was charged twice for the March invoice, please refund one."
+  },
+  {
+    "category": "account",
+    "priority": 3,
+    "summary": "Locked out after resetting my password.",
+    "ticket": "Locked out after resetting my password."
+  },
+  {
+    "category": "other",
+    "priority": 4,
+    "summary": "Do you have a dark mode?",
+    "ticket": "Do you have a dark mode?"
+  }
+]

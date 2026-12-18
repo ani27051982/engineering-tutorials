@@ -1,0 +1,41 @@
+{
+  "transcript": [
+    {
+      "instructions": "Answer questions about order status. Use the lookup_order tool; never guess.",
+      "request": [
+        {
+          "user": "Where is A-1001?"
+        }
+      ]
+    },
+    {
+      "response": [
+        {
+          "args": {
+            "order_id": "A-1001"
+          },
+          "call": "lookup_order"
+        }
+      ]
+    },
+    {
+      "request": [
+        {
+          "content": {
+            "carrier": "DHL",
+            "eta": "2026-12-21",
+            "status": "shipped"
+          },
+          "return": "lookup_order"
+        }
+      ]
+    },
+    {
+      "response": [
+        {
+          "text": "Order A-1001 is shipped, expected 2026-12-21."
+        }
+      ]
+    }
+  ]
+}

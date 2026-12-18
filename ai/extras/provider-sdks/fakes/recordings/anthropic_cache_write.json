@@ -1,0 +1,16 @@
+{
+  "id": "msg_01CacheWrite00000000001",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-sonnet-5-5",
+  "content": [{"type": "text", "text": "Clause 4.2 caps liability at the fees paid in the prior 12 months."}],
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 24,
+    "output_tokens": 21,
+    "cache_creation_input_tokens": 6120,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {"ephemeral_5m_input_tokens": 6120, "ephemeral_1h_input_tokens": 0}
+  }
+}

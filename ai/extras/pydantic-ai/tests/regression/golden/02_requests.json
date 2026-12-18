@@ -1,0 +1,92 @@
+{
+  "allow_text_output": false,
+  "function_tools": [
+    {
+      "description": "Find a customer by email address.",
+      "name": "find_customer",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "List the invoices of one customer.",
+      "name": "list_invoices",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "customer_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "customer_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Refund part or all of a paid invoice.",
+      "name": "issue_refund",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "invoice_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoice_id",
+          "amount"
+        ],
+        "type": "object"
+      }
+    }
+  ],
+  "instructions": "You resolve billing requests. Always look the customer up by email first, then list their invoices, then act. Never refund more than the invoice amount.\n\nRefunds above 50 USD must be escalated, not issued.",
+  "output_mode": "tool",
+  "output_tools": [
+    {
+      "description": "The final response which ends this conversation",
+      "name": "final_result",
+      "parameters": {
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "customer_id": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "customer_id",
+          "action",
+          "detail"
+        ],
+        "title": "Resolution",
+        "type": "object"
+      }
+    }
+  ]
+}

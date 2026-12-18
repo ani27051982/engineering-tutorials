@@ -1,0 +1,89 @@
+{
+  "decision_agent": {
+    "allow_text_output": false,
+    "function_tools": [],
+    "instructions": "Decide whether a refund request can be approved or must be escalated.",
+    "output_mode": "tool",
+    "output_tools": [
+      {
+        "description": "Approve a refund",
+        "name": "approve_refund",
+        "parameters": {
+          "properties": {
+            "amount": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "invoice_id": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "invoice_id",
+            "amount",
+            "reason"
+          ],
+          "title": "RefundDecision",
+          "type": "object"
+        }
+      },
+      {
+        "description": "Hand the case to a human team",
+        "name": "escalate",
+        "parameters": {
+          "properties": {
+            "reason": {
+              "type": "string"
+            },
+            "team": {
+              "enum": [
+                "billing",
+                "fraud",
+                "legal"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "team",
+            "reason"
+          ],
+          "title": "Escalation",
+          "type": "object"
+        }
+      }
+    ]
+  },
+  "modes": {
+    "native": {
+      "allow_text_output": true,
+      "output_mode": "native",
+      "output_tools": [],
+      "schema_in_instructions": false
+    },
+    "prompted": {
+      "allow_text_output": true,
+      "output_mode": "prompted",
+      "output_tools": [],
+      "schema_in_instructions": true
+    },
+    "tool": {
+      "allow_text_output": false,
+      "output_mode": "tool",
+      "output_tools": [
+        "final_result"
+      ],
+      "schema_in_instructions": false
+    }
+  }
+}

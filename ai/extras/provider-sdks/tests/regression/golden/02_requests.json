@@ -1,0 +1,202 @@
+{
+  "anthropic": [
+    {
+      "max_tokens": 1024,
+      "messages": [
+        {
+          "content": "Weather in Paris and Atlantis?",
+          "role": "user"
+        }
+      ],
+      "model": "claude-sonnet-5-5",
+      "tool_choice": {
+        "type": "auto"
+      },
+      "tools": [
+        {
+          "description": "Current weather for a city.",
+          "input_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "city": {
+                "title": "City",
+                "type": "string"
+              }
+            },
+            "required": [
+              "city"
+            ],
+            "type": "object"
+          },
+          "name": "get_weather",
+          "strict": true
+        }
+      ]
+    },
+    {
+      "max_tokens": 1024,
+      "messages": [
+        {
+          "content": "Weather in Paris and Atlantis?",
+          "role": "user"
+        },
+        {
+          "content": [
+            {
+              "text": "I'll check both cities.",
+              "type": "text"
+            },
+            {
+              "id": "toolu_01A09q90qw90lq917835lq9",
+              "input": {
+                "city": "Paris"
+              },
+              "name": "get_weather",
+              "type": "tool_use"
+            },
+            {
+              "id": "toolu_01B19q90qw90lq917835lq9",
+              "input": {
+                "city": "Atlantis"
+              },
+              "name": "get_weather",
+              "type": "tool_use"
+            }
+          ],
+          "role": "assistant"
+        },
+        {
+          "content": [
+            {
+              "content": "{\"city\": \"Paris\", \"sky\": \"cloudy\", \"temp_c\": 18}",
+              "is_error": false,
+              "tool_use_id": "toolu_01A09q90qw90lq917835lq9",
+              "type": "tool_result"
+            },
+            {
+              "content": "no weather data for 'Atlantis'",
+              "is_error": true,
+              "tool_use_id": "toolu_01B19q90qw90lq917835lq9",
+              "type": "tool_result"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "model": "claude-sonnet-5-5",
+      "tool_choice": {
+        "type": "auto"
+      },
+      "tools": [
+        {
+          "description": "Current weather for a city.",
+          "input_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "city": {
+                "title": "City",
+                "type": "string"
+              }
+            },
+            "required": [
+              "city"
+            ],
+            "type": "object"
+          },
+          "name": "get_weather",
+          "strict": true
+        }
+      ]
+    }
+  ],
+  "openai": [
+    {
+      "input": [
+        {
+          "content": "Weather in Paris and Atlantis?",
+          "role": "user"
+        }
+      ],
+      "model": "gpt-5.5",
+      "store": false,
+      "tools": [
+        {
+          "description": "Current weather for a city.",
+          "name": "get_weather",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "city": {
+                "title": "City",
+                "type": "string"
+              }
+            },
+            "required": [
+              "city"
+            ],
+            "type": "object"
+          },
+          "strict": true,
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "content": "Weather in Paris and Atlantis?",
+          "role": "user"
+        },
+        {
+          "arguments": "{\"city\":\"Paris\"}",
+          "call_id": "call_Paris0000000000000001",
+          "id": "fc_0a1b2c3d4e5f60001",
+          "name": "get_weather",
+          "status": "completed",
+          "type": "function_call"
+        },
+        {
+          "arguments": "{\"city\":\"Atlantis\"}",
+          "call_id": "call_Atlantis00000000001",
+          "id": "fc_0a1b2c3d4e5f60002",
+          "name": "get_weather",
+          "status": "completed",
+          "type": "function_call"
+        },
+        {
+          "call_id": "call_Paris0000000000000001",
+          "output": "{\"city\": \"Paris\", \"sky\": \"cloudy\", \"temp_c\": 18}",
+          "type": "function_call_output"
+        },
+        {
+          "call_id": "call_Atlantis00000000001",
+          "output": "ERROR: no weather data for 'Atlantis'",
+          "type": "function_call_output"
+        }
+      ],
+      "model": "gpt-5.5",
+      "store": false,
+      "tools": [
+        {
+          "description": "Current weather for a city.",
+          "name": "get_weather",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "city": {
+                "title": "City",
+                "type": "string"
+              }
+            },
+            "required": [
+              "city"
+            ],
+            "type": "object"
+          },
+          "strict": true,
+          "type": "function"
+        }
+      ]
+    }
+  ]
+}

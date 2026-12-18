@@ -1,0 +1,57 @@
+{
+  "answers": {
+    "How long do refund requests stay open after an invoice?": "Customers can request a refund within 30 days of an invoice.",
+    "What happens during an outage?": "# Outage runbook",
+    "When do reset links expire?": "Reset links expire after 1 hour."
+  },
+  "llm_calls_per_mode": {
+    "compact": 1,
+    "no_text": 0,
+    "refine": 3,
+    "tree_summarize": 1
+  },
+  "retrieval": {
+    "How long do refund requests stay open after an invoice?": [
+      [
+        "billing/refunds.md",
+        0.3607
+      ],
+      [
+        "billing/invoices.md",
+        0.2858
+      ],
+      [
+        "ops/outage-runbook.md",
+        0.1284
+      ]
+    ],
+    "What happens during an outage?": [
+      [
+        "billing/invoices.md",
+        0.3234
+      ],
+      [
+        "ops/outage-runbook.md",
+        0.3026
+      ],
+      [
+        "ops/sla.md",
+        0.1803
+      ]
+    ],
+    "When do reset links expire?": [
+      [
+        "account/password-reset.md",
+        0.3269
+      ],
+      [
+        "billing/refunds.md",
+        0.0
+      ],
+      [
+        "ops/sla.md",
+        0.0
+      ]
+    ]
+  }
+}

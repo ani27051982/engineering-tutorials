@@ -1,0 +1,50 @@
+{
+  "postprocess_steps": {
+    "keyword_exclude": [
+      "billing/refunds.md: # Refund policy Customers can",
+      "ops/outage-runbook.md: # Outage runbook Declare an",
+      "billing/invoices.md: # Invoices Invoices are issued"
+    ],
+    "llm_rerank": [
+      "billing/refunds.md: # Refund policy Customers can",
+      "ops/outage-runbook.md: # Outage runbook Declare an",
+      "billing/invoices.md: # Invoices Invoices are issued"
+    ],
+    "long_context_reorder": [
+      "billing/refunds.md: # Refund policy Customers can",
+      "billing/invoices.md: # Invoices Invoices are issued",
+      "ops/outage-runbook.md: # Outage runbook Declare an"
+    ],
+    "retrieved": [
+      "account/data-retention.md: # Data retention Deleted workspaces",
+      "billing/refunds.md: # Refund policy Customers can",
+      "ops/outage-runbook.md: # Outage runbook Declare an",
+      "billing/invoices.md: # Invoices Invoices are issued",
+      "account/password-reset.md: # Password reset Users reset",
+      "ops/outage-runbook.md: Credits for an outage follow",
+      "billing/refunds.md: Check the payment processor for",
+      "ops/sla.md: # Service level agreement The"
+    ],
+    "similarity_cutoff": [
+      "account/data-retention.md: # Data retention Deleted workspaces",
+      "billing/refunds.md: # Refund policy Customers can",
+      "ops/outage-runbook.md: # Outage runbook Declare an",
+      "billing/invoices.md: # Invoices Invoices are issued"
+    ]
+  },
+  "router": {
+    "How often is the status page updated during an outage?": [
+      1,
+      "Post a status page update every 30 minutes until the outage is resolved."
+    ],
+    "When are annual plans invoiced?": [
+      0,
+      "Annual plans are invoiced once a year and can be paid by bank transfer."
+    ]
+  },
+  "sub_question_answer": "Credits for an outage follow the SLA.",
+  "sub_questions": [
+    "Sub question: What SLA credits apply after an outage and how are refunds issued for billing? (billing handbook) | Response: Refunds up to 50 USD are approved automatically by the billing agent.",
+    "Sub question: What SLA credits apply after an outage and how are refunds issued for billing? (ops handbook) | Response: Credits for an outage follow the SLA."
+  ]
+}

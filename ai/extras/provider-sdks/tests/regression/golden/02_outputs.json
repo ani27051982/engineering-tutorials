@@ -1,0 +1,42 @@
+{
+  "anthropic": {
+    "calls": [
+      {
+        "input": {
+          "city": "Paris"
+        },
+        "is_error": false,
+        "name": "get_weather"
+      },
+      {
+        "input": {
+          "city": "Atlantis"
+        },
+        "is_error": true,
+        "name": "get_weather"
+      }
+    ],
+    "round_trips": 2,
+    "text": "Paris is 18 C and cloudy. I could not find weather for Atlantis."
+  },
+  "openai": {
+    "calls": [
+      {
+        "input": {
+          "city": "Paris"
+        },
+        "is_error": false,
+        "name": "get_weather"
+      },
+      {
+        "input": {
+          "city": "Atlantis"
+        },
+        "is_error": true,
+        "name": "get_weather"
+      }
+    ],
+    "round_trips": 2,
+    "text": "Paris is 18 C and cloudy. I could not find weather for Atlantis."
+  }
+}

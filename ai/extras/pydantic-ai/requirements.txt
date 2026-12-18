@@ -1,0 +1,4 @@
+# ai/extras/pydantic-ai, pinned. Author: Animesh Kumar Dubey
+# pydantic-ai-slim pulls pydantic, pydantic-graph, httpx2, opentelemetry-api and friends.
+pydantic-ai-slim==2.82.0
+pytest==9.2.0

@@ -1,0 +1,89 @@
+{
+  "incremental": {
+    "docs_tracked": 5,
+    "first_run_nodes": 9,
+    "second_run_nodes": 1,
+    "third_run_nodes": 0,
+    "vectors_stored": 8
+  },
+  "markdown_sections": [
+    [
+      "billing/refunds.md",
+      "/"
+    ],
+    [
+      "billing/refunds.md",
+      "/Refund policy/"
+    ],
+    [
+      "billing/invoices.md",
+      "/"
+    ],
+    [
+      "ops/outage-runbook.md",
+      "/"
+    ],
+    [
+      "ops/outage-runbook.md",
+      "/Outage runbook/"
+    ],
+    [
+      "ops/sla.md",
+      "/"
+    ],
+    [
+      "account/password-reset.md",
+      "/"
+    ],
+    [
+      "account/password-reset.md",
+      "/Password reset/"
+    ],
+    [
+      "account/data-retention.md",
+      "/"
+    ]
+  ],
+  "sentence_chunks": [
+    {
+      "source": "billing/refunds.md",
+      "start": "# Refund policy Customers can request",
+      "words": 53
+    },
+    {
+      "source": "billing/refunds.md",
+      "start": "Check the payment processor for a",
+      "words": 12
+    },
+    {
+      "source": "billing/invoices.md",
+      "start": "# Invoices Invoices are issued on",
+      "words": 39
+    },
+    {
+      "source": "ops/outage-runbook.md",
+      "start": "# Outage runbook Declare an incident",
+      "words": 54
+    },
+    {
+      "source": "ops/outage-runbook.md",
+      "start": "Credits for an outage follow the",
+      "words": 7
+    },
+    {
+      "source": "ops/sla.md",
+      "start": "# Service level agreement The monthly",
+      "words": 33
+    },
+    {
+      "source": "account/password-reset.md",
+      "start": "# Password reset Users reset their",
+      "words": 43
+    },
+    {
+      "source": "account/data-retention.md",
+      "start": "# Data retention Deleted workspaces are",
+      "words": 31
+    }
+  ]
+}

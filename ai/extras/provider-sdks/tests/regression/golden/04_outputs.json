@@ -1,0 +1,21 @@
+{
+  "anthropic": {
+    "batch_id": "msgbatch_01HkcTjaV5uDC8jWR4ZsDV8d",
+    "errored": {
+      "ticket-0003": "messages: text content blocks must be non-empty"
+    },
+    "polls": 0,
+    "succeeded": {
+      "ticket-0001": "billing",
+      "ticket-0002": "outage"
+    }
+  },
+  "backoff": [
+    0.5,
+    1.0,
+    2.0,
+    4.0,
+    8.0,
+    8.0
+  ]
+}

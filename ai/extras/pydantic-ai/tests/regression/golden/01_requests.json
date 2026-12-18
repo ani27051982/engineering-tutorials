@@ -1,0 +1,82 @@
+{
+  "contract": {
+    "allow_text_output": false,
+    "instructions": "You triage customer support tickets. Pick exactly one category, a priority from 1 (drop everything) to 4 (whenever), and a one sentence summary.",
+    "output_mode": "tool",
+    "parameters": {
+      "properties": {
+        "category": {
+          "enum": [
+            "billing",
+            "outage",
+            "account",
+            "other"
+          ],
+          "type": "string"
+        },
+        "priority": {
+          "description": "1 is most urgent",
+          "maximum": 4,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "summary": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "category",
+        "priority",
+        "summary"
+      ],
+      "title": "Triage",
+      "type": "object"
+    },
+    "tool_name": "final_result"
+  },
+  "model_view": {
+    "allow_text_output": false,
+    "function_tools": [],
+    "instructions": "You triage customer support tickets. Pick exactly one category, a priority from 1 (drop everything) to 4 (whenever), and a one sentence summary.",
+    "output_mode": "tool",
+    "output_tools": [
+      {
+        "description": "What every caller of the triage agent gets back.",
+        "name": "final_result",
+        "parameters": {
+          "properties": {
+            "category": {
+              "enum": [
+                "billing",
+                "outage",
+                "account",
+                "other"
+              ],
+              "type": "string"
+            },
+            "priority": {
+              "description": "1 is most urgent",
+              "maximum": 4,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "summary": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "category",
+            "priority",
+            "summary"
+          ],
+          "title": "Triage",
+          "type": "object"
+        }
+      }
+    ]
+  }
+}

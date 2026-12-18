@@ -1,0 +1,137 @@
+{
+  "output": {
+    "action": "refunded",
+    "customer_id": "cus_1",
+    "detail": "Duplicate charge on inv_101"
+  },
+  "refunds": [
+    [
+      "inv_101",
+      "29.00"
+    ]
+  ],
+  "transcript": [
+    {
+      "instructions": "You resolve billing requests. Always look the customer up by email first, then list their invoices, then act. Never refund more than the invoice amount.\n\nRefunds above 50 USD must be escalated, not issued.",
+      "request": [
+        {
+          "user": "ana@example.com: inv_101 was a duplicate"
+        }
+      ]
+    },
+    {
+      "response": [
+        {
+          "args": {
+            "email": "ana@exmaple.com"
+          },
+          "call": "find_customer"
+        }
+      ]
+    },
+    {
+      "request": [
+        {
+          "cause": "model_retry",
+          "content": "No customer has the email 'ana@exmaple.com'. Check the spelling and try again.",
+          "retry": "find_customer"
+        }
+      ]
+    },
+    {
+      "response": [
+        {
+          "args": {
+            "email": "ana@example.com"
+          },
+          "call": "find_customer"
+        }
+      ]
+    },
+    {
+      "request": [
+        {
+          "content": {
+            "id": "cus_1",
+            "name": "Ana Silva",
+            "plan": "pro"
+          },
+          "return": "find_customer"
+        }
+      ]
+    },
+    {
+      "response": [
+        {
+          "args": {
+            "customer_id": "cus_1"
+          },
+          "call": "list_invoices"
+        }
+      ]
+    },
+    {
+      "request": [
+        {
+          "content": [
+            {
+              "amount": "29.00",
+              "id": "inv_100",
+              "status": "paid"
+            },
+            {
+              "amount": "29.00",
+              "id": "inv_101",
+              "status": "paid"
+            }
+          ],
+          "return": "list_invoices"
+        }
+      ]
+    },
+    {
+      "response": [
+        {
+          "args": {
+            "amount": "29.00",
+            "invoice_id": "inv_101"
+          },
+          "call": "issue_refund"
+        }
+      ]
+    },
+    {
+      "request": [
+        {
+          "content": "refunded 29.00 on inv_101",
+          "return": "issue_refund"
+        }
+      ]
+    },
+    {
+      "response": [
+        {
+          "args": {
+            "action": "refunded",
+            "customer_id": "cus_1",
+            "detail": "Duplicate charge on inv_101"
+          },
+          "call": "final_result"
+        }
+      ]
+    },
+    {
+      "instructions": null,
+      "request": [
+        {
+          "content": "Final result processed.",
+          "return": "final_result"
+        }
+      ]
+    }
+  ],
+  "usage": {
+    "requests": 5,
+    "tool_calls": 3
+  }
+}

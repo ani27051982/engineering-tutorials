@@ -1,0 +1,85 @@
+{
+  "anthropic_create": [
+    {
+      "requests": [
+        {
+          "custom_id": "ticket-0001",
+          "params": {
+            "max_tokens": 16,
+            "messages": [
+              {
+                "content": "I was charged twice.",
+                "role": "user"
+              }
+            ],
+            "model": "claude-sonnet-5-5",
+            "system": "Classify the support ticket as one word: billing, outage or other."
+          }
+        },
+        {
+          "custom_id": "ticket-0002",
+          "params": {
+            "max_tokens": 16,
+            "messages": [
+              {
+                "content": "The API is down.",
+                "role": "user"
+              }
+            ],
+            "model": "claude-sonnet-5-5",
+            "system": "Classify the support ticket as one word: billing, outage or other."
+          }
+        },
+        {
+          "custom_id": "ticket-0003",
+          "params": {
+            "max_tokens": 16,
+            "messages": [
+              {
+                "content": "",
+                "role": "user"
+              }
+            ],
+            "model": "claude-sonnet-5-5",
+            "system": "Classify the support ticket as one word: billing, outage or other."
+          }
+        }
+      ]
+    }
+  ],
+  "openai_jsonl": [
+    {
+      "body": {
+        "input": "I was charged twice.",
+        "instructions": "Classify the support ticket as one word: billing, outage or other.",
+        "max_output_tokens": 16,
+        "model": "gpt-5.5"
+      },
+      "custom_id": "ticket-0001",
+      "method": "POST",
+      "url": "/v1/responses"
+    },
+    {
+      "body": {
+        "input": "The API is down.",
+        "instructions": "Classify the support ticket as one word: billing, outage or other.",
+        "max_output_tokens": 16,
+        "model": "gpt-5.5"
+      },
+      "custom_id": "ticket-0002",
+      "method": "POST",
+      "url": "/v1/responses"
+    },
+    {
+      "body": {
+        "input": "",
+        "instructions": "Classify the support ticket as one word: billing, outage or other.",
+        "max_output_tokens": 16,
+        "model": "gpt-5.5"
+      },
+      "custom_id": "ticket-0003",
+      "method": "POST",
+      "url": "/v1/responses"
+    }
+  ]
+}

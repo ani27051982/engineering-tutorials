@@ -1,0 +1,43 @@
+{
+  "decisions": {
+    "over_limit": {
+      "reason": "120.00 exceeds the auto refund limit",
+      "team": "billing",
+      "type": "Escalation"
+    },
+    "within_policy": {
+      "amount": "29.00",
+      "invoice_id": "inv_101",
+      "reason": "duplicate",
+      "type": "RefundDecision"
+    }
+  },
+  "stream": {
+    "final": {
+      "body": "Our engineers have restored service in all regions.",
+      "subject": "Status update on the outage"
+    },
+    "partials": [
+      {
+        "body": "Our engineer",
+        "subject": "Status update on the outage"
+      },
+      {
+        "body": "Our engineers have restored ",
+        "subject": "Status update on the outage"
+      },
+      {
+        "body": "Our engineers have restored service in all r",
+        "subject": "Status update on the outage"
+      },
+      {
+        "body": "Our engineers have restored service in all regions.",
+        "subject": "Status update on the outage"
+      },
+      {
+        "body": "Our engineers have restored service in all regions.",
+        "subject": "Status update on the outage"
+      }
+    ]
+  }
+}

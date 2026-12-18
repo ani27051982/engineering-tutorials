@@ -1,0 +1,94 @@
+{
+  "anthropic": [
+    {
+      "max_tokens": 512,
+      "messages": [
+        {
+          "content": "What caps liability?",
+          "role": "user"
+        }
+      ],
+      "model": "claude-sonnet-5-5",
+      "system": [
+        {
+          "text": "You review contracts. Quote the clause number you rely on. If the contract does not answer the question, say so.",
+          "type": "text"
+        },
+        {
+          "cache_control": {
+            "type": "ephemeral"
+          },
+          "text": "Clause 1.0: The parties agree to obligation number 0, performed in good faith and reviewed every 1 months.\nClause 1.1: The parties agree to obligation number 1, performed in good faith and reviewed every 2 months.\nClause 1.2: The parties agree to obligation number 2, performed in good faith and reviewed every 3 months.",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "max_tokens": 512,
+      "messages": [
+        {
+          "content": "How can either party terminate?",
+          "role": "user"
+        }
+      ],
+      "model": "claude-sonnet-5-5",
+      "system": [
+        {
+          "text": "You review contracts. Quote the clause number you rely on. If the contract does not answer the question, say so.",
+          "type": "text"
+        },
+        {
+          "cache_control": {
+            "type": "ephemeral"
+          },
+          "text": "Clause 1.0: The parties agree to obligation number 0, performed in good faith and reviewed every 1 months.\nClause 1.1: The parties agree to obligation number 1, performed in good faith and reviewed every 2 months.\nClause 1.2: The parties agree to obligation number 2, performed in good faith and reviewed every 3 months.",
+          "type": "text"
+        }
+      ]
+    }
+  ],
+  "openai": [
+    {
+      "input": [
+        {
+          "content": [
+            {
+              "text": "Clause 1.0: The parties agree to obligation number 0, performed in good faith and reviewed every 1 months.\nClause 1.1: The parties agree to obligation number 1, performed in good faith and reviewed every 2 months.\nClause 1.2: The parties agree to obligation number 2, performed in good faith and reviewed every 3 months.",
+              "type": "input_text"
+            },
+            {
+              "text": "What caps liability?",
+              "type": "input_text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "instructions": "You review contracts. Quote the clause number you rely on. If the contract does not answer the question, say so.",
+      "model": "gpt-5.5",
+      "prompt_cache_key": "contract-review-v1",
+      "store": false
+    },
+    {
+      "input": [
+        {
+          "content": [
+            {
+              "text": "Clause 1.0: The parties agree to obligation number 0, performed in good faith and reviewed every 1 months.\nClause 1.1: The parties agree to obligation number 1, performed in good faith and reviewed every 2 months.\nClause 1.2: The parties agree to obligation number 2, performed in good faith and reviewed every 3 months.",
+              "type": "input_text"
+            },
+            {
+              "text": "How can either party terminate?",
+              "type": "input_text"
+            }
+          ],
+          "role": "user"
+        }
+      ],
+      "instructions": "You review contracts. Quote the clause number you rely on. If the contract does not answer the question, say so.",
+      "model": "gpt-5.5",
+      "prompt_cache_key": "contract-review-v1",
+      "store": false
+    }
+  ]
+}
