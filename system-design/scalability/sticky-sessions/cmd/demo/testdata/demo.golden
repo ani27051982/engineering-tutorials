@@ -1,0 +1,95 @@
+
+== 1. load spread and cache warmth per affinity method
+   12000 users (Zipf s=1.0), 120000 requests, 4 backends with an LRU of 800 users each; 3619 users (30%) behind 198.51.100.7, 10% behind 198.51.100.8
+    round-robin      CV 0.000  max/avg 1.000  cache hit  62.2%  requests: b1 30000, b2 30000, b3 30000, b4 30000
+    source-ip        CV 0.909  max/avg 2.575  cache hit  77.6%  requests: b1 14177, b2 15313, b3 13270, b4 77240
+    source-ip-/24    CV 0.937  max/avg 2.614  cache hit  77.5%  requests: b1 18572, b2 78413, b3 10830, b4 12185
+    cookie           CV 0.254  max/avg 1.356  cache hit  80.1%  requests: b1 33170, b2 40682, b3 20549, b4 25599
+    session-hash     CV 0.411  max/avg 1.708  cache hit  80.1%  requests: b1 22382, b2 21419, b3 24955, b4 51244
+    consistent-hash  CV 0.241  max/avg 1.399  cache hit  80.1%  requests: b1 23525, b2 29351, b3 41974, b4 25150
+    cache size per node: round robin hit % versus consistent hash hit % (database reads saved)
+        200 users:  46.2% vs  62.8% (30.9% fewer reads)
+        400 users:  54.3% vs  71.5% (37.6% fewer reads)
+        800 users:  62.2% vs  80.1% (47.4% fewer reads)
+       1600 users:  70.3% vs  88.3% (60.6% fewer reads)
+       3200 users:  77.5% vs  91.5% (62.2% fewer reads)
+
+== 2. the HMAC cookie: v1.<key id>.<primary>.<secondary>.<expiry unix>.<mac: HMAC-SHA256, base64url, 22 chars>
+    t=     0s first request, no cookie                         -> b3  new       placed round robin; the cookie names b3 and its replica holder b4
+    t=     5s next request with the cookie                     -> b3  cookie    valid MAC: same backend, nothing reissued
+    t=     5s client edits the backend to b1                   -> b4  tampered  MAC fails: the edit is ignored and the client is placed again
+    t=     5s client pushes the expiry to 2100                 -> b1  tampered  the expiry is inside the MAC, so this is tampering too
+    t=     5s cookie with a missing field                      -> b2  malformed malformed: placed as new
+    t= 28805s the same cookie 8 hours later                    -> b3  expired   expired: placed as new, a new cookie is issued
+    t= 28865s key rotation starts: k2 signs, k1 still verifies -> b3  cookie    accepted under k1, nothing reissued yet
+    t= 46865s a request past half the TTL                      -> b3  cookie    sliding expiry: reissued, now signed with k2
+    t= 46865s k1 retired; a client still holding a k1 cookie   -> b4  tampered  unknown key: placed again (counted as tampered)
+    t= 46865s the cookie's backend crashed                     -> b4  failover  failover to the replica holder named in the cookie; cookie rewritten
+    t= 46865s its new backend starts draining                  -> b4  cookie    an existing session keeps its draining backend
+    t= 46865s a brand new client during the drain              -> b1  new       new sessions skip the draining backend
+
+== 3. consistent hashing with bounded loads
+   10000 requests from 2000 users (Zipf s=1.1), 5 nodes, ring of 160 points per node; hot user s-u00000 sends 17.4% of requests, home b1
+    plain ring           max/avg 1.520  CV 0.278  on home 100.0%  users split   0  hot user: b1 1741
+    c = 1.1 (cap 2200)   max/avg 1.100  CV 0.109  on home  88.1%  users split 169  hot user: b1 1241, b2 402, b3 98
+    c = 1.25 (cap 2500)  max/avg 1.250  CV 0.195  on home  94.6%  users split  65  hot user: b1 1449, b2 291, b3 1
+    c = 1.5 (cap 3000)   max/avg 1.495  CV 0.268  on home  99.5%  users split  15  hot user: b1 1711, b2 30
+    c = 2 (cap 4000)     max/avg 1.520  CV 0.278  on home 100.0%  users split   0  hot user: b1 1741
+
+== 4. a backend crashes: what the user sees
+   1,000 users on a 4-node ring add 3 items each over 10 s; b2 crashes at 10 s; everyone reads at 11 s (failover) and again at 20 s after b2 restarts empty (switch back)
+    no replica, no migration           failover: intact   0 stale   0 lost 247 | switch back: intact   0 lost 247
+         before the crash on b2: 3 items [item-1 item-2 item-3]
+         after failover to b4 (lost): 0 items []
+         b2 back, switch back to b2 (lost): 0 items []
+    async replica (200 ms), migration  failover: intact 236 stale  11 lost   0 | switch back: intact 247 lost   0
+         before the crash on b2: 3 items [item-1 item-2 item-3]
+         after failover to b4 (replica): 2 items [item-1 item-2]
+         b2 back, switch back to b2 (pulled): 2 items [item-1 item-2]
+    sync replica, migration            failover: intact 247 stale   0 lost   0 | switch back: intact 247 lost   0
+         before the crash on b2: 3 items [item-1 item-2 item-3]
+         after failover to b4 (replica): 3 items [item-1 item-2 item-3]
+         b2 back, switch back to b2 (pulled): 3 items [item-1 item-2 item-3]
+    sync replica, no migration         failover: intact 247 stale   0 lost   0 | switch back: intact   0 lost 247
+         before the crash on b2: 3 items [item-1 item-2 item-3]
+         after failover to b4 (replica): 3 items [item-1 item-2 item-3]
+         b2 back, switch back to b2 (lost): 0 items []
+    replica copy v3                     applied: true
+    replica copy v2 (late, reordered)   applied: false
+    replica copy v3 (duplicate)         applied: false
+
+== 5. draining a backend with sessions and long-lived connections
+   4 backends, cookie affinity; 800 users arrive over the first 60 s, send a request every 5 s for an exponential session length (mean 120 s); 80 hold a long-lived connection; b3 drains at 30 s; idle timeout 30 s
+    max drain   90 s: ended by deadline after 90 s with 52 sessions left; 46 migrated on their next request, 0 lost; connections reconnected to b1 3, b2 3, b4 3
+    max drain  600 s: ended by deadline after 600 s with 9 sessions left; 9 migrated on their next request, 0 lost; connections reconnected to b1 3, b2 3, b4 3
+
+== 6. adding b5: who moves
+   10,000 existing users with a cart on b1-b4, then b5 joins; 2,000 new users arrive after it
+    source-ip        moved  47.6% (theory  80%)  b5 gets 11.5% of existing, 12.3% of new users  lost without migration 4755
+    session-hash     moved  79.8% (theory  80%)  b5 gets 20.2% of existing, 19.2% of new users  lost without migration 7978
+    consistent-hash  moved  17.1% (theory  20%)  b5 gets 17.1% of existing, 16.9% of new users  lost without migration 1708
+    cookie           moved   0.0% (theory   0%)  b5 gets  0.0% of existing, 20.0% of new users  lost without migration 0
+    removing b2 instead: ring moves 23.3% (exactly b2's users), mod N moves 75%
+
+== 7. the real proxy in front of 4 backends (loopback, cookie affinity, sync replica, migration)
+    POST /session/items?item=book   200 via b1  owner b1  new       source new      version 1 [book]
+    POST /session/items?item=pen    200 via b1  owner b1  cookie    source local    version 2 [book pen]
+    POST /session/items?item=lamp   200 via b1  owner b1  cookie    source local    version 3 [book pen lamp]
+    alice is pinned to b1 by the lb cookie (v1.k1.b1.b4.1767254400.qliVWJQyzPvqT3DBZ0IVXA)
+    alice edits her cookie to name another backend:
+    GET  /session                   200 via b2  owner b2  tampered  source pulled   version 3 [book pen lamp]
+    the MAC failed, the proxy placed her on b2 and the backend pulled her cart from b1: nothing lost
+    b2 crashes (its memory is gone):
+    GET  /session                   200 via b4  owner b4  failover  source replica  version 3 [book pen lamp]
+    the refused connection took b2 out, the request was retried on the replica holder b4, cart intact
+    alice opens a long-lived connection; the proxy records it in its routing table:
+      101 Switching Protocols from b4
+      sent hello, got "b4: hello"
+      POST /push/alice found her connection on b4: got "push: your order shipped"
+    b4 starts draining (max 60 s):
+    POST /session/items?item=mug    200 via b4  owner b4  cookie    source local    version 4 [book pen lamp mug]
+      61 s later the deadline ends the drain; the connection gets "bye: draining" and closes
+    GET  /session                   200 via b3  owner b3  failover  source pulled   version 4 [book pen lamp mug]
+    alice's next request moves her cart off the drained backend; 6 new visitors during the drain never landed on it
+    proxy metrics: requests 13, cookie rejected (tampered) 1, retries 1, drains 1
+  OK

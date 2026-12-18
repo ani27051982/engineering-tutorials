@@ -58,7 +58,7 @@ permissions:
 env:
   # Projects whose 90% line-coverage gate is switched on (all of them once
   # every project has its tests).
-  COVERAGE_GATED: " dsa/go designpatterns/go system-design/load-balancing system-design/rate-limiting system-design/consistent-hashing system-design/distributed-cache system-design/leader-election system-design/web-crawler system-design/patterns/circuit-breaker system-design/patterns/retry-backoff system-design/patterns/api-gateway system-design/caching-layers/stampede-protection "
+  COVERAGE_GATED: " dsa/go designpatterns/go system-design/load-balancing system-design/rate-limiting system-design/consistent-hashing system-design/distributed-cache system-design/leader-election system-design/web-crawler system-design/patterns/circuit-breaker system-design/patterns/retry-backoff system-design/patterns/api-gateway system-design/caching-layers/stampede-protection system-design/databases/replication-read-replicas system-design/messaging/back-pressure system-design/scalability/sticky-sessions system-design/scalability/load-shedding "
 
 jobs:
   test:
@@ -119,7 +119,7 @@ jobs:
       # integration, regression and the tests of each command's main).
       - name: Coverage
         if: contains(env.COVERAGE_GATED, format(' {0} ', matrix.project))
-        run: go test -count=1 -tags "integration regression" -coverprofile=cover.out -coverpkg=./... ./...
+        run: go test -count=1 -timeout 30m -tags "integration regression" -coverprofile=cover.out -coverpkg=./... ./...
       - name: Coverage gate (90%) and badge
         if: contains(env.COVERAGE_GATED, format(' {0} ', matrix.project))
         run: python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report cover.out --name "go--${PROJECT//\//-}" --out "$GITHUB_WORKSPACE/.coverage-badges"

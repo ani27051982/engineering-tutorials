@@ -1,0 +1,133 @@
+
+== 1. no back-pressure: 1,500 msg/s for 60 s into a sink that writes 1,000 msg/s; every queue unbounded; 1 KiB per message; the process dies past 16 MiB of buffers and restarts empty after 5 s
+Little's law: wait = queue depth / throughput (measured -1: the message was lost in the crash)
+  t= 5 s  depth   2613  predicted wait   2613 ms  measured   2843.8 ms  memory   2.6 MB
+  t=10 s  depth   5140  predicted wait   5140 ms  measured   5377.9 ms  memory   5.0 MB
+  t=15 s  depth   7726  predicted wait   7726 ms  measured   7990.0 ms  memory   7.5 MB
+  t=20 s  depth  10270  predicted wait  10270 ms  measured  10476.4 ms  memory  10.0 MB
+  t=25 s  depth  12820  predicted wait  12820 ms  measured     -1.0 ms  memory  12.5 MB
+  t=30 s  depth  15175  predicted wait  15175 ms  measured     -1.0 ms  memory  14.8 MB
+  unbounded            delivered  54963 of 90195, lost  23908, crashes 1 (first at 32.3 s), goodput 10-30 s 1000/s, sends per message 0.92
+  with_client_retries  delivered  28552 of 90195, lost  59921, crashes 6 (first at 11.5 s), goodput 10-30 s  398/s, sends per message 1.44
+
+== 2. bounded queues: blocking propagates upstream, drops lose data
+entry, enrich and sink queues of 4 (block); producer 1 msg/tick; ingest and enrich move 1 msg/tick; sink writes 1 every 3rd tick
+  tick  1  entry 1 enrich 0 sink 0  written 0  producer sent message 1
+  tick  2  entry 1 enrich 1 sink 0  written 0  producer sent message 2
+  tick  3  entry 1 enrich 1 sink 1  written 0  producer sent message 3
+  tick  4  entry 1 enrich 1 sink 2  written 0  producer sent message 4
+  tick  5  entry 1 enrich 1 sink 3  written 0  producer sent message 5
+  tick  6  entry 1 enrich 1 sink 3  written 1  producer sent message 6
+  tick  7  entry 1 enrich 1 sink 4  written 1  producer sent message 7
+  tick  8  entry 1 enrich 2 sink 4  written 1  producer sent message 8  blocked: [enrich]
+  tick  9  entry 1 enrich 2 sink 4  written 2  producer sent message 9
+  tick 10  entry 1 enrich 3 sink 4  written 2  producer sent message 10  blocked: [enrich]
+  tick 11  entry 1 enrich 4 sink 4  written 2  producer sent message 11  blocked: [enrich]
+  tick 12  entry 1 enrich 4 sink 4  written 3  producer sent message 12
+  tick 13  entry 2 enrich 4 sink 4  written 3  producer sent message 13  blocked: [enrich ingest]
+  tick 14  entry 3 enrich 4 sink 4  written 3  producer sent message 14  blocked: [enrich ingest]
+  tick 15  entry 3 enrich 4 sink 4  written 4  producer sent message 15
+  tick 16  entry 4 enrich 4 sink 4  written 4  producer sent message 16  blocked: [enrich ingest]
+  tick 17  entry 4 enrich 4 sink 4  written 4  producer waits with message 17 (entry full)  blocked: [enrich ingest producer]
+  tick 18  entry 4 enrich 4 sink 4  written 5  producer sent message 17
+  tick 19  entry 4 enrich 4 sink 4  written 5  producer waits with message 18 (entry full)  blocked: [enrich ingest producer]
+  tick 20  entry 4 enrich 4 sink 4  written 5  producer waits with message 18 (entry full)  blocked: [enrich ingest producer]
+12 messages offered at once to one queue of 4, nothing taken out meanwhile
+  block                            kept [1 2 3 4] lost <nil>: nothing lost: 8 messages wait at the producer, which is slowed to the consumer's pace
+  drop-newest                      kept [1 2 3 4] lost [5 6 7 8 9 10 11 12]: keeps the oldest; the newest data is lost (good when old work is already promised)
+  drop-oldest                      kept [9 10 11 12] lost [1 2 3 4 5 6 7 8]: keeps the freshest; the oldest is lost (good for telemetry and prices, where only the latest matters)
+  sample                           kept [1 2 4 6] lost [3 5 7 8 9 10 11 12]: below half full everything is kept; past it, 1 in 2; full: drop newest (a thinned but spread sample)
+  spill (2 in memory, 4 on disk)   kept [1 2 3 4 5 6] lost [7 8 9 10 11 12]: memory holds 2, disk 4 more, in one FIFO order; past both caps it drops the newest
+
+== 3. credit-based flow control: request(n) and HTTP/2-style windows
+subscriber buffer 4, request(4) then request(2) after every 2 processed; publisher has 10 items, sends 1 per tick with credit; subscriber processes 1 every 2nd tick
+  tick  0  subscribe: request(4)              credits 4  buffer 0  processed 0
+  tick  1  onNext(item 1)                     credits 3  buffer 1  processed 0
+  tick  2  onNext(item 2); subscriber processes item 1 credits 2  buffer 1  processed 1
+  tick  3  onNext(item 3)                     credits 1  buffer 2  processed 1
+  tick  4  onNext(item 4); subscriber processes item 2; request(2) credits 2  buffer 2  processed 2
+  tick  5  onNext(item 5)                     credits 1  buffer 3  processed 2
+  tick  6  onNext(item 6); subscriber processes item 3 credits 0  buffer 3  processed 3
+  tick  7  publisher has items but no credit: waits credits 0  buffer 3  processed 3
+  tick  8  publisher has items but no credit: waits; subscriber processes item 4; request(2) credits 2  buffer 2  processed 4
+  tick  9  onNext(item 7)                     credits 1  buffer 3  processed 4
+  tick 10  onNext(item 8); subscriber processes item 5 credits 0  buffer 3  processed 5
+  tick 11  publisher has items but no credit: waits credits 0  buffer 3  processed 5
+  tick 12  publisher has items but no credit: waits; subscriber processes item 6; request(2) credits 2  buffer 2  processed 6
+  tick 13  onNext(item 9)                     credits 1  buffer 3  processed 6
+  tick 14  onNext(item 10); subscriber processes item 7 credits 0  buffer 3  processed 7
+  tick 16  subscriber processes item 8; request(2) credits 2  buffer 2  processed 8
+  tick 18  subscriber processes item 9        credits 2  buffer 1  processed 9
+  tick 20  subscriber processes item 10       credits 2  buffer 0  processed 10
+1 KiB messages, 40 ms round trip, receiver processes 1,000 msg/s, WINDOW_UPDATE once half the window is consumed, 10 s
+  window  16 KiB: bound window/RTT  400 msg/s, measured  332.8 msg/s, 416 WINDOW_UPDATEs, peak receiver buffer  16
+  window  32 KiB: bound window/RTT  800 msg/s, measured  570.8 msg/s, 356 WINDOW_UPDATEs, peak receiver buffer  32
+  window  64 KiB: bound window/RTT 1000 msg/s, measured  887.6 msg/s, 277 WINDOW_UPDATEs, peak receiver buffer  64
+  window 128 KiB: bound window/RTT 1000 msg/s, measured  998.0 msg/s, 155 WINDOW_UPDATEs, peak receiver buffer 128
+  window 256 KiB: bound window/RTT 1000 msg/s, measured  998.0 msg/s,  77 WINDOW_UPDATEs, peak receiver buffer 256
+  bandwidth-delay product for 1,000 msg/s at 40 ms: 40 messages
+
+== 4. rate control: AIMD at the producer, 429 + Retry-After at the edge
+one producer, AIMD: +50 msg/s every 100 ms, x0.5 when the queue is over 200 (the congestion mark); sink 1,000 msg/s, 500 from 10 s to 20 s
+   0-10 s  capacity 1000/s  average rate  919.2/s (92%)  max queue 234.4  decreases 6
+  10-20 s  capacity  500/s  average rate  505.0/s (100%)  max queue 272.6  decreases 15
+  20-30 s  capacity 1000/s  average rate  961.2/s (96%)  max queue 233.2  decreases 7
+the load-test overload (3,000 msg/s for 5 s) through a token bucket of 1,000/s, burst 500; refused requests get 429 and Retry-After in whole seconds
+  wait Retry-After + up to 1 s jitter, 6 tries     429s  53273  requests/msg  2.50  delivered 28536  lost 4195  p99    8659 ms
+  wait Retry-After, no jitter, 6 tries             429s  55123  requests/msg  2.49  delivered 26401  lost 6330  p99    5518 ms
+  wait Retry-After + jitter, 20 tries              429s  77105  requests/msg  3.36  delivered 32731  lost    0  p99   19051 ms
+  ignore Retry-After: retry every 50 ms, 40 tries  429s 389319  requests/msg 12.64  delivered 24334  lost 8397  p99    2317 ms
+
+== 5. adaptive concurrency at the sink, and batching
+VegasLimit starting at 20, min RTT 20 ms; queue estimate = limit x (1 - minRTT / RTT); alpha 3, beta 6 (x log10 step 1)
+  RTT 20 ms -> limit 26  (queue estimate <= 1: grow by beta (6))
+  RTT 20 ms -> limit 32  (queue estimate <= 1: grow by beta (6))
+  RTT 21 ms -> limit 33  (queue estimate < alpha (3): grow by 1)
+  RTT 24 ms -> limit 33  (queue estimate between alpha and beta: hold)
+  RTT 30 ms -> limit 32  (queue estimate > beta (6): shrink by 1)
+  RTT 36 ms -> limit 31  (queue estimate > beta (6): shrink by 1)
+  RTT 30 ms -> limit 30  (queue estimate > beta (6): shrink by 1)
+  RTT 24 ms -> limit 30  (queue estimate between alpha and beta: hold)
+  RTT 22 ms -> limit 30  (queue estimate between alpha and beta: hold)
+GradientLimit at 60 after 600 writes of 20 ms (long average 20 ms); tolerance 1.5, queue allowance 4, smoothing 0.2; short average of 10 samples, long of 600
+  RTT 20 ms -> limit 60  (short/long 1.00, gradient 1.00, target 60 x 1.00 + 4 = 64.0)
+  RTT 20 ms -> limit 61  (short/long 1.00, gradient 1.00, target 60 x 1.00 + 4 = 64.0)
+  RTT 60 ms -> limit 62  (short/long 1.35, gradient 1.00, target 61 x 1.00 + 4 = 65.0)
+  RTT 60 ms -> limit 62  (short/long 1.64, gradient 0.91, target 62 x 0.91 + 4 = 60.7)
+  RTT 60 ms -> limit 60  (short/long 1.87, gradient 0.80, target 62 x 0.80 + 4 = 53.8)
+  RTT 60 ms -> limit 58  (short/long 2.05, gradient 0.73, target 60 x 0.73 + 4 = 47.9)
+  RTT 60 ms -> limit 55  (short/long 2.19, gradient 0.68, target 58 x 0.68 + 4 = 43.7)
+  RTT 60 ms -> limit 52  (short/long 2.31, gradient 0.65, target 55 x 0.65 + 4 = 39.7)
+  RTT 60 ms -> limit 49  (short/long 2.40, gradient 0.63, target 52 x 0.63 + 4 = 36.5)
+  RTT 60 ms -> limit 45  (short/long 2.47, gradient 0.61, target 49 x 0.61 + 4 = 33.8)
+  RTT 20 ms -> limit 43  (short/long 2.19, gradient 0.68, target 45 x 0.68 + 4 = 34.8)
+  RTT 20 ms -> limit 42  (short/long 1.97, gradient 0.76, target 43 x 0.76 + 4 = 36.8)
+  RTT 20 ms -> limit 42  (short/long 1.78, gradient 0.84, target 42 x 0.84 + 4 = 39.3)
+  RTT 20 ms -> limit 42  (short/long 1.63, gradient 0.92, target 42 x 0.92 + 4 = 42.6)
+Poisson 800 msg/s for 20 s into one writer; a write of n messages costs 5 ms + 0.2 ms x n
+  batch   1 linger   0 ms: capacity    192/s  throughput 192.2/s  avg batch   1.00  p50   7588.7 ms  p99  15060.2 ms
+  batch  10 linger  20 ms: capacity   1429/s  throughput 799.8/s  avg batch   9.96  p50     12.2 ms  p99     24.3 ms
+  batch  50 linger  20 ms: capacity   3333/s  throughput 799.4/s  avg batch  16.95  p50     19.3 ms  p99     29.4 ms
+  batch 200 linger  20 ms: capacity   4444/s  throughput 799.4/s  avg batch  16.95  p50     19.3 ms  p99     29.4 ms
+  batch 200 linger 100 ms: capacity   4444/s  throughput 797.5/s  avg batch  80.96  p50     70.7 ms  p99    121.9 ms
+
+== 6. back-pressure across a broker: pause partitions, hot partition, rebalancing
+8 partitions, 4,000 msg/s; partition 3 gets 40% (1,600 msg/s); consumers do 2,500 msg/s each, 1,000 msg/s per partition at most; buffers pause a partition at 500 and resume at 250; 20 s
+  per-partition buffers, 2 consumers                       lag at 20 s [0 0 0 12000 0 0 0 0], hot lag +600/s, others max 0, pauses 55
+  one shared buffer, 2 consumers                           lag at 20 s [28 28 28 15874 0 0 0 0], hot lag +804/s, others max 28, pauses 109
+  per-partition, 3rd consumer at 10 s, eager range rebalance lag at 20 s [0 0 0 14150 0 0 0 0], hot lag +815/s, others max 0, pauses 60
+  per-partition, 3rd consumer at 10 s, cooperative sticky  lag at 20 s [0 0 0 13000 0 0 0 0], hot lag +700/s, others max 0, pauses 57
+  per-partition, no hot partition (even keys)              lag at 20 s [0 0 0 0 0 0 0 0], hot lag +0/s, others max 0, pauses 0
+  adding a 3rd consumer: range moves 3 partitions map[c1:[0 1 2] c2:[3 4 5] c3:[6 7]], sticky moves 2 map[c1:[0 1 2] c2:[4 5 6] c3:[3 7]]
+
+== 7. the HTTP service on loopback (checks itself)
+block entry of 8, 4 between stages, 2 enrich workers, static writer limit 2; edge limit 50 events/s per tenant, burst 40
+  tenant a posts 40 events: 202, accepted 40
+  tenant a posts 1 more at once: 429 Too Many Requests, Retry-After 1 s (its bucket is empty; other tenants are not affected)
+  one second later (virtual clock) the same event is accepted: 202
+  the sink stops writing; tenant b posts one event at a time until the service pushes back
+  22 events accepted, then 503 Service Unavailable, Retry-After 1 s, request id bp-00000026
+  /metrics: every queue full (entry 8, enrich 4, sink 4), 0 credits left, 2 writes in flight: back-pressure reached the caller
+  log: {"time":"N","level":"INFO","msg":"request","request_id":"bp-00000026","route":"/events","tenant":"b","events":1,"status":503,"accepted":0,"dropped":0,"evicted":0,"rejected":1,"duration_ms":"N"}
+  the sink resumes: all 63 accepted events written, none lost (the rejected ones are still the caller's to resend)
+OK: the edge answered 429, the full pipeline answered 503 with Retry-After, /metrics showed where it filled up, and nothing was lost

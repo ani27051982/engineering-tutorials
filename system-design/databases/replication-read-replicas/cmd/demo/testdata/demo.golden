@@ -1,0 +1,70 @@
+== 1. Commit modes: latency, acks, and what survives a crash at the ack
+  async     needs 0 ack(s): committed in 0.50 ms with 0; primary killed at the ack -> on replica-1 after failover: false
+  semisync  needs 1 ack(s): committed in 0.98 ms with 1; primary killed at the ack -> on replica-1 after failover: true
+  quorum    needs 2 ack(s): committed in 1.74 ms with 2; primary killed at the ack -> on replica-1 after failover: true
+        0.500 ms  primary   flushes 1 record(s) to its WAL, LSN 44 (group commit)
+        0.807 ms  replica-1 flushes WAL to LSN 44, acknowledges to primary
+        0.980 ms  primary   tells the client LSN 44 committed (semisync, 1 replica ack(s))
+        0.990 ms  primary   crashes (WAL flushed to LSN 44 survives on disk)
+     2000.000 ms  coord     lease of primary expired: promotes replica-1 (WAL to LSN 44, 0 records to replay), epoch 2
+     2050.000 ms  replica-1 is primary for epoch 2, accepts writes from LSN 44
+     2050.534 ms  replica-1 replica-2 reconnects at LSN 0: streams 44 bytes of WAL to catch up
+     2051.252 ms  replica-1 replica-3 reconnects at LSN 0: streams 44 bytes of WAL to catch up
+     2051.580 ms  replica-2 flushes WAL to LSN 44, acknowledges to replica-1
+     2052.003 ms  replica-3 flushes WAL to LSN 44, acknowledges to replica-1
+
+== 2. Read anomalies (replica-2 applies 1 s late)
+  read your writes:
+    any-replica  bio v0@replica-2, bio v1@replica-1, bio v0@replica-2, bio v1@replica-1 anomaly: stale read after own write, and back in time
+    session      bio v1@replica-1, bio v1@replica-1, bio v1@replica-1, bio v1@replica-1 anomaly: none
+    lsn-floor    bio v1@replica-1, bio v1@replica-1, bio v1@replica-1, bio v1@replica-1 anomaly: none
+  monotonic reads:
+    any-replica  bio v0@replica-2, bio v1@replica-1, bio v0@replica-2, bio v1@replica-1 anomaly: went back in time
+    pinned       bio v0@replica-2, bio v0@replica-2, bio v0@replica-2, bio v0@replica-2 anomaly: none
+    lsn-floor    bio v0@replica-2, bio v1@replica-1, bio v1@replica-1, bio v1@replica-1 anomaly: none
+
+== 3. A partitioned primary, with and without fencing
+  async     fencing true : old primary acked 360 (lost 360, after the new one was up   0), refused 240, timed out   0
+  semisync  fencing true : old primary acked 360 (lost 360, after the new one was up   0), refused 240, timed out   0
+  quorum    fencing true : old primary acked   0 (lost   0, after the new one was up   0), refused 240, timed out 360
+  async     fencing false: old primary acked 600 (lost 600, after the new one was up 190), refused   0, timed out   0
+  semisync  fencing false: old primary acked 600 (lost 600, after the new one was up 190), refused   0, timed out   0
+  quorum    fencing false: old primary acked   0 (lost   0, after the new one was up   0), refused   0, timed out 600
+         3.0 ms  primary   is cut off from the other nodes and the coordinator
+      2000.0 ms  coord     lease of primary expired: promotes replica-1 (WAL to LSN 308, 0 records to replay), epoch 2
+      2050.0 ms  replica-1 is primary for epoch 2, accepts writes from LSN 308
+      2050.5 ms  replica-1 replica-2 reconnects at LSN 220: streams 88 bytes of WAL to catch up
+      3003.0 ms  coord     network healed
+      3333.3 ms  primary   lease renewal refused: epoch 2 belongs to replica-1
+      3333.3 ms  primary   steps down: epoch 2 is newer than its 1
+      3333.6 ms  primary   rewinds 363 record(s) after LSN 308 (363 had been acknowledged to clients: lost)
+
+== 4. Catch-up after an outage (WAL kept: 4 MB)
+  down 1 s                     WAL             WAL   1066065 B, snapshot         0 B, caught up in   45.0 ms (primary kept 1065000 B of WAL)
+  down 10 s                    snapshot + WAL  WAL    448365 B, snapshot  20984096 B, caught up in  442.0 ms (primary kept 4193970 B of WAL)
+  down 10 s, replication slot  WAL             WAL  10651065 B, snapshot         0 B, caught up in  260.0 ms (primary kept 10650000 B of WAL)
+
+== 5. Cascading and cross-region replicas
+  all 5 replicas stream from the primary     cross-region  4210096 B, primary sent  5995600 B, p99 lag eu-1 47.0 ms, eu-3 46.0 ms
+  eu-1 relays to eu-2 and eu-3 (cascading)   cross-region  1403664 B, primary sent  3597360 B, p99 lag eu-1 47.0 ms, eu-3 48.5 ms
+  quorum with us-1, us-2 (2 of 3 votes in us-east-1): commit p50 1.98 ms
+  quorum with us-1, eu-1, eu-2 (2 acks: one must cross the ocean): commit p50 74.71 ms
+
+== 6. Partitioning: 4 shards of 1 primary + 2 replicas
+  shards: [{"shard":"shard-0","keys":2485,"write_share_pct":21,"read_share_per_replica_pct":10.5},{"shard":"shard-1","keys":2391,"write_share_pct":34.3,"read_share_per_replica_pct":17.1},{"shard":"shard-2","keys":2149,"write_share_pct":13.2,"read_share_per_replica_pct":6.6},{"shard":"shard-3","keys":2975,"write_share_pct":24.9,"read_share_per_replica_pct":12.4}]
+  hot key user:00000 (15.1% of traffic) on shard-1; adding shard-4 moved 2215 keys (22.2%), hash mod N would move 79.8%
+
+== HTTP walkthrough (real time, 127.0.0.1, random port)
+  PUT /kv/cart:7?mode=quorum -> 200, LSN 44, 2 acks, X-Session-LSN 44
+  replica-2 and replica-3 now apply 60 s late; PUT 2 books -> LSN 89
+  GET consistency=any     -> 1 book   from replica-2 stale true
+  GET consistency=any     -> 1 book   from replica-3 stale true
+  GET consistency=any     -> 2 books  from replica-1 stale false
+  GET consistency=session -> 2 books  from replica-1 (token 89)
+  GET consistency=session -> 2 books  from replica-1 (token 89)
+  GET consistency=session -> 2 books  from replica-1 (token 89)
+  POST /admin/crash?node=primary; writes are refused until the 500 ms lease runs out
+  after N refused attempt(s) (503, Retry-After), PUT -> 200 on replica-1, epoch 2, N ms after the crash
+  GET /replicas -> primary replica-1, epoch 2
+
+OK: every example and the HTTP walkthrough behaved as described

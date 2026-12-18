@@ -1,5 +1,7 @@
 # Replication and read replicas (Go)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/go--system-design-databases-replication-read-replicas.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/go.yml)
+
 Author: Animesh Kumar Dubey
 
 One database server takes every write and every read until it runs out of

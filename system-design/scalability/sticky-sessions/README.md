@@ -1,5 +1,7 @@
 # Sticky sessions (Go)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/go--system-design-scalability-sticky-sessions.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/go.yml)
+
 Author: Animesh Kumar Dubey
 
 A load balancer that spreads requests evenly is perfect for stateless

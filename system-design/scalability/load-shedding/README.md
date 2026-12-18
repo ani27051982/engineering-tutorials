@@ -1,5 +1,7 @@
 # Load shedding (Go)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/go--system-design-scalability-load-shedding.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/go.yml)
+
 Author: Animesh Kumar Dubey
 
 Every server has a capacity. When more work arrives than it can finish, it

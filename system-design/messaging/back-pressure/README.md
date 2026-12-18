@@ -1,5 +1,7 @@
 # Back-pressure (Go)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/go--system-design-messaging-back-pressure.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/go.yml)
+
 Author: Animesh Kumar Dubey
 
 A pipeline is only as fast as its slowest stage. When a producer sends
