@@ -1,5 +1,7 @@
 # Food delivery platform (Go)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/go--system-design-full-systems-food-delivery.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/go.yml)
+
 Author: Animesh Kumar Dubey
 
 A customer opens an app at 8 PM, types "biryani", sees the restaurants that

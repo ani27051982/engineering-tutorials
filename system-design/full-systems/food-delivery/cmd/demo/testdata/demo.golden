@@ -1,0 +1,88 @@
+
+== 1. search near Koramangala at 19:00, and the menu cache
+   Spice Route Biryani    0.58 km  rating 4.4  eta 19.3 min  matched [Chicken Dum Biryani Paneer Biryani]
+   Wok Express            2.50 km  rating 4.1  eta 29.8 min  matched [Chicken Biryani Bowl]
+   stats: map[candidates:6 cells_scanned:405 closed:1 no_match:2 out_of_radius:1 returned:2]
+   t+0m00s first read                               miss   served menu v1  database loads 1
+   t+0m20s again                                    hit    served menu v1  database loads 1
+   t+1m15s after the TTL                            stale  served menu v1  database loads 2
+   t+1m16s right after                              hit    served menu v2  database loads 2
+   t+1m20s after the thali sold out (invalidated)   miss   served menu v3  database loads 3
+   t+5m00s long after                               miss   served menu v4  database loads 4
+   [ok  ] the far biryani house is out of radius and the bakery is closed
+   [ok  ] 50 readers of a cold menu cause one database load
+   [ok  ] a hot restaurant is answered from the node's own memory
+
+== 2. cart pricing (paise)
+   near_no_surge          subtotal  70700 packaging 1500 food tax  3610 distance 0.58 km surge 1.0 fee  2500 fee tax  450 discount      0 total  78760 <nil>
+   far_with_surge         subtotal  70700 packaging 1500 food tax  3610 distance 4.62 km surge 1.2 fee  4920 fee tax  886 discount      0 total  81616 <nil>
+   with_welcome50         subtotal  70700 packaging 1500 food tax  3610 distance 0.58 km surge 1.0 fee  2500 fee tax  450 discount  10000 total  68760 <nil>
+   coupon_below_minimum   subtotal   4900 packaging  500 food tax   270 distance 0.58 km surge 1.0 fee  2500 fee tax  450 discount      0 total   8620 order total is below the coupon minimum
+   [ok  ] WELCOME50 is capped at Rs 100
+
+== 3. the order saga and its compensations
+   t+0m00s A placed: total 65190 paise, payment pending, promised in 20.78 min
+   t+0m00s E cancelled by the customer before any charge: payment none
+   t+0m10s blr-o000001 after the first payment round: state placed, payment captured, attempts 1
+   t+0m10s blr-o000002 after the first payment round: state placed, payment captured, attempts 1
+   t+0m10s blr-o000003 after the first payment round: state cancelled, payment failed, attempts 1
+   t+0m10s blr-o000004 after the first payment round: state placed, payment pending, attempts 1
+   t+0m20s D retried with the same key: payment captured, attempts 2, charges at the gateway 1
+   t+0m20s B rejected by the restaurant after payment
+   t+0m30s B refund settled: state refunded, payment refunded
+   t+0m30s A and D accepted (tablet says 12 min, the platform plans with its own estimate for this kitchen): expected ready at t+15m30s
+   t+3m40s A dispatched to blr-d2, 11 min before the food is ready (D batched with A: true)
+   t+15m30s A and D ready
+   t+15m40s rider blr-d2 picked up 2 order(s)
+   t+18m00s A and D delivered: A took 18.0 min (promised 20.8)
+   [ok  ] captured minus refunded equals the delivered orders
+   [ok  ] no order charged twice
+   [ok  ] a duplicate POST returns the first order
+   [ok  ] the declined order gave its two thalis back
+
+== 4. consistency races
+   coupon check-then-act: limit 3, 5 redemptions; atomic: [ok ok ok coupon usage limit reached coupon usage limit reached]
+   last portion check-then-act: sold 2 of 1; atomic: first ok, second sold out
+   payment retry with a new key: 2 charges; with the order's key: 1
+   [ok  ] the naive coupon overshoots, the atomic one stops at its limit
+   [ok  ] 500 concurrent redemptions of a 100-use coupon: exactly 100 succeed
+   [ok  ] the last portion sells twice only in the naive version
+   [ok  ] retrying with the order's key charges once
+
+== 5. dispatch: greedy against batched, and stacking
+   greedy  [J1 -> R1 (4.00) J2 -> R3 (24.76) J3 -> R2 (9.00)] total 37.76
+   batched [J1 -> R2 (4.24) J2 -> R1 (7.72) J3 -> R3 (9.00)] total 20.96
+   stacking: [map[job:o10+o11 orders:[o10 o11] ready_at:t+7m00s] map[job:o12 orders:[o12] ready_at:t+6m00s]]
+   [ok  ] the batched assignment costs less than greedy
+
+== 6. ETA learning, calibration and tracking
+   promise with the declared prep time 31.27 min, with the learned one 38.21 min
+   within 5 minutes: declared 0%, learned 100%
+   poll 1 at t+0m10s: allowed true, retry after 0s
+   poll 2 at t+0m10s: allowed true, retry after 0s
+   poll 3 at t+0m10s: allowed false, retry after 5s
+   poll 4 at t+0m10s: allowed false, retry after 5s
+   poll 5 at t+0m15s: allowed true
+   [ok  ] learning the kitchen's time makes promises keepable
+   [ok  ] a long-poll wakes when the order changes
+
+== 7. failure drills
+   gateway slow: after 10 s map[breaker:open gateway_calls:5 skipped_by_breaker:3]; after recovery map[breaker:closed breaker_opened:2 captured:8 gateway_calls:14 still_pending:0]
+   tablet offline: [t+3m20s placed -> cancelled (restaurant_timeout) t+3m30s cancelled -> refunded (refund re_00002)]
+   rider offline before pickup: [t+0m40s assigned to blr-d2 t+2m00s silent 80s: rider blr-d2 t+2m20s silent 100s: rider "", state preparing (back in the dispatch pool) t+4m40s reassigned to blr-d1, food ready at t+10m10s]
+   rider offline after pickup: [t+0m40s assigned to blr-d2 t+10m10s picked up by blr-d2, then the app goes silent t+20m00s silent 9m50s: state picked_up t+20m20s silent 10m10s: state refunded, payment refunded, reason rider_lost]
+   region outage: blr while down "the city's region is unavailable", failed over [blr], after "ok"
+   outbox relay crash: map[backlog_after:0 backlog_after_crash:4 duplicates_dropped_by_inbox:4 notifications_sent:4 published_first_run:4 published_second_run:4 what:the relay publishes 4 events and crashes before marking them published]
+   [ok  ] every order paid once after the gateway recovered
+   [ok  ] an unanswered order is auto-rejected and refunded
+   [ok  ] a silent rider's order is reassigned
+   [ok  ] food lost with a silent rider is refunded in full
+   [ok  ] Bengaluru serves from its standby region after failover
+   [ok  ] a relay crash re-sends events but each notification goes out once
+
+== 8. end to end over HTTP on loopback (8 clients, 300 orders)
+   [ok  ] the HTTP session ran
+   N requests; orders created 300; final states (masked); rate limited N
+   [ok  ] every order ended in a terminal state, nobody was charged twice, coupons and portions add up
+
+OK: every example ran and every check passed
