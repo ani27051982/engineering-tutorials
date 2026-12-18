@@ -4,7 +4,7 @@ RSCRIPT ?= Rscript
 # Lesson files end with a demo guarded by this line (see any lesson's README).
 DEMO_GUARD := if (sys.nframe() == 0L)
 
-.PHONY: test test-unit test-integration test-regression run-all
+.PHONY: test test-unit test-integration test-regression run-all coverage
 
 test-unit:
 	$(RSCRIPT) run_tests.R unit
@@ -25,3 +25,8 @@ run-all:
 		echo "==> $$f"; \
 		$(RSCRIPT) "$$f"; \
 	done
+
+# Line coverage of the patterns over all three suites (covr; needs the covr package).
+# Prints the figure per file and writes coverage-percent.txt, which CI gates at 90%.
+coverage:
+	$(RSCRIPT) coverage.R

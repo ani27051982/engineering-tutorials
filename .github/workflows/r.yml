@@ -25,6 +25,9 @@ jobs:
   test:
     name: ${{ matrix.project }}
     runs-on: ubuntu-24.04
+    # Write access only to publish the coverage badge (orphan `badges` branch) on pushes to main.
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -36,10 +39,10 @@ jobs:
         working-directory: ${{ matrix.project }}
     steps:
       - uses: actions/checkout@v4
-      - name: Install R, testthat, jsonlite and R6
+      - name: Install R, testthat, jsonlite, R6 and covr
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends r-base-core r-cran-testthat r-cran-jsonlite r-cran-r6
+          sudo apt-get install -y --no-install-recommends r-base-core r-cran-testthat r-cran-jsonlite r-cran-r6 r-cran-covr
       - name: Unit tests
         run: make test-unit
       - name: Integration tests
@@ -49,3 +52,18 @@ jobs:
       # Every lesson has a runnable main (or demo); run them all so a broken one fails CI.
       - name: Run every main
         run: make run-all
+      # Line coverage of the lessons over every suite (covr); the build fails below 90%.
+      - name: Coverage gate (90%) and badge
+        run: |
+          make coverage
+          python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --percent "$(cat coverage-percent.txt)" \
+            --name "r--${PROJECT//\//-}" --fail-under 90 --out "$GITHUB_WORKSPACE/.coverage-badges"
+        env:
+          PROJECT: ${{ matrix.project }}
+      - name: Publish coverage badge
+        working-directory: ${{ github.workspace }}
+        run: bash .github/scripts/publish_coverage_badges.sh
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BADGE_GROUP: r
+          BADGE_GROUP_LABEL: r coverage (lowest)
