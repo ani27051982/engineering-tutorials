@@ -32,6 +32,15 @@ on:
       - ".github/workflows/mysql.yml"
   workflow_dispatch:
 
+# Maven Central answers HTTP 429 when many jobs start at once: wait and retry
+# downloads instead of failing the job.
+env:
+  MAVEN_OPTS: >-
+    -Daether.connector.http.retryHandler.count=8
+    -Daether.connector.http.retryHandler.interval=10000
+    -Daether.connector.http.retryHandler.intervalMax=120000
+    -Daether.connector.http.retryHandler.serviceUnavailable=429,500,502,503,504
+
 permissions:
   contents: read
 
@@ -68,6 +77,7 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-dependency-path: databases/connect/java/pom.xml
       - name: Install Python drivers
         run: pip install -r requirements.txt
       - name: Unit tests

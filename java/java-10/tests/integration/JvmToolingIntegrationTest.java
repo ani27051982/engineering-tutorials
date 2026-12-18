@@ -49,7 +49,10 @@ class JvmToolingIntegrationTest {
 
     @Test
     void ramPercentageFlagsAreAcceptedAndVisibleThroughJmx() throws Exception {
-        Jdk.Result run = Jdk.java("-XX:MaxRAMPercentage=50", "-XX:ActiveProcessorCount=2",
+        // -Xint: on CI the JDK 10 child now and then died with a ClassFormatError while the JIT-compiled
+        // method-handle code built a string concatenation. The flags under test don't depend on the
+        // JIT, and the interpreter is plenty for a program that prints five lines.
+        Jdk.Result run = Jdk.java("-Xint", "-XX:MaxRAMPercentage=50", "-XX:ActiveProcessorCount=2",
                 "-cp", "target/classes", "com.tutorials.java10.jvm.ContainerAwarenessExample");
         assertEquals(0, run.exitCode, run.output);
         // VM_CREATION = set on the command line (DEFAULT when untouched).
