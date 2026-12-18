@@ -1,0 +1,121 @@
+{
+  "partitioning" : {
+    "sites" : 500,
+    "gateOpsPerDay" : 862313,
+    "balance16Partitions" : [ {
+      "placement" : "hash ring, 8 vnodes",
+      "maxOverMean" : 1.85,
+      "minOverMean" : 0.42
+    }, {
+      "placement" : "hash ring, 64 vnodes",
+      "maxOverMean" : 1.6,
+      "minOverMean" : 0.55
+    }, {
+      "placement" : "hash mod 16",
+      "maxOverMean" : 1.51,
+      "minOverMean" : 0.74
+    }, {
+      "placement" : "weighted placement",
+      "maxOverMean" : 1.0,
+      "minOverMean" : 1.0
+    } ],
+    "addSeventeenthPartition" : {
+      "hashRingMovedPct" : 4.6,
+      "hashModMovedPct" : 93.8,
+      "idealPct" : 5.9
+    },
+    "hotSite" : {
+      "airportGateOpsPerDay" : 142600,
+      "airportAloneOverMeanPartition" : 2.27,
+      "ringMaxOverMean" : 2.75,
+      "splitIntoFourZonesMaxOverMean" : 2.25,
+      "splitAndWeightedMaxOverMean" : 1.0
+    }
+  },
+  "staleness" : [ {
+    "config" : "lag 5 s",
+    "lagSeconds" : 5,
+    "margin" : false,
+    "reserveOnSearch" : false,
+    "searches" : 303,
+    "parked" : 285,
+    "arrivedToFullLot" : 18,
+    "arrivedToFullPct" : 5.9,
+    "noGarageRecommended" : 0,
+    "meanDriveMinutes" : 4.3,
+    "heldBayMinutes" : 0
+  }, {
+    "config" : "lag 5 s, margin",
+    "lagSeconds" : 5,
+    "margin" : true,
+    "reserveOnSearch" : false,
+    "searches" : 303,
+    "parked" : 282,
+    "arrivedToFullLot" : 18,
+    "arrivedToFullPct" : 6.0,
+    "noGarageRecommended" : 3,
+    "meanDriveMinutes" : 4.4,
+    "heldBayMinutes" : 0
+  }, {
+    "config" : "lag 120 s",
+    "lagSeconds" : 120,
+    "margin" : false,
+    "reserveOnSearch" : false,
+    "searches" : 303,
+    "parked" : 282,
+    "arrivedToFullLot" : 21,
+    "arrivedToFullPct" : 6.9,
+    "noGarageRecommended" : 0,
+    "meanDriveMinutes" : 4.2,
+    "heldBayMinutes" : 0
+  }, {
+    "config" : "lag 120 s, margin",
+    "lagSeconds" : 120,
+    "margin" : true,
+    "reserveOnSearch" : false,
+    "searches" : 303,
+    "parked" : 282,
+    "arrivedToFullLot" : 19,
+    "arrivedToFullPct" : 6.3,
+    "noGarageRecommended" : 2,
+    "meanDriveMinutes" : 4.4,
+    "heldBayMinutes" : 0
+  }, {
+    "config" : "lag 600 s",
+    "lagSeconds" : 600,
+    "margin" : false,
+    "reserveOnSearch" : false,
+    "searches" : 303,
+    "parked" : 266,
+    "arrivedToFullLot" : 37,
+    "arrivedToFullPct" : 12.2,
+    "noGarageRecommended" : 0,
+    "meanDriveMinutes" : 4.1,
+    "heldBayMinutes" : 0
+  }, {
+    "config" : "lag 600 s, margin",
+    "lagSeconds" : 600,
+    "margin" : true,
+    "reserveOnSearch" : false,
+    "searches" : 303,
+    "parked" : 275,
+    "arrivedToFullLot" : 28,
+    "arrivedToFullPct" : 9.2,
+    "noGarageRecommended" : 0,
+    "meanDriveMinutes" : 4.3,
+    "heldBayMinutes" : 0
+  }, {
+    "config" : "lag 600 s, reserve on search",
+    "lagSeconds" : 600,
+    "margin" : false,
+    "reserveOnSearch" : true,
+    "searches" : 303,
+    "parked" : 301,
+    "arrivedToFullLot" : 0,
+    "arrivedToFullPct" : 0.0,
+    "noGarageRecommended" : 2,
+    "meanDriveMinutes" : 4.5,
+    "heldBayMinutes" : 1362,
+    "searchesMovedToNextGarage" : 57
+  } ]
+}

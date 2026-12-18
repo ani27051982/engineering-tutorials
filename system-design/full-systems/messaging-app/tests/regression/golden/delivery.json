@@ -1,0 +1,124 @@
+{
+  "offline": {
+    "inboxDepth": 5,
+    "wakesSent": 1,
+    "wakesCoalesced": 4,
+    "wakePayload": {
+      "type": "wake",
+      "collapseKey": "inbox"
+    },
+    "afterReconnect": {
+      "delivered": [
+        [
+          1,
+          "msg 1"
+        ],
+        [
+          2,
+          "msg 2"
+        ],
+        [
+          3,
+          "msg 3"
+        ],
+        [
+          4,
+          "msg 4"
+        ],
+        [
+          5,
+          "msg 5"
+        ]
+      ],
+      "inboxDepth": 0,
+      "gateway": "gw-0"
+    }
+  },
+  "lostAck": {
+    "firstPoll": [
+      "msg 6",
+      "msg 7"
+    ],
+    "secondPoll": [],
+    "duplicatesDropped": 2,
+    "inboxAfter": 0
+  },
+  "lostResponse": {
+    "seq": 8,
+    "deduped": true,
+    "serverDeduped": 1,
+    "bobGot": [
+      "msg 8"
+    ]
+  },
+  "receipts": {
+    "afterSend": "sent",
+    "afterBobFetched": "delivered",
+    "afterBobRead": "read",
+    "groupAfterOneOfTwoRead": "delivered",
+    "groupAfterBothRead": "read",
+    "readReceiptsOff": "delivered"
+  },
+  "reorder": {
+    "arrived": [
+      3,
+      1,
+      1,
+      2
+    ],
+    "deliveredAfterEach": [
+      [],
+      [
+        1
+      ],
+      [],
+      [
+        2,
+        3
+      ]
+    ],
+    "duplicates": 1,
+    "heldMax": 2
+  },
+  "clocks": {
+    "byServerSeq": [
+      "Who has the champagne?",
+      "I do!"
+    ],
+    "byClientClock": [
+      "I do!",
+      "Who has the champagne?"
+    ],
+    "daveClockOffsetSec": -180
+  },
+  "disappearing": {
+    "timerSec": 60,
+    "onBobBeforeTimer": true,
+    "sweptAfterTimer": {
+      "bob": 1,
+      "alice": 1
+    },
+    "onBobAfterTimer": false,
+    "laptopCopiesExpiredOnServer": 1,
+    "laptopGot": [
+      "And this one too"
+    ],
+    "laptopHeldBehindGap": 0
+  },
+  "presence": {
+    "bobContactsOnly": {
+      "userId": "bob",
+      "visible": false
+    },
+    "afterBobAddsAlice": {
+      "userId": "bob",
+      "visible": true,
+      "online": true,
+      "lastSeenAt": 1767222000000
+    },
+    "aliceHidesLastSeen": {
+      "userId": "bob",
+      "visible": false
+    }
+  }
+}

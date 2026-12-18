@@ -1,0 +1,98 @@
+{
+  "breakdown": {
+    "between_floors": 19.9,
+    "broke_down_at_s": 240.0,
+    "calls_reassigned": 2,
+    "car": "C",
+    "duplicate_deliveries": 0,
+    "everyone_delivered": true,
+    "people_inside": 6,
+    "people_released": 6,
+    "repaired_after_10_min": true,
+    "rescue": [
+      {
+        "rescue": "stopping",
+        "t_s": 240.0
+      },
+      {
+        "rescue": "levelling to floor 18",
+        "t_s": 243.2
+      },
+      {
+        "rescue": "releasing",
+        "t_s": 245.5
+      },
+      {
+        "rescue": "closing",
+        "t_s": 247.3
+      },
+      {
+        "rescue": "parked",
+        "t_s": 249.9
+      }
+    ],
+    "violations": 0
+  },
+  "fire_recall": [
+    {
+      "all_cars_recalled_after_s": 33.4,
+      "back_in_normal_service": true,
+      "doors_opened_on_fire_floor": 0,
+      "fire_floor": 12,
+      "recall_floor": 0,
+      "sent_to_stairs": 41,
+      "violations": 0
+    },
+    {
+      "all_cars_recalled_after_s": 32.0,
+      "back_in_normal_service": true,
+      "doors_opened_on_fire_floor": 0,
+      "fire_floor": 0,
+      "recall_floor": 2,
+      "sent_to_stairs": 41,
+      "violations": 0
+    }
+  ],
+  "power_loss": [
+    {
+      "all_cars_down_after_s": 163.8,
+      "cars_one_at_a_time": true,
+      "everyone_delivered_after_restore": true,
+      "generator_trips": 0,
+      "people_inside_at_loss": 33,
+      "people_shut_in_after_15_min": 0,
+      "violations": 0
+    },
+    {
+      "all_cars_down_after_s": null,
+      "cars_one_at_a_time": false,
+      "everyone_delivered_after_restore": true,
+      "generator_trips": 30,
+      "people_inside_at_loss": 33,
+      "people_shut_in_after_15_min": 6,
+      "violations": 0
+    }
+  ],
+  "sensor_fault": [
+    {
+      "car_state_at_end": "out_of_service",
+      "detected": 1,
+      "doors_opened_off_level": 0,
+      "everyone_delivered": true,
+      "first_violation": "",
+      "plausibility_check": true,
+      "violations": 0,
+      "worst_step_mm": 0.0
+    },
+    {
+      "car_state_at_end": "idle",
+      "detected": 0,
+      "doors_opened_off_level": 38,
+      "everyone_delivered": true,
+      "first_violation": "t=93.4 car D: doors open away from floor level",
+      "plausibility_check": false,
+      "violations": 4847,
+      "worst_step_mm": 426.4
+    }
+  ]
+}

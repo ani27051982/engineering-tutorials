@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1200" viewBox="0 0 1800 1200" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Ticket booking at scale: a flash sale, a hot show, failures that must not sell twice">
+<title>Ticket booking at scale: a flash sale, a hot show, failures that must not sell twice</title>
+<rect x="0" y="0" width="1800" height="1200" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Ticket booking at scale: a flash sale, a hot show, failures that must not sell twice</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">full-systems/ticket-booking/ (Java 21). Numbers from load_test.json, partitioning.json and failures_and_consistency.json (virtual clocks, deterministic).</text>
+<rect x="20" y="130" width="1760" height="390" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Flash sale: 1,000,000 people and 500 bots for 50,000 seats (virtual clock)</text>
+<text x="40" y="193" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">configuration</text>
+<text x="330" y="193" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">seats sold</text>
+<text x="500" y="193" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">90% sold at</text>
+<text x="680" y="193" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">arrival order kept</text>
+<text x="900" y="193" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">bots' share</text>
+<text x="1060" y="193" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">people shown a gone seat</text>
+<text x="1340" y="193" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">checkout p99</text>
+<text x="1520" y="193" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">peak requests/s</text>
+<text x="40" y="230" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">free-for-all</text>
+<text x="330" y="230" font-size="15" fill="#1f2937" xml:space="preserve">45,162</text>
+<text x="500" y="230" font-size="15" fill="#1f2937" xml:space="preserve">200 s</text>
+<rect x="680" y="218" width="69" height="18" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="840" y="229" font-size="14" fill="#1f2937" xml:space="preserve">46%</text>
+<text x="900" y="230" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">21.5%</text>
+<text x="1060" y="230" font-size="15" fill="#1f2937" xml:space="preserve">463,239</text>
+<text x="1340" y="230" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">761 ms</text>
+<text x="1520" y="230" font-size="15" fill="#1f2937" xml:space="preserve">170,342</text>
+<text x="40" y="286" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">+ priority shedding</text>
+<text x="330" y="286" font-size="15" fill="#1f2937" xml:space="preserve">47,899</text>
+<text x="500" y="286" font-size="15" fill="#1f2937" xml:space="preserve">115 s</text>
+<rect x="680" y="274" width="93" height="18" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="840" y="285" font-size="14" fill="#1f2937" xml:space="preserve">62%</text>
+<text x="900" y="286" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">19.3%</text>
+<text x="1060" y="286" font-size="15" fill="#1f2937" xml:space="preserve">533,320</text>
+<text x="1340" y="286" font-size="15" fill="#1f2937" xml:space="preserve">2.00 ms</text>
+<text x="1520" y="286" font-size="15" fill="#1f2937" xml:space="preserve">184,113</text>
+<text x="40" y="342" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">+ per-account limits</text>
+<text x="330" y="342" font-size="15" fill="#1f2937" xml:space="preserve">47,574</text>
+<text x="500" y="342" font-size="15" fill="#1f2937" xml:space="preserve">128 s</text>
+<rect x="680" y="330" width="88.4" height="18" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="840" y="341" font-size="14" fill="#1f2937" xml:space="preserve">59%</text>
+<text x="900" y="342" font-size="15" fill="#1f2937" xml:space="preserve">0.6%</text>
+<text x="1060" y="342" font-size="15" fill="#1f2937" xml:space="preserve">534,268</text>
+<text x="1340" y="342" font-size="15" fill="#1f2937" xml:space="preserve">2.00 ms</text>
+<text x="1520" y="342" font-size="15" fill="#1f2937" xml:space="preserve">184,981</text>
+<text x="40" y="398" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">+ waiting room</text>
+<text x="330" y="398" font-size="15" fill="#1f2937" xml:space="preserve">49,727</text>
+<text x="500" y="398" font-size="15" fill="#1f2937" xml:space="preserve">236 s</text>
+<rect x="680" y="386" width="150" height="18" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="840" y="397" font-size="14" fill="#1f2937" xml:space="preserve">100%</text>
+<text x="900" y="398" font-size="15" fill="#1f2937" xml:space="preserve">2.2%</text>
+<text x="1060" y="398" font-size="15" fill="#1f2937" xml:space="preserve">43,631</text>
+<text x="1340" y="398" font-size="15" fill="#1f2937" xml:space="preserve">2.00 ms</text>
+<text x="1520" y="398" font-size="15" fill="#1f2937" xml:space="preserve">8,700</text>
+<text x="40" y="454" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">+ pushed seat deltas</text>
+<text x="330" y="454" font-size="15" fill="#1f2937" xml:space="preserve">49,822</text>
+<text x="500" y="454" font-size="15" fill="#1f2937" xml:space="preserve">148 s</text>
+<rect x="680" y="442" width="150" height="18" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="840" y="453" font-size="14" fill="#1f2937" xml:space="preserve">100%</text>
+<text x="900" y="454" font-size="15" fill="#1f2937" xml:space="preserve">2.2%</text>
+<text x="1060" y="454" font-size="15" fill="#1f2937" xml:space="preserve">17,773</text>
+<text x="1340" y="454" font-size="15" fill="#1f2937" xml:space="preserve">2.00 ms</text>
+<text x="1520" y="454" font-size="15" fill="#1f2937" xml:space="preserve">6,933</text>
+<text x="40" y="489" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Each row adds one defence to the row above. Seats sold twice and paid bookings without tickets: 0 in every row.</text>
+<rect x="20" y="540" width="860" height="570" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="568" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">2. Seats sold over time (minutes after the sale opens)</text>
+<polyline points="110,980 840,980" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110,600 110,980" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110,980 110,986" fill="none" stroke="#cbd0d8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="110" y="1004.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">0:00</text>
+<polyline points="186.9,980 186.9,986" fill="none" stroke="#cbd0d8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="186.9" y="1004.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">0:10</text>
+<polyline points="243.3,980 243.3,986" fill="none" stroke="#cbd0d8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="243.3" y="1004.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">0:30</text>
+<polyline points="298.5,980 298.5,986" fill="none" stroke="#cbd0d8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="298.5" y="1004.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">1:00</text>
+<polyline points="376.6,980 376.6,986" fill="none" stroke="#cbd0d8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="376.6" y="1004.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">2:00</text>
+<polyline points="531.5,980 531.5,986" fill="none" stroke="#cbd0d8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="531.5" y="1004.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">5:00</text>
+<polyline points="706,980 706,986" fill="none" stroke="#cbd0d8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="706" y="1004.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">10:00</text>
+<polyline points="840,980 840,986" fill="none" stroke="#cbd0d8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="840" y="1004.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">15:00</text>
+<text x="36" y="983" font-size="12" fill="#4b5563" xml:space="preserve">0</text>
+<polyline points="110,980 840,980" fill="none" stroke="#ebeef2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="36" y="793" font-size="12" fill="#4b5563" xml:space="preserve">25k</text>
+<polyline points="110,790 840,790" fill="none" stroke="#ebeef2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="36" y="603" font-size="12" fill="#4b5563" xml:space="preserve">50k</text>
+<polyline points="110,600 840,600" fill="none" stroke="#ebeef2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110,980 186.9,961 243.3,940.1 298.5,841.8 376.6,666 531.5,636.8 706,636.8 840,636.8" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110,980 186.9,945.7 243.3,920.5 298.5,781.8 376.6,634.2 531.5,616 706,616 840,616" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110,980 186.9,979.4 243.3,966 298.5,829.9 376.6,644.6 531.5,618.5 706,618.4 840,618.4" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110,980 186.9,976.3 243.3,971.3 298.5,893.4 376.6,726.2 531.5,628 706,623 840,604.8" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110,980 186.9,975.9 243.3,964.5 298.5,831.5 376.6,653.8 531.5,625.6 706,623.3 840,602.5" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="40,1025 70,1025" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="78" y="1029" font-size="13" fill="#4b5563" xml:space="preserve">free-for-all</text>
+<polyline points="320,1025 350,1025" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="358" y="1029" font-size="13" fill="#4b5563" xml:space="preserve">+ priority shedding</text>
+<polyline points="600,1025 630,1025" fill="none" stroke="#7c3aed" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="638" y="1029" font-size="13" fill="#4b5563" xml:space="preserve">+ per-account limits</text>
+<polyline points="40,1053 70,1053" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="78" y="1057" font-size="13" fill="#4b5563" xml:space="preserve">+ waiting room</text>
+<polyline points="320,1053 350,1053" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="358" y="1057" font-size="13" fill="#4b5563" xml:space="preserve">+ pushed seat deltas</text>
+<text x="120" y="586" font-size="12" fill="#4b5563" xml:space="preserve">square-root time axis</text>
+<rect x="900" y="540" width="880" height="280" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="918" y="568" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. A hot show next to ordinary shows</text>
+<text x="920" y="601" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">placement</text>
+<text x="1240" y="601" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">hot show p99</text>
+<text x="1430" y="601" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">other shows p99</text>
+<text x="1620" y="601" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">node load</text>
+<text x="920" y="635" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">shared node</text>
+<text x="1240" y="635" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">446 ms</text>
+<text x="1430" y="635" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">433 ms</text>
+<text x="1620" y="635" font-size="14" fill="#dc2626" xml:space="preserve">1.23</text>
+<text x="920" y="675" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">own node</text>
+<text x="1240" y="675" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">387 ms</text>
+<text x="1430" y="675" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">0.03 ms</text>
+<text x="1620" y="675" font-size="14" fill="#dc2626" xml:space="preserve">1.20</text>
+<text x="920" y="715" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">own nodes, split in 4 by section</text>
+<text x="1240" y="715" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">0.06 ms</text>
+<text x="1430" y="715" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">0.03 ms</text>
+<text x="1620" y="715" font-size="14" fill="#1f2937" xml:space="preserve">0.30</text>
+<text x="920" y="763" font-size="13" fill="#4b5563" xml:space="preserve">Pinning protects the other shows; only splitting the hot show by section gives it enough nodes. A hold may not cross sections</text>
+<text x="920" y="782" font-size="13" fill="#4b5563" xml:space="preserve">then.</text>
+<rect x="900" y="840" width="880" height="270" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="918" y="868" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">4. Failure runs</text>
+<text x="920" y="899" font-size="14" fill="#1f2937" xml:space="preserve">hold node crash, no replica</text>
+<rect x="1300" y="882" width="255.8" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1427.9" y="899.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">3 holds lost, 1 refunded, 0 sold twice</text>
+<text x="920" y="933" font-size="14" fill="#1f2937" xml:space="preserve">hold node crash, with replica</text>
+<rect x="1300" y="916" width="255.8" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1427.9" y="933.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">0 holds lost, 0 refunded, 0 sold twice</text>
+<text x="920" y="967" font-size="14" fill="#1f2937" xml:space="preserve">database failover, async replica</text>
+<rect x="1300" y="950" width="292.2" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1446.1" y="967.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">3 writes lost, 2 seats with two valid tickets</text>
+<text x="920" y="1001" font-size="14" fill="#1f2937" xml:space="preserve">database failover, sync replica</text>
+<rect x="1300" y="984" width="292.2" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1446.1" y="1001.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">0 writes lost, 0 seats with two valid tickets</text>
+<text x="920" y="1035" font-size="14" fill="#1f2937" xml:space="preserve">payment lost before charging</text>
+<rect x="1300" y="1018" width="223.2" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1411.6" y="1035.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">PAYMENT_FAILED, charged false</text>
+<text x="920" y="1069" font-size="14" fill="#1f2937" xml:space="preserve">charged, first answer lost</text>
+<rect x="1300" y="1052" width="186.8" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1393.4" y="1069.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">CONFIRMED, charged true</text>
+<rect x="20" y="1136" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1166" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1149" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1166" font-size="18" fill="#4b5563" xml:space="preserve">fix or healthy</text>
+<rect x="332" y="1149" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="374" y="1166" font-size="18" fill="#4b5563" xml:space="preserve">slow, unfair or lost</text>
+<rect x="570.4" y="1149" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="612.4" y="1166" font-size="18" fill="#4b5563" xml:space="preserve">hot show</text>
+<rect x="724.1" y="1149" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="766.1" y="1166" font-size="18" fill="#4b5563" xml:space="preserve">flash sale</text>
+<rect x="881.5" y="1149" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="923.5" y="1166" font-size="18" fill="#4b5563" xml:space="preserve">panel 2: one line colour per configuration</text>
+</svg>

@@ -1,0 +1,168 @@
+{
+  "assumptions": {
+    "avg_followers_pushed": 300,
+    "cache_node_gb": 64,
+    "cdn_hit_ratio": 0.95,
+    "celebrity_followers": 30000000,
+    "comments_per_user_day": 0.8,
+    "cores_per_worker_box": 32,
+    "daily_active_users": 50000000,
+    "db_node_tb": 4.0,
+    "db_replicas": 3,
+    "db_writes_per_node": 10000,
+    "dedupe_rate": 0.03,
+    "fanout_writes_per_s_fleet": 60000,
+    "feed_cache_replicas": 2,
+    "feed_entries_per_user": 500,
+    "feed_pages_per_user_day": 36,
+    "feed_reads_per_server": 2000,
+    "images_per_page": 6,
+    "likes_per_user_day": 8,
+    "original_storage_overhead": 1.4,
+    "peak_factor": 2.5,
+    "photo_height": 4032,
+    "photo_width": 3024,
+    "processing_cpu_s": 0.35,
+    "row_bytes_comment": 200,
+    "row_bytes_like": 40,
+    "row_bytes_post": 500,
+    "upload_peak_factor": 3.0,
+    "uploads_per_user_day": 0.2,
+    "variant_storage_overhead": 3.0,
+    "warm_follower_fraction": 0.5,
+    "worker_target_utilisation": 0.7
+  },
+  "at_100x": {
+    "cdn_egress_tbps_peak": 72.9,
+    "db_nodes": 794,
+    "feed_cache_nodes": 1680,
+    "feed_cache_tb": 80.6,
+    "feed_reads_peak_per_s": 5208333,
+    "feed_servers": 2605,
+    "processing_boxes": 543,
+    "storage_tb_per_day": 6661.9
+  },
+  "at_10x": {
+    "cdn_egress_tbps_peak": 7.29,
+    "db_nodes": 80,
+    "feed_cache_nodes": 168,
+    "feed_cache_tb": 8.1,
+    "feed_reads_peak_per_s": 520833,
+    "feed_servers": 261,
+    "processing_boxes": 55,
+    "storage_tb_per_day": 666.2
+  },
+  "numbers": {
+    "cdn_egress_pb_per_day": 3.1,
+    "cdn_egress_tbps_avg": 0.29,
+    "cdn_egress_tbps_peak": 0.73,
+    "celebrity_push_seconds_of_whole_fleet": 250,
+    "comments_per_s": 463,
+    "db_nodes": 8,
+    "db_nodes_for_peak_writes": 4,
+    "db_nodes_for_storage_1y": 8,
+    "db_rows_gb_per_day": 29,
+    "fanout_writes_peak_per_s": 52083,
+    "fanout_writes_per_s": 17361,
+    "feed_cache_bytes_per_user": 8064,
+    "feed_cache_nodes": 17,
+    "feed_cache_tb": 0.8,
+    "feed_reads_peak_per_s": 52083,
+    "feed_reads_per_s": 20833,
+    "feed_servers": 27,
+    "likes_peak_per_s": 11574,
+    "likes_per_s": 4630,
+    "origin_egress_tb_per_day": 157.5,
+    "original_bytes": 3048192,
+    "processing_boxes": 6,
+    "processing_cores": 174,
+    "storage_originals_tb_per_day": 41.4,
+    "storage_pb_per_year": 24.3,
+    "storage_tb_per_day": 66.6,
+    "storage_variants_tb_per_day": 25.2,
+    "uploads_peak_per_s": 347,
+    "uploads_per_s": 116,
+    "variant_bytes": {
+      "feed": 291600,
+      "full": 566232,
+      "thumb": 9000
+    },
+    "variant_dims": {
+      "feed": [
+        1080,
+        1350
+      ],
+      "full": [
+        1536,
+        2048
+      ],
+      "thumb": [
+        150,
+        150
+      ]
+    },
+    "variants_total_bytes": 866832
+  },
+  "rows": [
+    {
+      "rule": "50 M DAU x 36 pages / 86,400 s, x 2.5 peak",
+      "step": "Feed reads",
+      "value": "20,833/s, peak 52,083/s"
+    },
+    {
+      "rule": "x 0.2 photos per user per day, x 3.0 peak",
+      "step": "Uploads",
+      "value": "116/s, peak 347/s"
+    },
+    {
+      "rule": "x 8 per user per day, x 2.5 peak",
+      "step": "Likes",
+      "value": "4,630/s, peak 11,574/s"
+    },
+    {
+      "rule": "3024 x 4032 original at 0.25 B/px; thumb, feed, full variants",
+      "step": "One photo",
+      "value": "3.05 MB + 0.87 MB of variants"
+    },
+    {
+      "rule": "x 97% after dedupe; originals x 1.4 (erasure coded), variants x 3 (replicas)",
+      "step": "Photo storage",
+      "value": "66.6 TB/day, 24.3 PB/year"
+    },
+    {
+      "rule": "500 ids x 16 B + 64 B per user, x 2 replicas, 64 GB nodes at 75%",
+      "step": "Feed cache",
+      "value": "0.8 TB, 17 nodes"
+    },
+    {
+      "rule": "uploads x 300 followers x 50% warm",
+      "step": "Fan-out writes",
+      "value": "17,361/s, peak 52,083/s"
+    },
+    {
+      "rule": "pages x 6 feed images of 292 KB; 95% edge hits",
+      "step": "CDN egress",
+      "value": "3.1 PB/day (0.73 Tbit/s peak), origin 157.5 TB/day"
+    },
+    {
+      "rule": "peak / 2,000 reads/s per server",
+      "step": "Feed servers",
+      "value": "27"
+    },
+    {
+      "rule": "peak uploads x 0.35 CPU s / 70%",
+      "step": "Media workers",
+      "value": "174 cores, 6 boxes of 32"
+    },
+    {
+      "rule": "likes, posts, comments rows; x 3 replicas; 4 TB or 10,000 writes/s per node",
+      "step": "Metadata DB",
+      "value": "29 GB/day, 8 nodes for a year"
+    },
+    {
+      "rule": "30 M followers x 50% warm / 60,000 writes/s",
+      "step": "Celebrity push",
+      "value": "250 s of the whole fan-out fleet per post"
+    }
+  ]
+}

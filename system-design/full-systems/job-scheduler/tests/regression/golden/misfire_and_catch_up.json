@@ -1,0 +1,300 @@
+{
+  "policies": [
+    {
+      "policy": "fire_once_now",
+      "runs_after_recovery": [
+        "11:00:00 (catch-up, started 11:08:00)"
+      ],
+      "missed_times_dropped": 3,
+      "next_fire": "11:45:00",
+      "late_but_not_misfired": "11:30:00 started 11:30:40, 40 s late, a normal run"
+    },
+    {
+      "policy": "fire_all",
+      "runs_after_recovery": [
+        "10:15:00 (catch-up, started 11:08:00)",
+        "10:30:00 (catch-up, started 11:08:00)",
+        "10:45:00 (catch-up, started 11:08:00)",
+        "11:00:00 (catch-up, started 11:08:00)"
+      ],
+      "missed_times_dropped": 0,
+      "next_fire": "11:45:00",
+      "late_but_not_misfired": "11:30:00 started 11:30:40, 40 s late, a normal run"
+    },
+    {
+      "policy": "skip",
+      "runs_after_recovery": null,
+      "missed_times_dropped": 4,
+      "next_fire": "11:45:00",
+      "late_but_not_misfired": "11:30:00 started 11:30:40, 40 s late, a normal run"
+    }
+  ],
+  "policies_setup": "a job every 15 minutes; the only scheduler node is down from 10:07 to 11:08 (it misses 10:15, 10:30, 10:45 and 11:00), then down again from 11:30:00 to 11:30:40; misfire threshold 60 s",
+  "storm": [
+    {
+      "smear": "none",
+      "catch_up_runs": 2960,
+      "peak_queued": 3428,
+      "peak_starts_per_minute": 620,
+      "on_time_lateness_11_00_to_11_20": {
+        "n": 4697,
+        "p50_s": 19.426,
+        "p95_s": 320.395,
+        "p99_s": 381.977,
+        "max_s": 403.554
+      },
+      "catch_up_lateness": {
+        "n": 2960,
+        "p50_s": 1159.279,
+        "p95_s": 3378.314,
+        "p99_s": 3547.089,
+        "max_s": 3602.848
+      },
+      "minutes": [
+        {
+          "minute": "10:58",
+          "starts": 0,
+          "queued": 0
+        },
+        {
+          "minute": "10:59",
+          "starts": 0,
+          "queued": 0
+        },
+        {
+          "minute": "11:00",
+          "starts": 620,
+          "queued": 3428
+        },
+        {
+          "minute": "11:01",
+          "starts": 594,
+          "queued": 3048
+        },
+        {
+          "minute": "11:02",
+          "starts": 609,
+          "queued": 2697
+        },
+        {
+          "minute": "11:03",
+          "starts": 598,
+          "queued": 2321
+        },
+        {
+          "minute": "11:04",
+          "starts": 594,
+          "queued": 1949
+        },
+        {
+          "minute": "11:05",
+          "starts": 605,
+          "queued": 1587
+        },
+        {
+          "minute": "11:06",
+          "starts": 588,
+          "queued": 1210
+        },
+        {
+          "minute": "11:07",
+          "starts": 602,
+          "queued": 850
+        },
+        {
+          "minute": "11:08",
+          "starts": 483,
+          "queued": 483
+        },
+        {
+          "minute": "11:09",
+          "starts": 235,
+          "queued": 235
+        },
+        {
+          "minute": "11:10",
+          "starts": 241,
+          "queued": 241
+        },
+        {
+          "minute": "11:11",
+          "starts": 241,
+          "queued": 241
+        },
+        {
+          "minute": "11:12",
+          "starts": 245,
+          "queued": 245
+        },
+        {
+          "minute": "11:13",
+          "starts": 238,
+          "queued": 238
+        },
+        {
+          "minute": "11:14",
+          "starts": 241,
+          "queued": 241
+        },
+        {
+          "minute": "11:15",
+          "starts": 224,
+          "queued": 224
+        },
+        {
+          "minute": "11:16",
+          "starts": 244,
+          "queued": 244
+        },
+        {
+          "minute": "11:17",
+          "starts": 237,
+          "queued": 237
+        },
+        {
+          "minute": "11:18",
+          "starts": 224,
+          "queued": 224
+        },
+        {
+          "minute": "11:19",
+          "starts": 234,
+          "queued": 234
+        }
+      ]
+    },
+    {
+      "smear": "10m0s",
+      "catch_up_runs": 2960,
+      "peak_queued": 468,
+      "peak_starts_per_minute": 608,
+      "on_time_lateness_11_00_to_11_20": {
+        "n": 4697,
+        "p50_s": 15.668,
+        "p95_s": 52.68,
+        "p99_s": 81.789,
+        "max_s": 102.927
+      },
+      "catch_up_lateness": {
+        "n": 2960,
+        "p50_s": 1289.689,
+        "p95_s": 3676.025,
+        "p99_s": 3948.189,
+        "max_s": 4139.038
+      },
+      "minutes": [
+        {
+          "minute": "10:58",
+          "starts": 0,
+          "queued": 0
+        },
+        {
+          "minute": "10:59",
+          "starts": 0,
+          "queued": 0
+        },
+        {
+          "minute": "11:00",
+          "starts": 606,
+          "queued": 468
+        },
+        {
+          "minute": "11:01",
+          "starts": 608,
+          "queued": 362
+        },
+        {
+          "minute": "11:02",
+          "starts": 595,
+          "queued": 288
+        },
+        {
+          "minute": "11:03",
+          "starts": 538,
+          "queued": 262
+        },
+        {
+          "minute": "11:04",
+          "starts": 524,
+          "queued": 226
+        },
+        {
+          "minute": "11:05",
+          "starts": 542,
+          "queued": 232
+        },
+        {
+          "minute": "11:06",
+          "starts": 527,
+          "queued": 228
+        },
+        {
+          "minute": "11:07",
+          "starts": 512,
+          "queued": 228
+        },
+        {
+          "minute": "11:08",
+          "starts": 533,
+          "queued": 235
+        },
+        {
+          "minute": "11:09",
+          "starts": 542,
+          "queued": 235
+        },
+        {
+          "minute": "11:10",
+          "starts": 242,
+          "queued": 241
+        },
+        {
+          "minute": "11:11",
+          "starts": 241,
+          "queued": 241
+        },
+        {
+          "minute": "11:12",
+          "starts": 245,
+          "queued": 245
+        },
+        {
+          "minute": "11:13",
+          "starts": 238,
+          "queued": 238
+        },
+        {
+          "minute": "11:14",
+          "starts": 241,
+          "queued": 241
+        },
+        {
+          "minute": "11:15",
+          "starts": 224,
+          "queued": 224
+        },
+        {
+          "minute": "11:16",
+          "starts": 244,
+          "queued": 244
+        },
+        {
+          "minute": "11:17",
+          "starts": 237,
+          "queued": 237
+        },
+        {
+          "minute": "11:18",
+          "starts": 224,
+          "queued": 224
+        },
+        {
+          "minute": "11:19",
+          "starts": 234,
+          "queued": 234
+        }
+      ]
+    }
+  ],
+  "storm_setup": "3,000 jobs (2,000 hourly, 1,000 every 5 minutes), 10 tenants, 2 scheduler nodes, 20 workers, runs of 1 to 3 s (capacity about 600 runs a minute, normal load about 230); every scheduler down from 10:00 to 11:00; misfire policy fire_once_now"
+}

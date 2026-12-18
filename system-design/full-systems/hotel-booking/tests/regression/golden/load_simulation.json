@@ -1,0 +1,776 @@
+{
+  "failures": {
+    "duplicate_requests": [
+      {
+        "busiest_shard": 0.217,
+        "cache_stale_entries_after_settle": 0,
+        "config": {
+          "duplicate_rate": 0.1,
+          "duration_s": 30.0,
+          "event_jitter_s": 0.0,
+          "event_lag_s": 2.0,
+          "gateway_idempotent": true,
+          "payment_timeout_rate": 0.02,
+          "peak_rate": 120.0,
+          "read_repair": false,
+          "search": "cache",
+          "shards": 4,
+          "spread_hot": false,
+          "status_query": true,
+          "use_idempotency": true,
+          "versioned_cache": true
+        },
+        "counts": {
+          "cancels": 84,
+          "confirmed": 571,
+          "declined": 0,
+          "duplicates_sent": 57,
+          "errors": 0,
+          "in_progress": 0,
+          "modified": 60,
+          "modifies": 60,
+          "modify_sold_out": 0,
+          "no_results": 0,
+          "pages": 277,
+          "payment_unavailable": 0,
+          "replays": 57,
+          "requests": 3229,
+          "reservations": 614,
+          "searches": 2137,
+          "shed": 0,
+          "sold_out": 43,
+          "sold_out_stale_cache": 10,
+          "sold_out_while_thinking": 33
+        },
+        "double_bookings": 0,
+        "double_charges": 0,
+        "drift": 0,
+        "error_rate": 0.0,
+        "errors": 0,
+        "latency_ms": {
+          "p50": 0.7,
+          "p95": 214.7,
+          "p99": 253.6
+        },
+        "name": "10% sent twice, idempotency keys",
+        "over_allowance": 0,
+        "requests": 3229,
+        "reservation_latency_ms": {
+          "p50": 167.3,
+          "p95": 253.5,
+          "p99": 1126.0
+        },
+        "search_p99_ms": 0.9,
+        "shard_utilisation_at_peak": [
+          0.217,
+          0.021,
+          0.024,
+          0.063
+        ],
+        "throughput_per_s": 107.6
+      },
+      {
+        "busiest_shard": 0.236,
+        "cache_stale_entries_after_settle": 0,
+        "config": {
+          "duplicate_rate": 0.1,
+          "duration_s": 30.0,
+          "event_jitter_s": 0.0,
+          "event_lag_s": 2.0,
+          "gateway_idempotent": true,
+          "payment_timeout_rate": 0.02,
+          "peak_rate": 120.0,
+          "read_repair": false,
+          "search": "cache",
+          "shards": 4,
+          "spread_hot": false,
+          "status_query": true,
+          "use_idempotency": false,
+          "versioned_cache": true
+        },
+        "counts": {
+          "cancels": 84,
+          "confirmed": 597,
+          "declined": 0,
+          "duplicates_sent": 57,
+          "errors": 0,
+          "in_progress": 0,
+          "modified": 57,
+          "modifies": 60,
+          "modify_sold_out": 3,
+          "no_results": 0,
+          "pages": 277,
+          "payment_unavailable": 0,
+          "replays": 0,
+          "requests": 3229,
+          "reservations": 671,
+          "searches": 2137,
+          "shed": 0,
+          "sold_out": 74,
+          "sold_out_stale_cache": 22,
+          "sold_out_while_thinking": 52
+        },
+        "double_bookings": 36,
+        "double_charges": 0,
+        "drift": 0,
+        "error_rate": 0.0,
+        "errors": 0,
+        "latency_ms": {
+          "p50": 0.7,
+          "p95": 220.0,
+          "p99": 255.3
+        },
+        "name": "10% sent twice, no idempotency keys",
+        "over_allowance": 0,
+        "requests": 3229,
+        "reservation_latency_ms": {
+          "p50": 170.2,
+          "p95": 255.2,
+          "p99": 1145.8
+        },
+        "search_p99_ms": 0.9,
+        "shard_utilisation_at_peak": [
+          0.236,
+          0.021,
+          0.025,
+          0.064
+        ],
+        "throughput_per_s": 107.6
+      }
+    ],
+    "payment_timeouts": [
+      {
+        "busiest_shard": 0.215,
+        "cache_stale_entries_after_settle": 0,
+        "config": {
+          "duplicate_rate": 0.03,
+          "duration_s": 30.0,
+          "event_jitter_s": 0.0,
+          "event_lag_s": 2.0,
+          "gateway_idempotent": true,
+          "payment_timeout_rate": 0.1,
+          "peak_rate": 120.0,
+          "read_repair": false,
+          "search": "cache",
+          "shards": 4,
+          "spread_hot": false,
+          "status_query": true,
+          "use_idempotency": true,
+          "versioned_cache": true
+        },
+        "counts": {
+          "cancels": 84,
+          "confirmed": 567,
+          "declined": 0,
+          "duplicates_sent": 15,
+          "errors": 0,
+          "in_progress": 0,
+          "modified": 57,
+          "modifies": 60,
+          "modify_sold_out": 3,
+          "no_results": 0,
+          "pages": 277,
+          "payment_unavailable": 0,
+          "replays": 15,
+          "requests": 3187,
+          "reservations": 614,
+          "searches": 2137,
+          "shed": 0,
+          "sold_out": 47,
+          "sold_out_stale_cache": 16,
+          "sold_out_while_thinking": 31
+        },
+        "double_bookings": 0,
+        "double_charges": 0,
+        "drift": 0,
+        "error_rate": 0.0,
+        "errors": 0,
+        "latency_ms": {
+          "p50": 0.7,
+          "p95": 223.6,
+          "p99": 1046.5
+        },
+        "name": "10% timeouts, status query + keyed retry",
+        "over_allowance": 0,
+        "requests": 3187,
+        "reservation_latency_ms": {
+          "p50": 174.0,
+          "p95": 1046.5,
+          "p99": 1258.9
+        },
+        "search_p99_ms": 0.9,
+        "shard_utilisation_at_peak": [
+          0.215,
+          0.02,
+          0.025,
+          0.065
+        ],
+        "throughput_per_s": 106.2
+      },
+      {
+        "busiest_shard": 0.218,
+        "cache_stale_entries_after_settle": 0,
+        "config": {
+          "duplicate_rate": 0.03,
+          "duration_s": 30.0,
+          "event_jitter_s": 0.0,
+          "event_lag_s": 2.0,
+          "gateway_idempotent": false,
+          "payment_timeout_rate": 0.1,
+          "peak_rate": 120.0,
+          "read_repair": false,
+          "search": "cache",
+          "shards": 4,
+          "spread_hot": false,
+          "status_query": false,
+          "use_idempotency": true,
+          "versioned_cache": true
+        },
+        "counts": {
+          "cancels": 84,
+          "confirmed": 568,
+          "declined": 0,
+          "duplicates_sent": 15,
+          "errors": 0,
+          "in_progress": 0,
+          "modified": 60,
+          "modifies": 60,
+          "modify_sold_out": 0,
+          "no_results": 0,
+          "pages": 277,
+          "payment_unavailable": 0,
+          "replays": 15,
+          "requests": 3187,
+          "reservations": 614,
+          "searches": 2137,
+          "shed": 0,
+          "sold_out": 46,
+          "sold_out_stale_cache": 17,
+          "sold_out_while_thinking": 29
+        },
+        "double_bookings": 0,
+        "double_charges": 20,
+        "drift": 0,
+        "error_rate": 0.0,
+        "errors": 0,
+        "latency_ms": {
+          "p50": 0.7,
+          "p95": 225.6,
+          "p99": 1193.4
+        },
+        "name": "10% timeouts, blind retry, gateway without keys",
+        "over_allowance": 0,
+        "requests": 3187,
+        "reservation_latency_ms": {
+          "p50": 175.3,
+          "p95": 1193.4,
+          "p99": 1277.0
+        },
+        "search_p99_ms": 0.9,
+        "shard_utilisation_at_peak": [
+          0.218,
+          0.018,
+          0.025,
+          0.064
+        ],
+        "throughput_per_s": 106.2
+      }
+    ],
+    "reordered_events": [
+      {
+        "busiest_shard": 0.215,
+        "cache_stale_entries_after_settle": 0,
+        "config": {
+          "duplicate_rate": 0.03,
+          "duration_s": 30.0,
+          "event_jitter_s": 3.0,
+          "event_lag_s": 2.0,
+          "gateway_idempotent": true,
+          "payment_timeout_rate": 0.02,
+          "peak_rate": 120.0,
+          "read_repair": false,
+          "search": "cache",
+          "shards": 4,
+          "spread_hot": false,
+          "status_query": true,
+          "use_idempotency": true,
+          "versioned_cache": true
+        },
+        "counts": {
+          "cancels": 84,
+          "confirmed": 570,
+          "declined": 0,
+          "duplicates_sent": 15,
+          "errors": 0,
+          "in_progress": 0,
+          "modified": 59,
+          "modifies": 60,
+          "modify_sold_out": 1,
+          "no_results": 0,
+          "pages": 277,
+          "payment_unavailable": 0,
+          "replays": 15,
+          "requests": 3187,
+          "reservations": 614,
+          "searches": 2137,
+          "shed": 0,
+          "sold_out": 44,
+          "sold_out_stale_cache": 18,
+          "sold_out_while_thinking": 26
+        },
+        "double_bookings": 0,
+        "double_charges": 0,
+        "drift": 0,
+        "error_rate": 0.0,
+        "errors": 0,
+        "latency_ms": {
+          "p50": 0.7,
+          "p95": 214.7,
+          "p99": 253.7
+        },
+        "name": "events reordered (jitter 3 s), versioned cache",
+        "over_allowance": 0,
+        "requests": 3187,
+        "reservation_latency_ms": {
+          "p50": 170.7,
+          "p95": 253.7,
+          "p99": 1195.5
+        },
+        "search_p99_ms": 0.9,
+        "shard_utilisation_at_peak": [
+          0.215,
+          0.02,
+          0.026,
+          0.063
+        ],
+        "throughput_per_s": 106.2
+      },
+      {
+        "busiest_shard": 0.218,
+        "cache_stale_entries_after_settle": 7,
+        "config": {
+          "duplicate_rate": 0.03,
+          "duration_s": 30.0,
+          "event_jitter_s": 3.0,
+          "event_lag_s": 2.0,
+          "gateway_idempotent": true,
+          "payment_timeout_rate": 0.02,
+          "peak_rate": 120.0,
+          "read_repair": false,
+          "search": "cache",
+          "shards": 4,
+          "spread_hot": false,
+          "status_query": true,
+          "use_idempotency": true,
+          "versioned_cache": false
+        },
+        "counts": {
+          "cancels": 84,
+          "confirmed": 551,
+          "declined": 0,
+          "duplicates_sent": 15,
+          "errors": 0,
+          "in_progress": 0,
+          "modified": 59,
+          "modifies": 60,
+          "modify_sold_out": 1,
+          "no_results": 0,
+          "pages": 277,
+          "payment_unavailable": 0,
+          "replays": 15,
+          "requests": 3187,
+          "reservations": 614,
+          "searches": 2137,
+          "shed": 0,
+          "sold_out": 63,
+          "sold_out_stale_cache": 36,
+          "sold_out_while_thinking": 27
+        },
+        "double_bookings": 0,
+        "double_charges": 0,
+        "drift": 0,
+        "error_rate": 0.0,
+        "errors": 0,
+        "latency_ms": {
+          "p50": 0.7,
+          "p95": 214.0,
+          "p99": 254.0
+        },
+        "name": "events reordered (jitter 3 s), no version check",
+        "over_allowance": 0,
+        "requests": 3187,
+        "reservation_latency_ms": {
+          "p50": 169.4,
+          "p95": 254.0,
+          "p99": 1109.9
+        },
+        "search_p99_ms": 0.9,
+        "shard_utilisation_at_peak": [
+          0.218,
+          0.018,
+          0.024,
+          0.063
+        ],
+        "throughput_per_s": 106.2
+      }
+    ]
+  },
+  "partitioning": {
+    "add_shard": {
+      "hotels_moved": 16,
+      "rows_moved": 208,
+      "shards": 5,
+      "slots_moved": 12
+    },
+    "hotels_per_shard_4": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "hotels_per_shard_5": [
+      21,
+      21,
+      21,
+      21,
+      16
+    ],
+    "hotels_per_shard_pinned": [
+      19,
+      22,
+      22,
+      21,
+      16
+    ],
+    "inventory_rows_after": 1000,
+    "inventory_rows_before": 1000,
+    "pins": [
+      {
+        "hotel_id": "lis-001",
+        "rows_moved": 0,
+        "shard": 0
+      },
+      {
+        "hotel_id": "lis-003",
+        "rows_moved": 13,
+        "shard": 1
+      },
+      {
+        "hotel_id": "lis-008",
+        "rows_moved": 13,
+        "shard": 2
+      }
+    ],
+    "slots": 64,
+    "stadium_hotels": [
+      "lis-001",
+      "lis-003",
+      "lis-008"
+    ],
+    "stadium_shards_4": [
+      0,
+      0,
+      0
+    ]
+  },
+  "runs": [
+    {
+      "busiest_shard": 0.999,
+      "cache_stale_entries_after_settle": null,
+      "config": {
+        "duplicate_rate": 0.03,
+        "duration_s": 60.0,
+        "event_jitter_s": 0.0,
+        "event_lag_s": 2.0,
+        "gateway_idempotent": true,
+        "payment_timeout_rate": 0.02,
+        "peak_rate": 160.0,
+        "read_repair": false,
+        "search": "db",
+        "shards": 1,
+        "spread_hot": false,
+        "status_query": true,
+        "use_idempotency": true,
+        "versioned_cache": true
+      },
+      "counts": {
+        "cancels": 248,
+        "confirmed": 1221,
+        "declined": 0,
+        "duplicates_sent": 45,
+        "errors": 19,
+        "in_progress": 5,
+        "modified": 120,
+        "modifies": 130,
+        "modify_sold_out": 10,
+        "no_results": 0,
+        "pages": 686,
+        "payment_unavailable": 0,
+        "replays": 45,
+        "requests": 8216,
+        "reservations": 1603,
+        "searches": 5503,
+        "shed": 19,
+        "sold_out": 375,
+        "sold_out_stale_cache": 0,
+        "sold_out_while_thinking": 375
+      },
+      "double_bookings": 0,
+      "double_charges": 0,
+      "drift": 0,
+      "error_rate": 0.0023,
+      "errors": 19,
+      "latency_ms": {
+        "p50": 961.8,
+        "p95": 2619.9,
+        "p99": 3804.2
+      },
+      "name": "1 shard, search on the inventory DB",
+      "over_allowance": 0,
+      "requests": 8216,
+      "reservation_latency_ms": {
+        "p50": 1346.7,
+        "p95": 3802.7,
+        "p99": 3963.9
+      },
+      "search_p99_ms": 1992.8,
+      "shard_utilisation_at_peak": [
+        0.999
+      ],
+      "throughput_per_s": 136.9
+    },
+    {
+      "busiest_shard": 0.552,
+      "cache_stale_entries_after_settle": null,
+      "config": {
+        "duplicate_rate": 0.03,
+        "duration_s": 60.0,
+        "event_jitter_s": 0.0,
+        "event_lag_s": 2.0,
+        "gateway_idempotent": true,
+        "payment_timeout_rate": 0.02,
+        "peak_rate": 160.0,
+        "read_repair": false,
+        "search": "db",
+        "shards": 4,
+        "spread_hot": false,
+        "status_query": true,
+        "use_idempotency": true,
+        "versioned_cache": true
+      },
+      "counts": {
+        "cancels": 249,
+        "confirmed": 1309,
+        "declined": 0,
+        "duplicates_sent": 45,
+        "errors": 0,
+        "in_progress": 0,
+        "modified": 116,
+        "modifies": 130,
+        "modify_sold_out": 14,
+        "no_results": 0,
+        "pages": 686,
+        "payment_unavailable": 0,
+        "replays": 45,
+        "requests": 8216,
+        "reservations": 1603,
+        "searches": 5503,
+        "shed": 0,
+        "sold_out": 294,
+        "sold_out_stale_cache": 0,
+        "sold_out_while_thinking": 294
+      },
+      "double_bookings": 0,
+      "double_charges": 0,
+      "drift": 0,
+      "error_rate": 0.0,
+      "errors": 0,
+      "latency_ms": {
+        "p50": 3.9,
+        "p95": 210.9,
+        "p99": 255.4
+      },
+      "name": "4 shards, search on the inventory DB",
+      "over_allowance": 0,
+      "requests": 8216,
+      "reservation_latency_ms": {
+        "p50": 155.1,
+        "p95": 255.4,
+        "p99": 1139.7
+      },
+      "search_p99_ms": 15.9,
+      "shard_utilisation_at_peak": [
+        0.552,
+        0.3,
+        0.298,
+        0.358
+      ],
+      "throughput_per_s": 136.9
+    },
+    {
+      "busiest_shard": 0.283,
+      "cache_stale_entries_after_settle": 0,
+      "config": {
+        "duplicate_rate": 0.03,
+        "duration_s": 60.0,
+        "event_jitter_s": 0.0,
+        "event_lag_s": 2.0,
+        "gateway_idempotent": true,
+        "payment_timeout_rate": 0.02,
+        "peak_rate": 160.0,
+        "read_repair": false,
+        "search": "cache",
+        "shards": 4,
+        "spread_hot": false,
+        "status_query": true,
+        "use_idempotency": true,
+        "versioned_cache": true
+      },
+      "counts": {
+        "cancels": 249,
+        "confirmed": 1212,
+        "declined": 0,
+        "duplicates_sent": 45,
+        "errors": 0,
+        "in_progress": 0,
+        "modified": 121,
+        "modifies": 130,
+        "modify_sold_out": 9,
+        "no_results": 0,
+        "pages": 686,
+        "payment_unavailable": 0,
+        "replays": 45,
+        "requests": 8216,
+        "reservations": 1603,
+        "searches": 5503,
+        "shed": 0,
+        "sold_out": 391,
+        "sold_out_stale_cache": 193,
+        "sold_out_while_thinking": 198
+      },
+      "double_bookings": 0,
+      "double_charges": 0,
+      "drift": 0,
+      "error_rate": 0.0,
+      "errors": 0,
+      "latency_ms": {
+        "p50": 0.7,
+        "p95": 204.2,
+        "p99": 253.7
+      },
+      "name": "4 shards, availability cache (2 s lag)",
+      "over_allowance": 0,
+      "requests": 8216,
+      "reservation_latency_ms": {
+        "p50": 146.3,
+        "p95": 253.7,
+        "p99": 1118.2
+      },
+      "search_p99_ms": 0.9,
+      "shard_utilisation_at_peak": [
+        0.283,
+        0.033,
+        0.033,
+        0.08
+      ],
+      "throughput_per_s": 136.9
+    },
+    {
+      "busiest_shard": 0.165,
+      "cache_stale_entries_after_settle": 0,
+      "config": {
+        "duplicate_rate": 0.03,
+        "duration_s": 60.0,
+        "event_jitter_s": 0.0,
+        "event_lag_s": 2.0,
+        "gateway_idempotent": true,
+        "payment_timeout_rate": 0.02,
+        "peak_rate": 160.0,
+        "read_repair": true,
+        "search": "cache",
+        "shards": 4,
+        "spread_hot": true,
+        "status_query": true,
+        "use_idempotency": true,
+        "versioned_cache": true
+      },
+      "counts": {
+        "cancels": 249,
+        "confirmed": 1314,
+        "declined": 0,
+        "duplicates_sent": 45,
+        "errors": 0,
+        "in_progress": 0,
+        "modified": 120,
+        "modifies": 130,
+        "modify_sold_out": 10,
+        "no_results": 0,
+        "pages": 686,
+        "payment_unavailable": 0,
+        "replays": 45,
+        "requests": 8216,
+        "reservations": 1603,
+        "searches": 5503,
+        "shed": 0,
+        "sold_out": 289,
+        "sold_out_stale_cache": 58,
+        "sold_out_while_thinking": 231
+      },
+      "double_bookings": 0,
+      "double_charges": 0,
+      "drift": 0,
+      "error_rate": 0.0,
+      "errors": 0,
+      "latency_ms": {
+        "p50": 0.7,
+        "p95": 208.6,
+        "p99": 253.4
+      },
+      "name": "4 shards, cache + read repair + hot hotels spread",
+      "over_allowance": 0,
+      "requests": 8216,
+      "reservation_latency_ms": {
+        "p50": 155.2,
+        "p95": 253.4,
+        "p99": 1101.8
+      },
+      "search_p99_ms": 0.9,
+      "shard_utilisation_at_peak": [
+        0.147,
+        0.031,
+        0.165,
+        0.092
+      ],
+      "throughput_per_s": 136.9
+    }
+  ],
+  "setup": {
+    "base_rate": 40.0,
+    "city": "lisbon",
+    "deadline_s": 2.0,
+    "duplicate_rate": 0.03,
+    "duration_s": 60.0,
+    "hotels": 100,
+    "mix": {
+      "book": 0.24,
+      "cancel": 0.04,
+      "modify": 0.02,
+      "page": 0.1,
+      "search": 0.6
+    },
+    "nights": [
+      "2027-04-30",
+      "2027-05-01",
+      "2027-05-02"
+    ],
+    "payment_timeout_rate": 0.02,
+    "peak_rate": 160.0,
+    "row_ms": 0.01,
+    "stadium_hotels": [
+      "lis-001",
+      "lis-003",
+      "lis-008"
+    ],
+    "stmt_ms": 1.0
+  }
+}

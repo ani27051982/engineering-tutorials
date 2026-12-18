@@ -1,0 +1,222 @@
+{
+  "results": [
+    {
+      "trace": {
+        "name": "2 users, same office",
+        "clients": 2,
+        "keystrokes_per_client": 400,
+        "mean_gap_ms": 180,
+        "min_latency_ms": 2,
+        "max_latency_ms": 5,
+        "initial_chars": 1000,
+        "seed": 1
+      },
+      "keystrokes": 800,
+      "ot_converged": true,
+      "ot_ops_sent": 703,
+      "ot_keystrokes_per_op": 1,
+      "ot_server_transforms": 30,
+      "ot_client_transforms": 31,
+      "ot_ack_round_trip": {
+        "p50_ms": 8,
+        "p95_ms": 10,
+        "p99_ms": 10
+      },
+      "ot_visible_to_everyone": {
+        "p50_ms": 9,
+        "p95_ms": 9,
+        "p99_ms": 14.5
+      },
+      "ot_upload_bytes_per_keystroke": 53.49,
+      "ot_final_chars": 1496,
+      "ot_document_bytes": 1496,
+      "crdt_converged": true,
+      "crdt_ops_sent": 704,
+      "crdt_integrate_steps": 3200,
+      "crdt_visible_to_everyone": {
+        "p50_ms": 9,
+        "p95_ms": 9,
+        "p99_ms": 9
+      },
+      "crdt_upload_bytes_per_keystroke": 92.36,
+      "crdt_final_chars": 1496,
+      "crdt_footprint": {
+        "visible_chars": 1496,
+        "tombstones": 104,
+        "naive_bytes": 12547,
+        "run_bytes": 5050,
+        "runs": 446,
+        "text_bytes": 1496
+      },
+      "crdt_tombstone_pct": 6.5,
+      "crdt_naive_bytes_per_char": 8.39,
+      "crdt_run_bytes_per_char": 3.38,
+      "crdt_memory_bytes": 179200,
+      "crdt_after_gc": {
+        "visible_chars": 1496,
+        "tombstones": 0,
+        "naive_bytes": 11719,
+        "run_bytes": 4262,
+        "runs": 347,
+        "text_bytes": 1496
+      },
+      "crdt_memory_bytes_after_gc": 167552
+    },
+    {
+      "trace": {
+        "name": "10 users, one region",
+        "clients": 10,
+        "keystrokes_per_client": 200,
+        "mean_gap_ms": 180,
+        "min_latency_ms": 10,
+        "max_latency_ms": 60,
+        "initial_chars": 1000,
+        "seed": 2
+      },
+      "keystrokes": 2000,
+      "ot_converged": true,
+      "ot_ops_sent": 1765,
+      "ot_keystrokes_per_op": 1.04,
+      "ot_server_transforms": 3705,
+      "ot_client_transforms": 4241,
+      "ot_ack_round_trip": {
+        "p50_ms": 40,
+        "p95_ms": 112,
+        "p99_ms": 112
+      },
+      "ot_visible_to_everyone": {
+        "p50_ms": 77,
+        "p95_ms": 141.1,
+        "p99_ms": 183.9
+      },
+      "ot_upload_bytes_per_keystroke": 52.06,
+      "ot_final_chars": 2225,
+      "ot_document_bytes": 2225,
+      "crdt_converged": true,
+      "crdt_ops_sent": 1835,
+      "crdt_integrate_steps": 25301,
+      "crdt_visible_to_everyone": {
+        "p50_ms": 76,
+        "p95_ms": 97,
+        "p99_ms": 97
+      },
+      "crdt_upload_bytes_per_keystroke": 91.89,
+      "crdt_final_chars": 2225,
+      "crdt_footprint": {
+        "visible_chars": 2225,
+        "tombstones": 305,
+        "naive_bytes": 20007,
+        "run_bytes": 12541,
+        "runs": 1290,
+        "text_bytes": 2225
+      },
+      "crdt_tombstone_pct": 12.06,
+      "crdt_naive_bytes_per_char": 8.99,
+      "crdt_run_bytes_per_char": 5.64,
+      "crdt_memory_bytes": 283360,
+      "crdt_after_gc": {
+        "visible_chars": 2225,
+        "tombstones": 0,
+        "naive_bytes": 17568,
+        "run_bytes": 10190,
+        "runs": 996,
+        "text_bytes": 2225
+      },
+      "crdt_memory_bytes_after_gc": 249200
+    },
+    {
+      "trace": {
+        "name": "50 users, worldwide",
+        "clients": 50,
+        "keystrokes_per_client": 100,
+        "mean_gap_ms": 180,
+        "min_latency_ms": 20,
+        "max_latency_ms": 200,
+        "initial_chars": 1000,
+        "seed": 3
+      },
+      "keystrokes": 5000,
+      "ot_converged": true,
+      "ot_ops_sent": 3079,
+      "ot_keystrokes_per_op": 1.47,
+      "ot_server_transforms": 105642,
+      "ot_client_transforms": 150523,
+      "ot_ack_round_trip": {
+        "p50_ms": 212,
+        "p95_ms": 372,
+        "p99_ms": 386
+      },
+      "ot_visible_to_everyone": {
+        "p50_ms": 385.3,
+        "p95_ms": 657.8,
+        "p99_ms": 727.9
+      },
+      "ot_upload_bytes_per_keystroke": 37.81,
+      "ot_final_chars": 3975,
+      "ot_document_bytes": 3975,
+      "crdt_converged": true,
+      "crdt_ops_sent": 4518,
+      "crdt_integrate_steps": 237357,
+      "crdt_visible_to_everyone": {
+        "p50_ms": 319,
+        "p95_ms": 383,
+        "p99_ms": 386
+      },
+      "crdt_upload_bytes_per_keystroke": 92.88,
+      "crdt_final_chars": 3974,
+      "crdt_footprint": {
+        "visible_chars": 3974,
+        "tombstones": 772,
+        "naive_bytes": 37880,
+        "run_bytes": 27711,
+        "runs": 2954,
+        "text_bytes": 3974
+      },
+      "crdt_tombstone_pct": 16.27,
+      "crdt_naive_bytes_per_char": 9.53,
+      "crdt_run_bytes_per_char": 6.97,
+      "crdt_memory_bytes": 531552,
+      "crdt_after_gc": {
+        "visible_chars": 3974,
+        "tombstones": 0,
+        "naive_bytes": 31720,
+        "run_bytes": 21815,
+        "runs": 2215,
+        "text_bytes": 3974
+      },
+      "crdt_memory_bytes_after_gc": 445088
+    }
+  ],
+  "traces": [
+    {
+      "name": "2 users, same office",
+      "clients": 2,
+      "keystrokes_per_client": 400,
+      "mean_gap_ms": 180,
+      "min_latency_ms": 2,
+      "max_latency_ms": 5,
+      "initial_chars": 1000,
+      "seed": 1
+    },
+    {
+      "name": "10 users, one region",
+      "clients": 10,
+      "keystrokes_per_client": 200,
+      "mean_gap_ms": 180,
+      "min_latency_ms": 10,
+      "max_latency_ms": 60,
+      "initial_chars": 1000,
+      "seed": 2
+    },
+    {
+      "name": "50 users, worldwide",
+      "clients": 50,
+      "keystrokes_per_client": 100,
+      "mean_gap_ms": 180,
+      "min_latency_ms": 20,
+      "max_latency_ms": 200,
+      "initial_chars": 1000,
+      "seed": 3
+    }
+  ]
+}

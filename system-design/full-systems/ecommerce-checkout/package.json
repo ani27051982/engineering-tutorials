@@ -1,0 +1,23 @@
+{
+  "name": "tutorials-system-design-full-systems-ecommerce-checkout",
+  "version": "1.0.0",
+  "description": "Design an e-commerce cart and checkout: guest and user carts with merge rules, re-validated prices, tax, a promotions engine with stacking rules and per-user limits, inventory holds with a TTL across warehouses with split shipments, payment authorization and capture with a fallback processor, an orchestrated saga with an outbox, compensations and idempotency keys on every step, a flash sale of 10,000 units to 200,000 shoppers (bucketed hot SKU, waiting room), graceful degradation, partitioning and read-your-writes (Node.js, zero dependencies).",
+  "type": "module",
+  "private": true,
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "golden": "node scripts/generate-golden.js",
+    "load-test": "node scripts/load-test.js",
+    "scenarios": "node scripts/run-scenarios.js",
+    "test:unit": "node --test \"tests/unit/*.test.js\"",
+    "test:integration": "node --test \"tests/integration/*.test.js\"",
+    "test:regression": "node --test \"tests/regression/*.test.js\"",
+    "test": "node --test \"tests/unit/*.test.js\" \"tests/integration/*.test.js\" \"tests/regression/*.test.js\""
+  },
+  "author": "Animesh Kumar Dubey",
+  "license": "MIT"
+}

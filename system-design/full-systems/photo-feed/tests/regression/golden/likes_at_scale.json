@@ -1,0 +1,75 @@
+{
+  "after_aggregation": {
+    "cached": 1200,
+    "display": "1.2K"
+  },
+  "aggregation": {
+    "posts": 1,
+    "rows_read": 16
+  },
+  "before_aggregation": {
+    "cached": 0,
+    "exact": 1200,
+    "fan0_sees": 1,
+    "star_sees": 0
+  },
+  "display": {
+    "1000": "1K",
+    "1234": "1.2K",
+    "12345": "12K",
+    "1234567": "1.2M",
+    "1999": "1.9K",
+    "2000000000": "2B",
+    "999": "999",
+    "999999": "999K"
+  },
+  "double_like": {
+    "count": 1200,
+    "result": "unchanged"
+  },
+  "drift": {
+    "counter_after": 10,
+    "counter_before": 7,
+    "repaired": 1,
+    "rows": 10
+  },
+  "hot_post": {
+    "hot_threshold_per_s": 50,
+    "likes": 1200,
+    "row_values": [
+      124,
+      66,
+      79,
+      67,
+      84,
+      61,
+      68,
+      67,
+      83,
+      73,
+      57,
+      70,
+      83,
+      68,
+      70,
+      80
+    ],
+    "rows_after_split": 16,
+    "split_at": {
+      "after_ms": 104,
+      "like_number": 51
+    }
+  },
+  "reordered_like_unlike": {
+    "last_arrival_wins": {
+      "count": 1,
+      "liked": true,
+      "user_intent": "unliked"
+    },
+    "versioned": {
+      "count": 0,
+      "liked": false,
+      "user_intent": "unliked"
+    }
+  }
+}

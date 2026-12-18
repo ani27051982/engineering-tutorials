@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1530" viewBox="0 0 1800 1530" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Food delivery: how an order moves, and how riders are matched">
+<title>Food delivery: how an order moves, and how riders are matched</title>
+<rect x="0" y="0" width="1800" height="1530" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Food delivery: how an order moves, and how riders are matched</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Worked examples of the lesson code on a virtual clock; every number is read from full-systems/food-delivery/tests/regression/golden/.</text>
+<rect x="20" y="140" width="1760" height="360" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. The order state machine and the saga around it (order.go, engine.go)</text>
+<rect x="60" y="200" width="102.7" height="40" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="111.3" y="226.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">placed</text>
+<rect x="232.7" y="200" width="129.4" height="40" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="297.4" y="226.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">accepted</text>
+<rect x="432.1" y="200" width="137.3" height="40" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="500.7" y="226.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">preparing</text>
+<rect x="639.4" y="200" width="93.1" height="40" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="685.9" y="226.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ready</text>
+<rect x="802.5" y="200" width="138.6" height="40" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="871.8" y="226.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">picked_up</text>
+<rect x="1011.1" y="200" width="132.7" height="40" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1077.4" y="226.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">delivered</text>
+<polyline points="162.7,220 222.7,220" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="232.7,220 218.1,226.5 218.1,213.5" fill="#646e7d"/>
+<polyline points="362.1,220 422.1,220" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="432.1,220 417.5,226.5 417.5,213.5" fill="#646e7d"/>
+<polyline points="569.4,220 629.4,220" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="639.4,220 624.8,226.5 624.8,213.5" fill="#646e7d"/>
+<polyline points="732.5,220 792.5,220" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="802.5,220 787.9,226.5 787.9,213.5" fill="#646e7d"/>
+<polyline points="941.1,220 1001.1,220" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1011.1,220 996.5,226.5 996.5,213.5" fill="#646e7d"/>
+<rect x="560" y="330" width="133.3" height="40" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="626.6" y="356.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">cancelled</text>
+<rect x="900" y="330" width="129.7" height="40" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="964.8" y="356.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">refunded</text>
+<polyline points="111.3,240 111.3,300 626.6,300 626.6,320" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="626.6,330 620.1,315.4 633.2,315.4" fill="#646e7d"/>
+<polyline points="297.4,240 297.4,300 626.6,300 626.6,320" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="626.6,330 620.1,315.4 633.2,315.4" fill="#646e7d"/>
+<polyline points="500.7,240 500.7,300 626.6,300 626.6,320" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="626.6,330 620.1,315.4 633.2,315.4" fill="#646e7d"/>
+<polyline points="685.9,240 685.9,300 626.6,300 626.6,320" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="626.6,330 620.1,315.4 633.2,315.4" fill="#646e7d"/>
+<polyline points="871.8,240 871.8,300 626.6,300 626.6,320" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="626.6,330 620.1,315.4 633.2,315.4" fill="#646e7d"/>
+<polyline points="693.3,350 890,350" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="900,350 885.4,356.5 885.4,343.5" fill="#646e7d"/>
+<text x="60" y="415" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">pay</text>
+<text x="200" y="415" font-size="16" fill="#4b5563" xml:space="preserve">charge with key order:charge; timeouts retry with backoff (1 s .. 30 s), the same key, at most 6 tries</text>
+<text x="60" y="439" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">restaurant</text>
+<text x="200" y="439" font-size="16" fill="#4b5563" xml:space="preserve">accept within 3 min of payment, else auto-reject; reject at any time before pickup</text>
+<text x="60" y="463" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">rider</text>
+<text x="200" y="463" font-size="16" fill="#4b5563" xml:space="preserve">assigned just in time (12 min before ready); silent 90 s before pickup: reassign</text>
+<text x="60" y="487" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">compensate</text>
+<text x="200" y="487" font-size="16" fill="#4b5563" xml:space="preserve">release stock and coupon at once; refund by key (refund of a charge that never landed is a no-op)</text>
+<text x="1150" y="333" font-size="16" fill="#4b5563" xml:space="preserve">Cancelled is terminal when no money moved (declined, cancelled before</text>
+<text x="1150" y="355" font-size="16" fill="#4b5563" xml:space="preserve">paying). Every other cancel is followed by a refund, so an order always</text>
+<text x="1150" y="377" font-size="16" fill="#4b5563" xml:space="preserve">ends delivered, refunded or cancelled with nothing charged.</text>
+<rect x="20" y="520" width="1040" height="540" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="548" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">2. Five orders through the saga (order_saga.json)</text>
+<rect x="40" y="556" width="99.6" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="89.8" y="573.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">A  delivered</text>
+<text x="220" y="573" font-size="14" fill="#4b5563" xml:space="preserve">happy path (WELCOME50, one limited thali)</text>
+<rect x="40" y="588" width="97.6" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="88.8" y="605.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">B  refunded</text>
+<text x="220" y="605" font-size="14" fill="#4b5563" xml:space="preserve">restaurant rejects after payment (DINNER20)</text>
+<rect x="40" y="620" width="101.4" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="90.7" y="637.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">C  cancelled</text>
+<text x="220" y="637" font-size="14" fill="#4b5563" xml:space="preserve">payment declined (two limited thalis)</text>
+<rect x="40" y="652" width="100.8" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="90.4" y="669.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">D  delivered</text>
+<text x="220" y="669" font-size="14" fill="#4b5563" xml:space="preserve">gateway times out after charging</text>
+<rect x="40" y="684" width="100.5" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="90.2" y="701.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">E  cancelled</text>
+<text x="220" y="701" font-size="14" fill="#4b5563" xml:space="preserve">customer cancels before paying</text>
+<text x="40" y="737" font-size="14" fill="#1f2937" xml:space="preserve">t+0m00s A placed: total 65190 paise, payment pending, promised in 20.78 min</text>
+<text x="40" y="757" font-size="14" fill="#1f2937" xml:space="preserve">t+0m00s E cancelled by the customer before any charge: payment none</text>
+<text x="40" y="777" font-size="14" fill="#1f2937" xml:space="preserve">t+0m10s A after the first payment round: state placed, payment captured, attempts 1</text>
+<text x="40" y="797" font-size="14" fill="#1f2937" xml:space="preserve">t+0m10s B after the first payment round: state placed, payment captured, attempts 1</text>
+<text x="40" y="817" font-size="14" fill="#1f2937" xml:space="preserve">t+0m10s C after the first payment round: state cancelled, payment failed, attempts 1</text>
+<text x="40" y="837" font-size="14" fill="#1f2937" xml:space="preserve">t+0m10s D after the first payment round: state placed, payment pending, attempts 1</text>
+<text x="40" y="857" font-size="14" fill="#1f2937" xml:space="preserve">t+0m20s D retried with the same key: payment captured, attempts 2, charges at the gateway 1</text>
+<text x="40" y="877" font-size="14" fill="#1f2937" xml:space="preserve">t+0m20s B rejected by the restaurant after payment</text>
+<text x="40" y="897" font-size="14" fill="#1f2937" xml:space="preserve">t+0m30s B refund settled: state refunded, payment refunded</text>
+<text x="40" y="917" font-size="14" fill="#1f2937" xml:space="preserve">t+0m30s A and D accepted (planned with the kitchen's learned time): expected ready at t+15m30s</text>
+<text x="40" y="937" font-size="14" fill="#1f2937" xml:space="preserve">t+3m40s A dispatched to blr-d2, 11 min before the food is ready (D batched with A: true)</text>
+<text x="40" y="957" font-size="14" fill="#1f2937" xml:space="preserve">t+15m30s A and D ready</text>
+<text x="40" y="977" font-size="14" fill="#1f2937" xml:space="preserve">t+15m40s rider blr-d2 picked up 2 order(s)</text>
+<text x="40" y="997" font-size="14" fill="#1f2937" xml:space="preserve">t+18m00s A and D delivered: A took 18.0 min (promised 20.8)</text>
+<text x="40" y="1026" font-size="15" fill="#4b5563" xml:space="preserve">Gateway: 3 charges, 1,598.00 captured, 565.90 refunded, 0 orders charged twice. Captured minus refunded equals the delivered</text>
+<text x="40" y="1047" font-size="15" fill="#4b5563" xml:space="preserve">orders: true.</text>
+<rect x="1080" y="520" width="700" height="540" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1098" y="548" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">3. Matching riders (dispatch_batching.json)</text>
+<text x="1100" y="570" font-size="15" fill="#4b5563" xml:space="preserve">Cost in minutes = travel + idle (rider waits) + 2 x food waiting. Red outline: greedy</text>
+<text x="1100" y="591" font-size="15" fill="#4b5563" xml:space="preserve">(each job takes its nearest rider in turn). Green fill: minimum total cost.</text>
+<text x="1285" y="647.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">J1</text>
+<text x="1455" y="647.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">J2</text>
+<text x="1625" y="647.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">J3</text>
+<text x="1110" y="697" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">R1</text>
+<rect x="1204" y="664" width="162" height="56" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="3"/>
+<text x="1285" y="689.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4.00</text>
+<text x="1285" y="710.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">t 2.4  i 1.6  f 0.0</text>
+<rect x="1374" y="664" width="162" height="56" rx="8" fill="#ecfdf5" stroke="#cbd0d8" stroke-width="1.5"/>
+<text x="1455" y="689.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">7.72</text>
+<text x="1455" y="710.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">t 4.6  i 0.0  f 1.6</text>
+<rect x="1544" y="664" width="162" height="56" rx="8" fill="#ffffff" stroke="#cbd0d8" stroke-width="1.5"/>
+<text x="1625" y="689.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">15.19</text>
+<text x="1625" y="710.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">t 11.1  i 0.0  f 2.1</text>
+<text x="1110" y="761" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">R2</text>
+<rect x="1204" y="728" width="162" height="56" rx="8" fill="#ecfdf5" stroke="#cbd0d8" stroke-width="1.5"/>
+<text x="1285" y="753.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4.24</text>
+<text x="1285" y="774.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">t 4.1  i 0.0  f 0.1</text>
+<rect x="1374" y="728" width="162" height="56" rx="8" fill="#ffffff" stroke="#cbd0d8" stroke-width="1.5"/>
+<text x="1455" y="753.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">27.01</text>
+<text x="1455" y="774.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">t 11.0  i 0.0  f 8.0</text>
+<rect x="1544" y="728" width="162" height="56" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="3"/>
+<text x="1625" y="753.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">9.00</text>
+<text x="1625" y="774.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">t 6.2  i 2.8  f 0.0</text>
+<text x="1110" y="825" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">R3</text>
+<rect x="1204" y="792" width="162" height="56" rx="8" fill="#ffffff" stroke="#cbd0d8" stroke-width="1.5"/>
+<text x="1285" y="817.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">9.58</text>
+<text x="1285" y="838.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">t 5.9  i 0.0  f 1.9</text>
+<rect x="1374" y="792" width="162" height="56" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="3"/>
+<text x="1455" y="817.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">24.76</text>
+<text x="1455" y="838.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">t 10.2  i 0.0  f 7.2</text>
+<rect x="1544" y="792" width="162" height="56" rx="8" fill="#ecfdf5" stroke="#cbd0d8" stroke-width="1.5"/>
+<text x="1625" y="817.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">9.00</text>
+<text x="1625" y="838.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">t 6.0  i 3.0  f 0.0</text>
+<text x="1100" y="887" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">greedy total 37.76</text>
+<text x="1400" y="887" font-size="16" fill="#059669" font-weight="bold" xml:space="preserve">batched total 20.96</text>
+<text x="1100" y="920" font-size="15" fill="#4b5563" xml:space="preserve">Stacking another pool: o10+o11 ready t+7m00s, o12 ready t+6m00s. Two orders</text>
+<text x="1100" y="941" font-size="15" fill="#4b5563" xml:space="preserve">share a rider only if the pickups are within 0.5 km, the drops within 2 km, they are</text>
+<text x="1100" y="962" font-size="15" fill="#4b5563" xml:space="preserve">ready within 5 min of each other and the first drop is delayed by at most 8 min.</text>
+<rect x="20" y="1080" width="1040" height="350" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="1108" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">4. Races: check-then-act against one atomic step (consistency_races.json)</text>
+<text x="40" y="1152" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">coupon, limit 3, 5 checkouts</text>
+<rect x="340" y="1124" width="300" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="648" y="1138.5" font-size="14" fill="#4b5563" xml:space="preserve">check then write: 5</text>
+<rect x="340" y="1150" width="180" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="528" y="1164.5" font-size="14" fill="#4b5563" xml:space="preserve">atomic / same key: 3 (allowed 3)</text>
+<text x="40" y="1222" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">last portion, 2 buyers</text>
+<rect x="340" y="1194" width="120" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="468" y="1208.5" font-size="14" fill="#4b5563" xml:space="preserve">check then write: 2</text>
+<rect x="340" y="1220" width="60" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="408" y="1234.5" font-size="14" fill="#4b5563" xml:space="preserve">atomic / same key: 1 (allowed 1)</text>
+<text x="40" y="1292" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">payment retry after a timeout</text>
+<rect x="340" y="1264" width="120" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="468" y="1278.5" font-size="14" fill="#4b5563" xml:space="preserve">check then write: 2</text>
+<rect x="340" y="1290" width="60" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="408" y="1304.5" font-size="14" fill="#4b5563" xml:space="preserve">atomic / same key: 1 (allowed 1)</text>
+<text x="40" y="1352" font-size="15" fill="#4b5563" xml:space="preserve">500 goroutines redeem a coupon limited to 100: 100 succeed, counter 100, active redemption records 100. A cart that asks for 2</text>
+<text x="40" y="1373" font-size="15" fill="#4b5563" xml:space="preserve">portions when 1 is left takes nothing (sold out).</text>
+<rect x="1080" y="1080" width="700" height="350" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1098" y="1108" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">5. Learning Wok Express's kitchen (eta_and_tracking.json)</text>
+<polyline points="1150,1360 1520,1360" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1150,1360 1520,1360" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1142" y="1364.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">0 m</text>
+<polyline points="1150,1290 1520,1290" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1142" y="1294.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">10 m</text>
+<polyline points="1150,1220 1520,1220" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1142" y="1224.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">20 m</text>
+<polyline points="1150,1150 1520,1150" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1142" y="1154.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">30 m</text>
+<rect x="1156" y="1178" width="17.1" height="182" rx="2" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+<rect x="1175.1" y="1234" width="17.1" height="126" rx="2" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+<text x="1156" y="1378" font-size="12" fill="#4b5563" xml:space="preserve">#1</text>
+<rect x="1202.2" y="1192" width="17.1" height="168" rx="2" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+<rect x="1221.4" y="1217.2" width="17.1" height="142.8" rx="2" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+<text x="1202.2" y="1378" font-size="12" fill="#4b5563" xml:space="preserve">#2</text>
+<rect x="1248.5" y="1171" width="17.1" height="189" rx="2" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+<rect x="1267.6" y="1209.6" width="17.1" height="150.4" rx="2" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+<text x="1248.5" y="1378" font-size="12" fill="#4b5563" xml:space="preserve">#3</text>
+<rect x="1294.8" y="1185" width="17.1" height="175" rx="2" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+<rect x="1313.9" y="1198" width="17.1" height="162" rx="2" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+<text x="1294.8" y="1378" font-size="12" fill="#4b5563" xml:space="preserve">#4</text>
+<rect x="1341" y="1178" width="17.1" height="182" rx="2" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+<rect x="1360.1" y="1194.1" width="17.1" height="165.9" rx="2" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+<text x="1341" y="1378" font-size="12" fill="#4b5563" xml:space="preserve">#5</text>
+<rect x="1387.2" y="1192" width="17.1" height="168" rx="2" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+<rect x="1406.4" y="1189.3" width="17.1" height="170.7" rx="2" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+<text x="1387.2" y="1378" font-size="12" fill="#4b5563" xml:space="preserve">#6</text>
+<rect x="1433.5" y="1185" width="17.1" height="175" rx="2" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+<rect x="1452.6" y="1190.1" width="17.1" height="169.9" rx="2" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+<text x="1433.5" y="1378" font-size="12" fill="#4b5563" xml:space="preserve">#7</text>
+<rect x="1479.8" y="1178" width="17.1" height="182" rx="2" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+<rect x="1498.9" y="1188.6" width="17.1" height="171.4" rx="2" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+<text x="1479.8" y="1378" font-size="12" fill="#4b5563" xml:space="preserve">#8</text>
+<text x="1540" y="1153" font-size="14" fill="#4b5563" xml:space="preserve">Amber: real prep. Teal:</text>
+<text x="1540" y="1173" font-size="14" fill="#4b5563" xml:space="preserve">estimate before the order.</text>
+<text x="1540" y="1193" font-size="14" fill="#4b5563" xml:space="preserve">Declared 18 min, learned 24.9.</text>
+<text x="1540" y="1263" font-size="14" fill="#4b5563" xml:space="preserve">Promise 31.3 -&gt; 38.2 min;</text>
+<text x="1540" y="1283" font-size="14" fill="#4b5563" xml:space="preserve">within 5 min: 0% -&gt; 100%.</text>
+<rect x="20" y="1466" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1496" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1479" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1496" font-size="18" fill="#4b5563" xml:space="preserve">order path</text>
+<rect x="307.1" y="1479" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="349.1" y="1496" font-size="18" fill="#4b5563" xml:space="preserve">delivered / correct</text>
+<rect x="543.4" y="1479" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="585.4" y="1496" font-size="18" fill="#4b5563" xml:space="preserve">cancelled / bug</text>
+<rect x="753" y="1479" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="795" y="1496" font-size="18" fill="#4b5563" xml:space="preserve">refund / real value</text>
+<rect x="990.2" y="1479" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1032.2" y="1496" font-size="18" fill="#4b5563" xml:space="preserve">dispatch / estimate</text>
+<polyline points="1235.5,1490 1271.5,1490" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1281.5,1490 1266.9,1496.5 1266.9,1483.5" fill="#646e7d"/>
+<text x="1293.5" y="1496" font-size="18" fill="#4b5563" xml:space="preserve">transition</text>
+<polyline points="1409.2,1490 1445.2,1490" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1455.2,1490 1440.6,1496.5 1440.6,1483.5" fill="#646e7d"/>
+<text x="1467.2" y="1496" font-size="18" fill="#4b5563" xml:space="preserve">compensation</text>
+</svg>

@@ -1,0 +1,151 @@
+{
+  "dst_days": [
+    {
+      "zone": "America/New_York",
+      "date": "2026-03-08",
+      "change": "spring forward 02:00 -\u003e 03:00",
+      "hours_in_day": 23,
+      "hourly_job_runs": 23,
+      "job_0230": "03:00 EDT",
+      "job_0130": "01:30 EST",
+      "every_15_min_runs": 92
+    },
+    {
+      "zone": "America/New_York",
+      "date": "2026-11-01",
+      "change": "fall back 02:00 -\u003e 01:00",
+      "hours_in_day": 25,
+      "hourly_job_runs": 25,
+      "job_0230": "02:30 EST",
+      "job_0130": "01:30 EDT",
+      "every_15_min_runs": 100
+    },
+    {
+      "zone": "Europe/London",
+      "date": "2026-03-29",
+      "change": "spring forward 01:00 -\u003e 02:00",
+      "hours_in_day": 23,
+      "hourly_job_runs": 23,
+      "job_0230": "02:30 BST",
+      "job_0130": "02:00 BST",
+      "every_15_min_runs": 92
+    },
+    {
+      "zone": "Europe/London",
+      "date": "2026-10-25",
+      "change": "fall back 02:00 -\u003e 01:00",
+      "hours_in_day": 25,
+      "hourly_job_runs": 25,
+      "job_0230": "02:30 GMT",
+      "job_0130": "01:30 BST",
+      "every_15_min_runs": 100
+    }
+  ],
+  "expressions": [
+    {
+      "expr": "*/15 9-17 * * MON-FRI",
+      "zone": "UTC",
+      "after_utc": "2026-01-02T16:50:00Z",
+      "next": [
+        "2026-01-02 17:00 UTC (17:00Z)",
+        "2026-01-02 17:15 UTC (17:15Z)",
+        "2026-01-02 17:30 UTC (17:30Z)"
+      ],
+      "note": "ranges, steps and weekday names; Friday 17:30 is the last of the week"
+    },
+    {
+      "expr": "0 0 13 * FRI",
+      "zone": "UTC",
+      "after_utc": "2026-02-01T00:00:00Z",
+      "next": [
+        "2026-02-06 00:00 UTC (00:00Z)",
+        "2026-02-13 00:00 UTC (00:00Z)",
+        "2026-02-20 00:00 UTC (00:00Z)"
+      ],
+      "note": "both day fields set: the 13th OR a Friday (Vixie cron rule)"
+    },
+    {
+      "expr": "0 0 29 2 *",
+      "zone": "UTC",
+      "after_utc": "2026-01-01T00:00:00Z",
+      "next": [
+        "2028-02-29 00:00 UTC (00:00Z)",
+        "2032-02-29 00:00 UTC (00:00Z)",
+        "2036-02-29 00:00 UTC (00:00Z)"
+      ],
+      "note": "a leap-day job waits two years"
+    },
+    {
+      "expr": "0 9 * * *",
+      "zone": "Asia/Kolkata",
+      "after_utc": "2026-03-07T00:00:00Z",
+      "next": [
+        "2026-03-07 09:00 IST (03:30Z)",
+        "2026-03-08 09:00 IST (03:30Z)",
+        "2026-03-09 09:00 IST (03:30Z)"
+      ],
+      "note": "a zone without daylight saving: always 03:30 UTC"
+    },
+    {
+      "expr": "30 2 * * *",
+      "zone": "America/New_York",
+      "after_utc": "2026-03-06T12:00:00Z",
+      "next": [
+        "2026-03-07 02:30 EST (07:30Z)",
+        "2026-03-08 03:00 EDT (07:00Z)",
+        "2026-03-09 02:30 EDT (06:30Z)"
+      ],
+      "note": "spring forward: 02:30 does not exist on 03-08, the run moves to 03:00, the end of the gap"
+    },
+    {
+      "expr": "30 2 * * *",
+      "zone": "America/New_York",
+      "after_utc": "2026-10-31T00:00:00Z",
+      "next": [
+        "2026-10-31 02:30 EDT (06:30Z)",
+        "2026-11-01 02:30 EST (07:30Z)",
+        "2026-11-02 02:30 EST (07:30Z)"
+      ],
+      "note": "fall back: 02:30 happens once (after the clock went back), one run"
+    },
+    {
+      "expr": "30 1 * * *",
+      "zone": "America/New_York",
+      "after_utc": "2026-10-31T00:00:00Z",
+      "next": [
+        "2026-10-31 01:30 EDT (05:30Z)",
+        "2026-11-01 01:30 EDT (05:30Z)",
+        "2026-11-02 01:30 EST (06:30Z)"
+      ],
+      "note": "fall back: 01:30 happens twice, a fixed-time job runs at the first"
+    },
+    {
+      "expr": "0 * * * *",
+      "zone": "America/New_York",
+      "after_utc": "2026-11-01T04:30:00Z",
+      "next": [
+        "2026-11-01 01:00 EDT (05:00Z)",
+        "2026-11-01 01:00 EST (06:00Z)",
+        "2026-11-01 02:00 EST (07:00Z)"
+      ],
+      "note": "fall back: an interval job runs at both 01:00s, every real hour"
+    },
+    {
+      "expr": "30 1 * * *",
+      "zone": "Europe/London",
+      "after_utc": "2026-03-28T00:00:00Z",
+      "next": [
+        "2026-03-28 01:30 GMT (01:30Z)",
+        "2026-03-29 02:00 BST (01:00Z)",
+        "2026-03-30 01:30 BST (00:30Z)"
+      ],
+      "note": "London springs forward at 01:00: 01:30 runs at 02:00 BST"
+    }
+  ],
+  "rejected": [
+    "cron \"60 * * * *\": minute value 60 out of range 0-59",
+    "cron \"* * * * 8\": day-of-week value 8 out of range 0-7",
+    "cron \"*/0 * * * *\": bad step in minute field \"*/0\"",
+    "cron \"0 0 30 2 *\": the cron expression never fires"
+  ]
+}

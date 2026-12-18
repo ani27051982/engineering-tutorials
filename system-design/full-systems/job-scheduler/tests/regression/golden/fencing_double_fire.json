@@ -1,0 +1,56 @@
+{
+  "setup": "2 scheduler nodes, 8 partitions, lease TTL 10 s renewed every 3.3 s; one job fires every minute; the node owning its partition reads the 10:00:00 fire and then pauses for 30 s (a GC pause, a frozen VM)",
+  "variants": [
+    {
+      "variant": "bug: no fencing, no unique run key, no execution record",
+      "zombie": "sched-1",
+      "partition": 6,
+      "runs_for_10_00": 2,
+      "effects_for_10_00": 2,
+      "zombie_commit": "accepted: a second run for 10:00:00",
+      "timeline": [
+        "09:59:50 sched-1 holds partition 6 with token 1",
+        "10:00:00 sched-1 reads job job-000001 due at 10:00:00 (token 1), then a 30 s stop-the-world pause starts",
+        "10:00:08 the lease of sched-1 (token 1) expires; sched-1 is still paused",
+        "10:00:10 sched-2 holds partition 6 with token 2",
+        "10:00:10 sched-2 fires 10:00:00 as run-0000001 with token 2",
+        "10:00:30 sched-1 wakes up and commits its plan with its old token: accepted: a second run for 10:00:00",
+        "10:00:30 sched-1 fires 10:00:00 as run-0000002 with token 1",
+        "10:00:34 sched-1 holds partition 6 with token 3"
+      ]
+    },
+    {
+      "variant": "no fencing, no unique run key (execution record only)",
+      "zombie": "sched-1",
+      "partition": 6,
+      "runs_for_10_00": 2,
+      "effects_for_10_00": 1,
+      "zombie_commit": "accepted: a second run for 10:00:00"
+    },
+    {
+      "variant": "unique run key only (no fencing)",
+      "zombie": "sched-1",
+      "partition": 6,
+      "runs_for_10_00": 1,
+      "effects_for_10_00": 1,
+      "zombie_commit": "duplicate suppressed by the unique run key"
+    },
+    {
+      "variant": "fix: fencing token (all three rules on)",
+      "zombie": "sched-1",
+      "partition": 6,
+      "runs_for_10_00": 1,
+      "effects_for_10_00": 1,
+      "zombie_commit": "rejected: fenced (stale token)",
+      "timeline": [
+        "09:59:50 sched-1 holds partition 6 with token 1",
+        "10:00:00 sched-1 reads job job-000001 due at 10:00:00 (token 1), then a 30 s stop-the-world pause starts",
+        "10:00:08 the lease of sched-1 (token 1) expires; sched-1 is still paused",
+        "10:00:10 sched-2 holds partition 6 with token 2",
+        "10:00:10 sched-2 fires 10:00:00 as run-0000001 with token 2",
+        "10:00:30 sched-1 wakes up and commits its plan with its old token: rejected: fenced (stale token)",
+        "10:00:34 sched-1 holds partition 6 with token 3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "prekeys": {
+    "oneTimeBefore": 20,
+    "oneTimeAfterFirstContact": 19,
+    "bobWasOffline": true
+  },
+  "serverView": {
+    "entryFields": [
+      "conversationId",
+      "expiredBefore",
+      "from",
+      "fromDevice",
+      "id",
+      "meta",
+      "own",
+      "prev",
+      "seq",
+      "serverTs",
+      "shared",
+      "type"
+    ],
+    "bodyFields": [
+      "c",
+      "h",
+      "x"
+    ],
+    "x3dhHeaderFields": [
+      "ek",
+      "ik",
+      "opkId",
+      "spkId"
+    ],
+    "ciphertextBytes": [
+      317,
+      329,
+      317
+    ],
+    "plaintextFoundOnServer": 0
+  },
+  "bobDelivered": [
+    {
+      "seq": 1,
+      "text": "Happy New Year, Bob!"
+    },
+    {
+      "seq": 2,
+      "text": "Are you coming to the party?"
+    },
+    {
+      "seq": 3,
+      "text": "Bring the sparklers"
+    }
+  ],
+  "forwardSecrecy": {
+    "pastMessage": "cannot decrypt",
+    "sameChainBeforeReply": "read: One more thing before you reply",
+    "afterOneTurn": "read: Great, the address is on the invite",
+    "afterTwoTurns": "cannot decrypt",
+    "dhStepsBob": 3,
+    "dhStepsAlice": 2
+  },
+  "safetyNumber": {
+    "alice": "41533 52238 66269 16689 03254 29846 48370 61206 86376 50107 69647 79188",
+    "bob": "41533 52238 66269 16689 03254 29846 48370 61206 86376 50107 69647 79188",
+    "equal": true,
+    "afterReinstall": "14404 56295 35088 29878 65681 57454 41533 52238 66269 16689 03254 29846",
+    "changed": true,
+    "warnings": [
+      "safety-number-changed"
+    ],
+    "sendToVerifiedContactBlocked": "safety number with bob changed; verify it before sending",
+    "afterReVerify": {
+      "seq": 9,
+      "attempts": 1
+    },
+    "newPhoneGot": [
+      "Did you get my last message?"
+    ]
+  },
+  "ghostDevice": {
+    "injected": "bob.0badc0de",
+    "result": "server asks for bob.0badc0de, which is not on bob's signed device list"
+  },
+  "prekeyExhaustion": {
+    "uploaded": 3,
+    "bundlesRequested": 5,
+    "servedWithoutOneTimeKey": 2,
+    "firstMessageStillDecrypts": [
+      "hi carol"
+    ]
+  }
+}

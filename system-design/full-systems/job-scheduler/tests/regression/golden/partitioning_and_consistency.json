@@ -1,0 +1,59 @@
+{
+  "midnight_due_by_job_id": {
+    "max": 679,
+    "max_over_mean": 1.086,
+    "mean": 625.2
+  },
+  "modulo": {
+    "moved_when_sched_2_leaves": 48,
+    "moved_when_sched_5_joins": 48,
+    "partitions_per_node_4": [
+      16,
+      16,
+      16,
+      16
+    ]
+  },
+  "partitions": 64,
+  "pause_race_with_version_check": {
+    "paused_before_commit": true,
+    "rejected_stale_job": 1,
+    "runs_created_after_pause": 0
+  },
+  "pause_race_without_version_check": {
+    "paused_before_commit": true,
+    "rejected_stale_job": 0,
+    "runs_created_after_pause": 1
+  },
+  "rendezvous": {
+    "moved_when_sched_2_leaves": 16,
+    "moved_when_sched_5_joins": 14,
+    "partitions_per_node_4": [
+      11,
+      16,
+      21,
+      16
+    ],
+    "partitions_sched_2_had": 16
+  },
+  "skew_by_job_id": {
+    "max": 1637,
+    "max_over_mean": 1.048,
+    "mean": 1562.5
+  },
+  "skew_by_tenant": {
+    "max": 26346,
+    "max_over_mean": 16.861,
+    "mean": 1562.5
+  },
+  "stale_replica_with_version_check": {
+    "paused_before_commit": true,
+    "rejected_stale_job": 1,
+    "runs_created_after_pause": 0
+  },
+  "stale_replica_without_version_check": {
+    "paused_before_commit": true,
+    "rejected_stale_job": 0,
+    "runs_created_after_pause": 1
+  }
+}

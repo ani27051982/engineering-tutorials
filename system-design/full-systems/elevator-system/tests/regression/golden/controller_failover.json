@@ -1,0 +1,183 @@
+{
+  "cases": [
+    {
+      "case": "no failure",
+      "delivered": 388,
+      "double_assigned_calls": 0,
+      "duplicate_deliveries": 0,
+      "fencing": true,
+      "grants": [
+        {
+          "controller": "ctl-a",
+          "t_s": 0.0,
+          "token": 1
+        }
+      ],
+      "leaderless_s": 0.0,
+      "passengers": 388,
+      "stale_accepted": 0,
+      "stale_commands_sent": 0,
+      "stale_refused": 0,
+      "ttl_s": 3.0,
+      "violations": 0,
+      "wait_max_s": 274.5,
+      "wasted_stops": 4
+    },
+    {
+      "case": "primary crashes at 200 s",
+      "delivered": 388,
+      "double_assigned_calls": 0,
+      "duplicate_deliveries": 0,
+      "fencing": true,
+      "grants": [
+        {
+          "controller": "ctl-a",
+          "t_s": 0.0,
+          "token": 1
+        },
+        {
+          "controller": "ctl-b",
+          "t_s": 202.5,
+          "token": 2
+        }
+      ],
+      "leaderless_s": 2.5,
+      "passengers": 388,
+      "stale_accepted": 0,
+      "stale_commands_sent": 0,
+      "stale_refused": 0,
+      "ttl_s": 3.0,
+      "violations": 0,
+      "wait_max_s": 274.5,
+      "wasted_stops": 4
+    },
+    {
+      "case": "primary pauses 30 s at 200 s, fencing on",
+      "delivered": 388,
+      "double_assigned_calls": 0,
+      "duplicate_deliveries": 0,
+      "fencing": true,
+      "grants": [
+        {
+          "controller": "ctl-a",
+          "t_s": 0.0,
+          "token": 1
+        },
+        {
+          "controller": "ctl-b",
+          "t_s": 202.5,
+          "token": 2
+        }
+      ],
+      "leaderless_s": 2.5,
+      "passengers": 388,
+      "stale_accepted": 0,
+      "stale_commands_sent": 8,
+      "stale_refused": 8,
+      "ttl_s": 3.0,
+      "violations": 0,
+      "wait_max_s": 274.5,
+      "wasted_stops": 4
+    },
+    {
+      "case": "primary pauses 30 s at 200 s, fencing off",
+      "delivered": 388,
+      "double_assigned_calls": 7,
+      "duplicate_deliveries": 0,
+      "fencing": false,
+      "grants": [
+        {
+          "controller": "ctl-a",
+          "t_s": 0.0,
+          "token": 1
+        },
+        {
+          "controller": "ctl-b",
+          "t_s": 202.5,
+          "token": 2
+        }
+      ],
+      "leaderless_s": 2.5,
+      "passengers": 388,
+      "stale_accepted": 8,
+      "stale_commands_sent": 8,
+      "stale_refused": 0,
+      "ttl_s": 3.0,
+      "violations": 0,
+      "wait_max_s": 230.1,
+      "wasted_stops": 7
+    },
+    {
+      "case": "store unreachable 1.5 s, 1.2 s lease",
+      "delivered": 388,
+      "double_assigned_calls": 0,
+      "duplicate_deliveries": 0,
+      "fencing": true,
+      "grants": [
+        {
+          "controller": "ctl-a",
+          "t_s": 0.0,
+          "token": 1
+        },
+        {
+          "controller": "ctl-b",
+          "t_s": 201.5,
+          "token": 2
+        }
+      ],
+      "leaderless_s": 0.3,
+      "passengers": 388,
+      "stale_accepted": 0,
+      "stale_commands_sent": 0,
+      "stale_refused": 0,
+      "ttl_s": 1.2,
+      "violations": 0,
+      "wait_max_s": 274.5,
+      "wasted_stops": 4
+    },
+    {
+      "case": "store unreachable 1.5 s, 3 s lease",
+      "delivered": 388,
+      "double_assigned_calls": 0,
+      "duplicate_deliveries": 0,
+      "fencing": true,
+      "grants": [
+        {
+          "controller": "ctl-a",
+          "t_s": 0.0,
+          "token": 1
+        }
+      ],
+      "leaderless_s": 0.0,
+      "passengers": 388,
+      "stale_accepted": 0,
+      "stale_commands_sent": 0,
+      "stale_refused": 0,
+      "ttl_s": 3.0,
+      "violations": 0,
+      "wait_max_s": 274.5,
+      "wasted_stops": 4
+    }
+  ],
+  "lease_length_vs_crash_takeover": [
+    {
+      "leaderless_s": 0.5,
+      "takeover_at_s": 200.5,
+      "ttl_s": 1.2,
+      "wait_max_s": 274.5
+    },
+    {
+      "leaderless_s": 2.5,
+      "takeover_at_s": 202.5,
+      "ttl_s": 3.0,
+      "wait_max_s": 274.5
+    },
+    {
+      "leaderless_s": 9.5,
+      "takeover_at_s": 209.5,
+      "ttl_s": 10.0,
+      "wait_max_s": 264.7
+    }
+  ],
+  "traffic": "10 minutes of lunchtime traffic, ETD, lease renewed every 1 s"
+}

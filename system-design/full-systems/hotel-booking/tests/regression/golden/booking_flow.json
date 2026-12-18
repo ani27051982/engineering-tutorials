@@ -1,0 +1,225 @@
+{
+  "audit": {
+    "active_reservations": 10,
+    "double_charges": 0,
+    "drift": 0,
+    "idempotency_keys": {
+      "done": 12
+    },
+    "nights": 7,
+    "over_allowance": 0,
+    "reserved_room_nights": 15,
+    "sold_beyond_allowance": 0
+  },
+  "ben": {
+    "charged_cents": 0,
+    "payment_mode": "pay_at_hotel"
+  },
+  "cancellation_policy": [
+    {
+      "cancelled_on": "2027-04-20",
+      "check_in": "2027-05-02",
+      "days_before": 12,
+      "fee_cents": 0,
+      "net_charged_cents": 0,
+      "paid_cents": 16000,
+      "payment": "pay_now",
+      "refund_cents": 16000,
+      "rule": "free",
+      "status": 200
+    },
+    {
+      "cancelled_on": "2027-04-29",
+      "check_in": "2027-05-02",
+      "days_before": 3,
+      "fee_cents": 0,
+      "net_charged_cents": 0,
+      "paid_cents": 16000,
+      "payment": "pay_now",
+      "refund_cents": 16000,
+      "rule": "free",
+      "status": 200
+    },
+    {
+      "cancelled_on": "2027-04-30",
+      "check_in": "2027-05-02",
+      "days_before": 2,
+      "fee_cents": 16000,
+      "net_charged_cents": 16000,
+      "paid_cents": 16000,
+      "payment": "pay_now",
+      "refund_cents": 0,
+      "rule": "one_night",
+      "status": 200
+    },
+    {
+      "cancelled_on": "2027-04-30",
+      "check_in": "2027-05-02",
+      "days_before": 2,
+      "fee_cents": 16000,
+      "net_charged_cents": 16000,
+      "paid_cents": 0,
+      "payment": "pay_at_hotel",
+      "refund_cents": 0,
+      "rule": "one_night",
+      "status": 200
+    },
+    {
+      "cancelled_on": "2027-05-02",
+      "check_in": "2027-05-02",
+      "days_before": 0,
+      "fee_cents": 16000,
+      "net_charged_cents": 16000,
+      "paid_cents": 16000,
+      "payment": "pay_now",
+      "refund_cents": 0,
+      "rule": "one_night",
+      "status": 200
+    },
+    {
+      "cancelled_on": "2027-05-03",
+      "check_in": "2027-05-02",
+      "days_before": -1,
+      "fee_cents": null,
+      "net_charged_cents": 16000,
+      "paid_cents": 16000,
+      "payment": "pay_now",
+      "refund_cents": 0,
+      "rule": "stay_started",
+      "status": 409
+    }
+  ],
+  "hold_expiry": {
+    "late_confirm": 409,
+    "late_confirm_error": "reservation_expired",
+    "sellable_after_sweep": 4,
+    "sellable_before": 4,
+    "swept": 1,
+    "while_held": 3
+  },
+  "modifications": [
+    {
+      "amount_cents": 32000,
+      "booking_after": "2027-05-02 to 2027-05-04, confirmed",
+      "change": "lea: Sun -> Sun and Mon",
+      "net_charged_cents": 32000,
+      "result": "changed",
+      "status": 200
+    },
+    {
+      "amount_cents": 32000,
+      "booking_after": "2027-05-02 to 2027-05-04, confirmed",
+      "change": "lea: move to Mon and Tue (Tuesday full)",
+      "net_charged_cents": 32000,
+      "result": "sold_out",
+      "status": 409
+    },
+    {
+      "amount_cents": null,
+      "booking_after": "none: the old booking is already cancelled",
+      "change": "mia, bug: cancel Fri+Sat, then book Sat+Sun (two operations)",
+      "net_charged_cents": null,
+      "result": "Saturday taken in between, new dates sold out (2027-05-01)",
+      "status": null
+    },
+    {
+      "amount_cents": 36000,
+      "booking_after": "2027-05-01 to 2027-05-03, confirmed",
+      "change": "mia, fix: the same change in one transaction",
+      "net_charged_cents": null,
+      "result": "changed; max then finds Saturday sold out",
+      "status": 200
+    }
+  ],
+  "payment_timeout": {
+    "blind_retry_gateway_without_keys": {
+      "amount_cents": 20000,
+      "charged_cents": 40000,
+      "charges": 2,
+      "double_charges": 1
+    },
+    "status_query_and_same_key": {
+      "attempts": 1,
+      "charged_cents": 40000,
+      "charges": 1,
+      "found_by_status_query": true,
+      "timeouts": 1
+    }
+  },
+  "policy": {
+    "free_until_days_before": 3,
+    "then": "one night"
+  },
+  "steps": [
+    {
+      "amount_cents": 40000,
+      "charged_cents": 40000,
+      "replayed": false,
+      "reservation": "lis-007.R0000001",
+      "result": "confirmed",
+      "sellable_friday_after": 3,
+      "status": 201,
+      "step": "ana: pay now, key k-ana"
+    },
+    {
+      "amount_cents": 40000,
+      "charged_cents": 40000,
+      "replayed": true,
+      "reservation": "lis-007.R0000001",
+      "result": "confirmed",
+      "sellable_friday_after": 3,
+      "status": 201,
+      "step": "ana: same request again (client retry)"
+    },
+    {
+      "amount_cents": null,
+      "charged_cents": null,
+      "replayed": false,
+      "reservation": null,
+      "result": "idempotency_key_reused",
+      "sellable_friday_after": 3,
+      "status": 422,
+      "step": "ana: same key, 2 rooms (another body)"
+    },
+    {
+      "amount_cents": 40000,
+      "charged_cents": 0,
+      "replayed": false,
+      "reservation": "lis-007.R0000002",
+      "result": "confirmed",
+      "sellable_friday_after": 2,
+      "status": 201,
+      "step": "ben: pay at the hotel (card guaranteed)"
+    },
+    {
+      "amount_cents": null,
+      "charged_cents": null,
+      "replayed": false,
+      "reservation": "lis-007.R0000003",
+      "result": "payment_declined",
+      "sellable_friday_after": 2,
+      "status": 402,
+      "step": "cleo: card declined (hold released)"
+    },
+    {
+      "amount_cents": 40000,
+      "charged_cents": 40000,
+      "replayed": false,
+      "reservation": "lis-007.R0000005",
+      "result": "confirmed",
+      "sellable_friday_after": 0,
+      "status": 201,
+      "step": "eva: the last room"
+    },
+    {
+      "amount_cents": null,
+      "charged_cents": null,
+      "replayed": false,
+      "reservation": null,
+      "result": "sold_out",
+      "sellable_friday_after": 0,
+      "status": 409,
+      "step": "fay: the same stay, nothing left"
+    }
+  ]
+}

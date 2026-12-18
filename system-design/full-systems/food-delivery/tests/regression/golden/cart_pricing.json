@@ -1,0 +1,171 @@
+{
+  "cart": "2 x Chicken Dum Biryani, 1 x Raita",
+  "coupon_below_minimum": {
+    "restaurant_id": "blr-r1",
+    "lines": [
+      {
+        "item_id": "i03",
+        "name": "Raita",
+        "qty": 1,
+        "unit_price_paise": 4900,
+        "amount_paise": 4900
+      }
+    ],
+    "subtotal_paise": 4900,
+    "packaging_paise": 500,
+    "food_tax_paise": 270,
+    "distance_km": 0.58,
+    "surge": 1,
+    "delivery_fee_paise": 2500,
+    "delivery_tax_paise": 450,
+    "coupon": "WELCOME50",
+    "coupon_error": "order total is below the coupon minimum",
+    "discount_paise": 0,
+    "total_paise": 8620
+  },
+  "delivery_fee_table": [
+    {
+      "fee_at_surge_1_5": 3750,
+      "fee_paise": 2500,
+      "km": 1
+    },
+    {
+      "fee_at_surge_1_5": 3750,
+      "fee_paise": 2500,
+      "km": 3
+    },
+    {
+      "fee_at_surge_1_5": 4950,
+      "fee_paise": 3300,
+      "km": 3.1
+    },
+    {
+      "fee_at_surge_1_5": 6150,
+      "fee_paise": 4100,
+      "km": 4.6
+    },
+    {
+      "fee_at_surge_1_5": 8550,
+      "fee_paise": 5700,
+      "km": 6.9
+    }
+  ],
+  "far_with_surge": {
+    "restaurant_id": "blr-r1",
+    "lines": [
+      {
+        "item_id": "i01",
+        "name": "Chicken Dum Biryani",
+        "qty": 2,
+        "unit_price_paise": 32900,
+        "amount_paise": 65800
+      },
+      {
+        "item_id": "i03",
+        "name": "Raita",
+        "qty": 1,
+        "unit_price_paise": 4900,
+        "amount_paise": 4900
+      }
+    ],
+    "subtotal_paise": 70700,
+    "packaging_paise": 1500,
+    "food_tax_paise": 3610,
+    "distance_km": 4.62,
+    "surge": 1.2,
+    "delivery_fee_paise": 4920,
+    "delivery_tax_paise": 886,
+    "discount_paise": 0,
+    "total_paise": 81616
+  },
+  "near_no_surge": {
+    "restaurant_id": "blr-r1",
+    "lines": [
+      {
+        "item_id": "i01",
+        "name": "Chicken Dum Biryani",
+        "qty": 2,
+        "unit_price_paise": 32900,
+        "amount_paise": 65800
+      },
+      {
+        "item_id": "i03",
+        "name": "Raita",
+        "qty": 1,
+        "unit_price_paise": 4900,
+        "amount_paise": 4900
+      }
+    ],
+    "subtotal_paise": 70700,
+    "packaging_paise": 1500,
+    "food_tax_paise": 3610,
+    "distance_km": 0.58,
+    "surge": 1,
+    "delivery_fee_paise": 2500,
+    "delivery_tax_paise": 450,
+    "discount_paise": 0,
+    "total_paise": 78760
+  },
+  "restaurant": "Spice Route Biryani",
+  "surge_table": [
+    {
+      "free_riders_nearby": 10,
+      "orders_waiting_nearby": 8,
+      "surge": 1
+    },
+    {
+      "free_riders_nearby": 10,
+      "orders_waiting_nearby": 12,
+      "surge": 1.1
+    },
+    {
+      "free_riders_nearby": 10,
+      "orders_waiting_nearby": 15,
+      "surge": 1.1
+    },
+    {
+      "free_riders_nearby": 10,
+      "orders_waiting_nearby": 20,
+      "surge": 1.3
+    },
+    {
+      "free_riders_nearby": 10,
+      "orders_waiting_nearby": 30,
+      "surge": 1.5
+    },
+    {
+      "free_riders_nearby": 10,
+      "orders_waiting_nearby": 60,
+      "surge": 2
+    }
+  ],
+  "with_welcome50": {
+    "restaurant_id": "blr-r1",
+    "lines": [
+      {
+        "item_id": "i01",
+        "name": "Chicken Dum Biryani",
+        "qty": 2,
+        "unit_price_paise": 32900,
+        "amount_paise": 65800
+      },
+      {
+        "item_id": "i03",
+        "name": "Raita",
+        "qty": 1,
+        "unit_price_paise": 4900,
+        "amount_paise": 4900
+      }
+    ],
+    "subtotal_paise": 70700,
+    "packaging_paise": 1500,
+    "food_tax_paise": 3610,
+    "distance_km": 0.58,
+    "surge": 1,
+    "delivery_fee_paise": 2500,
+    "delivery_tax_paise": 450,
+    "coupon": "WELCOME50",
+    "discount_paise": 10000,
+    "total_paise": 68760
+  }
+}

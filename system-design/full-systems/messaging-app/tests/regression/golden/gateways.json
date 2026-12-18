@@ -1,0 +1,191 @@
+{
+  "routing": {
+    "devices": 400,
+    "gateways": 8,
+    "connectionsMin": 48,
+    "connectionsMax": 52,
+    "sample": {
+      "device": "u7.a59dd35a",
+      "gateway": "gw-5",
+      "epoch": 1
+    },
+    "routedLive": 1
+  },
+  "fencing": {
+    "withEpochs": {
+      "first": "gw-1#1",
+      "second": "gw-2#2",
+      "routableAfterLateDisconnect": true
+    },
+    "withoutEpochs": {
+      "first": "gw-1#1",
+      "second": "gw-2#2",
+      "routableAfterLateDisconnect": false
+    }
+  },
+  "storms": [
+    {
+      "policy": "fixed",
+      "refusalDebtSec": 0.5,
+      "dropped": 2001,
+      "reconnected": 2001,
+      "rejectedHandshakes": 23371,
+      "peakAttemptsPer100ms": 2001,
+      "p50Sec": 13,
+      "p99Sec": 25,
+      "allBackSec": 25
+    },
+    {
+      "policy": "exponential",
+      "refusalDebtSec": 0.5,
+      "dropped": 2001,
+      "reconnected": 2001,
+      "rejectedHandshakes": 12363,
+      "peakAttemptsPer100ms": 2001,
+      "p50Sec": 91,
+      "p99Sec": 301,
+      "allBackSec": 301
+    },
+    {
+      "policy": "full-jitter",
+      "refusalDebtSec": 0.5,
+      "dropped": 2001,
+      "reconnected": 2001,
+      "rejectedHandshakes": 7267,
+      "peakAttemptsPer100ms": 293,
+      "p50Sec": 15.24,
+      "p99Sec": 39.92,
+      "allBackSec": 47.03
+    },
+    {
+      "policy": "fixed",
+      "refusalDebtSec": 1,
+      "dropped": 2001,
+      "reconnected": 152,
+      "rejectedHandshakes": 1107852,
+      "peakAttemptsPer100ms": 2001,
+      "p50Sec": null,
+      "p99Sec": null,
+      "allBackSec": null
+    },
+    {
+      "policy": "exponential",
+      "refusalDebtSec": 1,
+      "dropped": 2001,
+      "reconnected": 2001,
+      "rejectedHandshakes": 12363,
+      "peakAttemptsPer100ms": 2001,
+      "p50Sec": 91,
+      "p99Sec": 301,
+      "allBackSec": 301
+    },
+    {
+      "policy": "full-jitter",
+      "refusalDebtSec": 1,
+      "dropped": 2001,
+      "reconnected": 2001,
+      "rejectedHandshakes": 7330,
+      "peakAttemptsPer100ms": 293,
+      "p50Sec": 15.79,
+      "p99Sec": 40.13,
+      "allBackSec": 47.25
+    }
+  ],
+  "rebalance": {
+    "afterAdd": {
+      "load": {
+        "gw-0": 1000,
+        "gw-1": 1000,
+        "gw-2": 1000,
+        "gw-3": 1000,
+        "gw-4": 999,
+        "gw-5": 1000,
+        "gw-6": 1001,
+        "gw-7": 1000,
+        "gw-8": 0,
+        "gw-9": 0
+      },
+      "maxOverMean": 1.25
+    },
+    "afterDrain": {
+      "load": {
+        "gw-0": 830,
+        "gw-1": 830,
+        "gw-2": 831,
+        "gw-3": 830,
+        "gw-4": 830,
+        "gw-5": 828,
+        "gw-6": 830,
+        "gw-7": 829,
+        "gw-8": 683,
+        "gw-9": 679
+      },
+      "maxOverMean": 1.04,
+      "rounds": [
+        {
+          "round": 1,
+          "drained": 799,
+          "oldGatewayAvg": 962,
+          "newGateways": [
+            154,
+            153
+          ],
+          "maxOverMean": 1.2
+        },
+        {
+          "round": 2,
+          "drained": 768,
+          "oldGatewayAvg": 926,
+          "newGateways": [
+            293,
+            297
+          ],
+          "maxOverMean": 1.16
+        },
+        {
+          "round": 3,
+          "drained": 736,
+          "oldGatewayAvg": 895,
+          "newGateways": [
+            423,
+            418
+          ],
+          "maxOverMean": 1.12
+        },
+        {
+          "round": 4,
+          "drained": 712,
+          "oldGatewayAvg": 864,
+          "newGateways": [
+            545,
+            546
+          ],
+          "maxOverMean": 1.08
+        },
+        {
+          "round": 5,
+          "drained": 688,
+          "oldGatewayAvg": 830,
+          "newGateways": [
+            683,
+            679
+          ],
+          "maxOverMean": 1.04
+        }
+      ]
+    }
+  },
+  "shards": {
+    "users": 100000,
+    "ringMoved": 0.141,
+    "moduloMoved": 0.888,
+    "idealMoved": 0.111,
+    "inboxMove": {
+      "shard": "inbox-8",
+      "devicesMoved": 288,
+      "entriesMoved": 288,
+      "entriesTotal": 2000
+    },
+    "entriesReadableAfterMove": 2000
+  }
+}

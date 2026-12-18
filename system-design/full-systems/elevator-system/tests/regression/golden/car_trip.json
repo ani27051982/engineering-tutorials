@@ -1,0 +1,280 @@
+{
+  "building": "40 floors of 3.6 m, one car: 21 persons / 1,600 kg, 5 m/s, 1 m/s2, doors open 1.8 s, close 2.6 s",
+  "door_cycles": 4,
+  "energy": [
+    {
+      "down": {
+        "kwh_drawn": 0.384,
+        "kwh_regenerated": 0.0,
+        "seconds": 32.8
+      },
+      "load_kg": 0.0,
+      "round_trip_kwh_resistor": 0.384,
+      "round_trip_kwh_with_regen": 0.226,
+      "up": {
+        "kwh_drawn": 0.0,
+        "kwh_regenerated": 0.158,
+        "seconds": 32.8
+      }
+    },
+    {
+      "down": {
+        "kwh_drawn": 0.021,
+        "kwh_regenerated": 0.01,
+        "seconds": 32.8
+      },
+      "load_kg": 800.0,
+      "round_trip_kwh_resistor": 0.112,
+      "round_trip_kwh_with_regen": 0.095,
+      "up": {
+        "kwh_drawn": 0.091,
+        "kwh_regenerated": 0.007,
+        "seconds": 32.8
+      }
+    },
+    {
+      "down": {
+        "kwh_drawn": 0.0,
+        "kwh_regenerated": 0.198,
+        "seconds": 32.8
+      },
+      "load_kg": 1600.0,
+      "round_trip_kwh_resistor": 0.461,
+      "round_trip_kwh_with_regen": 0.263,
+      "up": {
+        "kwh_drawn": 0.461,
+        "kwh_regenerated": 0.0,
+        "seconds": 32.8
+      }
+    }
+  ],
+  "motion": [
+    {
+      "floors": 1,
+      "metres": 3.6,
+      "peak_speed_mps": 1.9,
+      "seconds": 3.8
+    },
+    {
+      "floors": 3,
+      "metres": 10.8,
+      "peak_speed_mps": 3.3,
+      "seconds": 6.6
+    },
+    {
+      "floors": 7,
+      "metres": 25.2,
+      "peak_speed_mps": 5.0,
+      "seconds": 10.0
+    },
+    {
+      "floors": 10,
+      "metres": 36.0,
+      "peak_speed_mps": 5.0,
+      "seconds": 12.2
+    },
+    {
+      "floors": 39,
+      "metres": 140.4,
+      "peak_speed_mps": 5.0,
+      "seconds": 33.1
+    }
+  ],
+  "passengers": [
+    {
+      "from": 0,
+      "journey_s": 57.1,
+      "to": 30,
+      "wait_s": 1.9
+    },
+    {
+      "from": 10,
+      "journey_s": 35.7,
+      "to": 20,
+      "wait_s": 17.3
+    }
+  ],
+  "refusals": [
+    {
+      "attempt": "depart up with the doors open",
+      "result": "InvalidTransition(DoorsOpen, Depart(Up))"
+    },
+    {
+      "attempt": "drive with the doors open",
+      "result": "DoorsNotClosed"
+    },
+    {
+      "attempt": "board a 22nd person after 21 of 75 kg",
+      "result": "OverCapacityPeople"
+    },
+    {
+      "attempt": "board a 17th person of 95 kg (1,520 kg inside)",
+      "result": "OverCapacityKg"
+    },
+    {
+      "attempt": "open the doors 1 m above the lobby (between floors)",
+      "result": "NotLevel"
+    },
+    {
+      "attempt": "arrive (car still idle)",
+      "result": "InvalidTransition(Idle, Arrived)"
+    }
+  ],
+  "trace": [
+    {
+      "floor": 0.0,
+      "people": 0,
+      "speed_mps": 0.0,
+      "state": "doors_opening",
+      "t_s": 1.0
+    },
+    {
+      "floor": 0.0,
+      "people": 0,
+      "speed_mps": 0.0,
+      "state": "doors_open",
+      "t_s": 2.8
+    },
+    {
+      "floor": 0.0,
+      "people": 1,
+      "speed_mps": 0.0,
+      "state": "doors_closing",
+      "t_s": 4.8
+    },
+    {
+      "floor": 0.0,
+      "people": 1,
+      "speed_mps": 0.0,
+      "state": "idle",
+      "t_s": 7.4
+    },
+    {
+      "floor": 0.0,
+      "people": 1,
+      "speed_mps": 0.0,
+      "state": "moving_up",
+      "t_s": 7.5
+    },
+    {
+      "floor": 10.0,
+      "people": 1,
+      "speed_mps": 0.0,
+      "state": "idle",
+      "t_s": 19.4
+    },
+    {
+      "floor": 10.0,
+      "people": 1,
+      "speed_mps": 0.0,
+      "state": "doors_opening",
+      "t_s": 19.4
+    },
+    {
+      "floor": 10.0,
+      "people": 1,
+      "speed_mps": 0.0,
+      "state": "doors_open",
+      "t_s": 21.2
+    },
+    {
+      "floor": 10.0,
+      "people": 2,
+      "speed_mps": 0.0,
+      "state": "doors_closing",
+      "t_s": 23.2
+    },
+    {
+      "floor": 10.0,
+      "people": 2,
+      "speed_mps": 0.0,
+      "state": "idle",
+      "t_s": 25.8
+    },
+    {
+      "floor": 10.0,
+      "people": 2,
+      "speed_mps": 0.0,
+      "state": "moving_up",
+      "t_s": 25.9
+    },
+    {
+      "floor": 20.0,
+      "people": 2,
+      "speed_mps": 0.0,
+      "state": "idle",
+      "t_s": 37.8
+    },
+    {
+      "floor": 20.0,
+      "people": 2,
+      "speed_mps": 0.0,
+      "state": "doors_opening",
+      "t_s": 37.8
+    },
+    {
+      "floor": 20.0,
+      "people": 2,
+      "speed_mps": 0.0,
+      "state": "doors_open",
+      "t_s": 39.6
+    },
+    {
+      "floor": 20.0,
+      "people": 1,
+      "speed_mps": 0.0,
+      "state": "doors_closing",
+      "t_s": 41.6
+    },
+    {
+      "floor": 20.0,
+      "people": 1,
+      "speed_mps": 0.0,
+      "state": "idle",
+      "t_s": 44.2
+    },
+    {
+      "floor": 20.0,
+      "people": 1,
+      "speed_mps": 0.0,
+      "state": "moving_up",
+      "t_s": 44.3
+    },
+    {
+      "floor": 30.0,
+      "people": 1,
+      "speed_mps": 0.0,
+      "state": "idle",
+      "t_s": 56.2
+    },
+    {
+      "floor": 30.0,
+      "people": 1,
+      "speed_mps": 0.0,
+      "state": "doors_opening",
+      "t_s": 56.2
+    },
+    {
+      "floor": 30.0,
+      "people": 1,
+      "speed_mps": 0.0,
+      "state": "doors_open",
+      "t_s": 58.0
+    },
+    {
+      "floor": 30.0,
+      "people": 0,
+      "speed_mps": 0.0,
+      "state": "doors_closing",
+      "t_s": 60.0
+    },
+    {
+      "floor": 30.0,
+      "people": 0,
+      "speed_mps": 0.0,
+      "state": "idle",
+      "t_s": 62.6
+    }
+  ],
+  "violations": 0
+}

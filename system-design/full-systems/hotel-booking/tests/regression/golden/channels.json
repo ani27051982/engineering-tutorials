@@ -1,0 +1,359 @@
+{
+  "runs": [
+    {
+      "capacity": 100,
+      "confirmed": 102,
+      "inventory_over_allowance": 0,
+      "mode": "free_sale",
+      "name": "free sale, OTA lags 1 s / 1 s",
+      "oversell_window_s": {
+        "ota_a": 1.0,
+        "ota_b": 1.0
+      },
+      "per_channel": {
+        "direct": {
+          "confirmed": 31,
+          "requests": 41,
+          "sync_calls": 0,
+          "turned_away": 10,
+          "turned_away_with_rooms_left": 0,
+          "walked": 0
+        },
+        "ota_a": {
+          "confirmed": 45,
+          "requests": 64,
+          "sync_calls": 0,
+          "turned_away": 19,
+          "turned_away_with_rooms_left": 0,
+          "walked": 1
+        },
+        "ota_b": {
+          "confirmed": 26,
+          "requests": 37,
+          "sync_calls": 0,
+          "turned_away": 11,
+          "turned_away_with_rooms_left": 0,
+          "walked": 1
+        }
+      },
+      "roomed": 100,
+      "sold_out_at_s": 88.29,
+      "stop_sell_triggered": false,
+      "sync_calls": 0,
+      "sync_lag_s": {
+        "ota_a": 1.0,
+        "ota_b": 1.0
+      },
+      "turned_away": 40,
+      "turned_away_with_rooms_left": 0,
+      "unsold_rooms": 0,
+      "walked": 2
+    },
+    {
+      "capacity": 100,
+      "confirmed": 116,
+      "inventory_over_allowance": 0,
+      "mode": "free_sale",
+      "name": "free sale, OTA lags 5 s / 30 s",
+      "oversell_window_s": {
+        "ota_a": 3.75,
+        "ota_b": 29.86
+      },
+      "per_channel": {
+        "direct": {
+          "confirmed": 31,
+          "requests": 41,
+          "sync_calls": 0,
+          "turned_away": 10,
+          "turned_away_with_rooms_left": 0,
+          "walked": 0
+        },
+        "ota_a": {
+          "confirmed": 49,
+          "requests": 64,
+          "sync_calls": 0,
+          "turned_away": 15,
+          "turned_away_with_rooms_left": 0,
+          "walked": 5
+        },
+        "ota_b": {
+          "confirmed": 36,
+          "requests": 37,
+          "sync_calls": 0,
+          "turned_away": 1,
+          "turned_away_with_rooms_left": 0,
+          "walked": 11
+        }
+      },
+      "roomed": 100,
+      "sold_out_at_s": 88.29,
+      "stop_sell_triggered": false,
+      "sync_calls": 0,
+      "sync_lag_s": {
+        "ota_a": 5.0,
+        "ota_b": 30.0
+      },
+      "turned_away": 26,
+      "turned_away_with_rooms_left": 0,
+      "unsold_rooms": 0,
+      "walked": 16
+    },
+    {
+      "capacity": 100,
+      "confirmed": 132,
+      "inventory_over_allowance": 0,
+      "mode": "free_sale",
+      "name": "free sale, OTA lags 30 s / 120 s",
+      "oversell_window_s": {
+        "ota_a": 30.0,
+        "ota_b": 120.0
+      },
+      "per_channel": {
+        "direct": {
+          "confirmed": 31,
+          "requests": 41,
+          "sync_calls": 0,
+          "turned_away": 10,
+          "turned_away_with_rooms_left": 0,
+          "walked": 0
+        },
+        "ota_a": {
+          "confirmed": 64,
+          "requests": 64,
+          "sync_calls": 0,
+          "turned_away": 0,
+          "turned_away_with_rooms_left": 0,
+          "walked": 20
+        },
+        "ota_b": {
+          "confirmed": 37,
+          "requests": 37,
+          "sync_calls": 0,
+          "turned_away": 0,
+          "turned_away_with_rooms_left": 0,
+          "walked": 12
+        }
+      },
+      "roomed": 100,
+      "sold_out_at_s": 88.29,
+      "stop_sell_triggered": false,
+      "sync_calls": 0,
+      "sync_lag_s": {
+        "ota_a": 30.0,
+        "ota_b": 120.0
+      },
+      "turned_away": 10,
+      "turned_away_with_rooms_left": 0,
+      "unsold_rooms": 0,
+      "walked": 32
+    },
+    {
+      "capacity": 100,
+      "confirmed": 107,
+      "inventory_over_allowance": 0,
+      "mode": "stop_sell",
+      "name": "stop-sell at 10 left, lags 5 s / 30 s",
+      "oversell_window_s": {
+        "ota_a": 0.0,
+        "ota_b": 16.58
+      },
+      "per_channel": {
+        "direct": {
+          "confirmed": 33,
+          "requests": 41,
+          "sync_calls": 0,
+          "turned_away": 8,
+          "turned_away_with_rooms_left": 0,
+          "walked": 0
+        },
+        "ota_a": {
+          "confirmed": 41,
+          "requests": 64,
+          "sync_calls": 0,
+          "turned_away": 23,
+          "turned_away_with_rooms_left": 6,
+          "walked": 0
+        },
+        "ota_b": {
+          "confirmed": 33,
+          "requests": 37,
+          "sync_calls": 0,
+          "turned_away": 4,
+          "turned_away_with_rooms_left": 0,
+          "walked": 7
+        }
+      },
+      "roomed": 100,
+      "sold_out_at_s": 91.0,
+      "stop_sell_triggered": true,
+      "sync_calls": 0,
+      "sync_lag_s": {
+        "ota_a": 5.0,
+        "ota_b": 30.0
+      },
+      "turned_away": 35,
+      "turned_away_with_rooms_left": 6,
+      "unsold_rooms": 0,
+      "walked": 7
+    },
+    {
+      "capacity": 100,
+      "confirmed": 100,
+      "inventory_over_allowance": 0,
+      "mode": "allotments",
+      "name": "allotments 30/45/25, demand as planned",
+      "oversell_window_s": {
+        "ota_a": 0.0,
+        "ota_b": 0.0
+      },
+      "per_channel": {
+        "direct": {
+          "confirmed": 30,
+          "requests": 41,
+          "sync_calls": 0,
+          "turned_away": 11,
+          "turned_away_with_rooms_left": 1,
+          "walked": 0
+        },
+        "ota_a": {
+          "confirmed": 45,
+          "requests": 64,
+          "sync_calls": 0,
+          "turned_away": 19,
+          "turned_away_with_rooms_left": 0,
+          "walked": 0
+        },
+        "ota_b": {
+          "confirmed": 25,
+          "requests": 37,
+          "sync_calls": 0,
+          "turned_away": 12,
+          "turned_away_with_rooms_left": 1,
+          "walked": 0
+        }
+      },
+      "roomed": 100,
+      "sold_out_at_s": 88.29,
+      "stop_sell_triggered": false,
+      "sync_calls": 0,
+      "sync_lag_s": {
+        "ota_a": 5.0,
+        "ota_b": 30.0
+      },
+      "turned_away": 42,
+      "turned_away_with_rooms_left": 2,
+      "unsold_rooms": 0,
+      "walked": 0
+    },
+    {
+      "capacity": 100,
+      "confirmed": 94,
+      "inventory_over_allowance": 0,
+      "mode": "allotments",
+      "name": "allotments 30/45/25, demand 20/60/20",
+      "oversell_window_s": {
+        "ota_a": 0.0,
+        "ota_b": 0.0
+      },
+      "per_channel": {
+        "direct": {
+          "confirmed": 24,
+          "requests": 24,
+          "sync_calls": 0,
+          "turned_away": 0,
+          "turned_away_with_rooms_left": 0,
+          "walked": 0
+        },
+        "ota_a": {
+          "confirmed": 45,
+          "requests": 88,
+          "sync_calls": 0,
+          "turned_away": 43,
+          "turned_away_with_rooms_left": 43,
+          "walked": 0
+        },
+        "ota_b": {
+          "confirmed": 25,
+          "requests": 30,
+          "sync_calls": 0,
+          "turned_away": 5,
+          "turned_away_with_rooms_left": 5,
+          "walked": 0
+        }
+      },
+      "roomed": 94,
+      "sold_out_at_s": null,
+      "stop_sell_triggered": false,
+      "sync_calls": 0,
+      "sync_lag_s": {
+        "ota_a": 5.0,
+        "ota_b": 30.0
+      },
+      "turned_away": 48,
+      "turned_away_with_rooms_left": 48,
+      "unsold_rooms": 6,
+      "walked": 0
+    },
+    {
+      "capacity": 100,
+      "confirmed": 100,
+      "inventory_over_allowance": 0,
+      "mode": "central_holds",
+      "name": "central inventory with holds",
+      "oversell_window_s": {
+        "ota_a": 0.0,
+        "ota_b": 0.0
+      },
+      "per_channel": {
+        "direct": {
+          "confirmed": 31,
+          "requests": 41,
+          "sync_calls": 0,
+          "turned_away": 10,
+          "turned_away_with_rooms_left": 0,
+          "walked": 0
+        },
+        "ota_a": {
+          "confirmed": 44,
+          "requests": 64,
+          "sync_calls": 64,
+          "turned_away": 20,
+          "turned_away_with_rooms_left": 0,
+          "walked": 0
+        },
+        "ota_b": {
+          "confirmed": 25,
+          "requests": 37,
+          "sync_calls": 37,
+          "turned_away": 12,
+          "turned_away_with_rooms_left": 0,
+          "walked": 0
+        }
+      },
+      "roomed": 100,
+      "sold_out_at_s": 87.04,
+      "stop_sell_triggered": false,
+      "sync_calls": 101,
+      "sync_lag_s": {
+        "ota_a": 5.0,
+        "ota_b": 30.0
+      },
+      "turned_away": 42,
+      "turned_away_with_rooms_left": 0,
+      "unsold_rooms": 0,
+      "walked": 0
+    }
+  ],
+  "setup": {
+    "arrivals_per_s": 1.2,
+    "capacity": 100,
+    "delivery_lag_s": 1.0,
+    "duration_s": 120.0,
+    "night": "2027-05-01",
+    "planned_demand_share": {
+      "direct": 0.3,
+      "ota_a": 0.45,
+      "ota_b": 0.25
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "setup" : "one car parked 2 h (700 due); provider faults scripted per call; 3 attempts, full-jitter backoff; provider key = ticket id + payment number",
+  "cases" : [ {
+    "case" : "normal exit after 2 h",
+    "status" : 200,
+    "answer" : "EXITED",
+    "replayed" : false,
+    "chargedMinor" : 700,
+    "providerCalls" : 1,
+    "chargesForTicket" : 1,
+    "customerChargedMinor" : 700,
+    "ticketState" : "EXITED"
+  }, {
+    "case" : "provider charges, then times out; retry with the same key",
+    "status" : 200,
+    "answer" : "EXITED",
+    "replayed" : false,
+    "chargedMinor" : 700,
+    "providerCalls" : 2,
+    "chargesForTicket" : 1,
+    "customerChargedMinor" : 700,
+    "ticketState" : "EXITED"
+  }, {
+    "case" : "same, but each retry uses a fresh key (bug)",
+    "status" : 200,
+    "answer" : "EXITED",
+    "replayed" : false,
+    "chargedMinor" : 700,
+    "providerCalls" : 2,
+    "chargesForTicket" : 2,
+    "customerChargedMinor" : 1400,
+    "ticketState" : "EXITED"
+  }, {
+    "case" : "timeout before charging, then ok",
+    "status" : 200,
+    "answer" : "EXITED",
+    "replayed" : false,
+    "chargedMinor" : 700,
+    "providerCalls" : 2,
+    "chargesForTicket" : 1,
+    "customerChargedMinor" : 700,
+    "ticketState" : "EXITED"
+  }, {
+    "case" : "answer lost, gate resends the same request",
+    "status" : 200,
+    "answer" : "EXITED",
+    "replayed" : true,
+    "chargedMinor" : 700,
+    "providerCalls" : 1,
+    "chargesForTicket" : 1,
+    "customerChargedMinor" : 700,
+    "ticketState" : "EXITED"
+  }, {
+    "case" : "card declined, driver pays with another card",
+    "status" : 200,
+    "answer" : "EXITED",
+    "replayed" : false,
+    "chargedMinor" : 700,
+    "providerCalls" : 2,
+    "chargesForTicket" : 1,
+    "customerChargedMinor" : 700,
+    "ticketState" : "EXITED"
+  }, {
+    "case" : "provider down for 3 attempts; gate retries later with the same key",
+    "status" : 200,
+    "answer" : "EXITED",
+    "replayed" : false,
+    "chargedMinor" : 700,
+    "providerCalls" : 4,
+    "chargesForTicket" : 1,
+    "customerChargedMinor" : 700,
+    "ticketState" : "EXITED"
+  }, {
+    "case" : "timeouts on all 3 attempts (outcome unknown), later retry",
+    "status" : 200,
+    "answer" : "EXITED",
+    "replayed" : false,
+    "chargedMinor" : 700,
+    "providerCalls" : 4,
+    "chargesForTicket" : 1,
+    "customerChargedMinor" : 700,
+    "ticketState" : "EXITED"
+  }, {
+    "case" : "same key reused for another ticket",
+    "status" : 422,
+    "answer" : "IDEMPOTENCY_KEY_REUSED",
+    "replayed" : false,
+    "chargedMinor" : 0,
+    "providerCalls" : 1,
+    "chargesForTicket" : 1,
+    "customerChargedMinor" : 700,
+    "ticketState" : "EXITED"
+  }, {
+    "case" : "paid at a pay station, exit 10 min later",
+    "status" : 200,
+    "answer" : "EXITED",
+    "replayed" : false,
+    "chargedMinor" : 0,
+    "providerCalls" : 1,
+    "chargesForTicket" : 1,
+    "customerChargedMinor" : 700,
+    "ticketState" : "EXITED"
+  }, {
+    "case" : "paid at a pay station, exit 40 min later",
+    "status" : 200,
+    "answer" : "EXITED",
+    "replayed" : false,
+    "chargedMinor" : 300,
+    "providerCalls" : 2,
+    "chargesForTicket" : 2,
+    "customerChargedMinor" : 1000,
+    "ticketState" : "EXITED"
+  } ]
+}

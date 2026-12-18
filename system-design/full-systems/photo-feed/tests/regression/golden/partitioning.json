@@ -1,0 +1,51 @@
+{
+  "add_node": {
+    "map_version": 26,
+    "max_over_mean_after": 1.044,
+    "max_over_mean_before": 1.322,
+    "moved_rows_fraction": 0.169,
+    "moved_shards": 25
+  },
+  "follow_relay": {
+    "during_outage": {
+      "ann_followers": 0,
+      "ben_feed": 0,
+      "ben_follows_ann": true,
+      "outbox": 1
+    },
+    "post_after_in_feed": true,
+    "post_during_outage_in_feed": true,
+    "relayed": 1
+  },
+  "hash_mod_n_moved_fraction_4_to_5": 0.786,
+  "hot_logical_shard": {
+    "max_over_mean_after": 3.56,
+    "too_big": [
+      3
+    ],
+    "weights": "15 shards of 10, one of 120, on 8 nodes"
+  },
+  "ids": {
+    "bits": "41 time | 13 logical shard | 9 sequence",
+    "borrowed_ms": 1,
+    "burst_ids": 513,
+    "burst_monotonic": true,
+    "clock_backwards_seen": 3,
+    "monotonic_after_clock_step_back": true
+  },
+  "logical_shards": 256,
+  "nodes_before": 4,
+  "routing": {
+    "author_shard": 48,
+    "id_time_matches": true,
+    "node": "db-0",
+    "post_shard": 48
+  },
+  "rows": 66621,
+  "rows_per_logical": {
+    "max": 1931,
+    "median": 247,
+    "min": 41
+  },
+  "star_logical_shard_rows": 1931
+}

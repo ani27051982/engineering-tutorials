@@ -1,0 +1,50 @@
+{
+  "hybrid": {
+    "candidates_per_read": 15.9,
+    "feed_cache_bytes": 455728,
+    "feed_cache_entries": 22479,
+    "star_delivery": "pull",
+    "star_followers": 1200,
+    "timelines_pulled_per_read": 0.82,
+    "writes_for_star_post": 0,
+    "writes_per_normal_post": 374.6
+  },
+  "hysteresis": {
+    "modes": [
+      {
+        "delivery": "pull",
+        "followers": 1200
+      },
+      {
+        "delivery": "pull",
+        "followers": 900
+      },
+      {
+        "delivery": "push",
+        "followers": 750
+      }
+    ],
+    "star_posts_seen_by_a_follower": 4
+  },
+  "pull": {
+    "candidates_per_read": 15.9,
+    "feed_cache_bytes": 96064,
+    "feed_cache_entries": 0,
+    "star_delivery": "pull",
+    "star_followers": 1200,
+    "timelines_pulled_per_read": 15.81,
+    "writes_for_star_post": 0,
+    "writes_per_normal_post": 0.0
+  },
+  "push": {
+    "candidates_per_read": 15.9,
+    "feed_cache_bytes": 474928,
+    "feed_cache_entries": 23679,
+    "star_delivery": "push",
+    "star_followers": 1200,
+    "timelines_pulled_per_read": 0.0,
+    "writes_for_star_post": 1200,
+    "writes_per_normal_post": 374.6
+  },
+  "same_feeds": true
+}

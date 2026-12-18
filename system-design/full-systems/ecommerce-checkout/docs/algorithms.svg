@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1170" viewBox="0 0 1800 1170" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="How checkout stays correct: each safety piece, and what breaks without it">
+<title>How checkout stays correct: each safety piece, and what breaks without it</title>
+<rect x="0" y="0" width="1800" height="1170" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">How checkout stays correct: each safety piece, and what breaks without it</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Worked examples on a virtual clock: every number below comes from the lesson's golden files.</text>
+<rect x="20" y="130" width="1080" height="640" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">1. Take one piece away: what goes wrong (worked examples, golden files)</text>
+<text x="40" y="189" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">piece</text>
+<text x="260" y="189" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">case</text>
+<text x="510" y="189" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">without it</text>
+<text x="810" y="189" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">with it</text>
+<text x="40" y="233" font-size="15" fill="#1f2937" xml:space="preserve">idempotency key</text>
+<text x="260" y="233" font-size="15" fill="#1f2937" xml:space="preserve">retried pay, double click</text>
+<rect x="504" y="212" width="294" height="32" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="510" y="233" font-size="15" fill="#1f2937" xml:space="preserve">4 orders for 2 buyers</text>
+<rect x="804" y="212" width="264" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="810" y="233" font-size="15" fill="#1f2937" xml:space="preserve">2 orders</text>
+<text x="40" y="281" font-size="15" fill="#1f2937" xml:space="preserve">atomic stock hold</text>
+<text x="260" y="281" font-size="15" fill="#1f2937" xml:space="preserve">5 shoppers, 2 lamps</text>
+<rect x="504" y="260" width="294" height="32" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="510" y="281" font-size="15" fill="#1f2937" xml:space="preserve">5 orders, oversold 3</text>
+<rect x="804" y="260" width="264" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="810" y="281" font-size="15" fill="#1f2937" xml:space="preserve">2 orders, oversold 0</text>
+<text x="40" y="329" font-size="15" fill="#1f2937" xml:space="preserve">reservation TTL</text>
+<text x="260" y="329" font-size="15" fill="#1f2937" xml:space="preserve">8 carts hold 80, leave</text>
+<rect x="504" y="308" width="294" height="32" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="510" y="329" font-size="15" fill="#1f2937" xml:space="preserve">0 left after 20 min</text>
+<rect x="804" y="308" width="264" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="810" y="329" font-size="15" fill="#1f2937" xml:space="preserve">80 back</text>
+<text x="40" y="377" font-size="15" fill="#1f2937" xml:space="preserve">compensation</text>
+<text x="260" y="377" font-size="15" fill="#1f2937" xml:space="preserve">dies after authorize</text>
+<rect x="504" y="356" width="294" height="32" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="510" y="377" font-size="15" fill="#1f2937" xml:space="preserve">1 auth open, 2 caps held</text>
+<rect x="804" y="356" width="264" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="810" y="377" font-size="15" fill="#1f2937" xml:space="preserve">0 open, 0 held</text>
+<text x="40" y="425" font-size="15" fill="#1f2937" xml:space="preserve">transactional outbox</text>
+<text x="260" y="425" font-size="15" fill="#1f2937" xml:space="preserve">dies after order write</text>
+<rect x="504" y="404" width="294" height="32" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="510" y="425" font-size="15" fill="#1f2937" xml:space="preserve">event lost, 1 auth open</text>
+<rect x="804" y="404" width="264" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="810" y="425" font-size="15" fill="#1f2937" xml:space="preserve">shipped 1, captured 1</text>
+<text x="40" y="473" font-size="15" fill="#1f2937" xml:space="preserve">status query</text>
+<text x="260" y="473" font-size="15" fill="#1f2937" xml:space="preserve">A loses the response</text>
+<rect x="504" y="452" width="294" height="32" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="510" y="473" font-size="15" fill="#1f2937" xml:space="preserve">2 holds on the card</text>
+<rect x="804" y="452" width="264" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="810" y="473" font-size="15" fill="#1f2937" xml:space="preserve">1 hold</text>
+<text x="40" y="521" font-size="15" fill="#1f2937" xml:space="preserve">price re-validation</text>
+<text x="260" y="521" font-size="15" fill="#1f2937" xml:space="preserve">tee price up in cart</text>
+<rect x="504" y="500" width="294" height="32" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="510" y="521" font-size="15" fill="#1f2937" xml:space="preserve">$10.00 under price</text>
+<rect x="804" y="500" width="264" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="810" y="521" font-size="15" fill="#1f2937" xml:space="preserve">PRICE_CHANGED</text>
+<text x="40" y="569" font-size="15" fill="#1f2937" xml:space="preserve">atomic promo hold</text>
+<text x="260" y="569" font-size="15" fill="#1f2937" xml:space="preserve">WELCOME5 twice at once</text>
+<rect x="504" y="548" width="294" height="32" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="510" y="569" font-size="15" fill="#1f2937" xml:space="preserve">used 2 times</text>
+<rect x="804" y="548" width="264" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="810" y="569" font-size="15" fill="#1f2937" xml:space="preserve">used 1 time</text>
+<text x="40" y="617" font-size="15" fill="#1f2937" xml:space="preserve">merge marker</text>
+<text x="260" y="617" font-size="15" fill="#1f2937" xml:space="preserve">login sent twice</text>
+<rect x="504" y="596" width="294" height="32" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="510" y="617" font-size="15" fill="#1f2937" xml:space="preserve">mug x5 (want 3)</text>
+<rect x="804" y="596" width="264" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="810" y="617" font-size="15" fill="#1f2937" xml:space="preserve">mug x3</text>
+<text x="40" y="665" font-size="15" fill="#1f2937" xml:space="preserve">atomic cart update</text>
+<text x="260" y="665" font-size="15" fill="#1f2937" xml:space="preserve">2 devices add at once</text>
+<rect x="504" y="644" width="294" height="32" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="510" y="665" font-size="15" fill="#1f2937" xml:space="preserve">1 of 2 lines</text>
+<rect x="804" y="644" width="264" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="810" y="665" font-size="15" fill="#1f2937" xml:space="preserve">2 lines</text>
+<text x="40" y="713" font-size="15" fill="#1f2937" xml:space="preserve">best combination</text>
+<text x="260" y="713" font-size="15" fill="#1f2937" xml:space="preserve">SAVE10, TAKE15, FREESHIP</text>
+<rect x="504" y="692" width="294" height="32" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="510" y="713" font-size="15" fill="#1f2937" xml:space="preserve">greedy $20.99 off</text>
+<rect x="804" y="692" width="264" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="810" y="713" font-size="15" fill="#1f2937" xml:space="preserve">$23.28 off</text>
+<rect x="1120" y="130" width="660" height="640" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1138" y="158" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">2. Payment processors (payments.json)</text>
+<text x="1140" y="189" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">authorize: time to answer, holds left on the card</text>
+<text x="1140" y="222" font-size="14" fill="#1f2937" xml:space="preserve">lost response, blind retry</text>
+<rect x="1140" y="231" width="108.2" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1256.2" y="246.5" font-size="13" fill="#4b5563" xml:space="preserve">2,200 ms, authorized at B, holds 2</text>
+<text x="1140" y="284" font-size="14" fill="#1f2937" xml:space="preserve">lost response, status query</text>
+<rect x="1140" y="293" width="105.7" height="22" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1253.7" y="308.5" font-size="13" fill="#4b5563" xml:space="preserve">2,150 ms, authorized at A, holds 1</text>
+<text x="1140" y="346" font-size="14" fill="#1f2937" xml:space="preserve">lost request, query, fence</text>
+<rect x="1140" y="355" width="123" height="22" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1271" y="370.5" font-size="13" fill="#4b5563" xml:space="preserve">2,500 ms, authorized at B, holds 1</text>
+<text x="1140" y="408" font-size="14" fill="#1f2937" xml:space="preserve">503, fallback to B</text>
+<rect x="1140" y="417" width="10.8" height="22" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1158.8" y="432.5" font-size="13" fill="#4b5563" xml:space="preserve">220 ms, authorized at B, holds 1</text>
+<text x="1140" y="470" font-size="14" fill="#1f2937" xml:space="preserve">unknown: void by key</text>
+<rect x="1140" y="479" width="300" height="22" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1448" y="494.5" font-size="13" fill="#4b5563" xml:space="preserve">6,100 ms, PAYMENT_UNKNOWN, holds 0</text>
+<text x="1140" y="532" font-size="14" fill="#1f2937" xml:space="preserve">unknown, no void</text>
+<rect x="1140" y="541" width="196.7" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1344.7" y="556.5" font-size="13" fill="#4b5563" xml:space="preserve">4,000 ms, PAYMENT_UNKNOWN, holds 1</text>
+<text x="1140" y="599" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">A fails every call, 40 authorizations</text>
+<text x="1140" y="631" font-size="14" fill="#1f2937" xml:space="preserve">breaker off</text>
+<rect x="1250" y="615" width="320" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1578" y="630.5" font-size="13" fill="#4b5563" xml:space="preserve">40 calls to A</text>
+<text x="1140" y="663" font-size="14" fill="#1f2937" xml:space="preserve">breaker on</text>
+<rect x="1250" y="647" width="80" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1338" y="662.5" font-size="13" fill="#4b5563" xml:space="preserve">10 calls to A</text>
+<rect x="20" y="790" width="1080" height="300" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="818" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Pricing an order and splitting it across warehouses</text>
+<text x="40" y="849" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Order to NY (pricing.json)</text>
+<text x="40" y="878" font-size="14" fill="#1f2937" xml:space="preserve">subtotal</text>
+<text x="330" y="878" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">$100.99</text>
+<text x="40" y="902" font-size="14" fill="#1f2937" xml:space="preserve">item discounts</text>
+<text x="330" y="902" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">-$8.00</text>
+<text x="40" y="926" font-size="14" fill="#1f2937" xml:space="preserve">order discount</text>
+<text x="330" y="926" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">-$9.29</text>
+<text x="40" y="950" font-size="14" fill="#1f2937" xml:space="preserve">shipping</text>
+<text x="330" y="950" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">$0.00</text>
+<text x="40" y="974" font-size="14" fill="#1f2937" xml:space="preserve">tax</text>
+<text x="330" y="974" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">$7.43</text>
+<text x="40" y="998" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">total</text>
+<text x="330" y="998" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">$91.13</text>
+<text x="40" y="1032" font-size="13" fill="#4b5563" xml:space="preserve">A $5.99 order discount spread over lines (for</text>
+<text x="40" y="1051" font-size="13" fill="#4b5563" xml:space="preserve">tax): largest remainder allocates $5.99,</text>
+<text x="40" y="1070" font-size="13" fill="#4b5563" xml:space="preserve">rounding each line down $5.97.</text>
+<text x="400" y="849" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Split shipment (checkout.json): one authorization of $465.96</text>
+<rect x="400" y="869" width="68.7" height="30" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="434.4" y="888.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">w-east</text>
+<text x="510" y="887" font-size="14" fill="#1f2937" xml:space="preserve">sku-lamp x3, sku-socks x2: $241.53, 1 d</text>
+<rect x="400" y="911" width="90.4" height="30" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="445.2" y="930.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">w-central</text>
+<text x="510" y="929" font-size="14" fill="#1f2937" xml:space="preserve">sku-lamp x3: $224.43, 2 d</text>
+<text x="400" y="966" font-size="14" fill="#4b5563" xml:space="preserve">ship, then capture $241.53 with key cap:o-1:w-east</text>
+<text x="400" y="990" font-size="14" fill="#4b5563" xml:space="preserve">ship, then capture $224.43 with key cap:o-1:w-central</text>
+<text x="400" y="1024" font-size="14" fill="#4b5563" xml:space="preserve">Captured $465.96 of $465.96: the card is charged only for what has shipped, and a shipment</text>
+<text x="400" y="1044" font-size="14" fill="#4b5563" xml:space="preserve">that is cancelled is released from the authorization instead.</text>
+<rect x="1120" y="790" width="660" height="300" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1138" y="818" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">4. Cart merge on login (cart.json)</text>
+<text x="1140" y="848" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">sku-socks: guest 3 + signed in 9 -&gt; 10</text>
+<text x="1160" y="870" font-size="14" fill="#4b5563" xml:space="preserve">capped at 10 per line</text>
+<text x="1140" y="900" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">sku-flash: guest 1 + signed in 1 -&gt; 1</text>
+<text x="1160" y="922" font-size="14" fill="#4b5563" xml:space="preserve">capped at the purchase limit (1)</text>
+<text x="1140" y="952" font-size="14" fill="#1f2937" xml:space="preserve">merged: sku-socks x10, sku-flash x1, sku-tee x1, sku-lamp x1</text>
+<text x="1140" y="986" font-size="14" fill="#4b5563" xml:space="preserve">CartAbandoned after 30 idle minutes: sweeps at 31, 32, 62 min emit 1, 0, 1 events (one</text>
+<text x="1140" y="1006" font-size="14" fill="#4b5563" xml:space="preserve">per idle cart, again only after it changes).</text>
+<rect x="20" y="1106" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1136" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1119" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="182.5" y="1136" font-size="18" fill="#4b5563" xml:space="preserve">bug or loss</text>
+<rect x="311.3" y="1119" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="353.3" y="1136" font-size="18" fill="#4b5563" xml:space="preserve">fixed</text>
+<rect x="427.3" y="1119" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="469.3" y="1136" font-size="18" fill="#4b5563" xml:space="preserve">processor call</text>
+<rect x="623.5" y="1119" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="665.5" y="1136" font-size="18" fill="#4b5563" xml:space="preserve">pricing</text>
+<rect x="757.1" y="1119" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="799.1" y="1136" font-size="18" fill="#4b5563" xml:space="preserve">warehouse</text>
+<rect x="927.2" y="1119" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="969.2" y="1136" font-size="18" fill="#4b5563" xml:space="preserve">cart</text>
+</svg>

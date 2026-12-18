@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1080" viewBox="0 0 1800 1080" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Photo feed: the whole system, from one upload to every follower's feed">
+<title>Photo feed: the whole system, from one upload to every follower's feed</title>
+<rect x="0" y="0" width="1800" height="1080" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Photo feed: the whole system, from one upload to every follower's feed</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">full-systems/photo-feed/ (Python 3.12, standard library). Photo bytes bypass the API servers; privacy is checked on every feed read.</text>
+<rect x="30" y="170" width="240" height="150" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="150" y="216" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Phone app</text>
+<text x="150" y="241" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">upload, post, feed,</text>
+<text x="150" y="265" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">like, comment,</text>
+<text x="150" y="289" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">stories</text>
+<rect x="30" y="560" width="240" height="140" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="150" y="602.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">CDN edges</text>
+<text x="150" y="626.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">key = path, signed URL</text>
+<text x="150" y="649.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">checked at the edge,</text>
+<text x="150" y="672.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">purge on delete</text>
+<rect x="320" y="140" width="690" height="580" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="338" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">API servers on :18146 (stateless)</text>
+<rect x="345" y="185" width="315" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="502.5" y="223.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Upload service</text>
+<text x="502.5" y="247.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">pre-signed PUT, 15 min,</text>
+<text x="502.5" y="270.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">max size in the signature</text>
+<rect x="680" y="185" width="310" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="835" y="223.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Post service</text>
+<text x="835" y="247.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">Idempotency-Key; state</text>
+<text x="835" y="270.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">processing, ready, failed</text>
+<rect x="345" y="320" width="315" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="502.5" y="358.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Graph service</text>
+<text x="502.5" y="382.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">follows, requests, blocks;</text>
+<text x="502.5" y="405.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">outbox relay across shards</text>
+<rect x="680" y="320" width="310" height="110" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="835" y="358.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Feed service</text>
+<text x="835" y="382.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">cache + pull, privacy check,</text>
+<text x="835" y="405.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">rank, session cursor</text>
+<rect x="345" y="455" width="315" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="502.5" y="493.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Engagement</text>
+<text x="502.5" y="517.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">versioned like intents,</text>
+<text x="502.5" y="540.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">sharded counters, comments</text>
+<rect x="680" y="455" width="310" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="835" y="493.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Stories</text>
+<text x="835" y="517.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">24 h TTL heap, expiry</text>
+<text x="835" y="540.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">checked on read</text>
+<rect x="345" y="590" width="645" height="100" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="667.5" y="634.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Snowflake ids (users, posts, comments, uploads)</text>
+<text x="667.5" y="658.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">41 bits ms since 2024-01-01 | 13 bits logical shard | 9 bits sequence</text>
+<rect x="1040" y="140" width="390" height="580" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="1058" y="168" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">Async workers</text>
+<rect x="1065" y="185" width="340" height="95" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1235" y="227.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Media queue</text>
+<text x="1235" y="251.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">lease 30 s, 4 tries, jitter, DLQ</text>
+<rect x="1065" y="305" width="340" height="125" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1235" y="351" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Media workers</text>
+<text x="1235" y="375" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">decode, strip metadata, dedupe</text>
+<text x="1235" y="398" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">by content hash, 3 variants</text>
+<rect x="1065" y="455" width="340" height="95" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1235" y="497.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Fan-out queue</text>
+<text x="1235" y="521.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">one job per pushed post</text>
+<rect x="1065" y="575" width="340" height="115" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1235" y="616" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Fan-out workers</text>
+<text x="1235" y="640" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">followers in pages of 1,000,</text>
+<text x="1235" y="663" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">checkpoint, warm feeds only</text>
+<rect x="1460" y="140" width="310" height="580" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="1478" y="168" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Storage</text>
+<rect x="1480" y="185" width="270" height="135" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1615" y="236" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Object storage</text>
+<text x="1615" y="260" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">uploads/, originals/,</text>
+<text x="1615" y="283" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">media/&lt;hash&gt;/&lt;variant&gt;</text>
+<rect x="1480" y="345" width="270" height="185" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1615" y="398" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Metadata DB</text>
+<text x="1615" y="422" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">256 logical shards on</text>
+<text x="1615" y="445" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">4 nodes; users, posts,</text>
+<text x="1615" y="468" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">follows, likes, comments</text>
+<text x="1615" y="491" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">by author or user id</text>
+<rect x="1480" y="555" width="270" height="135" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1615" y="606" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Feed cache</text>
+<text x="1615" y="630" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">500 ids per viewer, by</text>
+<text x="1615" y="653" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">viewer id; cold = rebuild</text>
+<polyline points="270,220 335,220" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="345,220 330.4,226.5 330.4,213.5" fill="#646e7d"/>
+<circle cx="295" cy="220" r="15" fill="#2563eb"/>
+<text x="295" y="225.5" font-size="17" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<polyline points="150,170 150,120 1615,120 1615,175" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1615,185 1608.5,170.4 1621.5,170.4" fill="#646e7d"/>
+<circle cx="900" cy="120" r="15" fill="#2563eb"/>
+<text x="900" y="125.5" font-size="17" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">2</text>
+<polyline points="990,240 1055,240" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1065,240 1050.4,246.5 1050.4,233.5" fill="#646e7d"/>
+<circle cx="1027" cy="240" r="15" fill="#2563eb"/>
+<text x="1027" y="245.5" font-size="17" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+<polyline points="1235,280 1235,295" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1235,305 1228.5,290.4 1241.5,290.4" fill="#646e7d"/>
+<polyline points="1405,360 1472.7,296.8" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1480,290 1473.8,304.7 1464.9,295.2" fill="#646e7d"/>
+<circle cx="1442" cy="325" r="15" fill="#2563eb"/>
+<text x="1442" y="330.5" font-size="17" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<polyline points="1235,430 1235,445" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1235,455 1228.5,440.4 1241.5,440.4" fill="#646e7d"/>
+<polyline points="1235,550 1235,565" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1235,575 1228.5,560.4 1241.5,560.4" fill="#646e7d"/>
+<polyline points="1405,632 1470,632" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1480,632 1465.4,638.5 1465.4,625.5" fill="#646e7d"/>
+<circle cx="1442" cy="632" r="15" fill="#2563eb"/>
+<text x="1442" y="637.5" font-size="17" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">5</text>
+<polyline points="835,720 835,745 1615,745 1615,700" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1615,690 1621.5,704.6 1608.5,704.6" fill="#646e7d"/>
+<circle cx="1200" cy="745" r="15" fill="#2563eb"/>
+<text x="1200" y="750.5" font-size="17" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">6</text>
+<polyline points="150,320 150,550" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="150,560 143.5,545.4 156.5,545.4" fill="#646e7d"/>
+<circle cx="150" cy="440" r="15" fill="#2563eb"/>
+<text x="150" y="445.5" font-size="17" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">7</text>
+<polyline points="150,700 150,780 1785,780 1785,250 1760,250" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1750,250 1764.6,243.5 1764.6,256.5" fill="#646e7d"/>
+<circle cx="1000" cy="780" r="15" fill="#2563eb"/>
+<text x="1000" y="785.5" font-size="17" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">8</text>
+<text x="40" y="834" font-size="20" fill="#1f2937" font-weight="bold" xml:space="preserve">One photo, step by step</text>
+<text x="40" y="864" font-size="16" fill="#1f2937" xml:space="preserve">(1) POST /uploads returns a URL signed over method, path, expiry and size; POST /posts (with an</text>
+<text x="40" y="887" font-size="16" fill="#1f2937" xml:space="preserve">Idempotency-Key) creates the post as processing and enqueues one media job. The author sees it at</text>
+<text x="40" y="910" font-size="16" fill="#1f2937" xml:space="preserve">once.</text>
+<text x="40" y="933" font-size="16" fill="#1f2937" xml:space="preserve">(2) The phone PUTs the bytes straight to object storage; a changed size, signature or late use is refused.</text>
+<text x="40" y="956" font-size="16" fill="#1f2937" xml:space="preserve">(3, 4) A media worker strips GPS and camera data, dedupes by content hash and writes thumb</text>
+<text x="40" y="979" font-size="16" fill="#1f2937" xml:space="preserve">150x150, feed 1080x1350 and full 1536x2048; the post is ready (simulated p99 516 ms).</text>
+<text x="920" y="864" font-size="16" fill="#1f2937" xml:space="preserve">(5) Normal authors are pushed into the warm feeds of their followers; authors above the threshold are</text>
+<text x="920" y="887" font-size="16" fill="#1f2937" xml:space="preserve">not fanned out at all (pull).</text>
+<text x="920" y="910" font-size="16" fill="#1f2937" xml:space="preserve">(6) GET /feed merges the cached ids, the viewer's own posts and the timelines of followed celebrities,</text>
+<text x="920" y="933" font-size="16" fill="#1f2937" xml:space="preserve">drops what the viewer may not see now, ranks once and pages with a session cursor.</text>
+<text x="920" y="956" font-size="16" fill="#1f2937" xml:space="preserve">(7, 8) Images come from the CDN with signed URLs; an edge miss reads object storage (simulated hit</text>
+<text x="920" y="979" font-size="16" fill="#1f2937" xml:space="preserve">ratio 95.2%). Deleting the last post of a photo purges every edge.</text>
+<rect x="20" y="1016" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1046" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1029" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">client</text>
+<rect x="261.9" y="1029" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="303.9" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">API services</text>
+<rect x="442" y="1029" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="484" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">feed path</text>
+<rect x="600.5" y="1029" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="642.5" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">queues, workers</text>
+<rect x="820.5" y="1029" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="862.5" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">storage</text>
+<rect x="960.9" y="1029" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1002.9" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">edge</text>
+<polyline points="1077.9,1040 1113.9,1040" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1123.9,1040 1109.3,1046.5 1109.3,1033.5" fill="#646e7d"/>
+<text x="1135.9" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1196.8,1040 1232.8,1040" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1242.8,1040 1228.2,1046.5 1228.2,1033.5" fill="#646e7d"/>
+<text x="1254.8" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">bytes</text>
+</svg>

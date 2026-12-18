@@ -1,0 +1,67 @@
+{
+  "block_after_fanout": {
+    "cache_trusted": {
+      "bob_sees_after_block": 1,
+      "bob_sees_before_block": 1,
+      "id_still_in_bob_cache": 1
+    },
+    "checked_at_read": {
+      "bob_sees_after_block": 0,
+      "bob_sees_before_block": 1,
+      "id_still_in_bob_cache": 1
+    }
+  },
+  "cdn_cache_key": {
+    "bucketed expiry, cache key = full URL": {
+      "hit_ratio": 0.973,
+      "origin_fetches": 81
+    },
+    "cache key = path, signature checked at the edge": {
+      "hit_ratio": 0.973,
+      "origin_fetches": 80
+    },
+    "url with per-request expiry, cache key = full URL": {
+      "hit_ratio": 0.0,
+      "origin_fetches": 3000
+    }
+  },
+  "delete": {
+    "edge_before": [
+      "MISS",
+      "HIT"
+    ],
+    "frank_feed": 0,
+    "frank_get_post": "404 unknown_post",
+    "purged_entries": 1,
+    "same_url_after_delete": 404
+  },
+  "private_account": {
+    "approve_backfilled": 1,
+    "erin_feed_after_approve": 1,
+    "erin_feed_after_unfollow": 0,
+    "erin_feed_while_pending": 0,
+    "erin_get_post": "404 unknown_post",
+    "follow": "requested"
+  },
+  "signed_urls": {
+    "after_3_hours": 403,
+    "expires_in_min": 60,
+    "expiry_extended": 403,
+    "other_variant_same_sig": 403,
+    "valid": 200
+  },
+  "stories": {
+    "checked_at_read": {
+      "23h59m": 1,
+      "24h01m": 0,
+      "24h30m after sweep": 0,
+      "swept": 1
+    },
+    "sweeper_only": {
+      "23h59m": 1,
+      "24h01m": 1,
+      "24h30m after sweep": 0,
+      "swept": 1
+    }
+  }
+}

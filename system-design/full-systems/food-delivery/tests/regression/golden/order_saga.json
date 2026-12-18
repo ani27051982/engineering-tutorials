@@ -1,0 +1,130 @@
+{
+  "captured_minus_refunded_equals_delivered": true,
+  "coupons_in_use": {
+    "DINNER20": 0,
+    "WELCOME50": 1
+  },
+  "duplicate_post_of_a": {
+    "orders_in_system": 5,
+    "replay": true,
+    "same_order": true
+  },
+  "final": {
+    "blr-o000001": {
+      "events": [
+        "order.placed",
+        "order.paid",
+        "order.accepted",
+        "order.rider_assigned",
+        "order.ready",
+        "order.picked_up",
+        "order.delivered"
+      ],
+      "history": [
+        "t+0m30s placed -\u003e accepted",
+        "t+0m30s accepted -\u003e preparing (kitchen started)",
+        "t+15m30s preparing -\u003e ready",
+        "t+15m40s ready -\u003e picked_up",
+        "t+18m00s picked_up -\u003e delivered"
+      ],
+      "payment": "captured",
+      "reason": "",
+      "state": "delivered"
+    },
+    "blr-o000002": {
+      "events": [
+        "order.placed",
+        "order.paid",
+        "order.cancelled",
+        "order.refunded"
+      ],
+      "history": [
+        "t+0m20s placed -\u003e cancelled (kitchen closing early)",
+        "t+0m30s cancelled -\u003e refunded (refund re_00004)"
+      ],
+      "payment": "refunded",
+      "reason": "kitchen closing early",
+      "state": "refunded"
+    },
+    "blr-o000003": {
+      "events": [
+        "order.placed",
+        "order.cancelled"
+      ],
+      "history": [
+        "t+0m10s placed -\u003e cancelled (payment_declined)"
+      ],
+      "payment": "failed",
+      "reason": "payment_declined",
+      "state": "cancelled"
+    },
+    "blr-o000004": {
+      "events": [
+        "order.placed",
+        "order.paid",
+        "order.accepted",
+        "order.rider_assigned",
+        "order.ready",
+        "order.picked_up",
+        "order.delivered"
+      ],
+      "history": [
+        "t+0m30s placed -\u003e accepted",
+        "t+0m30s accepted -\u003e preparing (kitchen started)",
+        "t+15m30s preparing -\u003e ready",
+        "t+15m40s ready -\u003e picked_up",
+        "t+18m00s picked_up -\u003e delivered"
+      ],
+      "payment": "captured",
+      "reason": "",
+      "state": "delivered"
+    },
+    "blr-o000005": {
+      "events": [
+        "order.placed",
+        "order.cancelled"
+      ],
+      "history": [
+        "t+0m00s placed -\u003e cancelled (customer_cancelled)"
+      ],
+      "payment": "none",
+      "reason": "customer_cancelled",
+      "state": "cancelled"
+    }
+  },
+  "gateway": {
+    "charges": 3,
+    "captured_paise": 159800,
+    "refunded_paise": 56590,
+    "orders_charged_twice": 0,
+    "calls": 6
+  },
+  "orders": {
+    "blr-o000001": "A happy path (WELCOME50, one limited thali)",
+    "blr-o000002": "B restaurant rejects after payment (DINNER20)",
+    "blr-o000003": "C payment declined (two limited thalis)",
+    "blr-o000004": "D gateway times out after charging",
+    "blr-o000005": "E customer cancels before paying"
+  },
+  "thali_portions": {
+    "after_placing_a_and_c": 0,
+    "at_the_end": 2,
+    "start": 3
+  },
+  "timeline": [
+    "t+0m00s A placed: total 65190 paise, payment pending, promised in 20.78 min",
+    "t+0m00s E cancelled by the customer before any charge: payment none",
+    "t+0m10s blr-o000001 after the first payment round: state placed, payment captured, attempts 1",
+    "t+0m10s blr-o000002 after the first payment round: state placed, payment captured, attempts 1",
+    "t+0m10s blr-o000003 after the first payment round: state cancelled, payment failed, attempts 1",
+    "t+0m10s blr-o000004 after the first payment round: state placed, payment pending, attempts 1",
+    "t+0m20s D retried with the same key: payment captured, attempts 2, charges at the gateway 1",
+    "t+0m20s B rejected by the restaurant after payment",
+    "t+0m30s B refund settled: state refunded, payment refunded",
+    "t+0m30s A and D accepted (tablet says 12 min, the platform plans with its own estimate for this kitchen): expected ready at t+15m30s",
+    "t+3m40s A dispatched to blr-d2, 11 min before the food is ready (D batched with A: true)",
+    "t+15m30s A and D ready",
+    "t+15m40s rider blr-d2 picked up 2 order(s)",
+    "t+18m00s A and D delivered: A took 18.0 min (promised 20.8)"
+  ]
+}

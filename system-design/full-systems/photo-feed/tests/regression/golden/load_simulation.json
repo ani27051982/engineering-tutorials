@@ -1,0 +1,279 @@
+{
+  "costs": {
+    "api_ms": 1.0,
+    "cache_read_ms": 0.8,
+    "comment_ms": 1.0,
+    "counter_write_ms": 8.0,
+    "dedupe_ms": 20.0,
+    "fanout_page": 1000,
+    "fanout_workers": 4,
+    "fanout_write_ms": 0.25,
+    "hydrate_ms": 0.002,
+    "like_row_ms": 0.5,
+    "media_workers": 6,
+    "post_row_ms": 0.5,
+    "privacy_ms": 0.002,
+    "processing_ms": 350.0,
+    "rank_ms": 0.01,
+    "timeline_query_ms": 0.6,
+    "upload_put_ms": 60.0
+  },
+  "runs": [
+    {
+      "cdn_hit_ratio": 0.9523,
+      "cdn_origin_fetches": 1344,
+      "celebrity_fanout_lag_max_ms": 250.0,
+      "celebrity_post_writes": 3458,
+      "comments": 115,
+      "counters": "single row",
+      "db_utilisation_storm_max": 0.0,
+      "fanout_lag_ms": {
+        "p50": 6.0,
+        "p95": 25.0,
+        "p99": 124.0
+      },
+      "fanout_writes": 16414,
+      "feed_cache_bytes": 1016720,
+      "feed_cache_entries": 55533,
+      "hot_posts": 0,
+      "like_error_rate": 0.1884,
+      "like_errors": 1115,
+      "like_ms": {
+        "p50": 1.5,
+        "p95": 2759.99,
+        "p99": 2934.39
+      },
+      "likes": 5919,
+      "likes_changed": 2355,
+      "media_deduped": 14,
+      "name": "push only, single-row counters",
+      "post_api_ms": {
+        "p50": 61.5,
+        "p95": 61.5,
+        "p99": 61.5
+      },
+      "posts": 358,
+      "read_error_rate": 0.0,
+      "read_errors": 0,
+      "read_ms": {
+        "p50": 2.14,
+        "p95": 2.36,
+        "p99": 2.44
+      },
+      "read_p99_by_phase_ms": {
+        "after": 2.49,
+        "before": 2.36,
+        "storm": 2.44
+      },
+      "reads": 9401,
+      "storm_post_counter_rows": 1,
+      "storm_post_likes": 1750,
+      "strategy": "push",
+      "throughput_per_s": 263.2,
+      "time_to_ready_ms": {
+        "p50": 396.68,
+        "p95": 505.81,
+        "p99": 516.32
+      },
+      "timelines_pulled_per_read": 0.0,
+      "timelines_pulled_total": 0,
+      "write_amplification": 45.8
+    },
+    {
+      "cdn_hit_ratio": 0.9516,
+      "cdn_origin_fetches": 1364,
+      "celebrity_fanout_lag_max_ms": 0.0,
+      "celebrity_post_writes": 0,
+      "comments": 115,
+      "counters": "single row",
+      "db_utilisation_storm_max": 1.024,
+      "fanout_lag_ms": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0
+      },
+      "fanout_writes": 0,
+      "feed_cache_bytes": 128192,
+      "feed_cache_entries": 0,
+      "hot_posts": 0,
+      "like_error_rate": 0.6417,
+      "like_errors": 3798,
+      "like_ms": {
+        "p50": 1599.27,
+        "p95": 2972.8,
+        "p99": 3113.83
+      },
+      "likes": 5919,
+      "likes_changed": 2355,
+      "media_deduped": 14,
+      "name": "pull only, single-row counters",
+      "post_api_ms": {
+        "p50": 61.59,
+        "p95": 1873.92,
+        "p99": 2235.59
+      },
+      "posts": 358,
+      "read_error_rate": 0.5936,
+      "read_errors": 5580,
+      "read_ms": {
+        "p50": 1406.3,
+        "p95": 2296.85,
+        "p99": 2350.08
+      },
+      "read_p99_by_phase_ms": {
+        "after": 953.69,
+        "before": 15.19,
+        "storm": 2355.8
+      },
+      "reads": 9401,
+      "storm_post_counter_rows": 1,
+      "storm_post_likes": 1750,
+      "strategy": "pull",
+      "throughput_per_s": 263.2,
+      "time_to_ready_ms": {
+        "p50": 446.41,
+        "p95": 2229.05,
+        "p99": 2558.07
+      },
+      "timelines_pulled_per_read": 38.42,
+      "timelines_pulled_total": 365947,
+      "write_amplification": 0.0
+    },
+    {
+      "cdn_hit_ratio": 0.9523,
+      "cdn_origin_fetches": 1344,
+      "celebrity_fanout_lag_max_ms": 0.0,
+      "celebrity_post_writes": 0,
+      "comments": 115,
+      "counters": "single row",
+      "db_utilisation_storm_max": 0.169,
+      "fanout_lag_ms": {
+        "p50": 6.0,
+        "p95": 23.75,
+        "p99": 41.25
+      },
+      "fanout_writes": 12956,
+      "feed_cache_bytes": 939376,
+      "feed_cache_entries": 50699,
+      "hot_posts": 0,
+      "like_error_rate": 0.1884,
+      "like_errors": 1115,
+      "like_ms": {
+        "p50": 2.09,
+        "p95": 2760.37,
+        "p99": 2934.77
+      },
+      "likes": 5919,
+      "likes_changed": 2355,
+      "media_deduped": 14,
+      "name": "hybrid fan-out, single-row counters",
+      "post_api_ms": {
+        "p50": 61.5,
+        "p95": 62.58,
+        "p99": 63.56
+      },
+      "posts": 358,
+      "read_error_rate": 0.0,
+      "read_errors": 0,
+      "read_ms": {
+        "p50": 2.75,
+        "p95": 3.22,
+        "p99": 3.62
+      },
+      "read_p99_by_phase_ms": {
+        "after": 3.29,
+        "before": 2.99,
+        "storm": 3.75
+      },
+      "reads": 9401,
+      "storm_post_counter_rows": 1,
+      "storm_post_likes": 1750,
+      "strategy": "hybrid",
+      "throughput_per_s": 263.2,
+      "time_to_ready_ms": {
+        "p50": 396.68,
+        "p95": 505.81,
+        "p99": 516.32
+      },
+      "timelines_pulled_per_read": 1.87,
+      "timelines_pulled_total": 17826,
+      "write_amplification": 36.2
+    },
+    {
+      "cdn_hit_ratio": 0.9523,
+      "cdn_origin_fetches": 1344,
+      "celebrity_fanout_lag_max_ms": 0.0,
+      "celebrity_post_writes": 0,
+      "comments": 115,
+      "counters": "sharded",
+      "db_utilisation_storm_max": 0.169,
+      "fanout_lag_ms": {
+        "p50": 6.0,
+        "p95": 23.75,
+        "p99": 41.25
+      },
+      "fanout_writes": 12956,
+      "feed_cache_bytes": 939376,
+      "feed_cache_entries": 50699,
+      "hot_posts": 1,
+      "like_error_rate": 0.0,
+      "like_errors": 0,
+      "like_ms": {
+        "p50": 2.09,
+        "p95": 10.75,
+        "p99": 15.28
+      },
+      "likes": 5919,
+      "likes_changed": 2355,
+      "media_deduped": 14,
+      "name": "hybrid fan-out, sharded counters",
+      "post_api_ms": {
+        "p50": 61.5,
+        "p95": 62.58,
+        "p99": 63.56
+      },
+      "posts": 358,
+      "read_error_rate": 0.0,
+      "read_errors": 0,
+      "read_ms": {
+        "p50": 2.75,
+        "p95": 3.22,
+        "p99": 3.62
+      },
+      "read_p99_by_phase_ms": {
+        "after": 3.29,
+        "before": 2.99,
+        "storm": 3.75
+      },
+      "reads": 9401,
+      "storm_post_counter_rows": 16,
+      "storm_post_likes": 1750,
+      "strategy": "hybrid",
+      "throughput_per_s": 263.2,
+      "time_to_ready_ms": {
+        "p50": 396.68,
+        "p95": 505.81,
+        "p99": 516.32
+      },
+      "timelines_pulled_per_read": 1.87,
+      "timelines_pulled_total": 17826,
+      "write_amplification": 36.2
+    }
+  ],
+  "workload": {
+    "celebrities": [
+      "90% of users",
+      "50% of users",
+      "30% of users"
+    ],
+    "celebrity_threshold": 500,
+    "deadline_ms": 1000.0,
+    "duration_s": 60,
+    "follows_per_user": "15 to 60",
+    "history_posts": 1000,
+    "post_rate_per_s": 6.0,
+    "read_rate_per_s": 80.0,
+    "storm": "celebrity post at 20 s, 3x readers for 20 s, 75% of them like it",
+    "users": 2000
+  }
+}

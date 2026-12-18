@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1340" viewBox="0 0 1800 1340" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Job scheduler: time zones, fencing, retries, the due index">
+<title>Job scheduler: time zones, fencing, retries, the due index</title>
+<rect x="0" y="0" width="1800" height="1340" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Job scheduler: time zones, fencing, retries, the due index</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is read from full-systems/job-scheduler/tests/regression/golden/ (virtual clock, fixed seeds).</text>
+<rect x="20" y="140" width="870" height="500" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Daylight saving days (cron_and_dst.json)</text>
+<text x="40" y="190" font-size="15" fill="#4b5563" xml:space="preserve">Each job's cron is read in its own time zone. A time that does not exist (spring forward) runs at the end of the</text>
+<text x="40" y="211" font-size="15" fill="#4b5563" xml:space="preserve">gap; a time that happens twice (fall back) runs at the first; interval jobs follow real hours.</text>
+<text x="40" y="276" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">zone, day</text>
+<text x="330" y="276" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">hours</text>
+<text x="420" y="276" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">hourly job</text>
+<text x="560" y="276" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">02:30 job</text>
+<text x="720" y="276" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">01:30 job</text>
+<text x="40" y="324" font-size="15" fill="#1f2937" xml:space="preserve">New York 03-08</text>
+<rect x="330" y="306" width="47.1" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="353.6" y="324.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">23 h</text>
+<text x="420" y="324" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">23 runs</text>
+<text x="560" y="324" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">03:00 EDT</text>
+<text x="720" y="324" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">01:30 EST</text>
+<text x="40" y="368" font-size="15" fill="#1f2937" xml:space="preserve">New York 11-01</text>
+<rect x="330" y="350" width="47.1" height="28" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="353.6" y="368.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">25 h</text>
+<text x="420" y="368" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">25 runs</text>
+<text x="560" y="368" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">02:30 EST</text>
+<text x="720" y="368" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">01:30 EDT</text>
+<text x="40" y="412" font-size="15" fill="#1f2937" xml:space="preserve">London 03-29</text>
+<rect x="330" y="394" width="47.1" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="353.6" y="412.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">23 h</text>
+<text x="420" y="412" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">23 runs</text>
+<text x="560" y="412" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">02:30 BST</text>
+<text x="720" y="412" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">02:00 BST</text>
+<text x="40" y="456" font-size="15" fill="#1f2937" xml:space="preserve">London 10-25</text>
+<rect x="330" y="438" width="47.1" height="28" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="353.6" y="456.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">25 h</text>
+<text x="420" y="456" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">25 runs</text>
+<text x="560" y="456" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">02:30 GMT</text>
+<text x="720" y="456" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">01:30 BST</text>
+<text x="40" y="534" font-size="15" fill="#4b5563" xml:space="preserve">New York, 8 March: 02:30 does not exist, so the 02:30 job runs once at 03:00 EDT. 1 November: 01:30</text>
+<text x="40" y="555" font-size="15" fill="#4b5563" xml:space="preserve">happens twice, the 01:30 job runs at 01:30 EDT only, and an hourly job runs 25 times.</text>
+<rect x="910" y="140" width="870" height="500" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">2. The double fire and its fix (fencing_double_fire.json)</text>
+<text x="930" y="190" font-size="15" fill="#4b5563" xml:space="preserve">Lease TTL 10 s. The owner of the partition reads the 10:00:00 fire, then pauses for 30 s; another node takes</text>
+<text x="930" y="211" font-size="15" fill="#4b5563" xml:space="preserve">the partition with a higher token and fires.</text>
+<rect x="960" y="236" width="240" height="36" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1080" y="259.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">sched-1 (zombie)</text>
+<polyline points="1080,272 1080,470" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<rect x="1230" y="236" width="240" height="36" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1350" y="259.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">database</text>
+<polyline points="1350,272 1350,470" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<rect x="1500" y="236" width="240" height="36" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1620" y="259.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">sched-2</text>
+<polyline points="1620,272 1620,470" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1080,312 1340,312" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1350,312 1335.4,318.5 1335.4,305.5" fill="#646e7d"/>
+<rect x="1084.6" y="287.5" width="260.7" height="21" rx="6" fill="#ffffff"/>
+<text x="1215" y="302.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">10:00:00 read due (token 1), pause</text>
+<polyline points="1620,356 1360,356" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1350,356 1364.6,349.5 1364.6,362.5" fill="#646e7d"/>
+<rect x="1396.1" y="331.5" width="177.7" height="21" rx="6" fill="#ffffff"/>
+<text x="1485" y="346.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">10:00:10 lease, token 2</text>
+<polyline points="1620,400 1360,400" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1350,400 1364.6,393.5 1364.6,406.5" fill="#059669"/>
+<rect x="1354.5" y="375.5" width="260.9" height="21" rx="6" fill="#ffffff"/>
+<text x="1485" y="390.5" font-size="14" fill="#059669" text-anchor="middle" xml:space="preserve">10:00:10 fire 10:00 (token 2): run 1</text>
+<polyline points="1080,444 1340,444" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1350,444 1335.4,450.5 1335.4,437.5" fill="#dc2626"/>
+<rect x="1070.1" y="419.5" width="289.8" height="21" rx="6" fill="#ffffff"/>
+<text x="1215" y="434.5" font-size="14" fill="#dc2626" text-anchor="middle" xml:space="preserve">10:00:30 commit with token 1: rejected</text>
+<text x="930" y="503" font-size="14" fill="#1f2937" xml:space="preserve">bug: no fencing, no run key, no execution record</text>
+<rect x="1420" y="486" width="121.6" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1480.8" y="503.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">runs 2, effects 2</text>
+<text x="930" y="537" font-size="14" fill="#1f2937" xml:space="preserve">no fencing, no unique run key (execution record only)</text>
+<rect x="1420" y="520" width="121.6" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1480.8" y="537.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">runs 2, effects 1</text>
+<text x="930" y="571" font-size="14" fill="#1f2937" xml:space="preserve">unique run key only (no fencing)</text>
+<rect x="1420" y="554" width="121.6" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1480.8" y="571.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">runs 1, effects 1</text>
+<text x="930" y="605" font-size="14" fill="#1f2937" xml:space="preserve">fix: fencing token</text>
+<rect x="1420" y="588" width="121.6" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1480.8" y="605.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">runs 1, effects 1</text>
+<rect x="20" y="660" width="870" height="600" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="688" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">3. Retries, timeouts and exactly-once effects (retries_and_exactly_once.json)</text>
+<text x="40" y="710" font-size="15" fill="#4b5563" xml:space="preserve">Backoff 10 s doubling, full jitter; visibility timeout 30 s. Each bar is one attempt on a 10:00:00 to 10:01:00</text>
+<text x="40" y="731" font-size="15" fill="#4b5563" xml:space="preserve">axis.</text>
+<text x="866" y="757" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">effects</text>
+<polyline points="230,750 230,1060" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="230" y="1079" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">:00</text>
+<polyline points="377.5,750 377.5,1060" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="377.5" y="1079" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">:15</text>
+<polyline points="525,750 525,1060" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="525" y="1079" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">:30</text>
+<polyline points="672.5,750 672.5,1060" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="672.5" y="1079" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">:45</text>
+<polyline points="820,750 820,1060" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="820" y="1079" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">:60</text>
+<text x="40" y="786" font-size="15" fill="#1f2937" xml:space="preserve">flaky</text>
+<rect x="230" y="770" width="9.8" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<rect x="289" y="770" width="9.8" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<rect x="387.3" y="770" width="9.8" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="860" y="786" font-size="15" fill="#1f2937" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1</text>
+<text x="40" y="840" font-size="15" fill="#1f2937" xml:space="preserve">poison</text>
+<rect x="230" y="824" width="9.8" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<rect x="279.2" y="824" width="9.8" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<rect x="348" y="824" width="9.8" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="860" y="840" font-size="15" fill="#1f2937" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="40" y="894" font-size="15" fill="#1f2937" xml:space="preserve">crash-before-ack</text>
+<rect x="230" y="878" width="19.7" height="22" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<rect x="544.7" y="878" width="19.7" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="860" y="894" font-size="15" fill="#1f2937" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1</text>
+<text x="40" y="948" font-size="15" fill="#1f2937" xml:space="preserve">too-slow</text>
+<rect x="230" y="932" width="196.7" height="22" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<rect x="495.5" y="932" width="196.7" height="22" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="860" y="948" font-size="15" fill="#1f2937" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="40" y="1002" font-size="15" fill="#1f2937" xml:space="preserve">cancelled</text>
+<rect x="230" y="986" width="196.7" height="22" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="860" y="1002" font-size="15" fill="#1f2937" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="40" y="1114" font-size="15" fill="#4b5563" xml:space="preserve">crash-before-ack (purple: effect applied, then the worker died) is redelivered after 30 s; the execution record</text>
+<text x="40" y="1135" font-size="15" fill="#4b5563" xml:space="preserve">keyed by job id + scheduled time applies the effect once. Without it the effect is applied 2 times. Poison and</text>
+<text x="40" y="1156" font-size="15" fill="#4b5563" xml:space="preserve">too-slow end in the dead-letter queue.</text>
+<rect x="910" y="660" width="870" height="600" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="688" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. Finding due jobs (due_index.json)</text>
+<text x="930" y="710" font-size="15" fill="#4b5563" xml:space="preserve">100,000 jobs (2% every minute, 8% every 5 minutes, 30% hourly, 60% daily), 10 minutes of 1 s ticks. Bars:</text>
+<text x="930" y="731" font-size="15" fill="#4b5563" xml:space="preserve">entries examined per 1 s tick (log scale).</text>
+<text x="930" y="804" font-size="15" fill="#1f2937" xml:space="preserve">naive scan of every job</text>
+<rect x="930" y="816" width="520" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1458" y="831.5" font-size="14" fill="#4b5563" xml:space="preserve">100,000 per tick, 1435.3 per due job</text>
+<text x="930" y="884" font-size="15" fill="#1f2937" xml:space="preserve">min-heap (in memory)</text>
+<rect x="930" y="896" width="223.3" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1161.3" y="911.5" font-size="14" fill="#4b5563" xml:space="preserve">140 per tick, 2 per due job</text>
+<text x="930" y="964" font-size="15" fill="#1f2937" xml:space="preserve">minute buckets (due_index table)</text>
+<rect x="930" y="976" width="346.3" height="22" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1284.3" y="991.5" font-size="14" fill="#4b5563" xml:space="preserve">2,136 per tick, 30.7 per due job</text>
+<text x="930" y="1044" font-size="15" fill="#1f2937" xml:space="preserve">second buckets</text>
+<rect x="930" y="1056" width="192.3" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1130.3" y="1071.5" font-size="14" fill="#4b5563" xml:space="preserve">71 per tick, 1 per due job</text>
+<text x="930" y="1134" font-size="15" fill="#4b5563" xml:space="preserve">A scan reads every job every tick. Minute buckets read only the current bucket (a table keyed by partition and</text>
+<text x="930" y="1155" font-size="15" fill="#4b5563" xml:space="preserve">minute); the heap is cheapest but lives in one process's memory.</text>
+<rect x="20" y="1276" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1306" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1289" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">ok / once</text>
+<rect x="294.8" y="1289" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="336.8" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">error / twice</text>
+<rect x="475.7" y="1289" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="517.7" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">timeout / 23 h day / dedup</text>
+<rect x="788.4" y="1289" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="830.4" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">effect then crash / 25 h day</text>
+<rect x="1109.8" y="1289" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1151.8" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">cancelled</text>
+<polyline points="1267.6,1300 1303.6,1300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1313.6,1300 1299,1306.5 1299,1293.5" fill="#646e7d"/>
+<text x="1325.6" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+</svg>

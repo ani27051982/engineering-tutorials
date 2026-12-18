@@ -1,0 +1,112 @@
+{
+  "after_processing": {
+    "author_sees": [
+      "ready"
+    ],
+    "follower_sees": 1
+  },
+  "before_processing": {
+    "author_sees": [
+      "processing"
+    ],
+    "follower_sees": 0
+  },
+  "corrupt": {
+    "dead_letters": 1,
+    "error": "not a PFIMG1 file",
+    "retries": 0,
+    "status": "failed"
+  },
+  "create_post": {
+    "created": true,
+    "media_jobs_enqueued": 1,
+    "retry_created": false,
+    "retry_same_post": true,
+    "status": "processing"
+  },
+  "dedupe": {
+    "refs": 2,
+    "same_content_hash": true,
+    "variants_written_for_duplicate": 0
+  },
+  "jobs": {
+    "fanout_ok": 1,
+    "media_ok": 1
+  },
+  "metadata_in_variant": {},
+  "original": {
+    "height": 4032,
+    "stored_bytes": 3048192,
+    "width": 3024
+  },
+  "queue": {
+    "acked": 4,
+    "dead_lettered": 1,
+    "deduped": 0,
+    "enqueued": 5,
+    "received": 8,
+    "redelivered": 1,
+    "retries": 2,
+    "stale_acks": 0
+  },
+  "refused": {
+    "bigger than signed": "413 too_large",
+    "max raised in the URL": "403 bad_signature",
+    "tampered signature": "403 bad_signature",
+    "used after 16 minutes": "403 expired"
+  },
+  "transient_failures": [
+    {
+      "after_ms": 0,
+      "status": "processing"
+    },
+    {
+      "after_ms": 331,
+      "status": "processing"
+    },
+    {
+      "after_ms": 2272,
+      "status": "ready"
+    }
+  ],
+  "upload_object_deleted": true,
+  "upload_url": {
+    "expires_in_min": 15,
+    "path_prefix": "/uploads/",
+    "signed_fields": [
+      "method",
+      "path",
+      "expires",
+      "max size"
+    ]
+  },
+  "variants": {
+    "feed": {
+      "bytes": 291600,
+      "height": 1350,
+      "width": 1080
+    },
+    "full": {
+      "bytes": 566232,
+      "height": 2048,
+      "width": 1536
+    },
+    "thumb": {
+      "bytes": 9000,
+      "height": 150,
+      "width": 150
+    }
+  },
+  "worker_crash": {
+    "after_lease_expired": {
+      "fanout_ok": 1,
+      "media_ok": 1
+    },
+    "first_pass": {
+      "media_crash": 1
+    },
+    "status": "ready",
+    "variant_objects": 3,
+    "variant_writes": 5
+  }
+}

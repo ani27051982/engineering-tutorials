@@ -1,0 +1,101 @@
+{
+  "offline_past_compaction": {
+    "alice_keystrokes_offline": 200,
+    "alice_text_intact": true,
+    "bob_chars_present": true,
+    "bob_ops_meanwhile": 1000,
+    "client_state_when_offline": "awaiting-with-buffer",
+    "converged": true,
+    "final_chars": 1207,
+    "log_compacted_up_to": 800,
+    "log_kept_entries": 201,
+    "rebased_op_bytes": 219,
+    "recovery": "GET the document, rebase the offline work on a diff of base text to current text, send one op",
+    "resend_of_first_op": "410 too old"
+  },
+  "offline_short": {
+    "alice_keystrokes_offline": 200,
+    "alice_text_intact": true,
+    "bob_chars_present": true,
+    "bob_ops_meanwhile": 150,
+    "client_state_when_offline": "awaiting-with-buffer",
+    "client_transforms_during_catch_up": 15300,
+    "client_transforms_per_remote_op": 102,
+    "converged": true,
+    "final_chars": 357,
+    "log_compacted_up_to": 0,
+    "log_kept_entries": 152,
+    "of_which_undo_stack_entries": 100,
+    "recovery": "resend the outstanding op, catch up on the stream, then send the buffered keystrokes as one composed op",
+    "resend_of_first_op": "ok",
+    "server_transforms_for_first_op": 150
+  },
+  "permissions": [
+    {
+      "bob_after_downgrade_to_viewer": "403 forbidden",
+      "bob_editor_edits": "ok",
+      "carol_commenter_edits": "403 forbidden",
+      "carol_comments": "ok",
+      "dave_viewer_edits": "403 forbidden",
+      "mallory_no_role_edits": "403 forbidden",
+      "mode": "checked on every op (no cache)"
+    },
+    {
+      "bob_after_downgrade_to_viewer": "403 forbidden",
+      "bob_editor_edits": "ok",
+      "carol_commenter_edits": "403 forbidden",
+      "carol_comments": "ok",
+      "dave_viewer_edits": "403 forbidden",
+      "mallory_no_role_edits": "403 forbidden",
+      "mode": "cached 5 s, invalidated on share change"
+    },
+    {
+      "bob_after_downgrade_to_viewer": "ok",
+      "bob_editor_edits": "ok",
+      "carol_commenter_edits": "403 forbidden",
+      "carol_comments": "ok",
+      "dave_viewer_edits": "403 forbidden",
+      "mallory_no_role_edits": "403 forbidden",
+      "mode": "checked at connect only (bug)"
+    }
+  ],
+  "presence": {
+    "coalesced": 1980,
+    "cursor_updates_sent": 220,
+    "editors": 20,
+    "interval_ms": 100,
+    "messages_to_other_editors_throttled": 570,
+    "messages_to_other_editors_unthrottled": 38000,
+    "moves_per_s_each": 100,
+    "moves_received": 2000,
+    "sent_at_once": 20,
+    "sent_in_tick_batches": 200,
+    "tick_ms": 50
+  },
+  "undo_per_user": [
+    {
+      "step": "alice types Hello",
+      "text": "Hello"
+    },
+    {
+      "step": "bob types ' world' after it",
+      "text": "Hello world"
+    },
+    {
+      "step": "bob types '!' at the end",
+      "text": "Hello world!"
+    },
+    {
+      "step": "alice presses undo",
+      "text": " world!"
+    },
+    {
+      "step": "alice presses redo",
+      "text": "Hello world!"
+    },
+    {
+      "step": "bob presses undo",
+      "text": "Hello world"
+    }
+  ]
+}

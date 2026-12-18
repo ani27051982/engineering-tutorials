@@ -1,0 +1,104 @@
+{
+  "merge": {
+    "conflicts": [
+      {
+        "sku": "sku-socks",
+        "guest": 3,
+        "user": 9,
+        "result": 10,
+        "rule": "capped at 10 per line"
+      },
+      {
+        "sku": "sku-flash",
+        "guest": 1,
+        "user": 1,
+        "result": 1,
+        "rule": "capped at the purchase limit (1)"
+      }
+    ],
+    "lines": [
+      {
+        "sku": "sku-socks",
+        "qty": 10
+      },
+      {
+        "sku": "sku-flash",
+        "qty": 1
+      },
+      {
+        "sku": "sku-tee",
+        "qty": 1
+      },
+      {
+        "sku": "sku-lamp",
+        "qty": 1
+      }
+    ]
+  },
+  "retriedLogin": [
+    {
+      "mergeMarker": false,
+      "merges": 2,
+      "replays": 0,
+      "mugQty": 5,
+      "expected": 3
+    },
+    {
+      "mergeMarker": true,
+      "merges": 1,
+      "replays": 1,
+      "mugQty": 3,
+      "expected": 3
+    }
+  ],
+  "concurrentAdds": [
+    {
+      "casWrites": false,
+      "lines": [
+        "sku-bottle"
+      ],
+      "expectedLines": 2
+    },
+    {
+      "casWrites": true,
+      "lines": [
+        "sku-cap",
+        "sku-bottle"
+      ],
+      "expectedLines": 2
+    }
+  ],
+  "stalePrice": [
+    {
+      "revalidate": false,
+      "cartShownCents": 3998,
+      "cartCurrentCents": 4998,
+      "firstAnswer": "reserved",
+      "quotedCents": 4597,
+      "chargedCents": 4597,
+      "staleCents": 1000
+    },
+    {
+      "revalidate": true,
+      "cartShownCents": 3998,
+      "cartCurrentCents": 4998,
+      "firstAnswer": "PRICE_CHANGED",
+      "quotedCents": 5597,
+      "chargedCents": 5597,
+      "staleCents": 0
+    }
+  ],
+  "abandonment": {
+    "afterMin": [
+      31,
+      32,
+      62
+    ],
+    "events": [
+      1,
+      0,
+      1
+    ],
+    "note": "eve at 31 min, nobody at 32 min (one event per idle cart), fay at 62 min (her cart changed at 20 min)"
+  }
+}

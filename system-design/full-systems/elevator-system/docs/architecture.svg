@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1160" viewBox="0 0 1800 1160" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Elevator group controller: one building, then a fleet of buildings in the cloud">
+<title>Elevator group controller: one building, then a fleet of buildings in the cloud</title>
+<rect x="0" y="0" width="1800" height="1160" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Elevator group controller: one building, then a fleet of buildings in the cloud</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">full-systems/elevator-system/ (Rust, std only). 40 floors, 8 cars of 21 people / 1,600 kg at 5 m/s; two controllers share a lease; cars check fencing tokens.</text>
+<rect x="20" y="140" width="340" height="600" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Inputs in the building</text>
+<rect x="40" y="190" width="300" height="110" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="190" y="228.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Lobby kiosks</text>
+<text x="190" y="252.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">destination dispatch:</text>
+<text x="190" y="275.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">"I go to 25" -&gt; "take car C"</text>
+<rect x="40" y="320" width="300" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="190" y="353.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Hall buttons</text>
+<text x="190" y="377.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">up / down per floor</text>
+<text x="190" y="400.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">(collective control)</text>
+<rect x="40" y="440" width="300" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="190" y="473.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Car panels</text>
+<text x="190" y="497.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">car calls: floor buttons</text>
+<text x="190" y="520.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">inside a car</text>
+<rect x="40" y="560" width="300" height="160" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="190" y="600.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Operators</text>
+<text x="190" y="624.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">fire alarm, power state,</text>
+<text x="190" y="647.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">breakdown, sensor fault,</text>
+<text x="190" y="670.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">crash a controller</text>
+<text x="190" y="693.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">(/v1/admin/...)</text>
+<rect x="400" y="190" width="300" height="530" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="550" y="312" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP API (server.rs)</text>
+<text x="550" y="336" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">POST /v1/destination-requests</text>
+<text x="550" y="359" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">Idempotency-Key, 202 / 200</text>
+<text x="550" y="382" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
+<text x="550" y="405" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">POST /v1/hall-calls</text>
+<text x="550" y="428" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">POST /v1/cars/{car}/car-calls</text>
+<text x="550" y="451" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
+<text x="550" y="474" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /v1/destination-</text>
+<text x="550" y="497" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">requests/{id}</text>
+<text x="550" y="520" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /v1/status</text>
+<text x="550" y="543" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /metrics, /health</text>
+<text x="550" y="566" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
+<text x="550" y="589" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Request-Id on every</text>
+<text x="550" y="612" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">response, JSON log lines</text>
+<rect x="740" y="140" width="580" height="600" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="758" y="168" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Group controller (election.rs, sim.rs, dispatch.rs)</text>
+<rect x="765" y="185" width="265" height="115" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="897.5" y="225.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ctl-a (leader)</text>
+<text x="897.5" y="249.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">holds the lease, token 1</text>
+<text x="897.5" y="272.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">dispatches every 100 ms</text>
+<rect x="1050" y="185" width="250" height="115" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1175" y="225.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ctl-b (standby)</text>
+<text x="1175" y="249.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">tries the lease every 1 s</text>
+<text x="1175" y="272.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">takes over: token 2</text>
+<rect x="765" y="320" width="535" height="100" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1032.5" y="353" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Lease store</text>
+<text x="1032.5" y="377" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">TTL 3 s, renew 1 s; a crash at 200 s is</text>
+<text x="1032.5" y="400" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">taken over 2.5 s later (leaderless gap)</text>
+<rect x="765" y="440" width="535" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1032.5" y="481.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Dispatcher (Strategy pattern)</text>
+<text x="1032.5" y="505.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">nearest car | collective (LOOK) | ETD cost |</text>
+<text x="1032.5" y="528.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">destination dispatch, zoning, parking, ageing</text>
+<text x="1032.5" y="551.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">assignment table: call -&gt; car (+ token)</text>
+<rect x="765" y="600" width="535" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1032.5" y="643" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Building model and modes</text>
+<text x="1032.5" y="667" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">cars, waiting people, hall calls; normal |</text>
+<text x="1032.5" y="690" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">fire recall | power loss (one car at a time)</text>
+<rect x="1360" y="140" width="420" height="600" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="1378" y="168" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">8 car controllers (car.rs)</text>
+<rect x="1380" y="185" width="180" height="70" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1470" y="214.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">car A</text>
+<text x="1470" y="236.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">idle</text>
+<rect x="1580" y="185" width="180" height="70" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1670" y="214.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">car B</text>
+<text x="1670" y="236.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">moving_up</text>
+<rect x="1380" y="267" width="180" height="70" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1470" y="296.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">car C</text>
+<text x="1470" y="318.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">doors_open</text>
+<rect x="1580" y="267" width="180" height="70" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1670" y="296.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">car D</text>
+<text x="1670" y="318.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">moving_down</text>
+<rect x="1380" y="349" width="180" height="70" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1470" y="378.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">car E</text>
+<text x="1470" y="400.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">doors_closing</text>
+<rect x="1580" y="349" width="180" height="70" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1670" y="378.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">car F</text>
+<text x="1670" y="400.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">out_of_service</text>
+<rect x="1380" y="431" width="180" height="70" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1470" y="460.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">car G</text>
+<text x="1470" y="482.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">idle</text>
+<rect x="1580" y="431" width="180" height="70" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1670" y="460.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">car H</text>
+<text x="1670" y="482.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">doors_opening</text>
+<text x="1380" y="529" font-size="15" fill="#4b5563" xml:space="preserve">Each car refuses unsafe commands itself: never</text>
+<text x="1380" y="550" font-size="15" fill="#4b5563" xml:space="preserve">move with doors open, never open between</text>
+<text x="1380" y="571" font-size="15" fill="#4b5563" xml:space="preserve">floors, never board past 21 people or 1,600 kg,</text>
+<text x="1380" y="592" font-size="15" fill="#4b5563" xml:space="preserve">and ignore any command whose fencing token is</text>
+<text x="1380" y="613" font-size="15" fill="#4b5563" xml:space="preserve">older than the newest it has seen.</text>
+<polyline points="340,245 390,245" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="400,245 385.4,251.5 385.4,238.5" fill="#646e7d"/>
+<polyline points="340,370 390,370" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="400,370 385.4,376.5 385.4,363.5" fill="#646e7d"/>
+<polyline points="340,490 390,490" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="400,490 385.4,496.5 385.4,483.5" fill="#646e7d"/>
+<polyline points="340,640 390,640" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="400,640 385.4,646.5 385.4,633.5" fill="#646e7d"/>
+<polyline points="700,240 755,240" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="765,240 750.4,246.5 750.4,233.5" fill="#646e7d"/>
+<rect x="710.3" y="214.5" width="43.4" height="21" rx="6" fill="#ffffff"/>
+<text x="732" y="229.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">calls</text>
+<polyline points="897.5,300 897.5,310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="897.5,320 891,305.4 904,305.4" fill="#646e7d"/>
+<polyline points="1175,300 1175,310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1175,320 1168.5,305.4 1181.5,305.4" fill="#646e7d"/>
+<polyline points="1300,510 1340,510 1340,466 1370,466" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1380,466 1365.4,472.5 1365.4,459.5" fill="#646e7d"/>
+<text x="1380" y="654" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">Commands carry the token:</text>
+<text x="1380" y="676" font-size="15" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">"car C: stop at 25, token 1"</text>
+<polyline points="1380,710 1340,710 1340,660 1310,660" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1300,660 1314.6,653.5 1314.6,666.5" fill="#646e7d"/>
+<rect x="20" y="780" width="1760" height="300" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="808" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Cloud: many buildings, one service, one partition per building (fleet.rs)</text>
+<rect x="1420" y="830" width="340" height="160" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1590" y="881.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Edge gateway per building</text>
+<text x="1590" y="905.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">sequence numbers and</text>
+<text x="1590" y="928.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">cumulative counters,</text>
+<text x="1590" y="951.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">store and forward offline</text>
+<rect x="1000" y="830" width="360" height="160" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1180" y="881.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Ingest (partitioned)</text>
+<text x="1180" y="905.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">64 partitions, key = building</text>
+<text x="1180" y="928.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">partition table, not hash mod N</text>
+<text x="1180" y="951.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">dedupe by (car, seq)</text>
+<rect x="600" y="830" width="340" height="160" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="770" y="881.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Car state + counters</text>
+<text x="770" y="905.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">latest status per car</text>
+<text x="770" y="928.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">door cycles, faults</text>
+<text x="770" y="951.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">energy per day</text>
+<rect x="40" y="830" width="500" height="160" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="290" y="881.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Predictive maintenance</text>
+<text x="290" y="905.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">alert when door cycles reach</text>
+<text x="290" y="928.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">250,000 within 14 days</text>
+<text x="290" y="951.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">one alert per car per interval</text>
+<polyline points="1420,910 1370,910" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1360,910 1374.6,903.5 1374.6,916.5" fill="#646e7d"/>
+<rect x="1360.4" y="874.5" width="59.2" height="21" rx="6" fill="#ffffff"/>
+<text x="1390" y="889.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">events</text>
+<polyline points="1000,910 950,910" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="940,910 954.6,903.5 954.6,916.5" fill="#646e7d"/>
+<polyline points="600,910 550,910" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="540,910 554.6,903.5 554.6,916.5" fill="#646e7d"/>
+<text x="40" y="1020" font-size="16" fill="#4b5563" xml:space="preserve">One simulated day of one building over a bad link (5% duplicated, 10% late, offline 06:00 to 08:00): 69,120 events, 72,590 deliveries, and the cloud's door-cycle count is exact (21,276). The per-building</text>
+<text x="40" y="1043" font-size="16" fill="#4b5563" xml:space="preserve">controller keeps running when the cloud is unreachable: the cloud only watches, it never dispatches.</text>
+<polyline points="1590,740 1590,820" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1590,830 1583.5,815.4 1596.5,815.4" fill="#0d9488"/>
+<rect x="1596" y="749.5" width="80.4" height="21" rx="6" fill="#ffffff"/>
+<text x="1602" y="764.5" font-size="14" fill="#0d9488" xml:space="preserve">telemetry</text>
+<rect x="20" y="1096" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1126" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1109" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1126" font-size="18" fill="#4b5563" xml:space="preserve">API and ingest</text>
+<rect x="341.6" y="1109" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="383.6" y="1126" font-size="18" fill="#4b5563" xml:space="preserve">controller</text>
+<rect x="499.5" y="1109" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="541.5" y="1126" font-size="18" fill="#4b5563" xml:space="preserve">cars</text>
+<rect x="609.2" y="1109" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="651.2" y="1126" font-size="18" fill="#4b5563" xml:space="preserve">lease / alerts</text>
+<rect x="797.2" y="1109" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="839.2" y="1126" font-size="18" fill="#4b5563" xml:space="preserve">failures</text>
+<rect x="935.5" y="1109" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="977.5" y="1126" font-size="18" fill="#4b5563" xml:space="preserve">cloud</text>
+<polyline points="1056.2,1120 1092.2,1120" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1102.2,1120 1087.6,1126.5 1087.6,1113.5" fill="#646e7d"/>
+<text x="1114.2" y="1126" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1175.1,1120 1211.1,1120" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1221.1,1120 1206.5,1126.5 1206.5,1113.5" fill="#646e7d"/>
+<text x="1233.1" y="1126" font-size="18" fill="#4b5563" xml:space="preserve">control / telemetry</text>
+</svg>

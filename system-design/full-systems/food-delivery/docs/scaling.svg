@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1440" viewBox="0 0 1800 1440" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Food delivery at scale: dinner rush, caches, shedding and partitions">
+<title>Food delivery at scale: dinner rush, caches, shedding and partitions</title>
+<rect x="0" y="0" width="1800" height="1440" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Food delivery at scale: dinner rush, caches, shedding and partitions</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Simulations that drive the real engine, cache, shedder and rider index on a virtual clock; numbers from tests/regression/golden/.</text>
+<rect x="20" y="140" width="1760" height="480" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. A dinner rush in one city, four dispatch setups (dinner_rush_simulation.json)</text>
+<text x="40" y="190" font-size="15" fill="#4b5563" xml:space="preserve">one city, 19:00 to 21:30 IST on a 10 s virtual step: orders ramp from 15 to 60 a minute by 19:20, hold, and fall back by 20:30; 400 restaurants (Zipf 0.6 popularity), kitchens slow down with load, 2% of tablets offline, 2% of</text>
+<text x="40" y="211" font-size="15" fill="#4b5563" xml:space="preserve">orders rejected, 1% of payments declined, 3% time out once; riders 16 to 22 km/h, 0.25% go silent; 12% use a coupon, 30% add a limited dish.</text>
+<polyline points="100,560 820,560" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="100,560 820,560" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="92" y="564.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<polyline points="100,490 820,490" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="92" y="494.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">100</text>
+<polyline points="100,420 820,420" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="92" y="424.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">200</text>
+<polyline points="100,350 820,350" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="92" y="354.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">300</text>
+<polyline points="100,280 820,280" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="92" y="284.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">400</text>
+<rect x="102" y="558.6" width="24" height="1.4" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="102" y="579" font-size="13" fill="#4b5563" xml:space="preserve">19:00</text>
+<rect x="132" y="496.3" width="24" height="63.7" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="162" y="445.2" width="24" height="114.8" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="192" y="400.4" width="24" height="159.6" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="222" y="378" width="24" height="182" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="222" y="579" font-size="13" fill="#4b5563" xml:space="preserve">19:20</text>
+<rect x="252" y="349.3" width="24" height="210.7" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="282" y="350.7" width="24" height="209.3" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="312" y="345.1" width="24" height="214.9" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="342" y="353.5" width="24" height="206.5" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="342" y="579" font-size="13" fill="#4b5563" xml:space="preserve">19:40</text>
+<rect x="372" y="336.7" width="24" height="223.3" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="402" y="376.6" width="24" height="183.4" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="432" y="330.4" width="24" height="229.6" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="462" y="339.5" width="24" height="220.5" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="462" y="579" font-size="13" fill="#4b5563" xml:space="preserve">20:00</text>
+<rect x="492" y="372.4" width="24" height="187.6" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="522" y="389.2" width="24" height="170.8" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="552" y="420.7" width="24" height="139.3" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="582" y="432.6" width="24" height="127.4" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="582" y="579" font-size="13" fill="#4b5563" xml:space="preserve">20:20</text>
+<rect x="612" y="480.2" width="24" height="79.8" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="642" y="496.3" width="24" height="63.7" rx="2" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.5"/>
+<polyline points="672,560 696,560" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="702,560 726,560" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="702" y="579" font-size="13" fill="#4b5563" xml:space="preserve">20:40</text>
+<polyline points="732,560 756,560" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="762,560 786,560" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="792,560 816,560" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="117,560 147,555.8 177,542.4 207,517.2 237,484.7 267,445.2 297,402.9 327,365.1 357,333.8 387,314.2 417,301.6 447,299.9 477,292.6 507,292.6 537,293.4 567,301 597,308.6 627,320.6 657,343.8 687,368.5 717,402.6 747,444.4 777,476.8 807,504.8" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="110" y="275" font-size="14" fill="#4b5563" xml:space="preserve">batched + stacking: orders placed per 5 min (bars), riders busy % (line, top = 100%)</text>
+<rect x="880" y="262" width="213.9" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="986.9" y="279.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">greedy, declared prep times</text>
+<rect x="1330" y="262" width="205.2" height="26" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1432.6" y="279.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">batched 30 s, learned prep</text>
+<rect x="880" y="298" width="152.5" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="956.2" y="315.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">batched + stacking</text>
+<rect x="1330" y="298" width="246.1" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1453.1" y="315.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">batched + stacking, 1,100 riders</text>
+<text x="880" y="363" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">assignment p99 s</text>
+<rect x="880" y="372" width="237.7" height="14" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1125.7" y="383.5" font-size="12" fill="#4b5563" xml:space="preserve">640</text>
+<rect x="880" y="390" width="11" height="14" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="899" y="401.5" font-size="12" fill="#4b5563" xml:space="preserve">29.5</text>
+<rect x="880" y="408" width="11" height="14" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="899" y="419.5" font-size="12" fill="#4b5563" xml:space="preserve">29.5</text>
+<rect x="880" y="426" width="189.7" height="14" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1077.7" y="437.5" font-size="12" fill="#4b5563" xml:space="preserve">510.6</text>
+<text x="1330" y="363" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">rider waits at restaurant, min</text>
+<rect x="1330" y="372" width="211.9" height="14" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1549.9" y="383.5" font-size="12" fill="#4b5563" xml:space="preserve">9.78</text>
+<rect x="1330" y="390" width="85.2" height="14" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1423.2" y="401.5" font-size="12" fill="#4b5563" xml:space="preserve">3.93</text>
+<rect x="1330" y="408" width="83.8" height="14" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1421.8" y="419.5" font-size="12" fill="#4b5563" xml:space="preserve">3.87</text>
+<rect x="1330" y="426" width="72.6" height="14" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1410.6" y="437.5" font-size="12" fill="#4b5563" xml:space="preserve">3.35</text>
+<text x="880" y="465" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">ETA within 5 min, %</text>
+<rect x="880" y="474" width="117.5" height="14" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1005.5" y="485.5" font-size="12" fill="#4b5563" xml:space="preserve">45.2</text>
+<rect x="880" y="492" width="203.6" height="14" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1091.6" y="503.5" font-size="12" fill="#4b5563" xml:space="preserve">78.3</text>
+<rect x="880" y="510" width="198.4" height="14" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1086.4" y="521.5" font-size="12" fill="#4b5563" xml:space="preserve">76.3</text>
+<rect x="880" y="528" width="185.4" height="14" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1073.4" y="539.5" font-size="12" fill="#4b5563" xml:space="preserve">71.3</text>
+<text x="1330" y="465" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">riders busy, mean of 19:20 to 20:00, %</text>
+<rect x="1330" y="474" width="230.4" height="14" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1568.4" y="485.5" font-size="12" fill="#4b5563" xml:space="preserve">88.6</text>
+<rect x="1330" y="492" width="193.4" height="14" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1531.4" y="503.5" font-size="12" fill="#4b5563" xml:space="preserve">74.4</text>
+<rect x="1330" y="510" width="186.9" height="14" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1524.9" y="521.5" font-size="12" fill="#4b5563" xml:space="preserve">71.9</text>
+<rect x="1330" y="528" width="224.6" height="14" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1562.6" y="539.5" font-size="12" fill="#4b5563" xml:space="preserve">86.4</text>
+<text x="40" y="603" font-size="14" fill="#4b5563" xml:space="preserve">Every run: 4,269 orders, 0 stuck, 0 charged twice, 0 coupons over limit, 0 portions oversold, money balanced. Greedy with declared prep times: riders wait 9.8 min at restaurants; batched with learned times: 3.9 min.</text>
+<rect x="20" y="640" width="870" height="400" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="668" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">2. Menu reads at 4,000 req/s (api_latency_simulation.json)</text>
+<text x="40" y="690" font-size="15" fill="#4b5563" xml:space="preserve">8 API nodes, a database pool of 20 x 30 ms, one viral restaurant takes 8% of menu reads. Bars: menu p99</text>
+<text x="40" y="711" font-size="15" fill="#4b5563" xml:space="preserve">(log scale, 1 ms to 1,000 s).</text>
+<text x="40" y="753" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">no cache</text>
+<rect x="40" y="762" width="306.1" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="354.1" y="776.5" font-size="13" fill="#4b5563" xml:space="preserve">p99 126,450.04 ms; database loads 120,207 (max 2,101/s), viral menu 13,802</text>
+<text x="40" y="827" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">cache, TTL 10 s only</text>
+<rect x="40" y="836" width="93.3" height="20" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="141.3" y="850.5" font-size="13" fill="#4b5563" xml:space="preserve">p99 35.86 ms; database loads 3,019 (max 708/s), viral menu 45</text>
+<text x="40" y="901" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">cache + stale-while-revalidate + coalescing + L1 hot keys</text>
+<rect x="40" y="910" width="16.3" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="64.3" y="924.5" font-size="13" fill="#4b5563" xml:space="preserve">p99 1.87 ms; database loads 2,400 (max 376/s), viral menu 6</text>
+<text x="40" y="980" font-size="15" fill="#4b5563" xml:space="preserve">With stale-while-revalidate, coalescing and an L1 copy of hot menus on each node, the hottest L2 shard takes</text>
+<text x="40" y="1001" font-size="15" fill="#4b5563" xml:space="preserve">13.9% of L2 reads (even share 12.5%), against 22.1% with a TTL alone.</text>
+<rect x="910" y="640" width="870" height="400" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="668" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Overload: shed recommendations, keep orders (shedding_simulation.json)</text>
+<text x="930" y="690" font-size="15" fill="#4b5563" xml:space="preserve">One node, 32 workers, limit 128 in flight. Bars: share of each class answered within 1 s.</text>
+<text x="930" y="733" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">normal dinner load (0.9x), shedding on: goodput 2,790.6/s of 2,800/s, wasted 0%</text>
+<text x="950" y="757" font-size="13" fill="#4b5563" xml:space="preserve">critical</text>
+<rect x="1040" y="744" width="319.7" height="16" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1367.7" y="756.5" font-size="12" fill="#4b5563" xml:space="preserve">99.9% in time, 0% shed</text>
+<text x="950" y="777" font-size="13" fill="#4b5563" xml:space="preserve">normal</text>
+<rect x="1040" y="764" width="320" height="16" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1368" y="776.5" font-size="12" fill="#4b5563" xml:space="preserve">100% in time, 0% shed</text>
+<text x="950" y="797" font-size="13" fill="#4b5563" xml:space="preserve">optional</text>
+<rect x="1040" y="784" width="319.4" height="16" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1367.4" y="796.5" font-size="12" fill="#4b5563" xml:space="preserve">99.8% in time, 0.1% shed</text>
+<text x="930" y="831" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">spike 2x, no shedding: goodput 416.4/s of 6,200/s, wasted 86.4%</text>
+<text x="950" y="855" font-size="13" fill="#4b5563" xml:space="preserve">critical</text>
+<rect x="1040" y="842" width="21.4" height="16" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1069.4" y="854.5" font-size="12" fill="#4b5563" xml:space="preserve">6.7% in time, 0% shed</text>
+<text x="950" y="875" font-size="13" fill="#4b5563" xml:space="preserve">normal</text>
+<rect x="1040" y="862" width="21.4" height="16" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1069.4" y="874.5" font-size="12" fill="#4b5563" xml:space="preserve">6.7% in time, 0% shed</text>
+<text x="950" y="895" font-size="13" fill="#4b5563" xml:space="preserve">optional</text>
+<rect x="1040" y="882" width="21.8" height="16" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1069.8" y="894.5" font-size="12" fill="#4b5563" xml:space="preserve">6.8% in time, 0% shed</text>
+<text x="930" y="929" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">spike 2x, priority shedding: goodput 3,791.2/s of 6,200/s, wasted 0%</text>
+<text x="950" y="953" font-size="13" fill="#4b5563" xml:space="preserve">critical</text>
+<rect x="1040" y="940" width="319.7" height="16" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1367.7" y="952.5" font-size="12" fill="#4b5563" xml:space="preserve">99.9% in time, 0% shed</text>
+<text x="950" y="973" font-size="13" fill="#4b5563" xml:space="preserve">normal</text>
+<rect x="1040" y="960" width="193.6" height="16" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1241.6" y="972.5" font-size="12" fill="#4b5563" xml:space="preserve">60.5% in time, 39.4% shed</text>
+<text x="950" y="993" font-size="13" fill="#4b5563" xml:space="preserve">optional</text>
+<rect x="1040" y="980" width="3" height="16" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1051" y="992.5" font-size="12" fill="#4b5563" xml:space="preserve">0.1% in time, 99.9% shed</text>
+<rect x="20" y="1060" width="1040" height="290" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="1088" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. Rider pings by location (partition_simulation.json)</text>
+<text x="40" y="1110" font-size="15" fill="#4b5563" xml:space="preserve">rider location ingestion in one city: 20,000 riders, 35% in 3 hotspots, a ping every 5 s for 60 s, 1% arrive late; 16 shards. Bars:</text>
+<text x="40" y="1131" font-size="15" fill="#4b5563" xml:space="preserve">busiest shard over the mean (1.0 is even); text: shards one nearby-riders query reads.</text>
+<text x="40" y="1175" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">1 shard</text>
+<rect x="360" y="1160" width="60" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="428" y="1174.5" font-size="13" fill="#4b5563" xml:space="preserve">1x, busiest 4,000/s, shards read per query: 1</text>
+<text x="40" y="1209" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">16 shards, hash(cell)</text>
+<rect x="360" y="1194" width="90" height="20" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="458" y="1208.5" font-size="13" fill="#4b5563" xml:space="preserve">1.5x, busiest 373.9/s, shards read per query: 16</text>
+<text x="40" y="1243" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">16 shards, hash(5 km block)</text>
+<rect x="360" y="1228" width="227.4" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="595.4" y="1242.5" font-size="13" fill="#4b5563" xml:space="preserve">3.79x, busiest 947.2/s, shards read per query: 5</text>
+<text x="40" y="1277" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">16 shards, block + hot cells moved</text>
+<rect x="360" y="1262" width="85.2" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="453.2" y="1276.5" font-size="13" fill="#4b5563" xml:space="preserve">1.42x, busiest 355.5/s, shards read per query: 10.6</text>
+<text x="40" y="1316" font-size="15" fill="#4b5563" xml:space="preserve">Late pings dropped by sequence number: 2,161. Moving 24 hot cells keeps locality for most queries and evens the load.</text>
+<rect x="1080" y="1060" width="700" height="290" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="1098" y="1088" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">5. Launching a city (partition_simulation.json)</text>
+<text x="1100" y="1114" font-size="15" fill="#4b5563" xml:space="preserve">40 cities on 8 partitions, one partition added:</text>
+<rect x="1100" y="1140" width="195" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1303" y="1156.5" font-size="14" fill="#4b5563" xml:space="preserve">hash(city) mod N moves 39 (97.5%)</text>
+<rect x="1100" y="1180" width="3" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1111" y="1196.5" font-size="14" fill="#4b5563" xml:space="preserve">routing table moves 0</text>
+<text x="1100" y="1244" font-size="15" fill="#4b5563" xml:space="preserve">Pune goes live as its own partition (home west, standby south) with 120 restaurants</text>
+<text x="1100" y="1265" font-size="15" fill="#4b5563" xml:space="preserve">and 150 riders; the existing cities' partitions are untouched: true. A city is the natural</text>
+<text x="1100" y="1286" font-size="15" fill="#4b5563" xml:space="preserve">shard: orders, riders and restaurants never cross it.</text>
+<rect x="20" y="1376" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1406" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1389" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="182.5" y="1406" font-size="18" fill="#4b5563" xml:space="preserve">greedy / no cache / bug</text>
+<rect x="425.8" y="1389" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="467.8" y="1406" font-size="18" fill="#4b5563" xml:space="preserve">batched / normal</text>
+<rect x="651.7" y="1389" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="693.7" y="1406" font-size="18" fill="#4b5563" xml:space="preserve">the fix / critical</text>
+<rect x="858.8" y="1389" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="900.8" y="1406" font-size="18" fill="#4b5563" xml:space="preserve">stretched fleet / busy %</text>
+<rect x="1145.6" y="1389" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1187.6" y="1406" font-size="18" fill="#4b5563" xml:space="preserve">optional / launch</text>
+<rect x="1368.2" y="1389" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1410.2" y="1406" font-size="18" fill="#4b5563" xml:space="preserve">locality</text>
+</svg>

@@ -1,0 +1,102 @@
+{
+  "bias_correction_every_40_deliveries": [
+    1.66,
+    2.4,
+    2.73,
+    2.88,
+    2.95
+  ],
+  "calibration_declared": {
+    "deliveries": 8,
+    "bias_minutes": 7.38,
+    "mean_abs_error_minutes": 7.38,
+    "p50_abs_error_minutes": 7,
+    "p90_abs_error_minutes": 9,
+    "within_5_minutes_pct": 0,
+    "later_than_promised_pct": 100
+  },
+  "calibration_learned": {
+    "deliveries": 8,
+    "bias_minutes": 0.43,
+    "mean_abs_error_minutes": 0.9,
+    "p50_abs_error_minutes": 0.94,
+    "p90_abs_error_minutes": 2.06,
+    "within_5_minutes_pct": 100,
+    "later_than_promised_pct": 75
+  },
+  "long_poll": {
+    "state": "placed",
+    "version_after": 2,
+    "version_before": 1,
+    "woke_on_change": true
+  },
+  "prep_learning": [
+    {
+      "actual": 26,
+      "estimate_after": 20.4,
+      "estimate_before": 18,
+      "order": 1
+    },
+    {
+      "actual": 24,
+      "estimate_after": 21.48,
+      "estimate_before": 20.4,
+      "order": 2
+    },
+    {
+      "actual": 27,
+      "estimate_after": 23.14,
+      "estimate_before": 21.48,
+      "order": 3
+    },
+    {
+      "actual": 25,
+      "estimate_after": 23.7,
+      "estimate_before": 23.14,
+      "order": 4
+    },
+    {
+      "actual": 26,
+      "estimate_after": 24.39,
+      "estimate_before": 23.7,
+      "order": 5
+    },
+    {
+      "actual": 24,
+      "estimate_after": 24.27,
+      "estimate_before": 24.39,
+      "order": 6
+    },
+    {
+      "actual": 25,
+      "estimate_after": 24.49,
+      "estimate_before": 24.27,
+      "order": 7
+    },
+    {
+      "actual": 26,
+      "estimate_after": 24.94,
+      "estimate_before": 24.49,
+      "order": 8
+    }
+  ],
+  "promise": {
+    "declared_prep_min": 18,
+    "parts_learned": {
+      "accept": 1.5,
+      "handoff": 2,
+      "prep": 24.94,
+      "travel": 9.77
+    },
+    "promise_declared_min": 31.27,
+    "promise_learned_min": 38.21
+  },
+  "rate_limit_0_2_per_s_burst_2": [
+    "poll 1 at t+0m10s: allowed true, retry after 0s",
+    "poll 2 at t+0m10s: allowed true, retry after 0s",
+    "poll 3 at t+0m10s: allowed false, retry after 5s",
+    "poll 4 at t+0m10s: allowed false, retry after 5s",
+    "poll 5 at t+0m15s: allowed true"
+  ],
+  "restaurant": "Wok Express"
+}

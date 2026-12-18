@@ -1,0 +1,68 @@
+{
+  "parking": {
+    "building": "40 floors, 8 cars, 06:00 to 08:00 (the morning builds up), ETD, cars start the day spread over the tower",
+    "runs": [
+      {
+        "km_travelled": 46.9,
+        "kwh_regen": 52.4,
+        "lobby_wait_avg_s": 12.1,
+        "parking": "none",
+        "parking_moves": 0,
+        "passengers": 1340,
+        "wait_avg_s": 13.63,
+        "wait_p95_s": 33.9
+      },
+      {
+        "km_travelled": 77.07,
+        "kwh_regen": 77.0,
+        "lobby_wait_avg_s": 6.0,
+        "parking": "lobby",
+        "parking_moves": 326,
+        "passengers": 1340,
+        "wait_avg_s": 7.75,
+        "wait_p95_s": 26.7
+      },
+      {
+        "km_travelled": 69.34,
+        "kwh_regen": 70.75,
+        "lobby_wait_avg_s": 7.5,
+        "parking": "predicted",
+        "parking_moves": 294,
+        "passengers": 1340,
+        "wait_avg_s": 8.6,
+        "wait_p95_s": 28.1
+      }
+    ]
+  },
+  "starvation": {
+    "building": "20 floors, 2 cars; a call every 4 s on average between floors 0 to 5, and someone at floor 19 every 5 minutes",
+    "runs": [
+      {
+        "delivered": 315,
+        "dispatcher": "closest call first",
+        "everyone_wait_avg_s": 53.12,
+        "everyone_wait_p95_s": 155.8,
+        "passengers": 315,
+        "top_floor_waits_s": [
+          1206.5,
+          907.5,
+          608.5,
+          309.5
+        ]
+      },
+      {
+        "delivered": 315,
+        "dispatcher": "closest call first, ageing 1",
+        "everyone_wait_avg_s": 45.4,
+        "everyone_wait_p95_s": 114.1,
+        "passengers": 315,
+        "top_floor_waits_s": [
+          91.2,
+          133.2,
+          253.7,
+          147.4
+        ]
+      }
+    ]
+  }
+}

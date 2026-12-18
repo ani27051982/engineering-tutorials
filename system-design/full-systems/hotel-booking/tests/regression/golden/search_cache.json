@@ -1,0 +1,138 @@
+{
+  "read_your_writes": {
+    "reads": [
+      {
+        "answered_by": "replica",
+        "bookings_seen": 0,
+        "consistency": "replica",
+        "t_after_booking_s": 0.0
+      },
+      {
+        "answered_by": "primary",
+        "bookings_seen": 1,
+        "consistency": "read_your_writes",
+        "t_after_booking_s": 0.0
+      },
+      {
+        "answered_by": "replica",
+        "bookings_seen": 0,
+        "consistency": "replica",
+        "t_after_booking_s": 0.2
+      },
+      {
+        "answered_by": "primary",
+        "bookings_seen": 1,
+        "consistency": "read_your_writes",
+        "t_after_booking_s": 0.2
+      },
+      {
+        "answered_by": "replica",
+        "bookings_seen": 1,
+        "consistency": "replica",
+        "t_after_booking_s": 0.6
+      },
+      {
+        "answered_by": "replica",
+        "bookings_seen": 1,
+        "consistency": "read_your_writes",
+        "t_after_booking_s": 0.6
+      }
+    ],
+    "replica_lag_s": 0.5,
+    "reservation": "lis-007.R0000001"
+  },
+  "reordered_events": {
+    "last write wins": {
+      "cache_shows": 1,
+      "delivered": "version 2 (0 left), then version 1 (1 left)",
+      "truth": 0
+    },
+    "versioned": {
+      "cache_shows": 0,
+      "delivered": "version 2 (0 left), then version 1 (1 left)",
+      "truth": 0
+    }
+  },
+  "search_cost": [
+    {
+      "results": 200,
+      "rows_per_shard": [
+        600
+      ],
+      "rows_read": 600,
+      "shards_asked": 1,
+      "where": "inventory DB, 1 shard"
+    },
+    {
+      "results": 200,
+      "rows_per_shard": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "rows_read": 600,
+      "shards_asked": 4,
+      "where": "inventory DB, 4 shards"
+    },
+    {
+      "results": 200,
+      "rows_per_shard": [],
+      "rows_read": 600,
+      "shards_asked": 0,
+      "where": "availability cache (city, night)"
+    }
+  ],
+  "stale_cache": [
+    {
+      "confirmed": 583,
+      "event_lag_s": 0.0,
+      "name": "lag 0 s",
+      "read_repair": false,
+      "reservations": 614,
+      "sold_out": 31,
+      "sold_out_stale_cache": 0,
+      "stale_share": 0.0
+    },
+    {
+      "confirmed": 565,
+      "event_lag_s": 2.0,
+      "name": "lag 2 s",
+      "read_repair": false,
+      "reservations": 614,
+      "sold_out": 49,
+      "sold_out_stale_cache": 21,
+      "stale_share": 0.0342
+    },
+    {
+      "confirmed": 541,
+      "event_lag_s": 10.0,
+      "name": "lag 10 s",
+      "read_repair": false,
+      "reservations": 614,
+      "sold_out": 73,
+      "sold_out_stale_cache": 40,
+      "stale_share": 0.0651
+    },
+    {
+      "confirmed": 537,
+      "event_lag_s": 60.0,
+      "name": "lag 60 s",
+      "read_repair": false,
+      "reservations": 614,
+      "sold_out": 77,
+      "sold_out_stale_cache": 45,
+      "stale_share": 0.0733
+    },
+    {
+      "confirmed": 580,
+      "event_lag_s": 10.0,
+      "name": "lag 10 s, read repair",
+      "read_repair": true,
+      "reservations": 614,
+      "sold_out": 34,
+      "sold_out_stale_cache": 4,
+      "stale_share": 0.0065
+    }
+  ]
+}

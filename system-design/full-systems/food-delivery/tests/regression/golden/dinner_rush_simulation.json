@@ -1,0 +1,757 @@
+{
+  "results": [
+    {
+      "name": "greedy, declared prep times",
+      "dispatch": "greedy",
+      "riders": 1500,
+      "orders_placed": 4269,
+      "delivered": 4031,
+      "refunded": 193,
+      "cancelled_without_charge": 45,
+      "stuck_in_non_terminal_state": 0,
+      "peak_orders_per_minute": 74,
+      "assignment_latency_p50_s": 260,
+      "assignment_latency_p95_s": 600,
+      "assignment_latency_p99_s": 640,
+      "delivery_p50_min": 37,
+      "delivery_p95_min": 51.8,
+      "delivery_p99_min": 58.8,
+      "rider_wait_at_restaurant_avg_min": 9.78,
+      "food_waiting_for_rider_avg_min": 2.02,
+      "orders_stacked_pct": 0,
+      "rider_utilisation_peak_pct": 88.6,
+      "eta": {
+        "deliveries": 4031,
+        "bias_minutes": 6.75,
+        "mean_abs_error_minutes": 6.95,
+        "p50_abs_error_minutes": 5.64,
+        "p90_abs_error_minutes": 15.28,
+        "within_5_minutes_pct": 45.2,
+        "later_than_promised_pct": 91.7
+      },
+      "auto_rejected_tablet_offline": 108,
+      "rejected_by_restaurant": 73,
+      "payment_declined": 45,
+      "payment_retries": 113,
+      "rider_reassigned": 14,
+      "refunded_rider_lost": 12,
+      "sold_out_rejections": 27,
+      "coupon_rejections": 33,
+      "orders_charged_twice": 0,
+      "coupon_redemptions_over_limit": 0,
+      "portions_oversold": 0,
+      "money_balanced": true,
+      "timeline": [
+        {
+          "minute": 0,
+          "placed": 2,
+          "orders_in_kitchen": 0,
+          "riders_busy_pct": 0
+        },
+        {
+          "minute": 5,
+          "placed": 91,
+          "orders_in_kitchen": 72,
+          "riders_busy_pct": 4.8
+        },
+        {
+          "minute": 10,
+          "placed": 164,
+          "orders_in_kitchen": 219,
+          "riders_busy_pct": 14.6
+        },
+        {
+          "minute": 15,
+          "placed": 228,
+          "orders_in_kitchen": 412,
+          "riders_busy_pct": 28.1
+        },
+        {
+          "minute": 20,
+          "placed": 260,
+          "orders_in_kitchen": 592,
+          "riders_busy_pct": 43.8
+        },
+        {
+          "minute": 25,
+          "placed": 301,
+          "orders_in_kitchen": 820,
+          "riders_busy_pct": 62.8
+        },
+        {
+          "minute": 30,
+          "placed": 299,
+          "orders_in_kitchen": 951,
+          "riders_busy_pct": 79.5
+        },
+        {
+          "minute": 35,
+          "placed": 307,
+          "orders_in_kitchen": 1048,
+          "riders_busy_pct": 94.2
+        },
+        {
+          "minute": 40,
+          "placed": 295,
+          "orders_in_kitchen": 1110,
+          "riders_busy_pct": 100
+        },
+        {
+          "minute": 45,
+          "placed": 319,
+          "orders_in_kitchen": 1184,
+          "riders_busy_pct": 100
+        },
+        {
+          "minute": 50,
+          "placed": 262,
+          "orders_in_kitchen": 1203,
+          "riders_busy_pct": 100
+        },
+        {
+          "minute": 55,
+          "placed": 328,
+          "orders_in_kitchen": 1283,
+          "riders_busy_pct": 100
+        },
+        {
+          "minute": 60,
+          "placed": 315,
+          "orders_in_kitchen": 1358,
+          "riders_busy_pct": 100
+        },
+        {
+          "minute": 65,
+          "placed": 268,
+          "orders_in_kitchen": 1376,
+          "riders_busy_pct": 100
+        },
+        {
+          "minute": 70,
+          "placed": 244,
+          "orders_in_kitchen": 1356,
+          "riders_busy_pct": 100
+        },
+        {
+          "minute": 75,
+          "placed": 199,
+          "orders_in_kitchen": 1315,
+          "riders_busy_pct": 100
+        },
+        {
+          "minute": 80,
+          "placed": 182,
+          "orders_in_kitchen": 1227,
+          "riders_busy_pct": 100
+        },
+        {
+          "minute": 85,
+          "placed": 114,
+          "orders_in_kitchen": 1076,
+          "riders_busy_pct": 100
+        },
+        {
+          "minute": 90,
+          "placed": 91,
+          "orders_in_kitchen": 917,
+          "riders_busy_pct": 100
+        },
+        {
+          "minute": 95,
+          "placed": 0,
+          "orders_in_kitchen": 687,
+          "riders_busy_pct": 90.6
+        },
+        {
+          "minute": 100,
+          "placed": 0,
+          "orders_in_kitchen": 457,
+          "riders_busy_pct": 72.5
+        },
+        {
+          "minute": 105,
+          "placed": 0,
+          "orders_in_kitchen": 282,
+          "riders_busy_pct": 55.3
+        },
+        {
+          "minute": 110,
+          "placed": 0,
+          "orders_in_kitchen": 142,
+          "riders_busy_pct": 39.8
+        },
+        {
+          "minute": 115,
+          "placed": 0,
+          "orders_in_kitchen": 61,
+          "riders_busy_pct": 25.5
+        }
+      ]
+    },
+    {
+      "name": "batched 30 s, learned prep",
+      "dispatch": "batched",
+      "riders": 1500,
+      "orders_placed": 4269,
+      "delivered": 4031,
+      "refunded": 193,
+      "cancelled_without_charge": 45,
+      "stuck_in_non_terminal_state": 0,
+      "peak_orders_per_minute": 74,
+      "assignment_latency_p50_s": 12.2,
+      "assignment_latency_p95_s": 27.2,
+      "assignment_latency_p99_s": 29.5,
+      "delivery_p50_min": 35,
+      "delivery_p95_min": 51.3,
+      "delivery_p99_min": 58,
+      "rider_wait_at_restaurant_avg_min": 3.93,
+      "food_waiting_for_rider_avg_min": 0.41,
+      "orders_stacked_pct": 0,
+      "rider_utilisation_peak_pct": 74.4,
+      "eta": {
+        "deliveries": 4031,
+        "bias_minutes": 1.49,
+        "mean_abs_error_minutes": 3.47,
+        "p50_abs_error_minutes": 2.67,
+        "p90_abs_error_minutes": 7.16,
+        "within_5_minutes_pct": 78.3,
+        "later_than_promised_pct": 60.5
+      },
+      "auto_rejected_tablet_offline": 108,
+      "rejected_by_restaurant": 73,
+      "payment_declined": 45,
+      "payment_retries": 113,
+      "rider_reassigned": 9,
+      "refunded_rider_lost": 12,
+      "sold_out_rejections": 27,
+      "coupon_rejections": 33,
+      "orders_charged_twice": 0,
+      "coupon_redemptions_over_limit": 0,
+      "portions_oversold": 0,
+      "money_balanced": true,
+      "timeline": [
+        {
+          "minute": 0,
+          "placed": 2,
+          "orders_in_kitchen": 0,
+          "riders_busy_pct": 0
+        },
+        {
+          "minute": 5,
+          "placed": 91,
+          "orders_in_kitchen": 72,
+          "riders_busy_pct": 1.5
+        },
+        {
+          "minute": 10,
+          "placed": 164,
+          "orders_in_kitchen": 219,
+          "riders_busy_pct": 6.4
+        },
+        {
+          "minute": 15,
+          "placed": 228,
+          "orders_in_kitchen": 412,
+          "riders_busy_pct": 15.7
+        },
+        {
+          "minute": 20,
+          "placed": 260,
+          "orders_in_kitchen": 598,
+          "riders_busy_pct": 27.6
+        },
+        {
+          "minute": 25,
+          "placed": 301,
+          "orders_in_kitchen": 828,
+          "riders_busy_pct": 42.3
+        },
+        {
+          "minute": 30,
+          "placed": 299,
+          "orders_in_kitchen": 957,
+          "riders_busy_pct": 58.4
+        },
+        {
+          "minute": 35,
+          "placed": 307,
+          "orders_in_kitchen": 1054,
+          "riders_busy_pct": 72.5
+        },
+        {
+          "minute": 40,
+          "placed": 295,
+          "orders_in_kitchen": 1116,
+          "riders_busy_pct": 83.9
+        },
+        {
+          "minute": 45,
+          "placed": 319,
+          "orders_in_kitchen": 1189,
+          "riders_busy_pct": 90.9
+        },
+        {
+          "minute": 50,
+          "placed": 262,
+          "orders_in_kitchen": 1184,
+          "riders_busy_pct": 94.5
+        },
+        {
+          "minute": 55,
+          "placed": 328,
+          "orders_in_kitchen": 1236,
+          "riders_busy_pct": 95.5
+        },
+        {
+          "minute": 60,
+          "placed": 315,
+          "orders_in_kitchen": 1272,
+          "riders_busy_pct": 97.9
+        },
+        {
+          "minute": 65,
+          "placed": 268,
+          "orders_in_kitchen": 1266,
+          "riders_busy_pct": 98.5
+        },
+        {
+          "minute": 70,
+          "placed": 244,
+          "orders_in_kitchen": 1216,
+          "riders_busy_pct": 98.3
+        },
+        {
+          "minute": 75,
+          "placed": 199,
+          "orders_in_kitchen": 1162,
+          "riders_busy_pct": 96.3
+        },
+        {
+          "minute": 80,
+          "placed": 182,
+          "orders_in_kitchen": 1078,
+          "riders_busy_pct": 90.9
+        },
+        {
+          "minute": 85,
+          "placed": 114,
+          "orders_in_kitchen": 919,
+          "riders_busy_pct": 87.9
+        },
+        {
+          "minute": 90,
+          "placed": 91,
+          "orders_in_kitchen": 761,
+          "riders_busy_pct": 79.6
+        },
+        {
+          "minute": 95,
+          "placed": 0,
+          "orders_in_kitchen": 534,
+          "riders_busy_pct": 70.8
+        },
+        {
+          "minute": 100,
+          "placed": 0,
+          "orders_in_kitchen": 350,
+          "riders_busy_pct": 58.2
+        },
+        {
+          "minute": 105,
+          "placed": 0,
+          "orders_in_kitchen": 214,
+          "riders_busy_pct": 42.5
+        },
+        {
+          "minute": 110,
+          "placed": 0,
+          "orders_in_kitchen": 122,
+          "riders_busy_pct": 29.9
+        },
+        {
+          "minute": 115,
+          "placed": 0,
+          "orders_in_kitchen": 62,
+          "riders_busy_pct": 19.8
+        }
+      ]
+    },
+    {
+      "name": "batched + stacking",
+      "dispatch": "batched",
+      "riders": 1500,
+      "orders_placed": 4269,
+      "delivered": 4031,
+      "refunded": 193,
+      "cancelled_without_charge": 45,
+      "stuck_in_non_terminal_state": 0,
+      "peak_orders_per_minute": 74,
+      "assignment_latency_p50_s": 12.2,
+      "assignment_latency_p95_s": 27.2,
+      "assignment_latency_p99_s": 29.5,
+      "delivery_p50_min": 35.3,
+      "delivery_p95_min": 51.5,
+      "delivery_p99_min": 59.8,
+      "rider_wait_at_restaurant_avg_min": 3.87,
+      "food_waiting_for_rider_avg_min": 0.41,
+      "orders_stacked_pct": 7.2,
+      "rider_utilisation_peak_pct": 71.9,
+      "eta": {
+        "deliveries": 4031,
+        "bias_minutes": 1.59,
+        "mean_abs_error_minutes": 3.68,
+        "p50_abs_error_minutes": 2.88,
+        "p90_abs_error_minutes": 7.59,
+        "within_5_minutes_pct": 76.3,
+        "later_than_promised_pct": 60.6
+      },
+      "auto_rejected_tablet_offline": 108,
+      "rejected_by_restaurant": 73,
+      "payment_declined": 45,
+      "payment_retries": 113,
+      "rider_reassigned": 7,
+      "refunded_rider_lost": 12,
+      "sold_out_rejections": 27,
+      "coupon_rejections": 33,
+      "orders_charged_twice": 0,
+      "coupon_redemptions_over_limit": 0,
+      "portions_oversold": 0,
+      "money_balanced": true,
+      "timeline": [
+        {
+          "minute": 0,
+          "placed": 2,
+          "orders_in_kitchen": 0,
+          "riders_busy_pct": 0
+        },
+        {
+          "minute": 5,
+          "placed": 91,
+          "orders_in_kitchen": 72,
+          "riders_busy_pct": 1.5
+        },
+        {
+          "minute": 10,
+          "placed": 164,
+          "orders_in_kitchen": 219,
+          "riders_busy_pct": 6.3
+        },
+        {
+          "minute": 15,
+          "placed": 228,
+          "orders_in_kitchen": 412,
+          "riders_busy_pct": 15.3
+        },
+        {
+          "minute": 20,
+          "placed": 260,
+          "orders_in_kitchen": 599,
+          "riders_busy_pct": 26.9
+        },
+        {
+          "minute": 25,
+          "placed": 301,
+          "orders_in_kitchen": 827,
+          "riders_busy_pct": 41
+        },
+        {
+          "minute": 30,
+          "placed": 299,
+          "orders_in_kitchen": 961,
+          "riders_busy_pct": 56.1
+        },
+        {
+          "minute": 35,
+          "placed": 307,
+          "orders_in_kitchen": 1056,
+          "riders_busy_pct": 69.6
+        },
+        {
+          "minute": 40,
+          "placed": 295,
+          "orders_in_kitchen": 1120,
+          "riders_busy_pct": 80.8
+        },
+        {
+          "minute": 45,
+          "placed": 319,
+          "orders_in_kitchen": 1192,
+          "riders_busy_pct": 87.8
+        },
+        {
+          "minute": 50,
+          "placed": 262,
+          "orders_in_kitchen": 1190,
+          "riders_busy_pct": 92.3
+        },
+        {
+          "minute": 55,
+          "placed": 328,
+          "orders_in_kitchen": 1239,
+          "riders_busy_pct": 92.9
+        },
+        {
+          "minute": 60,
+          "placed": 315,
+          "orders_in_kitchen": 1278,
+          "riders_busy_pct": 95.5
+        },
+        {
+          "minute": 65,
+          "placed": 268,
+          "orders_in_kitchen": 1273,
+          "riders_busy_pct": 95.5
+        },
+        {
+          "minute": 70,
+          "placed": 244,
+          "orders_in_kitchen": 1223,
+          "riders_busy_pct": 95.2
+        },
+        {
+          "minute": 75,
+          "placed": 199,
+          "orders_in_kitchen": 1146,
+          "riders_busy_pct": 92.5
+        },
+        {
+          "minute": 80,
+          "placed": 182,
+          "orders_in_kitchen": 1068,
+          "riders_busy_pct": 89.8
+        },
+        {
+          "minute": 85,
+          "placed": 114,
+          "orders_in_kitchen": 914,
+          "riders_busy_pct": 85.5
+        },
+        {
+          "minute": 90,
+          "placed": 91,
+          "orders_in_kitchen": 767,
+          "riders_busy_pct": 77.2
+        },
+        {
+          "minute": 95,
+          "placed": 0,
+          "orders_in_kitchen": 535,
+          "riders_busy_pct": 68.4
+        },
+        {
+          "minute": 100,
+          "placed": 0,
+          "orders_in_kitchen": 350,
+          "riders_busy_pct": 56.2
+        },
+        {
+          "minute": 105,
+          "placed": 0,
+          "orders_in_kitchen": 211,
+          "riders_busy_pct": 41.3
+        },
+        {
+          "minute": 110,
+          "placed": 0,
+          "orders_in_kitchen": 123,
+          "riders_busy_pct": 29.7
+        },
+        {
+          "minute": 115,
+          "placed": 0,
+          "orders_in_kitchen": 58,
+          "riders_busy_pct": 19.7
+        }
+      ]
+    },
+    {
+      "name": "batched + stacking, 1,100 riders",
+      "dispatch": "batched",
+      "riders": 1100,
+      "orders_placed": 4269,
+      "delivered": 4028,
+      "refunded": 196,
+      "cancelled_without_charge": 45,
+      "stuck_in_non_terminal_state": 0,
+      "peak_orders_per_minute": 74,
+      "assignment_latency_p50_s": 150.2,
+      "assignment_latency_p95_s": 391.9,
+      "assignment_latency_p99_s": 510.6,
+      "delivery_p50_min": 36,
+      "delivery_p95_min": 52.7,
+      "delivery_p99_min": 60.8,
+      "rider_wait_at_restaurant_avg_min": 3.35,
+      "food_waiting_for_rider_avg_min": 0.81,
+      "orders_stacked_pct": 21.8,
+      "rider_utilisation_peak_pct": 86.4,
+      "eta": {
+        "deliveries": 4028,
+        "bias_minutes": 2.21,
+        "mean_abs_error_minutes": 4.08,
+        "p50_abs_error_minutes": 3.13,
+        "p90_abs_error_minutes": 8.74,
+        "within_5_minutes_pct": 71.3,
+        "later_than_promised_pct": 65.1
+      },
+      "auto_rejected_tablet_offline": 108,
+      "rejected_by_restaurant": 73,
+      "payment_declined": 45,
+      "payment_retries": 113,
+      "rider_reassigned": 11,
+      "refunded_rider_lost": 14,
+      "sold_out_rejections": 27,
+      "coupon_rejections": 33,
+      "orders_charged_twice": 0,
+      "coupon_redemptions_over_limit": 0,
+      "portions_oversold": 0,
+      "money_balanced": true,
+      "timeline": [
+        {
+          "minute": 0,
+          "placed": 2,
+          "orders_in_kitchen": 0,
+          "riders_busy_pct": 0
+        },
+        {
+          "minute": 5,
+          "placed": 91,
+          "orders_in_kitchen": 72,
+          "riders_busy_pct": 2.1
+        },
+        {
+          "minute": 10,
+          "placed": 164,
+          "orders_in_kitchen": 219,
+          "riders_busy_pct": 8.6
+        },
+        {
+          "minute": 15,
+          "placed": 228,
+          "orders_in_kitchen": 412,
+          "riders_busy_pct": 20.8
+        },
+        {
+          "minute": 20,
+          "placed": 260,
+          "orders_in_kitchen": 599,
+          "riders_busy_pct": 36.6
+        },
+        {
+          "minute": 25,
+          "placed": 301,
+          "orders_in_kitchen": 827,
+          "riders_busy_pct": 55.9
+        },
+        {
+          "minute": 30,
+          "placed": 299,
+          "orders_in_kitchen": 961,
+          "riders_busy_pct": 76.5
+        },
+        {
+          "minute": 35,
+          "placed": 307,
+          "orders_in_kitchen": 1056,
+          "riders_busy_pct": 95
+        },
+        {
+          "minute": 40,
+          "placed": 295,
+          "orders_in_kitchen": 1120,
+          "riders_busy_pct": 100
+        },
+        {
+          "minute": 45,
+          "placed": 319,
+          "orders_in_kitchen": 1193,
+          "riders_busy_pct": 100
+        },
+        {
+          "minute": 50,
+          "placed": 262,
+          "orders_in_kitchen": 1201,
+          "riders_busy_pct": 100
+        },
+        {
+          "minute": 55,
+          "placed": 328,
+          "orders_in_kitchen": 1256,
+          "riders_busy_pct": 100
+        },
+        {
+          "minute": 60,
+          "placed": 315,
+          "orders_in_kitchen": 1304,
+          "riders_busy_pct": 100
+        },
+        {
+          "minute": 65,
+          "placed": 268,
+          "orders_in_kitchen": 1294,
+          "riders_busy_pct": 100
+        },
+        {
+          "minute": 70,
+          "placed": 244,
+          "orders_in_kitchen": 1247,
+          "riders_busy_pct": 100
+        },
+        {
+          "minute": 75,
+          "placed": 199,
+          "orders_in_kitchen": 1182,
+          "riders_busy_pct": 99.9
+        },
+        {
+          "minute": 80,
+          "placed": 182,
+          "orders_in_kitchen": 1101,
+          "riders_busy_pct": 100
+        },
+        {
+          "minute": 85,
+          "placed": 114,
+          "orders_in_kitchen": 958,
+          "riders_busy_pct": 100
+        },
+        {
+          "minute": 90,
+          "placed": 91,
+          "orders_in_kitchen": 800,
+          "riders_busy_pct": 98.3
+        },
+        {
+          "minute": 95,
+          "placed": 0,
+          "orders_in_kitchen": 569,
+          "riders_busy_pct": 88.8
+        },
+        {
+          "minute": 100,
+          "placed": 0,
+          "orders_in_kitchen": 383,
+          "riders_busy_pct": 76
+        },
+        {
+          "minute": 105,
+          "placed": 0,
+          "orders_in_kitchen": 232,
+          "riders_busy_pct": 59.7
+        },
+        {
+          "minute": 110,
+          "placed": 0,
+          "orders_in_kitchen": 126,
+          "riders_busy_pct": 42.8
+        },
+        {
+          "minute": 115,
+          "placed": 0,
+          "orders_in_kitchen": 61,
+          "riders_busy_pct": 30.3
+        }
+      ]
+    }
+  ],
+  "workload": "one city, 19:00 to 21:30 IST on a 10 s virtual step: orders ramp from 15 to 60 a minute by 19:20, hold, and fall back by 20:30; 400 restaurants (Zipf 0.6 popularity), kitchens slow down with load, 2% of tablets offline, 2% of orders rejected, 1% of payments declined, 3% time out once; riders 16 to 22 km/h, 0.25% go silent; 12% use a coupon, 30% add a limited dish"
+}

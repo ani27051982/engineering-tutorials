@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1190" viewBox="0 0 1800 1190" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="How a booking stays correct: all nights or none, one write, a sized overbook">
+<title>How a booking stays correct: all nights or none, one write, a sized overbook</title>
+<rect x="0" y="0" width="1800" height="1190" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">How a booking stays correct: all nights or none, one write, a sized overbook</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">full-systems/hotel-booking/ (Python 3.12). Numbers from inventory_model.json, last_room.json, overbooking.json and booking_flow.json.</text>
+<rect x="20" y="130" width="860" height="430" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. A three-night stay when Saturday is sold out</text>
+<text x="40" y="201" font-size="17" fill="#dc2626" font-weight="bold" xml:space="preserve">one night per transaction (the bug)</text>
+<rect x="40" y="219" width="250" height="90" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="165" y="258.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Fri 04-30</text>
+<text x="165" y="281.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">reserved, no booking</text>
+<rect x="315" y="219" width="250" height="90" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="440" y="258.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Sat 05-01</text>
+<text x="440" y="281.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">sold out: stop</text>
+<rect x="590" y="219" width="250" height="90" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="715" y="258.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Sun 05-02</text>
+<text x="715" y="281.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">untouched</text>
+<text x="40" y="335" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">Friday counter +1, nights with drift 1</text>
+<text x="40" y="381" font-size="17" fill="#059669" font-weight="bold" xml:space="preserve">every night in one transaction (the fix)</text>
+<rect x="40" y="399" width="250" height="90" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="165" y="438.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Fri 04-30</text>
+<text x="165" y="461.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">rolled back</text>
+<rect x="315" y="399" width="250" height="90" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="440" y="438.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Sat 05-01</text>
+<text x="440" y="461.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">sold out: stop</text>
+<rect x="590" y="399" width="250" height="90" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="715" y="438.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Sun 05-02</text>
+<text x="715" y="461.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">rolled back</text>
+<text x="40" y="515" font-size="15" fill="#4b5563" xml:space="preserve">Friday counter +0, nights with drift 0</text>
+<text x="40" y="548" font-size="14" fill="#4b5563" xml:space="preserve">CHECK at 11: one more increment fails (IntegrityError)</text>
+<rect x="900" y="130" width="880" height="430" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="918" y="158" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. The last rooms: 50 guests want 10 (virtual ms)</text>
+<text x="920" y="194" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">strategy</text>
+<text x="1080" y="194" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 latency</text>
+<text x="1560" y="194" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">oversold / trips</text>
+<text x="920" y="235" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">no lock</text>
+<rect x="1080" y="214" width="24.6" height="30" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1114.6" y="233" font-size="14" fill="#1f2937" xml:space="preserve">8.7</text>
+<text x="1560" y="234" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">40 / 100</text>
+<text x="920" y="297" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">optimistic</text>
+<rect x="1080" y="276" width="360" height="30" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1450" y="295" font-size="14" fill="#1f2937" xml:space="preserve">127.8</text>
+<text x="1560" y="296" font-size="15" fill="#1f2937" xml:space="preserve">0 / 494</text>
+<text x="920" y="359" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">conditional</text>
+<rect x="1080" y="338" width="20.1" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1110.1" y="357" font-size="14" fill="#1f2937" xml:space="preserve">7.1</text>
+<text x="1560" y="358" font-size="15" fill="#1f2937" xml:space="preserve">0 / 50</text>
+<text x="920" y="421" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">pessimistic</text>
+<rect x="1080" y="400" width="232" height="30" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1322" y="419" font-size="14" fill="#1f2937" xml:space="preserve">82.3</text>
+<text x="1560" y="420" font-size="15" fill="#1f2937" xml:space="preserve">0 / 110</text>
+<text x="920" y="483" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Conditional UPDATE: one statement, no retry, the row lock held only for the write.</text>
+<text x="920" y="503" font-size="14" fill="#4b5563" xml:space="preserve">At 200 guests: optimistic gives up 117 times (p99 739 ms); pessimistic p99 378 ms.</text>
+<rect x="20" y="580" width="860" height="520" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="608" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Overbooking 100 rooms, 8% no-shows, a walk costs 450</text>
+<polyline points="110,960 840,960" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110,640 110,960" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110,705.9 183,680.1 256,655.9 329,640 402,642.1 475,667.3 548,712.1 621,768.9 694,831.1 767,895.3 840,960" fill="none" stroke="#7c3aed" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="110" cy="705.9" r="5" fill="#7c3aed"/>
+<text x="110" y="982.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">0</text>
+<circle cx="183" cy="680.1" r="5" fill="#7c3aed"/>
+<text x="183" y="982.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">2</text>
+<circle cx="256" cy="655.9" r="5" fill="#7c3aed"/>
+<text x="256" y="982.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">4</text>
+<circle cx="329" cy="640" r="5" fill="#7c3aed"/>
+<text x="329" y="982.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="321" y="958.1" width="16" height="1.9" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<circle cx="402" cy="642.1" r="5" fill="#7c3aed"/>
+<text x="402" y="982.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">8</text>
+<rect x="394" y="953.5" width="16" height="6.5" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<circle cx="475" cy="667.3" r="5" fill="#7c3aed"/>
+<text x="475" y="982.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">10</text>
+<rect x="467" y="945.2" width="16" height="14.8" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<circle cx="548" cy="712.1" r="5" fill="#7c3aed"/>
+<text x="548" y="982.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">12</text>
+<rect x="540" y="933.8" width="16" height="26.2" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<circle cx="621" cy="768.9" r="5" fill="#7c3aed"/>
+<text x="621" y="982.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">14</text>
+<rect x="613" y="920.4" width="16" height="39.6" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<circle cx="694" cy="831.1" r="5" fill="#7c3aed"/>
+<text x="694" y="982.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">16</text>
+<rect x="686" y="906.1" width="16" height="53.9" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<circle cx="767" cy="895.3" r="5" fill="#7c3aed"/>
+<text x="767" y="982.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">18</text>
+<rect x="759" y="891.5" width="16" height="68.5" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<circle cx="840" cy="960" r="5" fill="#7c3aed"/>
+<text x="840" y="982.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">20</text>
+<rect x="832" y="880" width="16" height="80" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<polyline points="365.5,640 365.5,960" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="379.5" y="773" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">best: allowance 7, net 17,423</text>
+<text x="379.5" y="797" font-size="13" fill="#4b5563" xml:space="preserve">0.47 walks per night, P(any walk) 24%</text>
+<text x="40" y="648" font-size="12" fill="#4b5563" xml:space="preserve">17,401</text>
+<text x="40" y="956" font-size="12" fill="#4b5563" xml:space="preserve">13,319</text>
+<text x="110" y="1013" font-size="13" fill="#4b5563" xml:space="preserve">rooms sold beyond capacity (allowance); line: expected net revenue per night; red bars: expected walks</text>
+<text x="40" y="1063" font-size="14" fill="#1f2937" xml:space="preserve">Monte Carlo through the store: sold 108, the next sale refused by the CHECK; mean walks 0.771 over 4,000 nights.</text>
+<rect x="900" y="580" width="880" height="520" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="918" y="608" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">4. Booking flow: a saga with an idempotency key</text>
+<rect x="920" y="630" width="250" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1045" y="670" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">hold</text>
+<text x="1045" y="693" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">all nights, 1 tx</text>
+<rect x="1210" y="630" width="250" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1335" y="670" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">pay</text>
+<text x="1335" y="693" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">now or guarantee</text>
+<polyline points="1170,675 1200,675" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1210,675 1195.4,681.5 1195.4,668.5" fill="#646e7d"/>
+<rect x="1500" y="630" width="250" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1625" y="670" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">confirm</text>
+<text x="1625" y="693" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">held -&gt; confirmed</text>
+<polyline points="1460,675 1490,675" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1500,675 1485.4,681.5 1485.4,668.5" fill="#646e7d"/>
+<rect x="1150" y="740" width="301" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1300.5" y="758.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">declined or gateway down: release the hold</text>
+<rect x="920" y="740" width="158.8" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="999.4" y="758.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">hold expires: sweeper</text>
+<text x="920" y="803" font-size="13" fill="#1f2937" xml:space="preserve">ana: pay now, key k-ana</text>
+<text x="1290" y="803" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">201 confirmed</text>
+<text x="920" y="829" font-size="13" fill="#1f2937" xml:space="preserve">ana: same request again (client retry)</text>
+<text x="1290" y="829" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">201 replayed confirmed</text>
+<text x="920" y="855" font-size="13" fill="#1f2937" xml:space="preserve">ana: same key, 2 rooms (another body)</text>
+<text x="1290" y="855" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">422 idempotency_key_reused</text>
+<text x="920" y="881" font-size="13" fill="#1f2937" xml:space="preserve">ben: pay at the hotel (card guaranteed)</text>
+<text x="1290" y="881" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">201 confirmed</text>
+<text x="920" y="907" font-size="13" fill="#1f2937" xml:space="preserve">cleo: card declined (hold released)</text>
+<text x="1290" y="907" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">402 payment_declined</text>
+<text x="920" y="933" font-size="13" fill="#1f2937" xml:space="preserve">eva: the last room</text>
+<text x="1290" y="933" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">201 confirmed</text>
+<text x="920" y="959" font-size="13" fill="#1f2937" xml:space="preserve">fay: the same stay, nothing left</text>
+<text x="1290" y="959" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">409 sold_out</text>
+<text x="920" y="993" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Cancellation (check-in Sun 05-02, one night 160):</text>
+<text x="920" y="1019" font-size="13" fill="#4b5563" xml:space="preserve">12 days: free</text>
+<text x="1090" y="1019" font-size="13" fill="#4b5563" xml:space="preserve">3 days: free</text>
+<text x="1260" y="1019" font-size="13" fill="#4b5563" xml:space="preserve">2 days: fee 160</text>
+<text x="1430" y="1019" font-size="13" fill="#4b5563" xml:space="preserve">0 days: fee 160</text>
+<text x="1600" y="1019" font-size="13" fill="#4b5563" xml:space="preserve">-1 days: 409</text>
+<rect x="20" y="1126" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1156" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1139" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">correct or fix</text>
+<rect x="327.4" y="1139" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="369.4" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">bug, oversold or failed</text>
+<rect x="601.8" y="1139" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="643.8" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">slower or retried</text>
+<rect x="822.3" y="1139" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="864.3" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">revenue curve</text>
+<rect x="1024.2" y="1139" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1066.2" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">untouched or outside</text>
+<polyline points="1288.5,1150 1324.5,1150" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1334.5,1150 1319.9,1156.5 1319.9,1143.5" fill="#646e7d"/>
+<text x="1346.5" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">next step</text>
+</svg>

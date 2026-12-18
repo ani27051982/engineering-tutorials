@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1020" viewBox="0 0 1800 1020" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Messenger: the four mechanisms that make it work">
+<title>Messenger: the four mechanisms that make it work</title>
+<rect x="0" y="0" width="1800" height="1020" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Messenger: the four mechanisms that make it work</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is from the lesson's golden files (tests/regression/golden/), produced by the same code that serves the API. A teaching model, not audited crypto.</text>
+<rect x="20" y="125" width="875" height="435" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="152" font-size="18" fill="#7c3aed" font-weight="bold" xml:space="preserve">1. End-to-end encryption: what a thief with Bob's session state can read</text>
+<text x="44" y="187" font-size="15" fill="#1f2937" xml:space="preserve">X3DH (identity, signed pre-key, one-time pre-key, ephemeral key) gives the first secret; the double ratchet</text>
+<text x="44" y="209" font-size="15" fill="#1f2937" xml:space="preserve">derives a new key per message and a new DH pair on every change of direction.</text>
+<text x="44" y="246" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">a message Bob already read</text>
+<rect x="320" y="225" width="137.7" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="388.8" y="246" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">cannot decrypt</text>
+<text x="44" y="290" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">next message, same chain</text>
+<rect x="320" y="269" width="80.4" height="32" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="360.2" y="290" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">reads it</text>
+<text x="44" y="334" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">after Bob replies once</text>
+<rect x="320" y="313" width="80.4" height="32" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="360.2" y="334" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">reads it</text>
+<text x="44" y="378" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">after two turns</text>
+<rect x="320" y="357" width="137.7" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="388.8" y="378" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">cannot decrypt</text>
+<text x="490" y="239" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Forward secrecy</text>
+<text x="490" y="261" font-size="15" fill="#4b5563" xml:space="preserve">Used message keys are deleted: the past stays</text>
+<text x="490" y="283" font-size="15" fill="#4b5563" xml:space="preserve">closed.</text>
+<text x="490" y="305" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Break-in recovery</text>
+<text x="490" y="327" font-size="15" fill="#4b5563" xml:space="preserve">Bob's next ratchet key was in the stolen state, so</text>
+<text x="490" y="349" font-size="15" fill="#4b5563" xml:space="preserve">one turn is not enough; after two, fresh DH keys</text>
+<text x="490" y="371" font-size="15" fill="#4b5563" xml:space="preserve">the thief never saw lock it out.</text>
+<text x="44" y="425" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Safety number (both phones): 41533 52238 66269 16689 03254 29846 48370 61206 86376</text>
+<text x="44" y="447" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">50107 69647 79188</text>
+<text x="44" y="469" font-size="15" fill="#1f2937" xml:space="preserve">Bob reinstalls: the number changes, Alice is warned; Alice had verified Bob, so sending stops ("safety</text>
+<text x="44" y="491" font-size="15" fill="#1f2937" xml:space="preserve">number with bob changed; verify it before sending") until Alice checks again.</text>
+<text x="44" y="513" font-size="15" fill="#1f2937" xml:space="preserve">A server that adds a ghost device to Bob's account: "server asks for bob.0badc0de, which is not on bob's</text>
+<text x="44" y="535" font-size="15" fill="#1f2937" xml:space="preserve">signed device list". Plaintext found in server storage: 0.</text>
+<rect x="905" y="125" width="875" height="435" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="923" y="152" font-size="18" fill="#059669" font-weight="bold" xml:space="preserve">2. Group messages: pairwise fan-out against sender keys</text>
+<text x="929" y="189" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">bytes the sender uploads for one message (after the first), by group size</text>
+<text x="929" y="223" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">8 members</text>
+<text x="929" y="244" font-size="14" fill="#4b5563" xml:space="preserve">11 devices</text>
+<rect x="1075" y="205" width="3.1" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="1086.1" y="219" font-size="14" fill="#1f2937" xml:space="preserve">3,170 B, 10 enc</text>
+<rect x="1075" y="229" width="3" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="1086" y="243" font-size="14" fill="#1f2937" xml:space="preserve">236 B, 1 enc</text>
+<text x="929" y="283" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">64 members</text>
+<text x="929" y="304" font-size="14" fill="#4b5563" xml:space="preserve">91 devices</text>
+<rect x="1075" y="265" width="28.2" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="1111.2" y="279" font-size="14" fill="#1f2937" xml:space="preserve">28,530 B, 90 enc</text>
+<rect x="1075" y="289" width="3" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="1086" y="303" font-size="14" fill="#1f2937" xml:space="preserve">236 B, 1 enc</text>
+<text x="929" y="343" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">256 members</text>
+<text x="929" y="364" font-size="14" fill="#4b5563" xml:space="preserve">360 devices</text>
+<rect x="1075" y="325" width="114" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="1197" y="339" font-size="14" fill="#1f2937" xml:space="preserve">115,239 B, 359 enc</text>
+<rect x="1075" y="349" width="3" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="1086" y="363" font-size="14" fill="#1f2937" xml:space="preserve">240 B, 1 enc</text>
+<text x="929" y="403" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1,024 members</text>
+<text x="929" y="424" font-size="14" fill="#4b5563" xml:space="preserve">1,434 devices</text>
+<rect x="1075" y="385" width="455" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="1538" y="399" font-size="14" fill="#1f2937" xml:space="preserve">459,993 B, 1,433 enc</text>
+<rect x="1075" y="409" width="3" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="1086" y="423" font-size="14" fill="#1f2937" xml:space="preserve">240 B, 1 enc</text>
+<text x="929" y="463" font-size="15" fill="#1f2937" xml:space="preserve">Sender keys: the first message to a member carries the sender's chain key, pairwise encrypted; after that</text>
+<text x="929" y="485" font-size="15" fill="#1f2937" xml:space="preserve">one encryption and one shared body serve every device.</text>
+<text x="929" y="507" font-size="15" fill="#dc2626" xml:space="preserve">Dave removed: every member rotates its sender key (5d24f2d1 -&gt; 8b4cad1e). With the new ciphertext Dave</text>
+<text x="929" y="529" font-size="15" fill="#dc2626" xml:space="preserve">gets: cannot decrypt; without rotation Dave reads "Plan B: the roof terrace".</text>
+<rect x="20" y="575" width="875" height="365" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="602" font-size="18" fill="#2563eb" font-weight="bold" xml:space="preserve">3. Store-and-forward: exactly once, in order, per device</text>
+<text x="44" y="641" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">Entries arrive (seq):</text>
+<rect x="240" y="621" width="47" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="263.5" y="641" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">#3</text>
+<text x="263.5" y="675.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">hold</text>
+<rect x="367" y="621" width="47" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="390.5" y="641" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">#1</text>
+<text x="390.5" y="675.5" font-size="14" fill="#059669" text-anchor="middle" xml:space="preserve">deliver 1</text>
+<rect x="494" y="621" width="47" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="517.5" y="641" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">#1</text>
+<text x="517.5" y="675.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">duplicate</text>
+<rect x="621" y="621" width="47" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="644.5" y="641" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">#2</text>
+<text x="644.5" y="675.5" font-size="14" fill="#059669" text-anchor="middle" xml:space="preserve">deliver 2,3</text>
+<text x="44" y="727" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">Receipts:</text>
+<rect x="144" y="707" width="60.9" height="30" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="174.5" y="727" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">sent</text>
+<rect x="244.9" y="707" width="103.4" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="296.7" y="727" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">delivered</text>
+<polyline points="208.9,722 230.9,722" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="240.9,722 226.3,728.5 226.3,715.5" fill="#646e7d"/>
+<rect x="388.4" y="707" width="62.4" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="419.6" y="727" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">read</text>
+<polyline points="352.4,722 374.4,722" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="384.4,722 369.8,728.5 369.8,715.5" fill="#646e7d"/>
+<text x="500.8" y="726" font-size="14" fill="#4b5563" xml:space="preserve">group: delivered until all read; receipts off: delivered</text>
+<text x="44" y="773" font-size="15" fill="#1f2937" xml:space="preserve">Offline: 5 entries wait, 1 wake-up (4 coalesced); on reconnect all 5 arrive in order and the inbox is 0.</text>
+<text x="44" y="795" font-size="15" fill="#1f2937" xml:space="preserve">Lost ack: the entries come again, 2 duplicates dropped. Lost send response: the same client id is resent and</text>
+<text x="44" y="817" font-size="15" fill="#1f2937" xml:space="preserve">deduped (seq 8, stored once).</text>
+<text x="44" y="839" font-size="15" fill="#1f2937" xml:space="preserve">Dave's clock is 180 s slow: by server seq the chat reads "Who has the champagne?" then "I do!"; by phone</text>
+<text x="44" y="861" font-size="15" fill="#1f2937" xml:space="preserve">clocks the answer would come first.</text>
+<text x="44" y="883" font-size="15" fill="#1f2937" xml:space="preserve">Disappearing (60 s): devices sweep; undelivered copies expire on the server and the next entry is relinked,</text>
+<text x="44" y="905" font-size="15" fill="#1f2937" xml:space="preserve">so nothing waits behind a gap.</text>
+<rect x="905" y="575" width="875" height="365" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="923" y="602" font-size="18" fill="#d97706" font-weight="bold" xml:space="preserve">4. Gateways: fencing and the reconnect storm (2,001 devices of a dead gateway)</text>
+<text x="929" y="637" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">refusal debt</text>
+<text x="1095" y="637" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">policy</text>
+<text x="1235" y="637" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">back</text>
+<text x="1335" y="637" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">refused</text>
+<text x="1445" y="637" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">peak / 100 ms</text>
+<text x="1585" y="637" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">p50</text>
+<text x="1675" y="637" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">p99</text>
+<text x="929" y="667" font-size="15" fill="#1f2937" xml:space="preserve">0.5 s</text>
+<text x="1095" y="667" font-size="15" fill="#1f2937" xml:space="preserve">fixed</text>
+<text x="1235" y="667" font-size="15" fill="#1f2937" xml:space="preserve">2,001</text>
+<text x="1335" y="667" font-size="15" fill="#1f2937" xml:space="preserve">23,371</text>
+<text x="1445" y="667" font-size="15" fill="#1f2937" xml:space="preserve">2,001</text>
+<text x="1585" y="667" font-size="15" fill="#1f2937" xml:space="preserve">13 s</text>
+<text x="1675" y="667" font-size="15" fill="#1f2937" xml:space="preserve">25 s</text>
+<text x="929" y="697" font-size="15" fill="#1f2937" xml:space="preserve">0.5 s</text>
+<text x="1095" y="697" font-size="15" fill="#1f2937" xml:space="preserve">exponential</text>
+<text x="1235" y="697" font-size="15" fill="#1f2937" xml:space="preserve">2,001</text>
+<text x="1335" y="697" font-size="15" fill="#1f2937" xml:space="preserve">12,363</text>
+<text x="1445" y="697" font-size="15" fill="#1f2937" xml:space="preserve">2,001</text>
+<text x="1585" y="697" font-size="15" fill="#1f2937" xml:space="preserve">91 s</text>
+<text x="1675" y="697" font-size="15" fill="#1f2937" xml:space="preserve">301 s</text>
+<text x="929" y="727" font-size="15" fill="#059669" xml:space="preserve">0.5 s</text>
+<text x="1095" y="727" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">full-jitter</text>
+<text x="1235" y="727" font-size="15" fill="#059669" xml:space="preserve">2,001</text>
+<text x="1335" y="727" font-size="15" fill="#059669" xml:space="preserve">7,267</text>
+<text x="1445" y="727" font-size="15" fill="#059669" xml:space="preserve">293</text>
+<text x="1585" y="727" font-size="15" fill="#059669" xml:space="preserve">15.24 s</text>
+<text x="1675" y="727" font-size="15" fill="#059669" xml:space="preserve">39.92 s</text>
+<text x="929" y="757" font-size="15" fill="#dc2626" xml:space="preserve">1 s</text>
+<text x="1095" y="757" font-size="15" fill="#dc2626" xml:space="preserve">fixed</text>
+<text x="1235" y="757" font-size="15" fill="#dc2626" xml:space="preserve">152</text>
+<text x="1335" y="757" font-size="15" fill="#dc2626" xml:space="preserve">1,107,852</text>
+<text x="1445" y="757" font-size="15" fill="#dc2626" xml:space="preserve">2,001</text>
+<text x="1585" y="757" font-size="15" fill="#dc2626" xml:space="preserve">never</text>
+<text x="1675" y="757" font-size="15" fill="#dc2626" xml:space="preserve">never</text>
+<text x="929" y="787" font-size="15" fill="#1f2937" xml:space="preserve">1 s</text>
+<text x="1095" y="787" font-size="15" fill="#1f2937" xml:space="preserve">exponential</text>
+<text x="1235" y="787" font-size="15" fill="#1f2937" xml:space="preserve">2,001</text>
+<text x="1335" y="787" font-size="15" fill="#1f2937" xml:space="preserve">12,363</text>
+<text x="1445" y="787" font-size="15" fill="#1f2937" xml:space="preserve">2,001</text>
+<text x="1585" y="787" font-size="15" fill="#1f2937" xml:space="preserve">91 s</text>
+<text x="1675" y="787" font-size="15" fill="#1f2937" xml:space="preserve">301 s</text>
+<text x="929" y="817" font-size="15" fill="#059669" xml:space="preserve">1 s</text>
+<text x="1095" y="817" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">full-jitter</text>
+<text x="1235" y="817" font-size="15" fill="#059669" xml:space="preserve">2,001</text>
+<text x="1335" y="817" font-size="15" fill="#059669" xml:space="preserve">7,330</text>
+<text x="1445" y="817" font-size="15" fill="#059669" xml:space="preserve">293</text>
+<text x="1585" y="817" font-size="15" fill="#059669" xml:space="preserve">15.79 s</text>
+<text x="1675" y="817" font-size="15" fill="#059669" xml:space="preserve">40.13 s</text>
+<text x="929" y="855" font-size="15" fill="#1f2937" xml:space="preserve">Fixed 1 s retries arrive together, burn the handshake budget on refusals and, when refused work piles up for</text>
+<text x="929" y="877" font-size="15" fill="#1f2937" xml:space="preserve">a second, never recover. Full jitter spreads the herd and gets everyone back.</text>
+<text x="929" y="899" font-size="15" fill="#1f2937" xml:space="preserve">A late disconnect from the dead gateway: with epochs the device stays routable (yes); without, it looks</text>
+<text x="929" y="921" font-size="15" fill="#1f2937" xml:space="preserve">offline (routable: no).</text>
+<rect x="20" y="956" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="986" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="969" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="986" font-size="18" fill="#4b5563" xml:space="preserve">safe or chosen</text>
+<rect x="344.3" y="969" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="386.3" y="986" font-size="18" fill="#4b5563" xml:space="preserve">leaks or costly</text>
+<rect x="546.1" y="969" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="588.1" y="986" font-size="18" fill="#4b5563" xml:space="preserve">arrival or gateway</text>
+<rect x="782.2" y="969" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="824.2" y="986" font-size="18" fill="#4b5563" xml:space="preserve">delivery state</text>
+<rect x="977.8" y="969" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1019.8" y="986" font-size="18" fill="#4b5563" xml:space="preserve">start</text>
+</svg>

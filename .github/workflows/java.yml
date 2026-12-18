@@ -21,6 +21,8 @@ on:
       - "system-design/messaging/kafka-partitions-consumer-groups/**"
       - "system-design/scalability/connection-pooling/**"
       - "system-design/scalability/graceful-degradation/**"
+      - "system-design/full-systems/parking-lot/**"
+      - "system-design/full-systems/ticket-booking/**"
   pull_request:
     paths:
       - "dsa/java/**"
@@ -40,6 +42,8 @@ on:
       - "system-design/messaging/kafka-partitions-consumer-groups/**"
       - "system-design/scalability/connection-pooling/**"
       - "system-design/scalability/graceful-degradation/**"
+      - "system-design/full-systems/parking-lot/**"
+      - "system-design/full-systems/ticket-booking/**"
   workflow_dispatch:
 
 permissions:
@@ -67,6 +71,8 @@ jobs:
           - system-design/messaging/kafka-partitions-consumer-groups
           - system-design/scalability/connection-pooling
           - system-design/scalability/graceful-degradation
+          - system-design/full-systems/parking-lot
+          - system-design/full-systems/ticket-booking
     defaults:
       run:
         working-directory: ${{ matrix.project }}

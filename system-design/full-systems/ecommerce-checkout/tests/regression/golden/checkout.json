@@ -1,0 +1,157 @@
+{
+  "retriedSubmit": [
+    {
+      "idempotency": false,
+      "ordersFor2Buyers": 4,
+      "retryAnswer": "a second order",
+      "doubleClickAnswers": [
+        "order",
+        "order"
+      ],
+      "authorizedCents": 12190,
+      "expectedCents": 12190
+    },
+    {
+      "idempotency": true,
+      "ordersFor2Buyers": 2,
+      "retryAnswer": "replay of the first order",
+      "doubleClickAnswers": [
+        "order",
+        "IN_PROGRESS"
+      ],
+      "authorizedCents": 12190,
+      "expectedCents": 12190
+    }
+  ],
+  "oversell": [
+    {
+      "inventoryMode": "naive",
+      "startsAccepted": 5,
+      "orders": 5,
+      "sold": 5,
+      "stock": 2,
+      "oversold": 3,
+      "counterSays": 1
+    },
+    {
+      "inventoryMode": "holds",
+      "startsAccepted": 2,
+      "orders": 2,
+      "sold": 2,
+      "stock": 2,
+      "oversold": 0,
+      "counterSays": 0
+    }
+  ],
+  "abandonedReservations": [
+    {
+      "ttlMin": null,
+      "after20MinAvailable": 0,
+      "held": 80,
+      "stock": 80,
+      "nextShopper": "OUT_OF_STOCK"
+    },
+    {
+      "ttlMin": 15,
+      "after20MinAvailable": 80,
+      "held": 0,
+      "stock": 80,
+      "nextShopper": "reserved"
+    }
+  ],
+  "crashAfterAuthorize": [
+    {
+      "compensate": false,
+      "clientSaw": "CRASHED",
+      "sagaState": "failed",
+      "orders": 0,
+      "openAuths": 1,
+      "heldCaps": 2,
+      "compensations": {
+        "void_auth": 0,
+        "uncommit_stock": 0,
+        "release_stock": 0,
+        "release_promo": 0
+      }
+    },
+    {
+      "compensate": true,
+      "clientSaw": "CRASHED",
+      "sagaState": "failed",
+      "orders": 0,
+      "openAuths": 0,
+      "heldCaps": 0,
+      "compensations": {
+        "void_auth": 1,
+        "uncommit_stock": 0,
+        "release_stock": 1,
+        "release_promo": 0
+      }
+    }
+  ],
+  "orderEvent": [
+    {
+      "outbox": false,
+      "orders": 1,
+      "eventsPublished": 0,
+      "shipped": 0,
+      "captured": 0,
+      "lostEvents": 1,
+      "openAuths": 1
+    },
+    {
+      "outbox": true,
+      "orders": 1,
+      "eventsPublished": 1,
+      "shipped": 1,
+      "captured": 1,
+      "lostEvents": 0,
+      "openAuths": 0
+    }
+  ],
+  "splitShipment": {
+    "totalCents": 46596,
+    "shippingCents": 2998,
+    "etaDays": 2,
+    "shipments": [
+      {
+        "wh": "w-east",
+        "lines": [
+          {
+            "sku": "sku-lamp",
+            "qty": 3
+          },
+          {
+            "sku": "sku-socks",
+            "qty": 2
+          }
+        ],
+        "amountCents": 24153,
+        "etaDays": 1
+      },
+      {
+        "wh": "w-central",
+        "lines": [
+          {
+            "sku": "sku-lamp",
+            "qty": 3
+          }
+        ],
+        "amountCents": 22443,
+        "etaDays": 2
+      }
+    ],
+    "captures": [
+      {
+        "key": "cap:o-1:w-east",
+        "cents": 24153
+      },
+      {
+        "key": "cap:o-1:w-central",
+        "cents": 22443
+      }
+    ],
+    "capturedCents": 46596,
+    "authorizedCents": 46596
+  }
+}

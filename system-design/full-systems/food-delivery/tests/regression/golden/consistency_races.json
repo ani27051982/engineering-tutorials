@@ -1,0 +1,55 @@
+{
+  "all_or_nothing_cart": {
+    "biryani_left": 5,
+    "result": "sold out"
+  },
+  "coupon_atomic": {
+    "limit": 3,
+    "outcomes": [
+      "ok",
+      "ok",
+      "ok",
+      "coupon usage limit reached",
+      "coupon usage limit reached"
+    ],
+    "used": 3
+  },
+  "coupon_atomic_500_goroutines": {
+    "active_redemptions": 100,
+    "limit": 100,
+    "succeeded": 100,
+    "used": 100
+  },
+  "coupon_check_then_act": {
+    "checkouts": 5,
+    "counter_says": 1,
+    "limit": 3,
+    "passed_the_check": 5,
+    "redemptions": 5
+  },
+  "last_portion_atomic": {
+    "first": "ok",
+    "left_after_first_cancels": 1,
+    "retry_of_first": "ok",
+    "second": "sold out"
+  },
+  "last_portion_check_then_act": {
+    "both_saw": [
+      1,
+      1
+    ],
+    "portions": 1,
+    "sold": 2
+  },
+  "payment_new_key_per_try": {
+    "charges": 2,
+    "first": "payment gateway timed out",
+    "second": "payment gateway timed out"
+  },
+  "payment_order_key": {
+    "charge_id": "ch_00003",
+    "charges": 1,
+    "first": "payment gateway timed out",
+    "retry": "ok"
+  }
+}

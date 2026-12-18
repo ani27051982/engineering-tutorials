@@ -1,0 +1,236 @@
+{
+  "best": {
+    "allowance": 7,
+    "booked": 107,
+    "expected_empty_rooms": 2.03,
+    "expected_shows": 98.44,
+    "expected_walks": 0.47,
+    "net_cents": 1742304,
+    "overbook_pct_effective": 7.0,
+    "p_any_walk": 0.2387,
+    "revenue_cents": 1763458,
+    "walk_cost_cents": 21155
+  },
+  "curve": [
+    {
+      "allowance": 0,
+      "booked": 100,
+      "expected_empty_rooms": 8.0,
+      "expected_shows": 92.0,
+      "expected_walks": 0.0,
+      "net_cents": 1656000,
+      "overbook_pct": 0,
+      "p_any_walk": 0,
+      "revenue_cents": 1656000,
+      "walk_cost_cents": 0
+    },
+    {
+      "allowance": 2,
+      "booked": 102,
+      "expected_empty_rooms": 6.16,
+      "expected_shows": 93.84,
+      "expected_walks": 0.002,
+      "net_cents": 1688981,
+      "overbook_pct": 2,
+      "p_any_walk": 0.002,
+      "revenue_cents": 1689080,
+      "walk_cost_cents": 99
+    },
+    {
+      "allowance": 4,
+      "booked": 104,
+      "expected_empty_rooms": 4.36,
+      "expected_shows": 95.68,
+      "expected_walks": 0.04,
+      "net_cents": 1719737,
+      "overbook_pct": 4,
+      "p_any_walk": 0.0292,
+      "revenue_cents": 1721525,
+      "walk_cost_cents": 1788
+    },
+    {
+      "allowance": 6,
+      "booked": 106,
+      "expected_empty_rooms": 2.72,
+      "expected_shows": 97.52,
+      "expected_walks": 0.243,
+      "net_cents": 1740074,
+      "overbook_pct": 6,
+      "p_any_walk": 0.1403,
+      "revenue_cents": 1750992,
+      "walk_cost_cents": 10919
+    },
+    {
+      "allowance": 8,
+      "booked": 108,
+      "expected_empty_rooms": 1.45,
+      "expected_shows": 99.36,
+      "expected_walks": 0.81,
+      "net_cents": 1737448,
+      "overbook_pct": 8,
+      "p_any_walk": 0.359,
+      "revenue_cents": 1773899,
+      "walk_cost_cents": 36452
+    },
+    {
+      "allowance": 10,
+      "booked": 110,
+      "expected_empty_rooms": 0.65,
+      "expected_shows": 101.2,
+      "expected_walks": 1.846,
+      "net_cents": 1705294,
+      "overbook_pct": 10,
+      "p_any_walk": 0.6149,
+      "revenue_cents": 1788370,
+      "walk_cost_cents": 83076
+    },
+    {
+      "allowance": 12,
+      "booked": 112,
+      "expected_empty_rooms": 0.24,
+      "expected_shows": 103.04,
+      "expected_walks": 3.28,
+      "net_cents": 1648089,
+      "overbook_pct": 12,
+      "p_any_walk": 0.8152,
+      "revenue_cents": 1795683,
+      "walk_cost_cents": 147593
+    },
+    {
+      "allowance": 14,
+      "booked": 114,
+      "expected_empty_rooms": 0.07,
+      "expected_shows": 104.88,
+      "expected_walks": 4.955,
+      "net_cents": 1575702,
+      "overbook_pct": 14,
+      "p_any_walk": 0.9285,
+      "revenue_cents": 1798658,
+      "walk_cost_cents": 222955
+    },
+    {
+      "allowance": 16,
+      "booked": 116,
+      "expected_empty_rooms": 0.02,
+      "expected_shows": 106.72,
+      "expected_walks": 6.74,
+      "net_cents": 1496365,
+      "overbook_pct": 16,
+      "p_any_walk": 0.9773,
+      "revenue_cents": 1799647,
+      "walk_cost_cents": 303282
+    },
+    {
+      "allowance": 18,
+      "booked": 118,
+      "expected_empty_rooms": 0.0,
+      "expected_shows": 108.56,
+      "expected_walks": 8.564,
+      "net_cents": 1414522,
+      "overbook_pct": 18,
+      "p_any_walk": 0.994,
+      "revenue_cents": 1799921,
+      "walk_cost_cents": 385399
+    },
+    {
+      "allowance": 20,
+      "booked": 120,
+      "expected_empty_rooms": 0.0,
+      "expected_shows": 110.4,
+      "expected_walks": 10.401,
+      "net_cents": 1331946,
+      "overbook_pct": 20,
+      "p_any_walk": 0.9986,
+      "revenue_cents": 1799985,
+      "walk_cost_cents": 468039
+    }
+  ],
+  "monte_carlo": {
+    "mean_net_cents": 1738746,
+    "mean_walks": 0.771,
+    "nights": 4000,
+    "raw_increment_after_full_refused_by": "CHECK constraint (IntegrityError)",
+    "share_of_nights_with_walks": 0.3518,
+    "sold": 108
+  },
+  "sensitivity": [
+    {
+      "best_allowance": 2,
+      "expected_walks": 0.231,
+      "net_cents": 1770542,
+      "no_show_rate": 0.03,
+      "p_any_walk": 0.1859,
+      "walk_cost_cents": 27000
+    },
+    {
+      "best_allowance": 2,
+      "expected_walks": 0.231,
+      "net_cents": 1766390,
+      "no_show_rate": 0.03,
+      "p_any_walk": 0.1859,
+      "walk_cost_cents": 45000
+    },
+    {
+      "best_allowance": 1,
+      "expected_walks": 0.046,
+      "net_cents": 1758478,
+      "no_show_rate": 0.03,
+      "p_any_walk": 0.0461,
+      "walk_cost_cents": 90000
+    },
+    {
+      "best_allowance": 8,
+      "expected_walks": 0.81,
+      "net_cents": 1752028,
+      "no_show_rate": 0.08,
+      "p_any_walk": 0.359,
+      "walk_cost_cents": 27000
+    },
+    {
+      "best_allowance": 7,
+      "expected_walks": 0.47,
+      "net_cents": 1742304,
+      "no_show_rate": 0.08,
+      "p_any_walk": 0.2387,
+      "walk_cost_cents": 45000
+    },
+    {
+      "best_allowance": 6,
+      "expected_walks": 0.243,
+      "net_cents": 1729155,
+      "no_show_rate": 0.08,
+      "p_any_walk": 0.1403,
+      "walk_cost_cents": 90000
+    },
+    {
+      "best_allowance": 12,
+      "expected_walks": 0.742,
+      "net_cents": 1740679,
+      "no_show_rate": 0.12,
+      "p_any_walk": 0.2953,
+      "walk_cost_cents": 27000
+    },
+    {
+      "best_allowance": 11,
+      "expected_walks": 0.472,
+      "net_cents": 1728504,
+      "no_show_rate": 0.12,
+      "p_any_walk": 0.2084,
+      "walk_cost_cents": 45000
+    },
+    {
+      "best_allowance": 10,
+      "expected_walks": 0.28,
+      "net_cents": 1712159,
+      "no_show_rate": 0.12,
+      "p_any_walk": 0.1367,
+      "walk_cost_cents": 90000
+    }
+  ],
+  "setup": {
+    "capacity": 100,
+    "no_show_rate": 0.08,
+    "rate_cents": 18000,
+    "walk_cost_cents": 45000
+  }
+}

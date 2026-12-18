@@ -1,0 +1,98 @@
+{
+  "concurrent_words": {
+    "seed_1_text": "DELTAalphacharlieBRAVO",
+    "seeds": 20,
+    "seeds_with_interleaving": 0,
+    "words": [
+      "alpha",
+      "BRAVO",
+      "charlie",
+      "DELTA"
+    ]
+  },
+  "gc_naive_delivered_diverges": {
+    "mode": "naive",
+    "bobs_u_in_flight_to_alice_during_gc": false,
+    "tombstones_purged_at_alice": 1,
+    "final_texts": {
+      "alice": "xucz1234",
+      "bob": "xcuz1234",
+      "carol": "xcuz1234"
+    },
+    "ops_stuck_in_alices_buffer": 0,
+    "converged": false,
+    "purged_once_everything_is_stable": 0
+  },
+  "gc_naive_in_flight_gets_stuck": {
+    "mode": "naive",
+    "bobs_u_in_flight_to_alice_during_gc": true,
+    "tombstones_purged_at_alice": 1,
+    "final_texts": {
+      "alice": "xcz1234",
+      "bob": "xcuz1234",
+      "carol": "xcuz1234"
+    },
+    "ops_stuck_in_alices_buffer": 1,
+    "converged": false,
+    "purged_once_everything_is_stable": 0
+  },
+  "gc_safe_delivered": {
+    "mode": "safe",
+    "bobs_u_in_flight_to_alice_during_gc": false,
+    "tombstones_purged_at_alice": 0,
+    "final_texts": {
+      "alice": "xcuz1234",
+      "bob": "xcuz1234",
+      "carol": "xcuz1234"
+    },
+    "ops_stuck_in_alices_buffer": 0,
+    "converged": true,
+    "purged_once_everything_is_stable": 3
+  },
+  "gc_safe_in_flight": {
+    "mode": "safe",
+    "bobs_u_in_flight_to_alice_during_gc": true,
+    "tombstones_purged_at_alice": 0,
+    "final_texts": {
+      "alice": "xcuz1234",
+      "bob": "xcuz1234",
+      "carol": "xcuz1234"
+    },
+    "ops_stuck_in_alices_buffer": 0,
+    "converged": true,
+    "purged_once_everything_is_stable": 3
+  },
+  "metadata_2000_chars": {
+    "footprint": {
+      "visible_chars": 2000,
+      "tombstones": 704,
+      "naive_bytes": 21384,
+      "run_bytes": 13922,
+      "runs": 1515,
+      "text_bytes": 2000
+    },
+    "in_memory_bytes": 302848,
+    "in_memory_bytes_per_element": 112,
+    "naive_bytes_per_visible_char": 10.69,
+    "run_bytes_per_visible_char": 6.96
+  },
+  "random_editing_5_replicas": {
+    "converged_seeds": 40,
+    "duplicate_deliveries": 1698,
+    "elements_total": 17885,
+    "max_buffered_ops_seen": 54,
+    "seeds": 40,
+    "steps_per_seed": 400
+  },
+  "three_concurrent_inserts_into_ab": {
+    "delivery_orders": {
+      "xyz": "azyxb",
+      "xzy": "azyxb",
+      "yxz": "azyxb",
+      "yzx": "azyxb",
+      "zxy": "azyxb",
+      "zyx": "azyxb"
+    },
+    "rule": "same origin: the larger ID goes first (Lamport clock, then site), so every order gives the same text"
+  }
+}

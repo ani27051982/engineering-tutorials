@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1230" viewBox="0 0 1800 1230" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="How it works: OT, the client state machine, the RGA CRDT, the op log">
+<title>How it works: OT, the client state machine, the RGA CRDT, the op log</title>
+<rect x="0" y="0" width="1800" height="1230" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">How it works: OT, the client state machine, the RGA CRDT, the op log</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Numbers and texts read from full-systems/collaborative-editing/tests/regression/golden/.</text>
+<rect x="20" y="130" width="870" height="510" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. OT: transform the later op past the earlier (ot_transform.json)</text>
+<text x="40" y="187" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">both insert at the same place (tie)</text>
+<text x="40" y="212" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">doc 'abc'</text>
+<text x="200" y="212" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">alice [1 "X" 2]</text>
+<text x="470" y="212" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">bob [1 "Y" 2]</text>
+<text x="40" y="236" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">alice sees 'aXYbc'</text>
+<text x="330" y="236" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">bob sees 'aXYbc'</text>
+<rect x="620" y="216" width="97.9" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="669" y="234.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">converged</text>
+<text x="40" y="275" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">same tie, broken transform</text>
+<text x="40" y="300" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">doc 'abc'</text>
+<text x="200" y="300" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">alice [1 "X" 2]</text>
+<text x="470" y="300" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">bob [1 "Y" 2]</text>
+<text x="40" y="324" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">alice sees 'aXYbc'</text>
+<text x="330" y="324" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">bob sees 'aYXbc'</text>
+<rect x="620" y="304" width="97.5" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="668.8" y="322.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">DIVERGED</text>
+<text x="40" y="363" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">insert inside a deleted range</text>
+<text x="40" y="388" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">doc 'abcd'</text>
+<text x="200" y="388" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">alice [1 -2 1]</text>
+<text x="470" y="388" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">bob [2 "Y" 2]</text>
+<text x="40" y="412" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">alice sees 'aYd'</text>
+<text x="330" y="412" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">bob sees 'aYd'</text>
+<rect x="620" y="392" width="97.9" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="669" y="410.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">converged</text>
+<text x="40" y="451" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">both delete overlapping ranges</text>
+<text x="40" y="476" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">doc 'abcdef'</text>
+<text x="200" y="476" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">alice [1 -3 2]</text>
+<text x="470" y="476" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">bob [2 -3 1]</text>
+<text x="40" y="500" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">alice sees 'af'</text>
+<text x="330" y="500" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">bob sees 'af'</text>
+<rect x="620" y="480" width="97.9" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="669" y="498.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">converged</text>
+<text x="40" y="538" font-size="15" fill="#4b5563" xml:space="preserve">TP1 property test on 20,000 random pairs (docs up to 12 chars): the correct transform never diverged; the</text>
+<text x="40" y="559" font-size="15" fill="#4b5563" xml:space="preserve">broken one, which lets the other side win every tie, diverged 5,154 times. Smallest case: ["n"] vs ["v"] on an</text>
+<text x="40" y="580" font-size="15" fill="#4b5563" xml:space="preserve">empty doc gives 'nv' and 'vn'.</text>
+<text x="40" y="607" font-size="15" fill="#4b5563" xml:space="preserve">4 real clients and the server, random delivery: 30 of 30 seeds converged (1,627 revisions).</text>
+<rect x="910" y="130" width="870" height="510" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="928" y="158" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">2. The client: one op in flight (client_state_machine)</text>
+<rect x="940" y="206" width="129.9" height="34" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1005" y="228.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">synchronized</text>
+<rect x="1230" y="206" width="158.7" height="34" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1309.3" y="228.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">awaiting-confirm</text>
+<rect x="1520" y="206" width="185.5" height="34" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1612.7" y="228.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">awaiting-with-buffer</text>
+<polyline points="1069.9,216 1220,216" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1230,216 1215.4,222.5 1215.4,209.5" fill="#646e7d"/>
+<rect x="1111.6" y="179.5" width="76.7" height="21" rx="6" fill="#ffffff"/>
+<text x="1150" y="194.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">edit: send</text>
+<polyline points="1388.7,216 1510,216" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1520,216 1505.4,222.5 1505.4,209.5" fill="#646e7d"/>
+<rect x="1402.9" y="179.5" width="84.2" height="21" rx="6" fill="#ffffff"/>
+<text x="1445" y="194.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">edit: buffer</text>
+<polyline points="1230,232 1079.9,232" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1069.9,232 1084.5,225.5 1084.5,238.5" fill="#646e7d"/>
+<rect x="1132.7" y="245.5" width="34.6" height="21" rx="6" fill="#ffffff"/>
+<text x="1150" y="260.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">ack</text>
+<polyline points="1640,240 1640,280 1330,280 1330,250" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1330,240 1336.5,254.6 1323.5,254.6" fill="#646e7d"/>
+<rect x="1426.4" y="269.5" width="117.3" height="21" rx="6" fill="#ffffff"/>
+<text x="1485" y="284.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">ack: send buffer</text>
+<text x="930" y="324" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">event</text>
+<text x="1330" y="324" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">state after</text>
+<text x="1530" y="324" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">text</text>
+<text x="930" y="353" font-size="14" fill="#1f2937" xml:space="preserve">alice types d</text>
+<text x="1330" y="353" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">awaiting-confirm</text>
+<text x="1530" y="353" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">'abcd'</text>
+<text x="950" y="375" font-size="13" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">sends seq 1 on rev 0: [3 "d"]</text>
+<text x="930" y="405" font-size="14" fill="#1f2937" xml:space="preserve">alice types e</text>
+<text x="1330" y="405" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">awaiting-with-buffer</text>
+<text x="1530" y="405" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">'abcde'</text>
+<text x="930" y="435" font-size="14" fill="#1f2937" xml:space="preserve">alice types f</text>
+<text x="1330" y="435" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">awaiting-with-buffer</text>
+<text x="1530" y="435" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">'abcdef'</text>
+<text x="930" y="465" font-size="14" fill="#1f2937" xml:space="preserve">bob's X at 0 arrives as rev 1</text>
+<text x="1330" y="465" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">awaiting-with-buffer</text>
+<text x="1530" y="465" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">'Xabcdef'</text>
+<text x="930" y="495" font-size="14" fill="#1f2937" xml:space="preserve">alice's d comes back as rev 2 (the ack)</text>
+<text x="1330" y="495" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">awaiting-confirm</text>
+<text x="1530" y="495" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">'Xabcdef'</text>
+<text x="950" y="517" font-size="13" fill="#2563eb" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">sends seq 2 on rev 2: [5 "ef"]</text>
+<text x="930" y="547" font-size="14" fill="#1f2937" xml:space="preserve">ack of ef as rev 3</text>
+<text x="1330" y="547" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">synchronized</text>
+<text x="1530" y="547" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">'Xabcdef'</text>
+<text x="930" y="584" font-size="15" fill="#4b5563" xml:space="preserve">The ack is the client's own op coming back in the server's ordered stream. Remote ops are transformed past</text>
+<text x="930" y="605" font-size="15" fill="#4b5563" xml:space="preserve">the in-flight op and the buffer (and the undo stack), so the user's text never waits for the network.</text>
+<rect x="20" y="660" width="870" height="470" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="688" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">3. RGA CRDT: IDs instead of positions (crdt_rga.json)</text>
+<rect x="50" y="700" width="110" height="70" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="105" y="729.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">x</text>
+<text x="105" y="752.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">1A</text>
+<rect x="185" y="700" width="110" height="70" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="240" y="729.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">t</text>
+<text x="240" y="752.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">2A deleted</text>
+<polyline points="160,735 175,735" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="185,735 170.4,741.5 170.4,728.5" fill="#646e7d"/>
+<rect x="320" y="700" width="110" height="70" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="375" y="729.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">u</text>
+<text x="375" y="752.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">8B</text>
+<polyline points="295,735 310,735" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="320,735 305.4,741.5 305.4,728.5" fill="#646e7d"/>
+<rect x="455" y="700" width="110" height="70" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="510" y="729.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">z</text>
+<text x="510" y="752.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">3A</text>
+<polyline points="430,735 445,735" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="455,735 440.4,741.5 440.4,728.5" fill="#646e7d"/>
+<text x="600" y="713" font-size="14" fill="#4b5563" xml:space="preserve">Each character has a unique ID</text>
+<text x="600" y="732" font-size="14" fill="#4b5563" xml:space="preserve">(Lamport clock, site) and the ID of the</text>
+<text x="600" y="751" font-size="14" fill="#4b5563" xml:space="preserve">character it was typed after. Deletes</text>
+<text x="600" y="770" font-size="14" fill="#4b5563" xml:space="preserve">leave a tombstone.</text>
+<text x="40" y="804" font-size="15" fill="#4b5563" xml:space="preserve">x, y and z typed at once after 'a' in 'ab': all 6 delivery orders give 'azyxb' (same origin: larger ID first).</text>
+<text x="40" y="829" font-size="15" fill="#4b5563" xml:space="preserve">5 replicas, random delivery, 1,698 duplicates: 40 of 40 seeds converged. 4 words typed at one spot: 0 of 20</text>
+<text x="40" y="850" font-size="15" fill="#4b5563" xml:space="preserve">seeds interleaved ('DELTAalphacharlieBRAVO').</text>
+<text x="40" y="882" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Tombstone GC (scripted: t &lt; c &lt; u)</text>
+<text x="40" y="910" font-size="14" fill="#1f2937" xml:space="preserve">safe GC</text>
+<text x="250" y="910" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">purged 0</text>
+<text x="380" y="910" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">alice 'xcuz1234'  bob 'xcuz1234'</text>
+<rect x="760" y="892" width="39.5" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="779.7" y="909.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">ok</text>
+<text x="40" y="942" font-size="14" fill="#1f2937" xml:space="preserve">safe GC, u in flight</text>
+<text x="250" y="942" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">purged 0</text>
+<text x="380" y="942" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">alice 'xcuz1234'  bob 'xcuz1234'</text>
+<rect x="760" y="924" width="39.5" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="779.7" y="941.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">ok</text>
+<text x="40" y="974" font-size="14" fill="#1f2937" xml:space="preserve">naive GC</text>
+<text x="250" y="974" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">purged 1</text>
+<text x="380" y="974" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">alice 'xucz1234'  bob 'xcuz1234'</text>
+<rect x="760" y="956" width="81.2" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="800.6" y="973.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">diverged</text>
+<text x="40" y="1006" font-size="14" fill="#1f2937" xml:space="preserve">naive GC, u in flight</text>
+<text x="250" y="1006" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">purged 1</text>
+<text x="380" y="1006" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">alice 'xcz1234'  bob 'xcuz1234'</text>
+<rect x="760" y="988" width="58.8" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="789.4" y="1005.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">stuck</text>
+<text x="40" y="1040" font-size="14" fill="#4b5563" xml:space="preserve">Naive: drop when every replica saw the delete. Safe: also wait until the tombstone's children are stable and no</text>
+<text x="40" y="1059" font-size="14" fill="#4b5563" xml:space="preserve">buffered op names it.</text>
+<text x="40" y="1090" font-size="14" fill="#4b5563" xml:space="preserve">Overhead for 2,000 chars (704 tombstones): 10.69 B/char as plain IDs, 6.96 B/char run-length encoded, 112 B per</text>
+<text x="40" y="1109" font-size="14" fill="#4b5563" xml:space="preserve">element in memory.</text>
+<rect x="910" y="660" width="870" height="470" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="688" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. Op log, snapshots, compaction (persistence_history.json)</text>
+<rect x="1593.8" y="760" width="146.2" height="34" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<rect x="940" y="760" width="653.8" height="34" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="1.5"/>
+<text x="940" y="747" font-size="13" fill="#4b5563" xml:space="preserve">log compacted away (up to rev 850)</text>
+<text x="1740" y="747" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">log kept: 190 entries</text>
+<polyline points="940,754 940,800" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1016.9,754 1016.9,800" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1093.8,754 1093.8,800" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1170.8,754 1170.8,800" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1247.7,754 1247.7,800" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1324.6,754 1324.6,800" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1401.5,754 1401.5,800" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1478.5,754 1478.5,800" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1555.4,754 1555.4,800" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1632.3,754 1632.3,800" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1709.2,754 1709.2,800" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="940" y="821" font-size="13" fill="#4b5563" xml:space="preserve">rev 0</text>
+<text x="1740" y="821" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">rev 1040</text>
+<text x="1340" y="812.5" font-size="13" fill="#2563eb" text-anchor="middle" xml:space="preserve">blue: snapshot every 100 revisions</text>
+<text x="930" y="854" font-size="15" fill="#4b5563" xml:space="preserve">1,040 ops, 83 B per log entry. Load = snapshot at 1000 + 40 log entries (instead of replaying 1040). Each</text>
+<text x="930" y="875" font-size="15" fill="#4b5563" xml:space="preserve">snapshot keeps up to 150 revisions of log before it, for clients a little behind.</text>
+<text x="930" y="906" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Version history: text at revision</text>
+<rect x="930" y="922" width="88.6" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="974.3" y="940.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">0: 0 chars</text>
+<rect x="1028.6" y="922" width="121.7" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1089.4" y="940.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">300: 799 chars</text>
+<rect x="1160.3" y="922" width="131.2" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1225.9" y="940.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">350: 410 too old</text>
+<rect x="1301.4" y="922" width="131.2" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1367" y="940.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">870: 410 too old</text>
+<rect x="1442.6" y="922" width="134.1" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1509.6" y="940.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">960: 2,549 chars</text>
+<rect x="1586.7" y="922" width="142.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1657.8" y="940.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">1040: 2,751 chars</text>
+<text x="930" y="1014" font-size="15" fill="#4b5563" xml:space="preserve">Restore rev 300 is a new op (rev 1041), so bob's concurrent edit from rev 1040 still lands (rev 1042). History</text>
+<text x="930" y="1035" font-size="15" fill="#4b5563" xml:space="preserve">is never rewritten.</text>
+<text x="930" y="1064" font-size="15" fill="#4b5563" xml:space="preserve">A comment on 'good' at 12 is moved by every op: after two edits it is at 27, still on 'good', also after the</text>
+<text x="930" y="1085" font-size="15" fill="#4b5563" xml:space="preserve">document moved servers.</text>
+<rect x="20" y="1166" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1196" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1179" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">converged / ok</text>
+<rect x="346.5" y="1179" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="388.5" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">diverged / lost / 410</text>
+<rect x="599.5" y="1179" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="641.5" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">OT / snapshot</text>
+<rect x="796.2" y="1179" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="838.2" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">CRDT element</text>
+<rect x="998.1" y="1179" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1040.1" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">tombstone / compacted</text>
+<rect x="1284.9" y="1179" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1326.9" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">kept log</text>
+<polyline points="1429.4,1190 1465.4,1190" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1475.4,1190 1460.8,1196.5 1460.8,1183.5" fill="#646e7d"/>
+<text x="1487.4" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">transition</text>
+</svg>

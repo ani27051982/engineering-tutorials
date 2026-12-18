@@ -1,0 +1,81 @@
+{
+  "dag": "extract -\u003e (transform_a 60 s, transform_b 20 s) -\u003e load -\u003e report, daily at 02:00, 4 workers, max 2 attempts per step",
+  "rejected": [
+    "workflow: cycle among steps a, b, c",
+    "workflow: step \"b\" depends on unknown step \"missing\"",
+    "workflow: step \"a\" defined twice"
+  ],
+  "success": {
+    "start_order": [
+      "extract",
+      "transform_a",
+      "transform_b",
+      "load",
+      "report"
+    ],
+    "state": "succeeded",
+    "steps": [
+      {
+        "step": "extract",
+        "state": "succeeded",
+        "start": "02:00:00",
+        "attempts": 1
+      },
+      {
+        "step": "transform_a",
+        "state": "succeeded",
+        "start": "02:00:30",
+        "attempts": 1
+      },
+      {
+        "step": "transform_b",
+        "state": "succeeded",
+        "start": "02:00:30",
+        "attempts": 1
+      },
+      {
+        "step": "load",
+        "state": "succeeded",
+        "start": "02:01:30",
+        "attempts": 1
+      },
+      {
+        "step": "report",
+        "state": "succeeded",
+        "start": "02:02:10",
+        "attempts": 1
+      }
+    ]
+  },
+  "transform_b_always_fails": {
+    "state": "failed",
+    "steps": [
+      {
+        "step": "extract",
+        "state": "succeeded",
+        "start": "02:00:00",
+        "attempts": 1
+      },
+      {
+        "step": "transform_a",
+        "state": "succeeded",
+        "start": "02:00:30",
+        "attempts": 1
+      },
+      {
+        "step": "transform_b",
+        "state": "dead",
+        "start": "02:00:30",
+        "attempts": 2
+      },
+      {
+        "step": "load",
+        "state": "upstream_failed"
+      },
+      {
+        "step": "report",
+        "state": "upstream_failed"
+      }
+    ]
+  }
+}

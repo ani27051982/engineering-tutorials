@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1230" viewBox="0 0 1800 1230" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Ticket booking: strong seat inventory, eventual seat maps, a gate that works offline">
+<title>Ticket booking: strong seat inventory, eventual seat maps, a gate that works offline</title>
+<rect x="0" y="0" width="1800" height="1230" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Ticket booking: strong seat inventory, eventual seat maps, a gate that works offline</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">full-systems/ticket-booking/ (Java 21). A seat is decided by one hold node and one conditional write; everything a buyer only looks at may be a second old.</text>
+<rect x="20" y="130" width="310" height="730" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Clients</text>
+<rect x="40" y="180" width="270" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="175" y="223.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Buyers</text>
+<text x="175" y="247.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">web and app: browse,</text>
+<text x="175" y="270.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">pick seats, pay</text>
+<rect x="40" y="330" width="270" height="120" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="175" y="373" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Bots and scalpers</text>
+<text x="175" y="397" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">many accounts,</text>
+<text x="175" y="420" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">few IP addresses</text>
+<rect x="40" y="640" width="270" height="180" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="175" y="690" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Gate scanners</text>
+<text x="175" y="714" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">verify the signed QR</text>
+<text x="175" y="737" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">offline (Ed25519 key);</text>
+<text x="175" y="760" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">sync revocations</text>
+<text x="175" y="783" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">and scans later</text>
+<rect x="350" y="130" width="410" height="730" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="368" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Edge</text>
+<rect x="375" y="180" width="360" height="150" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="555" y="226.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Waiting room (hot shows)</text>
+<text x="555" y="250.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">admit 2,000 per second,</text>
+<text x="555" y="273.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">at most 10,000 shopping;</text>
+<text x="555" y="296.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">HMAC admission token per user</text>
+<rect x="375" y="370" width="360" height="190" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="555" y="425.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP API (port 18143)</text>
+<text x="555" y="449.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">per-user token bucket (429)</text>
+<text x="555" y="472.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">priority shedding: browse first,</text>
+<text x="555" y="495.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">then queue, checkout last (503)</text>
+<text x="555" y="518.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Request-Id, JSON logs, /metrics</text>
+<rect x="375" y="600" width="360" height="160" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="555" y="651.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Seat map cache</text>
+<text x="555" y="675.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">snapshot per show, TTL 1 s;</text>
+<text x="555" y="698.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">change feed: GET ...?since=V</text>
+<text x="555" y="721.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">(410 when too far behind)</text>
+<polyline points="310,240 371.4,400.7" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="375,410 363.7,398.7 375.9,394" fill="#646e7d"/>
+<polyline points="310,390 368.7,462.2" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="375,470 360.7,462.8 370.9,454.5" fill="#646e7d"/>
+<polyline points="310,200 365.4,217.1" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="375,220 359.1,221.9 363,209.5" fill="#646e7d"/>
+<rect x="307.5" y="167.5" width="71" height="21" rx="6" fill="#ffffff"/>
+<text x="343" y="182.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">hot show</text>
+<polyline points="555,330 555,360" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="555,370 548.5,355.4 561.5,355.4" fill="#646e7d"/>
+<rect x="595.8" y="339.5" width="48.3" height="21" rx="6" fill="#ffffff"/>
+<text x="620" y="354.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">token</text>
+<polyline points="555,560 555,590" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="555,600 548.5,585.4 561.5,585.4" fill="#646e7d"/>
+<rect x="590.7" y="569.5" width="58.7" height="21" rx="6" fill="#ffffff"/>
+<text x="620" y="584.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">browse</text>
+<rect x="780" y="130" width="510" height="730" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="798" y="158" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Services</text>
+<rect x="805" y="180" width="460" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1035" y="218" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Catalogue</text>
+<text x="1035" y="242" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">4 cities, 9 venues, 49 shows</text>
+<text x="1035" y="265" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">read-mostly, cached everywhere</text>
+<rect x="805" y="320" width="460" height="200" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1035" y="369" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Hold service</text>
+<text x="1035" y="393" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">show -&gt; 64 partitions -&gt; hold nodes</text>
+<text x="1035" y="416" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">SET seat NX PX 10 min: one owner per seat</text>
+<text x="1035" y="439" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">orphan rule, 6 seats per person</text>
+<text x="1035" y="462" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">reaper publishes expiries; replica optional</text>
+<text x="1035" y="485" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">hot show: own nodes, split by section</text>
+<rect x="805" y="560" width="460" height="180" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1035" y="599" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Booking saga</text>
+<text x="1035" y="623" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1 extend the hold for the payment window</text>
+<text x="1035" y="646" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">2 pay with an idempotency key</text>
+<text x="1035" y="669" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">3 confirm only if the token still owns</text>
+<text x="1035" y="692" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">   the seats, else refund</text>
+<text x="1035" y="715" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">4 issue one signed ticket per seat</text>
+<rect x="805" y="770" width="460" height="75" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1035" y="802" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Ticket signer</text>
+<text x="1035" y="824" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">Ed25519 over the ticket payload</text>
+<polyline points="735,420 795,420" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="805,420 790.4,426.5 790.4,413.5" fill="#646e7d"/>
+<rect x="738" y="389.5" width="40" height="21" rx="6" fill="#ffffff"/>
+<text x="758" y="404.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">hold</text>
+<polyline points="735,520 790,520 790,640 795,640" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="805,640 790.4,646.5 790.4,633.5" fill="#646e7d"/>
+<rect x="736.2" y="529.5" width="43.7" height="21" rx="6" fill="#ffffff"/>
+<text x="758" y="544.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">book</text>
+<polyline points="835,530 835,550" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="835,560 828.5,545.4 841.5,545.4" fill="#646e7d"/>
+<polygon points="835,520 841.5,534.6 828.5,534.6" fill="#646e7d"/>
+<polyline points="805,470 770,470 770,680 745,680" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="735,680 749.6,673.5 749.6,686.5" fill="#646e7d"/>
+<rect x="744.2" y="599.5" width="51.7" height="21" rx="6" fill="#ffffff"/>
+<text x="770" y="614.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">deltas</text>
+<polyline points="805,808 319.9,731.6" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="310,730 325.4,725.8 323.4,738.7" fill="#646e7d"/>
+<rect x="509.4" y="789.5" width="101.3" height="21" rx="6" fill="#ffffff"/>
+<text x="560" y="804.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">QR in the app</text>
+<rect x="1310" y="130" width="470" height="730" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="1328" y="158" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">Source of truth and money</text>
+<rect x="1335" y="180" width="420" height="90" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1545" y="208.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Inventory DB: bookings-north</text>
+<text x="1545" y="230.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">cities DEL; sold seats,</text>
+<text x="1545" y="252.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">bookings, tickets, payments</text>
+<rect x="1335" y="290" width="420" height="90" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1545" y="318.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Inventory DB: bookings-south</text>
+<text x="1545" y="340.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">cities BLR, CHE; sold seats,</text>
+<text x="1545" y="362.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">bookings, tickets, payments</text>
+<rect x="1335" y="400" width="420" height="90" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1545" y="428.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Inventory DB: bookings-west</text>
+<text x="1545" y="450.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">cities MUM; sold seats,</text>
+<text x="1545" y="472.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">bookings, tickets, payments</text>
+<text x="1335" y="527" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">conditional write: mark SOLD only WHERE status = 'FREE'</text>
+<text x="1335" y="553" font-size="14" fill="#4b5563" xml:space="preserve">UNIQUE (show_id, seat_id) on tickets</text>
+<text x="1335" y="577" font-size="14" fill="#4b5563" xml:space="preserve">synchronous replica: a failover loses no sale</text>
+<rect x="1335" y="660" width="420" height="140" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1545" y="701.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Payment provider</text>
+<text x="1545" y="725.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">charge by idempotency key,</text>
+<text x="1545" y="748.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">status by key after a timeout,</text>
+<text x="1545" y="771.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">refund</text>
+<polyline points="1265,600 1300,600 1300,300 1325,300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1335,300 1320.4,306.5 1320.4,293.5" fill="#646e7d"/>
+<rect x="1280.7" y="439.5" width="38.6" height="21" rx="6" fill="#ffffff"/>
+<text x="1300" y="454.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">sold</text>
+<polyline points="1265,720 1325,720" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1335,720 1320.4,726.5 1320.4,713.5" fill="#646e7d"/>
+<rect x="1256.7" y="689.5" width="86.5" height="21" rx="6" fill="#ffffff"/>
+<text x="1300" y="704.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">pay, refund</text>
+<rect x="20" y="880" width="1760" height="270" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="38" y="908" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Data model (one database per region, keyed by show) and API</text>
+<text x="45" y="940" font-size="16" fill="#059669" font-weight="bold" xml:space="preserve">shows</text>
+<text x="190" y="939" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">key (show_id)</text>
+<text x="450" y="938" font-size="14" fill="#4b5563" xml:space="preserve">event_id, venue_id, screen_id, city, starts_at, hot; index (city, starts_at)</text>
+<text x="45" y="970" font-size="16" fill="#059669" font-weight="bold" xml:space="preserve">show_seats</text>
+<text x="190" y="969" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">key (show_id, seat_id)</text>
+<text x="450" y="968" font-size="14" fill="#4b5563" xml:space="preserve">status FREE|SOLD, booking_id, version; held seats live in the hold service, not</text>
+<text x="450" y="988" font-size="14" fill="#4b5563" xml:space="preserve">here</text>
+<text x="45" y="1020" font-size="16" fill="#059669" font-weight="bold" xml:space="preserve">bookings</text>
+<text x="190" y="1019" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">key (booking_id)</text>
+<text x="450" y="1018" font-size="14" fill="#4b5563" xml:space="preserve">user_id, show_id, seats, amount, status, hold_token; UNIQUE (user_id,</text>
+<text x="450" y="1038" font-size="14" fill="#4b5563" xml:space="preserve">idempotency_key); index (user_id, created_at)</text>
+<text x="45" y="1070" font-size="16" fill="#059669" font-weight="bold" xml:space="preserve">payments</text>
+<text x="190" y="1069" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">key (payment_id)</text>
+<text x="450" y="1068" font-size="14" fill="#4b5563" xml:space="preserve">booking_id, idempotency_key UNIQUE, status, amount, provider_ref</text>
+<text x="45" y="1100" font-size="16" fill="#059669" font-weight="bold" xml:space="preserve">tickets</text>
+<text x="190" y="1099" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">key (ticket_id)</text>
+<text x="450" y="1098" font-size="14" fill="#4b5563" xml:space="preserve">booking_id, show_id, seat_id, signed payload, revoked; UNIQUE (show_id,</text>
+<text x="450" y="1118" font-size="14" fill="#4b5563" xml:space="preserve">seat_id)</text>
+<text x="1060" y="940" font-size="16" fill="#2563eb" font-weight="bold" xml:space="preserve">API</text>
+<text x="1060" y="966" font-size="14" fill="#4b5563" xml:space="preserve">GET /cities, /shows?city=, /shows/{id}, /shows/{id}/seats[?since=V]</text>
+<text x="1060" y="987" font-size="14" fill="#4b5563" xml:space="preserve">POST /waiting-room/{id}/join, GET /waiting-room/{id}/status</text>
+<text x="1060" y="1008" font-size="14" fill="#4b5563" xml:space="preserve">POST /holds (201, 409 taken, 422 orphan, 429, 403 no token, 503), DELETE /holds/{token}</text>
+<text x="1060" y="1029" font-size="14" fill="#4b5563" xml:space="preserve">POST /bookings with Idempotency-Key (201, 402, 409 refunded, 502), GET /bookings/{id}, POST</text>
+<text x="1060" y="1050" font-size="14" fill="#4b5563" xml:space="preserve">/bookings/{id}/cancel</text>
+<text x="1060" y="1071" font-size="14" fill="#4b5563" xml:space="preserve">POST /gate/verify, /gate/sync; GET /audit, /health, /metrics</text>
+<rect x="20" y="1166" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1196" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1179" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">API and saga</text>
+<rect x="329.1" y="1179" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="371.1" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">holds (strong)</text>
+<rect x="526.4" y="1179" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="568.4" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">eventual or queued</text>
+<rect x="774.8" y="1179" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="816.8" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">truth and money</text>
+<rect x="998.1" y="1179" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1040.1" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">signed tickets</text>
+<rect x="1194.8" y="1179" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1236.8" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">abuse</text>
+<polyline points="1321.1,1190 1357.1,1190" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1367.1,1190 1352.5,1196.5 1352.5,1183.5" fill="#646e7d"/>
+<text x="1379.1" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1440,1190 1476,1190" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1486,1190 1471.4,1196.5 1471.4,1183.5" fill="#646e7d"/>
+<text x="1498" y="1196" font-size="18" fill="#4b5563" xml:space="preserve">event</text>
+</svg>

@@ -1,0 +1,52 @@
+{
+  "tariff" : "first 10 min free; 4.00 first hour, 3.00 hours 2 and 3, 2.50 after; cap 24.00 per 24 h; night 9.00 flat (in 18:00 to 02:00, out by 08:00); lost ticket at least 30.00; EV 0.35/kWh; surge x1.15/x1.30/x1.50 at 70/85/95% full, locked at entry; reservation 2.00",
+  "quotes" : [ {
+    "stay" : "8 minutes",
+    "minutes" : 8,
+    "totalMinor" : 0,
+    "lines" : [ "grace: 8 min, within the 10 min grace period = 0" ]
+  }, {
+    "stay" : "2 h 30",
+    "minutes" : 150,
+    "totalMinor" : 1000,
+    "lines" : [ "hourly: 3 started hours over 1 day(s) = 1000" ]
+  }, {
+    "stay" : "2 h 30, entered when 90% full",
+    "minutes" : 150,
+    "totalMinor" : 1300,
+    "lines" : [ "hourly: 3 started hours over 1 day(s) = 1000", "surge: x1.3 (occupancy at entry) = 300" ]
+  }, {
+    "stay" : "30 h",
+    "minutes" : 1800,
+    "totalMinor" : 4150,
+    "lines" : [ "hourly: 30 started hours over 2 day(s) = 8000", "daily-cap: capped at 2400 on 1 day(s) = -3850" ]
+  }, {
+    "stay" : "19:00 to 07:30",
+    "minutes" : 750,
+    "totalMinor" : 900,
+    "lines" : [ "hourly: 13 started hours over 1 day(s) = 3500", "daily-cap: capped at 2400 on 1 day(s) = -1100", "night: night flat rate replaces 2400 = -1500" ]
+  }, {
+    "stay" : "19:00 to 09:15",
+    "minutes" : 855,
+    "totalMinor" : 2400,
+    "lines" : [ "hourly: 15 started hours over 1 day(s) = 4000", "daily-cap: capped at 2400 on 1 day(s) = -1600" ]
+  }, {
+    "stay" : "lost ticket after 1 h",
+    "minutes" : 60,
+    "totalMinor" : 3000,
+    "lines" : [ "hourly: 1 started hours over 1 day(s) = 400", "lost-ticket: lost ticket minimum 3000 = 2600" ]
+  }, {
+    "stay" : "EV, 3 h, 22 kWh",
+    "minutes" : 180,
+    "totalMinor" : 1770,
+    "lines" : [ "hourly: 3 started hours over 1 day(s) = 1000", "ev-energy: 22.0 kWh at 35 = 770" ]
+  }, {
+    "stay" : "reserved, 2 h",
+    "minutes" : 120,
+    "totalMinor" : 900,
+    "lines" : [ "hourly: 2 started hours over 1 day(s) = 700", "reservation: booking fee = 200" ]
+  } ],
+  "ticketLife" : [ "09:00 entry 201: s1-T000001 in F0-EV-01, state ISSUED", "11:30 quote: 1630 due (1000 parking + 630 for 18 kWh)", "11:30 pay station 200: PAID, charged 1630, state PAID", "11:40 exit 200: EXITED, charged 0 (inside the 15 paid minutes), state EXITED", "11:41 exit with a new key 409: ALREADY_EXITED" ],
+  "lostTicket" : [ "10:00 reported lost: state LOST", "10:00 quote: 3000 due (lost-ticket minimum)", "10:00 exit 200: EXITED, charged 3000" ],
+  "reservation" : [ "08:00 booked s1-R00001 and s1-R00002 (EV, 09:00): BOOKED", "08:45 hold window opens: s1-R00001 HOLDING in F0-EV-01, s1-R00002 HOLDING in F0-EV-02", "09:05 s1-R00001 checks in: ticket s1-T000001 in F0-EV-01; s1-R00001 CHECKED_IN in F0-EV-01", "09:16 s1-R00002 did not come (15 minutes grace): NO_SHOW in F0-EV-02, bay back on the boards", "09:20 s1-R00002 arrives late: 409 EXPIRED", "quota: at most 4 of 16 EV bays can be booked at once; walk-ins cannot take a bay due for a booking in the next 30 min" ]
+}

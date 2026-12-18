@@ -1,0 +1,23 @@
+{
+  "name": "tutorials-system-design-full-systems-messaging-app",
+  "version": "1.0.0",
+  "description": "A WhatsApp or Signal style messenger designed like a senior system design interview and built with working code: end-to-end encryption (X25519, AES-GCM, X3DH and a simplified double ratchet), pre-key bundles, safety numbers, multi-device with signed device lists and history sync, groups with sender keys and rotation on removal, per-device store-and-forward inboxes, receipts, ordering by server sequence, dedupe, content-free push, encrypted media, disappearing messages, presence privacy, gateways with a connection registry, fencing and jittered reconnects, and a New Year's Eve load simulation (Node.js, zero dependencies). A teaching model, not audited crypto.",
+  "type": "module",
+  "private": true,
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "golden": "node scripts/generate-golden.js",
+    "load-test": "node scripts/load-test.js",
+    "scenarios": "node scripts/run-scenarios.js",
+    "test:unit": "node --test \"tests/unit/*.test.js\"",
+    "test:integration": "node --test \"tests/integration/*.test.js\"",
+    "test:regression": "node --test \"tests/regression/*.test.js\"",
+    "test": "node --test \"tests/unit/*.test.js\" \"tests/integration/*.test.js\" \"tests/regression/*.test.js\""
+  },
+  "author": "Animesh Kumar Dubey",
+  "license": "MIT"
+}

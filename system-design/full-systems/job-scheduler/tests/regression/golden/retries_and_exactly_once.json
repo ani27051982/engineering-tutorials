@@ -1,0 +1,220 @@
+{
+  "backoff_table": [
+    {
+      "ceiling_s": 10,
+      "equal_jitter_sample_s": 8.1,
+      "full_jitter_sample_s": 7.7,
+      "retry": 1
+    },
+    {
+      "ceiling_s": 20,
+      "equal_jitter_sample_s": 18,
+      "full_jitter_sample_s": 15.7,
+      "retry": 2
+    },
+    {
+      "ceiling_s": 40,
+      "equal_jitter_sample_s": 20.8,
+      "full_jitter_sample_s": 9.4,
+      "retry": 3
+    },
+    {
+      "ceiling_s": 80,
+      "equal_jitter_sample_s": 58,
+      "full_jitter_sample_s": 40,
+      "retry": 4
+    },
+    {
+      "ceiling_s": 160,
+      "equal_jitter_sample_s": 94.7,
+      "full_jitter_sample_s": 21.2,
+      "retry": 5
+    },
+    {
+      "ceiling_s": 300,
+      "equal_jitter_sample_s": 216.7,
+      "full_jitter_sample_s": 198.6,
+      "retry": 6
+    },
+    {
+      "ceiling_s": 300,
+      "equal_jitter_sample_s": 168.2,
+      "full_jitter_sample_s": 282.3,
+      "retry": 7
+    }
+  ],
+  "bug_without_execution_record": {
+    "job": "crash-before-ack",
+    "setup": "worker applies the effect, then dies before acking (visibility timeout 30 s)",
+    "attempts": [
+      {
+        "attempt": 1,
+        "start": "10:00:00",
+        "end": "10:00:02",
+        "outcome": "ok, then the worker crashed before acking"
+      },
+      {
+        "attempt": 2,
+        "start": "10:00:32",
+        "end": "10:00:34",
+        "outcome": "ok"
+      }
+    ],
+    "final_state": "succeeded",
+    "effects_applied": 2
+  },
+  "jobs": [
+    {
+      "job": "flaky",
+      "setup": "fails its first 2 attempts, max 4 attempts",
+      "attempts": [
+        {
+          "attempt": 1,
+          "start": "10:00:00",
+          "end": "10:00:01",
+          "outcome": "error"
+        },
+        {
+          "attempt": 2,
+          "start": "10:00:06",
+          "end": "10:00:07",
+          "outcome": "error"
+        },
+        {
+          "attempt": 3,
+          "start": "10:00:16",
+          "end": "10:00:17",
+          "outcome": "ok"
+        }
+      ],
+      "final_state": "succeeded",
+      "effects_applied": 1
+    },
+    {
+      "job": "poison",
+      "setup": "fails every attempt, max 3 attempts",
+      "attempts": [
+        {
+          "attempt": 1,
+          "start": "10:00:00",
+          "end": "10:00:01",
+          "outcome": "error"
+        },
+        {
+          "attempt": 2,
+          "start": "10:00:05",
+          "end": "10:00:06",
+          "outcome": "error"
+        },
+        {
+          "attempt": 3,
+          "start": "10:00:12",
+          "end": "10:00:13",
+          "outcome": "error"
+        }
+      ],
+      "final_state": "dead",
+      "effects_applied": 0,
+      "reason": "error"
+    },
+    {
+      "job": "crash-before-ack",
+      "setup": "worker applies the effect, then dies before acking (visibility timeout 30 s)",
+      "attempts": [
+        {
+          "attempt": 1,
+          "start": "10:00:00",
+          "end": "10:00:02",
+          "outcome": "ok, then the worker crashed before acking"
+        },
+        {
+          "attempt": 2,
+          "start": "10:00:32",
+          "end": "10:00:34",
+          "outcome": "ok"
+        }
+      ],
+      "final_state": "succeeded",
+      "effects_applied": 1
+    },
+    {
+      "job": "too-slow",
+      "setup": "takes 45 s, timeout 20 s, max 2 attempts",
+      "attempts": [
+        {
+          "attempt": 1,
+          "start": "10:00:00",
+          "end": "10:00:20",
+          "outcome": "timeout"
+        },
+        {
+          "attempt": 2,
+          "start": "10:00:27",
+          "end": "10:00:47",
+          "outcome": "timeout"
+        }
+      ],
+      "final_state": "dead",
+      "effects_applied": 0,
+      "reason": "timeout"
+    },
+    {
+      "job": "cancelled",
+      "setup": "takes 120 s, cancelled through the API at 10:00:20",
+      "attempts": [
+        {
+          "attempt": 1,
+          "start": "10:00:00",
+          "end": "10:00:20",
+          "outcome": "cancelled"
+        }
+      ],
+      "final_state": "cancelled",
+      "effects_applied": 0,
+      "reason": "cancelled by request"
+    }
+  ],
+  "log": [
+    "10:00:20 cancel run-0000001 (state running): ok",
+    "dead-letter queue: 2 run(s); effects deduplicated by the execution record: 1; retries: 6"
+  ],
+  "retry_herd_1000_failures": {
+    "equal": {
+      "peak_retries_in_one_second": [
+        217,
+        111,
+        61
+      ],
+      "spread_s": [
+        10,
+        20,
+        40
+      ]
+    },
+    "full": {
+      "peak_retries_in_one_second": [
+        112,
+        64,
+        33
+      ],
+      "spread_s": [
+        10,
+        20,
+        40
+      ]
+    },
+    "none": {
+      "peak_retries_in_one_second": [
+        1000,
+        1000,
+        1000
+      ],
+      "spread_s": [
+        10,
+        20,
+        40
+      ]
+    }
+  },
+  "setup": "one-off jobs due at 10:00:00, 5 workers, backoff 10 s doubling to 5 min with full jitter (seed 42), visibility timeout 30 s"
+}

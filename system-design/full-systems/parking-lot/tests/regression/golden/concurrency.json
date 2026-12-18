@@ -1,0 +1,36 @@
+{
+  "naiveCheckThenSet" : {
+    "trace" : [ "gate E1 read: nearest free bay is F0-C-01", "gate E2 read and wrote: F0-C-01 -> T-B", "gate E1 wrote: F0-C-01 -> T-A (no check at write time)" ],
+    "spotOfA" : "F0-C-01",
+    "spotOfB" : "F0-C-01",
+    "doubleAssignedSpots" : 1,
+    "ledger" : [ "F0-C-01: T-B and T-A" ]
+  },
+  "compareAndSet" : {
+    "trace" : [ "gate E1 read candidates F0-C-01@v0, F0-C-02@v0, F0-C-03@v0, F0-C-04@v0", "gate E2 CAS F0-C-01 v0 -> v1 ok (T-B)", "gate E1 CAS F0-C-01 v0 failed (it is v1 now), CAS F0-C-02 v0 -> v1 ok (T-A)" ],
+    "spotOfA" : "F0-C-02",
+    "spotOfB" : "F0-C-01",
+    "lostRaces" : 1,
+    "doubleAssignedSpots" : 0
+  },
+  "perFloorLock" : {
+    "trace" : [ "gate E1 takes the floor 0 lock, reads and claims F0-C-01", "gate E2 waits for the lock, then reads after E1's write and claims F0-C-02" ],
+    "doubleAssignedSpots" : 0
+  },
+  "naiveExit" : {
+    "gateX1" : "200 EXITED charged 700",
+    "gateX2" : "200 EXITED charged 700",
+    "chargesForTicket" : 2,
+    "paidMinor" : 1400,
+    "barriersOpened" : 2
+  },
+  "ticketStateMachine" : {
+    "gateX1" : "200 EXITED charged 700",
+    "gateX2WhileX1Pays" : "409 PAYMENT_IN_PROGRESS",
+    "gateX2Again" : "409 ALREADY_EXITED",
+    "chargesForTicket" : 1,
+    "paidMinor" : 700,
+    "barriersOpened" : 1,
+    "finalState" : "EXITED"
+  }
+}

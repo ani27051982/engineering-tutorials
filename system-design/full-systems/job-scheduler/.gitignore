@@ -1,0 +1,5 @@
+# Go build and test outputs (Author: Animesh Kumar Dubey)
+/bin/
+*.test
+*.out
+coverage.*

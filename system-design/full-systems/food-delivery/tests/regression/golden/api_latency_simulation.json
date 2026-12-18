@@ -1,0 +1,154 @@
+{
+  "results": [
+    {
+      "name": "no cache",
+      "apis": [
+        {
+          "api": "menu",
+          "requests": 120207,
+          "p50_ms": 63910.44,
+          "p95_ms": 121417.73,
+          "p99_ms": 126450.04
+        },
+        {
+          "api": "search",
+          "requests": 48312,
+          "p50_ms": 14.16,
+          "p95_ms": 17.51,
+          "p99_ms": 18.19
+        },
+        {
+          "api": "track",
+          "requests": 48214,
+          "p50_ms": 1.5,
+          "p95_ms": 1.84,
+          "p99_ms": 1.87
+        },
+        {
+          "api": "quote",
+          "requests": 14474,
+          "p50_ms": 4,
+          "p95_ms": 4.9,
+          "p99_ms": 4.98
+        },
+        {
+          "api": "place_order",
+          "requests": 9492,
+          "p50_ms": 12.05,
+          "p95_ms": 14.68,
+          "p99_ms": 14.92
+        }
+      ],
+      "menu_outcomes": {
+        "miss": 120207
+      },
+      "db_menu_loads": 120207,
+      "db_menu_loads_max_per_second": 2101,
+      "db_loads_of_viral_menu": 13802,
+      "hottest_l2_shard_pct": 21.9,
+      "even_l2_shard_pct": 12.5
+    },
+    {
+      "name": "cache, TTL 10 s only",
+      "apis": [
+        {
+          "api": "menu",
+          "requests": 120137,
+          "p50_ms": 1.51,
+          "p95_ms": 1.86,
+          "p99_ms": 35.86
+        },
+        {
+          "api": "search",
+          "requests": 48571,
+          "p50_ms": 14.15,
+          "p95_ms": 17.51,
+          "p99_ms": 18.17
+        },
+        {
+          "api": "track",
+          "requests": 48068,
+          "p50_ms": 1.5,
+          "p95_ms": 1.84,
+          "p99_ms": 1.87
+        },
+        {
+          "api": "quote",
+          "requests": 14379,
+          "p50_ms": 3.99,
+          "p95_ms": 4.89,
+          "p99_ms": 4.98
+        },
+        {
+          "api": "place_order",
+          "requests": 9471,
+          "p50_ms": 12.01,
+          "p95_ms": 14.69,
+          "p99_ms": 14.93
+        }
+      ],
+      "menu_outcomes": {
+        "hit": 117118,
+        "miss": 3019
+      },
+      "db_menu_loads": 3019,
+      "db_menu_loads_max_per_second": 708,
+      "db_loads_of_viral_menu": 45,
+      "hottest_l2_shard_pct": 22.1,
+      "even_l2_shard_pct": 12.5
+    },
+    {
+      "name": "cache + stale-while-revalidate + coalescing + L1 hot keys",
+      "apis": [
+        {
+          "api": "menu",
+          "requests": 120389,
+          "p50_ms": 1.46,
+          "p95_ms": 1.84,
+          "p99_ms": 1.87
+        },
+        {
+          "api": "search",
+          "requests": 48569,
+          "p50_ms": 14.15,
+          "p95_ms": 17.5,
+          "p99_ms": 18.17
+        },
+        {
+          "api": "track",
+          "requests": 48006,
+          "p50_ms": 1.5,
+          "p95_ms": 1.84,
+          "p99_ms": 1.87
+        },
+        {
+          "api": "quote",
+          "requests": 14355,
+          "p50_ms": 4,
+          "p95_ms": 4.89,
+          "p99_ms": 4.98
+        },
+        {
+          "api": "place_order",
+          "requests": 9462,
+          "p50_ms": 12.01,
+          "p95_ms": 14.69,
+          "p99_ms": 14.93
+        }
+      ],
+      "menu_outcomes": {
+        "coalesced": 169,
+        "hit": 104057,
+        "miss": 400,
+        "near_hit": 13499,
+        "stale": 2264
+      },
+      "db_menu_loads": 2400,
+      "db_menu_loads_max_per_second": 376,
+      "db_loads_of_viral_menu": 6,
+      "hottest_l2_shard_pct": 13.9,
+      "even_l2_shard_pct": 12.5
+    }
+  ],
+  "workload": "4,000 requests/s for 60 s over 8 API nodes; mix 30% search, 35% menu, 20% tracking, 10% quote, 5% place order; database pool 20 connections, 30 ms a query (x5 for 1%); one viral restaurant takes 8% of menu reads; menu TTL 10 s"
+}

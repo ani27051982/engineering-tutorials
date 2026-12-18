@@ -1,0 +1,148 @@
+{
+  "fairness": [
+    {
+      "mode": "fifo",
+      "small_tenants_lateness": {
+        "n": 45,
+        "p50_s": 70,
+        "p95_s": 164,
+        "p99_s": 170,
+        "max_s": 170
+      },
+      "bulk_tenant_lateness": {
+        "n": 2000,
+        "p50_s": 99,
+        "p95_s": 189,
+        "p99_s": 197,
+        "max_s": 199
+      },
+      "bulk_tenant_done_at": "12:03:20",
+      "small_tenants_done_at": "12:03:55"
+    },
+    {
+      "mode": "wfq",
+      "small_tenants_lateness": {
+        "n": 45,
+        "p50_s": 0,
+        "p95_s": 0,
+        "p99_s": 0,
+        "max_s": 0
+      },
+      "bulk_tenant_lateness": {
+        "n": 2000,
+        "p50_s": 101,
+        "p95_s": 193,
+        "p99_s": 201,
+        "max_s": 203
+      },
+      "bulk_tenant_done_at": "12:03:24",
+      "small_tenants_done_at": "12:03:55"
+    },
+    {
+      "mode": "wfq + quota 5 running per tenant",
+      "small_tenants_lateness": {
+        "n": 45,
+        "p50_s": 0,
+        "p95_s": 0,
+        "p99_s": 0,
+        "max_s": 0
+      },
+      "bulk_tenant_lateness": {
+        "n": 2000,
+        "p50_s": 199,
+        "p95_s": 379,
+        "p99_s": 395,
+        "max_s": 399
+      },
+      "bulk_tenant_done_at": "12:06:40",
+      "small_tenants_done_at": "12:03:55"
+    }
+  ],
+  "fairness_setup": "10 workers, runs of 1 s; tenant bulk enqueues 2,000 one-off jobs for 12:00:00; 9 small tenants have 5 jobs each between 12:00:30 and 12:03:30",
+  "midnight": [
+    {
+      "flexible_jobs_window": "none",
+      "peak_starts_per_second": 20,
+      "peak_queued": 3000,
+      "strict_lateness": {
+        "n": 300,
+        "p50_s": 14,
+        "p95_s": 28,
+        "p99_s": 28,
+        "max_s": 28
+      },
+      "flexible_lateness_vs_planned": {
+        "n": 2700,
+        "p50_s": 164,
+        "p95_s": 286,
+        "p99_s": 296,
+        "max_s": 298
+      },
+      "flexible_delay_vs_midnight": {
+        "n": 2700,
+        "p50_s": 164,
+        "p95_s": 286,
+        "p99_s": 296,
+        "max_s": 298
+      },
+      "last_start": "00:04:58"
+    },
+    {
+      "flexible_jobs_window": "30m0s",
+      "peak_starts_per_second": 20,
+      "peak_queued": 300,
+      "strict_lateness": {
+        "n": 300,
+        "p50_s": 14,
+        "p95_s": 28,
+        "p99_s": 28,
+        "max_s": 28
+      },
+      "flexible_lateness_vs_planned": {
+        "n": 2700,
+        "p50_s": 0.508,
+        "p95_s": 0.969,
+        "p99_s": 8.943,
+        "max_s": 30.81
+      },
+      "flexible_delay_vs_midnight": {
+        "n": 2700,
+        "p50_s": 891,
+        "p95_s": 1707,
+        "p99_s": 1778,
+        "max_s": 1798
+      },
+      "last_start": "00:29:58"
+    }
+  ],
+  "midnight_setup": "3,000 daily jobs at 00:00 for 30 tenants: 300 must start at midnight sharp (priority high), 2,700 accept a window; 2 scheduler nodes, 20 workers, runs of 2 s (10 runs a second)",
+  "overlap": [
+    {
+      "policy": "allow",
+      "runs_by_state": {
+        "succeeded": 5
+      },
+      "max_runs_at_once": 3,
+      "runs_started": 5
+    },
+    {
+      "policy": "forbid",
+      "runs_by_state": {
+        "skipped": 3,
+        "succeeded": 2
+      },
+      "max_runs_at_once": 1,
+      "runs_started": 2
+    },
+    {
+      "policy": "replace",
+      "runs_by_state": {
+        "cancelled": 4,
+        "succeeded": 1
+      },
+      "max_runs_at_once": 1,
+      "runs_started": 5
+    }
+  ],
+  "overlap_setup": "a job every minute whose run takes 150 s, from 10:00 to 10:04"
+}

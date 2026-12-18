@@ -18,6 +18,7 @@ on:
       - "system-design/architectures/multi-region-active-active/**"
       - "system-design/messaging/exactly-once/**"
       - "system-design/scalability/partitioning-rebalancing/**"
+      - "system-design/full-systems/elevator-system/**"
   pull_request:
     paths:
       - "dsa/rust/**"
@@ -34,6 +35,7 @@ on:
       - "system-design/architectures/multi-region-active-active/**"
       - "system-design/messaging/exactly-once/**"
       - "system-design/scalability/partitioning-rebalancing/**"
+      - "system-design/full-systems/elevator-system/**"
   workflow_dispatch:
 
 permissions:
@@ -58,6 +60,7 @@ jobs:
           - system-design/architectures/multi-region-active-active
           - system-design/messaging/exactly-once
           - system-design/scalability/partitioning-rebalancing
+          - system-design/full-systems/elevator-system
     defaults:
       run:
         working-directory: ${{ matrix.project }}

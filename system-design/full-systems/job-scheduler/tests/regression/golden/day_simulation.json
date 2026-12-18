@@ -1,0 +1,1762 @@
+{
+  "incidents": "09:00 sched-2 pauses for 30 s after reading its due jobs (lease TTL 10 s); 14:00 to 15:00 every scheduler node is down",
+  "results": [
+    {
+      "config": {
+        "name": "naive: FIFO, no windows, fire all missed",
+        "jobs": 100000,
+        "scheduler_nodes": 4,
+        "partitions": 64,
+        "workers": 200,
+        "fairness": "fifo",
+        "spread_windows": false,
+        "smear_minutes": 0,
+        "misfire": "fire_all",
+        "fencing": true
+      },
+      "due_fire_times": 382000,
+      "executed_exactly_once": 381856,
+      "effect_applied_twice": 0,
+      "fired_twice": 0,
+      "dead_lettered": 144,
+      "dropped_by_misfire_policy": 0,
+      "missing": 0,
+      "runs_started": 382000,
+      "attempts": 386425,
+      "retries": 4425,
+      "worker_crashes_after_effect": 183,
+      "effects_deduplicated": 183,
+      "fenced_commits": 63,
+      "lateness_on_time": {
+        "n": 368933,
+        "p50_s": 0,
+        "p95_s": 243.026,
+        "p99_s": 378.136,
+        "max_s": 414.84
+      },
+      "lateness_midnight_strict": {
+        "n": 4000,
+        "p50_s": 197.085,
+        "p95_s": 389.338,
+        "p99_s": 408.492,
+        "max_s": 408.952
+      },
+      "lateness_other_tenants_13h": {
+        "n": 2206,
+        "p50_s": 0.336,
+        "p95_s": 197.439,
+        "p99_s": 226.77,
+        "max_s": 248.43
+      },
+      "lateness_bulk_tenant": {
+        "n": 25000,
+        "p50_s": 128.252,
+        "p95_s": 242.112,
+        "p99_s": 253.107,
+        "max_s": 255.525
+      },
+      "lateness_catch_up": {
+        "n": 13067,
+        "p50_s": 1903.409,
+        "p95_s": 3524.165,
+        "p99_s": 3664.342,
+        "max_s": 3730.877
+      },
+      "lateness_on_time_15h": {
+        "n": 2302,
+        "p50_s": 0,
+        "p95_s": 82.698,
+        "p99_s": 117.867,
+        "max_s": 130.926
+      },
+      "peak_queued": 39314,
+      "peak_starts_per_minute": 6099,
+      "worker_utilisation_pct": 4.6,
+      "failover_seconds": 12,
+      "midnight_minutes": [
+        {
+          "minute": "00:00",
+          "starts": 5947,
+          "queued": 8000
+        },
+        {
+          "minute": "00:01",
+          "starts": 5743,
+          "queued": 34548
+        },
+        {
+          "minute": "00:02",
+          "starts": 5818,
+          "queued": 29089
+        },
+        {
+          "minute": "00:03",
+          "starts": 5681,
+          "queued": 23560
+        },
+        {
+          "minute": "00:04",
+          "starts": 5819,
+          "queued": 18149
+        },
+        {
+          "minute": "00:05",
+          "starts": 5814,
+          "queued": 12610
+        },
+        {
+          "minute": "00:06",
+          "starts": 5825,
+          "queued": 7063
+        },
+        {
+          "minute": "00:07",
+          "starts": 1087,
+          "queued": 1421
+        },
+        {
+          "minute": "00:08",
+          "starts": 234,
+          "queued": 229
+        },
+        {
+          "minute": "00:09",
+          "starts": 213,
+          "queued": 197
+        },
+        {
+          "minute": "00:10",
+          "starts": 205,
+          "queued": 203
+        },
+        {
+          "minute": "00:11",
+          "starts": 199,
+          "queued": 196
+        },
+        {
+          "minute": "00:12",
+          "starts": 230,
+          "queued": 229
+        },
+        {
+          "minute": "00:13",
+          "starts": 249,
+          "queued": 246
+        },
+        {
+          "minute": "00:14",
+          "starts": 233,
+          "queued": 231
+        },
+        {
+          "minute": "00:15",
+          "starts": 233,
+          "queued": 227
+        },
+        {
+          "minute": "00:16",
+          "starts": 235,
+          "queued": 228
+        },
+        {
+          "minute": "00:17",
+          "starts": 210,
+          "queued": 201
+        },
+        {
+          "minute": "00:18",
+          "starts": 189,
+          "queued": 181
+        },
+        {
+          "minute": "00:19",
+          "starts": 220,
+          "queued": 219
+        },
+        {
+          "minute": "00:20",
+          "starts": 217,
+          "queued": 212
+        },
+        {
+          "minute": "00:21",
+          "starts": 209,
+          "queued": 205
+        },
+        {
+          "minute": "00:22",
+          "starts": 217,
+          "queued": 214
+        },
+        {
+          "minute": "00:23",
+          "starts": 219,
+          "queued": 219
+        },
+        {
+          "minute": "00:24",
+          "starts": 221,
+          "queued": 209
+        },
+        {
+          "minute": "00:25",
+          "starts": 191,
+          "queued": 189
+        },
+        {
+          "minute": "00:26",
+          "starts": 231,
+          "queued": 227
+        },
+        {
+          "minute": "00:27",
+          "starts": 240,
+          "queued": 232
+        },
+        {
+          "minute": "00:28",
+          "starts": 217,
+          "queued": 208
+        },
+        {
+          "minute": "00:29",
+          "starts": 233,
+          "queued": 227
+        },
+        {
+          "minute": "00:30",
+          "starts": 214,
+          "queued": 204
+        },
+        {
+          "minute": "00:31",
+          "starts": 233,
+          "queued": 230
+        },
+        {
+          "minute": "00:32",
+          "starts": 232,
+          "queued": 223
+        },
+        {
+          "minute": "00:33",
+          "starts": 209,
+          "queued": 200
+        },
+        {
+          "minute": "00:34",
+          "starts": 209,
+          "queued": 205
+        },
+        {
+          "minute": "00:35",
+          "starts": 210,
+          "queued": 198
+        },
+        {
+          "minute": "00:36",
+          "starts": 187,
+          "queued": 183
+        },
+        {
+          "minute": "00:37",
+          "starts": 209,
+          "queued": 207
+        },
+        {
+          "minute": "00:38",
+          "starts": 233,
+          "queued": 226
+        },
+        {
+          "minute": "00:39",
+          "starts": 221,
+          "queued": 214
+        }
+      ],
+      "bulk_minutes": [
+        {
+          "minute": "12:58",
+          "starts": 225,
+          "queued": 219
+        },
+        {
+          "minute": "12:59",
+          "starts": 242,
+          "queued": 232
+        },
+        {
+          "minute": "13:00",
+          "starts": 6081,
+          "queued": 8000
+        },
+        {
+          "minute": "13:01",
+          "starts": 5676,
+          "queued": 19434
+        },
+        {
+          "minute": "13:02",
+          "starts": 5992,
+          "queued": 14051
+        },
+        {
+          "minute": "13:03",
+          "starts": 6036,
+          "queued": 8348
+        },
+        {
+          "minute": "13:04",
+          "starts": 2328,
+          "queued": 2580
+        },
+        {
+          "minute": "13:05",
+          "starts": 223,
+          "queued": 214
+        },
+        {
+          "minute": "13:06",
+          "starts": 205,
+          "queued": 199
+        },
+        {
+          "minute": "13:07",
+          "starts": 228,
+          "queued": 218
+        },
+        {
+          "minute": "13:08",
+          "starts": 234,
+          "queued": 224
+        },
+        {
+          "minute": "13:09",
+          "starts": 203,
+          "queued": 198
+        }
+      ],
+      "outage_minutes": [
+        {
+          "minute": "14:58",
+          "starts": 0,
+          "queued": 0
+        },
+        {
+          "minute": "14:59",
+          "starts": 0,
+          "queued": 0
+        },
+        {
+          "minute": "15:00",
+          "starts": 6099,
+          "queued": 2045
+        },
+        {
+          "minute": "15:01",
+          "starts": 5944,
+          "queued": 7546
+        },
+        {
+          "minute": "15:02",
+          "starts": 1856,
+          "queued": 1907
+        },
+        {
+          "minute": "15:03",
+          "starts": 226,
+          "queued": 218
+        },
+        {
+          "minute": "15:04",
+          "starts": 209,
+          "queued": 199
+        },
+        {
+          "minute": "15:05",
+          "starts": 224,
+          "queued": 213
+        },
+        {
+          "minute": "15:06",
+          "starts": 208,
+          "queued": 199
+        },
+        {
+          "minute": "15:07",
+          "starts": 218,
+          "queued": 214
+        },
+        {
+          "minute": "15:08",
+          "starts": 228,
+          "queued": 226
+        },
+        {
+          "minute": "15:09",
+          "starts": 197,
+          "queued": 190
+        },
+        {
+          "minute": "15:10",
+          "starts": 213,
+          "queued": 204
+        },
+        {
+          "minute": "15:11",
+          "starts": 211,
+          "queued": 201
+        },
+        {
+          "minute": "15:12",
+          "starts": 234,
+          "queued": 230
+        },
+        {
+          "minute": "15:13",
+          "starts": 242,
+          "queued": 237
+        },
+        {
+          "minute": "15:14",
+          "starts": 236,
+          "queued": 233
+        },
+        {
+          "minute": "15:15",
+          "starts": 235,
+          "queued": 228
+        },
+        {
+          "minute": "15:16",
+          "starts": 256,
+          "queued": 250
+        },
+        {
+          "minute": "15:17",
+          "starts": 199,
+          "queued": 195
+        }
+      ]
+    },
+    {
+      "config": {
+        "name": "WFQ per tenant",
+        "jobs": 100000,
+        "scheduler_nodes": 4,
+        "partitions": 64,
+        "workers": 200,
+        "fairness": "wfq",
+        "spread_windows": false,
+        "smear_minutes": 0,
+        "misfire": "fire_all",
+        "fencing": true
+      },
+      "due_fire_times": 382000,
+      "executed_exactly_once": 381856,
+      "effect_applied_twice": 0,
+      "fired_twice": 0,
+      "dead_lettered": 144,
+      "dropped_by_misfire_policy": 0,
+      "missing": 0,
+      "runs_started": 382000,
+      "attempts": 386425,
+      "retries": 4425,
+      "worker_crashes_after_effect": 183,
+      "effects_deduplicated": 183,
+      "fenced_commits": 63,
+      "lateness_on_time": {
+        "n": 368933,
+        "p50_s": 0,
+        "p95_s": 247.258,
+        "p99_s": 391.506,
+        "max_s": 432.22
+      },
+      "lateness_midnight_strict": {
+        "n": 4000,
+        "p50_s": 36.96,
+        "p95_s": 229.457,
+        "p99_s": 251.803,
+        "max_s": 256.841
+      },
+      "lateness_other_tenants_13h": {
+        "n": 2206,
+        "p50_s": 0,
+        "p95_s": 2.462,
+        "p99_s": 3.043,
+        "max_s": 3.215
+      },
+      "lateness_bulk_tenant": {
+        "n": 25000,
+        "p50_s": 134.207,
+        "p95_s": 251.45,
+        "p99_s": 262.41,
+        "max_s": 264.803
+      },
+      "lateness_catch_up": {
+        "n": 13067,
+        "p50_s": 1906.981,
+        "p95_s": 3486.485,
+        "p99_s": 3603.996,
+        "max_s": 3627.682
+      },
+      "lateness_on_time_15h": {
+        "n": 2302,
+        "p50_s": 0,
+        "p95_s": 89.193,
+        "p99_s": 138.839,
+        "max_s": 139.094
+      },
+      "peak_queued": 39405,
+      "peak_starts_per_minute": 6116,
+      "worker_utilisation_pct": 4.6,
+      "failover_seconds": 12,
+      "midnight_minutes": [
+        {
+          "minute": "00:00",
+          "starts": 5970,
+          "queued": 8000
+        },
+        {
+          "minute": "00:01",
+          "starts": 5756,
+          "queued": 34524
+        },
+        {
+          "minute": "00:02",
+          "starts": 5802,
+          "queued": 28994
+        },
+        {
+          "minute": "00:03",
+          "starts": 5778,
+          "queued": 23412
+        },
+        {
+          "minute": "00:04",
+          "starts": 5630,
+          "queued": 17857
+        },
+        {
+          "minute": "00:05",
+          "starts": 5683,
+          "queued": 12423
+        },
+        {
+          "minute": "00:06",
+          "starts": 5622,
+          "queued": 6915
+        },
+        {
+          "minute": "00:07",
+          "starts": 1493,
+          "queued": 1540
+        },
+        {
+          "minute": "00:08",
+          "starts": 234,
+          "queued": 229
+        },
+        {
+          "minute": "00:09",
+          "starts": 213,
+          "queued": 197
+        },
+        {
+          "minute": "00:10",
+          "starts": 205,
+          "queued": 203
+        },
+        {
+          "minute": "00:11",
+          "starts": 199,
+          "queued": 196
+        },
+        {
+          "minute": "00:12",
+          "starts": 230,
+          "queued": 229
+        },
+        {
+          "minute": "00:13",
+          "starts": 249,
+          "queued": 246
+        },
+        {
+          "minute": "00:14",
+          "starts": 233,
+          "queued": 231
+        },
+        {
+          "minute": "00:15",
+          "starts": 233,
+          "queued": 227
+        },
+        {
+          "minute": "00:16",
+          "starts": 235,
+          "queued": 228
+        },
+        {
+          "minute": "00:17",
+          "starts": 210,
+          "queued": 201
+        },
+        {
+          "minute": "00:18",
+          "starts": 189,
+          "queued": 181
+        },
+        {
+          "minute": "00:19",
+          "starts": 220,
+          "queued": 219
+        },
+        {
+          "minute": "00:20",
+          "starts": 217,
+          "queued": 212
+        },
+        {
+          "minute": "00:21",
+          "starts": 209,
+          "queued": 205
+        },
+        {
+          "minute": "00:22",
+          "starts": 217,
+          "queued": 214
+        },
+        {
+          "minute": "00:23",
+          "starts": 219,
+          "queued": 219
+        },
+        {
+          "minute": "00:24",
+          "starts": 221,
+          "queued": 209
+        },
+        {
+          "minute": "00:25",
+          "starts": 191,
+          "queued": 189
+        },
+        {
+          "minute": "00:26",
+          "starts": 231,
+          "queued": 227
+        },
+        {
+          "minute": "00:27",
+          "starts": 240,
+          "queued": 232
+        },
+        {
+          "minute": "00:28",
+          "starts": 217,
+          "queued": 208
+        },
+        {
+          "minute": "00:29",
+          "starts": 233,
+          "queued": 227
+        },
+        {
+          "minute": "00:30",
+          "starts": 214,
+          "queued": 204
+        },
+        {
+          "minute": "00:31",
+          "starts": 233,
+          "queued": 230
+        },
+        {
+          "minute": "00:32",
+          "starts": 232,
+          "queued": 223
+        },
+        {
+          "minute": "00:33",
+          "starts": 209,
+          "queued": 200
+        },
+        {
+          "minute": "00:34",
+          "starts": 209,
+          "queued": 205
+        },
+        {
+          "minute": "00:35",
+          "starts": 210,
+          "queued": 198
+        },
+        {
+          "minute": "00:36",
+          "starts": 187,
+          "queued": 183
+        },
+        {
+          "minute": "00:37",
+          "starts": 209,
+          "queued": 207
+        },
+        {
+          "minute": "00:38",
+          "starts": 233,
+          "queued": 226
+        },
+        {
+          "minute": "00:39",
+          "starts": 221,
+          "queued": 214
+        }
+      ],
+      "bulk_minutes": [
+        {
+          "minute": "12:58",
+          "starts": 225,
+          "queued": 219
+        },
+        {
+          "minute": "12:59",
+          "starts": 242,
+          "queued": 232
+        },
+        {
+          "minute": "13:00",
+          "starts": 6116,
+          "queued": 8000
+        },
+        {
+          "minute": "13:01",
+          "starts": 5660,
+          "queued": 19399
+        },
+        {
+          "minute": "13:02",
+          "starts": 5985,
+          "queued": 14031
+        },
+        {
+          "minute": "13:03",
+          "starts": 5975,
+          "queued": 8331
+        },
+        {
+          "minute": "13:04",
+          "starts": 2377,
+          "queued": 2625
+        },
+        {
+          "minute": "13:05",
+          "starts": 223,
+          "queued": 214
+        },
+        {
+          "minute": "13:06",
+          "starts": 205,
+          "queued": 199
+        },
+        {
+          "minute": "13:07",
+          "starts": 228,
+          "queued": 218
+        },
+        {
+          "minute": "13:08",
+          "starts": 234,
+          "queued": 224
+        },
+        {
+          "minute": "13:09",
+          "starts": 203,
+          "queued": 198
+        }
+      ],
+      "outage_minutes": [
+        {
+          "minute": "14:58",
+          "starts": 0,
+          "queued": 0
+        },
+        {
+          "minute": "14:59",
+          "starts": 0,
+          "queued": 0
+        },
+        {
+          "minute": "15:00",
+          "starts": 6066,
+          "queued": 2045
+        },
+        {
+          "minute": "15:01",
+          "starts": 5989,
+          "queued": 7539
+        },
+        {
+          "minute": "15:02",
+          "starts": 1844,
+          "queued": 1831
+        },
+        {
+          "minute": "15:03",
+          "starts": 226,
+          "queued": 218
+        },
+        {
+          "minute": "15:04",
+          "starts": 209,
+          "queued": 199
+        },
+        {
+          "minute": "15:05",
+          "starts": 224,
+          "queued": 213
+        },
+        {
+          "minute": "15:06",
+          "starts": 208,
+          "queued": 199
+        },
+        {
+          "minute": "15:07",
+          "starts": 218,
+          "queued": 214
+        },
+        {
+          "minute": "15:08",
+          "starts": 228,
+          "queued": 226
+        },
+        {
+          "minute": "15:09",
+          "starts": 197,
+          "queued": 190
+        },
+        {
+          "minute": "15:10",
+          "starts": 213,
+          "queued": 204
+        },
+        {
+          "minute": "15:11",
+          "starts": 211,
+          "queued": 201
+        },
+        {
+          "minute": "15:12",
+          "starts": 234,
+          "queued": 230
+        },
+        {
+          "minute": "15:13",
+          "starts": 242,
+          "queued": 237
+        },
+        {
+          "minute": "15:14",
+          "starts": 236,
+          "queued": 233
+        },
+        {
+          "minute": "15:15",
+          "starts": 235,
+          "queued": 228
+        },
+        {
+          "minute": "15:16",
+          "starts": 256,
+          "queued": 250
+        },
+        {
+          "minute": "15:17",
+          "starts": 199,
+          "queued": 195
+        }
+      ]
+    },
+    {
+      "config": {
+        "name": "recommended: WFQ, 30 min windows, smear 10 min, fire once",
+        "jobs": 100000,
+        "scheduler_nodes": 4,
+        "partitions": 64,
+        "workers": 200,
+        "fairness": "wfq",
+        "spread_windows": true,
+        "smear_minutes": 10,
+        "misfire": "fire_once_now",
+        "fencing": true
+      },
+      "due_fire_times": 382000,
+      "executed_exactly_once": 378865,
+      "effect_applied_twice": 0,
+      "fired_twice": 0,
+      "dead_lettered": 144,
+      "dropped_by_misfire_policy": 2991,
+      "missing": 0,
+      "runs_started": 379009,
+      "attempts": 383409,
+      "retries": 4400,
+      "worker_crashes_after_effect": 182,
+      "effects_deduplicated": 182,
+      "fenced_commits": 63,
+      "lateness_on_time": {
+        "n": 368940,
+        "p50_s": 0,
+        "p95_s": 68.929,
+        "p99_s": 225.805,
+        "max_s": 264.803
+      },
+      "lateness_midnight_strict": {
+        "n": 4000,
+        "p50_s": 20.698,
+        "p95_s": 46.951,
+        "p99_s": 49.419,
+        "max_s": 49.834
+      },
+      "lateness_other_tenants_13h": {
+        "n": 2206,
+        "p50_s": 0,
+        "p95_s": 2.462,
+        "p99_s": 3.043,
+        "max_s": 3.215
+      },
+      "lateness_bulk_tenant": {
+        "n": 25000,
+        "p50_s": 134.207,
+        "p95_s": 251.45,
+        "p99_s": 262.41,
+        "max_s": 264.803
+      },
+      "lateness_catch_up": {
+        "n": 10069,
+        "p50_s": 1939.914,
+        "p95_s": 3755.358,
+        "p99_s": 4016.335,
+        "max_s": 4201.033
+      },
+      "lateness_on_time_15h": {
+        "n": 2301,
+        "p50_s": 0,
+        "p95_s": 2,
+        "p99_s": 4,
+        "max_s": 4
+      },
+      "peak_queued": 24550,
+      "peak_starts_per_minute": 6116,
+      "worker_utilisation_pct": 4.5,
+      "failover_seconds": 12,
+      "midnight_minutes": [
+        {
+          "minute": "00:00",
+          "starts": 5395,
+          "queued": 4230
+        },
+        {
+          "minute": "00:01",
+          "starts": 1403,
+          "queued": 234
+        },
+        {
+          "minute": "00:02",
+          "starts": 1408,
+          "queued": 238
+        },
+        {
+          "minute": "00:03",
+          "starts": 1425,
+          "queued": 236
+        },
+        {
+          "minute": "00:04",
+          "starts": 1482,
+          "queued": 222
+        },
+        {
+          "minute": "00:05",
+          "starts": 1396,
+          "queued": 230
+        },
+        {
+          "minute": "00:06",
+          "starts": 1325,
+          "queued": 216
+        },
+        {
+          "minute": "00:07",
+          "starts": 1429,
+          "queued": 232
+        },
+        {
+          "minute": "00:08",
+          "starts": 1421,
+          "queued": 254
+        },
+        {
+          "minute": "00:09",
+          "starts": 1453,
+          "queued": 217
+        },
+        {
+          "minute": "00:10",
+          "starts": 1358,
+          "queued": 222
+        },
+        {
+          "minute": "00:11",
+          "starts": 1391,
+          "queued": 223
+        },
+        {
+          "minute": "00:12",
+          "starts": 1432,
+          "queued": 255
+        },
+        {
+          "minute": "00:13",
+          "starts": 1408,
+          "queued": 265
+        },
+        {
+          "minute": "00:14",
+          "starts": 1411,
+          "queued": 257
+        },
+        {
+          "minute": "00:15",
+          "starts": 1396,
+          "queued": 244
+        },
+        {
+          "minute": "00:16",
+          "starts": 1363,
+          "queued": 251
+        },
+        {
+          "minute": "00:17",
+          "starts": 1510,
+          "queued": 226
+        },
+        {
+          "minute": "00:18",
+          "starts": 1406,
+          "queued": 195
+        },
+        {
+          "minute": "00:19",
+          "starts": 1456,
+          "queued": 231
+        },
+        {
+          "minute": "00:20",
+          "starts": 1356,
+          "queued": 231
+        },
+        {
+          "minute": "00:21",
+          "starts": 1392,
+          "queued": 221
+        },
+        {
+          "minute": "00:22",
+          "starts": 1439,
+          "queued": 236
+        },
+        {
+          "minute": "00:23",
+          "starts": 1415,
+          "queued": 242
+        },
+        {
+          "minute": "00:24",
+          "starts": 1448,
+          "queued": 229
+        },
+        {
+          "minute": "00:25",
+          "starts": 1414,
+          "queued": 207
+        },
+        {
+          "minute": "00:26",
+          "starts": 1446,
+          "queued": 249
+        },
+        {
+          "minute": "00:27",
+          "starts": 1446,
+          "queued": 256
+        },
+        {
+          "minute": "00:28",
+          "starts": 1428,
+          "queued": 228
+        },
+        {
+          "minute": "00:29",
+          "starts": 1509,
+          "queued": 247
+        },
+        {
+          "minute": "00:30",
+          "starts": 232,
+          "queued": 222
+        },
+        {
+          "minute": "00:31",
+          "starts": 233,
+          "queued": 230
+        },
+        {
+          "minute": "00:32",
+          "starts": 232,
+          "queued": 223
+        },
+        {
+          "minute": "00:33",
+          "starts": 209,
+          "queued": 200
+        },
+        {
+          "minute": "00:34",
+          "starts": 209,
+          "queued": 205
+        },
+        {
+          "minute": "00:35",
+          "starts": 210,
+          "queued": 198
+        },
+        {
+          "minute": "00:36",
+          "starts": 187,
+          "queued": 183
+        },
+        {
+          "minute": "00:37",
+          "starts": 209,
+          "queued": 207
+        },
+        {
+          "minute": "00:38",
+          "starts": 233,
+          "queued": 226
+        },
+        {
+          "minute": "00:39",
+          "starts": 221,
+          "queued": 214
+        }
+      ],
+      "bulk_minutes": [
+        {
+          "minute": "12:58",
+          "starts": 225,
+          "queued": 219
+        },
+        {
+          "minute": "12:59",
+          "starts": 242,
+          "queued": 232
+        },
+        {
+          "minute": "13:00",
+          "starts": 6116,
+          "queued": 8000
+        },
+        {
+          "minute": "13:01",
+          "starts": 5660,
+          "queued": 19399
+        },
+        {
+          "minute": "13:02",
+          "starts": 5985,
+          "queued": 14031
+        },
+        {
+          "minute": "13:03",
+          "starts": 5975,
+          "queued": 8331
+        },
+        {
+          "minute": "13:04",
+          "starts": 2377,
+          "queued": 2625
+        },
+        {
+          "minute": "13:05",
+          "starts": 223,
+          "queued": 214
+        },
+        {
+          "minute": "13:06",
+          "starts": 205,
+          "queued": 199
+        },
+        {
+          "minute": "13:07",
+          "starts": 228,
+          "queued": 218
+        },
+        {
+          "minute": "13:08",
+          "starts": 234,
+          "queued": 224
+        },
+        {
+          "minute": "13:09",
+          "starts": 203,
+          "queued": 198
+        }
+      ],
+      "outage_minutes": [
+        {
+          "minute": "14:58",
+          "starts": 0,
+          "queued": 0
+        },
+        {
+          "minute": "14:59",
+          "starts": 0,
+          "queued": 0
+        },
+        {
+          "minute": "15:00",
+          "starts": 1208,
+          "queued": 94
+        },
+        {
+          "minute": "15:01",
+          "starts": 1254,
+          "queued": 218
+        },
+        {
+          "minute": "15:02",
+          "starts": 1241,
+          "queued": 221
+        },
+        {
+          "minute": "15:03",
+          "starts": 1207,
+          "queued": 218
+        },
+        {
+          "minute": "15:04",
+          "starts": 1209,
+          "queued": 199
+        },
+        {
+          "minute": "15:05",
+          "starts": 1216,
+          "queued": 213
+        },
+        {
+          "minute": "15:06",
+          "starts": 1267,
+          "queued": 199
+        },
+        {
+          "minute": "15:07",
+          "starts": 1281,
+          "queued": 214
+        },
+        {
+          "minute": "15:08",
+          "starts": 1249,
+          "queued": 226
+        },
+        {
+          "minute": "15:09",
+          "starts": 1245,
+          "queued": 190
+        },
+        {
+          "minute": "15:10",
+          "starts": 254,
+          "queued": 204
+        },
+        {
+          "minute": "15:11",
+          "starts": 211,
+          "queued": 201
+        },
+        {
+          "minute": "15:12",
+          "starts": 234,
+          "queued": 230
+        },
+        {
+          "minute": "15:13",
+          "starts": 242,
+          "queued": 237
+        },
+        {
+          "minute": "15:14",
+          "starts": 236,
+          "queued": 233
+        },
+        {
+          "minute": "15:15",
+          "starts": 235,
+          "queued": 228
+        },
+        {
+          "minute": "15:16",
+          "starts": 256,
+          "queued": 250
+        },
+        {
+          "minute": "15:17",
+          "starts": 199,
+          "queued": 195
+        }
+      ]
+    },
+    {
+      "config": {
+        "name": "recommended without fencing and run key (zombie at 09:00)",
+        "jobs": 100000,
+        "scheduler_nodes": 4,
+        "partitions": 64,
+        "workers": 200,
+        "fairness": "wfq",
+        "spread_windows": true,
+        "smear_minutes": 10,
+        "misfire": "fire_once_now",
+        "fencing": false
+      },
+      "due_fire_times": 382000,
+      "executed_exactly_once": 378865,
+      "effect_applied_twice": 0,
+      "fired_twice": 66,
+      "dead_lettered": 144,
+      "dropped_by_misfire_policy": 2991,
+      "missing": 0,
+      "runs_started": 379075,
+      "attempts": 383475,
+      "retries": 4400,
+      "worker_crashes_after_effect": 182,
+      "effects_deduplicated": 248,
+      "fenced_commits": 0,
+      "lateness_on_time": {
+        "n": 369006,
+        "p50_s": 0,
+        "p95_s": 68.902,
+        "p99_s": 225.797,
+        "max_s": 264.803
+      },
+      "lateness_midnight_strict": {
+        "n": 4000,
+        "p50_s": 20.698,
+        "p95_s": 46.951,
+        "p99_s": 49.419,
+        "max_s": 49.834
+      },
+      "lateness_other_tenants_13h": {
+        "n": 2206,
+        "p50_s": 0,
+        "p95_s": 2.462,
+        "p99_s": 3.043,
+        "max_s": 3.215
+      },
+      "lateness_bulk_tenant": {
+        "n": 25000,
+        "p50_s": 134.207,
+        "p95_s": 251.45,
+        "p99_s": 262.41,
+        "max_s": 264.803
+      },
+      "lateness_catch_up": {
+        "n": 10069,
+        "p50_s": 1939.914,
+        "p95_s": 3755.358,
+        "p99_s": 4016.335,
+        "max_s": 4201.033
+      },
+      "lateness_on_time_15h": {
+        "n": 2301,
+        "p50_s": 0,
+        "p95_s": 2,
+        "p99_s": 4,
+        "max_s": 4
+      },
+      "peak_queued": 24550,
+      "peak_starts_per_minute": 6116,
+      "worker_utilisation_pct": 4.5,
+      "failover_seconds": 12,
+      "midnight_minutes": [
+        {
+          "minute": "00:00",
+          "starts": 5395,
+          "queued": 4230
+        },
+        {
+          "minute": "00:01",
+          "starts": 1403,
+          "queued": 234
+        },
+        {
+          "minute": "00:02",
+          "starts": 1408,
+          "queued": 238
+        },
+        {
+          "minute": "00:03",
+          "starts": 1425,
+          "queued": 236
+        },
+        {
+          "minute": "00:04",
+          "starts": 1482,
+          "queued": 222
+        },
+        {
+          "minute": "00:05",
+          "starts": 1396,
+          "queued": 230
+        },
+        {
+          "minute": "00:06",
+          "starts": 1325,
+          "queued": 216
+        },
+        {
+          "minute": "00:07",
+          "starts": 1429,
+          "queued": 232
+        },
+        {
+          "minute": "00:08",
+          "starts": 1421,
+          "queued": 254
+        },
+        {
+          "minute": "00:09",
+          "starts": 1453,
+          "queued": 217
+        },
+        {
+          "minute": "00:10",
+          "starts": 1358,
+          "queued": 222
+        },
+        {
+          "minute": "00:11",
+          "starts": 1391,
+          "queued": 223
+        },
+        {
+          "minute": "00:12",
+          "starts": 1432,
+          "queued": 255
+        },
+        {
+          "minute": "00:13",
+          "starts": 1408,
+          "queued": 265
+        },
+        {
+          "minute": "00:14",
+          "starts": 1411,
+          "queued": 257
+        },
+        {
+          "minute": "00:15",
+          "starts": 1396,
+          "queued": 244
+        },
+        {
+          "minute": "00:16",
+          "starts": 1363,
+          "queued": 251
+        },
+        {
+          "minute": "00:17",
+          "starts": 1510,
+          "queued": 226
+        },
+        {
+          "minute": "00:18",
+          "starts": 1406,
+          "queued": 195
+        },
+        {
+          "minute": "00:19",
+          "starts": 1456,
+          "queued": 231
+        },
+        {
+          "minute": "00:20",
+          "starts": 1356,
+          "queued": 231
+        },
+        {
+          "minute": "00:21",
+          "starts": 1392,
+          "queued": 221
+        },
+        {
+          "minute": "00:22",
+          "starts": 1439,
+          "queued": 236
+        },
+        {
+          "minute": "00:23",
+          "starts": 1415,
+          "queued": 242
+        },
+        {
+          "minute": "00:24",
+          "starts": 1448,
+          "queued": 229
+        },
+        {
+          "minute": "00:25",
+          "starts": 1414,
+          "queued": 207
+        },
+        {
+          "minute": "00:26",
+          "starts": 1446,
+          "queued": 249
+        },
+        {
+          "minute": "00:27",
+          "starts": 1446,
+          "queued": 256
+        },
+        {
+          "minute": "00:28",
+          "starts": 1428,
+          "queued": 228
+        },
+        {
+          "minute": "00:29",
+          "starts": 1509,
+          "queued": 247
+        },
+        {
+          "minute": "00:30",
+          "starts": 232,
+          "queued": 222
+        },
+        {
+          "minute": "00:31",
+          "starts": 233,
+          "queued": 230
+        },
+        {
+          "minute": "00:32",
+          "starts": 232,
+          "queued": 223
+        },
+        {
+          "minute": "00:33",
+          "starts": 209,
+          "queued": 200
+        },
+        {
+          "minute": "00:34",
+          "starts": 209,
+          "queued": 205
+        },
+        {
+          "minute": "00:35",
+          "starts": 210,
+          "queued": 198
+        },
+        {
+          "minute": "00:36",
+          "starts": 187,
+          "queued": 183
+        },
+        {
+          "minute": "00:37",
+          "starts": 209,
+          "queued": 207
+        },
+        {
+          "minute": "00:38",
+          "starts": 233,
+          "queued": 226
+        },
+        {
+          "minute": "00:39",
+          "starts": 221,
+          "queued": 214
+        }
+      ],
+      "bulk_minutes": [
+        {
+          "minute": "12:58",
+          "starts": 225,
+          "queued": 219
+        },
+        {
+          "minute": "12:59",
+          "starts": 242,
+          "queued": 232
+        },
+        {
+          "minute": "13:00",
+          "starts": 6116,
+          "queued": 8000
+        },
+        {
+          "minute": "13:01",
+          "starts": 5660,
+          "queued": 19399
+        },
+        {
+          "minute": "13:02",
+          "starts": 5985,
+          "queued": 14031
+        },
+        {
+          "minute": "13:03",
+          "starts": 5975,
+          "queued": 8331
+        },
+        {
+          "minute": "13:04",
+          "starts": 2377,
+          "queued": 2625
+        },
+        {
+          "minute": "13:05",
+          "starts": 223,
+          "queued": 214
+        },
+        {
+          "minute": "13:06",
+          "starts": 205,
+          "queued": 199
+        },
+        {
+          "minute": "13:07",
+          "starts": 228,
+          "queued": 218
+        },
+        {
+          "minute": "13:08",
+          "starts": 234,
+          "queued": 224
+        },
+        {
+          "minute": "13:09",
+          "starts": 203,
+          "queued": 198
+        }
+      ],
+      "outage_minutes": [
+        {
+          "minute": "14:58",
+          "starts": 0,
+          "queued": 0
+        },
+        {
+          "minute": "14:59",
+          "starts": 0,
+          "queued": 0
+        },
+        {
+          "minute": "15:00",
+          "starts": 1208,
+          "queued": 94
+        },
+        {
+          "minute": "15:01",
+          "starts": 1254,
+          "queued": 218
+        },
+        {
+          "minute": "15:02",
+          "starts": 1241,
+          "queued": 221
+        },
+        {
+          "minute": "15:03",
+          "starts": 1207,
+          "queued": 218
+        },
+        {
+          "minute": "15:04",
+          "starts": 1209,
+          "queued": 199
+        },
+        {
+          "minute": "15:05",
+          "starts": 1216,
+          "queued": 213
+        },
+        {
+          "minute": "15:06",
+          "starts": 1267,
+          "queued": 199
+        },
+        {
+          "minute": "15:07",
+          "starts": 1281,
+          "queued": 214
+        },
+        {
+          "minute": "15:08",
+          "starts": 1249,
+          "queued": 226
+        },
+        {
+          "minute": "15:09",
+          "starts": 1245,
+          "queued": 190
+        },
+        {
+          "minute": "15:10",
+          "starts": 254,
+          "queued": 204
+        },
+        {
+          "minute": "15:11",
+          "starts": 211,
+          "queued": 201
+        },
+        {
+          "minute": "15:12",
+          "starts": 234,
+          "queued": 230
+        },
+        {
+          "minute": "15:13",
+          "starts": 242,
+          "queued": 237
+        },
+        {
+          "minute": "15:14",
+          "starts": 236,
+          "queued": 233
+        },
+        {
+          "minute": "15:15",
+          "starts": 235,
+          "queued": 228
+        },
+        {
+          "minute": "15:16",
+          "starts": 256,
+          "queued": 250
+        },
+        {
+          "minute": "15:17",
+          "starts": 199,
+          "queued": 195
+        }
+      ]
+    }
+  ],
+  "workload": "100,000 job definitions for 100 tenants (4% at 00:00 sharp, 36% at 00:00 with a 30 minute window when windows are on, 19% daily, 1% daily 4-step workflows, 8% hourly, 1% every 15 min, 6% one-off over the day, 25% one-off from tenant-000 all at 13:00); 4 scheduler nodes, 64 partitions, 200 workers, runs of 0.2 to 15 s (mean about 2 s), 1% of attempts fail, 0.05% of attempts crash after the effect, 0.05% of jobs always fail"
+}

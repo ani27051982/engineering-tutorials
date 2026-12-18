@@ -1,0 +1,226 @@
+{
+  "results": [
+    {
+      "config": {
+        "name": "every op and cursor to everyone",
+        "batched": false,
+        "viewer_relay": false,
+        "cursor_hz_cap": 0,
+        "crash_at_s": 0,
+        "ack_before_log": false
+      },
+      "keystrokes": 14801,
+      "ops_sent": 1348,
+      "ops_acked": 445,
+      "requests": 9372,
+      "rejected_503": 8904,
+      "owner_unavailable_503": 0,
+      "error_rate_pct": 95.01,
+      "ops_given_up": 903,
+      "acked_ops_per_s": 14.83,
+      "op_round_trip": {
+        "p50_ms": 3422.7,
+        "p95_ms": 15487.1,
+        "p99_ms": 15765.4
+      },
+      "viewer_lag": {
+        "p50_ms": 43,
+        "p95_ms": 43,
+        "p99_ms": 43
+      },
+      "owner_cpu_pct": 88.87,
+      "owner_messages_per_s": 396862,
+      "cursor_broadcasts": 689,
+      "cursor_moves": 689,
+      "transforms_per_op": 101.46,
+      "failover_ms": 0,
+      "lost_acked_ops": 0,
+      "clients_forced_to_reload": 0,
+      "resends_deduplicated": 0,
+      "owner_text_equals_log": true
+    },
+    {
+      "config": {
+        "name": "batched 50 ms, viewers on owner",
+        "batched": true,
+        "viewer_relay": false,
+        "cursor_hz_cap": 5,
+        "crash_at_s": 0,
+        "ack_before_log": false
+      },
+      "keystrokes": 14801,
+      "ops_sent": 14529,
+      "ops_acked": 14529,
+      "requests": 14529,
+      "rejected_503": 0,
+      "owner_unavailable_503": 0,
+      "error_rate_pct": 0,
+      "ops_given_up": 0,
+      "acked_ops_per_s": 484.3,
+      "op_round_trip": {
+        "p50_ms": 194.9,
+        "p95_ms": 311.9,
+        "p99_ms": 341.6
+      },
+      "viewer_lag": {
+        "p50_ms": 133.7,
+        "p95_ms": 142.9,
+        "p99_ms": 145.6
+      },
+      "owner_cpu_pct": 75.8,
+      "owner_messages_per_s": 124938,
+      "cursor_broadcasts": 23177,
+      "cursor_moves": 59794,
+      "transforms_per_op": 130.34,
+      "failover_ms": 0,
+      "lost_acked_ops": 0,
+      "clients_forced_to_reload": 0,
+      "resends_deduplicated": 0,
+      "owner_text_equals_log": true
+    },
+    {
+      "config": {
+        "name": "batched + viewer relay",
+        "batched": true,
+        "viewer_relay": true,
+        "cursor_hz_cap": 5,
+        "crash_at_s": 0,
+        "ack_before_log": false
+      },
+      "keystrokes": 14801,
+      "ops_sent": 14583,
+      "ops_acked": 14583,
+      "requests": 14583,
+      "rejected_503": 0,
+      "owner_unavailable_503": 0,
+      "error_rate_pct": 0,
+      "ops_given_up": 0,
+      "acked_ops_per_s": 486.1,
+      "op_round_trip": {
+        "p50_ms": 167.1,
+        "p95_ms": 291.2,
+        "p99_ms": 301.2
+      },
+      "viewer_lag": {
+        "p50_ms": 75.1,
+        "p95_ms": 97.3,
+        "p99_ms": 97.8
+      },
+      "owner_cpu_pct": 11.55,
+      "owner_messages_per_s": 10177,
+      "cursor_broadcasts": 22598,
+      "cursor_moves": 59794,
+      "transforms_per_op": 93.62,
+      "failover_ms": 0,
+      "lost_acked_ops": 0,
+      "clients_forced_to_reload": 0,
+      "resends_deduplicated": 0,
+      "owner_text_equals_log": true
+    },
+    {
+      "config": {
+        "name": "relay + owner crash at 15 s",
+        "batched": true,
+        "viewer_relay": true,
+        "cursor_hz_cap": 5,
+        "crash_at_s": 15.03,
+        "ack_before_log": false
+      },
+      "keystrokes": 14801,
+      "ops_sent": 14211,
+      "ops_acked": 14211,
+      "requests": 14714,
+      "rejected_503": 0,
+      "owner_unavailable_503": 457,
+      "error_rate_pct": 3.11,
+      "ops_given_up": 0,
+      "acked_ops_per_s": 473.7,
+      "op_round_trip": {
+        "p50_ms": 169.1,
+        "p95_ms": 297.3,
+        "p99_ms": 1971.6
+      },
+      "viewer_lag": {
+        "p50_ms": 74.9,
+        "p95_ms": 97.3,
+        "p99_ms": 97.8
+      },
+      "owner_cpu_pct": 12.21,
+      "owner_messages_per_s": 9507,
+      "cursor_broadcasts": 21295,
+      "cursor_moves": 55824,
+      "transforms_per_op": 112.86,
+      "failover_ms": 1998,
+      "lost_acked_ops": 0,
+      "clients_forced_to_reload": 0,
+      "resends_deduplicated": 46,
+      "owner_text_equals_log": true
+    },
+    {
+      "config": {
+        "name": "relay + crash, ack before log (bug)",
+        "batched": true,
+        "viewer_relay": true,
+        "cursor_hz_cap": 5,
+        "crash_at_s": 15.03,
+        "ack_before_log": true
+      },
+      "keystrokes": 14544,
+      "ops_sent": 13956,
+      "ops_acked": 13941,
+      "requests": 14461,
+      "rejected_503": 0,
+      "owner_unavailable_503": 458,
+      "error_rate_pct": 3.17,
+      "ops_given_up": 0,
+      "acked_ops_per_s": 464.7,
+      "op_round_trip": {
+        "p50_ms": 166.1,
+        "p95_ms": 294.3,
+        "p99_ms": 1959
+      },
+      "viewer_lag": {
+        "p50_ms": 74.8,
+        "p95_ms": 97.3,
+        "p99_ms": 97.8
+      },
+      "owner_cpu_pct": 11.6,
+      "owner_messages_per_s": 9507,
+      "cursor_broadcasts": 20936,
+      "cursor_moves": 54930,
+      "transforms_per_op": 103.75,
+      "failover_ms": 1998,
+      "lost_acked_ops": 18,
+      "clients_forced_to_reload": 18,
+      "resends_deduplicated": 47,
+      "owner_text_equals_log": true
+    }
+  ],
+  "workload": {
+    "editors": 500,
+    "viewers": 10000,
+    "edits_per_s_per_editor": 1,
+    "cursor_moves_per_s_per_editor": 4,
+    "duration_s": 30,
+    "initial_chars": 2000,
+    "min_latency_ms": 15,
+    "max_latency_ms": 150,
+    "viewer_latency_ms": 40,
+    "tick_ms": 50,
+    "lease_ttl_ms": 2000,
+    "relay_nodes": 4,
+    "relay_hop_ms": 10,
+    "cost_op_us": 50,
+    "cost_transform_us": 1,
+    "cost_encode_item_us": 1,
+    "cost_message_us": 2,
+    "cost_item_per_recipient_us": 0.02,
+    "cost_cursor_update_us": 2,
+    "log_write_ms": 3,
+    "load_base_ms": 50,
+    "load_per_entry_us": 2,
+    "queue_limit_ms": 500,
+    "max_tries": 8,
+    "seed": 42
+  }
+}

@@ -1,0 +1,486 @@
+{
+  "timing_ms": {
+    "backoff": 1.0,
+    "commit": 0.4,
+    "leg": 0.5,
+    "max_attempts": 8,
+    "stmt": 0.1,
+    "think": 0.5
+  },
+  "two_guests_last_room": {
+    "conditional": {
+      "attempts": 2,
+      "booked": 1,
+      "conflicts": 0,
+      "counter_after": 100,
+      "gave_up": 0,
+      "guests": 2,
+      "latency_ms": {
+        "p50": 1.5,
+        "p95": 1.8,
+        "p99": 1.8
+      },
+      "lost_updates": 0,
+      "makespan_ms": 2.0,
+      "max_lock_queue": 1,
+      "max_lock_wait_ms": 0.3,
+      "oversold": 0,
+      "really_sold": 100,
+      "rooms_left": 1,
+      "round_trips": 2,
+      "sold_out": 1,
+      "strategy": "conditional",
+      "trace": [
+        {
+          "event": "conditional UPDATE: 1 row, booked",
+          "guest": "guest 1",
+          "t_ms": 0.5
+        },
+        {
+          "event": "conditional UPDATE: 0 rows, sold out",
+          "guest": "guest 2",
+          "t_ms": 1.0
+        }
+      ],
+      "window_ms": 0.0
+    },
+    "no lock": {
+      "attempts": 2,
+      "booked": 2,
+      "conflicts": 0,
+      "counter_after": 100,
+      "gave_up": 0,
+      "guests": 2,
+      "latency_ms": {
+        "p50": 3.1,
+        "p95": 3.4,
+        "p99": 3.4
+      },
+      "lost_updates": 1,
+      "makespan_ms": 3.6,
+      "max_lock_queue": 1,
+      "max_lock_wait_ms": 0.3,
+      "oversold": 1,
+      "really_sold": 101,
+      "rooms_left": 1,
+      "round_trips": 4,
+      "sold_out": 0,
+      "strategy": "no lock",
+      "trace": [
+        {
+          "event": "reads reserved 99 of 100, version 1",
+          "guest": "guest 1",
+          "t_ms": 0.5
+        },
+        {
+          "event": "reads reserved 99 of 100, version 1",
+          "guest": "guest 2",
+          "t_ms": 0.7
+        },
+        {
+          "event": "writes reserved = 100 (blind)",
+          "guest": "guest 1",
+          "t_ms": 2.1
+        },
+        {
+          "event": "writes reserved = 100 (blind)",
+          "guest": "guest 2",
+          "t_ms": 2.6
+        }
+      ],
+      "window_ms": 0.0
+    },
+    "optimistic": {
+      "attempts": 3,
+      "booked": 1,
+      "conflicts": 1,
+      "counter_after": 100,
+      "gave_up": 0,
+      "guests": 2,
+      "latency_ms": {
+        "p50": 3.1,
+        "p95": 5.24,
+        "p99": 5.24
+      },
+      "lost_updates": 0,
+      "makespan_ms": 5.44,
+      "max_lock_queue": 1,
+      "max_lock_wait_ms": 0.3,
+      "oversold": 0,
+      "really_sold": 100,
+      "rooms_left": 1,
+      "round_trips": 5,
+      "sold_out": 1,
+      "strategy": "optimistic",
+      "trace": [
+        {
+          "event": "reads reserved 99 of 100, version 1",
+          "guest": "guest 1",
+          "t_ms": 0.5
+        },
+        {
+          "event": "reads reserved 99 of 100, version 1",
+          "guest": "guest 2",
+          "t_ms": 0.7
+        },
+        {
+          "event": "writes reserved = 100 if version = 1: 1 row, booked",
+          "guest": "guest 1",
+          "t_ms": 2.1
+        },
+        {
+          "event": "writes reserved = 100 if version = 1: 0 rows, conflict",
+          "guest": "guest 2",
+          "t_ms": 2.6
+        },
+        {
+          "event": "reads reserved 100 of 100, version 2",
+          "guest": "guest 2",
+          "t_ms": 4.34
+        },
+        {
+          "event": "sees no room: sold out",
+          "guest": "guest 2",
+          "t_ms": 5.44
+        }
+      ],
+      "window_ms": 0.0
+    },
+    "pessimistic": {
+      "attempts": 2,
+      "booked": 1,
+      "conflicts": 0,
+      "counter_after": 100,
+      "gave_up": 0,
+      "guests": 2,
+      "latency_ms": {
+        "p50": 3.1,
+        "p95": 4.9,
+        "p99": 4.9
+      },
+      "lost_updates": 0,
+      "makespan_ms": 5.1,
+      "max_lock_queue": 1,
+      "max_lock_wait_ms": 1.9,
+      "oversold": 0,
+      "really_sold": 100,
+      "rooms_left": 1,
+      "round_trips": 5,
+      "sold_out": 1,
+      "strategy": "pessimistic",
+      "trace": [
+        {
+          "event": "SELECT ... FOR UPDATE after waiting 0.0 ms: reserved 99 of 100",
+          "guest": "guest 1",
+          "t_ms": 0.5
+        },
+        {
+          "event": "writes reserved = 100, commits",
+          "guest": "guest 1",
+          "t_ms": 2.1
+        },
+        {
+          "event": "SELECT ... FOR UPDATE after waiting 1.9 ms: reserved 100 of 100",
+          "guest": "guest 2",
+          "t_ms": 2.6
+        },
+        {
+          "event": "sees no room: rolls back",
+          "guest": "guest 2",
+          "t_ms": 4.2
+        }
+      ],
+      "window_ms": 0.0
+    }
+  },
+  "under_contention": [
+    {
+      "attempts": 50,
+      "booked": 50,
+      "conflicts": 0,
+      "counter_after": 97,
+      "gave_up": 0,
+      "guests": 50,
+      "latency_ms": {
+        "p50": 4.98,
+        "p95": 8.53,
+        "p99": 8.73
+      },
+      "lost_updates": 43,
+      "makespan_ms": 28.44,
+      "max_lock_queue": 12,
+      "max_lock_wait_ms": 5.63,
+      "oversold": 40,
+      "really_sold": 140,
+      "rooms_left": 10,
+      "round_trips": 100,
+      "sold_out": 0,
+      "strategy": "no lock",
+      "window_ms": 20.0
+    },
+    {
+      "attempts": 267,
+      "booked": 10,
+      "conflicts": 217,
+      "counter_after": 100,
+      "gave_up": 0,
+      "guests": 50,
+      "latency_ms": {
+        "p50": 102.09,
+        "p95": 121.76,
+        "p99": 127.79
+      },
+      "lost_updates": 0,
+      "makespan_ms": 133.82,
+      "max_lock_queue": 39,
+      "max_lock_wait_ms": 19.3,
+      "oversold": 0,
+      "really_sold": 100,
+      "rooms_left": 10,
+      "round_trips": 494,
+      "sold_out": 40,
+      "strategy": "optimistic",
+      "window_ms": 20.0
+    },
+    {
+      "attempts": 50,
+      "booked": 10,
+      "conflicts": 0,
+      "counter_after": 100,
+      "gave_up": 0,
+      "guests": 50,
+      "latency_ms": {
+        "p50": 3.38,
+        "p95": 6.93,
+        "p99": 7.13
+      },
+      "lost_updates": 0,
+      "makespan_ms": 26.84,
+      "max_lock_queue": 12,
+      "max_lock_wait_ms": 5.63,
+      "oversold": 0,
+      "really_sold": 100,
+      "rooms_left": 10,
+      "round_trips": 50,
+      "sold_out": 40,
+      "strategy": "conditional",
+      "window_ms": 20.0
+    },
+    {
+      "attempts": 50,
+      "booked": 10,
+      "conflicts": 0,
+      "counter_after": 100,
+      "gave_up": 0,
+      "guests": 50,
+      "latency_ms": {
+        "p50": 41.38,
+        "p95": 79.55,
+        "p99": 82.35
+      },
+      "lost_updates": 0,
+      "makespan_ms": 102.26,
+      "max_lock_queue": 40,
+      "max_lock_wait_ms": 79.35,
+      "oversold": 0,
+      "really_sold": 100,
+      "rooms_left": 10,
+      "round_trips": 110,
+      "sold_out": 40,
+      "strategy": "pessimistic",
+      "window_ms": 20.0
+    },
+    {
+      "attempts": 200,
+      "booked": 200,
+      "conflicts": 0,
+      "counter_after": 93,
+      "gave_up": 0,
+      "guests": 200,
+      "latency_ms": {
+        "p50": 42.31,
+        "p95": 78.52,
+        "p99": 81.87
+      },
+      "lost_updates": 197,
+      "makespan_ms": 102.69,
+      "max_lock_queue": 160,
+      "max_lock_wait_ms": 79.62,
+      "oversold": 190,
+      "really_sold": 290,
+      "rooms_left": 10,
+      "round_trips": 400,
+      "sold_out": 0,
+      "strategy": "no lock",
+      "window_ms": 20.0
+    },
+    {
+      "attempts": 1559,
+      "booked": 10,
+      "conflicts": 1476,
+      "counter_after": 100,
+      "gave_up": 117,
+      "guests": 200,
+      "latency_ms": {
+        "p50": 701.98,
+        "p95": 730.99,
+        "p99": 738.65
+      },
+      "lost_updates": 0,
+      "makespan_ms": 760.19,
+      "max_lock_queue": 192,
+      "max_lock_wait_ms": 95.88,
+      "oversold": 0,
+      "really_sold": 100,
+      "rooms_left": 10,
+      "round_trips": 3045,
+      "sold_out": 73,
+      "strategy": "optimistic",
+      "window_ms": 20.0
+    },
+    {
+      "attempts": 200,
+      "booked": 10,
+      "conflicts": 0,
+      "counter_after": 100,
+      "gave_up": 0,
+      "guests": 200,
+      "latency_ms": {
+        "p50": 40.71,
+        "p95": 76.92,
+        "p99": 80.27
+      },
+      "lost_updates": 0,
+      "makespan_ms": 101.09,
+      "max_lock_queue": 160,
+      "max_lock_wait_ms": 79.62,
+      "oversold": 0,
+      "really_sold": 100,
+      "rooms_left": 10,
+      "round_trips": 200,
+      "sold_out": 190,
+      "strategy": "conditional",
+      "window_ms": 20.0
+    },
+    {
+      "attempts": 200,
+      "booked": 10,
+      "conflicts": 0,
+      "counter_after": 100,
+      "gave_up": 0,
+      "guests": 200,
+      "latency_ms": {
+        "p50": 191.71,
+        "p95": 362.92,
+        "p99": 378.27
+      },
+      "lost_updates": 0,
+      "makespan_ms": 402.09,
+      "max_lock_queue": 190,
+      "max_lock_wait_ms": 379.12,
+      "oversold": 0,
+      "really_sold": 100,
+      "rooms_left": 10,
+      "round_trips": 410,
+      "sold_out": 190,
+      "strategy": "pessimistic",
+      "window_ms": 20.0
+    },
+    {
+      "attempts": 20,
+      "booked": 20,
+      "conflicts": 0,
+      "counter_after": 99,
+      "gave_up": 0,
+      "guests": 20,
+      "latency_ms": {
+        "p50": 3.1,
+        "p95": 3.1,
+        "p99": 3.1
+      },
+      "lost_updates": 1,
+      "makespan_ms": 998.74,
+      "max_lock_queue": 0,
+      "max_lock_wait_ms": 0.0,
+      "oversold": 0,
+      "really_sold": 100,
+      "rooms_left": 20,
+      "round_trips": 40,
+      "sold_out": 0,
+      "strategy": "no lock",
+      "window_ms": 1000.0
+    },
+    {
+      "attempts": 21,
+      "booked": 20,
+      "conflicts": 1,
+      "counter_after": 100,
+      "gave_up": 0,
+      "guests": 20,
+      "latency_ms": {
+        "p50": 3.1,
+        "p95": 3.1,
+        "p99": 6.87
+      },
+      "lost_updates": 0,
+      "makespan_ms": 998.74,
+      "max_lock_queue": 0,
+      "max_lock_wait_ms": 0.0,
+      "oversold": 0,
+      "really_sold": 100,
+      "rooms_left": 20,
+      "round_trips": 42,
+      "sold_out": 0,
+      "strategy": "optimistic",
+      "window_ms": 1000.0
+    },
+    {
+      "attempts": 20,
+      "booked": 20,
+      "conflicts": 0,
+      "counter_after": 100,
+      "gave_up": 0,
+      "guests": 20,
+      "latency_ms": {
+        "p50": 1.5,
+        "p95": 1.5,
+        "p99": 1.5
+      },
+      "lost_updates": 0,
+      "makespan_ms": 997.14,
+      "max_lock_queue": 0,
+      "max_lock_wait_ms": 0.0,
+      "oversold": 0,
+      "really_sold": 100,
+      "rooms_left": 20,
+      "round_trips": 20,
+      "sold_out": 0,
+      "strategy": "conditional",
+      "window_ms": 1000.0
+    },
+    {
+      "attempts": 20,
+      "booked": 20,
+      "conflicts": 0,
+      "counter_after": 100,
+      "gave_up": 0,
+      "guests": 20,
+      "latency_ms": {
+        "p50": 3.1,
+        "p95": 3.1,
+        "p99": 4.19
+      },
+      "lost_updates": 0,
+      "makespan_ms": 998.74,
+      "max_lock_queue": 1,
+      "max_lock_wait_ms": 1.09,
+      "oversold": 0,
+      "really_sold": 100,
+      "rooms_left": 20,
+      "round_trips": 60,
+      "sold_out": 0,
+      "strategy": "pessimistic",
+      "window_ms": 1000.0
+    }
+  ]
+}

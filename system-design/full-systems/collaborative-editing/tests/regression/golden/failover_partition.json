@@ -1,0 +1,75 @@
+{
+  "ack_before_log_bug": {
+    "acked_ops": 7,
+    "client_that_saw_rev_7_sends": "409 future revision",
+    "flushed_before_crash": 4,
+    "lost_acked_ops": 3,
+    "rev_after_failover": 4,
+    "text_after_failover": "hello!!!!",
+    "what_users_see": "three edits they saw confirmed vanish; every client past rev 4 must reload"
+  },
+  "fenced_stale_owner": {
+    "log_revisions": [
+      1
+    ],
+    "next_load": "ok",
+    "old_epoch": 1,
+    "stale_write": "fenced",
+    "unfenced": false
+  },
+  "log_before_ack": {
+    "acked_but_not_logged": 0,
+    "acked_ops": 10,
+    "crashed": "n1",
+    "first_retry_after_s": 2,
+    "new_epoch": 2,
+    "new_owner": "n3",
+    "resend_of_op_10": {
+      "answered_with_rev": 10,
+      "duplicate": true,
+      "result": "ok"
+    },
+    "rev_after_failover": 10,
+    "text_after_failover": "hello!!!!!!!!!!"
+  },
+  "partitions": [
+    {
+      "after_heal": "Q3 Agenda: budget, hiring",
+      "bob_state_during": "AwaitingConfirm (one op in flight, the rest buffered)",
+      "case": "OT: bob's laptop cut off from the owner",
+      "converged": true,
+      "during": {
+        "alice": "Q3 Agenda: ",
+        "bob": "Agenda: budget, hiring"
+      }
+    },
+    {
+      "case": "owner node cut off from the log and lease table",
+      "new_owner": "n2",
+      "what_users_see": "edits stay local and pending (never acked) for up to the lease TTL, then flow to the new owner",
+      "write_after_lease_ttl_on_old_owner": "node does not own the document",
+      "write_on_new_owner_after_ttl": "ok",
+      "write_while_log_unreachable": "op log unavailable"
+    },
+    {
+      "after_heal": "Draft Plan: ship friday",
+      "case": "CRDT: bob and carol (same LAN) cut off from the server and alice",
+      "converged": true,
+      "during": {
+        "alice": "Draft Plan: ",
+        "bob": "Plan: ship friday",
+        "carol": "Plan: ship friday"
+      }
+    }
+  ],
+  "unfenced_stale_owner_bug": {
+    "log_revisions": [
+      1,
+      1
+    ],
+    "next_load": "fails: log gap loading doc: have 1, next entry 1",
+    "old_epoch": 1,
+    "stale_write": "ok",
+    "unfenced": true
+  }
+}

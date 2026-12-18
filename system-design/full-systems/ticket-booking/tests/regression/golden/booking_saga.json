@@ -1,0 +1,72 @@
+{
+  "happyPath" : {
+    "booking" : "bk-1",
+    "status" : "CONFIRMED",
+    "amountMinor" : 50000,
+    "history" : [ "    60.000 s  booking bk-1 for [E7, E8] (50000 minor), hold h1 extended for the payment window", "    62.000 s  payment approved ch_1", "    62.200 s  seats [E7, E8] sold to bk-1 (hold token matched)", "    62.300 s  CONFIRMED with 2 tickets" ],
+    "ticket" : {
+      "ticketId" : "bk-1-E7",
+      "payload" : {
+        "version" : "v1",
+        "ticketId" : "bk-1-E7",
+        "showId" : "shw-mum-1",
+        "seatId" : "E7",
+        "bookingId" : "bk-1",
+        "notBefore" : "1799996400",
+        "notAfter" : "1800021600",
+        "keyId" : "k1"
+      },
+      "qrChars" : 158,
+      "qr" : "djF8YmstMS1FN3xzaHctbXVtLTF8RTd8YmstMXwxNzk5OTk2NDAwfDE4MDAwMjE2MDB8azE.N0sY7Tvkwr5KO2DLm3eMMK_KM0j1Z5SIe8KhZQkSgfzHnwgEpyLiWA9mLgZBZrW-dDGu9rGxhwWJveMu4oSDAg"
+    },
+    "clientRetrySameKey" : "replay=true, booking bk-1 CONFIRMED",
+    "rowE" : "E  FFFF FFSSFFFFFF FFFF"
+  },
+  "declinedCard" : {
+    "booking" : "bk-2",
+    "status" : "PAYMENT_DECLINED",
+    "history" : [ "    80.000 s  booking bk-2 for [F9, F10] (50000 minor), hold h2 extended for the payment window", "    85.000 s  PAYMENT_DECLINED: card declined" ],
+    "rowF" : "F  FFFF FFFFFFFFFF FFFF"
+  },
+  "paymentTimeout" : {
+    "booking" : "bk-3",
+    "status" : "CONFIRMED",
+    "paymentAttempts" : 2,
+    "history" : [ "    95.000 s  booking bk-3 for [J5, J6] (90000 minor), hold h3 extended for the payment window", "   100.000 s  payment attempt 1 timed out; retry with the same key", "   100.000 s  payment approved ch_2", "   100.000 s  seats [J5, J6] sold to bk-3 (hold token matched)", "   100.000 s  CONFIRMED with 2 tickets" ],
+    "chargesForKey" : 1,
+    "withoutIdempotencyKeys" : "status CONFIRMED, bookings charged twice: [bk-1]"
+  },
+  "expiryRace" : [ {
+    "variant" : "fix: confirm only if the hold token still owns the seats",
+    "log" : [ "     0.0 s  Ana holds E7, E8 (h1)", "    60.0 s  Ana starts checkout bk-1; the hold now lasts to 240.0 s; her bank asks for a one-time password", "   270.0 s  Ana's hold has lapsed; Ben holds E7, E8: HELD (h2)", "   280.0 s  Ben starts checkout bk-2", "   300.0 s  Ana's payment is approved: REFUNDED (seats [E7, E8] are now held or sold by someone else; payment refunded)", "   320.0 s  Ben's payment is approved: CONFIRMED" ],
+    "ana" : "REFUNDED, tickets 0, refunded true",
+    "ben" : "CONFIRMED, tickets 2, refunded false",
+    "seatsSoldTwice" : 0,
+    "seatsWithTwoValidTickets" : 0
+  }, {
+    "variant" : "bug: confirm without the token check",
+    "log" : [ "     0.0 s  Ana holds E7, E8 (h1)", "    60.0 s  Ana starts checkout bk-1; the hold now lasts to 240.0 s; her bank asks for a one-time password", "   270.0 s  Ana's hold has lapsed; Ben holds E7, E8: HELD (h2)", "   280.0 s  Ben starts checkout bk-2", "   300.0 s  Ana's payment is approved: CONFIRMED", "   320.0 s  Ben's payment is approved: REFUNDED (seats [E7] are now held or sold by someone else; payment refunded)" ],
+    "ana" : "CONFIRMED, tickets 2, refunded false",
+    "ben" : "REFUNDED, tickets 0, refunded true",
+    "seatsSoldTwice" : 0,
+    "seatsWithTwoValidTickets" : 0
+  }, {
+    "variant" : "bug: no token check, no conditional write, no unique ticket key",
+    "log" : [ "     0.0 s  Ana holds E7, E8 (h1)", "    60.0 s  Ana starts checkout bk-1; the hold now lasts to 240.0 s; her bank asks for a one-time password", "   270.0 s  Ana's hold has lapsed; Ben holds E7, E8: HELD (h2)", "   280.0 s  Ben starts checkout bk-2", "   300.0 s  Ana's payment is approved: CONFIRMED", "   320.0 s  Ben's payment is approved: CONFIRMED" ],
+    "ana" : "CONFIRMED, tickets 2, refunded false",
+    "ben" : "CONFIRMED, tickets 2, refunded false",
+    "seatsSoldTwice" : 2,
+    "seatsWithTwoValidTickets" : 2
+  } ],
+  "gate" : {
+    "doorsEpochSec" : 1800005400,
+    "scans" : [ "g1 bk-1-E7 at doors: ADMIT", "g1 the same ticket again: ALREADY_SCANNED", "g1 payload edited to seat E9, old signature: BAD_SIGNATURE", "g1 signed with a key the gate does not know: UNKNOWN_KEY", "gate of another show: WRONG_SHOW", "g1 four hours before the show: TOO_EARLY", "g1 and g2 offline, one ticket shown at both (a shared screenshot): g1 ADMIT, g2 ADMIT", "booking bk-3 cancelled and refunded, tickets revoked [bk-3-J5, bk-3-J6]", "gates sync: duplicates g1 [bk-1-E8], g2 [bk-1-E8]", "g2 a revoked ticket after the sync: REVOKED" ]
+  },
+  "audit" : {
+    "bookings" : 3,
+    "seatsSoldTwice" : 0,
+    "confirmedWithoutTickets" : 0,
+    "paidNotConfirmed" : 0,
+    "chargedTwice" : 0
+  }
+}

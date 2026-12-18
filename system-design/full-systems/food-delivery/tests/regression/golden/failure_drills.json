@@ -1,0 +1,159 @@
+{
+  "outbox_relay_crash": {
+    "backlog_after": 0,
+    "backlog_after_crash": 4,
+    "duplicates_dropped_by_inbox": 4,
+    "notifications_sent": 4,
+    "published_first_run": 4,
+    "published_second_run": 4,
+    "what": "the relay publishes 4 events and crashes before marking them published"
+  },
+  "payment_gateway_slow": {
+    "after_10_seconds": {
+      "breaker": "open",
+      "gateway_calls": 5,
+      "skipped_by_breaker": 3
+    },
+    "after_recovery": {
+      "breaker": "closed",
+      "breaker_opened": 2,
+      "captured": 8,
+      "gateway_calls": 14,
+      "still_pending": 0
+    },
+    "gateway": {
+      "charges": 8,
+      "captured_paise": 136160,
+      "refunded_paise": 0,
+      "orders_charged_twice": 0,
+      "calls": 14
+    },
+    "what": "gateway answers in 5 s for the first minute; the client times out at 2 s; 8 orders waiting to pay"
+  },
+  "region_outage": {
+    "blr_after_failover": "ok",
+    "blr_while_down": "the city's region is unavailable",
+    "bom_while_down": "ok",
+    "failed_over": [
+      "blr"
+    ],
+    "note": "orders and payments are replicated synchronously (RPO 0); rider positions are not: riders reappear on their next ping",
+    "paid_order_survives": {
+      "id": "blr-o000001",
+      "payment": "captured",
+      "state": "placed"
+    },
+    "partitions_after": [
+      {
+        "city": "Bengaluru",
+        "code": "blr",
+        "home_region": "south",
+        "standby_region": "west",
+        "active_region": "west"
+      },
+      {
+        "city": "Mumbai",
+        "code": "bom",
+        "home_region": "west",
+        "standby_region": "south",
+        "active_region": "west"
+      },
+      {
+        "city": "Delhi",
+        "code": "del",
+        "home_region": "north",
+        "standby_region": "west",
+        "active_region": "north"
+      }
+    ],
+    "partitions_before": "blr home south, standby west",
+    "rider_positions": {
+      "after_failover": 0,
+      "before": 30
+    },
+    "what": "the south region (home of Bengaluru) goes down"
+  },
+  "restaurant_tablet_offline": {
+    "at_t+0m10s": {
+      "payment": "captured",
+      "state": "placed"
+    },
+    "at_t+3m00s": {
+      "payment": "captured",
+      "state": "placed"
+    },
+    "at_t+3m20s": {
+      "payment": "refund_pending",
+      "reason": "restaurant_timeout",
+      "state": "cancelled"
+    },
+    "at_t+3m30s": {
+      "payment": "refunded",
+      "state": "refunded"
+    },
+    "gateway": {
+      "charges": 1,
+      "captured_paise": 24370,
+      "refunded_paise": 24370,
+      "orders_charged_twice": 0,
+      "calls": 2
+    },
+    "history": [
+      "t+3m20s placed -\u003e cancelled (restaurant_timeout)",
+      "t+3m30s cancelled -\u003e refunded (refund re_00002)"
+    ],
+    "late_accept": {
+      "error": "too late for this action in the current state",
+      "state": "refunded"
+    },
+    "what": "the tablet never answers; the acceptance window is 3 minutes after payment (paid at t+0m10s)"
+  },
+  "rider_offline_after_pickup": {
+    "events": [
+      "order.placed",
+      "order.paid",
+      "order.accepted",
+      "order.rider_assigned",
+      "order.ready",
+      "order.picked_up",
+      "order.cancelled",
+      "order.refunded"
+    ],
+    "gateway": {
+      "charges": 1,
+      "captured_paise": 17020,
+      "refunded_paise": 17020,
+      "orders_charged_twice": 0,
+      "calls": 2
+    },
+    "timeline": [
+      "t+0m40s assigned to blr-d2",
+      "t+10m10s picked up by blr-d2, then the app goes silent",
+      "t+20m00s silent 9m50s: state picked_up",
+      "t+20m20s silent 10m10s: state refunded, payment refunded, reason rider_lost"
+    ]
+  },
+  "rider_offline_before_pickup": {
+    "events": [
+      "order.placed",
+      "order.paid",
+      "order.accepted",
+      "order.rider_assigned",
+      "order.rider_reassigned",
+      "order.rider_assigned"
+    ],
+    "gateway": {
+      "charges": 1,
+      "captured_paise": 17020,
+      "refunded_paise": 0,
+      "orders_charged_twice": 0,
+      "calls": 1
+    },
+    "timeline": [
+      "t+0m40s assigned to blr-d2",
+      "t+2m00s silent 80s: rider blr-d2",
+      "t+2m20s silent 100s: rider \"\", state preparing (back in the dispatch pool)",
+      "t+4m40s reassigned to blr-d1, food ready at t+10m10s"
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "authorize": [
+    {
+      "case": "response lost at A, blind retry at B",
+      "result": "authorized at B",
+      "ms": 2200,
+      "openHolds": 2,
+      "heldCents": 10000,
+      "statusQueries": 0,
+      "fallbacks": 1,
+      "fenced": 0
+    },
+    {
+      "case": "response lost at A, status query",
+      "result": "authorized at A",
+      "ms": 2150,
+      "openHolds": 1,
+      "heldCents": 5000,
+      "statusQueries": 1,
+      "fallbacks": 0,
+      "fenced": 0
+    },
+    {
+      "case": "request lost at A, status query, fence, B",
+      "result": "authorized at B",
+      "ms": 2500,
+      "openHolds": 1,
+      "heldCents": 5000,
+      "statusQueries": 1,
+      "fallbacks": 1,
+      "fenced": 1
+    },
+    {
+      "case": "A answers 503, fallback to B",
+      "result": "authorized at B",
+      "ms": 220,
+      "openHolds": 1,
+      "heldCents": 5000,
+      "statusQueries": 0,
+      "fallbacks": 1,
+      "fenced": 0
+    },
+    {
+      "case": "response lost at A and its status endpoint down: void by key",
+      "result": "PAYMENT_UNKNOWN",
+      "ms": 6100,
+      "openHolds": 0,
+      "heldCents": 0,
+      "statusQueries": 2,
+      "fallbacks": 0,
+      "fenced": 0
+    },
+    {
+      "case": "A times out, no fallback, no void: hold left behind",
+      "result": "PAYMENT_UNKNOWN",
+      "ms": 4000,
+      "openHolds": 1,
+      "heldCents": 5000,
+      "statusQueries": 0,
+      "fallbacks": 0,
+      "fenced": 0
+    }
+  ],
+  "breaker": [
+    {
+      "breaker": false,
+      "callsToA": 40,
+      "lastTenAvgMs": 220
+    },
+    {
+      "breaker": true,
+      "callsToA": 10,
+      "lastTenAvgMs": 200
+    }
+  ]
+}

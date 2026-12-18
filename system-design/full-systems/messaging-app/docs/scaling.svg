@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1400" viewBox="0 0 1800 1400" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Messenger at scale: New Year's Eve, a gateway crash, capacity and growth">
+<title>Messenger at scale: New Year's Eve, a gateway crash, capacity and growth</title>
+<rect x="0" y="0" width="1800" height="1400" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Messenger at scale: New Year's Eve, a gateway crash, capacity and growth</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Simulated with a virtual clock (deterministic, machine-independent); the capacity numbers are arithmetic on stated assumptions.</text>
+<rect x="20" y="125" width="1760" height="315" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="151" font-size="17" fill="#d97706" font-weight="bold" xml:space="preserve">1. New Year's Eve on a virtual clock: 1,500 users, 2,079 devices, 10 then 80 messages/s at midnight</text>
+<text x="44" y="187" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">configuration</text>
+<text x="430" y="187" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">delivered</text>
+<text x="610" y="187" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">online p50 / p95 / p99</text>
+<text x="820" y="187" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">encryptions/msg</text>
+<text x="980" y="187" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">upload</text>
+<text x="1090" y="187" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">refused handshakes</text>
+<text x="1280" y="187" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">reconnect p99</text>
+<text x="1420" y="187" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">delayed by crash (p99)</text>
+<rect x="32" y="201" width="1736" height="36" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="44" y="222" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">sender keys, healthy</text>
+<text x="430" y="222" font-size="16" fill="#1f2937" xml:space="preserve">209,430/209,430</text>
+<text x="610" y="222" font-size="16" fill="#1f2937" xml:space="preserve">112 / 350 / 414 ms</text>
+<text x="820" y="222" font-size="16" fill="#1f2937" xml:space="preserve">1.9</text>
+<text x="980" y="222" font-size="16" fill="#1f2937" xml:space="preserve">11.37 MB</text>
+<text x="1090" y="222" font-size="16" fill="#1f2937" xml:space="preserve">1,057</text>
+<text x="1280" y="222" font-size="16" fill="#1f2937" xml:space="preserve">-</text>
+<text x="1420" y="222" font-size="16" fill="#1f2937" xml:space="preserve">-</text>
+<text x="44" y="262" font-size="16" fill="#1f2937" xml:space="preserve">pairwise group fan-out</text>
+<text x="430" y="262" font-size="16" fill="#1f2937" xml:space="preserve">210,237/210,237</text>
+<text x="610" y="262" font-size="16" fill="#dc2626" xml:space="preserve">166 / 1,099 / 1,184 ms</text>
+<text x="820" y="262" font-size="16" fill="#dc2626" xml:space="preserve">20.6</text>
+<text x="980" y="262" font-size="16" fill="#dc2626" xml:space="preserve">33.64 MB</text>
+<text x="1090" y="262" font-size="16" fill="#1f2937" xml:space="preserve">890</text>
+<text x="1280" y="262" font-size="16" fill="#1f2937" xml:space="preserve">-</text>
+<text x="1420" y="262" font-size="16" fill="#1f2937" xml:space="preserve">-</text>
+<text x="44" y="302" font-size="16" fill="#1f2937" xml:space="preserve">gateway crash, fixed 1 s reconnect</text>
+<text x="430" y="302" font-size="16" fill="#1f2937" xml:space="preserve">206,209/206,209</text>
+<text x="610" y="302" font-size="16" fill="#dc2626" xml:space="preserve">112 / 358 / 1,604 ms</text>
+<text x="820" y="302" font-size="16" fill="#1f2937" xml:space="preserve">2.1</text>
+<text x="980" y="302" font-size="16" fill="#1f2937" xml:space="preserve">11.65 MB</text>
+<text x="1090" y="302" font-size="16" fill="#dc2626" xml:space="preserve">16,604</text>
+<text x="1280" y="302" font-size="16" fill="#dc2626" xml:space="preserve">92 s</text>
+<text x="1420" y="302" font-size="16" fill="#dc2626" xml:space="preserve">10,419, 85.7 s</text>
+<rect x="32" y="321" width="1736" height="36" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="44" y="342" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">gateway crash, full-jitter reconnect</text>
+<text x="430" y="342" font-size="16" fill="#1f2937" xml:space="preserve">210,252/210,252</text>
+<text x="610" y="342" font-size="16" fill="#dc2626" xml:space="preserve">113 / 361 / 1,573 ms</text>
+<text x="820" y="342" font-size="16" fill="#1f2937" xml:space="preserve">2.1</text>
+<text x="980" y="342" font-size="16" fill="#1f2937" xml:space="preserve">11.77 MB</text>
+<text x="1090" y="342" font-size="16" fill="#1f2937" xml:space="preserve">2,079</text>
+<text x="1280" y="342" font-size="16" fill="#1f2937" xml:space="preserve">43.4 s</text>
+<text x="1420" y="342" font-size="16" fill="#1f2937" xml:space="preserve">3,486, 37.8 s</text>
+<text x="44" y="387" font-size="15" fill="#1f2937" xml:space="preserve">Every config: every copy delivered exactly once and in order (2,101 duplicates from lost acks dropped by devices, 54 resends after lost responses deduped). "Online" is the time from send to the device for devices connected</text>
+<text x="44" y="409" font-size="15" fill="#1f2937" xml:space="preserve">when the server accepted it; the all-device p99 (337.8 s) is phones that were switched off. Pairwise fan-out saturates the sender's uplink.</text>
+<rect x="20" y="455" width="875" height="560" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="482" font-size="18" fill="#dc2626" font-weight="bold" xml:space="preserve">2. gw-0 dies at 45 s: connected devices and inbox entries</text>
+<text x="44" y="509" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">connected devices</text>
+<polyline points="110,685 865,685" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110,525 110,685" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="44" y="690" font-size="13" fill="#4b5563" xml:space="preserve">1,400</text>
+<text x="44" y="530" font-size="13" fill="#4b5563" xml:space="preserve">2,100</text>
+<polyline points="147.8,652.3 185.5,629.7 223.2,606.1 261,584.4 298.8,623.5 336.5,618 374.2,612.1 412,606.1 449.8,600.4 487.5,593.8 525.2,587.2 563,579.4 600.8,570.3 638.5,555.6 676.2,554.7 714,554 751.8,552.7 789.5,552.4 827.2,551.7 865,550.6" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="147.8,659.4 185.5,637.9 223.2,609.3 261,586.7 298.8,624.9 336.5,606.4 374.2,580.8 412,568.2 449.8,560.2 487.5,559.1 525.2,558.4 563,557.5 600.8,556.8 638.5,555.9 676.2,554.9 714,554.3 751.8,552.9 789.5,552.7 827.2,551.7 865,550.6" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="147.8,659.4 185.5,637.9 223.2,609.3 261,586.7 298.8,571.4 336.5,565.2 374.2,563.4 412,562.3 449.8,560.9 487.5,559.5 525.2,558.4 563,557.5 600.8,556.8 638.5,555.9 676.2,554.7 714,554 751.8,552.7 789.5,552.4 827.2,551.7 865,550.6" fill="none" stroke="#6b7280" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="279.9,525 279.9,685" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="44" y="719" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">inbox entries</text>
+<polyline points="110,875 865,875" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110,735 110,875" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="44" y="880" font-size="13" fill="#4b5563" xml:space="preserve">0</text>
+<text x="44" y="745.4" font-size="13" fill="#4b5563" xml:space="preserve">25,000</text>
+<polyline points="147.8,872.5 185.5,871.1 223.2,870.9 261,860 298.8,844.4 336.5,820.6 374.2,793.8 412,772.1 449.8,760.7 487.5,754.3 525.2,751.8 563,740.5 600.8,766.2 638.5,799.2 676.2,799.8 714,799.1 751.8,801.2 789.5,801.1 827.2,803.1 865,804.9" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="147.8,872.1 185.5,870.7 223.2,871.1 261,861.4 298.8,844.6 336.5,832.6 374.2,823.4 412,817.1 449.8,818.3 487.5,814.1 525.2,809.1 563,803.6 600.8,800.3 638.5,799.2 676.2,799 714,797.9 751.8,799.6 789.5,799.6 827.2,801.6 865,803.5" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="147.8,872.1 185.5,870.7 223.2,871.1 261,861.4 298.8,853 336.5,845.4 374.2,836.9 412,825.5 449.8,819.1 487.5,813.1 525.2,806.1 563,801.9 600.8,798.6 638.5,797.4 676.2,797.2 714,796.5 751.8,798.1 789.5,798.6 827.2,799.6 865,803.1" fill="none" stroke="#6b7280" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="279.9,735 279.9,875" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="110" y="895.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">0 s</text>
+<text x="298.8" y="895.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">50 s</text>
+<text x="487.5" y="895.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">100 s</text>
+<text x="676.2" y="895.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">150 s</text>
+<text x="865" y="895.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">200 s</text>
+<rect x="44" y="915" width="83.3" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="85.6" y="933.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">fixed 1 s</text>
+<rect x="204" y="915" width="83.1" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="245.6" y="933.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">full jitter</text>
+<rect x="364" y="915" width="84.1" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="406" y="933.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">no crash</text>
+<text x="44" y="973" font-size="15" fill="#1f2937" xml:space="preserve">Fixed: 16,604 refused handshakes, reconnect p99 92 s, inbox peak 24,972. Jitter: 2,079 refused, p99 43.4 s,</text>
+<text x="44" y="995" font-size="15" fill="#1f2937" xml:space="preserve">peak 14,962. Nothing is lost either way: entries wait in the inbox.</text>
+<rect x="905" y="455" width="875" height="560" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="923" y="482" font-size="18" fill="#2563eb" font-weight="bold" xml:space="preserve">3. Capacity plan at 20 M daily users (assumed)</text>
+<text x="929" y="519" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">messages</text>
+<text x="1095" y="519" font-size="15" fill="#1f2937" xml:space="preserve">0.8 B/day, avg 9,259/s, peak 27,778/s, New Year 83,333/s</text>
+<text x="929" y="547" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">inbox writes</text>
+<text x="1095" y="547" font-size="15" fill="#1f2937" xml:space="preserve">950,000/s at New Year (6 copies + receipts)</text>
+<text x="929" y="575" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">connections</text>
+<text x="1095" y="575" font-size="15" fill="#1f2937" xml:space="preserve">9.8 M (35% of devices) on 26 gateways of 500k</text>
+<text x="929" y="603" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">gateway memory</text>
+<text x="1095" y="603" font-size="15" fill="#1f2937" xml:space="preserve">0.2 TB at 20 KB per connection</text>
+<text x="929" y="631" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">zone loss</text>
+<text x="1095" y="631" font-size="15" fill="#1f2937" xml:space="preserve">3.3 M reconnects, at least 38 s at 5,000 handshakes/s per gateway</text>
+<text x="929" y="659" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">inbox storage</text>
+<text x="1095" y="659" font-size="15" fill="#1f2937" xml:space="preserve">180 M entries waiting, 0.2 TB with x3 replication</text>
+<text x="929" y="687" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">media</text>
+<text x="1095" y="687" font-size="15" fill="#1f2937" xml:space="preserve">12 TB/day, 1.1 PB kept 30 days</text>
+<text x="929" y="715" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">shards</text>
+<text x="1095" y="715" font-size="15" fill="#1f2937" xml:space="preserve">8 sequencer, 32 inbox (powers of two)</text>
+<text x="929" y="757" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">Assumptions (change them in src/capacity.js)</text>
+<text x="929" y="787" font-size="15" fill="#1f2937" xml:space="preserve">1.4 devices per user, 40 messages per user per day, 6 device copies per message, 0.9 receipts per copy.</text>
+<text x="929" y="809" font-size="15" fill="#1f2937" xml:space="preserve">Daily peak x3 of the average, New Year x3 of the daily peak; 300 B per envelope.</text>
+<text x="929" y="831" font-size="15" fill="#1f2937" xml:space="preserve">30% of copies wait for an offline device, about 3 h on average.</text>
+<text x="929" y="853" font-size="15" fill="#1f2937" xml:space="preserve">10% of messages carry a 150 KB encrypted photo.</text>
+<text x="929" y="875" font-size="15" fill="#1f2937" xml:space="preserve">A sequencer shard takes 20,000 sends/s, an inbox shard 50,000 writes/s; gateways sized x1.3 over the peak.</text>
+<text x="929" y="897" font-size="15" fill="#1f2937" xml:space="preserve">The bottleneck is inbox writes and connections, not message bytes: one message becomes 6 encrypted</text>
+<text x="929" y="919" font-size="15" fill="#1f2937" xml:space="preserve">copies and as many receipts.</text>
+<rect x="20" y="1030" width="1760" height="280" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="1057" font-size="18" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. What changes at 10x and 100x</text>
+<text x="44" y="1092" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve"></text>
+<text x="220" y="1092" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">1x</text>
+<text x="350" y="1092" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">10x</text>
+<text x="490" y="1092" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">100x</text>
+<text x="44" y="1120" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">daily users</text>
+<text x="220" y="1120" font-size="15" fill="#1f2937" xml:space="preserve">20 M</text>
+<text x="350" y="1120" font-size="15" fill="#1f2937" xml:space="preserve">200 M</text>
+<text x="490" y="1120" font-size="15" fill="#1f2937" xml:space="preserve">2,000 M</text>
+<text x="44" y="1146" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">New Year msg/s</text>
+<text x="220" y="1146" font-size="15" fill="#1f2937" xml:space="preserve">83,333</text>
+<text x="350" y="1146" font-size="15" fill="#1f2937" xml:space="preserve">833,333</text>
+<text x="490" y="1146" font-size="15" fill="#1f2937" xml:space="preserve">8,333,333</text>
+<text x="44" y="1172" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">connections</text>
+<text x="220" y="1172" font-size="15" fill="#1f2937" xml:space="preserve">9.8 M</text>
+<text x="350" y="1172" font-size="15" fill="#1f2937" xml:space="preserve">98 M</text>
+<text x="490" y="1172" font-size="15" fill="#1f2937" xml:space="preserve">980 M</text>
+<text x="44" y="1198" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">gateways</text>
+<text x="220" y="1198" font-size="15" fill="#1f2937" xml:space="preserve">26</text>
+<text x="350" y="1198" font-size="15" fill="#1f2937" xml:space="preserve">255</text>
+<text x="490" y="1198" font-size="15" fill="#1f2937" xml:space="preserve">2,548</text>
+<text x="44" y="1224" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">inbox storage</text>
+<text x="220" y="1224" font-size="15" fill="#1f2937" xml:space="preserve">0.2 TB</text>
+<text x="350" y="1224" font-size="15" fill="#1f2937" xml:space="preserve">1.6 TB</text>
+<text x="490" y="1224" font-size="15" fill="#1f2937" xml:space="preserve">16.2 TB</text>
+<text x="44" y="1250" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">media kept</text>
+<text x="220" y="1250" font-size="15" fill="#1f2937" xml:space="preserve">1.1 PB</text>
+<text x="350" y="1250" font-size="15" fill="#1f2937" xml:space="preserve">10.8 PB</text>
+<text x="490" y="1250" font-size="15" fill="#1f2937" xml:space="preserve">108 PB</text>
+<text x="44" y="1276" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">inbox shards</text>
+<text x="220" y="1276" font-size="15" fill="#1f2937" xml:space="preserve">32</text>
+<text x="350" y="1276" font-size="15" fill="#1f2937" xml:space="preserve">256</text>
+<text x="490" y="1276" font-size="15" fill="#1f2937" xml:space="preserve">2,048</text>
+<text x="700" y="1092" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">10x:</text>
+<text x="700" y="1114" font-size="15" fill="#1f2937" xml:space="preserve">regional gateway pools and inbox clusters; the connection registry becomes its own sharded service; media moves to a CDN with</text>
+<text x="700" y="1136" font-size="15" fill="#1f2937" xml:space="preserve">per-region buckets.</text>
+<text x="700" y="1158" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">100x (the largest messengers' order):</text>
+<text x="700" y="1180" font-size="15" fill="#1f2937" xml:space="preserve">cells of users with their own gateways, inboxes and sequencers; cross-cell sends through a router; per-device fan-out and big groups</text>
+<text x="700" y="1202" font-size="15" fill="#1f2937" xml:space="preserve">need limits.</text>
+<rect x="20" y="1336" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1366" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1349" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">chosen design</text>
+<rect x="342.1" y="1349" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="384.1" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">slow, costly or crashed</text>
+<rect x="620.1" y="1349" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="662.1" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">simulation</text>
+<rect x="785.9" y="1349" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="827.9" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">plan</text>
+<rect x="896.8" y="1349" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="938.8" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">growth</text>
+</svg>

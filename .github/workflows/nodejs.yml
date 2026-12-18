@@ -20,6 +20,8 @@ on:
       - "system-design/architectures/serverless/**"
       - "system-design/messaging/dead-letter-queues/**"
       - "system-design/scalability/stateless-services/**"
+      - "system-design/full-systems/ecommerce-checkout/**"
+      - "system-design/full-systems/messaging-app/**"
   pull_request:
     paths:
       - "dsa/nodejs/**"
@@ -38,6 +40,8 @@ on:
       - "system-design/architectures/serverless/**"
       - "system-design/messaging/dead-letter-queues/**"
       - "system-design/scalability/stateless-services/**"
+      - "system-design/full-systems/ecommerce-checkout/**"
+      - "system-design/full-systems/messaging-app/**"
   workflow_dispatch:
 
 permissions:
@@ -64,6 +68,8 @@ jobs:
           - system-design/architectures/serverless
           - system-design/messaging/dead-letter-queues
           - system-design/scalability/stateless-services
+          - system-design/full-systems/ecommerce-checkout
+          - system-design/full-systems/messaging-app
     defaults:
       run:
         working-directory: ${{ matrix.project }}

@@ -1,0 +1,41 @@
+{
+  "results": [
+    {
+      "index": "naive scan of every job",
+      "ticks": 600,
+      "due_found": 41802,
+      "entries_examined": 60000000,
+      "examined_per_tick": 100000,
+      "examined_per_due_job": 1435.3,
+      "rows_read_per_day_millions": 8640
+    },
+    {
+      "index": "min-heap (in memory)",
+      "ticks": 600,
+      "due_found": 41802,
+      "entries_examined": 84204,
+      "examined_per_tick": 140.3,
+      "examined_per_due_job": 2,
+      "rows_read_per_day_millions": 12.1
+    },
+    {
+      "index": "minute buckets (due_index table)",
+      "ticks": 600,
+      "due_found": 41802,
+      "entries_examined": 1281305,
+      "examined_per_tick": 2135.5,
+      "examined_per_due_job": 30.7,
+      "rows_read_per_day_millions": 184.5
+    },
+    {
+      "index": "second buckets",
+      "ticks": 600,
+      "due_found": 41802,
+      "entries_examined": 42402,
+      "examined_per_tick": 70.7,
+      "examined_per_due_job": 1,
+      "rows_read_per_day_millions": 6.1
+    }
+  ],
+  "workload": "100,000 jobs (2% every minute, 8% every 5 minutes, 30% hourly, 60% daily), 10 minutes of 1 s ticks"
+}

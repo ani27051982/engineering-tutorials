@@ -23,6 +23,9 @@ on:
       - "system-design/messaging/back-pressure/**"
       - "system-design/scalability/sticky-sessions/**"
       - "system-design/scalability/load-shedding/**"
+      - "system-design/full-systems/food-delivery/**"
+      - "system-design/full-systems/collaborative-editing/**"
+      - "system-design/full-systems/job-scheduler/**"
   pull_request:
     paths:
       - "dsa/go/**"
@@ -44,6 +47,9 @@ on:
       - "system-design/messaging/back-pressure/**"
       - "system-design/scalability/sticky-sessions/**"
       - "system-design/scalability/load-shedding/**"
+      - "system-design/full-systems/food-delivery/**"
+      - "system-design/full-systems/collaborative-editing/**"
+      - "system-design/full-systems/job-scheduler/**"
   workflow_dispatch:
 
 permissions:
@@ -73,6 +79,9 @@ jobs:
           - system-design/messaging/back-pressure
           - system-design/scalability/sticky-sessions
           - system-design/scalability/load-shedding
+          - system-design/full-systems/food-delivery
+          - system-design/full-systems/collaborative-editing
+          - system-design/full-systems/job-scheduler
     defaults:
       run:
         working-directory: ${{ matrix.project }}

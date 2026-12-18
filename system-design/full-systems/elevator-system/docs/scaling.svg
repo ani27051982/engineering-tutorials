@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1180" viewBox="0 0 1800 1180" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Elevator system at scale: a working day, controller failover, a fleet of buildings">
+<title>Elevator system at scale: a working day, controller failover, a fleet of buildings</title>
+<rect x="0" y="0" width="1800" height="1180" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Elevator system at scale: a working day, controller failover, a fleet of buildings</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Virtual clock, seed 42. Numbers from full-systems/elevator-system/tests/regression/golden/.</text>
+<rect x="20" y="140" width="1160" height="500" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. A whole working day, hour by hour (loadtest.json)</text>
+<text x="40" y="192" font-size="15" fill="#4b5563" xml:space="preserve">40 floors, 8 cars, 3120 people, a working day of 15 segments, seed 42. Bars: people per hour; lines: average wait, ETD and DD.</text>
+<polyline points="110,570 1040,570" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="102" y="574.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">0 s</text>
+<polyline points="110,456.7 1040,456.7" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="102" y="461.2" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">20 s</text>
+<polyline points="110,343.3 1040,343.3" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="102" y="347.8" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">40 s</text>
+<polyline points="110,230 1040,230" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="102" y="234.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">60 s</text>
+<polyline points="110,230 110,570 1040,570" fill="none" stroke="#646e7d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="114" y="567.5" width="30.8" height="2.5" rx="3" fill="#eceff4"/>
+<rect x="152.8" y="568.8" width="30.8" height="1.2" rx="3" fill="#eceff4"/>
+<rect x="191.5" y="567.2" width="30.8" height="2.8" rx="3" fill="#eceff4"/>
+<rect x="230.2" y="567.2" width="30.8" height="2.8" rx="3" fill="#eceff4"/>
+<rect x="269" y="567.2" width="30.8" height="2.8" rx="3" fill="#eceff4"/>
+<rect x="307.8" y="567.9" width="30.8" height="2.1" rx="3" fill="#eceff4"/>
+<rect x="346.5" y="531.8" width="30.8" height="38.2" rx="3" fill="#eceff4"/>
+<rect x="385.2" y="439.6" width="30.8" height="130.4" rx="3" fill="#eceff4"/>
+<rect x="424" y="314.9" width="30.8" height="255.1" rx="3" fill="#eceff4"/>
+<rect x="462.8" y="435.2" width="30.8" height="134.8" rx="3" fill="#eceff4"/>
+<rect x="501.5" y="457.1" width="30.8" height="112.9" rx="3" fill="#eceff4"/>
+<rect x="540.2" y="455.1" width="30.8" height="114.9" rx="3" fill="#eceff4"/>
+<rect x="579" y="323.1" width="30.8" height="246.9" rx="3" fill="#eceff4"/>
+<rect x="617.8" y="393.5" width="30.8" height="176.5" rx="3" fill="#eceff4"/>
+<rect x="656.5" y="444.9" width="30.8" height="125.1" rx="3" fill="#eceff4"/>
+<rect x="695.2" y="459.8" width="30.8" height="110.2" rx="3" fill="#eceff4"/>
+<rect x="734" y="420.5" width="30.8" height="149.5" rx="3" fill="#eceff4"/>
+<rect x="772.8" y="274.3" width="30.8" height="295.7" rx="3" fill="#eceff4"/>
+<rect x="811.5" y="426.7" width="30.8" height="143.3" rx="3" fill="#eceff4"/>
+<rect x="850.2" y="542.7" width="30.8" height="27.3" rx="3" fill="#eceff4"/>
+<rect x="889" y="545.3" width="30.8" height="24.7" rx="3" fill="#eceff4"/>
+<rect x="927.8" y="543.7" width="30.8" height="26.3" rx="3" fill="#eceff4"/>
+<rect x="966.5" y="567.7" width="30.8" height="2.3" rx="3" fill="#eceff4"/>
+<rect x="1005.2" y="568.4" width="30.8" height="1.6" rx="3" fill="#eceff4"/>
+<polyline points="129.4,525.8 168.1,528.1 206.9,533.2 245.6,530.3 284.4,522.4 323.1,527.5 361.9,485.6 400.6,500.9 439.4,349 478.1,481.6 516.9,423.8 555.6,419.3 594.4,313.3 633.1,397.7 671.9,415.3 710.6,424.9 749.4,393.2 788.1,285 826.9,401.7 865.6,520.7 904.4,524.1 943.1,515 981.9,534.9 1020.6,517.3" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="129.4,523 168.1,511.1 206.9,531.5 245.6,523 284.4,512.2 323.1,528.1 361.9,481 400.6,471.4 439.4,345 478.1,458.4 516.9,420.4 555.6,410.8 594.4,295.2 633.1,383.6 671.9,388.7 710.6,419.8 749.4,383.6 788.1,264.6 826.9,388.7 865.6,515 904.4,518.4 943.1,516.2 981.9,528.6 1020.6,499.7" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="129.4" y="591" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">00h</text>
+<text x="245.6" y="591" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">03h</text>
+<text x="361.9" y="591" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">06h</text>
+<text x="478.1" y="591" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">09h</text>
+<text x="594.4" y="591" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">12h</text>
+<text x="710.6" y="591" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">15h</text>
+<text x="826.9" y="591" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">18h</text>
+<text x="943.1" y="591" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">21h</text>
+<text x="1050" y="243" font-size="13" fill="#4b5563" xml:space="preserve">peak 2,437</text>
+<text x="1050" y="263" font-size="13" fill="#4b5563" xml:space="preserve">people at 17h</text>
+<text x="1050" y="303" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">ETD</text>
+<text x="1050" y="325" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">DD</text>
+<rect x="1200" y="140" width="580" height="500" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="1218" y="168" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. The day per dispatcher</text>
+<text x="1220" y="199" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">dispatcher</text>
+<text x="1500" y="199" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">avg</text>
+<text x="1580" y="199" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">p99</text>
+<text x="1660" y="199" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">&gt;60 s</text>
+<text x="1760" y="199" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">kWh</text>
+<rect x="1220" y="221" width="16" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1244" y="233" font-size="15" fill="#1f2937" xml:space="preserve">nearest</text>
+<text x="1500" y="233" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">46.8</text>
+<text x="1580" y="233" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">267</text>
+<text x="1660" y="233" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">24.7%</text>
+<text x="1760" y="233" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">376</text>
+<rect x="1220" y="255" width="16" height="16" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="1244" y="267" font-size="15" fill="#1f2937" xml:space="preserve">collective</text>
+<text x="1500" y="267" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">39.9</text>
+<text x="1580" y="267" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">155</text>
+<text x="1660" y="267" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">25.1%</text>
+<text x="1760" y="267" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">503</text>
+<rect x="1220" y="289" width="16" height="16" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1244" y="301" font-size="15" fill="#1f2937" xml:space="preserve">ETD</text>
+<text x="1500" y="301" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">31.7</text>
+<text x="1580" y="301" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">157</text>
+<text x="1660" y="301" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">15.6%</text>
+<text x="1760" y="301" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">488</text>
+<rect x="1220" y="323" width="16" height="16" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1244" y="335" font-size="15" fill="#1f2937" xml:space="preserve">DD</text>
+<text x="1500" y="335" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">34.2</text>
+<text x="1580" y="335" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">128</text>
+<text x="1660" y="335" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">15.8%</text>
+<text x="1760" y="335" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">516</text>
+<rect x="1220" y="357" width="16" height="16" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="1244" y="369" font-size="15" fill="#1f2937" xml:space="preserve">ETD+zones</text>
+<text x="1500" y="369" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">34.2</text>
+<text x="1580" y="369" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">152</text>
+<text x="1660" y="369" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">18.3%</text>
+<text x="1760" y="369" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">472</text>
+<text x="1220" y="409" font-size="15" fill="#4b5563" xml:space="preserve">17,556 trips each, all delivered, 0 invariant violations. Waits in</text>
+<text x="1220" y="430" font-size="15" fill="#4b5563" xml:space="preserve">seconds; kWh with regenerative drives.</text>
+<text x="1220" y="457" font-size="15" fill="#4b5563" xml:space="preserve">Without regeneration collective control would draw 805 kWh instead of</text>
+<text x="1220" y="478" font-size="15" fill="#4b5563" xml:space="preserve">503.</text>
+<text x="1220" y="509" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">dispatcher</text>
+<text x="1600" y="509" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">p95 8-9h</text>
+<text x="1760" y="509" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">HC5 peak</text>
+<text x="1244" y="531" font-size="14" fill="#4b5563" xml:space="preserve">nearest</text>
+<text x="1600" y="531" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">222 s</text>
+<text x="1760" y="531" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">260</text>
+<text x="1244" y="554" font-size="14" fill="#4b5563" xml:space="preserve">collective</text>
+<text x="1600" y="554" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">92 s</text>
+<text x="1760" y="554" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">238</text>
+<text x="1244" y="577" font-size="14" fill="#4b5563" xml:space="preserve">ETD</text>
+<text x="1600" y="577" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">86 s</text>
+<text x="1760" y="577" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">219</text>
+<text x="1244" y="600" font-size="14" fill="#4b5563" xml:space="preserve">DD</text>
+<text x="1600" y="600" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">104 s</text>
+<text x="1760" y="600" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">232</text>
+<text x="1244" y="623" font-size="14" fill="#4b5563" xml:space="preserve">ETD+zones</text>
+<text x="1600" y="623" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">100 s</text>
+<text x="1760" y="623" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">232</text>
+<rect x="20" y="660" width="870" height="430" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="688" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Controller failover: lease and fencing (controller_failover.json)</text>
+<text x="40" y="718" font-size="14" fill="#4b5563" xml:space="preserve">Primary pauses 30 s at 200 s (a long GC or a stuck disk); the standby takes over at 202.5 s.</text>
+<text x="40" y="760" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">ctl-a</text>
+<rect x="150" y="740" width="202.9" height="32" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="251.4" y="760.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">leader, token 1</text>
+<rect x="352.9" y="740" width="304.3" height="32" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="505" y="760.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">paused</text>
+<rect x="657.1" y="740" width="202.9" height="32" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="758.6" y="760.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">wakes, sends stale</text>
+<text x="40" y="806" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">ctl-b</text>
+<rect x="150" y="786" width="228.2" height="32" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="264.1" y="806.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">standby</text>
+<rect x="378.2" y="786" width="481.8" height="32" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="619.1" y="806.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">leader, token 2</text>
+<text x="150" y="847" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">180 s</text>
+<text x="352.9" y="847" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">200 s</text>
+<text x="555.7" y="847" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">220 s</text>
+<text x="758.6" y="847" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">240 s</text>
+<rect x="40" y="872" width="410" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="245" y="908" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Fencing on (cars check tokens)</text>
+<text x="245" y="931" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">8 stale commands sent</text>
+<text x="245" y="954" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">8 refused by the cars</text>
+<text x="245" y="977" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0 calls served twice</text>
+<rect x="470" y="872" width="400" height="130" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="670" y="908" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Fencing off (the split-brain bug)</text>
+<text x="670" y="931" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">8 stale commands sent</text>
+<text x="670" y="954" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">8 accepted by the cars</text>
+<text x="670" y="977" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">7 calls sent two cars</text>
+<text x="40" y="1035" font-size="14" fill="#4b5563" xml:space="preserve">After a crash: TTL 1.2 s: 0.5 s leaderless   TTL 3 s: 2.5 s leaderless   TTL 10 s: 9.5 s leaderless</text>
+<text x="40" y="1059" font-size="14" fill="#4b5563" xml:space="preserve">But a 1.5 s network blip makes a 1.2 s lease fail over (1 needless takeover); 3 s rides it out.</text>
+<rect x="910" y="660" width="870" height="430" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="928" y="688" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. Fleet and capacity (fleet_and_capacity.json)</text>
+<text x="930" y="714" font-size="15" fill="#4b5563" xml:space="preserve">2,000 buildings, 10,969 cars, 1,097 events/s, 64 partitions on 8 nodes.</text>
+<rect x="1110" y="727" width="303" height="20" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="1421" y="741.5" font-size="13" fill="#4b5563" xml:space="preserve">key by building: busiest partition 2.02x the mean</text>
+<text x="930" y="742" font-size="14" fill="#1f2937" xml:space="preserve">partition skew</text>
+<rect x="1110" y="755" width="177" height="20" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1295" y="769.5" font-size="13" fill="#4b5563" xml:space="preserve">key by car: 1.18x</text>
+<text x="930" y="804" font-size="14" fill="#1f2937" xml:space="preserve">4 -&gt; 5 nodes</text>
+<rect x="1110" y="789" width="239.7" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="1357.7" y="803.5" font-size="13" fill="#4b5563" xml:space="preserve">hash mod N moves 80%</text>
+<rect x="1110" y="817" width="56.7" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1174.7" y="831.5" font-size="13" fill="#4b5563" xml:space="preserve">partition table moves 19%</text>
+<text x="930" y="871" font-size="15" fill="#4b5563" xml:space="preserve">Telemetry over a bad link: sequence numbers give the exact 21,276 door cycles; adding deltas counts 22,381</text>
+<text x="930" y="892" font-size="15" fill="#4b5563" xml:space="preserve">and the status goes back in time 4,275 times.</text>
+<text x="930" y="921" font-size="15" fill="#4b5563" xml:space="preserve">Up-peak model, 8 cars: round trip 192.1 s, interval 24 s, 200 people per 5 min = 6.4% of 3,120 (the</text>
+<text x="930" y="942" font-size="15" fill="#4b5563" xml:space="preserve">simulation measured 183 to 230).</text>
+<text x="930" y="970" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Cars to carry 12% in 5 min with an interval of at most 30 s:</text>
+<text x="930" y="996" font-size="14" fill="#4b5563" xml:space="preserve">1,560 people</text>
+<text x="1080" y="996" font-size="14" fill="#4b5563" xml:space="preserve">1 bank: 8,  2 banks: 12,  3 banks: 16,  4 banks: 20</text>
+<text x="930" y="1018" font-size="14" fill="#4b5563" xml:space="preserve">3,120 people</text>
+<text x="1080" y="1018" font-size="14" fill="#4b5563" xml:space="preserve">1 bank: no,  2 banks: 14,  3 banks: 16,  4 banks: 20</text>
+<text x="930" y="1040" font-size="14" fill="#4b5563" xml:space="preserve">4,680 people</text>
+<text x="1080" y="1040" font-size="14" fill="#4b5563" xml:space="preserve">1 bank: no,  2 banks: no,  3 banks: 18,  4 banks: 20</text>
+<rect x="20" y="1116" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1146" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1129" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="182.5" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">nearest car / bug</text>
+<rect x="366.3" y="1129" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="408.3" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">collective</text>
+<rect x="524" y="1129" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="566" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">ETD</text>
+<rect x="632.2" y="1129" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="674.2" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">destination dispatch / fixed</text>
+<rect x="948.9" y="1129" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="990.9" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">ETD + zoning / leader</text>
+<rect x="1217.8" y="1129" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1259.8" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">fleet</text>
+</svg>

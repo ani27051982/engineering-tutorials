@@ -1,0 +1,81 @@
+{
+  "launch": {
+    "cities_before": 40,
+    "hash_partitions_before": 8,
+    "cities_moved_with_routing_table": 0,
+    "cities_moved_with_hash_mod_n": 39,
+    "cities_moved_with_hash_mod_n_pct": 97.5,
+    "platform_cities_before": [
+      "blr",
+      "bom",
+      "del"
+    ],
+    "platform_cities_after": [
+      "blr",
+      "bom",
+      "del",
+      "pnq"
+    ],
+    "existing_partitions_untouched": true,
+    "new_partition": {
+      "city": "Pune",
+      "code": "pnq",
+      "home_region": "west",
+      "standby_region": "south",
+      "active_region": "west"
+    },
+    "new_city_restaurants": 120,
+    "new_city_riders": 150
+  },
+  "results": [
+    {
+      "name": "1 shard",
+      "shards": 1,
+      "updates_per_s": 4000,
+      "busiest_shard_updates_per_s": 4000,
+      "busiest_over_mean": 1,
+      "busiest_shard_pct": 100,
+      "cells_moved": 0,
+      "late_updates_dropped": 2161,
+      "shards_read_per_nearby_query": 1,
+      "riders_found_per_query": 3013
+    },
+    {
+      "name": "16 shards, hash(cell)",
+      "shards": 16,
+      "updates_per_s": 4000,
+      "busiest_shard_updates_per_s": 373.9,
+      "busiest_over_mean": 1.5,
+      "busiest_shard_pct": 9.3,
+      "cells_moved": 0,
+      "late_updates_dropped": 2161,
+      "shards_read_per_nearby_query": 16,
+      "riders_found_per_query": 3013
+    },
+    {
+      "name": "16 shards, hash(5 km block)",
+      "shards": 16,
+      "updates_per_s": 4000,
+      "busiest_shard_updates_per_s": 947.2,
+      "busiest_over_mean": 3.79,
+      "busiest_shard_pct": 23.7,
+      "cells_moved": 0,
+      "late_updates_dropped": 2161,
+      "shards_read_per_nearby_query": 5,
+      "riders_found_per_query": 3013
+    },
+    {
+      "name": "16 shards, block + hot cells moved",
+      "shards": 16,
+      "updates_per_s": 4000,
+      "busiest_shard_updates_per_s": 355.5,
+      "busiest_over_mean": 1.42,
+      "busiest_shard_pct": 8.9,
+      "cells_moved": 24,
+      "late_updates_dropped": 2161,
+      "shards_read_per_nearby_query": 10.6,
+      "riders_found_per_query": 3013
+    }
+  ],
+  "workload": "rider location ingestion in one city: 20,000 riders, 35% in 3 hotspots, a ping every 5 s for 60 s, 1% arrive late; 16 shards"
+}

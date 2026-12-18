@@ -1,0 +1,42 @@
+{
+  "catalog" : {
+    "cities" : [ "MUM Mumbai (west): 13 shows", "DEL Delhi (north): 12 shows", "BLR Bengaluru (south): 12 shows", "CHE Chennai (south): 12 shows" ],
+    "venues" : 9,
+    "shows" : 49,
+    "cinemaScreen" : {
+      "id" : "ven-mum-1-audi1",
+      "seats" : 168,
+      "rows" : [ "A SILVER 180.00 blocks [4, 10, 4]", "B SILVER 180.00 blocks [4, 10, 4]", "C SILVER 180.00 blocks [4, 10, 4]", "D SILVER 180.00 blocks [4, 10, 4]", "E GOLD 250.00 blocks [4, 10, 4]", "F GOLD 250.00 blocks [4, 10, 4]", "G GOLD 250.00 blocks [4, 10, 4]", "H GOLD 250.00 blocks [4, 10, 4]", "J PLATINUM 450.00 blocks [6, 6]", "K PLATINUM 450.00 blocks [6, 6]" ]
+    },
+    "arena" : {
+      "id" : "ven-mum-stadium-arena",
+      "seats" : 50000,
+      "rows" : 2000,
+      "seatIdExample" : "S100-R20-25"
+    }
+  },
+  "orphanRule" : {
+    "row" : "E has blocks 4 | 10 | 4 (E1-E4, E5-E14, E15-E18); E5, E10 and E11 are taken",
+    "cases" : [ "E7,E8 -> refused: strands E6", "E6,E7 -> allowed", "E8,E9 -> allowed", "E12,E13 -> refused: strands E14", "E13,E14 -> refused: strands E12", "E2,E3 -> refused: strands E1", "E1,E2 -> allowed", "E3,E4 -> allowed" ],
+    "holdService" : "ORPHAN: this selection would leave seat E6 empty and alone"
+  },
+  "holdsAndExpiry" : {
+    "ttlSec" : 600,
+    "maxSeatsPerPerson" : 6,
+    "log" : [ "     0.0 s  u-ana holds F7-F10: HELD h1, expires at 600.0 s", "     5.0 s  u-ana asks for 3 more: LIMIT (at most 6 seats per person for this show)", "     6.0 s  seat map version 4: {FREE=164, HELD=4, SOLD=0}", "   599.0 s  u-ben asks for F8: TAKEN", "   600.0 s  F8 status (no reaper yet): FREE (expired holds read as free)", "   603.0 s  reaper removes 1 hold; change feed since version 4: 4 seats published FREE", "   604.0 s  u-ben holds F8, F9: HELD h2", "   604.0 s  seat map version 10: {FREE=166, HELD=2, SOLD=0}" ],
+    "rowF" : "F  FFFF FFFHHFFFFF FFFF",
+    "holdCounters" : {
+      "created" : 2,
+      "refused_taken" : 1,
+      "refused_orphan" : 0,
+      "refused_limit" : 1,
+      "refused_node_down" : 0,
+      "released" : 0,
+      "expired" : 1,
+      "confirmed" : 0,
+      "reacquired" : 0,
+      "lost" : 0,
+      "lost_in_crash" : 0
+    }
+  }
+}

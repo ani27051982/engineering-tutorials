@@ -1,0 +1,76 @@
+{
+  "comments": {
+    "anchored_word": "good",
+    "anchored_word_after": "good",
+    "comment_pos": 12,
+    "pos_after_edits": 27,
+    "pos_after_move_to_n2": 27,
+    "text_after_edits": "Update: The plan is really good.",
+    "text_at_comment": "The plan is good."
+  },
+  "restore": {
+    "bob_op_based_on": 1040,
+    "bob_op_landed_as": 1042,
+    "history_before_restore_still_readable": true,
+    "restore_is_new_revision": 1041,
+    "restored_to": 300,
+    "text_is_rev_300_plus_bobs_edit": true
+  },
+  "storage": {
+    "avg_entry_bytes": 82.91,
+    "current_chars": 2751,
+    "keep_log": 150,
+    "load_reads": "snapshot at 1000 + 40 log entries (instead of replaying 1040)",
+    "log_appends": 1040,
+    "log_bytes_written": 86227,
+    "log_compacted_up_to": 850,
+    "log_entries_kept": 190,
+    "log_entries_written": 1040,
+    "ops": 1040,
+    "snapshot_bytes_total": 14700,
+    "snapshot_every": 100,
+    "snapshots": [
+      0,
+      100,
+      200,
+      300,
+      400,
+      500,
+      600,
+      700,
+      800,
+      900,
+      1000
+    ]
+  },
+  "version_history": [
+    {
+      "chars": 0,
+      "result": "ok",
+      "rev": 0
+    },
+    {
+      "chars": 799,
+      "result": "ok",
+      "rev": 300
+    },
+    {
+      "result": "410 too old",
+      "rev": 350
+    },
+    {
+      "result": "410 too old",
+      "rev": 870
+    },
+    {
+      "chars": 2549,
+      "result": "ok",
+      "rev": 960
+    },
+    {
+      "chars": 2751,
+      "result": "ok",
+      "rev": 1040
+    }
+  ]
+}

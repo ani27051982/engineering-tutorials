@@ -1,0 +1,121 @@
+{
+  "check_constraint": {
+    "limit": 11,
+    "next_increment": "IntegrityError: CHECK constraint failed: total_reserved <= total_inventory + overbook_allowance"
+  },
+  "indexes": [
+    "hotels_by_city",
+    "reservations_by_guest",
+    "reservations_expiring"
+  ],
+  "multi_night": {
+    "every night in one transaction": {
+      "drift_nights": 0,
+      "failed": "2027-05-01",
+      "friday_reserved": 0,
+      "reserved": []
+    },
+    "one night per transaction (bug)": {
+      "drift_nights": 1,
+      "failed": "2027-05-01",
+      "friday_reserved": 1,
+      "reserved": [
+        "2027-04-30"
+      ]
+    },
+    "stay": "2027-04-30 to 2027-05-03 (Fri, Sat, Sun), Saturday sold out"
+  },
+  "query_plans": {
+    "hold sweeper": [
+      "SEARCH reservations USING INDEX reservations_expiring (status=? AND hold_expires_at<?)"
+    ],
+    "hold: UPDATE one night": [
+      "SEARCH room_inventory USING PRIMARY KEY (hotel_id=? AND room_type=? AND night=?)"
+    ],
+    "my bookings": [
+      "SEARCH reservations USING INDEX reservations_by_guest (guest_id=?)"
+    ],
+    "search: one city, three nights": [
+      "SEARCH h USING INDEX hotels_by_city (city=?)",
+      "SEARCH i USING PRIMARY KEY (hotel_id=?)"
+    ]
+  },
+  "row_example": {
+    "hotel_id": "lis-007",
+    "night": "2027-04-30",
+    "overbook_allowance": 1,
+    "rate_cents": 20000,
+    "room_type": "std",
+    "total_inventory": 10,
+    "total_reserved": 0,
+    "version": 0
+  },
+  "tables": {
+    "hotels": {
+      "columns": [
+        "hotel_id",
+        "city",
+        "name",
+        "stars"
+      ],
+      "primary_key": [
+        "hotel_id"
+      ]
+    },
+    "reservations": {
+      "columns": [
+        "reservation_id",
+        "guest_id",
+        "hotel_id",
+        "room_type",
+        "check_in",
+        "check_out",
+        "rooms",
+        "status",
+        "payment_mode",
+        "amount_cents",
+        "charged_cents",
+        "fee_cents",
+        "hold_expires_at",
+        "created_at",
+        "channel",
+        "idem_key",
+        "fingerprint",
+        "version"
+      ],
+      "primary_key": [
+        "reservation_id"
+      ]
+    },
+    "room_inventory": {
+      "columns": [
+        "hotel_id",
+        "room_type",
+        "night",
+        "total_inventory",
+        "overbook_allowance",
+        "total_reserved",
+        "rate_cents",
+        "version"
+      ],
+      "primary_key": [
+        "hotel_id",
+        "room_type",
+        "night"
+      ]
+    },
+    "room_types": {
+      "columns": [
+        "hotel_id",
+        "room_type",
+        "name",
+        "max_guests",
+        "base_rate_cents"
+      ],
+      "primary_key": [
+        "hotel_id",
+        "room_type"
+      ]
+    }
+  }
+}

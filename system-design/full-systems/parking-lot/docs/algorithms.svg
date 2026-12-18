@@ -1,0 +1,211 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1500" viewBox="0 0 1800 1500" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="How it works: claiming a bay, leaving once, pricing a stay">
+<title>How it works: claiming a bay, leaving once, pricing a stay</title>
+<rect x="0" y="0" width="1800" height="1500" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">How it works: claiming a bay, leaving once, pricing a stay</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Two gates racing for one bay, the ticket state machine that lets a ticket out once, the pricing rules, and what each allocator does under a booking burst.</text>
+<rect x="30" y="130" width="1740" height="262" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="48" y="158" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">1. Two gates, one free bay</text>
+<rect x="55" y="180" width="545" height="194" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="73" y="209" font-size="18" fill="#dc2626" font-weight="bold" xml:space="preserve">Check-then-set (the bug)</text>
+<text x="73" y="240" font-size="15" fill="#1f2937" xml:space="preserve">1. gate E1 read: nearest free bay is F0-C-01</text>
+<text x="73" y="261" font-size="15" fill="#1f2937" xml:space="preserve">2. gate E2 read and wrote: F0-C-01 -&gt; T-B</text>
+<text x="73" y="282" font-size="15" fill="#1f2937" xml:space="preserve">3. gate E1 wrote: F0-C-01 -&gt; T-A (no check at write time)</text>
+<text x="73" y="352" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">double-assigned spots: 1</text>
+<rect x="625" y="180" width="545" height="194" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="643" y="209" font-size="18" fill="#059669" font-weight="bold" xml:space="preserve">Compare-and-set on the version</text>
+<text x="643" y="240" font-size="15" fill="#1f2937" xml:space="preserve">1. gate E1 read candidates F0-C-01@v0, F0-C-02@v0,</text>
+<text x="643" y="261" font-size="15" fill="#1f2937" xml:space="preserve">F0-C-03@v0, F0-C-04@v0</text>
+<text x="643" y="282" font-size="15" fill="#1f2937" xml:space="preserve">2. gate E2 CAS F0-C-01 v0 -&gt; v1 ok (T-B)</text>
+<text x="643" y="303" font-size="15" fill="#1f2937" xml:space="preserve">3. gate E1 CAS F0-C-01 v0 failed (it is v1 now), CAS F0-C-02 v0 -&gt;</text>
+<text x="643" y="324" font-size="15" fill="#1f2937" xml:space="preserve">v1 ok (T-A)</text>
+<text x="643" y="352" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">lost races: 1, double-assigned: 0</text>
+<rect x="1195" y="180" width="545" height="194" rx="12" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1213" y="209" font-size="18" fill="#2563eb" font-weight="bold" xml:space="preserve">Per-floor lock</text>
+<text x="1213" y="240" font-size="15" fill="#1f2937" xml:space="preserve">1. gate E1 takes the floor 0 lock, reads and claims F0-C-01</text>
+<text x="1213" y="261" font-size="15" fill="#1f2937" xml:space="preserve">2. gate E2 waits for the lock, then reads after E1's write and claims</text>
+<text x="1213" y="282" font-size="15" fill="#1f2937" xml:space="preserve">F0-C-02</text>
+<text x="1213" y="352" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">double-assigned: 0; one floor = one queue</text>
+<rect x="30" y="422" width="850" height="460" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="48" y="450" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Ticket state machine: one exit per ticket</text>
+<rect x="60" y="492" width="93.6" height="36" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="106.8" y="515.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ISSUED</text>
+<rect x="300" y="492" width="93.2" height="36" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="346.6" y="515.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">PAYING</text>
+<rect x="540" y="492" width="68.5" height="36" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="574.2" y="515.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">PAID</text>
+<rect x="740" y="492" width="92.4" height="36" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="786.2" y="515.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">EXITED</text>
+<rect x="60" y="622" width="72.5" height="36" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="96.3" y="645.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">LOST</text>
+<polyline points="153.6,510 290,510" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="300,510 285.4,516.5 285.4,503.5" fill="#646e7d"/>
+<rect x="183.3" y="467.5" width="87" height="21" rx="6" fill="#ffffff"/>
+<text x="226.8" y="482.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">pay or exit</text>
+<polyline points="393.2,510 530,510" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="540,510 525.4,516.5 525.4,503.5" fill="#646e7d"/>
+<rect x="432.1" y="467.5" width="69" height="21" rx="6" fill="#ffffff"/>
+<text x="466.6" y="482.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">charged</text>
+<polyline points="608.5,510 730,510" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="740,510 725.4,516.5 725.4,503.5" fill="#646e7d"/>
+<rect x="655.2" y="467.5" width="38" height="21" rx="6" fill="#ffffff"/>
+<text x="674.2" y="482.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">exit</text>
+<polyline points="326.6,528 326.6,578 126.8,578 126.8,538" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="126.8,528 133.3,542.6 120.3,542.6" fill="#646e7d"/>
+<rect x="191" y="567.5" width="71.4" height="21" rx="6" fill="#ffffff"/>
+<text x="226.7" y="582.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">declined</text>
+<polyline points="86.8,528 86.8,612" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="86.8,622 80.3,607.4 93.3,607.4" fill="#646e7d"/>
+<text x="78.8" y="603" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">lost</text>
+<polyline points="132.5,640 354.6,640 354.6,538" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="354.6,528 361.1,542.6 348.1,542.6" fill="#646e7d"/>
+<text x="364.6" y="631" font-size="14" fill="#4b5563" xml:space="preserve">pay the lost fee</text>
+<polyline points="574.2,528 574.2,578 381.2,578 381.2,538" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="381.2,528 387.8,542.6 374.7,542.6" fill="#646e7d"/>
+<rect x="457.3" y="567.5" width="72.8" height="21" rx="6" fill="#ffffff"/>
+<text x="493.7" y="582.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">overstay</text>
+<polyline points="143.6,492 143.6,462 786.2,462 786.2,482" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="786.2,492 779.7,477.4 792.7,477.4" fill="#646e7d"/>
+<text x="778.2" y="447" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">nothing due (grace)</text>
+<text x="60" y="698" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Two gates exit one ticket at the same moment:</text>
+<text x="60" y="720" font-size="15" fill="#4b5563" xml:space="preserve">without the state machine: X1 200 EXITED charged 700, X2 200 EXITED charged 700; 2 charges, 2</text>
+<text x="60" y="742" font-size="15" fill="#4b5563" xml:space="preserve">barriers opened.</text>
+<text x="60" y="764" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">with it: X1 200 EXITED charged 700; X2 409 PAYMENT_IN_PROGRESS, then 409</text>
+<text x="60" y="786" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">ALREADY_EXITED; 1 charge, 1 barrier.</text>
+<text x="60" y="808" font-size="15" fill="#4b5563" xml:space="preserve">Each transition is one compare-and-set on the ticket. A payment left in PAYING by a request that gave</text>
+<text x="60" y="830" font-size="15" fill="#4b5563" xml:space="preserve">up is taken over with the SAME provider key, so a charge that timed out is found, not repeated. The</text>
+<text x="60" y="852" font-size="15" fill="#4b5563" xml:space="preserve">price is read after taking the PAYING slot, never before.</text>
+<rect x="900" y="422" width="870" height="460" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="918" y="450" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Pricing: a pipeline of rules on one quote</text>
+<text x="925" y="488" font-size="15" fill="#1f2937" xml:space="preserve">8 minutes</text>
+<rect x="1240" y="475" width="330" height="18" rx="5" fill="#f1f5f9"/>
+<text x="1585" y="488" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">0.00</text>
+<text x="925" y="524" font-size="15" fill="#1f2937" xml:space="preserve">2 h 30</text>
+<rect x="1240" y="511" width="330" height="18" rx="5" fill="#f1f5f9"/>
+<rect x="1240" y="511" width="79.5" height="18" rx="5" fill="#d97706"/>
+<text x="1585" y="524" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">10.00</text>
+<text x="925" y="560" font-size="15" fill="#1f2937" xml:space="preserve">2 h 30, entered when 90% full</text>
+<rect x="1240" y="547" width="330" height="18" rx="5" fill="#f1f5f9"/>
+<rect x="1240" y="547" width="103.4" height="18" rx="5" fill="#d97706"/>
+<text x="1585" y="560" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">13.00</text>
+<text x="925" y="596" font-size="15" fill="#1f2937" xml:space="preserve">30 h</text>
+<rect x="1240" y="583" width="330" height="18" rx="5" fill="#f1f5f9"/>
+<rect x="1240" y="583" width="330" height="18" rx="5" fill="#d97706"/>
+<text x="1585" y="596" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">41.50</text>
+<text x="925" y="632" font-size="15" fill="#1f2937" xml:space="preserve">19:00 to 07:30</text>
+<rect x="1240" y="619" width="330" height="18" rx="5" fill="#f1f5f9"/>
+<rect x="1240" y="619" width="71.6" height="18" rx="5" fill="#d97706"/>
+<text x="1585" y="632" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">9.00</text>
+<text x="925" y="668" font-size="15" fill="#1f2937" xml:space="preserve">19:00 to 09:15</text>
+<rect x="1240" y="655" width="330" height="18" rx="5" fill="#f1f5f9"/>
+<rect x="1240" y="655" width="190.8" height="18" rx="5" fill="#d97706"/>
+<text x="1585" y="668" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">24.00</text>
+<text x="925" y="704" font-size="15" fill="#1f2937" xml:space="preserve">lost ticket after 1 h</text>
+<rect x="1240" y="691" width="330" height="18" rx="5" fill="#f1f5f9"/>
+<rect x="1240" y="691" width="238.6" height="18" rx="5" fill="#d97706"/>
+<text x="1585" y="704" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">30.00</text>
+<text x="925" y="740" font-size="15" fill="#1f2937" xml:space="preserve">EV, 3 h, 22 kWh</text>
+<rect x="1240" y="727" width="330" height="18" rx="5" fill="#f1f5f9"/>
+<rect x="1240" y="727" width="140.7" height="18" rx="5" fill="#d97706"/>
+<text x="1585" y="740" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">17.70</text>
+<text x="925" y="776" font-size="15" fill="#1f2937" xml:space="preserve">reserved, 2 h</text>
+<rect x="1240" y="763" width="330" height="18" rx="5" fill="#f1f5f9"/>
+<rect x="1240" y="763" width="71.6" height="18" rx="5" fill="#d97706"/>
+<text x="1585" y="776" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">9.00</text>
+<text x="925" y="819" font-size="14" fill="#4b5563" xml:space="preserve">Surge is read at entry and stored on the ticket; the night flat replaces</text>
+<text x="925" y="841" font-size="14" fill="#4b5563" xml:space="preserve">the capped day price when the stay fits the night window.</text>
+<rect x="30" y="912" width="1740" height="390" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="48" y="940" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. Booking burst: 300 bookings into 360 bays at a given rate</text>
+<text x="55" y="982" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">allocator / strategy</text>
+<text x="430" y="982" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">50 bookings/s: p99 ms, conflicts or double</text>
+<text x="830" y="982" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">400 bookings/s: p99 ms, conflicts or double</text>
+<text x="1230" y="982" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">2,000 bookings/s: p99 ms, conflicts or double</text>
+<text x="55" y="1021" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">naive / nearest</text>
+<rect x="430" y="1006" width="160" height="20" rx="5" fill="#f1f5f9"/>
+<rect x="430" y="1006" width="4" height="20" rx="5" fill="#dc2626"/>
+<text x="600" y="1018" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4.3</text>
+<text x="670" y="1018" font-size="15" fill="#dc2626" xml:space="preserve">12 double</text>
+<rect x="830" y="1006" width="160" height="20" rx="5" fill="#f1f5f9"/>
+<rect x="830" y="1006" width="4" height="20" rx="5" fill="#dc2626"/>
+<text x="1000" y="1018" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4.1</text>
+<text x="1070" y="1018" font-size="15" fill="#dc2626" xml:space="preserve">93 double</text>
+<rect x="1230" y="1006" width="160" height="20" rx="5" fill="#f1f5f9"/>
+<rect x="1230" y="1006" width="4" height="20" rx="5" fill="#dc2626"/>
+<text x="1400" y="1018" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4.1</text>
+<text x="1470" y="1018" font-size="15" fill="#dc2626" xml:space="preserve">203 double</text>
+<text x="55" y="1065" font-size="16" fill="#2563eb" font-weight="bold" xml:space="preserve">floor-lock / nearest</text>
+<rect x="430" y="1050" width="160" height="20" rx="5" fill="#f1f5f9"/>
+<rect x="430" y="1050" width="4.3" height="20" rx="5" fill="#2563eb"/>
+<text x="600" y="1062" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">11.2</text>
+<text x="670" y="1062" font-size="15" fill="#4b5563" xml:space="preserve">wait 2.2</text>
+<rect x="830" y="1050" width="160" height="20" rx="5" fill="#f1f5f9"/>
+<rect x="830" y="1050" width="9.2" height="20" rx="5" fill="#2563eb"/>
+<text x="1000" y="1062" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">24.1</text>
+<text x="1070" y="1062" font-size="15" fill="#4b5563" xml:space="preserve">wait 19.2</text>
+<rect x="1230" y="1050" width="160" height="20" rx="5" fill="#f1f5f9"/>
+<rect x="1230" y="1050" width="160" height="20" rx="5" fill="#2563eb"/>
+<text x="1400" y="1062" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">421.0</text>
+<text x="1470" y="1062" font-size="15" fill="#4b5563" xml:space="preserve">wait 213.1</text>
+<text x="55" y="1109" font-size="16" fill="#2563eb" font-weight="bold" xml:space="preserve">floor-lock / spread</text>
+<rect x="430" y="1094" width="160" height="20" rx="5" fill="#f1f5f9"/>
+<rect x="430" y="1094" width="4.2" height="20" rx="5" fill="#2563eb"/>
+<text x="600" y="1106" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">11.0</text>
+<text x="670" y="1106" font-size="15" fill="#4b5563" xml:space="preserve">wait 1.5</text>
+<rect x="830" y="1094" width="160" height="20" rx="5" fill="#f1f5f9"/>
+<rect x="830" y="1094" width="9.2" height="20" rx="5" fill="#2563eb"/>
+<text x="1000" y="1106" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">24.1</text>
+<text x="1070" y="1106" font-size="15" fill="#4b5563" xml:space="preserve">wait 11.3</text>
+<rect x="1230" y="1094" width="160" height="20" rx="5" fill="#f1f5f9"/>
+<rect x="1230" y="1094" width="32.6" height="20" rx="5" fill="#2563eb"/>
+<text x="1400" y="1106" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">85.9</text>
+<text x="1470" y="1106" font-size="15" fill="#4b5563" xml:space="preserve">wait 70.5</text>
+<text x="55" y="1153" font-size="16" fill="#059669" font-weight="bold" xml:space="preserve">cas / nearest</text>
+<rect x="430" y="1138" width="160" height="20" rx="5" fill="#f1f5f9"/>
+<rect x="430" y="1138" width="4" height="20" rx="5" fill="#059669"/>
+<text x="600" y="1150" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4.3</text>
+<text x="670" y="1150" font-size="15" fill="#4b5563" xml:space="preserve">0.04 CAS/bk</text>
+<rect x="830" y="1138" width="160" height="20" rx="5" fill="#f1f5f9"/>
+<rect x="830" y="1138" width="4" height="20" rx="5" fill="#059669"/>
+<text x="1000" y="1150" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4.1</text>
+<text x="1070" y="1150" font-size="15" fill="#4b5563" xml:space="preserve">0.45 CAS/bk</text>
+<rect x="1230" y="1138" width="160" height="20" rx="5" fill="#f1f5f9"/>
+<rect x="1230" y="1138" width="4" height="20" rx="5" fill="#059669"/>
+<text x="1400" y="1150" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">10.0</text>
+<text x="1470" y="1150" font-size="15" fill="#4b5563" xml:space="preserve">2.78 CAS/bk</text>
+<text x="55" y="1197" font-size="16" fill="#059669" font-weight="bold" xml:space="preserve">cas / spread</text>
+<rect x="430" y="1182" width="160" height="20" rx="5" fill="#f1f5f9"/>
+<rect x="430" y="1182" width="4" height="20" rx="5" fill="#059669"/>
+<text x="600" y="1194" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4.3</text>
+<text x="670" y="1194" font-size="15" fill="#4b5563" xml:space="preserve">0.0 CAS/bk</text>
+<rect x="830" y="1182" width="160" height="20" rx="5" fill="#f1f5f9"/>
+<rect x="830" y="1182" width="4" height="20" rx="5" fill="#059669"/>
+<text x="1000" y="1194" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4.1</text>
+<text x="1070" y="1194" font-size="15" fill="#4b5563" xml:space="preserve">0.01 CAS/bk</text>
+<rect x="1230" y="1182" width="160" height="20" rx="5" fill="#f1f5f9"/>
+<rect x="1230" y="1182" width="4" height="20" rx="5" fill="#059669"/>
+<text x="1400" y="1194" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4.3</text>
+<text x="1470" y="1194" font-size="15" fill="#4b5563" xml:space="preserve">0.19 CAS/bk</text>
+<text x="55" y="1248" font-size="15" fill="#4b5563" xml:space="preserve">Check-then-set never waits and never fails, so it double-assigns more as the rate grows. One lock per floor is correct but every gate queues behind the nearest floor; nearest-first CAS fights over the same few bays;</text>
+<text x="55" y="1270" font-size="15" fill="#4b5563" xml:space="preserve">spreading candidates over floors keeps CAS conflicts low and p99 flat.</text>
+<text x="55" y="1343" font-size="16" fill="#1f2937" xml:space="preserve">Why compare-and-set and not a lock: a gate claims one bay, so the unit of conflict is one slot. CAS turns a lost race into a retry on the next candidate; a lock turns it into a queue. The ticket uses the same idea:</text>
+<text x="55" y="1367" font-size="16" fill="#1f2937" xml:space="preserve">the state is the lock.</text>
+<rect x="20" y="1436" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1466" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1449" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="182.5" y="1466" font-size="18" fill="#4b5563" xml:space="preserve">bug, money</text>
+<rect x="319.8" y="1449" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="361.8" y="1466" font-size="18" fill="#4b5563" xml:space="preserve">fixed, paid</text>
+<rect x="486.1" y="1449" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="528.1" y="1466" font-size="18" fill="#4b5563" xml:space="preserve">lock</text>
+<rect x="594.4" y="1449" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="636.4" y="1466" font-size="18" fill="#4b5563" xml:space="preserve">spots</text>
+<rect x="714.7" y="1449" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="756.7" y="1466" font-size="18" fill="#4b5563" xml:space="preserve">tickets, pricing</text>
+<rect x="918.9" y="1449" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="960.9" y="1466" font-size="18" fill="#4b5563" xml:space="preserve">lost</text>
+<polyline points="1023.4,1460 1059.4,1460" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1069.4,1460 1054.8,1466.5 1054.8,1453.5" fill="#646e7d"/>
+<text x="1081.4" y="1466" font-size="18" fill="#4b5563" xml:space="preserve">transition</text>
+<polyline points="1197.1,1460 1233.1,1460" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1243.1,1460 1228.5,1466.5 1228.5,1453.5" fill="#646e7d"/>
+<text x="1255.1" y="1466" font-size="18" fill="#4b5563" xml:space="preserve">no payment</text>
+</svg>

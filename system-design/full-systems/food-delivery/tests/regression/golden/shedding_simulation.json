@@ -1,0 +1,95 @@
+{
+  "results": [
+    {
+      "name": "normal dinner load (0.9x), shedding on",
+      "offered_per_s": 2800,
+      "goodput_per_s": 2790.6,
+      "wasted_work_pct": 0,
+      "max_queue": 37,
+      "classes": [
+        {
+          "class": "critical",
+          "offered": 21043,
+          "answered_in_time_pct": 99.9,
+          "shed_pct": 0,
+          "p99_ms_of_answered_in_time": 22.3
+        },
+        {
+          "class": "normal",
+          "offered": 50154,
+          "answered_in_time_pct": 100,
+          "shed_pct": 0,
+          "p99_ms_of_answered_in_time": 14.8
+        },
+        {
+          "class": "optional",
+          "offered": 12570,
+          "answered_in_time_pct": 99.8,
+          "shed_pct": 0.1,
+          "p99_ms_of_answered_in_time": 40.7
+        }
+      ]
+    },
+    {
+      "name": "spike 2x, no shedding",
+      "offered_per_s": 6200,
+      "goodput_per_s": 416.4,
+      "wasted_work_pct": 86.4,
+      "max_queue": 92463,
+      "classes": [
+        {
+          "class": "critical",
+          "offered": 46224,
+          "answered_in_time_pct": 6.7,
+          "shed_pct": 0,
+          "p99_ms_of_answered_in_time": 1987.2
+        },
+        {
+          "class": "normal",
+          "offered": 111292,
+          "answered_in_time_pct": 6.7,
+          "shed_pct": 0,
+          "p99_ms_of_answered_in_time": 1985.4
+        },
+        {
+          "class": "optional",
+          "offered": 27726,
+          "answered_in_time_pct": 6.8,
+          "shed_pct": 0,
+          "p99_ms_of_answered_in_time": 1981.2
+        }
+      ]
+    },
+    {
+      "name": "spike 2x, priority shedding",
+      "offered_per_s": 6200,
+      "goodput_per_s": 3791.2,
+      "wasted_work_pct": 0,
+      "max_queue": 86,
+      "classes": [
+        {
+          "class": "critical",
+          "offered": 46195,
+          "answered_in_time_pct": 99.9,
+          "shed_pct": 0,
+          "p99_ms_of_answered_in_time": 39.7
+        },
+        {
+          "class": "normal",
+          "offered": 111659,
+          "answered_in_time_pct": 60.5,
+          "shed_pct": 39.4,
+          "p99_ms_of_answered_in_time": 30.9
+        },
+        {
+          "class": "optional",
+          "offered": 28115,
+          "answered_in_time_pct": 0.1,
+          "shed_pct": 99.9,
+          "p99_ms_of_answered_in_time": 45.3
+        }
+      ]
+    }
+  ],
+  "workload": "one node, 32 workers, limit 128 in flight; 30 s at 0.9x and 2x capacity; critical = place order, payment callbacks, rider updates; normal = search, menu, tracking; optional = recommendations; a request older than 1 s is useless to its client"
+}

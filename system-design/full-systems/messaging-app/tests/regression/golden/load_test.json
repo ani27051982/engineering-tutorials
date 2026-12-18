@@ -1,0 +1,1041 @@
+{
+  "workload": {
+    "users": 1500,
+    "devices": 2079,
+    "devicesPerUser": 1.39,
+    "groups": 150,
+    "hotGroup": 1024,
+    "groupShare": 0.55,
+    "baselinePerSec": 10,
+    "spikePerSec": 80,
+    "spikeAtSec": 30,
+    "holdSec": 60,
+    "decaySec": 90,
+    "durationSec": 240,
+    "endSec": 600,
+    "onlineAtStart": 0.65,
+    "gateways": 8,
+    "acceptPerSec": 3,
+    "sequencerShards": 8,
+    "inboxShards": 8,
+    "oneWayMedianMs": 40,
+    "uplinkBytesPerSec": 250000,
+    "sendResponseLoss": 0.005,
+    "ackLoss": 0.01,
+    "crash": {
+      "gateway": "gw-0",
+      "atSec": 45
+    },
+    "seed": 2027
+  },
+  "results": [
+    {
+      "config": "sender keys, healthy",
+      "messages": 10166,
+      "groupShare": 0.55,
+      "peakPerSec": 80,
+      "deliveries": 209430,
+      "expected": 209430,
+      "missing": 0,
+      "outOfOrder": 0,
+      "duplicatesDropped": 2101,
+      "sendRetries": 54,
+      "dedupedSends": 54,
+      "lostAcks": 4194,
+      "entriesWritten": 419656,
+      "receiptShare": 0.5,
+      "uploadMB": 11.37,
+      "encryptionsPerMessage": 1.9,
+      "p50Ms": 117,
+      "p95Ms": 77895,
+      "p99Ms": 337754,
+      "onlineP50Ms": 112,
+      "onlineP95Ms": 350,
+      "onlineP99Ms": 414,
+      "lateP50Ms": 160845,
+      "crashDelayed": 0,
+      "crashDelayedP50Ms": 0,
+      "crashDelayedP99Ms": 0,
+      "lateShare": 0.07,
+      "maxInboxEntries": 15373,
+      "maxHeldBehindGap": 2,
+      "wakes": 671,
+      "wakesCoalesced": 20927,
+      "dropped": 0,
+      "handshakesRejected": 1057,
+      "reconnectP50Sec": null,
+      "reconnectP99Sec": null,
+      "sequencerMaxOverMean": 1.74,
+      "notConnectedAtEnd": 0,
+      "leftInInbox": 0,
+      "timeline": [
+        {
+          "t": 10,
+          "connected": 1512,
+          "inbox": 537,
+          "accepted": 84,
+          "rejected": 330
+        },
+        {
+          "t": 20,
+          "connected": 1606,
+          "inbox": 796,
+          "accepted": 184,
+          "rejected": 660
+        },
+        {
+          "t": 30,
+          "connected": 1731,
+          "inbox": 716,
+          "accepted": 266,
+          "rejected": 671
+        },
+        {
+          "t": 40,
+          "connected": 1830,
+          "inbox": 2527,
+          "accepted": 1022,
+          "rejected": 1046
+        },
+        {
+          "t": 50,
+          "connected": 1897,
+          "inbox": 4094,
+          "accepted": 1826,
+          "rejected": 1057
+        },
+        {
+          "t": 60,
+          "connected": 1924,
+          "inbox": 5492,
+          "accepted": 2645,
+          "rejected": 1057
+        },
+        {
+          "t": 70,
+          "connected": 1932,
+          "inbox": 7082,
+          "accepted": 3455,
+          "rejected": 1057
+        },
+        {
+          "t": 80,
+          "connected": 1937,
+          "inbox": 9199,
+          "accepted": 4250,
+          "rejected": 1057
+        },
+        {
+          "t": 90,
+          "connected": 1943,
+          "inbox": 10379,
+          "accepted": 5015,
+          "rejected": 1057
+        },
+        {
+          "t": 100,
+          "connected": 1949,
+          "inbox": 11493,
+          "accepted": 5811,
+          "rejected": 1057
+        },
+        {
+          "t": 110,
+          "connected": 1954,
+          "inbox": 12797,
+          "accepted": 6569,
+          "rejected": 1057
+        },
+        {
+          "t": 120,
+          "connected": 1958,
+          "inbox": 13576,
+          "accepted": 7197,
+          "rejected": 1057
+        },
+        {
+          "t": 130,
+          "connected": 1961,
+          "inbox": 14196,
+          "accepted": 7758,
+          "rejected": 1057
+        },
+        {
+          "t": 140,
+          "connected": 1965,
+          "inbox": 14404,
+          "accepted": 8218,
+          "rejected": 1057
+        },
+        {
+          "t": 150,
+          "connected": 1970,
+          "inbox": 14448,
+          "accepted": 8643,
+          "rejected": 1057
+        },
+        {
+          "t": 160,
+          "connected": 1973,
+          "inbox": 14578,
+          "accepted": 9000,
+          "rejected": 1057
+        },
+        {
+          "t": 170,
+          "connected": 1979,
+          "inbox": 14287,
+          "accepted": 9298,
+          "rejected": 1057
+        },
+        {
+          "t": 180,
+          "connected": 1980,
+          "inbox": 14180,
+          "accepted": 9552,
+          "rejected": 1057
+        },
+        {
+          "t": 190,
+          "connected": 1983,
+          "inbox": 14007,
+          "accepted": 9646,
+          "rejected": 1057
+        },
+        {
+          "t": 200,
+          "connected": 1988,
+          "inbox": 13347,
+          "accepted": 9746,
+          "rejected": 1057
+        },
+        {
+          "t": 210,
+          "connected": 1990,
+          "inbox": 13500,
+          "accepted": 9830,
+          "rejected": 1057
+        },
+        {
+          "t": 220,
+          "connected": 1993,
+          "inbox": 13160,
+          "accepted": 9938,
+          "rejected": 1057
+        },
+        {
+          "t": 230,
+          "connected": 1996,
+          "inbox": 12915,
+          "accepted": 10055,
+          "rejected": 1057
+        },
+        {
+          "t": 240,
+          "connected": 1999,
+          "inbox": 11834,
+          "accepted": 10165,
+          "rejected": 1057
+        },
+        {
+          "t": 250,
+          "connected": 2002,
+          "inbox": 11407,
+          "accepted": 10166,
+          "rejected": 1057
+        },
+        {
+          "t": 260,
+          "connected": 2007,
+          "inbox": 10110,
+          "accepted": 10166,
+          "rejected": 1057
+        },
+        {
+          "t": 270,
+          "connected": 2009,
+          "inbox": 9864,
+          "accepted": 10166,
+          "rejected": 1057
+        },
+        {
+          "t": 280,
+          "connected": 2011,
+          "inbox": 9460,
+          "accepted": 10166,
+          "rejected": 1057
+        },
+        {
+          "t": 290,
+          "connected": 2015,
+          "inbox": 9025,
+          "accepted": 10166,
+          "rejected": 1057
+        },
+        {
+          "t": 300,
+          "connected": 2022,
+          "inbox": 7726,
+          "accepted": 10166,
+          "rejected": 1057
+        }
+      ]
+    },
+    {
+      "config": "pairwise group fan-out",
+      "messages": 10183,
+      "groupShare": 0.55,
+      "peakPerSec": 80,
+      "deliveries": 210237,
+      "expected": 210237,
+      "missing": 0,
+      "outOfOrder": 0,
+      "duplicatesDropped": 2149,
+      "sendRetries": 46,
+      "dedupedSends": 46,
+      "lostAcks": 4227,
+      "entriesWritten": 421606,
+      "receiptShare": 0.5,
+      "uploadMB": 33.64,
+      "encryptionsPerMessage": 20.6,
+      "p50Ms": 173,
+      "p95Ms": 78003,
+      "p99Ms": 338334,
+      "onlineP50Ms": 166,
+      "onlineP95Ms": 1099,
+      "onlineP99Ms": 1184,
+      "lateP50Ms": 162824,
+      "crashDelayed": 0,
+      "crashDelayedP50Ms": 0,
+      "crashDelayedP99Ms": 0,
+      "lateShare": 0.07,
+      "maxInboxEntries": 15613,
+      "maxHeldBehindGap": 3,
+      "wakes": 672,
+      "wakesCoalesced": 21029,
+      "dropped": 0,
+      "handshakesRejected": 890,
+      "reconnectP50Sec": null,
+      "reconnectP99Sec": null,
+      "sequencerMaxOverMean": 1.73,
+      "notConnectedAtEnd": 0,
+      "leftInInbox": 0,
+      "timeline": [
+        {
+          "t": 10,
+          "connected": 1514,
+          "inbox": 543,
+          "accepted": 87,
+          "rejected": 313
+        },
+        {
+          "t": 20,
+          "connected": 1640,
+          "inbox": 709,
+          "accepted": 185,
+          "rejected": 614
+        },
+        {
+          "t": 30,
+          "connected": 1734,
+          "inbox": 747,
+          "accepted": 269,
+          "rejected": 626
+        },
+        {
+          "t": 40,
+          "connected": 1858,
+          "inbox": 2721,
+          "accepted": 1031,
+          "rejected": 888
+        },
+        {
+          "t": 50,
+          "connected": 1912,
+          "inbox": 4147,
+          "accepted": 1832,
+          "rejected": 890
+        },
+        {
+          "t": 60,
+          "connected": 1926,
+          "inbox": 5687,
+          "accepted": 2651,
+          "rejected": 890
+        },
+        {
+          "t": 70,
+          "connected": 1933,
+          "inbox": 7347,
+          "accepted": 3465,
+          "rejected": 890
+        },
+        {
+          "t": 80,
+          "connected": 1938,
+          "inbox": 8738,
+          "accepted": 4250,
+          "rejected": 890
+        },
+        {
+          "t": 90,
+          "connected": 1944,
+          "inbox": 10680,
+          "accepted": 5028,
+          "rejected": 890
+        },
+        {
+          "t": 100,
+          "connected": 1950,
+          "inbox": 11835,
+          "accepted": 5828,
+          "rejected": 890
+        },
+        {
+          "t": 110,
+          "connected": 1953,
+          "inbox": 12609,
+          "accepted": 6579,
+          "rejected": 890
+        },
+        {
+          "t": 120,
+          "connected": 1957,
+          "inbox": 13626,
+          "accepted": 7209,
+          "rejected": 890
+        },
+        {
+          "t": 130,
+          "connected": 1961,
+          "inbox": 14277,
+          "accepted": 7769,
+          "rejected": 890
+        },
+        {
+          "t": 140,
+          "connected": 1965,
+          "inbox": 14471,
+          "accepted": 8237,
+          "rejected": 890
+        },
+        {
+          "t": 150,
+          "connected": 1970,
+          "inbox": 14761,
+          "accepted": 8670,
+          "rejected": 890
+        },
+        {
+          "t": 160,
+          "connected": 1973,
+          "inbox": 14774,
+          "accepted": 9017,
+          "rejected": 890
+        },
+        {
+          "t": 170,
+          "connected": 1979,
+          "inbox": 14134,
+          "accepted": 9328,
+          "rejected": 890
+        },
+        {
+          "t": 180,
+          "connected": 1980,
+          "inbox": 14408,
+          "accepted": 9564,
+          "rejected": 890
+        },
+        {
+          "t": 190,
+          "connected": 1983,
+          "inbox": 13967,
+          "accepted": 9662,
+          "rejected": 890
+        },
+        {
+          "t": 200,
+          "connected": 1988,
+          "inbox": 13487,
+          "accepted": 9760,
+          "rejected": 890
+        },
+        {
+          "t": 210,
+          "connected": 1990,
+          "inbox": 13734,
+          "accepted": 9855,
+          "rejected": 890
+        },
+        {
+          "t": 220,
+          "connected": 1993,
+          "inbox": 13439,
+          "accepted": 9956,
+          "rejected": 890
+        },
+        {
+          "t": 230,
+          "connected": 1996,
+          "inbox": 13231,
+          "accepted": 10075,
+          "rejected": 890
+        },
+        {
+          "t": 240,
+          "connected": 1999,
+          "inbox": 11995,
+          "accepted": 10181,
+          "rejected": 890
+        },
+        {
+          "t": 250,
+          "connected": 2002,
+          "inbox": 11591,
+          "accepted": 10183,
+          "rejected": 890
+        },
+        {
+          "t": 260,
+          "connected": 2007,
+          "inbox": 10292,
+          "accepted": 10183,
+          "rejected": 890
+        },
+        {
+          "t": 270,
+          "connected": 2009,
+          "inbox": 10049,
+          "accepted": 10183,
+          "rejected": 890
+        },
+        {
+          "t": 280,
+          "connected": 2011,
+          "inbox": 9642,
+          "accepted": 10183,
+          "rejected": 890
+        },
+        {
+          "t": 290,
+          "connected": 2015,
+          "inbox": 9209,
+          "accepted": 10183,
+          "rejected": 890
+        },
+        {
+          "t": 300,
+          "connected": 2022,
+          "inbox": 7894,
+          "accepted": 10183,
+          "rejected": 890
+        }
+      ]
+    },
+    {
+      "config": "gateway crash, fixed 1 s reconnect",
+      "messages": 10252,
+      "groupShare": 0.55,
+      "peakPerSec": 80,
+      "deliveries": 206209,
+      "expected": 206209,
+      "missing": 0,
+      "outOfOrder": 0,
+      "duplicatesDropped": 2033,
+      "sendRetries": 62,
+      "dedupedSends": 62,
+      "lostAcks": 4146,
+      "entriesWritten": 413308,
+      "receiptShare": 0.5,
+      "uploadMB": 11.65,
+      "encryptionsPerMessage": 2.1,
+      "p50Ms": 120,
+      "p95Ms": 87107,
+      "p99Ms": 338652,
+      "onlineP50Ms": 112,
+      "onlineP95Ms": 358,
+      "onlineP99Ms": 1604,
+      "lateP50Ms": 63592,
+      "crashDelayed": 10419,
+      "crashDelayedP50Ms": 32324,
+      "crashDelayedP99Ms": 85742,
+      "lateShare": 0.127,
+      "maxInboxEntries": 24972,
+      "maxHeldBehindGap": 4,
+      "wakes": 887,
+      "wakesCoalesced": 39646,
+      "dropped": 224,
+      "handshakesRejected": 16604,
+      "reconnectP50Sec": 54,
+      "reconnectP99Sec": 92,
+      "sequencerMaxOverMean": 1.79,
+      "notConnectedAtEnd": 0,
+      "leftInInbox": 0,
+      "timeline": [
+        {
+          "t": 10,
+          "connected": 1543,
+          "inbox": 472,
+          "accepted": 82,
+          "rejected": 218
+        },
+        {
+          "t": 20,
+          "connected": 1642,
+          "inbox": 716,
+          "accepted": 183,
+          "rejected": 785
+        },
+        {
+          "t": 30,
+          "connected": 1745,
+          "inbox": 754,
+          "accepted": 277,
+          "rejected": 1060
+        },
+        {
+          "t": 40,
+          "connected": 1840,
+          "inbox": 2783,
+          "accepted": 1039,
+          "rejected": 1540
+        },
+        {
+          "t": 50,
+          "connected": 1669,
+          "inbox": 5691,
+          "accepted": 1856,
+          "rejected": 2822
+        },
+        {
+          "t": 60,
+          "connected": 1693,
+          "inbox": 10112,
+          "accepted": 2656,
+          "rejected": 5204
+        },
+        {
+          "t": 70,
+          "connected": 1719,
+          "inbox": 15077,
+          "accepted": 3484,
+          "rejected": 7447
+        },
+        {
+          "t": 80,
+          "connected": 1745,
+          "inbox": 19112,
+          "accepted": 4292,
+          "rejected": 9514
+        },
+        {
+          "t": 90,
+          "connected": 1770,
+          "inbox": 21227,
+          "accepted": 5104,
+          "rejected": 11385
+        },
+        {
+          "t": 100,
+          "connected": 1799,
+          "inbox": 22423,
+          "accepted": 5918,
+          "rejected": 13025
+        },
+        {
+          "t": 110,
+          "connected": 1828,
+          "inbox": 22883,
+          "accepted": 6682,
+          "rejected": 14421
+        },
+        {
+          "t": 120,
+          "connected": 1862,
+          "inbox": 24972,
+          "accepted": 7299,
+          "rejected": 15525
+        },
+        {
+          "t": 130,
+          "connected": 1902,
+          "inbox": 20212,
+          "accepted": 7833,
+          "rejected": 16342
+        },
+        {
+          "t": 140,
+          "connected": 1966,
+          "inbox": 14077,
+          "accepted": 8294,
+          "rejected": 16604
+        },
+        {
+          "t": 150,
+          "connected": 1970,
+          "inbox": 13957,
+          "accepted": 8719,
+          "rejected": 16604
+        },
+        {
+          "t": 160,
+          "connected": 1973,
+          "inbox": 14100,
+          "accepted": 9082,
+          "rejected": 16604
+        },
+        {
+          "t": 170,
+          "connected": 1979,
+          "inbox": 13714,
+          "accepted": 9399,
+          "rejected": 16604
+        },
+        {
+          "t": 180,
+          "connected": 1980,
+          "inbox": 13721,
+          "accepted": 9627,
+          "rejected": 16604
+        },
+        {
+          "t": 190,
+          "connected": 1983,
+          "inbox": 13354,
+          "accepted": 9723,
+          "rejected": 16604
+        },
+        {
+          "t": 200,
+          "connected": 1988,
+          "inbox": 13015,
+          "accepted": 9807,
+          "rejected": 16604
+        },
+        {
+          "t": 210,
+          "connected": 1990,
+          "inbox": 13085,
+          "accepted": 9912,
+          "rejected": 16604
+        },
+        {
+          "t": 220,
+          "connected": 1993,
+          "inbox": 12968,
+          "accepted": 10037,
+          "rejected": 16604
+        },
+        {
+          "t": 230,
+          "connected": 1996,
+          "inbox": 12595,
+          "accepted": 10154,
+          "rejected": 16604
+        },
+        {
+          "t": 240,
+          "connected": 1999,
+          "inbox": 11974,
+          "accepted": 10252,
+          "rejected": 16604
+        },
+        {
+          "t": 250,
+          "connected": 2002,
+          "inbox": 11558,
+          "accepted": 10252,
+          "rejected": 16604
+        },
+        {
+          "t": 260,
+          "connected": 2007,
+          "inbox": 10458,
+          "accepted": 10252,
+          "rejected": 16604
+        },
+        {
+          "t": 270,
+          "connected": 2009,
+          "inbox": 10218,
+          "accepted": 10252,
+          "rejected": 16604
+        },
+        {
+          "t": 280,
+          "connected": 2011,
+          "inbox": 9770,
+          "accepted": 10252,
+          "rejected": 16604
+        },
+        {
+          "t": 290,
+          "connected": 2015,
+          "inbox": 9291,
+          "accepted": 10252,
+          "rejected": 16604
+        },
+        {
+          "t": 300,
+          "connected": 2022,
+          "inbox": 8054,
+          "accepted": 10252,
+          "rejected": 16604
+        }
+      ]
+    },
+    {
+      "config": "gateway crash, full-jitter reconnect",
+      "messages": 10247,
+      "groupShare": 0.55,
+      "peakPerSec": 80,
+      "deliveries": 210252,
+      "expected": 210252,
+      "missing": 0,
+      "outOfOrder": 0,
+      "duplicatesDropped": 2236,
+      "sendRetries": 49,
+      "dedupedSends": 49,
+      "lostAcks": 4168,
+      "entriesWritten": 424003,
+      "receiptShare": 0.5,
+      "uploadMB": 11.77,
+      "encryptionsPerMessage": 2.1,
+      "p50Ms": 119,
+      "p95Ms": 77506,
+      "p99Ms": 338102,
+      "onlineP50Ms": 113,
+      "onlineP95Ms": 361,
+      "onlineP99Ms": 1573,
+      "lateP50Ms": 109319,
+      "crashDelayed": 3486,
+      "crashDelayedP50Ms": 10305,
+      "crashDelayedP99Ms": 37837,
+      "lateShare": 0.089,
+      "maxInboxEntries": 14962,
+      "maxHeldBehindGap": 3,
+      "wakes": 892,
+      "wakesCoalesced": 26548,
+      "dropped": 240,
+      "handshakesRejected": 2079,
+      "reconnectP50Sec": 17.8,
+      "reconnectP99Sec": 43.4,
+      "sequencerMaxOverMean": 1.74,
+      "notConnectedAtEnd": 0,
+      "leftInInbox": 0,
+      "timeline": [
+        {
+          "t": 10,
+          "connected": 1512,
+          "inbox": 537,
+          "accepted": 84,
+          "rejected": 330
+        },
+        {
+          "t": 20,
+          "connected": 1606,
+          "inbox": 796,
+          "accepted": 184,
+          "rejected": 660
+        },
+        {
+          "t": 30,
+          "connected": 1731,
+          "inbox": 716,
+          "accepted": 266,
+          "rejected": 671
+        },
+        {
+          "t": 40,
+          "connected": 1830,
+          "inbox": 2527,
+          "accepted": 1022,
+          "rejected": 1046
+        },
+        {
+          "t": 50,
+          "connected": 1663,
+          "inbox": 5637,
+          "accepted": 1837,
+          "rejected": 1784
+        },
+        {
+          "t": 60,
+          "connected": 1744,
+          "inbox": 7874,
+          "accepted": 2651,
+          "rejected": 2070
+        },
+        {
+          "t": 70,
+          "connected": 1856,
+          "inbox": 9587,
+          "accepted": 3493,
+          "rejected": 2079
+        },
+        {
+          "t": 80,
+          "connected": 1911,
+          "inbox": 10744,
+          "accepted": 4293,
+          "rejected": 2079
+        },
+        {
+          "t": 90,
+          "connected": 1946,
+          "inbox": 10533,
+          "accepted": 5095,
+          "rejected": 2079
+        },
+        {
+          "t": 100,
+          "connected": 1951,
+          "inbox": 11314,
+          "accepted": 5894,
+          "rejected": 2079
+        },
+        {
+          "t": 110,
+          "connected": 1954,
+          "inbox": 12230,
+          "accepted": 6658,
+          "rejected": 2079
+        },
+        {
+          "t": 120,
+          "connected": 1958,
+          "inbox": 13260,
+          "accepted": 7281,
+          "rejected": 2079
+        },
+        {
+          "t": 130,
+          "connected": 1961,
+          "inbox": 13869,
+          "accepted": 7827,
+          "rejected": 2079
+        },
+        {
+          "t": 140,
+          "connected": 1965,
+          "inbox": 14080,
+          "accepted": 8283,
+          "rejected": 2079
+        },
+        {
+          "t": 150,
+          "connected": 1969,
+          "inbox": 14111,
+          "accepted": 8711,
+          "rejected": 2079
+        },
+        {
+          "t": 160,
+          "connected": 1972,
+          "inbox": 14310,
+          "accepted": 9071,
+          "rejected": 2079
+        },
+        {
+          "t": 170,
+          "connected": 1978,
+          "inbox": 14005,
+          "accepted": 9391,
+          "rejected": 2079
+        },
+        {
+          "t": 180,
+          "connected": 1979,
+          "inbox": 13998,
+          "accepted": 9614,
+          "rejected": 2079
+        },
+        {
+          "t": 190,
+          "connected": 1983,
+          "inbox": 13623,
+          "accepted": 9718,
+          "rejected": 2079
+        },
+        {
+          "t": 200,
+          "connected": 1988,
+          "inbox": 13281,
+          "accepted": 9802,
+          "rejected": 2079
+        },
+        {
+          "t": 210,
+          "connected": 1990,
+          "inbox": 13376,
+          "accepted": 9911,
+          "rejected": 2079
+        },
+        {
+          "t": 220,
+          "connected": 1993,
+          "inbox": 13064,
+          "accepted": 10021,
+          "rejected": 2079
+        },
+        {
+          "t": 230,
+          "connected": 1996,
+          "inbox": 12971,
+          "accepted": 10142,
+          "rejected": 2079
+        },
+        {
+          "t": 240,
+          "connected": 1999,
+          "inbox": 11947,
+          "accepted": 10247,
+          "rejected": 2079
+        },
+        {
+          "t": 250,
+          "connected": 2002,
+          "inbox": 11375,
+          "accepted": 10247,
+          "rejected": 2079
+        },
+        {
+          "t": 260,
+          "connected": 2007,
+          "inbox": 10175,
+          "accepted": 10247,
+          "rejected": 2079
+        },
+        {
+          "t": 270,
+          "connected": 2009,
+          "inbox": 9935,
+          "accepted": 10247,
+          "rejected": 2079
+        },
+        {
+          "t": 280,
+          "connected": 2011,
+          "inbox": 9505,
+          "accepted": 10247,
+          "rejected": 2079
+        },
+        {
+          "t": 290,
+          "connected": 2015,
+          "inbox": 9064,
+          "accepted": 10247,
+          "rejected": 2079
+        },
+        {
+          "t": 300,
+          "connected": 2022,
+          "inbox": 7774,
+          "accepted": 10247,
+          "rejected": 2079
+        }
+      ]
+    }
+  ]
+}

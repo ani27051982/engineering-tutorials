@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1070" viewBox="0 0 1800 1070" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Messenger: the whole system, from one encrypted message to every device">
+<title>Messenger: the whole system, from one encrypted message to every device</title>
+<rect x="0" y="0" width="1800" height="1070" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Messenger: the whole system, from one encrypted message to every device</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">full-systems/messaging-app/ (Node.js 22, standard library). The server routes and stores ciphertext only; keys live on the devices.</text>
+<rect x="30" y="190" width="230" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="145" y="229" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Alice's phone</text>
+<text x="145" y="253" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">identity key, sessions,</text>
+<text x="145" y="276" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">encrypts per device</text>
+<rect x="30" y="340" width="230" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="145" y="379" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Bob's phone</text>
+<text x="145" y="403" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">online: decrypts,</text>
+<text x="145" y="426" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">acks, sends receipts</text>
+<rect x="30" y="470" width="230" height="90" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="145" y="499" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Bob's laptop</text>
+<text x="145" y="523" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">linked, own keys,</text>
+<text x="145" y="546" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">offline right now</text>
+<rect x="30" y="600" width="230" height="110" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="145" y="638.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">APNs / FCM</text>
+<text x="145" y="662.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">wake-up only:</text>
+<text x="145" y="685.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">no sender, no text</text>
+<rect x="320" y="150" width="320" height="590" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="338" y="178" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">Gateways</text>
+<rect x="345" y="195" width="270" height="85" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="480" y="221.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">gw-0</text>
+<text x="480" y="244.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">long-lived connections</text>
+<text x="480" y="266.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">wake on new entry</text>
+<rect x="345" y="300" width="270" height="85" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="480" y="326.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">gw-1</text>
+<text x="480" y="349.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">long-lived connections</text>
+<text x="480" y="371.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">wake on new entry</text>
+<rect x="345" y="405" width="270" height="85" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="480" y="431.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">gw-2</text>
+<text x="480" y="454.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">long-lived connections</text>
+<text x="480" y="476.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">wake on new entry</text>
+<rect x="345" y="520" width="270" height="190" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="480" y="575" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Connection registry</text>
+<text x="480" y="599" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">device -&gt; gateway + epoch;</text>
+<text x="480" y="622" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">fenced unregister;</text>
+<text x="480" y="645" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">a lease drops a dead</text>
+<text x="480" y="668" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">gateway's devices</text>
+<rect x="680" y="150" width="610" height="590" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="698" y="178" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Services (stateless, port 18147)</text>
+<rect x="705" y="195" width="275" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="842.5" y="233" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Directory + keys</text>
+<text x="842.5" y="257" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">signed device lists,</text>
+<text x="842.5" y="280" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">pre-key bundles (pop one)</text>
+<rect x="1000" y="195" width="270" height="110" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1135" y="233" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Send + sequencer</text>
+<text x="1135" y="257" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">seq per conversation,</text>
+<text x="1135" y="280" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">dedupe by client id, 409</text>
+<rect x="705" y="325" width="275" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="842.5" y="363" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Groups</text>
+<text x="842.5" y="387" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">members, admin,</text>
+<text x="842.5" y="410" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">system entries in order</text>
+<rect x="1000" y="325" width="270" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1135" y="363" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Receipts</text>
+<text x="1135" y="387" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">delivered on first ack,</text>
+<text x="1135" y="410" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">read when read</text>
+<rect x="705" y="455" width="275" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="842.5" y="493" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Presence</text>
+<text x="842.5" y="517" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">last seen to the minute,</text>
+<text x="842.5" y="540" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">privacy + reciprocity</text>
+<rect x="1000" y="455" width="270" height="110" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1135" y="493" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Push</text>
+<text x="1135" y="517" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">one pending wake</text>
+<text x="1135" y="540" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">per device (coalesced)</text>
+<rect x="705" y="590" width="565" height="120" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="987.5" y="621" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Fan-out on write, per recipient device</text>
+<text x="987.5" y="645" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1:1: one ciphertext per recipient device</text>
+<text x="987.5" y="668" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">groups: one shared body, a pointer per device</text>
+<text x="987.5" y="691" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">sender keys: one encryption per message</text>
+<rect x="1330" y="150" width="445" height="590" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="1348" y="178" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Storage</text>
+<rect x="1350" y="195" width="405" height="210" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1552.5" y="260.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Per-device inboxes</text>
+<text x="1552.5" y="284.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">sharded by user id (hash ring),</text>
+<text x="1552.5" y="307.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">entry = seq, prev, ciphertext;</text>
+<text x="1552.5" y="330.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">deleted on ack, TTL 30 days,</text>
+<text x="1552.5" y="353.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">shared bodies refcounted</text>
+<rect x="1350" y="425" width="405" height="125" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1552.5" y="471" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Directory DB</text>
+<text x="1552.5" y="495" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">users, devices, device lists,</text>
+<text x="1552.5" y="518" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">one-time pre-keys, dedupe (7 days)</text>
+<rect x="1350" y="570" width="405" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1552.5" y="623.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Media blobs</text>
+<text x="1552.5" y="647.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">AES-GCM ciphertext, random id;</text>
+<text x="1552.5" y="670.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">the key travels in the message</text>
+<polyline points="270,240 335,240" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="345,240 330.4,246.5 330.4,233.5" fill="#646e7d"/>
+<polygon points="260,240 274.6,233.5 274.6,246.5" fill="#646e7d"/>
+<polyline points="615,215 695,215" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="705,215 690.4,221.5 690.4,208.5" fill="#646e7d"/>
+<circle cx="660" cy="215" r="15" fill="#2563eb"/>
+<text x="660" y="220.5" font-size="17" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<polyline points="615,260 655,260 655,132 1135,132 1135,185" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1135,195 1128.5,180.4 1141.5,180.4" fill="#646e7d"/>
+<circle cx="1060" cy="132" r="15" fill="#2563eb"/>
+<text x="1060" y="137.5" font-size="17" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">2</text>
+<polyline points="1270,250 1340,250" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1350,250 1335.4,256.5 1335.4,243.5" fill="#646e7d"/>
+<circle cx="1310" cy="250" r="15" fill="#2563eb"/>
+<text x="1310" y="255.5" font-size="17" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+<polyline points="1350,330 1300,330 1300,445 625,445" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="615,445 629.6,438.5 629.6,451.5" fill="#646e7d"/>
+<circle cx="660" cy="445" r="15" fill="#2563eb"/>
+<text x="660" y="450.5" font-size="17" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<polyline points="1350,380 1315,380 1315,500 1280,500" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1270,500 1284.6,493.5 1284.6,506.5" fill="#646e7d"/>
+<polyline points="1270,540 1285,540 1285,725 300,725 300,655 270,655" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="260,655 274.6,648.5 274.6,661.5" fill="#646e7d"/>
+<circle cx="660" cy="725" r="15" fill="#2563eb"/>
+<text x="660" y="730.5" font-size="17" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">5</text>
+<polyline points="145,600 145,570" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="145,560 151.5,574.6 138.5,574.6" fill="#646e7d"/>
+<polyline points="335,420 270,420" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="260,420 274.6,413.5 274.6,426.5" fill="#646e7d"/>
+<polygon points="345,420 330.4,426.5 330.4,413.5" fill="#646e7d"/>
+<circle cx="290" cy="420" r="15" fill="#2563eb"/>
+<text x="290" y="425.5" font-size="17" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">6</text>
+<text x="40" y="804" font-size="20" fill="#1f2937" font-weight="bold" xml:space="preserve">One message, step by step</text>
+<text x="40" y="834" font-size="16" fill="#1f2937" xml:space="preserve">(1) Alice's phone fetches Bob's signed device list and one pre-key bundle per device (Bob may be</text>
+<text x="40" y="857" font-size="16" fill="#1f2937" xml:space="preserve">offline): X3DH gives a shared secret; a one-time pre-key is used once (20 -&gt; 19 left).</text>
+<text x="40" y="880" font-size="16" fill="#1f2937" xml:space="preserve">(2) The phone encrypts once per recipient device (3 copies for Bob's phone, laptop and tablet) and</text>
+<text x="40" y="903" font-size="16" fill="#1f2937" xml:space="preserve">sends one envelope with a client message id; ciphertexts of 317 to 329 bytes.</text>
+<text x="40" y="926" font-size="16" fill="#1f2937" xml:space="preserve">(3) The sequencer gives the conversation's next seq and writes one inbox entry per device, linked to the</text>
+<text x="40" y="949" font-size="16" fill="#1f2937" xml:space="preserve">previous entry that device got (prev). A stale device list is refused with 409.</text>
+<text x="920" y="834" font-size="16" fill="#1f2937" xml:space="preserve">(4) The registry names the gateway holding each recipient device; that gateway wakes the connection,</text>
+<text x="920" y="857" font-size="16" fill="#1f2937" xml:space="preserve">which fetches its inbox.</text>
+<text x="920" y="880" font-size="16" fill="#1f2937" xml:space="preserve">(5) Offline devices get one content-free push (1 for 5 waiting messages, payload: type and collapse key</text>
+<text x="920" y="903" font-size="16" fill="#1f2937" xml:space="preserve">only).</text>
+<text x="920" y="926" font-size="16" fill="#1f2937" xml:space="preserve">(6) The device decrypts, delivers in seq order and acks; the ack deletes the entry and the first ack per</text>
+<text x="920" y="949" font-size="16" fill="#1f2937" xml:space="preserve">user becomes a "delivered" receipt to Alice. Photos go to the blob store once, encrypted.</text>
+<rect x="20" y="1006" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1036" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1019" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="1036" font-size="18" fill="#4b5563" xml:space="preserve">devices (hold keys)</text>
+<rect x="386.2" y="1019" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="428.2" y="1036" font-size="18" fill="#4b5563" xml:space="preserve">connections</text>
+<rect x="566.7" y="1019" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="608.7" y="1036" font-size="18" fill="#4b5563" xml:space="preserve">services</text>
+<rect x="712.6" y="1019" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="754.6" y="1036" font-size="18" fill="#4b5563" xml:space="preserve">send path</text>
+<rect x="874.5" y="1019" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="916.5" y="1036" font-size="18" fill="#4b5563" xml:space="preserve">push</text>
+<rect x="990.1" y="1019" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1032.1" y="1036" font-size="18" fill="#4b5563" xml:space="preserve">storage</text>
+<polyline points="1130.5,1030 1166.5,1030" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1176.5,1030 1161.9,1036.5 1161.9,1023.5" fill="#646e7d"/>
+<text x="1188.5" y="1036" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1249.4,1030 1285.4,1030" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1295.4,1030 1280.8,1036.5 1280.8,1023.5" fill="#646e7d"/>
+<text x="1307.4" y="1036" font-size="18" fill="#4b5563" xml:space="preserve">notify</text>
+</svg>

@@ -1,0 +1,45 @@
+{
+  "fan_out": {
+    "batched_cursors_per_batch": 100,
+    "batched_messages_per_s": 209980,
+    "batched_ops_per_batch": 25,
+    "cursor_moves_per_s": 2000,
+    "naive_messages_per_s": 26247500,
+    "note": "a viewer needs the text, not each op: the owner publishes one view per tick to a relay tier that viewers long-poll",
+    "ops_per_s": 500,
+    "relay_messages_per_s_each": 50000,
+    "relay_owner_messages_per_s": 10060,
+    "viewer_fetches_from_owner": 0
+  },
+  "partitioning": {
+    "docs": 41,
+    "docs_moved_when_n2_lost": 7,
+    "loads_after": {
+      "n1": 280,
+      "n2": 260,
+      "n3": 260,
+      "n4": 500
+    },
+    "loads_before": {
+      "n1": 200,
+      "n2": 140,
+      "n3": 260,
+      "n4": 700
+    },
+    "moves": [
+      "doc00 n4-\u003en2",
+      "doc03 n4-\u003en2",
+      "doc05 n4-\u003en2",
+      "doc06 n4-\u003en1",
+      "doc14 n4-\u003en2",
+      "doc15 n4-\u003en1",
+      "doc21 n4-\u003en2",
+      "doc26 n4-\u003en1",
+      "doc33 n4-\u003en2",
+      "doc35 n4-\u003en1"
+    ],
+    "node_n2_lost_docs_it_owned": 7,
+    "viral_moved": false,
+    "viral_on": "n4"
+  }
+}

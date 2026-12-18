@@ -1,0 +1,494 @@
+// Author: Animesh Kumar Dubey
+package com.tutorials.tickets.booking;
+
+import com.tutorials.tickets.catalog.Catalog;
+import com.tutorials.tickets.catalog.Screen;
+import com.tutorials.tickets.catalog.Show;
+import com.tutorials.tickets.inventory.HoldService;
+import com.tutorials.tickets.inventory.InventoryDb;
+import com.tutorials.tickets.routing.ShowRouter;
+import com.tutorials.tickets.tickets.TicketIssuer;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.LongSupplier;
+
+/**
+ * The booking saga, orchestrated: hold (done by the buyer before checkout), take payment,
+ * confirm the seats, issue the tickets.
+ *
+ * <pre>
+ *  start ──► PAY ──approved──► CONFIRM ──owned or still free──► ISSUE ──► CONFIRMED
+ *             │  └timeout: retry same key, then ask status     │
+ *             └declined: release hold ──► PAYMENT_DECLINED      └taken: refund ──► REFUNDED
+ * </pre>
+ *
+ * <ul>
+ *   <li>Checkout is idempotent per {@code (user, idempotency key)}: a client that retries
+ *       after a lost response gets the same booking, never a second one.</li>
+ *   <li>The payment's idempotency key is the booking id, so a charge retried after a
+ *       timeout is charged at most once.</li>
+ *   <li>Payment is not the pivot, confirming the seats is: once a seat is sold to the
+ *       booking, everything after it (issuing tickets) is retried until it works. Before it,
+ *       every failure has a compensation: release the hold, or refund the charge.</li>
+ *   <li>At checkout start the hold is extended to cover the payment window. That makes the
+ *       race (the hold expires while the payment is in flight) rare, not impossible: a
+ *       payment can always take longer than any window. The confirm step handles it.</li>
+ * </ul>
+ * The steps are separate methods so that the simulations can schedule each one at a
+ * virtual time; {@link #runToEnd} runs them back to back for the HTTP service.
+ *
+ * <p>Thread-safe: bookings live in concurrent maps and each booking is its own monitor.
+ *
+ * @author Animesh Kumar Dubey
+ */
+public final class BookingService {
+
+    /** Settings. */
+    public static final class Config {
+        /** At checkout start the hold is extended to now plus this. */
+        public long paymentWindowMicros = 15 * 60 * 1_000_000L;
+        /** Charge requests per booking before asking the provider for the status. */
+        public int maxPaymentAttempts = 3;
+        /** Confirm attempts while the hold node is down, before refunding. */
+        public int maxConfirmAttempts = 3;
+        /** Tickets are valid from this long before the show starts (seconds). */
+        public long admitBeforeSec = 3 * 3_600;
+        /** ... until this long after it starts (seconds). */
+        public long admitAfterSec = 4 * 3_600;
+    }
+
+    /** The step to run next. */
+    public enum Next {
+        /** Send (or resend, same key) the charge. */
+        PAY,
+        /** Sell the seats to the booking. */
+        CONFIRM,
+        /** Issue and store the tickets. */
+        ISSUE,
+        /** Final state reached. */
+        DONE
+    }
+
+    /** A checkout that cannot start. */
+    public static final class CheckoutException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+        private final int httpStatus;
+
+        /**
+         * @param httpStatus status for the HTTP layer
+         * @param message    reason
+         */
+        public CheckoutException(int httpStatus, String message) {
+            super(message);
+            this.httpStatus = httpStatus;
+        }
+
+        /** @return status for the HTTP layer */
+        public int httpStatus() {
+            return httpStatus;
+        }
+    }
+
+    /**
+     * The result of {@link #start}.
+     *
+     * @param booking the booking
+     * @param replay  true when the idempotency key was seen before (same booking returned)
+     */
+    public record Started(Booking booking, boolean replay) {
+    }
+
+    private final Catalog catalog;
+    private final HoldService holds;
+    private final PaymentGateway gateway;
+    private final TicketIssuer signer;
+    private final Config config;
+    private final Map<String, Map<String, Booking>> shards = new ConcurrentHashMap<>();
+    private final Map<String, Booking> byId = new ConcurrentHashMap<>();
+    private final Map<String, String> byIdempotencyKey = new ConcurrentHashMap<>();
+    private final Set<String> revoked = ConcurrentHashMap.newKeySet();
+    private final AtomicLong ids = new AtomicLong();
+    private final Map<BookingStatus, AtomicLong> ended = new ConcurrentHashMap<>();
+    private final AtomicLong replays = new AtomicLong();
+    private final AtomicLong paymentRetries = new AtomicLong();
+    private final AtomicLong ticketsIssued = new AtomicLong();
+
+    /**
+     * @param catalog shows
+     * @param holds   the hold service
+     * @param gateway the payment provider
+     * @param signer  signs tickets ({@code TicketSigner})
+     * @param config  settings
+     */
+    public BookingService(Catalog catalog, HoldService holds, PaymentGateway gateway, TicketIssuer signer,
+                          Config config) {
+        this.catalog = catalog;
+        this.holds = holds;
+        this.gateway = gateway;
+        this.signer = signer;
+        this.config = config;
+        for (BookingStatus s : BookingStatus.values()) {
+            if (s.terminal()) {
+                ended.put(s, new AtomicLong());
+            }
+        }
+    }
+
+    /** @return the payment provider */
+    public PaymentGateway gateway() {
+        return gateway;
+    }
+
+    /** @return the hold service */
+    public HoldService holds() {
+        return holds;
+    }
+
+    /** @return the settings */
+    public Config config() {
+        return config;
+    }
+
+    /**
+     * Starts checkout for a hold: checks it, writes the booking, extends the hold.
+     *
+     * @param userId         buyer
+     * @param showId         show
+     * @param holdToken      the buyer's hold
+     * @param idempotencyKey client key; the same key returns the same booking
+     * @param now            microseconds
+     * @return the booking and whether it is a replay
+     * @throws CheckoutException 404 unknown show, 409 hold unknown or expired, 403 hold of another user
+     */
+    public Started start(String userId, String showId, String holdToken, String idempotencyKey, long now) {
+        String dedupe = userId + "|" + idempotencyKey;
+        String existing = byIdempotencyKey.get(dedupe);
+        if (existing != null) {
+            replays.incrementAndGet();
+            return new Started(byId.get(existing), true);
+        }
+        Show show = catalog.show(showId);
+        if (show == null) {
+            throw new CheckoutException(404, "no show " + showId);
+        }
+        Map<String, Object> hold = holds.describeHold(showId, holdToken, now);
+        if (hold == null) {
+            throw new CheckoutException(409, "the hold has expired or does not exist; choose seats again");
+        }
+        if (!userId.equals(hold.get("userId"))) {
+            throw new CheckoutException(403, "this hold belongs to another user");
+        }
+        @SuppressWarnings("unchecked")
+        List<String> seats = (List<String>) hold.get("seats");
+        String id = "bk-" + ids.incrementAndGet();
+        Booking b = new Booking(id, userId, showId, show.cityId(), seats, holdToken, (Long) hold.get("amountMinor"),
+                idempotencyKey, now);
+        String raced = byIdempotencyKey.putIfAbsent(dedupe, id);
+        if (raced != null) {
+            replays.incrementAndGet();
+            return new Started(byId.get(raced), true);
+        }
+        byId.put(id, b);
+        shards.computeIfAbsent(ShowRouter.bookingShard(catalog.city(show.cityId()).region()),
+                k -> new ConcurrentHashMap<>()).put(id, b);
+        holds.extend(showId, holdToken, now + config.paymentWindowMicros, now);
+        b.log(now, "booking " + id + " for " + seats + " (" + b.amountMinor + " minor), hold " + holdToken
+                + " extended for the payment window");
+        return new Started(b, false);
+    }
+
+    /**
+     * One charge attempt (the key is the booking id, so retries never charge twice).
+     *
+     * @param b   booking
+     * @param now microseconds
+     * @return the next step
+     */
+    public Next pay(Booking b, long now) {
+        synchronized (b) {
+            if (b.status != BookingStatus.PENDING_PAYMENT) {
+                return next(b);
+            }
+            b.paymentAttempts++;
+            PaymentGateway.Answer a = gateway.charge(b.id, b.amountMinor);
+            if (a.status() == PaymentGateway.Status.TIMEOUT) {
+                if (b.paymentAttempts < config.maxPaymentAttempts) {
+                    paymentRetries.incrementAndGet();
+                    b.log(now, "payment attempt " + b.paymentAttempts + " timed out; retry with the same key");
+                    return Next.PAY;
+                }
+                a = gateway.status(b.id);
+                b.log(now, "payment attempt " + b.paymentAttempts + " timed out; status by key: " + a.status());
+            }
+            switch (a.status()) {
+                case APPROVED -> {
+                    b.status = BookingStatus.PAID;
+                    b.chargeId = a.chargeId();
+                    b.log(now, "payment approved " + a.chargeId());
+                    return Next.CONFIRM;
+                }
+                case DECLINED -> {
+                    holds.release(b.showId, b.holdToken, now);
+                    end(b, BookingStatus.PAYMENT_DECLINED, "card declined", now);
+                    return Next.DONE;
+                }
+                default -> {
+                    gateway.refund(b.id); // nothing to refund unless a late charge appears; harmless
+                    holds.release(b.showId, b.holdToken, now);
+                    end(b, BookingStatus.PAYMENT_FAILED, "no answer from the payment provider", now);
+                    return Next.DONE;
+                }
+            }
+        }
+    }
+
+    /**
+     * Sells the seats to the booking: only if the hold token still owns them, or they are
+     * still free. Otherwise the payment is refunded.
+     *
+     * @param b   booking
+     * @param now microseconds
+     * @return the next step
+     */
+    public Next confirm(Booking b, long now) {
+        synchronized (b) {
+            if (b.status != BookingStatus.PAID) {
+                return next(b);
+            }
+            b.confirmAttempts++;
+            HoldService.ConfirmResult r = holds.confirm(b.showId, b.seatIds, b.holdToken, b.id, b.userId, now);
+            switch (r.outcome()) {
+                case CONFIRMED, REACQUIRED -> {
+                    b.log(now, "seats " + b.seatIds + " sold to " + b.id
+                            + (r.outcome() == HoldService.ConfirmOutcome.REACQUIRED
+                            ? " (the hold had lapsed but the seats were still free)" : " (hold token matched)"));
+                    return Next.ISSUE;
+                }
+                case NODE_DOWN -> {
+                    if (b.confirmAttempts < config.maxConfirmAttempts) {
+                        b.log(now, "hold node down; confirm will be retried");
+                        return Next.CONFIRM;
+                    }
+                    gateway.refund(b.id);
+                    end(b, BookingStatus.REFUNDED, "seats could not be confirmed; refunded", now);
+                    return Next.DONE;
+                }
+                default -> {
+                    gateway.refund(b.id);
+                    end(b, BookingStatus.REFUNDED, "seats " + r.conflicts() + " are now held or sold by someone else;"
+                            + " payment refunded", now);
+                    return Next.DONE;
+                }
+            }
+        }
+    }
+
+    /**
+     * Issues one signed ticket per seat and stores it (retried until it works: the seats
+     * are already sold to this booking).
+     *
+     * @param b   booking
+     * @param now microseconds
+     * @return {@link Next#DONE}
+     */
+    public Next issue(Booking b, long now) {
+        synchronized (b) {
+            if (b.status != BookingStatus.PAID) {
+                return next(b);
+            }
+            Show show = catalog.show(b.showId);
+            Screen screen = catalog.screenOf(b.showId);
+            InventoryDb db = holds.db();
+            List<Booking.Ticket> issued = new ArrayList<>();
+            for (String seat : b.seatIds) {
+                String ticketId = b.id + "-" + seat;
+                String qr = signer.sign(ticketId, b.showId, seat, b.id, show.startsAtEpochS() - config.admitBeforeSec,
+                        show.startsAtEpochS() + config.admitAfterSec);
+                if (!db.insertTicket(new InventoryDb.TicketRow(ticketId, b.id, b.showId, screen.seat(seat).index()),
+                        now)) {
+                    // Only reachable with the other safeguards switched off: the unique key caught a double sale.
+                    gateway.refund(b.id);
+                    end(b, BookingStatus.REFUNDED, "seat " + seat + " already has a ticket (UNIQUE show_id, seat_id);"
+                            + " refunded", now);
+                    return Next.DONE;
+                }
+                issued.add(new Booking.Ticket(ticketId, seat, qr));
+            }
+            b.tickets.addAll(issued);
+            ticketsIssued.addAndGet(issued.size());
+            end(b, BookingStatus.CONFIRMED, null, now);
+            return Next.DONE;
+        }
+    }
+
+    private Next next(Booking b) {
+        return switch (b.status) {
+            case PENDING_PAYMENT -> Next.PAY;
+            case PAID -> b.tickets.isEmpty() ? Next.CONFIRM : Next.DONE;
+            default -> Next.DONE;
+        };
+    }
+
+    private void end(Booking b, BookingStatus s, String reason, long now) {
+        b.status = s;
+        b.reason = reason;
+        b.endedAt = now;
+        ended.get(s).incrementAndGet();
+        b.log(now, s + (reason == null ? " with " + b.tickets.size() + " tickets" : ": " + reason));
+    }
+
+    /**
+     * Runs the remaining steps back to back (the HTTP service: the fake provider answers at once).
+     *
+     * @param b     booking
+     * @param clock microseconds
+     * @return the booking, in a final state
+     */
+    public Booking runToEnd(Booking b, LongSupplier clock) {
+        Next n = Next.PAY;
+        synchronized (b) {
+            if (b.status == BookingStatus.PAID) {
+                n = Next.CONFIRM;
+            } else if (b.status.terminal()) {
+                return b;
+            }
+        }
+        while (n != Next.DONE) {
+            n = switch (n) {
+                case PAY -> pay(b, clock.getAsLong());
+                case CONFIRM -> {
+                    Next r = confirm(b, clock.getAsLong());
+                    yield r;
+                }
+                case ISSUE -> issue(b, clock.getAsLong());
+                default -> Next.DONE;
+            };
+        }
+        return b;
+    }
+
+    /**
+     * Cancels a confirmed booking: refunds it and revokes its tickets (gates learn on sync).
+     * The seats are not resold in this lesson.
+     *
+     * @param bookingId booking
+     * @param now       microseconds
+     * @return revoked ticket ids
+     */
+    public List<String> cancelAndRevoke(String bookingId, long now) {
+        Booking b = byId.get(bookingId);
+        if (b == null) {
+            throw new java.util.NoSuchElementException("no booking " + bookingId);
+        }
+        synchronized (b) {
+            if (b.status != BookingStatus.CONFIRMED) {
+                throw new IllegalStateException("only a confirmed booking can be cancelled");
+            }
+            gateway.refund(b.id);
+            List<String> ids = new ArrayList<>();
+            for (Booking.Ticket t : b.tickets) {
+                revoked.add(t.ticketId());
+                ids.add(t.ticketId());
+            }
+            end(b, BookingStatus.REFUNDED, "cancelled by the user; tickets revoked " + ids, now);
+            return ids;
+        }
+    }
+
+    /** @return every revoked ticket id */
+    public Set<String> revokedTickets() {
+        return new HashSet<>(revoked);
+    }
+
+    /**
+     * @param id booking id
+     * @return the booking, or null
+     */
+    public Booking find(String id) {
+        return byId.get(id);
+    }
+
+    /** @return every booking, by id order of creation */
+    public List<Booking> all() {
+        List<Booking> out = new ArrayList<>(byId.values());
+        out.sort((a, c) -> Long.compare(Long.parseLong(a.id.substring(3)), Long.parseLong(c.id.substring(3))));
+        return out;
+    }
+
+    /** @return bookings shard name to number of bookings in it */
+    public Map<String, Integer> bookingsPerShard() {
+        Map<String, Integer> out = new TreeMap<>();
+        shards.forEach((k, v) -> out.put(k, v.size()));
+        return out;
+    }
+
+    /** @return counter name to value */
+    public Map<String, Long> counters() {
+        Map<String, Long> m = new LinkedHashMap<>();
+        m.put("started", ids.get());
+        m.put("replays", replays.get());
+        m.put("payment_retries", paymentRetries.get());
+        m.put("tickets_issued", ticketsIssued.get());
+        for (BookingStatus s : BookingStatus.values()) {
+            if (s.terminal()) {
+                m.put("ended_" + s.name().toLowerCase(java.util.Locale.ROOT), ended.get(s).get());
+            }
+        }
+        return m;
+    }
+
+    /**
+     * The audit: the invariants a ticketing platform must never break.
+     *
+     * @return the report
+     */
+    public Audit audit() {
+        InventoryDb db = holds.db();
+        int confirmedWithoutTickets = 0;
+        int paidNotConfirmed = 0;
+        int inFlight = 0;
+        for (Booking b : all()) {
+            synchronized (b) {
+                if (!b.status.terminal()) {
+                    inFlight++;
+                    continue;
+                }
+                if (b.status == BookingStatus.CONFIRMED
+                        && (b.tickets.size() != b.seatIds.size() || db.tickets(b.id).size() != b.seatIds.size())) {
+                    confirmedWithoutTickets++;
+                }
+                if (b.status != BookingStatus.CONFIRMED && gateway.charged(b.id)) {
+                    paidNotConfirmed++;
+                }
+            }
+        }
+        return new Audit(byId.size(), inFlight, db.seatsWithTwoTickets().size(), confirmedWithoutTickets,
+                paidNotConfirmed, gateway.chargedTwice().size());
+    }
+
+    /**
+     * The invariants. Every count except {@code bookings} and {@code inFlight} must be 0.
+     *
+     * @param bookings                bookings started
+     * @param inFlight                bookings not in a final state yet
+     * @param seatsSoldTwice          seats with two tickets
+     * @param confirmedWithoutTickets confirmed bookings missing a ticket
+     * @param paidNotConfirmed        bookings that ended unconfirmed but kept the money
+     * @param chargedTwice            bookings charged twice
+     */
+    public record Audit(int bookings, int inFlight, int seatsSoldTwice, int confirmedWithoutTickets,
+                        int paidNotConfirmed, int chargedTwice) {
+
+        /** @return true when no invariant is broken */
+        public boolean ok() {
+            return seatsSoldTwice == 0 && confirmedWithoutTickets == 0 && paidNotConfirmed == 0 && chargedTwice == 0;
+        }
+    }
+}

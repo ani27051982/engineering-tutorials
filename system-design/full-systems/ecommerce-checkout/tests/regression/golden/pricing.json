@@ -1,0 +1,143 @@
+{
+  "cart": [
+    {
+      "sku": "sku-socks",
+      "qty": 2,
+      "unitCents": 800
+    },
+    {
+      "sku": "sku-lamp",
+      "qty": 1,
+      "unitCents": 6500
+    },
+    {
+      "sku": "sku-tee",
+      "qty": 1,
+      "unitCents": 1999
+    }
+  ],
+  "entered": [
+    "SAVE10",
+    "TAKE15",
+    "FREESHIP"
+  ],
+  "candidates": [
+    "FREESHIP",
+    "SAVE10",
+    "SOCKS-BOGO",
+    "TAKE15"
+  ],
+  "best": {
+    "codes": [
+      "FREESHIP",
+      "SAVE10",
+      "SOCKS-BOGO"
+    ],
+    "totalDiscountCents": 2328,
+    "considered": 15,
+    "valid": 9
+  },
+  "greedy": {
+    "codes": [
+      "TAKE15",
+      "FREESHIP"
+    ],
+    "totalDiscountCents": 2099
+  },
+  "exclusive": {
+    "entered": [
+      "VIP20",
+      "SAVE10",
+      "TAKE15",
+      "FREESHIP"
+    ],
+    "chosen": {
+      "codes": [
+        "VIP20"
+      ],
+      "totalDiscountCents": 5340
+    }
+  },
+  "order": {
+    "subtotalCents": 10099,
+    "itemDiscountCents": 800,
+    "orderDiscountCents": 929,
+    "shippingCents": 0,
+    "taxCents": 743,
+    "totalCents": 9113,
+    "lines": [
+      {
+        "sku": "sku-socks",
+        "qty": 2,
+        "unitCents": 800,
+        "itemDiscountCents": 800,
+        "orderDiscountCents": 80,
+        "taxCents": 64
+      },
+      {
+        "sku": "sku-lamp",
+        "qty": 1,
+        "unitCents": 6500,
+        "itemDiscountCents": 0,
+        "orderDiscountCents": 649,
+        "taxCents": 519
+      },
+      {
+        "sku": "sku-tee",
+        "qty": 1,
+        "unitCents": 1999,
+        "itemDiscountCents": 0,
+        "orderDiscountCents": 200,
+        "taxCents": 160
+      }
+    ]
+  },
+  "taxAllocation": {
+    "orderDiscountCents": 599,
+    "exact": {
+      "allocated": 599,
+      "lines": [
+        {
+          "sku": "sku-tee",
+          "discountCents": 199,
+          "netCents": 1800,
+          "taxCents": 160
+        },
+        {
+          "sku": "sku-cap",
+          "discountCents": 220,
+          "netCents": 1980,
+          "taxCents": 176
+        },
+        {
+          "sku": "sku-bottle",
+          "discountCents": 180,
+          "netCents": 1620,
+          "taxCents": 144
+        }
+      ],
+      "taxCents": 533
+    },
+    "floor": {
+      "allocated": 597,
+      "lostCents": 2,
+      "taxCents": 533
+    }
+  },
+  "perUserLimit": [
+    {
+      "promoAtomic": false,
+      "quotedWithWelcome5": 2,
+      "ordersWithWelcome5": 2,
+      "refusedAtPay": 0,
+      "uses": 2
+    },
+    {
+      "promoAtomic": true,
+      "quotedWithWelcome5": 2,
+      "ordersWithWelcome5": 1,
+      "refusedAtPay": 1,
+      "uses": 1
+    }
+  ]
+}

@@ -1,0 +1,390 @@
+{
+  "capacity": {
+    "plans": [
+      {
+        "plans": [
+          {
+            "banks": 1,
+            "groups": [
+              {
+                "cars": 8,
+                "floors": "1-39",
+                "hc5_pct": 12.8,
+                "interval_s": 24.0
+              }
+            ],
+            "total_cars": 8
+          },
+          {
+            "banks": 2,
+            "groups": [
+              {
+                "cars": 6,
+                "floors": "1-20",
+                "hc5_pct": 23.9,
+                "interval_s": 25.2
+              },
+              {
+                "cars": 6,
+                "floors": "21-39",
+                "hc5_pct": 21.4,
+                "interval_s": 29.5
+              }
+            ],
+            "total_cars": 12
+          },
+          {
+            "banks": 3,
+            "groups": [
+              {
+                "cars": 5,
+                "floors": "1-13",
+                "hc5_pct": 36.1,
+                "interval_s": 25.6
+              },
+              {
+                "cars": 5,
+                "floors": "14-26",
+                "hc5_pct": 31.5,
+                "interval_s": 29.3
+              },
+              {
+                "cars": 6,
+                "floors": "27-39",
+                "hc5_pct": 33.5,
+                "interval_s": 27.5
+              }
+            ],
+            "total_cars": 16
+          },
+          {
+            "banks": 4,
+            "groups": [
+              {
+                "cars": 4,
+                "floors": "1-10",
+                "hc5_pct": 41.9,
+                "interval_s": 28.6
+              },
+              {
+                "cars": 5,
+                "floors": "11-20",
+                "hc5_pct": 46.6,
+                "interval_s": 25.8
+              },
+              {
+                "cars": 5,
+                "floors": "21-30",
+                "hc5_pct": 41.9,
+                "interval_s": 28.7
+              },
+              {
+                "cars": 6,
+                "floors": "31-39",
+                "hc5_pct": 52.5,
+                "interval_s": 25.4
+              }
+            ],
+            "total_cars": 20
+          }
+        ],
+        "population": 1560
+      },
+      {
+        "plans": [
+          {
+            "banks": 1,
+            "groups": [
+              {
+                "cars": null,
+                "floors": "1-39",
+                "hc5_pct": null,
+                "interval_s": null
+              }
+            ],
+            "total_cars": null
+          },
+          {
+            "banks": 2,
+            "groups": [
+              {
+                "cars": 7,
+                "floors": "1-20",
+                "hc5_pct": 13.9,
+                "interval_s": 21.6
+              },
+              {
+                "cars": 7,
+                "floors": "21-39",
+                "hc5_pct": 12.5,
+                "interval_s": 25.3
+              }
+            ],
+            "total_cars": 14
+          },
+          {
+            "banks": 3,
+            "groups": [
+              {
+                "cars": 5,
+                "floors": "1-13",
+                "hc5_pct": 18.0,
+                "interval_s": 25.6
+              },
+              {
+                "cars": 5,
+                "floors": "14-26",
+                "hc5_pct": 15.8,
+                "interval_s": 29.3
+              },
+              {
+                "cars": 6,
+                "floors": "27-39",
+                "hc5_pct": 16.8,
+                "interval_s": 27.5
+              }
+            ],
+            "total_cars": 16
+          },
+          {
+            "banks": 4,
+            "groups": [
+              {
+                "cars": 4,
+                "floors": "1-10",
+                "hc5_pct": 21.0,
+                "interval_s": 28.6
+              },
+              {
+                "cars": 5,
+                "floors": "11-20",
+                "hc5_pct": 23.3,
+                "interval_s": 25.8
+              },
+              {
+                "cars": 5,
+                "floors": "21-30",
+                "hc5_pct": 20.9,
+                "interval_s": 28.7
+              },
+              {
+                "cars": 6,
+                "floors": "31-39",
+                "hc5_pct": 26.2,
+                "interval_s": 25.4
+              }
+            ],
+            "total_cars": 20
+          }
+        ],
+        "population": 3120
+      },
+      {
+        "plans": [
+          {
+            "banks": 1,
+            "groups": [
+              {
+                "cars": null,
+                "floors": "1-39",
+                "hc5_pct": null,
+                "interval_s": null
+              }
+            ],
+            "total_cars": null
+          },
+          {
+            "banks": 2,
+            "groups": [
+              {
+                "cars": null,
+                "floors": "1-20",
+                "hc5_pct": null,
+                "interval_s": null
+              },
+              {
+                "cars": null,
+                "floors": "21-39",
+                "hc5_pct": null,
+                "interval_s": null
+              }
+            ],
+            "total_cars": null
+          },
+          {
+            "banks": 3,
+            "groups": [
+              {
+                "cars": 5,
+                "floors": "1-13",
+                "hc5_pct": 12.0,
+                "interval_s": 25.6
+              },
+              {
+                "cars": 6,
+                "floors": "14-26",
+                "hc5_pct": 12.6,
+                "interval_s": 24.4
+              },
+              {
+                "cars": 7,
+                "floors": "27-39",
+                "hc5_pct": 13.0,
+                "interval_s": 23.6
+              }
+            ],
+            "total_cars": 18
+          },
+          {
+            "banks": 4,
+            "groups": [
+              {
+                "cars": 4,
+                "floors": "1-10",
+                "hc5_pct": 14.0,
+                "interval_s": 28.6
+              },
+              {
+                "cars": 5,
+                "floors": "11-20",
+                "hc5_pct": 15.5,
+                "interval_s": 25.8
+              },
+              {
+                "cars": 5,
+                "floors": "21-30",
+                "hc5_pct": 14.0,
+                "interval_s": 28.7
+              },
+              {
+                "cars": 6,
+                "floors": "31-39",
+                "hc5_pct": 17.5,
+                "interval_s": 25.4
+              }
+            ],
+            "total_cars": 20
+          }
+        ],
+        "population": 4680
+      }
+    ],
+    "round_trip_model_8_cars": {
+      "hc5": 199.9,
+      "hc5_pct_of_population": 6.4,
+      "interval_s": 24.0,
+      "people_per_trip": 16.0,
+      "probable_stops": 13.26,
+      "reversal_floor": 37.17,
+      "rtt_s": 192.1
+    },
+    "simulated_hc5_heavy_up_peak": [
+      {
+        "config": "nearest car",
+        "hc5": 202
+      },
+      {
+        "config": "collective (LOOK)",
+        "hc5": 193
+      },
+      {
+        "config": "ETD",
+        "hc5": 197
+      },
+      {
+        "config": "destination dispatch",
+        "hc5": 230
+      },
+      {
+        "config": "ETD + zoning",
+        "hc5": 224
+      }
+    ],
+    "target": "12% of the population in 5 minutes and an interval of at most 30 s, at most 8 cars per bank"
+  },
+  "cloud_scale": [
+    {
+      "buildings": 1000,
+      "cars": 5484,
+      "events_per_s": 548.0,
+      "gb_per_day_at_200_bytes": 9.5,
+      "ingest_nodes": 2
+    },
+    {
+      "buildings": 10000,
+      "cars": 54845,
+      "events_per_s": 5485.0,
+      "gb_per_day_at_200_bytes": 94.8,
+      "ingest_nodes": 2
+    },
+    {
+      "buildings": 100000,
+      "cars": 548450,
+      "events_per_s": 54845.0,
+      "gb_per_day_at_200_bytes": 947.7,
+      "ingest_nodes": 11
+    }
+  ],
+  "fleet": {
+    "buildings": 2000,
+    "cars": 10969,
+    "events_per_s": 1096.9,
+    "partitions": 64
+  },
+  "grow_4_to_5_nodes_keys_moved": {
+    "hash_mod_n": 0.799,
+    "partition_table": 0.189
+  },
+  "key_by_building": {
+    "node_skew_8_nodes": 1.16,
+    "partition_max": 34.6,
+    "partition_mean": 17.1,
+    "partition_skew": 2.02
+  },
+  "key_by_car": {
+    "node_skew_8_nodes": 1.03,
+    "partition_max": 20.2,
+    "partition_mean": 17.1,
+    "partition_skew": 1.18
+  },
+  "maintenance_alerts_7_days": {
+    "alert_window_days": 14.0,
+    "alerts": 2879,
+    "door_cycles_per_car_per_day": 2660.0,
+    "rule_firings": 14163,
+    "service_every_door_cycles": 250000
+  },
+  "telemetry_one_building_one_day": {
+    "careful": {
+      "cloud_door_cycles": 21276,
+      "consumer": "careful (sequence numbers, cumulative counters)",
+      "deliveries": 72590,
+      "dropped_at_edge": 0,
+      "events_produced": 69120,
+      "status_went_back_in_time": 0,
+      "true_door_cycles": 21276,
+      "wrong_final_status": 0
+    },
+    "careful_with_500_event_edge_buffer": {
+      "cloud_door_cycles": 21276,
+      "consumer": "careful (sequence numbers, cumulative counters)",
+      "deliveries": 67065,
+      "dropped_at_edge": 5260,
+      "events_produced": 69120,
+      "status_went_back_in_time": 0,
+      "true_door_cycles": 21276,
+      "wrong_final_status": 0
+    },
+    "link": "5% duplicated, 10% up to 30 s late, offline 06:00 to 08:00 (stored and forwarded); car A breaks down at 14:00",
+    "naive": {
+      "cloud_door_cycles": 22381,
+      "consumer": "naive (add deltas, last arrival wins)",
+      "deliveries": 72590,
+      "dropped_at_edge": 0,
+      "events_produced": 69120,
+      "status_went_back_in_time": 4275,
+      "true_door_cycles": 21276,
+      "wrong_final_status": 0
+    }
+  }
+}

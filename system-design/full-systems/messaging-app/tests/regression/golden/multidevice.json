@@ -1,0 +1,79 @@
+{
+  "steps": [
+    {
+      "step": "alice to bob (phone only)",
+      "from": "alice.45e752a3",
+      "copies": 1,
+      "encryptions": 1,
+      "uploadBytes": 325,
+      "attempts": 1
+    },
+    {
+      "step": "alice to bob (phone, laptop, tablet)",
+      "from": "alice.45e752a3",
+      "copies": 3,
+      "encryptions": 4,
+      "uploadBytes": 927,
+      "attempts": 2
+    },
+    {
+      "step": "bob from laptop (alice + 2 more devices of bob)",
+      "from": "bob.0205b730",
+      "copies": 3,
+      "encryptions": 5,
+      "uploadBytes": 697,
+      "attempts": 2
+    },
+    {
+      "step": "alice to bob after the tablet is unlinked",
+      "from": "alice.45e752a3",
+      "copies": 2,
+      "encryptions": 5,
+      "uploadBytes": 513,
+      "attempts": 2
+    }
+  ],
+  "deviceIds": {
+    "bob": [
+      "bob.7afe3292",
+      "bob.0205b730",
+      "bob.968fc0b5"
+    ]
+  },
+  "historySync": {
+    "imported": 1,
+    "texts": [
+      "Countdown starts at 23:59"
+    ],
+    "viaEncryptedBlob": true
+  },
+  "deliveredOnEachBobDevice": [
+    [
+      "Ten seconds!"
+    ],
+    [
+      "Ten seconds!"
+    ],
+    [
+      "Ten seconds!"
+    ]
+  ],
+  "aliceGot": [
+    "Happy New Year!!"
+  ],
+  "bobsOtherDevicesGotTheirOwnMessage": [
+    [
+      "Happy New Year!!"
+    ],
+    [
+      "Happy New Year!!"
+    ]
+  ],
+  "aliceWarnings": [
+    "new-device bob.0205b730",
+    "new-device bob.968fc0b5"
+  ],
+  "safetyNumberUnchangedByNewDevices": true,
+  "tabletRetired": true,
+  "retries409": 2
+}

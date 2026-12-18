@@ -1,0 +1,55 @@
+{
+  "keys": {
+    "carts": "cart:u:{userId}",
+    "orders": "order:{orderId}",
+    "inventory": "stock:{sku}:{warehouse}:b{bucket}",
+    "index": "uorders:{userId}",
+    "sagas": "chk:{userId}.{idempotencyKey}"
+  },
+  "addNinthPartition": {
+    "carts": 100000,
+    "ringMovedPct": 10.68,
+    "moduloMovedPct": 88.92
+  },
+  "rebalance": [
+    {
+      "copy": false,
+      "movedPct": 12.39,
+      "foundPct": 87.62
+    },
+    {
+      "copy": true,
+      "movedPct": 12.39,
+      "foundPct": 100
+    }
+  ],
+  "ordersSpread": {
+    "orders": 50000,
+    "partitions": 8,
+    "partitionsUsed": 8,
+    "maxOverMean": 1.22
+  },
+  "hotSku": {
+    "oneKey": {
+      "partitionsUsed": 1
+    },
+    "buckets": {
+      "buckets": 16,
+      "partitionsUsed": 16
+    }
+  },
+  "readYourWrites": {
+    "rightAfter": {
+      "sees": 0,
+      "source": "index"
+    },
+    "rightAfterWithLastOrderId": {
+      "sees": 1,
+      "source": "index+primary"
+    },
+    "oneSecondLater": {
+      "sees": 1,
+      "source": "index"
+    }
+  }
+}

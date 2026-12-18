@@ -1,0 +1,99 @@
+{
+  "offlineGate" : {
+    "timeline" : [ "08:00 gate E1 leases 3 bays for offline use (HELD lease:E1)", "08:00 OFF1: the service issued a ticket but the answer was lost; the link drops; the gate prints offline ticket s1-E1-OFF1 for F0-C-03", "08:02 OFF2 offline: s1-E1-OFF2 for F0-C-04", "08:03 OFF3 offline: s1-E1-OFF3 for F0-C-05", "08:04 the lease on F0-C-05 is cancelled at the service; gate E2 (online) gives ONLINE1 F0-C-05", "08:05 OFF4 offline, lease used up: s1-E1-OFF4 for any free spot", "08:06 EARLY2 again at E1 (a misread plate or a re-entry): s1-E1-OFF5", "08:06 exit offline s1-T000001 with a paid token: OPEN_PAID", "08:06 exit offline s1-T000002 without one: OPEN_BILL_LATER", "08:26 link back; the gate uploads its journal; measured clock skew 90 s" ],
+    "reconciliation" : [ {
+      "ticketId" : "s1-E1-OFF1",
+      "kind" : "entry",
+      "resolution" : "DUPLICATE_ACK_LOST",
+      "detail" : "kept s1-T000003 in F0-C-03, offline ticket voided"
+    }, {
+      "ticketId" : "s1-E1-OFF2",
+      "kind" : "entry",
+      "resolution" : "ACCEPTED",
+      "detail" : "in F0-C-04"
+    }, {
+      "ticketId" : "s1-E1-OFF3",
+      "kind" : "entry",
+      "resolution" : "CONFLICT_REASSIGNED",
+      "detail" : "in F0-C-06"
+    }, {
+      "ticketId" : "s1-E1-OFF4",
+      "kind" : "entry",
+      "resolution" : "FLOATING_BOUND",
+      "detail" : "in F0-C-07"
+    }, {
+      "ticketId" : "s1-E1-OFF5",
+      "kind" : "entry",
+      "resolution" : "DUPLICATE_PLATE",
+      "detail" : "plate already on s1-T000002, offline ticket voided, leased spot returned"
+    }, {
+      "ticketId" : "s1-T000001",
+      "kind" : "exit",
+      "resolution" : "EXITED_PREPAID",
+      "detail" : "paid token verified offline"
+    }, {
+      "ticketId" : "s1-T000002",
+      "kind" : "exit",
+      "resolution" : "EXITED_CHARGED_LATER",
+      "detail" : "charged 700 for 66 min"
+    } ],
+    "afterwards" : {
+      "doubleAssignedSpots" : 0,
+      "doubleCharges" : 0,
+      "activeTickets" : 5,
+      "unpaidExitChargedMinor" : 700
+    }
+  },
+  "sensors" : [ {
+    "policy" : "trust every reading (bug)",
+    "readings" : 86220,
+    "glitches" : 272,
+    "ticketedBaysFreedBySensor" : 183,
+    "doubleAssignedSpots" : 148,
+    "falseBlocks" : 210,
+    "tailgaters" : 3,
+    "tailgatersBlocked" : 3,
+    "minutesToBlockTailgaterP50" : 0.3,
+    "attendantAlerts" : 0
+  }, {
+    "policy" : "debounce 3, ticket wins",
+    "readings" : 86220,
+    "glitches" : 272,
+    "ticketedBaysFreedBySensor" : 0,
+    "doubleAssignedSpots" : 0,
+    "falseBlocks" : 0,
+    "tailgaters" : 3,
+    "tailgatersBlocked" : 3,
+    "minutesToBlockTailgaterP50" : 1.3,
+    "attendantAlerts" : 1
+  } ],
+  "paymentOutage" : [ {
+    "policy" : "HOLD",
+    "cars" : 250,
+    "exits" : 250,
+    "exitsDuringOutage" : 0,
+    "gateRetries" : 173,
+    "maxQueue" : 141,
+    "waitP50Min" : 6.2,
+    "waitP95Min" : 14.2,
+    "waitMaxMin" : 15.0,
+    "chargedMinor" : 225000,
+    "collectedAfterRecoveryMinor" : 0,
+    "stillOwedMinor" : 0,
+    "doubleCharges" : 0
+  }, {
+    "policy" : "DEFER",
+    "cars" : 250,
+    "exits" : 250,
+    "exitsDuringOutage" : 143,
+    "gateRetries" : 0,
+    "maxQueue" : 3,
+    "waitP50Min" : 0.0,
+    "waitP95Min" : 0.1,
+    "waitMaxMin" : 0.2,
+    "chargedMinor" : 225000,
+    "collectedAfterRecoveryMinor" : 128700,
+    "stillOwedMinor" : 0,
+    "doubleCharges" : 0
+  } ]
+}

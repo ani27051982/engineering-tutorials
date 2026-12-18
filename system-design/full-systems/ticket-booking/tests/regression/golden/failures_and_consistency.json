@@ -1,0 +1,52 @@
+{
+  "holdNodeCrash" : [ {
+    "replica" : false,
+    "log" : [ "     0.0 s  Ana, Ben and Cai hold seats of shw-mum-1 on hold-1; Ana and Ben start paying", "    10.0 s  hold-1 crashes: 3 holds lost", "    12.0 s  Dev asks for A1: NODE_DOWN", "    20.0 s  hold-1 restarts empty; SOLD reloads from the database", "    25.0 s  Eve asks for D7, D8 (Ben's seats): HELD", "    26.0 s  Cai starts checkout with the old hold: 409 the hold has expired or does not exist; choose seats again", "    30.0 s  Ana's payment approved: CONFIRMED (seats [C7, C8] sold to bk-1 (the hold had lapsed but the seats were still free))", "    31.0 s  Ben's payment approved: REFUNDED (seats [D7, D8] are now held or sold by someone else; payment refunded)" ],
+    "holdsLost" : 3,
+    "refunded" : 1,
+    "seatsSoldTwice" : 0,
+    "paidNotConfirmed" : 0
+  }, {
+    "replica" : true,
+    "log" : [ "     0.0 s  Ana, Ben and Cai hold seats of shw-mum-1 on hold-1; Ana and Ben start paying", "    10.0 s  hold-1 crashes: 0 holds lost (the replica took over)", "    12.0 s  Dev asks for A1: HELD", "    25.0 s  Eve asks for D7, D8 (Ben's seats): TAKEN", "    26.0 s  Cai starts checkout with the old hold: booking bk-3 started", "    30.0 s  Ana's payment approved: CONFIRMED (seats [C7, C8] sold to bk-1 (hold token matched))", "    31.0 s  Ben's payment approved: CONFIRMED (seats [D7, D8] sold to bk-2 (hold token matched))" ],
+    "holdsLost" : 0,
+    "refunded" : 0,
+    "seatsSoldTwice" : 0,
+    "paidNotConfirmed" : 0
+  } ],
+  "databaseFailover" : [ {
+    "replication" : "ASYNC",
+    "lagMs" : 200,
+    "log" : [ "     0.1 s  Ana's booking bk-1 CONFIRMED with 2 signed tickets", "     0.1 s  the zone fails: the database fails over (3 writes lost) and hold-1 restarts, reloading SOLD from the new primary", "     1.0 s  Ben asks for H9, H10: HELD", "     3.0 s  Ben's booking bk-2 CONFIRMED with 2 signed tickets" ],
+    "writesLost" : 3,
+    "seatsWithTwoValidTickets" : 2,
+    "confirmedWithoutTicketRows" : 1
+  }, {
+    "replication" : "SYNC",
+    "lagMs" : 0,
+    "log" : [ "     0.1 s  Ana's booking bk-1 CONFIRMED with 2 signed tickets", "     0.1 s  the zone fails: the database fails over (0 writes lost) and hold-1 restarts, reloading SOLD from the new primary", "     1.0 s  Ben asks for H9, H10: TAKEN" ],
+    "writesLost" : 0,
+    "seatsWithTwoValidTickets" : 0,
+    "confirmedWithoutTicketRows" : 0
+  } ],
+  "paymentOutage" : {
+    "cases" : [ {
+      "case" : "the provider is down: every request is lost before it charges",
+      "status" : "PAYMENT_FAILED",
+      "history" : [ "     1.000 s  booking bk-1 for [B5, B6] (36000 minor), hold h1 extended for the payment window", "     5.000 s  payment attempt 1 timed out; retry with the same key", "     5.000 s  payment attempt 2 timed out; retry with the same key", "     5.000 s  payment attempt 3 timed out; status by key: NOT_FOUND", "     5.000 s  PAYMENT_FAILED: no answer from the payment provider" ],
+      "charged" : false,
+      "rowB" : "B  FFFF FFFFFFFFFF FFFF"
+    }, {
+      "case" : "the provider charges but its first answer is lost on the way back",
+      "status" : "CONFIRMED",
+      "history" : [ "     1.000 s  booking bk-1 for [B5, B6] (36000 minor), hold h1 extended for the payment window", "     5.000 s  payment attempt 1 timed out; retry with the same key", "     5.000 s  payment approved ch_1", "     5.000 s  seats [B5, B6] sold to bk-1 (hold token matched)", "     5.000 s  CONFIRMED with 2 tickets" ],
+      "charged" : true,
+      "rowB" : "B  FFFF SSFFFFFFFF FFFF"
+    } ]
+  },
+  "staleSeatMap" : {
+    "log" : [ "     0.0 s  Ana loads the seat map: version 0, E7 shown FREE", "     0.2 s  Ben holds E7, E8", "     0.4 s  another reader gets the cached map: version 0, E7 shown FREE (TTL 1 s)", "     0.5 s  Ana asks for E7, E8 from her map: TAKEN [E7, E8] (the hold service is the check, so a stale map costs a retry, never a double sale)", "     0.5 s  with pushed changes Ana's map applies 2 deltas and shows E7, E8 HELD", "     0.6 s  Ana asks for E9, E10: HELD", "     1.1 s  the cached map expires and is rebuilt: version 4" ],
+    "rebuilds" : 2,
+    "hits" : 1
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "garage" : "2 floors x (8 motorcycle, 60 compact, 10 large, 8 EV, 4 accessible); floor 0 has its 45 nearest compact bays and 6 of 8 chargers taken",
+  "fitRules" : [ {
+    "vehicle" : "car",
+    "allowedInPreferenceOrder" : [ "compact", "large" ]
+  }, {
+    "vehicle" : "car+ev(charge)",
+    "allowedInPreferenceOrder" : [ "compact", "large", "ev" ]
+  }, {
+    "vehicle" : "car+ev",
+    "allowedInPreferenceOrder" : [ "compact", "large", "ev" ]
+  }, {
+    "vehicle" : "van",
+    "allowedInPreferenceOrder" : [ "large" ]
+  }, {
+    "vehicle" : "motorcycle",
+    "allowedInPreferenceOrder" : [ "motorcycle", "compact", "large" ]
+  }, {
+    "vehicle" : "car+permit",
+    "allowedInPreferenceOrder" : [ "accessible", "compact", "large" ]
+  } ],
+  "strategies" : [ {
+    "strategy" : "nearest",
+    "placements" : [ "car -> F1-C-01 (115 m)", "car+ev(charge) -> F1-C-02 (118 m)", "car+ev -> F1-C-03 (120 m)", "van -> F0-L-01 (205 m)", "motorcycle -> F0-M-01 (35 m)", "car+permit -> F0-A-01 (5 m)" ]
+  }, {
+    "strategy" : "fill-floor",
+    "placements" : [ "car -> F0-C-46 (168 m)", "car+ev(charge) -> F0-C-47 (170 m)", "car+ev -> F0-C-48 (173 m)", "van -> F0-L-01 (205 m)", "motorcycle -> F0-M-01 (35 m)", "car+permit -> F0-A-01 (5 m)" ]
+  }, {
+    "strategy" : "ev-first",
+    "placements" : [ "car -> F1-C-01 (115 m)", "car+ev(charge) -> F0-EV-07 (30 m)", "car+ev -> F1-C-02 (118 m)", "van -> F0-L-01 (205 m)", "motorcycle -> F0-M-01 (35 m)", "car+permit -> F0-A-01 (5 m)" ]
+  }, {
+    "strategy" : "spread",
+    "placements" : [ "car -> F1-C-08 (133 m)", "car+ev(charge) -> F1-C-09 (135 m)", "car+ev -> F1-C-10 (138 m)", "van -> F0-L-08 (223 m)", "motorcycle -> F1-M-08 (113 m)", "car+permit -> F0-A-04 (13 m)" ]
+  } ]
+}

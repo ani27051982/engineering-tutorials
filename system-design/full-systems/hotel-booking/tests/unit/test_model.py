@@ -1,0 +1,87 @@
+"""Unit tests: stay dates, fingerprints, the cancellation policy and the payment gateway.
+
+Author: Animesh Kumar Dubey
+"""
+
+import pytest
+
+from hotel.booking import CancellationPolicy
+from hotel.idempotency import IdempotencyStore
+from hotel.model import MAX_NIGHTS, InvalidStay, add_days, fingerprint, nights
+from hotel.payments import Declined, FakePaymentGateway, PaymentTimeout, PaymentUnavailable
+
+pytestmark = pytest.mark.unit
+
+
+def test_nights_are_check_in_inclusive_and_check_out_exclusive():
+    assert nights("2027-04-30", "2027-05-03") == ["2027-04-30", "2027-05-01", "2027-05-02"]
+
+
+@pytest.mark.parametrize("ci,co", [("2027-05-03", "2027-05-03"), ("2027-05-03", "2027-05-01"),
+                                   ("2027-13-01", "2027-13-02"), (None, "2027-05-01"),
+                                   ("2027-01-01", add_days("2027-01-01", MAX_NIGHTS + 1))])
+def test_invalid_stays_are_refused(ci, co):
+    with pytest.raises(InvalidStay):
+        nights(ci, co)
+
+
+def test_fingerprint_ignores_key_order():
+    assert fingerprint({"a": 1, "b": [1, 2]}) == fingerprint({"b": [1, 2], "a": 1})
+    assert fingerprint({"a": 1}) != fingerprint({"a": 2})
+
+
+@pytest.mark.parametrize("today,fee,rule", [("2027-04-20", 0, "free"), ("2027-04-29", 0, "free"),
+                                            ("2027-04-30", 16_000, "one_night"),
+                                            ("2027-05-02", 16_000, "one_night"),
+                                            ("2027-05-03", None, "stay_started")])
+def test_cancellation_policy_is_free_until_three_days_before(today, fee, rule):
+    assert CancellationPolicy(3).assess(today, "2027-05-02", 16_000) == (fee, rule)
+
+
+def test_gateway_deduplicates_by_key_and_lookup_finds_a_charge_hidden_by_a_timeout():
+    g = FakePaymentGateway()
+    g.fail_next(1, processed=True)
+    with pytest.raises(PaymentTimeout):
+        g.charge("k", "r", 100, "tok_visa")
+    assert g.lookup("k")["amount_cents"] == 100
+    assert g.charge("k", "r", 100, "tok_visa")["replayed"] is True
+    assert g.net_for("r") == 100 and g.double_charges() == 0
+
+
+def test_gateway_without_keys_charges_twice_on_a_blind_retry():
+    g = FakePaymentGateway(idempotent=False)
+    g.fail_next(1, processed=True)
+    with pytest.raises(PaymentTimeout):
+        g.charge("k", "r", 100, "tok_visa")
+    g.charge("k", "r", 100, "tok_visa")
+    assert g.net_for("r") == 200 and g.double_charges() == 1
+
+
+def test_gateway_declines_and_outages_move_no_money():
+    g = FakePaymentGateway()
+    with pytest.raises(Declined):
+        g.charge("k1", "r", 100, "tok_declined")
+    g.down = True
+    with pytest.raises(PaymentUnavailable):
+        g.charge("k2", "r", 100, "tok_visa")
+    assert g.records == []
+
+
+def test_idempotency_store_states():
+    s = IdempotencyStore(lease_s=10)
+    assert s.begin("ana", "k", "fp1", now=0.0)[0] == "new"
+    assert s.begin("ana", "k", "fp1", now=1.0)[0] == "in_progress"
+    assert s.begin("ana", "k", "fp2", now=1.0)[0] == "mismatch"
+    assert s.begin("bob", "k", "fp2", now=1.0)[0] == "new"  # keys are per guest
+    s.finish("ana", "k", 201, {"reservation_id": "x"})
+    assert s.begin("ana", "k", "fp1", now=2.0) == ("replay", {"status": 201, "body": {"reservation_id": "x"}})
+    s.abandon("bob", "k")
+    assert s.begin("bob", "k", "fp2", now=2.0)[0] == "new"
+
+
+def test_idempotency_lease_lets_a_retry_take_over_a_crashed_request():
+    s = IdempotencyStore(lease_s=10)
+    s.begin("ana", "k", "fp", now=0.0)
+    assert s.begin("ana", "k", "fp", now=9.0)[0] == "in_progress"
+    assert s.begin("ana", "k", "fp", now=10.5)[0] == "new"
+    assert s.takeovers == 1

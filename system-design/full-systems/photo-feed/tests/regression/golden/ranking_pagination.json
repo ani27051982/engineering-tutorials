@@ -1,0 +1,68 @@
+{
+  "cursor_after_16_min": "410 cursor_expired",
+  "offset_pagination": {
+    "duplicates": 3,
+    "missing_older_posts": 0,
+    "returned": 33
+  },
+  "session_cursor": {
+    "distinct": 30,
+    "missing": 0,
+    "new_posts_pill": 3,
+    "pages": 6,
+    "returned": 30
+  },
+  "top5": [
+    {
+      "affinity": 10,
+      "age_min": 72,
+      "author": "friend1",
+      "caption": "post 26",
+      "comments": 0,
+      "likes": 1,
+      "score": 1183
+    },
+    {
+      "affinity": 10,
+      "age_min": 192,
+      "author": "friend1",
+      "caption": "post 21",
+      "comments": 4,
+      "likes": 1,
+      "score": 1031
+    },
+    {
+      "affinity": 0,
+      "age_min": 0,
+      "author": "friend4",
+      "caption": "post 29",
+      "comments": 0,
+      "likes": 0,
+      "score": 1000
+    },
+    {
+      "affinity": 0,
+      "age_min": 24,
+      "author": "friend3",
+      "caption": "post 28",
+      "comments": 0,
+      "likes": 0,
+      "score": 955
+    },
+    {
+      "affinity": 0,
+      "age_min": 48,
+      "author": "friend2",
+      "caption": "post 27",
+      "comments": 0,
+      "likes": 0,
+      "score": 912
+    }
+  ],
+  "weights": {
+    "affinity": 300,
+    "engagement": 200,
+    "half_life_h": 6,
+    "recency": 1000
+  }
+}

@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1260" viewBox="0 0 1800 1260" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Photo feed at scale: load test, capacity and growth">
+<title>Photo feed at scale: load test, capacity and growth</title>
+<rect x="0" y="0" width="1800" height="1260" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Photo feed at scale: load test, capacity and growth</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Simulated with a virtual clock (deterministic, machine-independent); the capacity numbers are arithmetic on stated assumptions.</text>
+<rect x="20" y="125" width="1760" height="310" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="151" font-size="17" fill="#d97706" font-weight="bold" xml:space="preserve">1. Virtual-clock load test: 2,000 users, 60 s evening peak, celebrity post at 20 s, 3x readers for 20 s, 75% of them like it</text>
+<text x="44" y="187" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">configuration</text>
+<text x="450" y="187" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">feed read p99</text>
+<text x="620" y="187" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">read errors</text>
+<text x="770" y="187" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">like p99</text>
+<text x="920" y="187" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">like errors</text>
+<text x="1070" y="187" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">writes per post</text>
+<text x="1230" y="187" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">timelines per read</text>
+<text x="1400" y="187" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">busiest DB node in the storm</text>
+<text x="44" y="222" font-size="16" fill="#1f2937" xml:space="preserve">push only, single-row counters</text>
+<text x="450" y="222" font-size="16" fill="#1f2937" xml:space="preserve">2.44 ms</text>
+<text x="620" y="222" font-size="16" fill="#1f2937" xml:space="preserve">0.0%</text>
+<text x="770" y="222" font-size="16" fill="#dc2626" xml:space="preserve">2,934 ms</text>
+<text x="920" y="222" font-size="16" fill="#dc2626" xml:space="preserve">18.8%</text>
+<text x="1070" y="222" font-size="16" fill="#1f2937" xml:space="preserve">45.8</text>
+<text x="1230" y="222" font-size="16" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1400" y="222" font-size="16" fill="#1f2937" xml:space="preserve">0%</text>
+<text x="44" y="262" font-size="16" fill="#1f2937" xml:space="preserve">pull only, single-row counters</text>
+<text x="450" y="262" font-size="16" fill="#dc2626" xml:space="preserve">2,350 ms</text>
+<text x="620" y="262" font-size="16" fill="#dc2626" xml:space="preserve">59.4%</text>
+<text x="770" y="262" font-size="16" fill="#dc2626" xml:space="preserve">3,114 ms</text>
+<text x="920" y="262" font-size="16" fill="#dc2626" xml:space="preserve">64.2%</text>
+<text x="1070" y="262" font-size="16" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1230" y="262" font-size="16" fill="#dc2626" xml:space="preserve">38.42</text>
+<text x="1400" y="262" font-size="16" fill="#dc2626" xml:space="preserve">102%</text>
+<text x="44" y="302" font-size="16" fill="#1f2937" xml:space="preserve">hybrid fan-out, single-row counters</text>
+<text x="450" y="302" font-size="16" fill="#1f2937" xml:space="preserve">3.62 ms</text>
+<text x="620" y="302" font-size="16" fill="#1f2937" xml:space="preserve">0.0%</text>
+<text x="770" y="302" font-size="16" fill="#dc2626" xml:space="preserve">2,935 ms</text>
+<text x="920" y="302" font-size="16" fill="#dc2626" xml:space="preserve">18.8%</text>
+<text x="1070" y="302" font-size="16" fill="#1f2937" xml:space="preserve">36.2</text>
+<text x="1230" y="302" font-size="16" fill="#1f2937" xml:space="preserve">1.87</text>
+<text x="1400" y="302" font-size="16" fill="#1f2937" xml:space="preserve">17%</text>
+<rect x="32" y="321" width="1736" height="36" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="44" y="342" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">hybrid fan-out, sharded counters</text>
+<text x="450" y="342" font-size="16" fill="#1f2937" xml:space="preserve">3.62 ms</text>
+<text x="620" y="342" font-size="16" fill="#1f2937" xml:space="preserve">0.0%</text>
+<text x="770" y="342" font-size="16" fill="#1f2937" xml:space="preserve">15.3 ms</text>
+<text x="920" y="342" font-size="16" fill="#1f2937" xml:space="preserve">0.0%</text>
+<text x="1070" y="342" font-size="16" fill="#1f2937" xml:space="preserve">36.2</text>
+<text x="1230" y="342" font-size="16" fill="#1f2937" xml:space="preserve">1.87</text>
+<text x="1400" y="342" font-size="16" fill="#1f2937" xml:space="preserve">17%</text>
+<text x="44" y="387" font-size="15" fill="#1f2937" xml:space="preserve">Errors = requests over the 1,000 ms deadline. Pull melts the post shards when the storm triples reads; push spends 3,458 writes on the celebrity post; one counter row queues every like for seconds. The chosen design (green)</text>
+<text x="44" y="409" font-size="15" fill="#1f2937" xml:space="preserve">keeps like p99 at 15.3 ms with 16 counter rows, CDN hit ratio 95.2%, posts ready in 516 ms (p99).</text>
+<rect x="20" y="450" width="875" height="395" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="477" font-size="18" fill="#2563eb" font-weight="bold" xml:space="preserve">2. Capacity plan (50 M daily users, assumed)</text>
+<text x="44" y="512" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Feed reads</text>
+<text x="210" y="512" font-size="15" fill="#1f2937" xml:space="preserve">20,833/s, peak 52,083/s</text>
+<text x="44" y="538" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Uploads</text>
+<text x="210" y="538" font-size="15" fill="#1f2937" xml:space="preserve">116/s, peak 347/s</text>
+<text x="44" y="564" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Likes</text>
+<text x="210" y="564" font-size="15" fill="#1f2937" xml:space="preserve">4,630/s, peak 11,574/s</text>
+<text x="44" y="590" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">One photo</text>
+<text x="210" y="590" font-size="15" fill="#1f2937" xml:space="preserve">3.05 MB + 0.87 MB of variants</text>
+<text x="44" y="616" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Photo storage</text>
+<text x="210" y="616" font-size="15" fill="#1f2937" xml:space="preserve">66.6 TB/day, 24.3 PB/year</text>
+<text x="44" y="642" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Feed cache</text>
+<text x="210" y="642" font-size="15" fill="#1f2937" xml:space="preserve">0.8 TB, 17 nodes</text>
+<text x="44" y="668" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Fan-out writes</text>
+<text x="210" y="668" font-size="15" fill="#1f2937" xml:space="preserve">17,361/s, peak 52,083/s</text>
+<text x="44" y="694" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">CDN egress</text>
+<text x="210" y="694" font-size="15" fill="#1f2937" xml:space="preserve">3.1 PB/day (0.73 Tbit/s peak), origin 157.5 TB/day</text>
+<text x="44" y="720" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Feed servers</text>
+<text x="210" y="720" font-size="15" fill="#1f2937" xml:space="preserve">27</text>
+<text x="44" y="746" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Media workers</text>
+<text x="210" y="746" font-size="15" fill="#1f2937" xml:space="preserve">174 cores, 6 boxes of 32</text>
+<text x="44" y="772" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Metadata DB</text>
+<text x="210" y="772" font-size="15" fill="#1f2937" xml:space="preserve">29 GB/day, 8 nodes for a year</text>
+<text x="44" y="798" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Celebrity push</text>
+<text x="210" y="798" font-size="15" fill="#1f2937" xml:space="preserve">250 s of the whole fan-out fleet per post</text>
+<rect x="905" y="450" width="875" height="395" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="923" y="477" font-size="18" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Partitioning: 256 logical shards on 4 nodes</text>
+<text x="929" y="516" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">Rows that move when a 5th node is added</text>
+<text x="929" y="551" font-size="15" fill="#1f2937" xml:space="preserve">logical shards</text>
+<rect x="1075" y="534" width="92.1" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="1175.1" y="551" font-size="15" fill="#1f2937" xml:space="preserve">16.9%</text>
+<text x="929" y="591" font-size="15" fill="#1f2937" xml:space="preserve">hash mod N</text>
+<rect x="1075" y="574" width="428.4" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="1511.4" y="591" font-size="15" fill="#1f2937" xml:space="preserve">78.6%</text>
+<text x="929" y="636" font-size="15" fill="#1f2937" xml:space="preserve">25 shards copied, then the map version bumps; busiest node over the mean: 1.322 before, 1.044 after.</text>
+<text x="929" y="658" font-size="15" fill="#1f2937" xml:space="preserve">Rows per logical shard: median 247, max 1,931 (the celebrity's shard). A shard heavier than a node's share</text>
+<text x="929" y="680" font-size="15" fill="#1f2937" xml:space="preserve">cannot be fixed by moving it: split the celebrity's follower list and counters instead.</text>
+<text x="929" y="702" font-size="15" fill="#1f2937" xml:space="preserve">Ids: 41 time | 13 logical shard | 9 sequence; monotonic after a clock step back, 513 ids in one ms borrow the</text>
+<text x="929" y="724" font-size="15" fill="#1f2937" xml:space="preserve">next ms.</text>
+<rect x="20" y="860" width="1760" height="320" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="887" font-size="18" fill="#dc2626" font-weight="bold" xml:space="preserve">4. What changes at 10x and 100x (same assumptions, more users)</text>
+<text x="44" y="922" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve"></text>
+<text x="280" y="922" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">today</text>
+<text x="490" y="922" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">10x</text>
+<text x="710" y="922" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">100x</text>
+<text x="44" y="952" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">feed reads at peak</text>
+<text x="280" y="952" font-size="15" fill="#1f2937" xml:space="preserve">52,083/s</text>
+<text x="490" y="952" font-size="15" fill="#1f2937" xml:space="preserve">520,833/s</text>
+<text x="710" y="952" font-size="15" fill="#1f2937" xml:space="preserve">5,208,333/s</text>
+<text x="44" y="980" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">photo storage</text>
+<text x="280" y="980" font-size="15" fill="#1f2937" xml:space="preserve">66.6 TB/day</text>
+<text x="490" y="980" font-size="15" fill="#1f2937" xml:space="preserve">666.2 TB/day</text>
+<text x="710" y="980" font-size="15" fill="#1f2937" xml:space="preserve">6,661.9 TB/day</text>
+<text x="44" y="1008" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">feed cache</text>
+<text x="280" y="1008" font-size="15" fill="#1f2937" xml:space="preserve">0.8 TB</text>
+<text x="490" y="1008" font-size="15" fill="#1f2937" xml:space="preserve">8.1 TB</text>
+<text x="710" y="1008" font-size="15" fill="#1f2937" xml:space="preserve">80.6 TB</text>
+<text x="44" y="1036" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">feed cache nodes</text>
+<text x="280" y="1036" font-size="15" fill="#1f2937" xml:space="preserve">17</text>
+<text x="490" y="1036" font-size="15" fill="#1f2937" xml:space="preserve">168</text>
+<text x="710" y="1036" font-size="15" fill="#1f2937" xml:space="preserve">1,680</text>
+<text x="44" y="1064" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">CDN egress at peak</text>
+<text x="280" y="1064" font-size="15" fill="#1f2937" xml:space="preserve">0.73 Tbit/s</text>
+<text x="490" y="1064" font-size="15" fill="#1f2937" xml:space="preserve">7.29 Tbit/s</text>
+<text x="710" y="1064" font-size="15" fill="#1f2937" xml:space="preserve">72.90 Tbit/s</text>
+<text x="44" y="1092" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">feed servers</text>
+<text x="280" y="1092" font-size="15" fill="#1f2937" xml:space="preserve">27</text>
+<text x="490" y="1092" font-size="15" fill="#1f2937" xml:space="preserve">261</text>
+<text x="710" y="1092" font-size="15" fill="#1f2937" xml:space="preserve">2,605</text>
+<text x="44" y="1120" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">media worker boxes</text>
+<text x="280" y="1120" font-size="15" fill="#1f2937" xml:space="preserve">6</text>
+<text x="490" y="1120" font-size="15" fill="#1f2937" xml:space="preserve">55</text>
+<text x="710" y="1120" font-size="15" fill="#1f2937" xml:space="preserve">543</text>
+<text x="44" y="1148" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">metadata DB nodes</text>
+<text x="280" y="1148" font-size="15" fill="#1f2937" xml:space="preserve">8</text>
+<text x="490" y="1148" font-size="15" fill="#1f2937" xml:space="preserve">80</text>
+<text x="710" y="1148" font-size="15" fill="#1f2937" xml:space="preserve">794</text>
+<text x="940" y="922" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">At 10x</text>
+<text x="940" y="944" font-size="15" fill="#1f2937" xml:space="preserve">The feed cache and the CDN become the largest bills: keep only warm viewers cached, tier originals to</text>
+<text x="940" y="966" font-size="15" fill="#1f2937" xml:space="preserve">cold storage after 30 days, split celebrity follower lists and counters into buckets, and add fan-out workers</text>
+<text x="940" y="988" font-size="15" fill="#1f2937" xml:space="preserve">by queue age, not CPU.</text>
+<text x="940" y="1010" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">At 100x</text>
+<text x="940" y="1032" font-size="15" fill="#1f2937" xml:space="preserve">More people than are online, so read it as 100x the traffic: regional cells (each with its own feed cache,</text>
+<text x="940" y="1054" font-size="15" fill="#1f2937" xml:space="preserve">queues and database shards), ranking as its own service with features precomputed, and storage per</text>
+<text x="940" y="1076" font-size="15" fill="#1f2937" xml:space="preserve">region with cross-region copies of originals only.</text>
+<rect x="20" y="1196" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1226" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1209" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">chosen design</text>
+<rect x="342.1" y="1209" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="384.1" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">over the deadline or overloaded</text>
+<rect x="703.6" y="1209" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="745.6" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">simulation</text>
+<rect x="869.5" y="1209" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="911.5" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">plan</text>
+<rect x="980.3" y="1209" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1022.3" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">partitioning</text>
+</svg>

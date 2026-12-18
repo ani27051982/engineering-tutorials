@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1190" viewBox="0 0 1800 1190" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Hotel booking at scale: shards by hotel, a lagging search cache, channels, failures">
+<title>Hotel booking at scale: shards by hotel, a lagging search cache, channels, failures</title>
+<rect x="0" y="0" width="1800" height="1190" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Hotel booking at scale: shards by hotel, a lagging search cache, channels, failures</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">full-systems/hotel-booking/ (Python 3.12). Numbers from load_simulation.json, search_cache.json and channels.json (virtual clocks, deterministic).</text>
+<rect x="20" y="130" width="860" height="490" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Holiday weekend load test (virtual clock, 40 to 160 req/s)</text>
+<text x="40" y="194" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1 shard, search on the inventory DB</text>
+<rect x="40" y="206" width="420" height="26" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="470" y="223" font-size="14" fill="#1f2937" xml:space="preserve">p99 3,804 ms</text>
+<text x="40" y="255" font-size="13" fill="#4b5563" xml:space="preserve">busiest shard 100%, search p99 1,992.8 ms, errors 0.23%, oversold 0, double 0</text>
+<text x="40" y="298" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4 shards, search on the inventory DB</text>
+<rect x="40" y="310" width="28.2" height="26" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="78.2" y="327" font-size="14" fill="#1f2937" xml:space="preserve">p99 255 ms</text>
+<text x="40" y="359" font-size="13" fill="#4b5563" xml:space="preserve">busiest shard 55%, search p99 15.9 ms, errors 0.00%, oversold 0, double 0</text>
+<text x="40" y="402" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4 shards, availability cache (2 s lag)</text>
+<rect x="40" y="414" width="28" height="26" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="78" y="431" font-size="14" fill="#1f2937" xml:space="preserve">p99 254 ms</text>
+<text x="40" y="463" font-size="13" fill="#4b5563" xml:space="preserve">busiest shard 28%, search p99 0.9 ms, errors 0.00%, oversold 0, double 0</text>
+<text x="40" y="506" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4 shards, cache + read repair + hot hotels spread</text>
+<rect x="40" y="518" width="28" height="26" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="78" y="535" font-size="14" fill="#1f2937" xml:space="preserve">p99 253 ms</text>
+<text x="40" y="567" font-size="13" fill="#4b5563" xml:space="preserve">busiest shard 16%, search p99 0.9 ms, errors 0.00%, oversold 0, double 0</text>
+<text x="40" y="609" font-size="13" fill="#4b5563" xml:space="preserve">One shard saturates (3.8 s); with 4 the p99 is the payment call inside a booking (80 to 250 ms).</text>
+<rect x="900" y="130" width="880" height="490" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="918" y="158" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">2. Stale search cache: sold out at confirm time</text>
+<text x="920" y="205" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">lag 0 s</text>
+<rect x="1160" y="185" width="6" height="30" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1176" y="204" font-size="14" fill="#1f2937" xml:space="preserve">0 of 614 (0.0%)</text>
+<text x="920" y="267" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">lag 2 s</text>
+<rect x="1160" y="247" width="168" height="30" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1338" y="266" font-size="14" fill="#1f2937" xml:space="preserve">21 of 614 (3.4%)</text>
+<text x="920" y="329" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">lag 10 s</text>
+<rect x="1160" y="309" width="320" height="30" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1490" y="328" font-size="14" fill="#1f2937" xml:space="preserve">40 of 614 (6.5%)</text>
+<text x="920" y="391" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">lag 60 s</text>
+<rect x="1160" y="371" width="360" height="30" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1530" y="390" font-size="14" fill="#1f2937" xml:space="preserve">45 of 614 (7.3%)</text>
+<text x="920" y="453" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">lag 10 s, read repair</text>
+<rect x="1160" y="433" width="32" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1202" y="452" font-size="14" fill="#1f2937" xml:space="preserve">4 of 614 (0.7%)</text>
+<text x="920" y="518" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">The booking itself never trusts the cache: the hold on the shard decides.</text>
+<text x="920" y="538" font-size="14" fill="#4b5563" xml:space="preserve">Read repair writes the shard's answer into the cache when a hold fails, so the next guests stop clicking the same ghost</text>
+<text x="920" y="558" font-size="14" fill="#4b5563" xml:space="preserve">room.</text>
+<rect x="20" y="640" width="860" height="460" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="668" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Channel manager: one night, 100 rooms, direct site + 2 OTAs</text>
+<text x="40" y="709" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">free sale, OTA lags 1 s / 1 s</text>
+<rect x="420" y="690" width="12.5" height="28" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="442.5" y="709" font-size="13" fill="#1f2937" xml:space="preserve">2 walked</text>
+<text x="40" y="765" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">free sale, OTA lags 5 s / 30 s</text>
+<rect x="420" y="746" width="100" height="28" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="530" y="765" font-size="13" fill="#1f2937" xml:space="preserve">16 walked</text>
+<text x="40" y="821" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">free sale, OTA lags 30 s / 120 s</text>
+<rect x="420" y="802" width="200" height="28" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="630" y="821" font-size="13" fill="#1f2937" xml:space="preserve">32 walked</text>
+<text x="40" y="877" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">stop-sell at 10 left, lags 5 s / 30 s</text>
+<rect x="420" y="858" width="43.8" height="28" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="473.8" y="877" font-size="13" fill="#1f2937" xml:space="preserve">7 walked, 6 refused with rooms left</text>
+<text x="40" y="933" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">allotments 30/45/25, demand as planned</text>
+<rect x="420" y="914" width="6" height="28" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="436" y="933" font-size="13" fill="#1f2937" xml:space="preserve">0 walked, 2 refused with rooms left</text>
+<text x="40" y="989" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">allotments 30/45/25, demand 20/60/20</text>
+<rect x="420" y="970" width="6" height="28" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="436" y="989" font-size="13" fill="#1f2937" xml:space="preserve">0 walked, 48 refused with rooms left</text>
+<text x="40" y="1045" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">central inventory with holds</text>
+<rect x="420" y="1026" width="6" height="28" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="436" y="1045" font-size="13" fill="#1f2937" xml:space="preserve">0 walked, 101 sync calls</text>
+<text x="40" y="1093" font-size="13" fill="#4b5563" xml:space="preserve">walked = sold on an OTA after the last room went, because its copy was behind</text>
+<rect x="900" y="640" width="880" height="460" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="918" y="668" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">4. Partitioning by hotel id and the failure runs</text>
+<text x="920" y="707" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">4 shards</text>
+<rect x="1180" y="690" width="100" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="1230" y="707.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">25</text>
+<rect x="1295" y="690" width="100" height="26" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1345" y="707.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">25</text>
+<rect x="1410" y="690" width="100" height="26" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1460" y="707.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">25</text>
+<rect x="1525" y="690" width="100" height="26" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1575" y="707.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">25</text>
+<text x="920" y="747" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">add a 5th shard</text>
+<rect x="1180" y="730" width="100" height="26" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1230" y="747.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">21</text>
+<rect x="1295" y="730" width="100" height="26" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1345" y="747.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">21</text>
+<rect x="1410" y="730" width="100" height="26" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1460" y="747.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">21</text>
+<rect x="1525" y="730" width="100" height="26" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1575" y="747.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">21</text>
+<rect x="1640" y="730" width="100" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1690" y="747.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">16</text>
+<text x="920" y="787" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">pin stadium hotels</text>
+<rect x="1180" y="770" width="100" height="26" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1230" y="787.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">19</text>
+<rect x="1295" y="770" width="100" height="26" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1345" y="787.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">22</text>
+<rect x="1410" y="770" width="100" height="26" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1460" y="787.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">22</text>
+<rect x="1525" y="770" width="100" height="26" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1575" y="787.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">21</text>
+<rect x="1640" y="770" width="100" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1690" y="787.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">16</text>
+<text x="920" y="825" font-size="13" fill="#4b5563" xml:space="preserve">stadium hotels lis-001, lis-003, lis-008 all hash to shard 0; a 5th shard moves 12 of 64 slots (208 rows)</text>
+<text x="920" y="863" font-size="13" fill="#1f2937" xml:space="preserve">10% sent twice, idempotency keys</text>
+<rect x="1530" y="846" width="131.4" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1595.7" y="863.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">0 double bookings</text>
+<text x="920" y="897" font-size="13" fill="#1f2937" xml:space="preserve">10% sent twice, no idempotency keys</text>
+<rect x="1530" y="880" width="139.6" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1599.8" y="897.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">36 double bookings</text>
+<text x="920" y="931" font-size="13" fill="#1f2937" xml:space="preserve">10% timeouts, status query + keyed retry</text>
+<rect x="1530" y="914" width="124.3" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1592.1" y="931.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">0 double charges</text>
+<text x="920" y="965" font-size="13" fill="#1f2937" xml:space="preserve">10% timeouts, blind retry, gateway without keys</text>
+<rect x="1530" y="948" width="132.5" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1596.3" y="965.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">20 double charges</text>
+<text x="920" y="999" font-size="13" fill="#1f2937" xml:space="preserve">events reordered (jitter 3 s), versioned cache</text>
+<rect x="1530" y="982" width="147.6" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1603.8" y="999.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">0 stale cache entries</text>
+<text x="920" y="1033" font-size="13" fill="#1f2937" xml:space="preserve">events reordered (jitter 3 s), no version check</text>
+<rect x="1530" y="1016" width="147.6" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1603.8" y="1033.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">7 stale cache entries</text>
+<rect x="20" y="1126" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1156" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1139" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">shard</text>
+<rect x="262.8" y="1139" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="304.8" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">fix or healthy</text>
+<rect x="454.3" y="1139" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="496.3" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">busy or stranded</text>
+<rect x="679.2" y="1139" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="721.2" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">hot, oversold or failed</text>
+<rect x="948.8" y="1139" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="990.8" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">cache baseline</text>
+</svg>

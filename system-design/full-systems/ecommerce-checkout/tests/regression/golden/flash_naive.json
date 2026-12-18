@@ -1,0 +1,28 @@
+{
+  "units": 1000,
+  "shoppers": 20000,
+  "rows": [
+    {
+      "config": "1 counter, check at start, read-then-write at pay",
+      "shoppers": 20000,
+      "unitsSold": 2466,
+      "oversold": 1466,
+      "orders": 2466,
+      "sold99Sec": 6.32,
+      "checkoutP99Ms": 542.37,
+      "botSharePct": 39.94,
+      "compensations": 11988
+    },
+    {
+      "config": "16 buckets, atomic holds",
+      "shoppers": 20000,
+      "unitsSold": 1000,
+      "oversold": 0,
+      "orders": 1000,
+      "sold99Sec": 77.6,
+      "checkoutP99Ms": 380.56,
+      "botSharePct": 58.2,
+      "compensations": 18
+    }
+  ]
+}

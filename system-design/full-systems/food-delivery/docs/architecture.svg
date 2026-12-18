@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1190" viewBox="0 0 1800 1190" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Food delivery: the platform end to end">
+<title>Food delivery: the platform end to end</title>
+<rect x="0" y="0" width="1800" height="1190" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Food delivery: the platform end to end</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">full-systems/food-delivery/ (Go). Three apps, a stateless API tier, services partitioned by city, and an outbox between the order and what follows it.</text>
+<rect x="20" y="140" width="280" height="760" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Apps</text>
+<rect x="40" y="190" width="240" height="210" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="160" y="250.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Customer app</text>
+<text x="160" y="277.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">search, menu</text>
+<text x="160" y="303.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">quote, order</text>
+<text x="160" y="329.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">pay, track</text>
+<text x="160" y="355.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">(long-poll)</text>
+<rect x="40" y="440" width="240" height="180" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="160" y="511" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Restaurant tablet</text>
+<text x="160" y="537" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">accept or reject</text>
+<text x="160" y="563" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">mark ready</text>
+<rect x="40" y="660" width="240" height="200" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="160" y="741.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Rider app</text>
+<text x="160" y="768.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">ping every 5 s</text>
+<text x="160" y="794.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">pick up, deliver</text>
+<rect x="320" y="140" width="300" height="760" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="338" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">API tier (service.go)</text>
+<rect x="340" y="190" width="260" height="370" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="470" y="274.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">API nodes</text>
+<text x="470" y="300.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">stateless, N of them</text>
+<text x="470" y="324.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">request id, JSON logs</text>
+<text x="470" y="348.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
+<text x="470" y="372.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">priority shedding:</text>
+<text x="470" y="396.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">orders &gt; search &gt;</text>
+<text x="470" y="420.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">recommendations</text>
+<text x="470" y="444.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
+<text x="470" y="468.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">tracking: 1 poll/s</text>
+<text x="470" y="492.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">per customer</text>
+<rect x="340" y="600" width="260" height="260" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="470" y="689.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">City router</text>
+<text x="470" y="715.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">id prefix -&gt; city</text>
+<text x="470" y="739.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">routing table:</text>
+<text x="470" y="763.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">city -&gt; region</text>
+<text x="470" y="787.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(not hash mod N)</text>
+<rect x="640" y="140" width="790" height="760" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="658" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">City partition, one per city (engine.go and friends)</text>
+<rect x="660" y="190" width="240" height="140" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="780" y="243.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Search</text>
+<text x="780" y="269.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">geohash cells</text>
+<text x="780" y="293.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">radius, open hours</text>
+<rect x="920" y="190" width="240" height="140" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1040" y="243.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Menu cache</text>
+<text x="1040" y="269.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">L2: TTL + stale</text>
+<text x="1040" y="293.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">L1: hot keys</text>
+<rect x="1180" y="190" width="230" height="140" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1295" y="243.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Pricing</text>
+<text x="1295" y="269.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">tax, distance fee</text>
+<text x="1295" y="293.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">surge, coupons</text>
+<rect x="660" y="380" width="380" height="180" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="850" y="429.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Order service</text>
+<text x="850" y="455.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">state machine + saga</text>
+<text x="850" y="479.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">Idempotency-Key per customer</text>
+<text x="850" y="503.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">compensations: refund,</text>
+<text x="850" y="527.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">release stock and coupon</text>
+<rect x="1060" y="380" width="170" height="180" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1145" y="429.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Inventory</text>
+<text x="1145" y="455.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">atomic</text>
+<text x="1145" y="479.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">reserve,</text>
+<text x="1145" y="503.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">all or</text>
+<text x="1145" y="527.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">nothing</text>
+<rect x="1250" y="380" width="160" height="180" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1330" y="441.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Coupons</text>
+<text x="1330" y="467.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">atomic</text>
+<text x="1330" y="491.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">limit and</text>
+<text x="1330" y="515.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">per user</text>
+<rect x="660" y="600" width="240" height="260" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="780" y="689.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Rider index</text>
+<text x="780" y="715.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">by 5 km block,</text>
+<text x="780" y="739.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">hot cells moved,</text>
+<text x="780" y="763.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">late pings</text>
+<text x="780" y="787.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">dropped</text>
+<rect x="920" y="600" width="240" height="260" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1040" y="689.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Dispatch</text>
+<text x="1040" y="715.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">every 30 s:</text>
+<text x="1040" y="739.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">min-cost match</text>
+<text x="1040" y="763.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(Hungarian),</text>
+<text x="1040" y="787.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">stack 2 orders</text>
+<rect x="1180" y="600" width="230" height="110" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1295" y="650.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ETA model</text>
+<text x="1295" y="676.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">learned prep + bias</text>
+<rect x="1180" y="750" width="230" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1295" y="800.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Outbox</text>
+<text x="1295" y="826.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">same write as order</text>
+<rect x="1450" y="140" width="330" height="760" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="1468" y="168" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Around the partition</text>
+<rect x="1470" y="190" width="290" height="190" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1615" y="256" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Payment gateway</text>
+<text x="1615" y="281" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">key = order:charge</text>
+<text x="1615" y="305" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">client timeout 2 s</text>
+<text x="1615" y="329" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">breaker: 5 fails, 30 s</text>
+<rect x="1470" y="440" width="290" height="100" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1615" y="485.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Outbox relay</text>
+<text x="1615" y="511.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">at least once</text>
+<rect x="1470" y="600" width="135" height="110" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1537.5" y="638" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Push</text>
+<text x="1537.5" y="662" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">inbox</text>
+<text x="1537.5" y="685" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">dedupe</text>
+<rect x="1625" y="600" width="135" height="110" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1692.5" y="638" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Invalidate</text>
+<text x="1692.5" y="662" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">menu cache</text>
+<text x="1692.5" y="685" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">on sold out</text>
+<rect x="1470" y="750" width="290" height="110" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1615" y="789" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /metrics</text>
+<text x="1615" y="813" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">orders/min, assign latency,</text>
+<text x="1615" y="836" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">utilisation, ETA error</text>
+<polyline points="280,290 330,290" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="340,290 325.4,296.5 325.4,283.5" fill="#646e7d"/>
+<polyline points="280,500 330,500" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="340,500 325.4,506.5 325.4,493.5" fill="#646e7d"/>
+<polyline points="280,760 330,760" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="340,760 325.4,766.5 325.4,753.5" fill="#646e7d"/>
+<polyline points="470,560 470,590" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="470,600 463.5,585.4 476.5,585.4" fill="#646e7d"/>
+<polyline points="600,260 650,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="660,260 645.4,266.5 645.4,253.5" fill="#646e7d"/>
+<polyline points="600,650 630,650 630,470 650,470" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="660,470 645.4,476.5 645.4,463.5" fill="#646e7d"/>
+<polyline points="600,800 650,800" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="660,800 645.4,806.5 645.4,793.5" fill="#646e7d"/>
+<polyline points="900,730 910,730" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="920,730 905.4,736.5 905.4,723.5" fill="#646e7d"/>
+<polyline points="990,590 990,570" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="990,560 996.5,574.6 983.5,574.6" fill="#646e7d"/>
+<polygon points="990,600 983.5,585.4 996.5,585.4" fill="#646e7d"/>
+<polyline points="1040,470 1050,470" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1060,470 1045.4,476.5 1045.4,463.5" fill="#646e7d"/>
+<polyline points="1000,380 1000,355 1440,355 1440,285 1460,285" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1470,285 1455.4,291.5 1455.4,278.5" fill="#646e7d"/>
+<rect x="1086.5" y="344.5" width="257" height="21" rx="6" fill="#ffffff"/>
+<text x="1215" y="359.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">charge, refund (same key on retry)</text>
+<polyline points="1410,805 1440,805 1440,490 1460,490" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1470,490 1455.4,496.5 1455.4,483.5" fill="#646e7d"/>
+<polyline points="1537,540 1537,590" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1537,600 1530.5,585.4 1543.5,585.4" fill="#646e7d"/>
+<polyline points="1692,540 1692,590" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1692,600 1685.5,585.4 1698.5,585.4" fill="#646e7d"/>
+<rect x="20" y="930" width="1760" height="180" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="958" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Partitions: a city lives in one region, with a standby in another</text>
+<rect x="50" y="978" width="329.1" height="34" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="214.6" y="1000.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">Bengaluru: home south, standby west</text>
+<rect x="399.1" y="978" width="310.8" height="34" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="554.5" y="1000.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">Mumbai: home west, standby south</text>
+<rect x="729.9" y="978" width="286.3" height="34" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="873.1" y="1000.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">Delhi: home north, standby west</text>
+<rect x="1036.2" y="978" width="291.5" height="34" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1182" y="1000.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">Pune launched as a new partition</text>
+<text x="50" y="1047" font-size="16" fill="#4b5563" xml:space="preserve">Orders, payments and stock replicate synchronously to the standby (RPO 0). Rider positions do not: after a failover they come back with the next ping (5 s), and riders get the full silence threshold again before</text>
+<text x="50" y="1070" font-size="16" fill="#4b5563" xml:space="preserve">their orders move. Search and menus read local replicas.</text>
+<rect x="20" y="1126" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1156" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1139" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">apps</text>
+<rect x="255.7" y="1139" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="297.7" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">request and saga path</text>
+<rect x="531" y="1139" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="573" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">read paths / location</text>
+<rect x="788.4" y="1139" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="830.4" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">money and stock</text>
+<rect x="1015.2" y="1139" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1057.2" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">consumers / metrics</text>
+<rect x="1270.5" y="1139" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1312.5" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">routing / regions</text>
+<polyline points="1490.7,1150 1526.7,1150" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1536.7,1150 1522,1156.5 1522,1143.5" fill="#646e7d"/>
+<text x="1548.7" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1609.6,1150 1645.6,1150" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1655.6,1150 1641,1156.5 1641,1143.5" fill="#646e7d"/>
+<text x="1667.6" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">event</text>
+</svg>

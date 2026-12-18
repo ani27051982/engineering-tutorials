@@ -1,0 +1,207 @@
+{
+  "fanout": [
+    {
+      "size": 8,
+      "devices": 11,
+      "mode": "pairwise",
+      "messages": [
+        {
+          "message": "first message",
+          "recipientDevices": 10,
+          "encryptions": 10,
+          "uploadBytes": 3170,
+          "serverStoredBytes": 3170
+        },
+        {
+          "message": "second message",
+          "recipientDevices": 10,
+          "encryptions": 10,
+          "uploadBytes": 3170,
+          "serverStoredBytes": 3170
+        }
+      ]
+    },
+    {
+      "size": 8,
+      "devices": 11,
+      "mode": "sender-keys",
+      "messages": [
+        {
+          "message": "first message",
+          "recipientDevices": 10,
+          "encryptions": 11,
+          "uploadBytes": 5006,
+          "serverStoredBytes": 5006
+        },
+        {
+          "message": "second message",
+          "recipientDevices": 10,
+          "encryptions": 1,
+          "uploadBytes": 236,
+          "serverStoredBytes": 236
+        }
+      ]
+    },
+    {
+      "size": 64,
+      "devices": 91,
+      "mode": "pairwise",
+      "messages": [
+        {
+          "message": "first message",
+          "recipientDevices": 90,
+          "encryptions": 90,
+          "uploadBytes": 28530,
+          "serverStoredBytes": 28530
+        },
+        {
+          "message": "second message",
+          "recipientDevices": 90,
+          "encryptions": 90,
+          "uploadBytes": 28530,
+          "serverStoredBytes": 28530
+        }
+      ]
+    },
+    {
+      "size": 64,
+      "devices": 91,
+      "mode": "sender-keys",
+      "messages": [
+        {
+          "message": "first message",
+          "recipientDevices": 90,
+          "encryptions": 91,
+          "uploadBytes": 43166,
+          "serverStoredBytes": 43166
+        },
+        {
+          "message": "second message",
+          "recipientDevices": 90,
+          "encryptions": 1,
+          "uploadBytes": 236,
+          "serverStoredBytes": 236
+        }
+      ]
+    },
+    {
+      "size": 256,
+      "devices": 360,
+      "mode": "pairwise",
+      "messages": [
+        {
+          "message": "first message",
+          "recipientDevices": 359,
+          "encryptions": 359,
+          "uploadBytes": 113803,
+          "serverStoredBytes": 113803
+        },
+        {
+          "message": "second message",
+          "recipientDevices": 359,
+          "encryptions": 359,
+          "uploadBytes": 115239,
+          "serverStoredBytes": 115239
+        }
+      ]
+    },
+    {
+      "size": 256,
+      "devices": 360,
+      "mode": "sender-keys",
+      "messages": [
+        {
+          "message": "first message",
+          "recipientDevices": 359,
+          "encryptions": 360,
+          "uploadBytes": 171479,
+          "serverStoredBytes": 171479
+        },
+        {
+          "message": "second message",
+          "recipientDevices": 359,
+          "encryptions": 1,
+          "uploadBytes": 240,
+          "serverStoredBytes": 240
+        }
+      ]
+    },
+    {
+      "size": 1024,
+      "devices": 1434,
+      "mode": "pairwise",
+      "messages": [
+        {
+          "message": "first message",
+          "recipientDevices": 1433,
+          "encryptions": 1433,
+          "uploadBytes": 459993,
+          "serverStoredBytes": 459993
+        },
+        {
+          "message": "second message",
+          "recipientDevices": 1433,
+          "encryptions": 1433,
+          "uploadBytes": 459993,
+          "serverStoredBytes": 459993
+        }
+      ]
+    },
+    {
+      "size": 1024,
+      "devices": 1434,
+      "mode": "sender-keys",
+      "messages": [
+        {
+          "message": "first message",
+          "recipientDevices": 1433,
+          "encryptions": 1434,
+          "uploadBytes": 689513,
+          "serverStoredBytes": 689513
+        },
+        {
+          "message": "second message",
+          "recipientDevices": 1433,
+          "encryptions": 1,
+          "uploadBytes": 240,
+          "serverStoredBytes": 240
+        }
+      ]
+    }
+  ],
+  "rotation": {
+    "removed": "dave",
+    "keyIdBefore": "5d24f2d1",
+    "keyIdAfter": "8b4cad1e",
+    "rotated": true,
+    "seq": 4,
+    "removedMemberWithCiphertext": "cannot decrypt",
+    "removedMemberWithoutRotation": "Plan B: the roof terrace",
+    "removedMemberReceivedNothing": true,
+    "remainingMembersGot": [
+      [
+        "Plan B: the roof terrace"
+      ],
+      [
+        "Plan B: the roof terrace"
+      ]
+    ]
+  },
+  "newMember": {
+    "got": [
+      "Welcome Eve"
+    ],
+    "sawEarlierMessages": false
+  },
+  "media": {
+    "photoBytes": 200000,
+    "blobsUploaded": 1,
+    "uploadBytes": 200524,
+    "membersDecrypted": [
+      true,
+      true,
+      true
+    ],
+    "plaintextOnServer": 0
+  }
+}

@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1580" viewBox="0 0 1800 1580" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Job scheduler at scale: a simulated day, herds, catch-up storms, fairness">
+<title>Job scheduler at scale: a simulated day, herds, catch-up storms, fairness</title>
+<rect x="0" y="0" width="1800" height="1580" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Job scheduler at scale: a simulated day, herds, catch-up storms, fairness</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Simulations drive the real store, scheduler nodes and queue on a virtual clock; numbers from tests/regression/golden/.</text>
+<rect x="20" y="140" width="1760" height="420" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. One simulated day, 100,000 job definitions, 382,000 due runs (day_simulation.json)</text>
+<text x="40" y="190" font-size="15" fill="#4b5563" xml:space="preserve">4 scheduler nodes, 64 partitions, 200 workers. Incidents: a zombie scheduler at 09:00, every scheduler down from 14:00 to 15:00, a tenant dumping 25,000 one-off jobs at 13:00.</text>
+<text x="40" y="264" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">configuration</text>
+<text x="720" y="264" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">once</text>
+<text x="850" y="264" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">fired twice</text>
+<text x="990" y="264" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">dropped</text>
+<text x="1100" y="264" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">strict 00:00 p99</text>
+<text x="1290" y="264" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">other tenants 13:00 p99</text>
+<text x="1530" y="264" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">peak queue</text>
+<rect x="40" y="286" width="15.8" height="24" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="47.9" y="302.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve"> </text>
+<text x="80" y="304" font-size="15" fill="#1f2937" xml:space="preserve">naive: FIFO, no windows, fire all missed</text>
+<text x="720" y="304" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">381,856</text>
+<text x="850" y="304" font-size="15" fill="#059669" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="990" y="304" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="1100" y="304" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">408.5 s</text>
+<text x="1290" y="304" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">226.8 s</text>
+<text x="1530" y="304" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">39,314</text>
+<rect x="40" y="330" width="15.8" height="24" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="47.9" y="346.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve"> </text>
+<text x="80" y="348" font-size="15" fill="#1f2937" xml:space="preserve">WFQ per tenant</text>
+<text x="720" y="348" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">381,856</text>
+<text x="850" y="348" font-size="15" fill="#059669" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="990" y="348" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="1100" y="348" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">251.8 s</text>
+<text x="1290" y="348" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">3.0 s</text>
+<text x="1530" y="348" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">39,405</text>
+<rect x="40" y="374" width="15.8" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="47.9" y="390.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve"> </text>
+<text x="80" y="392" font-size="15" fill="#1f2937" xml:space="preserve">recommended: WFQ, 30 min windows, smear 10 min, fire once</text>
+<text x="720" y="392" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">378,865</text>
+<text x="850" y="392" font-size="15" fill="#059669" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="990" y="392" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2,991</text>
+<text x="1100" y="392" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">49.4 s</text>
+<text x="1290" y="392" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">3.0 s</text>
+<text x="1530" y="392" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">24,550</text>
+<rect x="40" y="418" width="15.8" height="24" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="47.9" y="434.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve"> </text>
+<text x="80" y="436" font-size="15" fill="#1f2937" xml:space="preserve">recommended without fencing and run key (zombie at 09:00)</text>
+<text x="720" y="436" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">378,865</text>
+<text x="850" y="436" font-size="15" fill="#dc2626" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">66</text>
+<text x="990" y="436" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2,991</text>
+<text x="1100" y="436" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">49.4 s</text>
+<text x="1290" y="436" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">3.0 s</text>
+<text x="1530" y="436" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">24,550</text>
+<text x="40" y="494" font-size="15" fill="#4b5563" xml:space="preserve">Every due fire time was run or deliberately dropped by the misfire policy (missing: 0). Without fencing and the run key, the zombie fired 66 runs a second time; the execution record still kept every effect to one (248 duplicates</text>
+<text x="40" y="515" font-size="15" fill="#4b5563" xml:space="preserve">absorbed). Failover took 12 s. Workers were 4.5% busy on average: the fleet is sized for the peaks, not the mean.</text>
+<rect x="20" y="580" width="870" height="520" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="608" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Midnight: runs started per minute (day_simulation.json)</text>
+<text x="40" y="630" font-size="15" fill="#4b5563" xml:space="preserve">40% of all jobs are daily at 00:00. Red: everything at midnight. Green: nine in ten of them (36% of all jobs)</text>
+<text x="40" y="651" font-size="15" fill="#4b5563" xml:space="preserve">accept a 30-minute window, each at its own deterministic offset.</text>
+<polyline points="110,930 870,930" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110,930 870,930" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="102" y="934.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<polyline points="110,856.7 870,856.7" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="102" y="861.2" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">2,000</text>
+<polyline points="110,783.3 870,783.3" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="102" y="787.8" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">4,000</text>
+<polyline points="110,710 870,710" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="102" y="714.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">6,000</text>
+<rect x="111" y="711.9" width="36" height="218.1" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="187" y="719.4" width="36" height="210.6" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="263" y="716.7" width="36" height="213.3" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="339" y="721.7" width="36" height="208.3" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="415" y="716.6" width="36" height="213.4" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="491" y="716.8" width="36" height="213.2" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="567" y="716.4" width="36" height="213.6" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="643" y="890.1" width="36" height="39.9" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="719" y="921.4" width="36" height="8.6" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="795" y="922.2" width="36" height="7.8" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="148" y="732.2" width="36" height="197.8" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="224" y="878.6" width="36" height="51.4" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="300" y="878.4" width="36" height="51.6" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="376" y="877.8" width="36" height="52.2" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="452" y="875.7" width="36" height="54.3" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="528" y="878.8" width="36" height="51.2" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="604" y="881.4" width="36" height="48.6" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="680" y="877.6" width="36" height="52.4" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="756" y="877.9" width="36" height="52.1" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="832" y="876.7" width="36" height="53.3" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="148" y="949" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">00:00</text>
+<text x="300" y="949" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">00:02</text>
+<text x="452" y="949" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">00:04</text>
+<text x="604" y="949" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">00:06</text>
+<text x="756" y="949" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">00:08</text>
+<text x="40" y="984" font-size="15" fill="#4b5563" xml:space="preserve">Midnight-sharp jobs (4,000): p99 lateness 408 s behind the herd, 49 s with windows (that is 4,000 runs at 100</text>
+<text x="40" y="1005" font-size="15" fill="#4b5563" xml:space="preserve">runs/s: a capacity limit, not a queueing one).</text>
+<rect x="910" y="580" width="870" height="520" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="608" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. After a 1-hour scheduler outage: starts per minute (day_simulation.json)</text>
+<text x="930" y="630" font-size="15" fill="#4b5563" xml:space="preserve">Red: fire every missed time at once (13,067 catch-up runs). Green: fire once now (2,991 repeats dropped)</text>
+<text x="930" y="651" font-size="15" fill="#4b5563" xml:space="preserve">and smear the catch-up over 10 minutes.</text>
+<polyline points="1000,930 1760,930" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1000,930 1760,930" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="992" y="934.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<polyline points="1000,856.7 1760,856.7" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="992" y="861.2" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">2,000</text>
+<polyline points="1000,783.3 1760,783.3" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="992" y="787.8" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">4,000</text>
+<polyline points="1000,710 1760,710" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="992" y="714.5" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">6,000</text>
+<rect x="1001" y="710" width="29.7" height="220" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="1064.3" y="712.1" width="29.7" height="217.9" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="1127.7" y="861.9" width="29.7" height="68.1" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="1191" y="921.7" width="29.7" height="8.3" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="1254.3" y="922.3" width="29.7" height="7.7" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="1317.7" y="921.8" width="29.7" height="8.2" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="1381" y="922.4" width="29.7" height="7.6" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="1444.3" y="922" width="29.7" height="8" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="1507.7" y="921.6" width="29.7" height="8.4" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="1571" y="922.8" width="29.7" height="7.2" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="1634.3" y="922.2" width="29.7" height="7.8" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="1697.7" y="922.3" width="29.7" height="7.7" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="1031.7" y="885.7" width="29.7" height="44.3" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="1095" y="884" width="29.7" height="46" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="1158.3" y="884.5" width="29.7" height="45.5" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="1221.7" y="885.7" width="29.7" height="44.3" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="1285" y="885.7" width="29.7" height="44.3" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="1348.3" y="885.4" width="29.7" height="44.6" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="1411.7" y="883.5" width="29.7" height="46.5" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="1475" y="883" width="29.7" height="47" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="1538.3" y="884.2" width="29.7" height="45.8" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="1601.7" y="884.4" width="29.7" height="45.6" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="1665" y="920.7" width="29.7" height="9.3" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="1728.3" y="922.3" width="29.7" height="7.7" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="1031.7" y="949" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">15:00</text>
+<text x="1158.3" y="949" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">15:02</text>
+<text x="1285" y="949" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">15:04</text>
+<text x="1411.7" y="949" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">15:06</text>
+<text x="1538.3" y="949" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">15:08</text>
+<text x="1665" y="949" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">15:10</text>
+<text x="930" y="984" font-size="15" fill="#4b5563" xml:space="preserve">On-time runs in the hour after recovery: p99 lateness 118 s with the burst, 4 s with smearing.</text>
+<rect x="20" y="1120" width="870" height="360" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="1148" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">4. Tenant fairness (fairness_and_midnight.json)</text>
+<text x="40" y="1170" font-size="15" fill="#4b5563" xml:space="preserve">10 workers, runs of 1 s; tenant bulk enqueues 2,000 one-off jobs for 12:00:00; 9 small tenants have 5 jobs</text>
+<text x="40" y="1191" font-size="15" fill="#4b5563" xml:space="preserve">each between 12:00:30 and 12:03:30.</text>
+<text x="40" y="1254" font-size="15" fill="#1f2937" xml:space="preserve">fifo</text>
+<rect x="330" y="1240" width="170" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="508" y="1254.5" font-size="14" fill="#4b5563" xml:space="preserve">small tenants p99 170 s, bulk p99 197 s</text>
+<text x="40" y="1298" font-size="15" fill="#1f2937" xml:space="preserve">wfq</text>
+<rect x="330" y="1284" width="3" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="341" y="1298.5" font-size="14" fill="#4b5563" xml:space="preserve">small tenants p99 0 s, bulk p99 201 s</text>
+<text x="40" y="1342" font-size="15" fill="#1f2937" xml:space="preserve">wfq + quota 5 running per tenant</text>
+<rect x="330" y="1328" width="3" height="20" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="341" y="1342.5" font-size="14" fill="#4b5563" xml:space="preserve">small tenants p99 0 s, bulk p99 395 s</text>
+<text x="40" y="1394" font-size="15" fill="#4b5563" xml:space="preserve">Weighted fair queuing serves tenants in turn, so the bulk tenant waits behind itself, not everyone else. A</text>
+<text x="40" y="1415" font-size="15" fill="#4b5563" xml:space="preserve">per-tenant quota also caps how many workers one tenant holds.</text>
+<rect x="910" y="1120" width="870" height="360" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="928" y="1148" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">5. Partitions (partitioning_and_consistency.json)</text>
+<text x="930" y="1170" font-size="15" fill="#4b5563" xml:space="preserve">64 partitions over 4 scheduler nodes. Partitions that move when a fifth node joins:</text>
+<rect x="930" y="1210" width="384" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1322" y="1225.5" font-size="14" fill="#4b5563" xml:space="preserve">hash mod N: 48</text>
+<rect x="930" y="1244" width="112" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1050" y="1259.5" font-size="14" fill="#4b5563" xml:space="preserve">rendezvous: 14</text>
+<text x="930" y="1308" font-size="15" fill="#4b5563" xml:space="preserve">Jobs in the busiest partition over the mean: 1.05 when partitioned by job id, 16.9 by tenant (one big tenant</text>
+<text x="930" y="1329" font-size="15" fill="#4b5563" xml:space="preserve">lands on one partition). A pause that races a fire is caught by the job's version: runs after the pause 1 without</text>
+<text x="930" y="1350" font-size="15" fill="#4b5563" xml:space="preserve">the check, 0 with it.</text>
+<rect x="20" y="1516" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1546" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1529" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="182.5" y="1546" font-size="18" fill="#4b5563" xml:space="preserve">naive / harmed</text>
+<rect x="348.7" y="1529" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="390.7" y="1546" font-size="18" fill="#4b5563" xml:space="preserve">WFQ only</text>
+<rect x="506.8" y="1529" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="548.8" y="1546" font-size="18" fill="#4b5563" xml:space="preserve">recommended / fair</text>
+<rect x="756.6" y="1529" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="798.6" y="1546" font-size="18" fill="#4b5563" xml:space="preserve">without fencing</text>
+<rect x="968.5" y="1529" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1010.5" y="1546" font-size="18" fill="#4b5563" xml:space="preserve">WFQ + quota</text>
+</svg>

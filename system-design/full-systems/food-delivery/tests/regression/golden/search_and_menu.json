@@ -1,0 +1,126 @@
+{
+  "at_00_30": [
+    "Late Night Rolls"
+  ],
+  "coalescing": {
+    "coalesced": 49,
+    "database_loads": 1,
+    "first_outcome": "miss",
+    "readers": 50
+  },
+  "customer": {
+    "lat": 12.9352,
+    "lng": 77.6245
+  },
+  "customer_cell": "tdr1w6",
+  "hot_key_one_node": {
+    "answered_from_l1": 40,
+    "hot_keys": [
+      "blr-r1"
+    ],
+    "over_seconds": 2.4,
+    "reads": 60,
+    "went_to_l2": 20
+  },
+  "local_time": "19:00 IST",
+  "menu_cache_reads": [
+    {
+      "at": "t+0m00s",
+      "database_loads": 1,
+      "outcome": "miss",
+      "read": "first read",
+      "served": "menu v1"
+    },
+    {
+      "at": "t+0m20s",
+      "database_loads": 1,
+      "outcome": "hit",
+      "read": "again",
+      "served": "menu v1"
+    },
+    {
+      "at": "t+1m15s",
+      "database_loads": 2,
+      "outcome": "stale",
+      "read": "after the TTL",
+      "served": "menu v1"
+    },
+    {
+      "at": "t+1m16s",
+      "database_loads": 2,
+      "outcome": "hit",
+      "read": "right after",
+      "served": "menu v2"
+    },
+    {
+      "at": "t+1m20s",
+      "database_loads": 3,
+      "outcome": "miss",
+      "read": "after the thali sold out (invalidated)",
+      "served": "menu v3"
+    },
+    {
+      "at": "t+5m00s",
+      "database_loads": 4,
+      "outcome": "miss",
+      "read": "long after",
+      "served": "menu v4"
+    }
+  ],
+  "query_biryani": {
+    "results": [
+      {
+        "id": "blr-r1",
+        "name": "Spice Route Biryani",
+        "cuisines": [
+          "biryani",
+          "north indian"
+        ],
+        "distance_km": 0.58,
+        "rating": 4.4,
+        "eta_minutes": 19.3,
+        "matched_dishes": [
+          "Chicken Dum Biryani",
+          "Paneer Biryani"
+        ]
+      },
+      {
+        "id": "blr-r3",
+        "name": "Wok Express",
+        "cuisines": [
+          "chinese"
+        ],
+        "distance_km": 2.5,
+        "rating": 4.1,
+        "eta_minutes": 29.8,
+        "matched_dishes": [
+          "Chicken Biryani Bowl"
+        ]
+      }
+    ],
+    "stats": {
+      "cells_scanned": 405,
+      "candidates": 6,
+      "out_of_radius": 1,
+      "closed": 1,
+      "no_match": 2,
+      "returned": 2
+    }
+  },
+  "query_everything": {
+    "names": [
+      "Spice Route Biryani",
+      "Dosa Corner",
+      "Late Night Rolls",
+      "Wok Express"
+    ],
+    "stats": {
+      "cells_scanned": 405,
+      "candidates": 6,
+      "out_of_radius": 1,
+      "closed": 1,
+      "no_match": 0,
+      "returned": 4
+    }
+  }
+}

@@ -1,0 +1,57 @@
+# Author: Animesh Kumar Dubey
+[package]
+name = "elevator_system"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.82"
+description = "Teaching implementation of an elevator group controller for a tall building: car physics and state machine, dispatch algorithms compared (nearest car, collective, estimated time to destination, destination dispatch), zoning, parking, fairness, failover with leases and fencing, and a fleet of buildings in the cloud"
+publish = false
+
+# A self-contained crate (no Cargo workspace), one folder deeper than the
+# first lessons. The library lives at the folder root (not in src/), like
+# the other Rust lessons, so the code sits next to this lesson's README.
+[lib]
+name = "elevator_system"
+path = "lib.rs"
+
+# The group controller service: `cargo run --bin elevator-service -- --addr 127.0.0.1:18141`.
+[[bin]]
+name = "elevator-service"
+path = "cmd/service/main.rs"
+
+# The golden-file generator (`make golden`). It is an example rather than a
+# binary so that it may use the serde_json dev-dependency.
+[[example]]
+name = "golden"
+path = "cmd/golden/main.rs"
+
+# Prints every worked example (`make run-all` runs it before the smoke check).
+[[example]]
+name = "scenarios"
+path = "cmd/scenarios/main.rs"
+
+# The load test (`make load-test`): a full day on a virtual clock and a real HTTP run.
+[[example]]
+name = "loadtest"
+path = "cmd/loadtest/main.rs"
+
+[[test]]
+name = "integration"
+path = "tests/integration/main.rs"
+
+[[test]]
+name = "regression"
+path = "tests/regression/main.rs"
+
+[dependencies]
+# None: the library and the server use only the standard library.
+
+[dev-dependencies]
+# Used only by the tests and the golden generator to read and write JSON.
+serde_json = "1"
+
+# The simulations step eight cars every 100 ms of virtual time over a whole
+# day; optimisation keeps the debug-built tests fast without changing any
+# result (the arithmetic is exactly specified floating point).
+[profile.dev]
+opt-level = 2

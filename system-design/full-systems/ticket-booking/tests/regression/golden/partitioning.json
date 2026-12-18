@@ -1,0 +1,94 @@
+{
+  "placement" : {
+    "partitions" : 64,
+    "partitionsPerNode" : {
+      "hold-1" : 16,
+      "hold-2" : 16,
+      "hold-3" : 16,
+      "hold-4" : 16
+    },
+    "showsPerNode" : {
+      "hold-1" : 15,
+      "hold-2" : 8,
+      "hold-3" : 8,
+      "hold-4" : 17,
+      "hold-hot-1" : 1
+    },
+    "examples" : [ "shw-mum-1 -> partition 6 -> hold-1", "shw-del-13 -> partition 45 -> hold-3", "shw-concert -> pinned -> hold-hot-1" ],
+    "bookingShardByCity" : {
+      "MUM" : "bookings-west",
+      "DEL" : "bookings-north",
+      "BLR" : "bookings-south",
+      "CHE" : "bookings-south"
+    }
+  },
+  "addNode" : {
+    "holdsBefore" : 192,
+    "holdsPerNodeBefore" : {
+      "hold-1" : 60,
+      "hold-2" : 32,
+      "hold-3" : 32,
+      "hold-4" : 68,
+      "hold-hot-1" : 0
+    },
+    "partitionsMoved" : 18,
+    "partitionsPerNodeAfter" : {
+      "hold-1" : 13,
+      "hold-2" : 13,
+      "hold-3" : 12,
+      "hold-4" : 13,
+      "hold-5" : 13
+    },
+    "unitsMoved" : 12,
+    "holdsPerNodeAfter" : {
+      "hold-1" : 56,
+      "hold-2" : 20,
+      "hold-3" : 28,
+      "hold-4" : 52,
+      "hold-5" : 36,
+      "hold-hot-1" : 0
+    },
+    "liveHoldsAfter" : 192,
+    "check" : "shw-mum-3 moved to hold-5; A1 asked for again: TAKEN [A1]"
+  },
+  "hotShowSplit" : {
+    "slices" : [ "shw-concert#0: sections 1-25 on hold-hot-1", "shw-concert#1: sections 26-50 on hold-hot-2", "shw-concert#2: sections 51-75 on hold-hot-3", "shw-concert#3: sections 76-100 on hold-hot-4" ],
+    "holdInOneSection" : "HELD",
+    "holdAcrossSlices" : "CROSSES_SHARD: this show is sold by section: choose seats in one section",
+    "holdsPerNode" : {
+      "hold-1" : 0,
+      "hold-2" : 0,
+      "hold-3" : 0,
+      "hold-4" : 0,
+      "hold-hot-1" : 0,
+      "hold-hot-2" : 1,
+      "hold-hot-3" : 0,
+      "hold-hot-4" : 0
+    }
+  },
+  "hotShowQueues" : {
+    "model" : "each hold node runs one operation at a time, 20 us each (50,000 per second); the hot show sends 60,000 operations per second for 2 s, every other node serves 1,500 per second of cinema shows",
+    "rows" : [ {
+      "placement" : "shared node",
+      "busiestNodeLoad" : 1.23,
+      "hotP50Ms" : 226.05,
+      "hotP99Ms" : 446.04,
+      "otherShowsP50Ms" : 0.02,
+      "otherShowsP99Ms" : 433.46
+    }, {
+      "placement" : "own node",
+      "busiestNodeLoad" : 1.2,
+      "hotP50Ms" : 196.37,
+      "hotP99Ms" : 386.62,
+      "otherShowsP50Ms" : 0.02,
+      "otherShowsP99Ms" : 0.03
+    }, {
+      "placement" : "own nodes, split in 4 by section",
+      "busiestNodeLoad" : 0.3,
+      "hotP50Ms" : 0.02,
+      "hotP99Ms" : 0.06,
+      "otherShowsP50Ms" : 0.02,
+      "otherShowsP99Ms" : 0.03
+    } ]
+  }
+}

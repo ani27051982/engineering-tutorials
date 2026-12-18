@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1200" viewBox="0 0 1800 1200" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="How a seat is sold once: one owner per hold, a token-checked confirm, a signed ticket">
+<title>How a seat is sold once: one owner per hold, a token-checked confirm, a signed ticket</title>
+<rect x="0" y="0" width="1800" height="1200" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">How a seat is sold once: one owner per hold, a token-checked confirm, a signed ticket</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">full-systems/ticket-booking/ (Java 21). Numbers from seat_holds.json, booking_saga.json and seat_map_and_orphans.json (virtual clocks, deterministic).</text>
+<rect x="20" y="130" width="860" height="480" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">1. Holding a seat: 10,000 requests per second for 20,000 seats</text>
+<text x="40" y="191" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 to hold (log scale)</text>
+<text x="560" y="191" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">what went wrong</text>
+<text x="40" y="224" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">pessimistic (FOR UPDATE, seat order)</text>
+<rect x="40" y="234" width="330" height="24" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="380" y="249" font-size="14" fill="#1f2937" xml:space="preserve">1,001 ms</text>
+<text x="560" y="247" font-size="13" fill="#dc2626" xml:space="preserve">472 lock timeouts; 15,726 waiting for a</text>
+<text x="560" y="265" font-size="13" fill="#dc2626" xml:space="preserve">connection</text>
+<text x="40" y="290" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">pessimistic (FOR UPDATE, click order)</text>
+<rect x="40" y="300" width="330" height="24" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="380" y="315" font-size="14" fill="#1f2937" xml:space="preserve">1,001 ms</text>
+<text x="560" y="313" font-size="13" fill="#dc2626" xml:space="preserve">465 lock timeouts; 634 deadlocks; 15,707</text>
+<text x="560" y="331" font-size="13" fill="#dc2626" xml:space="preserve">waiting for a connection</text>
+<text x="40" y="356" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">optimistic (version check)</text>
+<rect x="40" y="366" width="110.7" height="24" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="160.7" y="381" font-size="14" fill="#1f2937" xml:space="preserve">2.20 ms</text>
+<text x="560" y="379" font-size="13" fill="#4b5563" xml:space="preserve">91 lost at commit, retried</text>
+<text x="40" y="422" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">hold table (UNIQUE show_id, seat_id)</text>
+<rect x="40" y="432" width="91.9" height="24" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="141.9" y="447" font-size="14" fill="#1f2937" xml:space="preserve">1.30 ms</text>
+<text x="560" y="445" font-size="13" fill="#4b5563" xml:space="preserve">1.0 round trips per hold</text>
+<text x="40" y="488" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">in-memory holds (SET NX PX, per show)</text>
+<rect x="40" y="498" width="47.7" height="24" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="97.7" y="513" font-size="14" fill="#1f2937" xml:space="preserve">0.38 ms</text>
+<text x="560" y="511" font-size="13" fill="#4b5563" xml:space="preserve">1.0 round trips per hold</text>
+<text x="40" y="561" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Every strategy sells each seat once; they differ in who waits and for how long.</text>
+<text x="40" y="587" font-size="13" fill="#4b5563" xml:space="preserve">At 2,000 per second all five stay under 3 ms p99.</text>
+<rect x="900" y="130" width="880" height="480" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="918" y="158" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">2. The hold expires while Ana's bank is still asking for a code</text>
+<polyline points="990,205 1700,205" fill="none" stroke="#cbd0d8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="990" cy="205" r="6" fill="#7c3aed"/>
+<text x="990" y="185.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">0 s Ana holds</text>
+<circle cx="1123.1" cy="205" r="6" fill="#7c3aed"/>
+<text x="1123.1" y="235.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">60 s Ana pays</text>
+<circle cx="1522.5" cy="205" r="6" fill="#7c3aed"/>
+<text x="1522.5" y="185.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">240 s hold lapses</text>
+<circle cx="1589.1" cy="205" r="6" fill="#7c3aed"/>
+<text x="1589.1" y="235.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">270 s Ben holds</text>
+<circle cx="1655.6" cy="205" r="6" fill="#7c3aed"/>
+<text x="1655.6" y="185.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">300 s Ana paid</text>
+<circle cx="1700" cy="205" r="6" fill="#7c3aed"/>
+<text x="1700" y="235.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">320 s Ben paid</text>
+<rect x="1123.1" y="251" width="399.4" height="10" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="1322.8" y="281.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">hold extended for the payment window</text>
+<text x="920" y="324" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">fix: confirm only if the hold token still owns the seats</text>
+<rect x="920" y="336" width="117.4" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="978.7" y="353.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">Ana REFUNDED</text>
+<rect x="1140" y="336" width="124.1" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1202.1" y="353.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">Ben CONFIRMED</text>
+<rect x="1360" y="336" width="136.7" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1428.3" y="353.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">seats sold twice: 0</text>
+<text x="920" y="408" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">bug: confirm without the token check</text>
+<rect x="920" y="420" width="124" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="982" y="437.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">Ana CONFIRMED</text>
+<rect x="1140" y="420" width="117.5" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1198.8" y="437.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">Ben REFUNDED</text>
+<rect x="1360" y="420" width="136.7" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1428.3" y="437.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">seats sold twice: 0</text>
+<text x="920" y="492" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">bug: no token check, no conditional write, no unique ticket key</text>
+<rect x="920" y="504" width="124" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="982" y="521.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">Ana CONFIRMED</text>
+<rect x="1140" y="504" width="124.1" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1202.1" y="521.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">Ben CONFIRMED</text>
+<rect x="1360" y="504" width="136.7" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1428.3" y="521.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">seats sold twice: 2</text>
+<text x="920" y="581" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">The fix: confirm checks the hold token; the database write is conditional as a backstop.</text>
+<rect x="20" y="630" width="860" height="480" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="658" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">3. The booking saga and the gate</text>
+<rect x="40" y="680" width="180" height="80" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="130" y="714.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">hold</text>
+<text x="130" y="737.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">token, TTL</text>
+<rect x="250" y="680" width="180" height="80" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="340" y="714.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">pay</text>
+<text x="340" y="737.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">idempotency key</text>
+<polyline points="220,720 240,720" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="250,720 235.4,726.5 235.4,713.5" fill="#646e7d"/>
+<rect x="460" y="680" width="180" height="80" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="550" y="714.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">confirm</text>
+<text x="550" y="737.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">token owns seats?</text>
+<polyline points="430,720 450,720" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="460,720 445.4,726.5 445.4,713.5" fill="#646e7d"/>
+<rect x="670" y="680" width="180" height="80" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="760" y="714.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">tickets</text>
+<text x="760" y="737.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">signed QR</text>
+<polyline points="640,720 660,720" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="670,720 655.4,726.5 655.4,713.5" fill="#646e7d"/>
+<rect x="40" y="776" width="165.7" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="122.9" y="793.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">declined: release seats</text>
+<rect x="250" y="776" width="172.7" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="336.4" y="793.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">timeout: retry same key</text>
+<rect x="460" y="776" width="130.8" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="525.4" y="793.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">token lost: refund</text>
+<text x="40" y="835" font-size="13" fill="#4b5563" xml:space="preserve">A payment timeout retried with the same key: 2 attempts, 1 charge. Without keys: bookings charged twice: [bk-1].</text>
+<text x="40" y="883" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Gate scanner, offline, with only the public key:</text>
+<text x="40" y="911" font-size="13" fill="#4b5563" xml:space="preserve">g1 bk-1-E7 at doors</text>
+<text x="640" y="911" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">ADMIT</text>
+<text x="40" y="936" font-size="13" fill="#4b5563" xml:space="preserve">g1 the same ticket again</text>
+<text x="640" y="936" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">ALREADY_SCANNED</text>
+<text x="40" y="961" font-size="13" fill="#4b5563" xml:space="preserve">g1 payload edited to seat E9, old signature</text>
+<text x="640" y="961" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">BAD_SIGNATURE</text>
+<text x="40" y="986" font-size="13" fill="#4b5563" xml:space="preserve">g1 signed with a key the gate does not know</text>
+<text x="640" y="986" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">UNKNOWN_KEY</text>
+<text x="40" y="1011" font-size="13" fill="#4b5563" xml:space="preserve">gate of another show</text>
+<text x="640" y="1011" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">WRONG_SHOW</text>
+<text x="40" y="1036" font-size="13" fill="#4b5563" xml:space="preserve">g1 four hours before the show</text>
+<text x="640" y="1036" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">TOO_EARLY</text>
+<text x="40" y="1061" font-size="13" fill="#4b5563" xml:space="preserve">g1 and g2 offline, one ticket shown at both (a shared screenshot)</text>
+<text x="640" y="1061" font-size="13" fill="#d97706" font-weight="bold" xml:space="preserve">g1 ADMIT, g2 ADMIT</text>
+<text x="40" y="1098" font-size="13" fill="#4b5563" xml:space="preserve">Two gates that never talked can both admit one screenshot; the sync reports it.</text>
+<rect x="900" y="630" width="880" height="480" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="918" y="658" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">4. The orphan seat rule on row E</text>
+<rect x="930" y="690" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="947" y="711.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="970" y="690" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="987" y="711.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="1010" y="690" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1027" y="711.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="1050" y="690" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1067" y="711.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="1120" y="690" width="34" height="34" rx="6" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.6"/>
+<text x="1137" y="711.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">5</text>
+<rect x="1160" y="690" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1177" y="711.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="1200" y="690" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1217" y="711.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">7</text>
+<rect x="1240" y="690" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1257" y="711.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">8</text>
+<rect x="1280" y="690" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1297" y="711.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">9</text>
+<rect x="1320" y="690" width="34" height="34" rx="6" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.6"/>
+<text x="1337" y="711.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">10</text>
+<rect x="1360" y="690" width="34" height="34" rx="6" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.6"/>
+<text x="1377" y="711.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">11</text>
+<rect x="1400" y="690" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1417" y="711.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">12</text>
+<rect x="1440" y="690" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1457" y="711.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">13</text>
+<rect x="1480" y="690" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1497" y="711.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">14</text>
+<rect x="1550" y="690" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1567" y="711.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">15</text>
+<rect x="1590" y="690" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1607" y="711.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">16</text>
+<rect x="1630" y="690" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1647" y="711.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">17</text>
+<rect x="1670" y="690" width="34" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1687" y="711.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">18</text>
+<text x="930" y="751" font-size="13" fill="#4b5563" xml:space="preserve">grey: taken; aisles between E4 and E5, E14 and E15</text>
+<text x="930" y="793" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">E7,E8</text>
+<text x="1060" y="793" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">refused: strands E6</text>
+<text x="930" y="827" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">E6,E7</text>
+<text x="1060" y="827" font-size="14" fill="#059669" xml:space="preserve">allowed</text>
+<text x="930" y="861" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">E8,E9</text>
+<text x="1060" y="861" font-size="14" fill="#059669" xml:space="preserve">allowed</text>
+<text x="930" y="895" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">E12,E13</text>
+<text x="1060" y="895" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">refused: strands E14</text>
+<text x="930" y="929" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">E13,E14</text>
+<text x="1060" y="929" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">refused: strands E12</text>
+<text x="930" y="963" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">E2,E3</text>
+<text x="1060" y="963" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">refused: strands E1</text>
+<text x="930" y="997" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">E1,E2</text>
+<text x="1060" y="997" font-size="14" fill="#059669" xml:space="preserve">allowed</text>
+<text x="930" y="1031" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">E3,E4</text>
+<text x="1060" y="1031" font-size="14" fill="#059669" xml:space="preserve">allowed</text>
+<text x="1330" y="793" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">Why</text>
+<text x="1330" y="812" font-size="13" fill="#4b5563" xml:space="preserve">A single empty seat between taken ones rarely sells, so the hold</text>
+<text x="1330" y="831" font-size="13" fill="#4b5563" xml:space="preserve">service refuses a selection that would strand one (422). Seats at</text>
+<text x="1330" y="850" font-size="13" fill="#4b5563" xml:space="preserve">an aisle or next to a taken seat are fine.</text>
+<text x="1330" y="869" font-size="13" fill="#4b5563" xml:space="preserve">The check runs on the hold node, inside the same step that takes</text>
+<text x="1330" y="888" font-size="13" fill="#4b5563" xml:space="preserve">the seats.</text>
+<rect x="20" y="1136" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1166" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1149" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1166" font-size="18" fill="#4b5563" xml:space="preserve">correct or fix</text>
+<rect x="327.4" y="1149" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="369.4" y="1166" font-size="18" fill="#4b5563" xml:space="preserve">bug, timeout or refused</text>
+<rect x="612.8" y="1149" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="654.8" y="1166" font-size="18" fill="#4b5563" xml:space="preserve">slower or retried</text>
+<rect x="833.3" y="1149" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="875.3" y="1166" font-size="18" fill="#4b5563" xml:space="preserve">timeline</text>
+<rect x="978.5" y="1149" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1020.5" y="1166" font-size="18" fill="#4b5563" xml:space="preserve">saga step</text>
+<rect x="1138" y="1149" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1180" y="1166" font-size="18" fill="#4b5563" xml:space="preserve">taken or neutral</text>
+<polyline points="1354.6,1160 1390.6,1160" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1400.6,1160 1386,1166.5 1386,1153.5" fill="#646e7d"/>
+<text x="1412.6" y="1166" font-size="18" fill="#4b5563" xml:space="preserve">next step</text>
+</svg>

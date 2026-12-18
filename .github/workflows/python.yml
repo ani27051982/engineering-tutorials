@@ -23,6 +23,8 @@ on:
       - "system-design/scalability/vertical-vs-horizontal/**"
       - "system-design/scalability/auto-scaling/**"
       - "system-design/scalability/latency-percentiles-capacity-planning/**"
+      - "system-design/full-systems/hotel-booking/**"
+      - "system-design/full-systems/photo-feed/**"
   pull_request:
     paths:
       - "dsa/python/**"
@@ -44,6 +46,8 @@ on:
       - "system-design/scalability/vertical-vs-horizontal/**"
       - "system-design/scalability/auto-scaling/**"
       - "system-design/scalability/latency-percentiles-capacity-planning/**"
+      - "system-design/full-systems/hotel-booking/**"
+      - "system-design/full-systems/photo-feed/**"
   workflow_dispatch:
 
 permissions:
@@ -73,6 +77,8 @@ jobs:
           - system-design/scalability/vertical-vs-horizontal
           - system-design/scalability/auto-scaling
           - system-design/scalability/latency-percentiles-capacity-planning
+          - system-design/full-systems/hotel-booking
+          - system-design/full-systems/photo-feed
     defaults:
       run:
         working-directory: ${{ matrix.project }}

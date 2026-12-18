@@ -1,0 +1,105 @@
+{
+  "batched": {
+    "assignments": [
+      "J1 -\u003e R2 (4.24)",
+      "J2 -\u003e R1 (7.72)",
+      "J3 -\u003e R3 (9.00)"
+    ],
+    "total_cost": 20.96
+  },
+  "cost_matrix": [
+    {
+      "J1": {
+        "cost": 4,
+        "food_waits": 0,
+        "rider_idle": 1.62,
+        "travel": 2.38
+      },
+      "J2": {
+        "cost": 7.72,
+        "food_waits": 1.57,
+        "rider_idle": 0,
+        "travel": 4.57
+      },
+      "J3": {
+        "cost": 15.19,
+        "food_waits": 2.06,
+        "rider_idle": 0,
+        "travel": 11.06
+      },
+      "rider": "R1"
+    },
+    {
+      "J1": {
+        "cost": 4.24,
+        "food_waits": 0.08,
+        "rider_idle": 0,
+        "travel": 4.08
+      },
+      "J2": {
+        "cost": 27.01,
+        "food_waits": 8,
+        "rider_idle": 0,
+        "travel": 11
+      },
+      "J3": {
+        "cost": 9,
+        "food_waits": 0,
+        "rider_idle": 2.82,
+        "travel": 6.18
+      },
+      "rider": "R2"
+    },
+    {
+      "J1": {
+        "cost": 9.58,
+        "food_waits": 1.86,
+        "rider_idle": 0,
+        "travel": 5.86
+      },
+      "J2": {
+        "cost": 24.76,
+        "food_waits": 7.25,
+        "rider_idle": 0,
+        "travel": 10.25
+      },
+      "J3": {
+        "cost": 9,
+        "food_waits": 0,
+        "rider_idle": 3.02,
+        "travel": 5.98
+      },
+      "rider": "R3"
+    }
+  ],
+  "greedy": {
+    "assignments": [
+      "J1 -\u003e R1 (4.00)",
+      "J2 -\u003e R3 (24.76)",
+      "J3 -\u003e R2 (9.00)"
+    ],
+    "total_cost": 37.76
+  },
+  "stacking": [
+    {
+      "job": "o10+o11",
+      "orders": [
+        "o10",
+        "o11"
+      ],
+      "ready_at": "t+7m00s"
+    },
+    {
+      "job": "o12",
+      "orders": [
+        "o12"
+      ],
+      "ready_at": "t+6m00s"
+    }
+  ],
+  "weights": {
+    "food_waiting_per_min": 2,
+    "max_idle_min": 4,
+    "rider_idle_per_min": 1
+  }
+}
