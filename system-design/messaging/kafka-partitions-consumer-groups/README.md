@@ -1,5 +1,7 @@
 # Kafka partitions and consumer groups
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/java--system-design-messaging-kafka-partitions-consumer-groups.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java.yml)
+
 Author: Animesh Kumar Dubey
 
 > System-design pattern, implemented in **Java 21** (standard library only; JUnit 5 and Jackson for tests). The folder is a self-contained Maven project with no parent POM: run every `make` target from inside it.

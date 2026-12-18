@@ -1,5 +1,7 @@
 # Java 21: what's new
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/java-versions--java-21.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java-versions.yml)
+
 Author: Animesh Kumar Dubey
 
 Java 21 was released on **19 September 2023**. It is a **long-term support (LTS)** release, the

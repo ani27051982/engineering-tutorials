@@ -1,5 +1,7 @@
 # Java 25: what's new
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/java-versions--java-25.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java-versions.yml)
+
 Author: Animesh Kumar Dubey
 
 > **Released:** 16 September 2025 · **LTS:** yes (the LTS after Java 21)

@@ -1,5 +1,7 @@
 # Java 20: what's new
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/java-versions--java-20.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java-versions.yml)
+
 Author: Animesh Kumar Dubey
 
 Released **21 March 2023** (JSR 395). Java 20 is a **non-LTS** feature release: six months of

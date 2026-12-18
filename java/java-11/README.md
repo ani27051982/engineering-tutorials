@@ -1,5 +1,7 @@
 # Java 11: what's new
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/java-versions--java-11.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java-versions.yml)
+
 Author: Animesh Kumar Dubey
 
 > **Released:** 25 September 2018 · **LTS:** yes (the first long-term-support release after Java 8)

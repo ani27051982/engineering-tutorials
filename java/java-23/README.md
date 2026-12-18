@@ -1,5 +1,7 @@
 # Java 23: what's new
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/java-versions--java-23.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java-versions.yml)
+
 Author: Animesh Kumar Dubey
 
 Java 23 was released on **17 September 2024**. It is a **non-LTS** (six-month) release between the

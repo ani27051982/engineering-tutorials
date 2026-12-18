@@ -85,4 +85,16 @@ class SealedClassesExampleTest {
         assertTrue(fund instanceof Investment);
         assertEquals("c-9", fund.id());
     }
+
+    /** Every permitted subclass is an Account that keeps its id; YouthSavings is also a Savings. */
+    @Test
+    void permittedSubclassesKeepTheirId() {
+        Account checking = new Checking("c-1");
+        Savings savings = new Savings("s-1");
+        Savings youth = new SealedClassesExample.YouthSavings("y-1");
+        assertEquals("c-1", checking.id());
+        assertEquals("s-1", savings.id());
+        assertEquals("y-1", youth.id());
+        assertTrue(youth instanceof Account);
+    }
 }

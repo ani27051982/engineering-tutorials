@@ -1,5 +1,7 @@
 # Java 10: what's new
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/java-versions--java-10.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java-versions.yml)
+
 Author: Animesh Kumar Dubey
 
 **Released:** 20 March 2018 · **LTS:** no (the first release of the strict six-month cadence;

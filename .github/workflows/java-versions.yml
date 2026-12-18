@@ -22,6 +22,9 @@ jobs:
   test:
     name: ${{ matrix.folder }}
     runs-on: ubuntu-24.04
+    # Write access only for the last step, which publishes the coverage badge to the badges branch.
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -66,6 +69,10 @@ jobs:
         run: echo "JAVA_TOOL_OPTIONS=${{ matrix.jvm_opts }}" >> "$GITHUB_ENV"
       - name: Show the JDK under test
         run: java -version
+      # The coverage plugin comes from Maven Central, which sometimes answers 429 (too many
+      # requests) when many jobs start at once: fetch it up front with a few retries.
+      - name: Fetch the coverage plugin
+        run: for i in 1 2 3 4 5; do mvn -B -q --no-transfer-progress jacoco:help && exit 0; sleep $((i * 15)); done; exit 1
       - name: Unit tests
         run: make test-unit
       - name: Integration tests
@@ -75,3 +82,25 @@ jobs:
       # Every lesson has a runnable main (or demo); run them all so a broken one fails CI.
       - name: Run every main
         run: make run-all
+      # JaCoCo (pom.xml) wrote target/site/jacoco/jacoco.xml from all three test suites; below 90%
+      # line coverage this step fails the job.
+      - name: Coverage gate (90%) and badge
+        run: python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report target/site/jacoco/jacoco.xml --name "java-versions--${{ matrix.folder }}" --fail-under 90 --out "$GITHUB_WORKSPACE/.coverage-badges"
+      - name: DEBUG missed lines
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          r = ET.parse('target/site/jacoco/jacoco.xml').getroot()
+          for pk in r.findall('package'):
+              for sf in pk.findall('sourcefile'):
+                  miss = [l.get('nr') for l in sf.findall('line') if l.get('ci') == '0' and l.get('mi') != '0']
+                  if miss: print(len(miss), pk.get('name') + '/' + sf.get('name'), ' '.join(miss))
+          PY
+      - name: Publish coverage badge
+        working-directory: ${{ github.workspace }}
+        run: bash .github/scripts/publish_coverage_badges.sh
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BADGE_GROUP: java-versions
+          BADGE_GROUP_LABEL: java-versions coverage (lowest)

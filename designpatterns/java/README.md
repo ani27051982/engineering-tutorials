@@ -1,5 +1,7 @@
 # Design patterns in Java
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/java--designpatterns-java.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java.yml)
+
 Fifty patterns (twenty-three classic GoF patterns and twenty-seven microservice patterns), each in its own
 folder with a README, Javadoc on every public type and member, and unit tests. Integration tests
 combine several patterns; regression tests replay the shared golden files in

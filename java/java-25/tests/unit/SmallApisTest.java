@@ -124,6 +124,14 @@ class SmallApisTest {
         }
 
         @Test
+        void truncatedInputIsRejected() {
+            byte[] whole = InflaterDeflaterExample.compress("hello hello hello hello".getBytes(StandardCharsets.UTF_8));
+            byte[] half = java.util.Arrays.copyOf(whole, whole.length / 2);
+            DataFormatException e = assertThrows(DataFormatException.class, () -> InflaterDeflaterExample.decompress(half));
+            assertEquals("truncated input", e.getMessage());
+        }
+
+        @Test
         void closedDeflaterCannotCompress() {
             assertEquals("IllegalStateException", InflaterDeflaterExample.useAfterClose());
         }

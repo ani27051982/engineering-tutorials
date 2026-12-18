@@ -58,4 +58,12 @@ class UrlFactoryTest {
         // The URI is fine, but no protocol handler exists for it.
         assertThrows(java.net.MalformedURLException.class, () -> UrlFactory.fromText("nosuchscheme://host/x"));
     }
+
+    /** A well-formed URL suits both; a relative reference has no protocol for new URL, but is a valid URI. */
+    @Test
+    void leniencyComparisonForValidAndRelativeText() {
+        assertEquals("new URL accepts it: /docs/index.html; URI accepts it",
+                UrlFactory.leniencyComparison("https://example.org/docs/index.html"));
+        assertEquals("new URL rejects it; URI accepts it", UrlFactory.leniencyComparison("docs/index.html"));
+    }
 }

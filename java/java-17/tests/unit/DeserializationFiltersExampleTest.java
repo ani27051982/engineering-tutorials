@@ -5,8 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.tutorials.java17.deserializationfilters.DeserializationFiltersExample;
 import com.tutorials.java17.deserializationfilters.DeserializationFiltersExample.Note;
+import com.tutorials.java17.deserializationfilters.FilterFactoryMain;
 import com.tutorials.java17.deserializationfilters.RejectDateFilterFactory;
+import java.io.ByteArrayOutputStream;
 import java.io.ObjectInputFilter;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -88,5 +92,27 @@ class DeserializationFiltersExampleTest {
     @Test
     void noJvmWideFilterByDefault() {
         assertNull(ObjectInputFilter.Config.getSerialFilter());
+    }
+
+    /**
+     * Without the {@code api} argument the factory main installs nothing: it names the JVM's current
+     * factory and reads a Note and a Date through it (safe to run in this JVM).
+     */
+    @Test
+    void filterFactoryMainWithoutArgumentsOnlyReports() {
+        PrintStream original = System.out;
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(bytes, true, StandardCharsets.UTF_8));
+        try {
+            FilterFactoryMain.main(new String[0]);
+        } finally {
+            System.setOut(original);
+        }
+        String expected = String.join(System.lineSeparator(),
+                "factory: " + ObjectInputFilter.Config.getSerialFilterFactory().getClass().getSimpleName(),
+                "Note -> " + DeserializationFiltersExample.readWith(DeserializationFiltersExample.serialize(new Note("n")), null),
+                "Date -> " + DeserializationFiltersExample.readWith(DeserializationFiltersExample.serialize(new Date(0)), null),
+                "");
+        assertEquals(expected, bytes.toString(StandardCharsets.UTF_8));
     }
 }

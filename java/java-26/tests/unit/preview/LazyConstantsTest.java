@@ -118,6 +118,9 @@ class LazyConstantsTest {
         assertEquals("Hallo", greetings.get("de"));
         assertEquals("Hallo", greetings.get("de"));
         assertEquals(1, computed.get());
+        assertEquals("Hello", greetings.get("en"));
+        assertEquals("Bonjour", greetings.get("fr"));
+        assertEquals(3, computed.get());
         assertNull(greetings.get("it"));
         assertEquals(3, greetings.size());
         assertThrows(UnsupportedOperationException.class, () -> greetings.put("it", "Ciao"));

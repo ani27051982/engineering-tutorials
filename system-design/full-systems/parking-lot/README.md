@@ -1,5 +1,7 @@
 # Parking lot: a multi-site smart parking system
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/java--system-design-full-systems-parking-lot.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java.yml)
+
 Author: Animesh Kumar Dubey
 
 > Full system design ("design a parking lot", senior level), implemented in **Java 21** (standard library only; JUnit 5 and Jackson for tests). The folder is a self-contained Maven project with no parent POM: run every `make` target from inside it.

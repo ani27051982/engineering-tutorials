@@ -35,6 +35,21 @@ class VectorApiExampleTest {
                 new float[] {1, 2, 3}, new float[] {1, 2, 3}));
     }
 
+    /** Arrays longer than a vector also go through the lane-wise loop, then the scalar tail. */
+    @ParameterizedTest
+    @ValueSource(ints = {16, 37, 100})
+    void sumOfSquaresMatchesScalarFormulaForLongArrays(int length) {
+        float[] a = new float[length];
+        float[] b = new float[length];
+        float[] expected = new float[length];
+        for (int i = 0; i < length; i++) {
+            a[i] = i % 7;
+            b[i] = 3 - i % 5;
+            expected[i] = a[i] * a[i] + b[i] * b[i];
+        }
+        assertArrayEquals(expected, VectorApiExample.sumOfSquares(a, b));
+    }
+
     /** Error path: arrays of different lengths are rejected. */
     @Test
     void mismatchedLengthsRejected() {

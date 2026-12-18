@@ -1,5 +1,7 @@
 # Java 26: what's new
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/java-versions--java-26.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java-versions.yml)
+
 Author: Animesh Kumar Dubey
 
 > **Released:** 17 March 2026 · **LTS:** no (the next LTS after Java 25 is planned for Java 29)

@@ -75,4 +75,11 @@ class ExceptionallyExampleTest {
         assertSame(cause, ExceptionallyExample.rootCause(new CompletionException(cause)));
         assertSame(cause, ExceptionallyExample.rootCause(cause));
     }
+
+    /** The Java 8 style passes a successful primary lookup straight through. */
+    @Test
+    void java8StyleKeepsAPrimaryResult() {
+        assertEquals(ExceptionallyExample.withFallback(7).join(),
+                ExceptionallyExample.withFallbackJava8(7).toCompletableFuture().join());
+    }
 }

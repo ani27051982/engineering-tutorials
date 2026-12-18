@@ -85,8 +85,31 @@
           <!-- Same flags at run time: classes that use preview features refuse to load without
                enable-preview, and an incubator module must be resolved explicitly. Tests that
                start a second JVM copy these flags from their own JVM (see support.Jvm). -->
-          <argLine>--enable-preview --add-modules jdk.incubator.concurrent --enable-native-access=ALL-UNNAMED</argLine>
+          <argLine>@{argLine} --enable-preview --add-modules jdk.incubator.concurrent --enable-native-access=ALL-UNNAMED</argLine>
         </configuration>
+      </plugin>
+      <!-- Line coverage. CI gates it at 90% and publishes the badge with
+           .github/scripts/coverage_badge.py (target/site/jacoco/jacoco.xml). The agent appends to
+           target/jacoco.exec, so the unit, integration and regression runs add up. -->
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>0.8.16</version>
+        <executions>
+          <execution>
+            <id>prepare-agent</id>
+            <goals>
+              <goal>prepare-agent</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>report</id>
+            <phase>test</phase>
+            <goals>
+              <goal>report</goal>
+            </goals>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>
@@ -117,7 +140,7 @@
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
             <configuration>
-              <argLine combine.self="override"></argLine>
+              <argLine combine.self="override">@{argLine}</argLine>
               <excludes>
                 <exclude>**/preview/**</exclude>
               </excludes>

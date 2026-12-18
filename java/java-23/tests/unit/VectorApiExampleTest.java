@@ -48,4 +48,20 @@ class VectorApiExampleTest {
         assertThrows(IllegalArgumentException.class,
                 () -> VectorApiExample.sumOfSquares(new float[2], new float[3]));
     }
+
+    /** Arrays longer than a vector go through the lane-wise loop, then the scalar tail. */
+    @Test
+    void sumOfSquaresMatchesScalarFormulaForLongArrays() {
+        for (int length : new int[] {16, 37, 100}) {
+            float[] a = new float[length];
+            float[] b = new float[length];
+            float[] expected = new float[length];
+            for (int i = 0; i < length; i++) {
+                a[i] = i % 7;
+                b[i] = 3 - i % 5;
+                expected[i] = a[i] * a[i] + b[i] * b[i];
+            }
+            assertArrayEquals(expected, VectorApiExample.sumOfSquares(a, b), "length " + length);
+        }
+    }
 }

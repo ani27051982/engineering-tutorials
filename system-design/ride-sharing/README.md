@@ -1,5 +1,7 @@
 # Ride sharing
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/java--system-design-ride-sharing.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java.yml)
+
 **An Uber style system.** This is the repository's Uber full-system example: the five examples
 build the core (geohash cells, nearest drivers, matching, the trip state machine, surge pricing),
 and [Going deeper](#going-deeper-running-it-at-scale) runs it like a ride-hailing company would, with

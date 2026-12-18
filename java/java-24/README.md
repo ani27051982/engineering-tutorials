@@ -1,5 +1,7 @@
 # Java 24: what's new
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/java-versions--java-24.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java-versions.yml)
+
 Author: Animesh Kumar Dubey
 
 > **Released:** 18 March 2025 · **LTS:** no (the last feature release before the Java 25 LTS)

@@ -1,5 +1,7 @@
 # Data structures and algorithms in Java
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/java--dsa-java.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java.yml)
+
 Small, fully documented Java lessons with unit tests, plus integration tests that combine lessons
 and regression tests that replay the golden cases shared by all six languages in this repo (see
 [`CONTRIBUTING.md`](../../CONTRIBUTING.md)). Data structures live in `datastructures/<topic>/`;
