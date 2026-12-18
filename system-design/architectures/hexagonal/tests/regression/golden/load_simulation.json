@@ -1,0 +1,895 @@
+{
+  "anti_corruption": [
+    {
+      "breaker_rejected": 0,
+      "busiest_shard_load": 0.01,
+      "config": {
+        "accounts": 2000,
+        "add_shard_at_s": null,
+        "breaker": false,
+        "breaker_open_ms": 2000.0,
+        "copy_ms_per_row": 0.01,
+        "drain_limit_s": 60.0,
+        "duration_s": 10.0,
+        "hot_accounts": 10,
+        "hot_share": 0.2,
+        "legacy_base_ms": 40.0,
+        "legacy_slow_ms": 3000.0,
+        "legacy_slow_prob": 0.01,
+        "legacy_tail_ms": 20.0,
+        "name": "no timeout (30 s), no breaker",
+        "net_ms": 0.5,
+        "notifier_ms": 1.0,
+        "notify_every_ms": 100.0,
+        "outage": [
+          3.0,
+          6.0
+        ],
+        "outage_hang_ms": 30000.0,
+        "payment_timeout_ms": 30000.0,
+        "payout_share": 0.25,
+        "query_before_retry": true,
+        "rate_per_s": 400.0,
+        "read_share": 0.05,
+        "resume_after_ms": 2000.0,
+        "resume_every_ms": 1000.0,
+        "resume_limit": 200,
+        "seed": 42,
+        "shards": 1,
+        "store": "memory",
+        "two_pc_ms": 0.5,
+        "workers": 64
+      },
+      "cross_shard_share": 0.0,
+      "double_payouts": 0,
+      "errors": 0,
+      "latency_ms": {
+        "p50": 25212.0,
+        "p95": 29081.6,
+        "p99": 30001.0
+      },
+      "money_conserved": true,
+      "offered_per_s": 404.1,
+      "payout_latency_ms": {
+        "p50": 25734.1,
+        "p95": 30001.0,
+        "p99": 30001.0
+      },
+      "payouts": 991,
+      "payouts_drained_after_s": 0.0,
+      "payouts_pending_at_end": 0,
+      "payouts_stuck": 0,
+      "ports": {
+        "notifier": {
+          "adapter": "memory",
+          "calls": 8705,
+          "p50_ms": 1.0,
+          "p99_ms": 1.0
+        },
+        "payments": {
+          "adapter": "legacy-acl",
+          "calls": 1056,
+          "p50_ms": 58.51,
+          "p99_ms": 30000.0
+        },
+        "repository": {
+          "adapter": "memory",
+          "calls": 29287,
+          "p50_ms": 0.0,
+          "p99_ms": 0.02
+        }
+      },
+      "queued_for_worker_ms": {
+        "p50": 25026.0,
+        "p95": 28964.4,
+        "p99": 29224.1
+      },
+      "reads": 193,
+      "rebalance": null,
+      "rejected": 0,
+      "requests": 4041,
+      "switch_calls": {
+        "PAY": 1055,
+        "STAT": 65
+      },
+      "throughput_per_s": 147.9,
+      "transfer_latency_ms": {
+        "p50": 25007.2,
+        "p95": 28969.5,
+        "p99": 29225.1
+      },
+      "transfers": 2857
+    },
+    {
+      "breaker_rejected": 0,
+      "busiest_shard_load": 0.01,
+      "config": {
+        "accounts": 2000,
+        "add_shard_at_s": null,
+        "breaker": false,
+        "breaker_open_ms": 2000.0,
+        "copy_ms_per_row": 0.01,
+        "drain_limit_s": 60.0,
+        "duration_s": 10.0,
+        "hot_accounts": 10,
+        "hot_share": 0.2,
+        "legacy_base_ms": 40.0,
+        "legacy_slow_ms": 3000.0,
+        "legacy_slow_prob": 0.01,
+        "legacy_tail_ms": 20.0,
+        "name": "timeout 1 s, no breaker",
+        "net_ms": 0.5,
+        "notifier_ms": 1.0,
+        "notify_every_ms": 100.0,
+        "outage": [
+          3.0,
+          6.0
+        ],
+        "outage_hang_ms": 30000.0,
+        "payment_timeout_ms": 1000.0,
+        "payout_share": 0.25,
+        "query_before_retry": true,
+        "rate_per_s": 400.0,
+        "read_share": 0.05,
+        "resume_after_ms": 2000.0,
+        "resume_every_ms": 1000.0,
+        "resume_limit": 200,
+        "seed": 42,
+        "shards": 1,
+        "store": "memory",
+        "two_pc_ms": 0.5,
+        "workers": 64
+      },
+      "cross_shard_share": 0.0,
+      "double_payouts": 0,
+      "errors": 0,
+      "latency_ms": {
+        "p50": 1.0,
+        "p95": 1001.0,
+        "p99": 1661.8
+      },
+      "money_conserved": true,
+      "offered_per_s": 404.1,
+      "payout_latency_ms": {
+        "p50": 69.0,
+        "p95": 1615.1,
+        "p99": 1783.6
+      },
+      "payouts": 991,
+      "payouts_drained_after_s": 1.1,
+      "payouts_pending_at_end": 2,
+      "payouts_stuck": 0,
+      "ports": {
+        "notifier": {
+          "adapter": "memory",
+          "calls": 8705,
+          "p50_ms": 1.0,
+          "p99_ms": 1.0
+        },
+        "payments": {
+          "adapter": "legacy-acl",
+          "calls": 1210,
+          "p50_ms": 67.91,
+          "p99_ms": 1000.0
+        },
+        "repository": {
+          "adapter": "memory",
+          "calls": 29439,
+          "p50_ms": 0.0,
+          "p99_ms": 0.02
+        }
+      },
+      "queued_for_worker_ms": {
+        "p50": 0.0,
+        "p95": 801.9,
+        "p99": 1029.3
+      },
+      "reads": 193,
+      "rebalance": null,
+      "rejected": 0,
+      "requests": 4041,
+      "switch_calls": {
+        "PAY": 1183,
+        "STAT": 219
+      },
+      "throughput_per_s": 403.0,
+      "transfer_latency_ms": {
+        "p50": 1.0,
+        "p95": 805.3,
+        "p99": 1032.7
+      },
+      "transfers": 2857
+    },
+    {
+      "breaker_rejected": 392,
+      "busiest_shard_load": 0.01,
+      "config": {
+        "accounts": 2000,
+        "add_shard_at_s": null,
+        "breaker": true,
+        "breaker_open_ms": 2000.0,
+        "copy_ms_per_row": 0.01,
+        "drain_limit_s": 60.0,
+        "duration_s": 10.0,
+        "hot_accounts": 10,
+        "hot_share": 0.2,
+        "legacy_base_ms": 40.0,
+        "legacy_slow_ms": 3000.0,
+        "legacy_slow_prob": 0.01,
+        "legacy_tail_ms": 20.0,
+        "name": "timeout 1 s, breaker",
+        "net_ms": 0.5,
+        "notifier_ms": 1.0,
+        "notify_every_ms": 100.0,
+        "outage": [
+          3.0,
+          6.0
+        ],
+        "outage_hang_ms": 30000.0,
+        "payment_timeout_ms": 1000.0,
+        "payout_share": 0.25,
+        "query_before_retry": true,
+        "rate_per_s": 400.0,
+        "read_share": 0.05,
+        "resume_after_ms": 2000.0,
+        "resume_every_ms": 1000.0,
+        "resume_limit": 200,
+        "seed": 42,
+        "shards": 1,
+        "store": "memory",
+        "two_pc_ms": 0.5,
+        "workers": 64
+      },
+      "cross_shard_share": 0.0,
+      "double_payouts": 0,
+      "errors": 0,
+      "latency_ms": {
+        "p50": 1.0,
+        "p95": 66.6,
+        "p99": 110.3
+      },
+      "money_conserved": true,
+      "offered_per_s": 404.1,
+      "payout_latency_ms": {
+        "p50": 48.5,
+        "p95": 104.4,
+        "p99": 1001.0
+      },
+      "payouts": 991,
+      "payouts_drained_after_s": 2.3,
+      "payouts_pending_at_end": 4,
+      "payouts_stuck": 0,
+      "ports": {
+        "notifier": {
+          "adapter": "memory",
+          "calls": 8705,
+          "p50_ms": 1.0,
+          "p99_ms": 1.0
+        },
+        "payments": {
+          "adapter": "legacy-acl",
+          "calls": 1410,
+          "p50_ms": 51.71,
+          "p99_ms": 1000.0
+        },
+        "repository": {
+          "adapter": "memory",
+          "calls": 29627,
+          "p50_ms": 0.0,
+          "p99_ms": 0.02
+        }
+      },
+      "queued_for_worker_ms": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0
+      },
+      "reads": 193,
+      "rebalance": null,
+      "rejected": 0,
+      "requests": 4041,
+      "switch_calls": {
+        "PAY": 1000,
+        "STAT": 311
+      },
+      "throughput_per_s": 402.8,
+      "transfer_latency_ms": {
+        "p50": 1.0,
+        "p95": 1.0,
+        "p99": 1.0
+      },
+      "transfers": 2857
+    },
+    {
+      "breaker_rejected": 392,
+      "busiest_shard_load": 0.01,
+      "config": {
+        "accounts": 2000,
+        "add_shard_at_s": null,
+        "breaker": true,
+        "breaker_open_ms": 2000.0,
+        "copy_ms_per_row": 0.01,
+        "drain_limit_s": 60.0,
+        "duration_s": 10.0,
+        "hot_accounts": 10,
+        "hot_share": 0.2,
+        "legacy_base_ms": 40.0,
+        "legacy_slow_ms": 3000.0,
+        "legacy_slow_prob": 0.01,
+        "legacy_tail_ms": 20.0,
+        "name": "timeout 1 s, breaker, no status query on resume",
+        "net_ms": 0.5,
+        "notifier_ms": 1.0,
+        "notify_every_ms": 100.0,
+        "outage": [
+          3.0,
+          6.0
+        ],
+        "outage_hang_ms": 30000.0,
+        "payment_timeout_ms": 1000.0,
+        "payout_share": 0.25,
+        "query_before_retry": false,
+        "rate_per_s": 400.0,
+        "read_share": 0.05,
+        "resume_after_ms": 2000.0,
+        "resume_every_ms": 1000.0,
+        "resume_limit": 200,
+        "seed": 42,
+        "shards": 1,
+        "store": "memory",
+        "two_pc_ms": 0.5,
+        "workers": 64
+      },
+      "cross_shard_share": 0.0,
+      "double_payouts": 12,
+      "errors": 0,
+      "latency_ms": {
+        "p50": 1.0,
+        "p95": 68.0,
+        "p99": 107.9
+      },
+      "money_conserved": true,
+      "offered_per_s": 404.1,
+      "payout_latency_ms": {
+        "p50": 48.2,
+        "p95": 101.3,
+        "p99": 1001.0
+      },
+      "payouts": 991,
+      "payouts_drained_after_s": 2.1,
+      "payouts_pending_at_end": 2,
+      "payouts_stuck": 0,
+      "ports": {
+        "notifier": {
+          "adapter": "memory",
+          "calls": 8705,
+          "p50_ms": 1.0,
+          "p99_ms": 1.0
+        },
+        "payments": {
+          "adapter": "legacy-acl",
+          "calls": 1405,
+          "p50_ms": 47.4,
+          "p99_ms": 1000.0
+        },
+        "repository": {
+          "adapter": "memory",
+          "calls": 29623,
+          "p50_ms": 0.0,
+          "p99_ms": 0.02
+        }
+      },
+      "queued_for_worker_ms": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0
+      },
+      "reads": 193,
+      "rebalance": null,
+      "rejected": 0,
+      "requests": 4041,
+      "switch_calls": {
+        "PAY": 1013,
+        "STAT": 0
+      },
+      "throughput_per_s": 402.8,
+      "transfer_latency_ms": {
+        "p50": 1.0,
+        "p95": 1.0,
+        "p99": 1.0
+      },
+      "transfers": 2857
+    }
+  ],
+  "partitioning": [
+    {
+      "breaker_rejected": 0,
+      "busiest_shard_load": 0.021,
+      "config": {
+        "accounts": 2000,
+        "add_shard_at_s": null,
+        "breaker": true,
+        "breaker_open_ms": 2000.0,
+        "copy_ms_per_row": 0.01,
+        "drain_limit_s": 60.0,
+        "duration_s": 5.0,
+        "hot_accounts": 10,
+        "hot_share": 0.2,
+        "legacy_base_ms": 40.0,
+        "legacy_slow_ms": 3000.0,
+        "legacy_slow_prob": 0.0,
+        "legacy_tail_ms": 20.0,
+        "name": "memory, 1 node",
+        "net_ms": 0.5,
+        "notifier_ms": 1.0,
+        "notify_every_ms": 100.0,
+        "outage": null,
+        "outage_hang_ms": 30000.0,
+        "payment_timeout_ms": 1000.0,
+        "payout_share": 0.1,
+        "query_before_retry": true,
+        "rate_per_s": 1000.0,
+        "read_share": 0.05,
+        "resume_after_ms": 2000.0,
+        "resume_every_ms": 1000.0,
+        "resume_limit": 200,
+        "seed": 42,
+        "shards": 1,
+        "store": "memory",
+        "two_pc_ms": 0.5,
+        "workers": 64
+      },
+      "cross_shard_share": 0.0,
+      "double_payouts": 0,
+      "errors": 0,
+      "latency_ms": {
+        "p50": 1.0,
+        "p95": 55.3,
+        "p99": 87.3
+      },
+      "money_conserved": true,
+      "offered_per_s": 1000.4,
+      "payout_latency_ms": {
+        "p50": 54.9,
+        "p95": 102.6,
+        "p99": 148.8
+      },
+      "payouts": 508,
+      "payouts_drained_after_s": 0.0,
+      "payouts_pending_at_end": 0,
+      "payouts_stuck": 0,
+      "ports": {
+        "notifier": {
+          "adapter": "memory",
+          "calls": 10968,
+          "p50_ms": 1.0,
+          "p99_ms": 1.0
+        },
+        "payments": {
+          "adapter": "legacy-acl",
+          "calls": 508,
+          "p50_ms": 53.89,
+          "p99_ms": 147.73
+        },
+        "repository": {
+          "adapter": "memory",
+          "calls": 33048,
+          "p50_ms": 0.0,
+          "p99_ms": 0.02
+        }
+      },
+      "queued_for_worker_ms": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0
+      },
+      "reads": 264,
+      "rebalance": null,
+      "rejected": 0,
+      "requests": 5002,
+      "switch_calls": {
+        "PAY": 508,
+        "STAT": 0
+      },
+      "throughput_per_s": 998.8,
+      "transfer_latency_ms": {
+        "p50": 1.0,
+        "p95": 1.0,
+        "p99": 1.0
+      },
+      "transfers": 4230
+    },
+    {
+      "breaker_rejected": 0,
+      "busiest_shard_load": 1.271,
+      "config": {
+        "accounts": 2000,
+        "add_shard_at_s": null,
+        "breaker": true,
+        "breaker_open_ms": 2000.0,
+        "copy_ms_per_row": 0.01,
+        "drain_limit_s": 60.0,
+        "duration_s": 5.0,
+        "hot_accounts": 10,
+        "hot_share": 0.2,
+        "legacy_base_ms": 40.0,
+        "legacy_slow_ms": 3000.0,
+        "legacy_slow_prob": 0.0,
+        "legacy_tail_ms": 20.0,
+        "name": "sqlite, 1 shard",
+        "net_ms": 0.5,
+        "notifier_ms": 1.0,
+        "notify_every_ms": 100.0,
+        "outage": null,
+        "outage_hang_ms": 30000.0,
+        "payment_timeout_ms": 1000.0,
+        "payout_share": 0.1,
+        "query_before_retry": true,
+        "rate_per_s": 1000.0,
+        "read_share": 0.05,
+        "resume_after_ms": 2000.0,
+        "resume_every_ms": 1000.0,
+        "resume_limit": 200,
+        "seed": 42,
+        "shards": 1,
+        "store": "sqlite",
+        "two_pc_ms": 0.5,
+        "workers": 64
+      },
+      "cross_shard_share": 0.0,
+      "double_payouts": 0,
+      "errors": 0,
+      "latency_ms": {
+        "p50": 863.7,
+        "p95": 1556.9,
+        "p99": 1617.1
+      },
+      "money_conserved": true,
+      "offered_per_s": 1000.4,
+      "payout_latency_ms": {
+        "p50": 884.5,
+        "p95": 1613.5,
+        "p99": 1653.2
+      },
+      "payouts": 508,
+      "payouts_drained_after_s": 0.0,
+      "payouts_pending_at_end": 0,
+      "payouts_stuck": 0,
+      "ports": {
+        "notifier": {
+          "adapter": "memory",
+          "calls": 10968,
+          "p50_ms": 1.0,
+          "p99_ms": 1.0
+        },
+        "payments": {
+          "adapter": "legacy-acl",
+          "calls": 508,
+          "p50_ms": 53.89,
+          "p99_ms": 147.73
+        },
+        "repository": {
+          "adapter": "sqlite",
+          "calls": 33048,
+          "p50_ms": 0.05,
+          "p99_ms": 87.31
+        }
+      },
+      "queued_for_worker_ms": {
+        "p50": 781.0,
+        "p95": 1474.9,
+        "p99": 1515.9
+      },
+      "reads": 264,
+      "rebalance": null,
+      "rejected": 0,
+      "requests": 5002,
+      "switch_calls": {
+        "PAY": 508,
+        "STAT": 0
+      },
+      "throughput_per_s": 750.6,
+      "transfer_latency_ms": {
+        "p50": 863.3,
+        "p95": 1556.3,
+        "p99": 1604.5
+      },
+      "transfers": 4230
+    },
+    {
+      "breaker_rejected": 0,
+      "busiest_shard_load": 0.704,
+      "config": {
+        "accounts": 2000,
+        "add_shard_at_s": null,
+        "breaker": true,
+        "breaker_open_ms": 2000.0,
+        "copy_ms_per_row": 0.01,
+        "drain_limit_s": 60.0,
+        "duration_s": 5.0,
+        "hot_accounts": 10,
+        "hot_share": 0.2,
+        "legacy_base_ms": 40.0,
+        "legacy_slow_ms": 3000.0,
+        "legacy_slow_prob": 0.0,
+        "legacy_tail_ms": 20.0,
+        "name": "sqlite, 4 shards",
+        "net_ms": 0.5,
+        "notifier_ms": 1.0,
+        "notify_every_ms": 100.0,
+        "outage": null,
+        "outage_hang_ms": 30000.0,
+        "payment_timeout_ms": 1000.0,
+        "payout_share": 0.1,
+        "query_before_retry": true,
+        "rate_per_s": 1000.0,
+        "read_share": 0.05,
+        "resume_after_ms": 2000.0,
+        "resume_every_ms": 1000.0,
+        "resume_limit": 200,
+        "seed": 42,
+        "shards": 4,
+        "store": "sqlite",
+        "two_pc_ms": 0.5,
+        "workers": 64
+      },
+      "cross_shard_share": 0.756,
+      "double_payouts": 0,
+      "errors": 0,
+      "latency_ms": {
+        "p50": 8.4,
+        "p95": 61.2,
+        "p99": 94.2
+      },
+      "money_conserved": true,
+      "offered_per_s": 1000.4,
+      "payout_latency_ms": {
+        "p50": 61.0,
+        "p95": 109.5,
+        "p99": 152.4
+      },
+      "payouts": 508,
+      "payouts_drained_after_s": 0.0,
+      "payouts_pending_at_end": 0,
+      "payouts_stuck": 0,
+      "ports": {
+        "notifier": {
+          "adapter": "memory",
+          "calls": 10968,
+          "p50_ms": 1.0,
+          "p99_ms": 1.0
+        },
+        "payments": {
+          "adapter": "legacy-acl",
+          "calls": 508,
+          "p50_ms": 53.89,
+          "p99_ms": 147.73
+        },
+        "repository": {
+          "adapter": "sharded-sqlite",
+          "calls": 33048,
+          "p50_ms": 0.05,
+          "p99_ms": 16.28
+        }
+      },
+      "queued_for_worker_ms": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0
+      },
+      "reads": 264,
+      "rebalance": null,
+      "rejected": 0,
+      "requests": 5002,
+      "switch_calls": {
+        "PAY": 508,
+        "STAT": 0
+      },
+      "throughput_per_s": 996.2,
+      "transfer_latency_ms": {
+        "p50": 8.0,
+        "p95": 19.2,
+        "p99": 25.3
+      },
+      "transfers": 4230
+    },
+    {
+      "breaker_rejected": 0,
+      "busiest_shard_load": 0.249,
+      "config": {
+        "accounts": 2000,
+        "add_shard_at_s": null,
+        "breaker": true,
+        "breaker_open_ms": 2000.0,
+        "copy_ms_per_row": 0.01,
+        "drain_limit_s": 60.0,
+        "duration_s": 5.0,
+        "hot_accounts": 10,
+        "hot_share": 0.2,
+        "legacy_base_ms": 40.0,
+        "legacy_slow_ms": 3000.0,
+        "legacy_slow_prob": 0.0,
+        "legacy_tail_ms": 20.0,
+        "name": "sqlite, 16 shards",
+        "net_ms": 0.5,
+        "notifier_ms": 1.0,
+        "notify_every_ms": 100.0,
+        "outage": null,
+        "outage_hang_ms": 30000.0,
+        "payment_timeout_ms": 1000.0,
+        "payout_share": 0.1,
+        "query_before_retry": true,
+        "rate_per_s": 1000.0,
+        "read_share": 0.05,
+        "resume_after_ms": 2000.0,
+        "resume_every_ms": 1000.0,
+        "resume_limit": 200,
+        "seed": 42,
+        "shards": 16,
+        "store": "sqlite",
+        "two_pc_ms": 0.5,
+        "workers": 64
+      },
+      "cross_shard_share": 0.942,
+      "double_payouts": 0,
+      "errors": 0,
+      "latency_ms": {
+        "p50": 2.9,
+        "p95": 58.2,
+        "p99": 90.5
+      },
+      "money_conserved": true,
+      "offered_per_s": 1000.4,
+      "payout_latency_ms": {
+        "p50": 57.8,
+        "p95": 105.2,
+        "p99": 151.6
+      },
+      "payouts": 508,
+      "payouts_drained_after_s": 0.0,
+      "payouts_pending_at_end": 0,
+      "payouts_stuck": 0,
+      "ports": {
+        "notifier": {
+          "adapter": "memory",
+          "calls": 10968,
+          "p50_ms": 1.0,
+          "p99_ms": 1.0
+        },
+        "payments": {
+          "adapter": "legacy-acl",
+          "calls": 508,
+          "p50_ms": 53.89,
+          "p99_ms": 147.73
+        },
+        "repository": {
+          "adapter": "sharded-sqlite",
+          "calls": 33048,
+          "p50_ms": 0.05,
+          "p99_ms": 4.13
+        }
+      },
+      "queued_for_worker_ms": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0
+      },
+      "reads": 264,
+      "rebalance": null,
+      "rejected": 0,
+      "requests": 5002,
+      "switch_calls": {
+        "PAY": 508,
+        "STAT": 0
+      },
+      "throughput_per_s": 997.8,
+      "transfer_latency_ms": {
+        "p50": 2.9,
+        "p95": 5.7,
+        "p99": 7.3
+      },
+      "transfers": 4230
+    },
+    {
+      "breaker_rejected": 0,
+      "busiest_shard_load": 0.653,
+      "config": {
+        "accounts": 2000,
+        "add_shard_at_s": 2.5,
+        "breaker": true,
+        "breaker_open_ms": 2000.0,
+        "copy_ms_per_row": 0.01,
+        "drain_limit_s": 60.0,
+        "duration_s": 5.0,
+        "hot_accounts": 10,
+        "hot_share": 0.2,
+        "legacy_base_ms": 40.0,
+        "legacy_slow_ms": 3000.0,
+        "legacy_slow_prob": 0.0,
+        "legacy_tail_ms": 20.0,
+        "name": "sqlite, 4 shards, add a 5th at 2.5 s",
+        "net_ms": 0.5,
+        "notifier_ms": 1.0,
+        "notify_every_ms": 100.0,
+        "outage": null,
+        "outage_hang_ms": 30000.0,
+        "payment_timeout_ms": 1000.0,
+        "payout_share": 0.1,
+        "query_before_retry": true,
+        "rate_per_s": 1000.0,
+        "read_share": 0.05,
+        "resume_after_ms": 2000.0,
+        "resume_every_ms": 1000.0,
+        "resume_limit": 200,
+        "seed": 42,
+        "shards": 4,
+        "store": "sqlite",
+        "two_pc_ms": 0.5,
+        "workers": 64
+      },
+      "cross_shard_share": 0.782,
+      "double_payouts": 0,
+      "errors": 0,
+      "latency_ms": {
+        "p50": 7.0,
+        "p95": 61.0,
+        "p99": 91.3
+      },
+      "money_conserved": true,
+      "offered_per_s": 1000.4,
+      "payout_latency_ms": {
+        "p50": 60.5,
+        "p95": 110.6,
+        "p99": 152.4
+      },
+      "payouts": 508,
+      "payouts_drained_after_s": 0.0,
+      "payouts_pending_at_end": 0,
+      "payouts_stuck": 0,
+      "ports": {
+        "notifier": {
+          "adapter": "memory",
+          "calls": 10968,
+          "p50_ms": 1.0,
+          "p99_ms": 1.0
+        },
+        "payments": {
+          "adapter": "legacy-acl",
+          "calls": 508,
+          "p50_ms": 53.89,
+          "p99_ms": 147.73
+        },
+        "repository": {
+          "adapter": "sharded-sqlite",
+          "calls": 33048,
+          "p50_ms": 0.05,
+          "p99_ms": 14.33
+        }
+      },
+      "queued_for_worker_ms": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0
+      },
+      "reads": 264,
+      "rebalance": {
+        "accounts_moved": 378,
+        "rows_moved": 3546,
+        "slots_moved": 12
+      },
+      "rejected": 0,
+      "requests": 5002,
+      "switch_calls": {
+        "PAY": 508,
+        "STAT": 0
+      },
+      "throughput_per_s": 997.2,
+      "transfer_latency_ms": {
+        "p50": 6.7,
+        "p95": 17.4,
+        "p99": 26.9
+      },
+      "transfers": 4230
+    }
+  ]
+}

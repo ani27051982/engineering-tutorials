@@ -18,6 +18,8 @@ on:
       - "system-design/caching-layers/hot-keys/**"
       - "system-design/databases/sql-vs-nosql/**"
       - "system-design/databases/time-series-and-search/**"
+      - "system-design/architectures/hexagonal/**"
+      - "system-design/messaging/rabbitmq-routing/**"
   pull_request:
     paths:
       - "dsa/python/**"
@@ -34,6 +36,8 @@ on:
       - "system-design/caching-layers/hot-keys/**"
       - "system-design/databases/sql-vs-nosql/**"
       - "system-design/databases/time-series-and-search/**"
+      - "system-design/architectures/hexagonal/**"
+      - "system-design/messaging/rabbitmq-routing/**"
   workflow_dispatch:
 
 permissions:
@@ -58,6 +62,8 @@ jobs:
           - system-design/caching-layers/hot-keys
           - system-design/databases/sql-vs-nosql
           - system-design/databases/time-series-and-search
+          - system-design/architectures/hexagonal
+          - system-design/messaging/rabbitmq-routing
     defaults:
       run:
         working-directory: ${{ matrix.project }}

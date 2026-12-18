@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1090" viewBox="0 0 1800 1090" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Exactly-once processing: a payment's path and the four places a duplicate is stopped">
+<title>Exactly-once processing: a payment's path and the four places a duplicate is stopped</title>
+<rect x="0" y="0" width="1800" height="1090" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Exactly-once processing: a payment's path and the four places a duplicate is stopped</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">messaging/exactly-once/ (Rust, standard library). Delivery is at least once everywhere; each numbered check turns a redelivery into a no-op.</text>
+<rect x="30" y="200" width="220" height="140" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="140" y="241" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Clients</text>
+<text x="140" y="266" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">retry on timeout,</text>
+<text x="140" y="290" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">resubmit from</text>
+<text x="140" y="314" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">another device</text>
+<rect x="290" y="180" width="330" height="180" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="455" y="229" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP API</text>
+<text x="455" y="254" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">server.rs, pipeline.rs</text>
+<text x="455" y="278" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(1) Idempotency-Key:</text>
+<text x="455" y="302" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">same key -&gt; stored answer,</text>
+<text x="455" y="326" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">other body -&gt; 409</text>
+<rect x="660" y="140" width="510" height="510" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="678" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Log broker (broker.rs), acks=all</text>
+<rect x="690" y="190" width="450" height="140" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="915" y="230" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">topic payments, 4 partitions</text>
+<text x="915" y="255" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(2) per partition: pid -&gt; epoch,</text>
+<text x="915" y="279" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">next sequence, last 5 batches:</text>
+<text x="915" y="303" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">dup = no-op, gap = refused</text>
+<rect x="690" y="370" width="450" height="130" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="915" y="405" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">topic entries</text>
+<text x="915" y="430" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">commit / abort markers,</text>
+<text x="915" y="454" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">last stable offset (LSO),</text>
+<text x="915" y="478" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">aborted-transaction index</text>
+<rect x="690" y="540" width="450" height="80" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="915" y="574" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">failover: the new leader rebuilds</text>
+<text x="915" y="597" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">the producer table from its log</text>
+<rect x="660" y="700" width="510" height="160" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="915" y="750.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Transaction coordinator (txn.rs)</text>
+<text x="915" y="775.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">InitProducerId: epoch + 1 fences the zombie</text>
+<text x="915" y="799.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">PrepareCommit (decision logged)</text>
+<text x="915" y="823.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">-&gt; markers -&gt; CompleteCommit</text>
+<rect x="1220" y="180" width="550" height="160" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1495" y="230.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Processor (read-process-write)</text>
+<text x="1495" y="255.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">reads payments (read_committed), writes entries</text>
+<text x="1495" y="279.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">and its input offset in ONE transaction</text>
+<text x="1495" y="303.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(the simulation, sim.rs)</text>
+<rect x="1220" y="390" width="550" height="470" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="1238" y="418" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Ledger sink group (group.rs, ledger.rs)</text>
+<rect x="1250" y="440" width="240" height="100" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1370" y="484" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">sink-0</text>
+<text x="1370" y="509" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">partitions 0, 1</text>
+<rect x="1510" y="440" width="230" height="100" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1625" y="484" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">sink-1</text>
+<text x="1625" y="509" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">partitions 2, 3</text>
+<rect x="1250" y="590" width="490" height="170" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1495" y="645" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Ledger DB, one shard per partition</text>
+<text x="1495" y="670" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(3) inbox row + ledger entry</text>
+<text x="1495" y="694" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">in one local transaction;</text>
+<text x="1495" y="718" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the shard moves with its partition</text>
+<text x="1310" y="799" font-size="15" fill="#4b5563" xml:space="preserve">reads read_committed: aborted data</text>
+<text x="1310" y="821" font-size="15" fill="#4b5563" xml:space="preserve">is never applied</text>
+<rect x="290" y="700" width="330" height="160" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="455" y="750.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Card API (external.rs)</text>
+<text x="455" y="775.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(4) idempotency key =</text>
+<text x="455" y="799.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">payment id: a retried</text>
+<text x="455" y="823.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">charge is replayed</text>
+<rect x="30" y="900" width="590" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="325" y="944" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /metrics, JSON logs with request_id</text>
+<text x="325" y="968" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">duplicates caught per layer, ledger minus card = 0, lag</text>
+<rect x="660" y="900" width="1110" height="100" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1215" y="944" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Not covered by any broker feature: a client that resubmits a payment as a NEW message</text>
+<text x="1215" y="968" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">only (1) and (3) catch it, because they are keyed by the payment id, not by a producer sequence</text>
+<polyline points="250,270 280,270" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="290,270 275.4,276.5 275.4,263.5" fill="#646e7d"/>
+<polyline points="620,260 680,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="690,260 675.4,266.5 675.4,253.5" fill="#646e7d"/>
+<rect x="604.4" y="219" width="71.3" height="22" rx="6" fill="#ffffff"/>
+<text x="640" y="235" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">pid, seq</text>
+<polyline points="1140,260 1210,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1220,260 1205.4,266.5 1205.4,253.5" fill="#646e7d"/>
+<polyline points="1495,340 1495,365 1150,365 1150,435 1150,435" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1140,435 1154.6,428.5 1154.6,441.5" fill="#646e7d"/>
+<polyline points="1260,340 1260,380 1200,380 1200,780 1180,780" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1170,780 1184.6,773.5 1184.6,786.5" fill="#646e7d"/>
+<polyline points="915,700 915,650" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="915,640 921.5,654.6 908.5,654.6" fill="#646e7d"/>
+<text x="927" y="674" font-size="15" fill="#4b5563" xml:space="preserve">markers</text>
+<polyline points="1140,470 1190,470 1190,560 1235,560 1235,490 1240,490" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1250,490 1235.4,496.5 1235.4,483.5" fill="#646e7d"/>
+<polyline points="1370,540 1370,580" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1370,590 1363.5,575.4 1376.5,575.4" fill="#646e7d"/>
+<polyline points="1625,540 1625,580" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1625,590 1618.5,575.4 1631.5,575.4" fill="#646e7d"/>
+<polyline points="1280,760 1280,880 640,880 640,780 630,780" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="620,780 634.6,773.5 634.6,786.5" fill="#646e7d"/>
+<text x="300" y="434" font-size="15" fill="#4b5563" xml:space="preserve">The HTTP service runs API -&gt; payments</text>
+<text x="300" y="455" font-size="15" fill="#4b5563" xml:space="preserve">-&gt; ledger sink -&gt; card in one process</text>
+<text x="300" y="476" font-size="15" fill="#4b5563" xml:space="preserve">(port 18128). The simulation adds the</text>
+<text x="300" y="497" font-size="15" fill="#4b5563" xml:space="preserve">transactional processor and the entries</text>
+<text x="300" y="518" font-size="15" fill="#4b5563" xml:space="preserve">topic.</text>
+<rect x="20" y="1026" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1056" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1039" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1056" font-size="18" fill="#4b5563" xml:space="preserve">API</text>
+<rect x="241" y="1039" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="283" y="1056" font-size="18" fill="#4b5563" xml:space="preserve">broker</text>
+<rect x="370.7" y="1039" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="412.7" y="1056" font-size="18" fill="#4b5563" xml:space="preserve">transactions</text>
+<rect x="553.7" y="1039" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="595.7" y="1056" font-size="18" fill="#4b5563" xml:space="preserve">consumer + state</text>
+<rect x="787" y="1039" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="829" y="1056" font-size="18" fill="#4b5563" xml:space="preserve">side effect</text>
+<polyline points="953.1,1050 989.1,1050" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="999.1,1050 984.5,1056.5 984.5,1043.5" fill="#646e7d"/>
+<text x="1011.1" y="1056" font-size="18" fill="#4b5563" xml:space="preserve">data</text>
+<polyline points="1081.6,1050 1117.6,1050" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1127.6,1050 1113,1056.5 1113,1043.5" fill="#646e7d"/>
+<text x="1139.6" y="1056" font-size="18" fill="#4b5563" xml:space="preserve">control</text>
+</svg>

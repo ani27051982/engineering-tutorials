@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1080" viewBox="0 0 1800 1080" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="How the platform decides: cold starts, limits, retries, connections, lanes, fan-out">
+<title>How the platform decides: cold starts, limits, retries, connections, lanes, fan-out</title>
+<rect x="0" y="0" width="1800" height="1080" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">How the platform decides: cold starts, limits, retries, connections, lanes, fan-out</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Six worked examples on a virtual clock; every bar and number is read from the golden files.</text>
+<rect x="20" y="130" width="580" height="470" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">1. Cold, warm, scale to zero (cold_start.json)</text>
+<text x="40" y="190" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">0 s</text>
+<text x="100" y="190" font-size="13" fill="#4b5563" xml:space="preserve">#1</text>
+<rect x="140" y="175" width="210.2" height="20" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<rect x="350.2" y="175" width="27.6" height="20" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="385.8" y="190" font-size="13" fill="#4b5563" xml:space="preserve">317.09 ms</text>
+<text x="40" y="220" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">1 s</text>
+<text x="100" y="220" font-size="13" fill="#4b5563" xml:space="preserve">#1</text>
+<rect x="140" y="205" width="74.6" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="222.6" y="220" font-size="13" fill="#4b5563" xml:space="preserve">99.47 ms</text>
+<text x="40" y="250" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">2 s</text>
+<text x="100" y="250" font-size="13" fill="#4b5563" xml:space="preserve">#1</text>
+<rect x="140" y="235" width="31.3" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="179.3" y="250" font-size="13" fill="#4b5563" xml:space="preserve">41.74 ms</text>
+<text x="40" y="280" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">2 s</text>
+<text x="100" y="280" font-size="13" fill="#4b5563" xml:space="preserve">#2</text>
+<rect x="140" y="265" width="221.5" height="20" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<rect x="361.5" y="265" width="28.4" height="20" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="397.9" y="280" font-size="13" fill="#4b5563" xml:space="preserve">333.16 ms</text>
+<text x="40" y="310" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">2 s</text>
+<text x="100" y="310" font-size="13" fill="#4b5563" xml:space="preserve">#3</text>
+<rect x="140" y="295" width="186.1" height="20" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<rect x="326.1" y="295" width="29.2" height="20" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="363.3" y="310" font-size="13" fill="#4b5563" xml:space="preserve">287.01 ms</text>
+<text x="40" y="340" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">2 s</text>
+<text x="100" y="340" font-size="13" fill="#4b5563" xml:space="preserve">#4</text>
+<rect x="140" y="325" width="254.4" height="20" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<rect x="394.4" y="325" width="26.6" height="20" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="429" y="340" font-size="13" fill="#4b5563" xml:space="preserve">374.64 ms</text>
+<text x="40" y="370" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">2 s</text>
+<text x="100" y="370" font-size="13" fill="#4b5563" xml:space="preserve">#5</text>
+<rect x="140" y="355" width="189.6" height="20" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<rect x="329.6" y="355" width="28.8" height="20" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="366.4" y="370" font-size="13" fill="#4b5563" xml:space="preserve">291.21 ms</text>
+<text x="40" y="400" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">10 s</text>
+<text x="100" y="400" font-size="13" fill="#4b5563" xml:space="preserve">#4</text>
+<rect x="140" y="385" width="36.4" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="184.4" y="400" font-size="13" fill="#4b5563" xml:space="preserve">48.53 ms</text>
+<text x="40" y="430" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">362 s</text>
+<text x="100" y="430" font-size="13" fill="#4b5563" xml:space="preserve">#6</text>
+<rect x="140" y="415" width="157.9" height="20" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<rect x="297.9" y="415" width="26.7" height="20" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="332.6" y="430" font-size="13" fill="#4b5563" xml:space="preserve">246.18 ms</text>
+<text x="40" y="462" font-size="13" fill="#4b5563" xml:space="preserve">Amber is the init phase, blue the handler after it, green a warm handler. The burst</text>
+<text x="40" y="481" font-size="13" fill="#4b5563" xml:space="preserve">of 5 reuses one warm instance and starts 4; after 6 quiet minutes all 5 instances</text>
+<text x="40" y="500" font-size="13" fill="#4b5563" xml:space="preserve">had scaled to zero, so the next call is cold again.</text>
+<text x="40" y="525" font-size="13" fill="#4b5563" xml:space="preserve">With 2 provisioned instances the same burst has 3 cold starts, not 4. A cache that</text>
+<text x="40" y="544" font-size="13" fill="#4b5563" xml:space="preserve">grows 6 MB per warm call kills its instance (OOM) on call 25.</text>
+<rect x="620" y="130" width="570" height="470" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="638" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">2. Limits, account 100 (concurrency.json)</text>
+<text x="640" y="188" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">150 API calls at once</text>
+<rect x="640" y="197" width="200" height="18" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="840" y="197" width="100" height="18" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="960" y="211" font-size="13" fill="#4b5563" xml:space="preserve">100 ok, 50 x 429</text>
+<text x="960" y="188" font-size="12" fill="#4b5563" xml:space="preserve">reason: account</text>
+<text x="640" y="244" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">API reserved 30 (a cap)</text>
+<rect x="640" y="253" width="60" height="18" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="700" y="253" width="240" height="18" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="960" y="267" font-size="13" fill="#4b5563" xml:space="preserve">30 ok, 120 x 429</text>
+<text x="960" y="244" font-size="12" fill="#4b5563" xml:space="preserve">reason: function</text>
+<text x="640" y="300" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">batch holds 100, 20 API calls</text>
+<rect x="640" y="309" width="3" height="18" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="640" y="309" width="300" height="18" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="960" y="323" font-size="13" fill="#4b5563" xml:space="preserve">0 ok, 20 x 429</text>
+<text x="960" y="300" font-size="12" fill="#4b5563" xml:space="preserve">reason: account</text>
+<text x="640" y="356" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">API reserved 30 (a guarantee)</text>
+<rect x="640" y="365" width="300" height="18" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="960" y="379" font-size="13" fill="#4b5563" xml:space="preserve">20 ok, 0 x 429</text>
+<text x="960" y="356" font-size="12" fill="#4b5563" xml:space="preserve">reason: none</text>
+<text x="640" y="412" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">20 new instances a second</text>
+<rect x="640" y="421" width="120" height="18" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="760" y="421" width="180" height="18" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="960" y="435" font-size="13" fill="#4b5563" xml:space="preserve">20 ok, 30 x 429</text>
+<text x="960" y="412" font-size="12" fill="#4b5563" xml:space="preserve">reason: burst</text>
+<text x="640" y="472" font-size="13" fill="#4b5563" xml:space="preserve">The same limit with async events: 300 batch events are throttled 643 times,</text>
+<text x="640" y="491" font-size="13" fill="#4b5563" xml:space="preserve">wait with backoff, and all 300 finish by 16.51 s. Throttling a queue is cheap;</text>
+<text x="640" y="510" font-size="13" fill="#4b5563" xml:space="preserve">throttling a user is a 429.</text>
+<rect x="1210" y="130" width="570" height="470" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="1228" y="158" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Async retries and double charges (async.json)</text>
+<polyline points="1240,200 1700,200" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1240.4" cy="200" r="7" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1240.4" y="226" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">0.16 s</text>
+<circle cx="1373.6" cy="200" r="7" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1373.6" y="226" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">60.18 s</text>
+<circle cx="1640" cy="200" r="7" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1640" y="226" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">180.19 s</text>
+<rect x="1670" y="186" width="46.1" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1693.1" y="204.5" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">DLQ</text>
+<text x="1240" y="180" font-size="12" fill="#4b5563" xml:space="preserve">always failing: attempt 1, retry after 1 min, after 2 min, then the DLQ</text>
+<text x="1440" y="280" font-size="12" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">naive</text>
+<text x="1525" y="280" font-size="12" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">eventual</text>
+<text x="1610" y="280" font-size="12" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">store</text>
+<text x="1695" y="280" font-size="12" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">store+key</text>
+<text x="1230" y="310" font-size="12" fill="#1f2937" xml:space="preserve">client retried POST</text>
+<rect x="1405" y="292" width="70" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1440" y="310" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">+20</text>
+<rect x="1490" y="292" width="70" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1525" y="310" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">ok</text>
+<rect x="1575" y="292" width="70" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1610" y="310" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">ok</text>
+<rect x="1660" y="292" width="70" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1695" y="310" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">ok</text>
+<text x="1230" y="346" font-size="12" fill="#1f2937" xml:space="preserve">two at once</text>
+<rect x="1405" y="328" width="70" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1440" y="346" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">+20</text>
+<rect x="1490" y="328" width="70" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1525" y="346" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">+20</text>
+<rect x="1575" y="328" width="70" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1610" y="346" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">ok</text>
+<rect x="1660" y="328" width="70" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1695" y="346" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">ok</text>
+<text x="1230" y="382" font-size="12" fill="#1f2937" xml:space="preserve">timeout after charge</text>
+<rect x="1405" y="364" width="70" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1440" y="382" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">+20</text>
+<rect x="1490" y="364" width="70" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1525" y="382" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">+20</text>
+<rect x="1575" y="364" width="70" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1610" y="382" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">+20</text>
+<rect x="1660" y="364" width="70" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1695" y="382" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">ok</text>
+<text x="1230" y="418" font-size="12" fill="#1f2937" xml:space="preserve">visibility &lt; function</text>
+<rect x="1405" y="400" width="70" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1440" y="418" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">+9</text>
+<rect x="1490" y="400" width="70" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1525" y="418" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">+9</text>
+<rect x="1575" y="400" width="70" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1610" y="418" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">ok</text>
+<rect x="1660" y="400" width="70" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1695" y="418" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">ok</text>
+<text x="1230" y="455" font-size="13" fill="#4b5563" xml:space="preserve">20 orders per cell; red is extra charges. Only a conditional claim in the</text>
+<text x="1230" y="474" font-size="13" fill="#4b5563" xml:space="preserve">idempotency table plus an idempotency key on the card call survives all four</text>
+<text x="1230" y="493" font-size="13" fill="#4b5563" xml:space="preserve">causes: a function that times out after charging never records the result.</text>
+<rect x="20" y="615" width="580" height="375" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="643" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">4. Database connections (connections.json)</text>
+<text x="40" y="673" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">direct, pool of 10 per instance</text>
+<rect x="40" y="682" width="300" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="360" y="695" font-size="13" fill="#4b5563" xml:space="preserve">db peak 100 of 100</text>
+<text x="40" y="719" font-size="13" fill="#dc2626" xml:space="preserve">errors 86.79%, p99 96.66 ms, 13,029 instances created</text>
+<text x="40" y="753" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">direct, pool of 1 per instance</text>
+<rect x="40" y="762" width="300" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="360" y="775" font-size="13" fill="#4b5563" xml:space="preserve">db peak 100 of 100</text>
+<text x="40" y="799" font-size="13" fill="#dc2626" xml:space="preserve">errors 2.49%, p99 99.95 ms, 474 instances created</text>
+<text x="40" y="833" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">proxy, 80 connections</text>
+<rect x="40" y="842" width="240" height="16" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="360" y="855" font-size="13" fill="#4b5563" xml:space="preserve">db peak 80 of 100</text>
+<text x="40" y="879" font-size="13" fill="#4b5563" xml:space="preserve">errors 0%, p99 429.58 ms, 436 instances created</text>
+<text x="40" y="915" font-size="13" fill="#4b5563" xml:space="preserve">1,500 req/s for 10 s. A pool of 10 per instance fills the database at 10 instances,</text>
+<text x="40" y="934" font-size="13" fill="#4b5563" xml:space="preserve">and every new instance fails its init. Idle instances keep their connections until</text>
+<text x="40" y="953" font-size="13" fill="#4b5563" xml:space="preserve">they scale to zero. The proxy lends one connection per invocation.</text>
+<rect x="620" y="615" width="570" height="375" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="638" y="643" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">5. Lanes and per-key order (partitions.json)</text>
+<text x="640" y="673" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">32 lanes moved per change (green sticky, amber modulo):</text>
+<text x="640" y="700" font-size="12" fill="#1f2937" xml:space="preserve">8 -&gt; 10</text>
+<rect x="720" y="686" width="36" height="9" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="720" y="696" width="144" height="9" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="880" y="700" font-size="12" fill="#4b5563" xml:space="preserve">sticky 6, modulo 24 (least 6)</text>
+<text x="640" y="726" font-size="12" fill="#1f2937" xml:space="preserve">10 -&gt; 12</text>
+<rect x="720" y="712" width="24" height="9" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="720" y="722" width="132" height="9" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="880" y="726" font-size="12" fill="#4b5563" xml:space="preserve">sticky 4, modulo 22 (least 4)</text>
+<text x="640" y="752" font-size="12" fill="#1f2937" xml:space="preserve">12 -&gt; 16</text>
+<rect x="720" y="738" width="48" height="9" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="720" y="748" width="120" height="9" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="880" y="752" font-size="12" fill="#4b5563" xml:space="preserve">sticky 8, modulo 20 (least 8)</text>
+<text x="640" y="778" font-size="12" fill="#1f2937" xml:space="preserve">16 -&gt; 24</text>
+<rect x="720" y="764" width="48" height="9" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="720" y="774" width="96" height="9" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="880" y="778" font-size="12" fill="#4b5563" xml:space="preserve">sticky 8, modulo 16 (least 8)</text>
+<text x="640" y="804" font-size="12" fill="#1f2937" xml:space="preserve">24 -&gt; 32</text>
+<rect x="720" y="790" width="48" height="9" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="720" y="800" width="48" height="9" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="880" y="804" font-size="12" fill="#4b5563" xml:space="preserve">sticky 8, modulo 8 (least 8)</text>
+<text x="640" y="830" font-size="12" fill="#1f2937" xml:space="preserve">32 -&gt; 20</text>
+<rect x="720" y="816" width="72" height="9" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="720" y="826" width="72" height="9" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="880" y="830" font-size="12" fill="#4b5563" xml:space="preserve">sticky 12, modulo 12 (least 12)</text>
+<text x="640" y="863" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">unordered: 150 per-key inversions, 11 keys end stale</text>
+<text x="640" y="885" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">ordered: 0 per-key inversions, 0 keys end stale</text>
+<text x="640" y="906" font-size="12" fill="#4b5563" xml:space="preserve">acct-7 applied (unordered): 15,16,17,19,20,21,18,22,23,24</text>
+<text x="640" y="931" font-size="13" fill="#4b5563" xml:space="preserve">Ordered lanes hash each key to one lane, so retries hold only that lane. A key</text>
+<text x="640" y="950" font-size="13" fill="#4b5563" xml:space="preserve">with 30% of the events puts 32.37% on one lane (even share 3.13%).</text>
+<rect x="1210" y="615" width="570" height="375" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="1228" y="643" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">6. Fan-out, orchestrator (orchestration.json)</text>
+<text x="1230" y="673" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">parallel map</text>
+<rect x="1230" y="682" width="165.7" height="16" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1405.7" y="695" font-size="13" fill="#4b5563" xml:space="preserve">414.19 ms</text>
+<text x="1230" y="716" font-size="12" fill="#4b5563" xml:space="preserve">$305.2 per M checkouts (300 transitions, 0 GB-s waiting)</text>
+<text x="1230" y="749" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">a function waiting on each step</text>
+<rect x="1230" y="758" width="325.3" height="16" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1565.3" y="771" font-size="13" fill="#4b5563" xml:space="preserve">813.37 ms</text>
+<text x="1230" y="792" font-size="12" fill="#4b5563" xml:space="preserve">$12.57 per M checkouts (0 transitions, 0.41 GB-s waiting)</text>
+<text x="1230" y="825" font-size="13" fill="#4b5563" xml:space="preserve">A sold-out item fails the map; the catch runs Release only after the reservations</text>
+<text x="1230" y="844" font-size="13" fill="#4b5563" xml:space="preserve">in flight finish: stock 1000 -&gt; 1000, charged 0.</text>
+<text x="1230" y="869" font-size="13" fill="#4b5563" xml:space="preserve">100 checkouts, map at most 10: reserve-stock peak 800, p99 1810.34 ms</text>
+<text x="1230" y="893" font-size="13" fill="#4b5563" xml:space="preserve">100 checkouts, map at most 2: reserve-stock peak 200, p99 1826.76 ms</text>
+<rect x="20" y="1016" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1046" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1029" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="182.5" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">init phase, cold</text>
+<rect x="349.7" y="1029" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="391.7" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">handler after init</text>
+<rect x="573" y="1029" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="615" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">warm, ok, sticky</text>
+<rect x="791.5" y="1029" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="833.5" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">throttled, failed, extra charge</text>
+<rect x="1128.9" y="1029" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1170.9" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">async</text>
+<rect x="1253.2" y="1029" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1295.2" y="1046" font-size="18" fill="#4b5563" xml:space="preserve">lanes</text>
+</svg>

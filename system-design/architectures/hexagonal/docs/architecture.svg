@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1290" viewBox="0 0 1800 1290" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Hexagonal architecture: one bank core, ports on its edge, adapters outside">
+<title>Hexagonal architecture: one bank core, ports on its edge, adapters outside</title>
+<rect x="0" y="0" width="1800" height="1290" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Hexagonal architecture: one bank core, ports on its edge, adapters outside</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">architectures/hexagonal/ (Python 3.12, standard library). The core imports no adapter; the composition root plugs adapters into ports at startup.</text>
+<rect x="20" y="130" width="400" height="630" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Driving adapters (call the core)</text>
+<rect x="50" y="180" width="340" height="90" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="220" y="219.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Apps, curl, other services</text>
+<text x="220" y="243.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">JSON over HTTP, Idempotency-Key</text>
+<rect x="50" y="300" width="340" height="140" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="220" y="342" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP adapter</text>
+<text x="220" y="366" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">http_api.py on port 18123</text>
+<text x="220" y="389" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">JSON in, status code out</text>
+<text x="220" y="412" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Request-ID, JSON logs</text>
+<rect x="50" y="500" width="340" height="90" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="220" y="539.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Partner batch file</text>
+<text x="220" y="563.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">examples/batch.csv</text>
+<rect x="50" y="620" width="340" height="120" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="220" y="663.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">CLI / batch adapter</text>
+<text x="220" y="687.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">cli.py: one JSON line per</text>
+<text x="220" y="710.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">CSV line, same commands</text>
+<polyline points="220,270 220,290" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="220,300 213.5,285.4 226.5,285.4" fill="#646e7d"/>
+<polyline points="220,590 220,610" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="220,620 213.5,605.4 226.5,605.4" fill="#646e7d"/>
+<polygon points="460,445 625,145 955,145 1120,445 955,745 625,745" fill="#ebf2ff" stroke="#2563eb"/>
+<text x="790" y="198.5" font-size="24" fill="#2563eb" font-weight="bold" text-anchor="middle" xml:space="preserve">Core: bank/domain</text>
+<text x="790" y="227.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">pure Python, no I/O, no clock, no threads</text>
+<rect x="590" y="255" width="400" height="165" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="790" y="298" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Use cases (BankService)</text>
+<text x="790" y="322" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">open_account, transfer, payout</text>
+<text x="790" y="345" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">resume_payouts, dispatch_notifications</text>
+<text x="790" y="368" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">retry on version conflict (8 tries)</text>
+<text x="790" y="391" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">replay by idempotency key</text>
+<rect x="590" y="440" width="400" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="790" y="472" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Model</text>
+<text x="790" y="496" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">Account(balance, version), Entry</text>
+<text x="790" y="519" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">Payout, CommandRecord, Event</text>
+<text x="790" y="542" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">commands with SHA-256 fingerprints</text>
+<text x="790" y="584.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">imports only: collections.abc, dataclasses, hashlib, json, typing</text>
+<text x="790" y="608.5" font-size="14" fill="#059669" font-weight="bold" text-anchor="middle" xml:space="preserve">AST check: 6 files, 0 violations</text>
+<text x="790" y="685" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">Driven ports (Protocols): UnitOfWork, PaymentGateway,</text>
+<text x="790" y="707" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">Notifier, Clock, IdGenerator</text>
+<rect x="452" y="340" width="97.6" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="500.8" y="359.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">driving port</text>
+<polyline points="390,370 442,370" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="452,370 437.4,376.5 437.4,363.5" fill="#646e7d"/>
+<rect x="383.2" y="319.5" width="83.6" height="21" rx="6" fill="#ffffff"/>
+<text x="425" y="334.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">commands</text>
+<polyline points="390,680 520,680 520,380" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="520,370 526.5,384.6 513.5,384.6" fill="#646e7d"/>
+<rect x="388.4" y="689.5" width="123.1" height="21" rx="6" fill="#ffffff"/>
+<text x="450" y="704.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">same commands</text>
+<polyline points="549.6,355 580,355" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="590,355 575.4,361.5 575.4,348.5" fill="#646e7d"/>
+<rect x="1160" y="130" width="620" height="630" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="1178" y="158" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Driven adapters (the core calls them through ports)</text>
+<rect x="1300" y="170" width="300" height="120" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1450" y="214" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Store: memory or sqlite3</text>
+<text x="1450" y="237" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">1 or N shards, CRC-32 slot router</text>
+<text x="1450" y="259" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">version checks, 2PC across shards</text>
+<rect x="1170" y="174" width="117" height="28" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1228.5" y="192.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">UnitOfWork port</text>
+<polyline points="1001.8,230 1290,230" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1300,230 1285.4,236.5 1285.4,223.5" fill="#646e7d"/>
+<rect x="1300" y="330" width="300" height="120" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1450" y="374" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Anti-corruption layer</text>
+<text x="1450" y="397" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">translate, 1 s timeout, breaker,</text>
+<text x="1450" y="419" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">STAT before a resumed PAY; or a fake</text>
+<rect x="1170" y="334" width="157.1" height="28" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1248.5" y="352.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">PaymentGateway port</text>
+<polyline points="1089.8,390 1290,390" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1300,390 1285.4,396.5 1285.4,383.5" fill="#646e7d"/>
+<rect x="1630" y="330" width="135" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1697.5" y="351.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Legacy</text>
+<text x="1697.5" y="373.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">switch</text>
+<text x="1697.5" y="395.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">pipe text,</text>
+<text x="1697.5" y="417.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">major units,</text>
+<text x="1697.5" y="439.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">no dedupe</text>
+<polyline points="1600,390 1620,390" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1630,390 1615.4,396.5 1615.4,383.5" fill="#646e7d"/>
+<rect x="1300" y="490" width="300" height="120" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1450" y="534" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Notifiers</text>
+<text x="1450" y="557" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">in-memory inbox or JSON lines,</text>
+<text x="1450" y="579" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">dedupe by event id</text>
+<rect x="1170" y="494" width="90.7" height="28" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1215.3" y="512.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">Notifier port</text>
+<polyline points="1062.2,550 1290,550" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1300,550 1285.4,556.5 1285.4,543.5" fill="#646e7d"/>
+<rect x="1300" y="630" width="300" height="120" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1450" y="674" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">System or fake clock</text>
+<text x="1450" y="697" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">run-prefixed ids (no reuse</text>
+<text x="1450" y="719" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">after a restart)</text>
+<rect x="1170" y="634" width="133.7" height="28" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1236.8" y="652.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">Clock, IdGenerator</text>
+<polyline points="985.2,690 1290,690" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1300,690 1285.4,696.5 1285.4,683.5" fill="#646e7d"/>
+<rect x="20" y="780" width="1760" height="220" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="808" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Composition root and observability (outside the core)</text>
+<rect x="50" y="830" width="590" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="345" y="872" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">bootstrap.build(Config)</text>
+<text x="345" y="896" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">Config.from_env: BANK_STORE, BANK_SHARDS,</text>
+<text x="345" y="919" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">BANK_PAYMENTS, BANK_NOTIFIER ...</text>
+<text x="345" y="942" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">the only module that imports every adapter</text>
+<rect x="700" y="830" width="540" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="970" y="871.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">PortObserver wraps every driven port</text>
+<text x="970" y="895.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">port_call_duration_seconds{port, adapter}</text>
+<text x="970" y="918.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">p50 / p95 / p99 on GET /metrics</text>
+<text x="970" y="941.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">slow_port_call log line with request id</text>
+<rect x="1300" y="830" width="450" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1525" y="871.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">python -m bank.boundary</text>
+<text x="1525" y="895.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">parses bank/domain with ast</text>
+<text x="1525" y="918.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">allowlist, not denylist</text>
+<text x="1525" y="941.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">fails the unit tests</text>
+<polyline points="640,900 690,900" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="700,900 685.4,906.5 685.4,893.5" fill="#646e7d"/>
+<rect x="644.5" y="869.5" width="51" height="21" rx="6" fill="#ffffff"/>
+<text x="670" y="884.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">wraps</text>
+<rect x="20" y="1020" width="1760" height="190" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="1048" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Example 1: one 13-command script through the CLI adapter on five adapter sets (chosen at startup)</text>
+<text x="40" y="1074" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">adapters</text>
+<text x="560" y="1074" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">answers</text>
+<text x="860" y="1074" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">balances alice / bob</text>
+<text x="1100" y="1074" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">port calls</text>
+<text x="1300" y="1074" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">SQL statements</text>
+<text x="1500" y="1074" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">notifications</text>
+<text x="40" y="1101" font-size="14" fill="#1f2937" xml:space="preserve">memory</text>
+<text x="560" y="1101" font-size="14" fill="#059669" xml:space="preserve">same as the first</text>
+<text x="860" y="1101" font-size="14" fill="#1f2937" xml:space="preserve">6,266 / 3,000</text>
+<text x="1100" y="1101" font-size="14" fill="#1f2937" xml:space="preserve">38 + 2 + 7</text>
+<text x="1300" y="1101" font-size="14" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1500" y="1101" font-size="14" fill="#1f2937" xml:space="preserve">7</text>
+<text x="40" y="1123" font-size="14" fill="#1f2937" xml:space="preserve">sqlite</text>
+<text x="560" y="1123" font-size="14" fill="#059669" xml:space="preserve">same as the first</text>
+<text x="860" y="1123" font-size="14" fill="#1f2937" xml:space="preserve">6,266 / 3,000</text>
+<text x="1100" y="1123" font-size="14" fill="#1f2937" xml:space="preserve">38 + 2 + 7</text>
+<text x="1300" y="1123" font-size="14" fill="#1f2937" xml:space="preserve">91</text>
+<text x="1500" y="1123" font-size="14" fill="#1f2937" xml:space="preserve">7</text>
+<text x="40" y="1145" font-size="14" fill="#1f2937" xml:space="preserve">memory, 4 shards</text>
+<text x="560" y="1145" font-size="14" fill="#059669" xml:space="preserve">same as the first</text>
+<text x="860" y="1145" font-size="14" fill="#1f2937" xml:space="preserve">6,266 / 3,000</text>
+<text x="1100" y="1145" font-size="14" fill="#1f2937" xml:space="preserve">38 + 2 + 7</text>
+<text x="1300" y="1145" font-size="14" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1500" y="1145" font-size="14" fill="#1f2937" xml:space="preserve">7</text>
+<text x="40" y="1167" font-size="14" fill="#1f2937" xml:space="preserve">sqlite, 4 shards</text>
+<text x="560" y="1167" font-size="14" fill="#059669" xml:space="preserve">same as the first</text>
+<text x="860" y="1167" font-size="14" fill="#1f2937" xml:space="preserve">6,266 / 3,000</text>
+<text x="1100" y="1167" font-size="14" fill="#1f2937" xml:space="preserve">38 + 2 + 7</text>
+<text x="1300" y="1167" font-size="14" fill="#1f2937" xml:space="preserve">101</text>
+<text x="1500" y="1167" font-size="14" fill="#1f2937" xml:space="preserve">7</text>
+<text x="40" y="1189" font-size="14" fill="#1f2937" xml:space="preserve">sqlite, 4 shards, fake payments, jsonl notifier</text>
+<text x="560" y="1189" font-size="14" fill="#059669" xml:space="preserve">same as the first</text>
+<text x="860" y="1189" font-size="14" fill="#1f2937" xml:space="preserve">6,266 / 3,000</text>
+<text x="1100" y="1189" font-size="14" fill="#1f2937" xml:space="preserve">38 + 2 + 7</text>
+<text x="1300" y="1189" font-size="14" fill="#1f2937" xml:space="preserve">101</text>
+<text x="1500" y="1189" font-size="14" fill="#1f2937" xml:space="preserve">7</text>
+<rect x="20" y="1226" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1256" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1239" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1256" font-size="18" fill="#4b5563" xml:space="preserve">core and ports</text>
+<rect x="343" y="1239" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="385" y="1256" font-size="18" fill="#4b5563" xml:space="preserve">driving adapter</text>
+<rect x="553.5" y="1239" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="595.5" y="1256" font-size="18" fill="#4b5563" xml:space="preserve">driven adapter</text>
+<rect x="758.7" y="1239" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="800.7" y="1256" font-size="18" fill="#4b5563" xml:space="preserve">outside the system</text>
+<rect x="1003.1" y="1239" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1045.1" y="1256" font-size="18" fill="#4b5563" xml:space="preserve">wiring and observability</text>
+<polyline points="1291.5,1250 1327.5,1250" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1337.5,1250 1322.9,1256.5 1322.9,1243.5" fill="#646e7d"/>
+<text x="1349.5" y="1256" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+</svg>

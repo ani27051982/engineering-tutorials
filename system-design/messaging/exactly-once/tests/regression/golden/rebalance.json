@@ -1,0 +1,62 @@
+{
+  "assignment_after": {
+    "sink-0": [
+      0,
+      1
+    ],
+    "sink-1": [
+      2
+    ],
+    "sink-2": [
+      3
+    ]
+  },
+  "assignment_before": {
+    "sink-0": [
+      0,
+      1
+    ],
+    "sink-1": [
+      2,
+      3
+    ]
+  },
+  "generation": 2,
+  "moves": [
+    {
+      "from": "sink-1",
+      "partition": 3,
+      "to": "sink-2"
+    }
+  ],
+  "simulation_same_faults": {
+    "consumer_local": {
+      "duplicates": 86,
+      "rebalances": 2,
+      "sink_deduplicated": 1344
+    },
+    "with_partition": {
+      "duplicates": 0,
+      "rebalances": 2,
+      "sink_deduplicated": 1430
+    }
+  },
+  "state_moves_with_partition": {
+    "acct_3_cents": 400,
+    "applied_again": [
+      false,
+      false
+    ],
+    "expected_cents": 400,
+    "restart_at_offset": 2
+  },
+  "state_stays_on_old_consumer": {
+    "acct_3_cents": 600,
+    "applied_again": [
+      true,
+      true
+    ],
+    "expected_cents": 400,
+    "restart_at_offset": 2
+  }
+}

@@ -1,0 +1,14 @@
+# pytest configuration for the hexagonal architecture lesson.
+# Author: Animesh Kumar Dubey
+# Only pytest configuration lives here: the tutorial has no install step and
+# no third-party runtime dependencies. Run `make test` from this folder.
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "--strict-markers -q"
+markers = [
+    "unit: the domain core with in-memory fakes, the import boundary, metrics, breaker, router",
+    "contract: one shared suite that every adapter behind a port must pass",
+    "integration: real adapters together, including a real localhost HTTP server and the CLI",
+    "regression: golden files and named bug regressions",
+]

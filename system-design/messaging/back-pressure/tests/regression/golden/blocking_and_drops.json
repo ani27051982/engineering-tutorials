@@ -1,0 +1,279 @@
+{
+  "burst": [
+    {
+      "policy": "block",
+      "kept_in_order": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "lost": null,
+      "still_at_producer": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "comment": "nothing lost: 8 messages wait at the producer, which is slowed to the consumer's pace"
+    },
+    {
+      "policy": "drop-newest",
+      "kept_in_order": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "lost": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "comment": "keeps the oldest; the newest data is lost (good when old work is already promised)"
+    },
+    {
+      "policy": "drop-oldest",
+      "kept_in_order": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "lost": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "comment": "keeps the freshest; the oldest is lost (good for telemetry and prices, where only the latest matters)"
+    },
+    {
+      "policy": "sample",
+      "kept_in_order": [
+        1,
+        2,
+        4,
+        6
+      ],
+      "lost": [
+        3,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "comment": "below half full everything is kept; past it, 1 in 2; full: drop newest (a thinned but spread sample)"
+    },
+    {
+      "policy": "spill (2 in memory, 4 on disk)",
+      "kept_in_order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "lost": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "peak_on_disk": 4,
+      "comment": "memory holds 2, disk 4 more, in one FIFO order; past both caps it drops the newest"
+    }
+  ],
+  "burst_setup": "12 messages offered at once to one queue of 4, nothing taken out meanwhile",
+  "propagation": [
+    {
+      "tick": 1,
+      "entry": 1,
+      "enrich": 0,
+      "sink": 0,
+      "producer": "sent message 1",
+      "written": 0
+    },
+    {
+      "tick": 2,
+      "entry": 1,
+      "enrich": 1,
+      "sink": 0,
+      "producer": "sent message 2",
+      "written": 0
+    },
+    {
+      "tick": 3,
+      "entry": 1,
+      "enrich": 1,
+      "sink": 1,
+      "producer": "sent message 3",
+      "written": 0
+    },
+    {
+      "tick": 4,
+      "entry": 1,
+      "enrich": 1,
+      "sink": 2,
+      "producer": "sent message 4",
+      "written": 0
+    },
+    {
+      "tick": 5,
+      "entry": 1,
+      "enrich": 1,
+      "sink": 3,
+      "producer": "sent message 5",
+      "written": 0
+    },
+    {
+      "tick": 6,
+      "entry": 1,
+      "enrich": 1,
+      "sink": 3,
+      "producer": "sent message 6",
+      "written": 1
+    },
+    {
+      "tick": 7,
+      "entry": 1,
+      "enrich": 1,
+      "sink": 4,
+      "producer": "sent message 7",
+      "written": 1
+    },
+    {
+      "tick": 8,
+      "entry": 1,
+      "enrich": 2,
+      "sink": 4,
+      "producer": "sent message 8",
+      "blocked": "[enrich]",
+      "written": 1
+    },
+    {
+      "tick": 9,
+      "entry": 1,
+      "enrich": 2,
+      "sink": 4,
+      "producer": "sent message 9",
+      "written": 2
+    },
+    {
+      "tick": 10,
+      "entry": 1,
+      "enrich": 3,
+      "sink": 4,
+      "producer": "sent message 10",
+      "blocked": "[enrich]",
+      "written": 2
+    },
+    {
+      "tick": 11,
+      "entry": 1,
+      "enrich": 4,
+      "sink": 4,
+      "producer": "sent message 11",
+      "blocked": "[enrich]",
+      "written": 2
+    },
+    {
+      "tick": 12,
+      "entry": 1,
+      "enrich": 4,
+      "sink": 4,
+      "producer": "sent message 12",
+      "written": 3
+    },
+    {
+      "tick": 13,
+      "entry": 2,
+      "enrich": 4,
+      "sink": 4,
+      "producer": "sent message 13",
+      "blocked": "[enrich ingest]",
+      "written": 3
+    },
+    {
+      "tick": 14,
+      "entry": 3,
+      "enrich": 4,
+      "sink": 4,
+      "producer": "sent message 14",
+      "blocked": "[enrich ingest]",
+      "written": 3
+    },
+    {
+      "tick": 15,
+      "entry": 3,
+      "enrich": 4,
+      "sink": 4,
+      "producer": "sent message 15",
+      "written": 4
+    },
+    {
+      "tick": 16,
+      "entry": 4,
+      "enrich": 4,
+      "sink": 4,
+      "producer": "sent message 16",
+      "blocked": "[enrich ingest]",
+      "written": 4
+    },
+    {
+      "tick": 17,
+      "entry": 4,
+      "enrich": 4,
+      "sink": 4,
+      "producer": "waits with message 17 (entry full)",
+      "blocked": "[enrich ingest producer]",
+      "written": 4
+    },
+    {
+      "tick": 18,
+      "entry": 4,
+      "enrich": 4,
+      "sink": 4,
+      "producer": "sent message 17",
+      "written": 5
+    },
+    {
+      "tick": 19,
+      "entry": 4,
+      "enrich": 4,
+      "sink": 4,
+      "producer": "waits with message 18 (entry full)",
+      "blocked": "[enrich ingest producer]",
+      "written": 5
+    },
+    {
+      "tick": 20,
+      "entry": 4,
+      "enrich": 4,
+      "sink": 4,
+      "producer": "waits with message 18 (entry full)",
+      "blocked": "[enrich ingest producer]",
+      "written": 5
+    }
+  ],
+  "propagation_setup": "entry, enrich and sink queues of 4 (block); producer 1 msg/tick; ingest and enrich move 1 msg/tick; sink writes 1 every 3rd tick"
+}

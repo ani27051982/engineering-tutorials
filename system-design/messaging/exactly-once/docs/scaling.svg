@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1420" viewBox="0 0 1800 1420" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Exactly-once at scale: what each strategy costs under the same faults">
+<title>Exactly-once at scale: what each strategy costs under the same faults</title>
+<rect x="0" y="0" width="1800" height="1420" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Exactly-once at scale: what each strategy costs under the same faults</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Virtual clock, seed 42, every strategy sees the same payments and faults. Numbers from messaging/exactly-once/tests/regression/golden/.</text>
+<rect x="20" y="140" width="1760" height="510" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Nine strategies, one fault schedule, 20,264 payments (loadtest.json)</text>
+<text x="40" y="190" font-size="15" fill="#4b5563" xml:space="preserve">2000 payments/s for 10 s on 4 partitions; 1% of requests and 2% of acks lost, 1% of card responses lost, 0.2% resubmitted; a zombie producer, a broker failover, a processor crash, a sink crash and a rebalance.</text>
+<text x="40" y="253" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">strategy</text>
+<text x="560" y="253" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">lost</text>
+<text x="690" y="253" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">duplicates</text>
+<text x="830" y="253" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">2x charged</text>
+<text x="950" y="253" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">p50 ms</text>
+<text x="1060" y="253" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">p99 ms</text>
+<text x="1170" y="253" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">ops/pay</text>
+<text x="1200" y="253" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">ledger duplicates (bar, max 1,430)</text>
+<rect x="40" y="276" width="109.2" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="94.6" y="294.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">at-most-once</text>
+<text x="560" y="293" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">957</text>
+<text x="690" y="293" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">38</text>
+<text x="830" y="293" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">210</text>
+<text x="950" y="293" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">4.7</text>
+<text x="1060" y="293" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">252</text>
+<text x="1170" y="293" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">3.27</text>
+<rect x="1200" y="278" width="13.8" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<rect x="40" y="316" width="108" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="94" y="334.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">at-least-once</text>
+<text x="560" y="333" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="690" y="333" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">1,430</text>
+<text x="830" y="333" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">1,630</text>
+<text x="950" y="333" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">4.9</text>
+<text x="1060" y="333" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">283</text>
+<text x="1170" y="333" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">2.90</text>
+<rect x="1200" y="318" width="520" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<rect x="40" y="356" width="164.1" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="122.1" y="374.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">idempotent producer</text>
+<text x="560" y="373" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="690" y="373" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">1,004</text>
+<text x="830" y="373" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">1,200</text>
+<text x="950" y="373" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">5.5</text>
+<text x="1060" y="373" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">283</text>
+<text x="1170" y="373" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">2.77</text>
+<rect x="1200" y="358" width="365.1" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<rect x="40" y="396" width="276.1" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="178" y="414.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">transactions, read_uncommitted sink</text>
+<text x="560" y="413" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="690" y="413" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">225</text>
+<text x="830" y="413" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">411</text>
+<text x="950" y="413" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">88.1</text>
+<text x="1060" y="413" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">393</text>
+<text x="1170" y="413" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">3.44</text>
+<rect x="1200" y="398" width="81.8" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<rect x="40" y="436" width="228.5" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="154.2" y="454.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">transactions (Kafka-style EOS)</text>
+<text x="560" y="453" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="690" y="453" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">41</text>
+<text x="830" y="453" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">224</text>
+<text x="950" y="453" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">136.0</text>
+<text x="1060" y="453" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">471</text>
+<text x="1170" y="453" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">3.42</text>
+<rect x="1200" y="438" width="14.9" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<rect x="40" y="476" width="166.7" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="123.4" y="494.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">at-least-once + inbox</text>
+<text x="560" y="493" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="690" y="493" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="830" y="493" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">183</text>
+<text x="950" y="493" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">5.0</text>
+<text x="1060" y="493" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">288</text>
+<text x="1170" y="493" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">3.76</text>
+<rect x="1200" y="478" width="3" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="40" y="516" width="238.8" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="159.4" y="534.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">inbox, window 256 per partition</text>
+<text x="560" y="533" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="690" y="533" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">642</text>
+<text x="830" y="533" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">834</text>
+<text x="950" y="533" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">5.0</text>
+<text x="1060" y="533" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">288</text>
+<text x="1170" y="533" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">3.85</text>
+<rect x="1200" y="518" width="233.5" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<rect x="40" y="556" width="229.4" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="154.7" y="574.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">inbox not moved on rebalance</text>
+<text x="560" y="573" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="690" y="573" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">86</text>
+<text x="830" y="573" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">269</text>
+<text x="950" y="573" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">5.0</text>
+<text x="1060" y="573" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">288</text>
+<text x="1170" y="573" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">3.77</text>
+<rect x="1200" y="558" width="31.3" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<rect x="40" y="596" width="240.8" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="160.4" y="614.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">end to end: EOS + inbox + keys</text>
+<text x="560" y="613" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="690" y="613" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="830" y="613" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="950" y="613" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">139.5</text>
+<text x="1060" y="613" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">475</text>
+<text x="1170" y="613" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">3.44</text>
+<rect x="1200" y="598" width="3" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="20" y="670" width="870" height="340" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="698" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Dedupe window: duplicates against memory</text>
+<text x="40" y="723" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">rows kept per partition</text>
+<text x="520" y="723" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">duplicates</text>
+<text x="560" y="723" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">peak inbox (64 B a row)</text>
+<text x="40" y="760" font-size="14" fill="#1f2937" xml:space="preserve">16</text>
+<rect x="200" y="744" width="250" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="520" y="760" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">1,249</text>
+<text x="560" y="760" font-size="14" fill="#4b5563" xml:space="preserve">64 rows, 4 KiB</text>
+<text x="40" y="794" font-size="14" fill="#1f2937" xml:space="preserve">64</text>
+<rect x="200" y="778" width="146.5" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="520" y="794" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">732</text>
+<text x="560" y="794" font-size="14" fill="#4b5563" xml:space="preserve">256 rows, 16 KiB</text>
+<text x="40" y="828" font-size="14" fill="#1f2937" xml:space="preserve">256</text>
+<rect x="200" y="812" width="128.5" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="520" y="828" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">642</text>
+<text x="560" y="828" font-size="14" fill="#4b5563" xml:space="preserve">1,024 rows, 64 KiB</text>
+<text x="40" y="862" font-size="14" fill="#1f2937" xml:space="preserve">1,024</text>
+<rect x="200" y="846" width="3" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="520" y="862" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="560" y="862" font-size="14" fill="#4b5563" xml:space="preserve">4,096 rows, 256 KiB</text>
+<text x="40" y="896" font-size="14" fill="#1f2937" xml:space="preserve">4,096</text>
+<rect x="200" y="880" width="3" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="520" y="896" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="560" y="896" font-size="14" fill="#4b5563" xml:space="preserve">16,384 rows, 1,024 KiB</text>
+<text x="40" y="930" font-size="14" fill="#1f2937" xml:space="preserve">unbounded</text>
+<rect x="200" y="914" width="3" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="520" y="930" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="560" y="930" font-size="14" fill="#4b5563" xml:space="preserve">20,264 rows, 1,266 KiB</text>
+<text x="40" y="967" font-size="14" fill="#4b5563" xml:space="preserve">A duplicate older than the window gets through: the window must cover the longest redelivery gap (crash, rebalance,</text>
+<text x="40" y="987" font-size="14" fill="#4b5563" xml:space="preserve">client retry), not the average.</text>
+<rect x="910" y="670" width="870" height="340" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="698" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Transaction interval: latency against overhead</text>
+<text x="930" y="723" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">commit every</text>
+<text x="1180" y="723" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">p50 ms</text>
+<text x="1300" y="723" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">p99 ms</text>
+<text x="1440" y="723" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">ops/payment</text>
+<text x="1580" y="723" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">markers</text>
+<text x="930" y="757" font-size="14" fill="#1f2937" xml:space="preserve">10 ms</text>
+<text x="1180" y="757" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">30</text>
+<text x="1300" y="757" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">299</text>
+<text x="1440" y="757" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">4.09</text>
+<text x="1580" y="757" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">4,895</text>
+<text x="930" y="791" font-size="14" fill="#1f2937" xml:space="preserve">100 ms</text>
+<text x="1180" y="791" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">139</text>
+<text x="1300" y="791" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">475</text>
+<text x="1440" y="791" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">3.44</text>
+<text x="1580" y="791" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">704</text>
+<text x="930" y="825" font-size="14" fill="#1f2937" xml:space="preserve">1,000 ms</text>
+<text x="1180" y="825" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">884</text>
+<text x="1300" y="825" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">2,047</text>
+<text x="1440" y="825" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">3.36</text>
+<text x="1580" y="825" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">80</text>
+<text x="930" y="869" font-size="14" fill="#4b5563" xml:space="preserve">A consumer reading read_committed sees nothing before the commit, so end-to-end latency is about half the interval</text>
+<text x="930" y="889" font-size="14" fill="#4b5563" xml:space="preserve">plus the commit. Shorter intervals cost markers and coordinator round trips.</text>
+<rect x="20" y="1030" width="1760" height="310" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="1058" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. Partitions, hot keys and moving dedupe state</text>
+<text x="40" y="1083" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">partitions at 4,000/s, 400 us per apply</text>
+<text x="560" y="1083" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">hottest load</text>
+<text x="690" y="1083" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">p50 ms</text>
+<text x="810" y="1083" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">p99 ms</text>
+<text x="1000" y="1083" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">not applied</text>
+<rect x="40" y="1100" width="88.8" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="84.4" y="1118.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">1 partition</text>
+<text x="560" y="1117" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">184%</text>
+<text x="690" y="1117" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">3,172</text>
+<text x="810" y="1117" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">6,265</text>
+<text x="1000" y="1117" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">13,308</text>
+<rect x="40" y="1134" width="96.1" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="88" y="1152.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">4 partitions</text>
+<text x="560" y="1151" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">49%</text>
+<text x="690" y="1151" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">159</text>
+<text x="810" y="1151" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">496</text>
+<text x="1000" y="1151" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<rect x="40" y="1168" width="105" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="92.5" y="1186.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">16 partitions</text>
+<text x="560" y="1185" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">13%</text>
+<text x="690" y="1185" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">148</text>
+<text x="810" y="1185" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">498</text>
+<text x="1000" y="1185" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<rect x="40" y="1202" width="217.4" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="148.7" y="1220.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">4 partitions, 50% on one key</text>
+<text x="560" y="1219" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">114%</text>
+<text x="690" y="1219" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">555</text>
+<text x="810" y="1219" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">1,800</text>
+<text x="1000" y="1219" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
+<text x="40" y="1259" font-size="14" fill="#4b5563" xml:space="preserve">One partition is offered 184% of what one consumer can apply: 13,308 payments still queued at the end. With half the traffic on one</text>
+<text x="40" y="1279" font-size="14" fill="#4b5563" xml:space="preserve">account, that account's partition is at 114% whatever the partition count, because one key is ordered on one partition.</text>
+<text x="1060" y="1083" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Same faults, inbox kept with the partition or on the consumer:</text>
+<rect x="1060" y="1106" width="276.2" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1198.1" y="1124.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">moves with its partition: 0 duplicates</text>
+<rect x="1060" y="1146" width="305.1" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1212.6" y="1164.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">stays on the old consumer: 86 duplicates</text>
+<text x="1060" y="1211" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Inbox size = rate x window x 64 B:</text>
+<text x="1080" y="1237" font-size="14" fill="#4b5563" xml:space="preserve">2,000/s for 24 h: 172,800,000 rows = 10.3 GiB</text>
+<text x="1080" y="1263" font-size="14" fill="#4b5563" xml:space="preserve">20,000/s for 24 h: 1,728,000,000 rows = 103.0 GiB</text>
+<text x="1080" y="1289" font-size="14" fill="#4b5563" xml:space="preserve">200,000/s for 24 h: 17,280,000,000 rows = 1,029.97 GiB</text>
+<rect x="20" y="1356" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1386" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1369" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">exact / within capacity</text>
+<rect x="415.7" y="1369" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="457.7" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">duplicates or double charges</text>
+<rect x="748.6" y="1369" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="790.6" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">losses / overloaded</text>
+<rect x="994.4" y="1369" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1036.4" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">transactions</text>
+<rect x="1177.5" y="1369" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1219.5" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">partitions</text>
+</svg>

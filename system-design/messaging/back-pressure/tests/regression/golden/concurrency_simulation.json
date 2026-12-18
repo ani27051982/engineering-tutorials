@@ -1,0 +1,2532 @@
+{
+  "results": [
+    {
+      "name": "static 5",
+      "strategy": "block",
+      "offered": 32731,
+      "delivered": 22495,
+      "lost": 0,
+      "still_queued_at_end": 10236,
+      "duplicates_written": 0,
+      "reordered": 0,
+      "drop_events": {},
+      "crashes": 0,
+      "goodput_per_s": 250,
+      "p50_ms": 32960.148,
+      "p95_ms": 68104.016,
+      "p99_ms": 69925.836,
+      "peak_memory_mb": 2.461,
+      "peak_waiting_at_source": 20216,
+      "recovered_at_s": -1,
+      "sends": 25015,
+      "avg_limit": 5,
+      "min_limit": 5,
+      "max_limit": 5
+    },
+    {
+      "name": "static 20",
+      "strategy": "block",
+      "offered": 32731,
+      "delivered": 32731,
+      "lost": 0,
+      "still_queued_at_end": 0,
+      "duplicates_written": 0,
+      "reordered": 2,
+      "drop_events": {},
+      "crashes": 0,
+      "goodput_per_s": 836.7,
+      "p50_ms": 6203.941,
+      "p95_ms": 12600.791,
+      "p99_ms": 13236.074,
+      "peak_memory_mb": 2.476,
+      "peak_waiting_at_source": 7538,
+      "recovered_at_s": 44.2,
+      "sends": 32731,
+      "avg_limit": 20,
+      "min_limit": 20,
+      "max_limit": 20
+    },
+    {
+      "name": "static 100",
+      "strategy": "block",
+      "offered": 32731,
+      "delivered": 29542,
+      "lost": 0,
+      "still_queued_at_end": 3189,
+      "duplicates_written": 0,
+      "reordered": 2,
+      "drop_events": {},
+      "crashes": 0,
+      "goodput_per_s": 276.6,
+      "p50_ms": 32844.893,
+      "p95_ms": 54972.262,
+      "p99_ms": 56118.357,
+      "peak_memory_mb": 2.554,
+      "peak_waiting_at_source": 17384,
+      "recovered_at_s": -1,
+      "sends": 32157,
+      "avg_limit": 100,
+      "min_limit": 100,
+      "max_limit": 100
+    },
+    {
+      "name": "vegas",
+      "strategy": "block",
+      "offered": 32731,
+      "delivered": 32731,
+      "lost": 0,
+      "still_queued_at_end": 0,
+      "duplicates_written": 0,
+      "reordered": 15,
+      "drop_events": {},
+      "crashes": 0,
+      "goodput_per_s": 802.35,
+      "p50_ms": 6948.423,
+      "p95_ms": 13427.75,
+      "p99_ms": 13770.144,
+      "peak_memory_mb": 2.487,
+      "peak_waiting_at_source": 8129,
+      "recovered_at_s": 44.9,
+      "sends": 32731,
+      "avg_limit": 20.93,
+      "min_limit": 14,
+      "max_limit": 50
+    },
+    {
+      "name": "gradient",
+      "strategy": "block",
+      "offered": 32731,
+      "delivered": 32731,
+      "lost": 0,
+      "still_queued_at_end": 0,
+      "duplicates_written": 0,
+      "reordered": 9,
+      "drop_events": {},
+      "crashes": 0,
+      "goodput_per_s": 489.95,
+      "p50_ms": 21916.007,
+      "p95_ms": 38413.567,
+      "p99_ms": 40012.356,
+      "peak_memory_mb": 2.559,
+      "peak_waiting_at_source": 11766,
+      "recovered_at_s": 80.2,
+      "sends": 32731,
+      "avg_limit": 49.326,
+      "min_limit": 28,
+      "max_limit": 79
+    }
+  ],
+  "timelines": {
+    "gradient": [
+      {
+        "t_s": 1,
+        "limit": 28,
+        "inflight": 10,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 482,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 2,
+        "limit": 35,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 541,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 3,
+        "limit": 37,
+        "inflight": 11,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 452,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 4,
+        "limit": 38,
+        "inflight": 10,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 463,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 5,
+        "limit": 40,
+        "inflight": 6,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 552,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 6,
+        "limit": 41,
+        "inflight": 10,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 513,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 7,
+        "limit": 41,
+        "inflight": 8,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 501,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 8,
+        "limit": 41,
+        "inflight": 12,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 520,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 9,
+        "limit": 41,
+        "inflight": 16,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 482,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 10,
+        "limit": 43,
+        "inflight": 19,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 567,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 11,
+        "limit": 32,
+        "inflight": 32,
+        "queued_inside_sink": 12,
+        "delivered_per_s": 719,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 12,
+        "limit": 38,
+        "inflight": 38,
+        "queued_inside_sink": 18,
+        "delivered_per_s": 728,
+        "waiting_at_source": 2040
+      },
+      {
+        "t_s": 13,
+        "limit": 41,
+        "inflight": 41,
+        "queued_inside_sink": 21,
+        "delivered_per_s": 686,
+        "waiting_at_source": 4347
+      },
+      {
+        "t_s": 14,
+        "limit": 44,
+        "inflight": 44,
+        "queued_inside_sink": 24,
+        "delivered_per_s": 646,
+        "waiting_at_source": 6701
+      },
+      {
+        "t_s": 15,
+        "limit": 46,
+        "inflight": 46,
+        "queued_inside_sink": 26,
+        "delivered_per_s": 624,
+        "waiting_at_source": 9105
+      },
+      {
+        "t_s": 16,
+        "limit": 49,
+        "inflight": 49,
+        "queued_inside_sink": 29,
+        "delivered_per_s": 604,
+        "waiting_at_source": 9001
+      },
+      {
+        "t_s": 17,
+        "limit": 51,
+        "inflight": 51,
+        "queued_inside_sink": 31,
+        "delivered_per_s": 580,
+        "waiting_at_source": 8950
+      },
+      {
+        "t_s": 18,
+        "limit": 53,
+        "inflight": 53,
+        "queued_inside_sink": 33,
+        "delivered_per_s": 567,
+        "waiting_at_source": 8864
+      },
+      {
+        "t_s": 19,
+        "limit": 55,
+        "inflight": 55,
+        "queued_inside_sink": 35,
+        "delivered_per_s": 545,
+        "waiting_at_source": 8838
+      },
+      {
+        "t_s": 20,
+        "limit": 57,
+        "inflight": 57,
+        "queued_inside_sink": 37,
+        "delivered_per_s": 538,
+        "waiting_at_source": 8818
+      },
+      {
+        "t_s": 21,
+        "limit": 58,
+        "inflight": 58,
+        "queued_inside_sink": 38,
+        "delivered_per_s": 522,
+        "waiting_at_source": 8810
+      },
+      {
+        "t_s": 22,
+        "limit": 60,
+        "inflight": 60,
+        "queued_inside_sink": 40,
+        "delivered_per_s": 508,
+        "waiting_at_source": 8816
+      },
+      {
+        "t_s": 23,
+        "limit": 62,
+        "inflight": 62,
+        "queued_inside_sink": 42,
+        "delivered_per_s": 500,
+        "waiting_at_source": 8814
+      },
+      {
+        "t_s": 24,
+        "limit": 63,
+        "inflight": 63,
+        "queued_inside_sink": 43,
+        "delivered_per_s": 492,
+        "waiting_at_source": 8827
+      },
+      {
+        "t_s": 25,
+        "limit": 65,
+        "inflight": 65,
+        "queued_inside_sink": 45,
+        "delivered_per_s": 480,
+        "waiting_at_source": 8818
+      },
+      {
+        "t_s": 26,
+        "limit": 53,
+        "inflight": 55,
+        "queued_inside_sink": 45,
+        "delivered_per_s": 150,
+        "waiting_at_source": 9226
+      },
+      {
+        "t_s": 27,
+        "limit": 38,
+        "inflight": 38,
+        "queued_inside_sink": 28,
+        "delivered_per_s": 180,
+        "waiting_at_source": 9529
+      },
+      {
+        "t_s": 28,
+        "limit": 28,
+        "inflight": 28,
+        "queued_inside_sink": 18,
+        "delivered_per_s": 250,
+        "waiting_at_source": 9819
+      },
+      {
+        "t_s": 29,
+        "limit": 33,
+        "inflight": 33,
+        "queued_inside_sink": 23,
+        "delivered_per_s": 258,
+        "waiting_at_source": 10034
+      },
+      {
+        "t_s": 30,
+        "limit": 37,
+        "inflight": 37,
+        "queued_inside_sink": 27,
+        "delivered_per_s": 222,
+        "waiting_at_source": 10322
+      },
+      {
+        "t_s": 31,
+        "limit": 39,
+        "inflight": 39,
+        "queued_inside_sink": 29,
+        "delivered_per_s": 218,
+        "waiting_at_source": 10599
+      },
+      {
+        "t_s": 32,
+        "limit": 38,
+        "inflight": 38,
+        "queued_inside_sink": 28,
+        "delivered_per_s": 202,
+        "waiting_at_source": 10910
+      },
+      {
+        "t_s": 33,
+        "limit": 37,
+        "inflight": 37,
+        "queued_inside_sink": 27,
+        "delivered_per_s": 220,
+        "waiting_at_source": 11179
+      },
+      {
+        "t_s": 34,
+        "limit": 38,
+        "inflight": 38,
+        "queued_inside_sink": 28,
+        "delivered_per_s": 210,
+        "waiting_at_source": 11483
+      },
+      {
+        "t_s": 35,
+        "limit": 39,
+        "inflight": 39,
+        "queued_inside_sink": 29,
+        "delivered_per_s": 218,
+        "waiting_at_source": 11754
+      },
+      {
+        "t_s": 36,
+        "limit": 51,
+        "inflight": 51,
+        "queued_inside_sink": 31,
+        "delivered_per_s": 620,
+        "waiting_at_source": 11606
+      },
+      {
+        "t_s": 37,
+        "limit": 61,
+        "inflight": 61,
+        "queued_inside_sink": 41,
+        "delivered_per_s": 534,
+        "waiting_at_source": 11510
+      },
+      {
+        "t_s": 38,
+        "limit": 71,
+        "inflight": 71,
+        "queued_inside_sink": 51,
+        "delivered_per_s": 468,
+        "waiting_at_source": 11524
+      },
+      {
+        "t_s": 39,
+        "limit": 79,
+        "inflight": 79,
+        "queued_inside_sink": 59,
+        "delivered_per_s": 432,
+        "waiting_at_source": 11612
+      },
+      {
+        "t_s": 40,
+        "limit": 75,
+        "inflight": 75,
+        "queued_inside_sink": 55,
+        "delivered_per_s": 409,
+        "waiting_at_source": 11738
+      },
+      {
+        "t_s": 41,
+        "limit": 78,
+        "inflight": 78,
+        "queued_inside_sink": 58,
+        "delivered_per_s": 429,
+        "waiting_at_source": 11306
+      },
+      {
+        "t_s": 42,
+        "limit": 79,
+        "inflight": 79,
+        "queued_inside_sink": 59,
+        "delivered_per_s": 408,
+        "waiting_at_source": 10897
+      },
+      {
+        "t_s": 43,
+        "limit": 79,
+        "inflight": 79,
+        "queued_inside_sink": 59,
+        "delivered_per_s": 402,
+        "waiting_at_source": 10495
+      },
+      {
+        "t_s": 44,
+        "limit": 81,
+        "inflight": 81,
+        "queued_inside_sink": 61,
+        "delivered_per_s": 410,
+        "waiting_at_source": 10083
+      },
+      {
+        "t_s": 45,
+        "limit": 82,
+        "inflight": 82,
+        "queued_inside_sink": 62,
+        "delivered_per_s": 397,
+        "waiting_at_source": 9685
+      },
+      {
+        "t_s": 46,
+        "limit": 82,
+        "inflight": 82,
+        "queued_inside_sink": 62,
+        "delivered_per_s": 393,
+        "waiting_at_source": 9292
+      },
+      {
+        "t_s": 47,
+        "limit": 84,
+        "inflight": 84,
+        "queued_inside_sink": 64,
+        "delivered_per_s": 398,
+        "waiting_at_source": 8892
+      },
+      {
+        "t_s": 48,
+        "limit": 85,
+        "inflight": 85,
+        "queued_inside_sink": 65,
+        "delivered_per_s": 382,
+        "waiting_at_source": 8509
+      },
+      {
+        "t_s": 49,
+        "limit": 85,
+        "inflight": 85,
+        "queued_inside_sink": 65,
+        "delivered_per_s": 390,
+        "waiting_at_source": 8119
+      },
+      {
+        "t_s": 50,
+        "limit": 87,
+        "inflight": 87,
+        "queued_inside_sink": 67,
+        "delivered_per_s": 380,
+        "waiting_at_source": 7737
+      },
+      {
+        "t_s": 51,
+        "limit": 87,
+        "inflight": 87,
+        "queued_inside_sink": 67,
+        "delivered_per_s": 375,
+        "waiting_at_source": 7362
+      },
+      {
+        "t_s": 52,
+        "limit": 88,
+        "inflight": 88,
+        "queued_inside_sink": 68,
+        "delivered_per_s": 375,
+        "waiting_at_source": 6986
+      },
+      {
+        "t_s": 53,
+        "limit": 89,
+        "inflight": 89,
+        "queued_inside_sink": 69,
+        "delivered_per_s": 378,
+        "waiting_at_source": 6607
+      },
+      {
+        "t_s": 54,
+        "limit": 90,
+        "inflight": 90,
+        "queued_inside_sink": 70,
+        "delivered_per_s": 362,
+        "waiting_at_source": 6244
+      },
+      {
+        "t_s": 55,
+        "limit": 91,
+        "inflight": 91,
+        "queued_inside_sink": 71,
+        "delivered_per_s": 370,
+        "waiting_at_source": 5873
+      },
+      {
+        "t_s": 56,
+        "limit": 91,
+        "inflight": 91,
+        "queued_inside_sink": 71,
+        "delivered_per_s": 362,
+        "waiting_at_source": 5511
+      },
+      {
+        "t_s": 57,
+        "limit": 93,
+        "inflight": 93,
+        "queued_inside_sink": 73,
+        "delivered_per_s": 366,
+        "waiting_at_source": 5146
+      },
+      {
+        "t_s": 58,
+        "limit": 93,
+        "inflight": 93,
+        "queued_inside_sink": 73,
+        "delivered_per_s": 352,
+        "waiting_at_source": 4791
+      },
+      {
+        "t_s": 59,
+        "limit": 94,
+        "inflight": 94,
+        "queued_inside_sink": 74,
+        "delivered_per_s": 350,
+        "waiting_at_source": 4440
+      },
+      {
+        "t_s": 60,
+        "limit": 95,
+        "inflight": 95,
+        "queued_inside_sink": 75,
+        "delivered_per_s": 358,
+        "waiting_at_source": 4081
+      }
+    ],
+    "static 100": [
+      {
+        "t_s": 1,
+        "limit": 100,
+        "inflight": 10,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 482,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 2,
+        "limit": 100,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 541,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 3,
+        "limit": 100,
+        "inflight": 11,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 452,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 4,
+        "limit": 100,
+        "inflight": 10,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 463,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 5,
+        "limit": 100,
+        "inflight": 6,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 552,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 6,
+        "limit": 100,
+        "inflight": 10,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 513,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 7,
+        "limit": 100,
+        "inflight": 8,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 501,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 8,
+        "limit": 100,
+        "inflight": 12,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 520,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 9,
+        "limit": 100,
+        "inflight": 16,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 482,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 10,
+        "limit": 100,
+        "inflight": 19,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 567,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 11,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 359,
+        "waiting_at_source": 28
+      },
+      {
+        "t_s": 12,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 338,
+        "waiting_at_source": 2726
+      },
+      {
+        "t_s": 13,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 338,
+        "waiting_at_source": 5384
+      },
+      {
+        "t_s": 14,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 330,
+        "waiting_at_source": 8059
+      },
+      {
+        "t_s": 15,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 334,
+        "waiting_at_source": 10755
+      },
+      {
+        "t_s": 16,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 340,
+        "waiting_at_source": 10918
+      },
+      {
+        "t_s": 17,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 338,
+        "waiting_at_source": 11111
+      },
+      {
+        "t_s": 18,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 338,
+        "waiting_at_source": 11256
+      },
+      {
+        "t_s": 19,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 332,
+        "waiting_at_source": 11445
+      },
+      {
+        "t_s": 20,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 333,
+        "waiting_at_source": 11632
+      },
+      {
+        "t_s": 21,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 339,
+        "waiting_at_source": 11807
+      },
+      {
+        "t_s": 22,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 338,
+        "waiting_at_source": 11986
+      },
+      {
+        "t_s": 23,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 338,
+        "waiting_at_source": 12148
+      },
+      {
+        "t_s": 24,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 337,
+        "waiting_at_source": 12318
+      },
+      {
+        "t_s": 25,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 330,
+        "waiting_at_source": 12460
+      },
+      {
+        "t_s": 26,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 90,
+        "delivered_per_s": 103,
+        "waiting_at_source": 12905
+      },
+      {
+        "t_s": 27,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 90,
+        "delivered_per_s": 92,
+        "waiting_at_source": 13279
+      },
+      {
+        "t_s": 28,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 90,
+        "delivered_per_s": 93,
+        "waiting_at_source": 13716
+      },
+      {
+        "t_s": 29,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 90,
+        "delivered_per_s": 92,
+        "waiting_at_source": 14101
+      },
+      {
+        "t_s": 30,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 90,
+        "delivered_per_s": 90,
+        "waiting_at_source": 14526
+      },
+      {
+        "t_s": 31,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 90,
+        "delivered_per_s": 90,
+        "waiting_at_source": 14933
+      },
+      {
+        "t_s": 32,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 90,
+        "delivered_per_s": 93,
+        "waiting_at_source": 15352
+      },
+      {
+        "t_s": 33,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 90,
+        "delivered_per_s": 94,
+        "waiting_at_source": 15746
+      },
+      {
+        "t_s": 34,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 90,
+        "delivered_per_s": 93,
+        "waiting_at_source": 16168
+      },
+      {
+        "t_s": 35,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 90,
+        "delivered_per_s": 90,
+        "waiting_at_source": 16567
+      },
+      {
+        "t_s": 36,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 323,
+        "waiting_at_source": 16729
+      },
+      {
+        "t_s": 37,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 337,
+        "waiting_at_source": 16840
+      },
+      {
+        "t_s": 38,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 338,
+        "waiting_at_source": 16994
+      },
+      {
+        "t_s": 39,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 339,
+        "waiting_at_source": 17183
+      },
+      {
+        "t_s": 40,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 331,
+        "waiting_at_source": 17383
+      },
+      {
+        "t_s": 41,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 335,
+        "waiting_at_source": 17048
+      },
+      {
+        "t_s": 42,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 337,
+        "waiting_at_source": 16711
+      },
+      {
+        "t_s": 43,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 338,
+        "waiting_at_source": 16373
+      },
+      {
+        "t_s": 44,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 339,
+        "waiting_at_source": 16034
+      },
+      {
+        "t_s": 45,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 335,
+        "waiting_at_source": 15699
+      },
+      {
+        "t_s": 46,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 331,
+        "waiting_at_source": 15368
+      },
+      {
+        "t_s": 47,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 338,
+        "waiting_at_source": 15030
+      },
+      {
+        "t_s": 48,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 339,
+        "waiting_at_source": 14691
+      },
+      {
+        "t_s": 49,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 337,
+        "waiting_at_source": 14354
+      },
+      {
+        "t_s": 50,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 338,
+        "waiting_at_source": 14016
+      },
+      {
+        "t_s": 51,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 330,
+        "waiting_at_source": 13686
+      },
+      {
+        "t_s": 52,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 337,
+        "waiting_at_source": 13349
+      },
+      {
+        "t_s": 53,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 338,
+        "waiting_at_source": 13011
+      },
+      {
+        "t_s": 54,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 337,
+        "waiting_at_source": 12674
+      },
+      {
+        "t_s": 55,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 338,
+        "waiting_at_source": 12336
+      },
+      {
+        "t_s": 56,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 330,
+        "waiting_at_source": 12006
+      },
+      {
+        "t_s": 57,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 337,
+        "waiting_at_source": 11669
+      },
+      {
+        "t_s": 58,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 338,
+        "waiting_at_source": 11331
+      },
+      {
+        "t_s": 59,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 337,
+        "waiting_at_source": 10994
+      },
+      {
+        "t_s": 60,
+        "limit": 100,
+        "inflight": 100,
+        "queued_inside_sink": 80,
+        "delivered_per_s": 340,
+        "waiting_at_source": 10655
+      }
+    ],
+    "static 20": [
+      {
+        "t_s": 1,
+        "limit": 20,
+        "inflight": 10,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 482,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 2,
+        "limit": 20,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 541,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 3,
+        "limit": 20,
+        "inflight": 11,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 452,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 4,
+        "limit": 20,
+        "inflight": 10,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 463,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 5,
+        "limit": 20,
+        "inflight": 6,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 552,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 6,
+        "limit": 20,
+        "inflight": 10,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 513,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 7,
+        "limit": 20,
+        "inflight": 8,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 501,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 8,
+        "limit": 20,
+        "inflight": 12,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 520,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 9,
+        "limit": 20,
+        "inflight": 16,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 482,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 10,
+        "limit": 20,
+        "inflight": 19,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 567,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 11,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 999,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 12,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 1000,
+        "waiting_at_source": 1504
+      },
+      {
+        "t_s": 13,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 1000,
+        "waiting_at_source": 3500
+      },
+      {
+        "t_s": 14,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 1000,
+        "waiting_at_source": 5505
+      },
+      {
+        "t_s": 15,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 1000,
+        "waiting_at_source": 7535
+      },
+      {
+        "t_s": 16,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 1000,
+        "waiting_at_source": 7038
+      },
+      {
+        "t_s": 17,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 1000,
+        "waiting_at_source": 6569
+      },
+      {
+        "t_s": 18,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 1000,
+        "waiting_at_source": 6052
+      },
+      {
+        "t_s": 19,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 1000,
+        "waiting_at_source": 5573
+      },
+      {
+        "t_s": 20,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 1000,
+        "waiting_at_source": 5093
+      },
+      {
+        "t_s": 21,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 1000,
+        "waiting_at_source": 4607
+      },
+      {
+        "t_s": 22,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 1000,
+        "waiting_at_source": 4124
+      },
+      {
+        "t_s": 23,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 1000,
+        "waiting_at_source": 3624
+      },
+      {
+        "t_s": 24,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 1000,
+        "waiting_at_source": 3130
+      },
+      {
+        "t_s": 25,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 1000,
+        "waiting_at_source": 2603
+      },
+      {
+        "t_s": 26,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 10,
+        "delivered_per_s": 357,
+        "waiting_at_source": 2794
+      },
+      {
+        "t_s": 27,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 10,
+        "delivered_per_s": 343,
+        "waiting_at_source": 2917
+      },
+      {
+        "t_s": 28,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 10,
+        "delivered_per_s": 346,
+        "waiting_at_source": 3101
+      },
+      {
+        "t_s": 29,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 10,
+        "delivered_per_s": 344,
+        "waiting_at_source": 3234
+      },
+      {
+        "t_s": 30,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 10,
+        "delivered_per_s": 345,
+        "waiting_at_source": 3404
+      },
+      {
+        "t_s": 31,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 10,
+        "delivered_per_s": 345,
+        "waiting_at_source": 3556
+      },
+      {
+        "t_s": 32,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 10,
+        "delivered_per_s": 344,
+        "waiting_at_source": 3724
+      },
+      {
+        "t_s": 33,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 10,
+        "delivered_per_s": 346,
+        "waiting_at_source": 3866
+      },
+      {
+        "t_s": 34,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 10,
+        "delivered_per_s": 341,
+        "waiting_at_source": 4040
+      },
+      {
+        "t_s": 35,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 10,
+        "delivered_per_s": 349,
+        "waiting_at_source": 4180
+      },
+      {
+        "t_s": 36,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 988,
+        "waiting_at_source": 3677
+      },
+      {
+        "t_s": 37,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 1000,
+        "waiting_at_source": 3125
+      },
+      {
+        "t_s": 38,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 1000,
+        "waiting_at_source": 2617
+      },
+      {
+        "t_s": 39,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 1000,
+        "waiting_at_source": 2145
+      },
+      {
+        "t_s": 40,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 1000,
+        "waiting_at_source": 1676
+      },
+      {
+        "t_s": 41,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 1000,
+        "waiting_at_source": 676
+      },
+      {
+        "t_s": 42,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 1000,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 43,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 1000,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 44,
+        "limit": 20,
+        "inflight": 20,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 1000,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 45,
+        "limit": 20,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 211,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 46,
+        "limit": 20,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 47,
+        "limit": 20,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 48,
+        "limit": 20,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 49,
+        "limit": 20,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 50,
+        "limit": 20,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 51,
+        "limit": 20,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 52,
+        "limit": 20,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 53,
+        "limit": 20,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 54,
+        "limit": 20,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 55,
+        "limit": 20,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 56,
+        "limit": 20,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 57,
+        "limit": 20,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 58,
+        "limit": 20,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 59,
+        "limit": 20,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 60,
+        "limit": 20,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      }
+    ],
+    "static 5": [
+      {
+        "t_s": 1,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 245,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 2,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 3,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 4,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 5,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 6,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 7,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 8,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 9,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 10,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 77
+      },
+      {
+        "t_s": 11,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 2810
+      },
+      {
+        "t_s": 12,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 5596
+      },
+      {
+        "t_s": 13,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 8342
+      },
+      {
+        "t_s": 14,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 11097
+      },
+      {
+        "t_s": 15,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 13877
+      },
+      {
+        "t_s": 16,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 14130
+      },
+      {
+        "t_s": 17,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 14411
+      },
+      {
+        "t_s": 18,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 14644
+      },
+      {
+        "t_s": 19,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 14915
+      },
+      {
+        "t_s": 20,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 15185
+      },
+      {
+        "t_s": 21,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 15449
+      },
+      {
+        "t_s": 22,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 15716
+      },
+      {
+        "t_s": 23,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 15966
+      },
+      {
+        "t_s": 24,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 16222
+      },
+      {
+        "t_s": 25,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 16445
+      },
+      {
+        "t_s": 26,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 16743
+      },
+      {
+        "t_s": 27,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 16959
+      },
+      {
+        "t_s": 28,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 17239
+      },
+      {
+        "t_s": 29,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 17466
+      },
+      {
+        "t_s": 30,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 17731
+      },
+      {
+        "t_s": 31,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 17978
+      },
+      {
+        "t_s": 32,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 18240
+      },
+      {
+        "t_s": 33,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 18478
+      },
+      {
+        "t_s": 34,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 18743
+      },
+      {
+        "t_s": 35,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 18982
+      },
+      {
+        "t_s": 36,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 19217
+      },
+      {
+        "t_s": 37,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 19415
+      },
+      {
+        "t_s": 38,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 19657
+      },
+      {
+        "t_s": 39,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 19935
+      },
+      {
+        "t_s": 40,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 20216
+      },
+      {
+        "t_s": 41,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 19966
+      },
+      {
+        "t_s": 42,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 19716
+      },
+      {
+        "t_s": 43,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 19466
+      },
+      {
+        "t_s": 44,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 19216
+      },
+      {
+        "t_s": 45,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 18966
+      },
+      {
+        "t_s": 46,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 18716
+      },
+      {
+        "t_s": 47,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 18466
+      },
+      {
+        "t_s": 48,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 18216
+      },
+      {
+        "t_s": 49,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 17966
+      },
+      {
+        "t_s": 50,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 17716
+      },
+      {
+        "t_s": 51,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 17466
+      },
+      {
+        "t_s": 52,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 17216
+      },
+      {
+        "t_s": 53,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 16966
+      },
+      {
+        "t_s": 54,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 16716
+      },
+      {
+        "t_s": 55,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 16466
+      },
+      {
+        "t_s": 56,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 16216
+      },
+      {
+        "t_s": 57,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 15966
+      },
+      {
+        "t_s": 58,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 15716
+      },
+      {
+        "t_s": 59,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 15466
+      },
+      {
+        "t_s": 60,
+        "limit": 5,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 250,
+        "waiting_at_source": 15216
+      }
+    ],
+    "vegas": [
+      {
+        "t_s": 1,
+        "limit": 44,
+        "inflight": 10,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 482,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 2,
+        "limit": 44,
+        "inflight": 5,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 541,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 3,
+        "limit": 50,
+        "inflight": 11,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 452,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 4,
+        "limit": 50,
+        "inflight": 10,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 463,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 5,
+        "limit": 50,
+        "inflight": 6,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 552,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 6,
+        "limit": 50,
+        "inflight": 10,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 513,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 7,
+        "limit": 50,
+        "inflight": 8,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 501,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 8,
+        "limit": 50,
+        "inflight": 12,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 520,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 9,
+        "limit": 50,
+        "inflight": 16,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 482,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 10,
+        "limit": 50,
+        "inflight": 19,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 567,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 11,
+        "limit": 34,
+        "inflight": 34,
+        "queued_inside_sink": 14,
+        "delivered_per_s": 659,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 12,
+        "limit": 23,
+        "inflight": 23,
+        "queued_inside_sink": 3,
+        "delivered_per_s": 896,
+        "waiting_at_source": 1945
+      },
+      {
+        "t_s": 13,
+        "limit": 23,
+        "inflight": 23,
+        "queued_inside_sink": 3,
+        "delivered_per_s": 944,
+        "waiting_at_source": 3997
+      },
+      {
+        "t_s": 14,
+        "limit": 23,
+        "inflight": 23,
+        "queued_inside_sink": 3,
+        "delivered_per_s": 958,
+        "waiting_at_source": 6044
+      },
+      {
+        "t_s": 15,
+        "limit": 23,
+        "inflight": 23,
+        "queued_inside_sink": 3,
+        "delivered_per_s": 958,
+        "waiting_at_source": 8128
+      },
+      {
+        "t_s": 16,
+        "limit": 23,
+        "inflight": 23,
+        "queued_inside_sink": 3,
+        "delivered_per_s": 944,
+        "waiting_at_source": 7675
+      },
+      {
+        "t_s": 17,
+        "limit": 23,
+        "inflight": 23,
+        "queued_inside_sink": 3,
+        "delivered_per_s": 958,
+        "waiting_at_source": 7248
+      },
+      {
+        "t_s": 18,
+        "limit": 23,
+        "inflight": 23,
+        "queued_inside_sink": 3,
+        "delivered_per_s": 942,
+        "waiting_at_source": 6789
+      },
+      {
+        "t_s": 19,
+        "limit": 23,
+        "inflight": 23,
+        "queued_inside_sink": 3,
+        "delivered_per_s": 958,
+        "waiting_at_source": 6352
+      },
+      {
+        "t_s": 20,
+        "limit": 23,
+        "inflight": 23,
+        "queued_inside_sink": 3,
+        "delivered_per_s": 958,
+        "waiting_at_source": 5918
+      },
+      {
+        "t_s": 21,
+        "limit": 23,
+        "inflight": 23,
+        "queued_inside_sink": 3,
+        "delivered_per_s": 944,
+        "waiting_at_source": 5484
+      },
+      {
+        "t_s": 22,
+        "limit": 23,
+        "inflight": 23,
+        "queued_inside_sink": 3,
+        "delivered_per_s": 958,
+        "waiting_at_source": 5043
+      },
+      {
+        "t_s": 23,
+        "limit": 23,
+        "inflight": 23,
+        "queued_inside_sink": 3,
+        "delivered_per_s": 942,
+        "waiting_at_source": 4601
+      },
+      {
+        "t_s": 24,
+        "limit": 23,
+        "inflight": 23,
+        "queued_inside_sink": 3,
+        "delivered_per_s": 960,
+        "waiting_at_source": 4147
+      },
+      {
+        "t_s": 25,
+        "limit": 23,
+        "inflight": 23,
+        "queued_inside_sink": 3,
+        "delivered_per_s": 958,
+        "waiting_at_source": 3662
+      },
+      {
+        "t_s": 26,
+        "limit": 14,
+        "inflight": 14,
+        "queued_inside_sink": 4,
+        "delivered_per_s": 370,
+        "waiting_at_source": 3849
+      },
+      {
+        "t_s": 27,
+        "limit": 14,
+        "inflight": 14,
+        "queued_inside_sink": 4,
+        "delivered_per_s": 440,
+        "waiting_at_source": 3875
+      },
+      {
+        "t_s": 28,
+        "limit": 14,
+        "inflight": 14,
+        "queued_inside_sink": 4,
+        "delivered_per_s": 430,
+        "waiting_at_source": 3975
+      },
+      {
+        "t_s": 29,
+        "limit": 14,
+        "inflight": 14,
+        "queued_inside_sink": 4,
+        "delivered_per_s": 438,
+        "waiting_at_source": 4014
+      },
+      {
+        "t_s": 30,
+        "limit": 14,
+        "inflight": 14,
+        "queued_inside_sink": 4,
+        "delivered_per_s": 432,
+        "waiting_at_source": 4097
+      },
+      {
+        "t_s": 31,
+        "limit": 14,
+        "inflight": 14,
+        "queued_inside_sink": 4,
+        "delivered_per_s": 438,
+        "waiting_at_source": 4156
+      },
+      {
+        "t_s": 32,
+        "limit": 14,
+        "inflight": 14,
+        "queued_inside_sink": 4,
+        "delivered_per_s": 432,
+        "waiting_at_source": 4236
+      },
+      {
+        "t_s": 33,
+        "limit": 14,
+        "inflight": 14,
+        "queued_inside_sink": 4,
+        "delivered_per_s": 438,
+        "waiting_at_source": 4287
+      },
+      {
+        "t_s": 34,
+        "limit": 14,
+        "inflight": 14,
+        "queued_inside_sink": 4,
+        "delivered_per_s": 432,
+        "waiting_at_source": 4369
+      },
+      {
+        "t_s": 35,
+        "limit": 14,
+        "inflight": 14,
+        "queued_inside_sink": 4,
+        "delivered_per_s": 438,
+        "waiting_at_source": 4425
+      },
+      {
+        "t_s": 36,
+        "limit": 23,
+        "inflight": 23,
+        "queued_inside_sink": 3,
+        "delivered_per_s": 912,
+        "waiting_at_source": 3984
+      },
+      {
+        "t_s": 37,
+        "limit": 23,
+        "inflight": 23,
+        "queued_inside_sink": 3,
+        "delivered_per_s": 953,
+        "waiting_at_source": 3481
+      },
+      {
+        "t_s": 38,
+        "limit": 23,
+        "inflight": 23,
+        "queued_inside_sink": 3,
+        "delivered_per_s": 947,
+        "waiting_at_source": 3024
+      },
+      {
+        "t_s": 39,
+        "limit": 23,
+        "inflight": 23,
+        "queued_inside_sink": 3,
+        "delivered_per_s": 960,
+        "waiting_at_source": 2592
+      },
+      {
+        "t_s": 40,
+        "limit": 23,
+        "inflight": 23,
+        "queued_inside_sink": 3,
+        "delivered_per_s": 942,
+        "waiting_at_source": 2181
+      },
+      {
+        "t_s": 41,
+        "limit": 23,
+        "inflight": 23,
+        "queued_inside_sink": 3,
+        "delivered_per_s": 958,
+        "waiting_at_source": 1223
+      },
+      {
+        "t_s": 42,
+        "limit": 23,
+        "inflight": 23,
+        "queued_inside_sink": 3,
+        "delivered_per_s": 960,
+        "waiting_at_source": 264
+      },
+      {
+        "t_s": 43,
+        "limit": 23,
+        "inflight": 23,
+        "queued_inside_sink": 3,
+        "delivered_per_s": 940,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 44,
+        "limit": 23,
+        "inflight": 23,
+        "queued_inside_sink": 3,
+        "delivered_per_s": 960,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 45,
+        "limit": 23,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 901,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 46,
+        "limit": 23,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 47,
+        "limit": 23,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 48,
+        "limit": 23,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 49,
+        "limit": 23,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 50,
+        "limit": 23,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 51,
+        "limit": 23,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 52,
+        "limit": 23,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 53,
+        "limit": 23,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 54,
+        "limit": 23,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 55,
+        "limit": 23,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 56,
+        "limit": 23,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 57,
+        "limit": 23,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 58,
+        "limit": 23,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 59,
+        "limit": 23,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      },
+      {
+        "t_s": 60,
+        "limit": 23,
+        "inflight": 0,
+        "queued_inside_sink": 0,
+        "delivered_per_s": 0,
+        "waiting_at_source": 0
+      }
+    ]
+  },
+  "workload": "same overload, block entry; the sink drops from 20 to 10 slots from 25 s to 35 s (a compaction)"
+}

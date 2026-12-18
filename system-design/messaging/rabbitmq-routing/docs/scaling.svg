@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1260" viewBox="0 0 1800 1260" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="RabbitMQ-style routing at scale: prefetch, durability, partitions, back-pressure">
+<title>RabbitMQ-style routing at scale: prefetch, durability, partitions, back-pressure</title>
+<rect x="0" y="0" width="1800" height="1260" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">RabbitMQ-style routing at scale: prefetch, durability, partitions, back-pressure</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">The virtual-clock load test (make load-test part 1; load_simulation.json): deterministic, the same numbers on every machine.</text>
+<rect x="20" y="130" width="860" height="460" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">1. Prefetch: 1,200 msg/s, four consumers, one 10x slower (10 s)</text>
+<text x="40" y="187" font-size="14" fill="#0d9488" font-weight="bold" xml:space="preserve">prefetch</text>
+<text x="150" y="187" font-size="14" fill="#0d9488" font-weight="bold" xml:space="preserve">done per second</text>
+<text x="470" y="187" font-size="14" fill="#0d9488" font-weight="bold" xml:space="preserve">slow share</text>
+<text x="575" y="187" font-size="14" fill="#0d9488" font-weight="bold" xml:space="preserve">held</text>
+<text x="640" y="187" font-size="14" fill="#0d9488" font-weight="bold" xml:space="preserve">latency p50, p95, p99 (log)</text>
+<text x="40" y="228" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1</text>
+<rect x="150" y="210" width="132.3" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="290.3" y="226.5" font-size="13" fill="#d97706" font-weight="bold" xml:space="preserve">794</text>
+<text x="470" y="227" font-size="14" fill="#1f2937" xml:space="preserve">5.7%</text>
+<text x="575" y="227" font-size="14" fill="#1f2937" xml:space="preserve">1</text>
+<polyline points="650,222 860,222" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="793" cy="222" r="6" fill="#059669"/>
+<circle cx="804.7" cy="222" r="6" fill="#d97706"/>
+<circle cx="805.5" cy="222" r="6" fill="#dc2626"/>
+<text x="650" y="250" font-size="12" fill="#4b5563" xml:space="preserve">p99 5,030 ms</text>
+<text x="40" y="288" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">10</text>
+<rect x="150" y="270" width="199.3" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="357.3" y="286.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">1,196</text>
+<text x="470" y="287" font-size="14" fill="#1f2937" xml:space="preserve">4.2%</text>
+<text x="575" y="287" font-size="14" fill="#1f2937" xml:space="preserve">10</text>
+<polyline points="650,282 860,282" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="678.7" cy="282" r="6" fill="#059669"/>
+<circle cx="696" cy="282" r="6" fill="#d97706"/>
+<circle cx="747.8" cy="282" r="6" fill="#dc2626"/>
+<text x="650" y="310" font-size="12" fill="#4b5563" xml:space="preserve">p99 213 ms</text>
+<text x="40" y="348" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">50</text>
+<rect x="150" y="330" width="198.6" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="356.6" y="346.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">1,192</text>
+<text x="470" y="347" font-size="14" fill="#1f2937" xml:space="preserve">4.6%</text>
+<text x="575" y="347" font-size="14" fill="#1f2937" xml:space="preserve">50</text>
+<polyline points="650,342 860,342" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="678.8" cy="342" r="6" fill="#059669"/>
+<circle cx="698.7" cy="342" r="6" fill="#d97706"/>
+<circle cx="776.5" cy="342" r="6" fill="#dc2626"/>
+<text x="650" y="370" font-size="12" fill="#4b5563" xml:space="preserve">p99 1,025 ms</text>
+<text x="40" y="408" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">unlimited</text>
+<rect x="150" y="390" width="157.9" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="315.9" y="406.5" font-size="13" fill="#d97706" font-weight="bold" xml:space="preserve">947</text>
+<text x="470" y="407" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">25.0%</text>
+<text x="575" y="407" font-size="14" fill="#1f2937" xml:space="preserve">2,499</text>
+<polyline points="650,402 860,402" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="677.8" cy="402" r="6" fill="#059669"/>
+<circle cx="843.3" cy="402" r="6" fill="#d97706"/>
+<circle cx="846.6" cy="402" r="6" fill="#dc2626"/>
+<text x="650" y="430" font-size="12" fill="#4b5563" xml:space="preserve">p99 47,965 ms</text>
+<text x="650" y="460.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">1 ms</text>
+<text x="734" y="460.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">100 ms</text>
+<text x="818" y="460.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
+<text x="40" y="499" font-size="14" fill="#4b5563" xml:space="preserve">Prefetch 1: every message waits a round trip between acks, so throughput drops to 794/s and the queue grows.</text>
+<text x="40" y="519" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">Unlimited: the slow consumer is pushed 25% of the messages and sits on 2,499 of them; p99 48 s.</text>
+<text x="40" y="539" font-size="14" fill="#4b5563" xml:space="preserve">Prefetch 10 keeps every consumer busy and the p99 at 213 ms. Start near round trip / processing time, then</text>
+<text x="40" y="559" font-size="14" fill="#4b5563" xml:space="preserve">measure.</text>
+<rect x="900" y="130" width="880" height="460" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="918" y="158" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Durability: 1,000 msg/s, broker crash at 5 s, back at 6 s</text>
+<text x="920" y="187" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">single node</text>
+<text x="1310" y="187" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">lost</text>
+<text x="1400" y="187" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">dupes</text>
+<text x="1500" y="187" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">confirm p99</text>
+<text x="920" y="217" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">transient, no confirms</text>
+<text x="1310" y="217" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">484</text>
+<text x="1400" y="217" font-size="14" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1500" y="217" font-size="14" fill="#4b5563" xml:space="preserve">no confirms</text>
+<text x="920" y="251" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">durable + persistent</text>
+<text x="1310" y="251" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">34</text>
+<text x="1400" y="251" font-size="14" fill="#d97706" xml:space="preserve">52</text>
+<text x="1500" y="251" font-size="14" fill="#4b5563" xml:space="preserve">no confirms</text>
+<text x="920" y="285" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">durable + persistent + confirms</text>
+<text x="1310" y="285" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="1400" y="285" font-size="14" fill="#d97706" xml:space="preserve">52</text>
+<text x="1500" y="285" font-size="14" fill="#4b5563" xml:space="preserve">959 ms</text>
+<text x="920" y="331" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Three nodes, 1,000 msg/s: C down and back, then B and the leader A crash</text>
+<text x="920" y="361" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">replicated queue</text>
+<text x="1310" y="361" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">lost</text>
+<text x="1400" y="361" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">waited</text>
+<text x="1500" y="361" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">safe copies</text>
+<text x="920" y="391" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">quorum (Raft-like)</text>
+<text x="1310" y="391" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="1400" y="391" font-size="14" fill="#1f2937" xml:space="preserve">2 s</text>
+<text x="1500" y="391" font-size="14" fill="#1f2937" xml:space="preserve">2</text>
+<text x="920" y="425" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">mirrored, when-synced</text>
+<text x="1310" y="425" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="1400" y="425" font-size="14" fill="#1f2937" xml:space="preserve">2 s</text>
+<text x="1500" y="425" font-size="14" fill="#1f2937" xml:space="preserve">1</text>
+<text x="920" y="459" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">mirrored, promote always</text>
+<text x="1310" y="459" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">1,501</text>
+<text x="1400" y="459" font-size="14" fill="#1f2937" xml:space="preserve">0.5 s</text>
+<text x="1500" y="459" font-size="14" fill="#1f2937" xml:space="preserve">1</text>
+<text x="920" y="499" font-size="14" fill="#4b5563" xml:space="preserve">Without confirms the publisher cannot tell which 34 messages to resend. With them it resends what was not</text>
+<text x="920" y="519" font-size="14" fill="#4b5563" xml:space="preserve">confirmed: 0 lost, at 959 ms p99 confirm latency (the crash).</text>
+<text x="920" y="539" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">Both durable rows redeliver 52 messages twice. Consumers must be idempotent.</text>
+<text x="920" y="559" font-size="14" fill="#4b5563" xml:space="preserve">Safe copies: nodes holding every confirmed message just before the leader died.</text>
+<rect x="20" y="610" width="860" height="560" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="638" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Partitioning: 2,000 msg/s over 1,000 keys (Zipf 1), 1% fail once</text>
+<text x="40" y="667" font-size="14" fill="#7c3aed" font-weight="bold" xml:space="preserve">setup</text>
+<text x="390" y="667" font-size="14" fill="#7c3aed" font-weight="bold" xml:space="preserve">out of order</text>
+<text x="520" y="667" font-size="14" fill="#7c3aed" font-weight="bold" xml:space="preserve">busiest consumer</text>
+<text x="760" y="667" font-size="14" fill="#7c3aed" font-weight="bold" xml:space="preserve">p99</text>
+<text x="40" y="703" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">1 queue, 1 consumer, retry</text>
+<text x="470" y="703" font-size="14" fill="#059669" font-weight="bold" text-anchor="end" xml:space="preserve">0</text>
+<rect x="520" y="686" width="160" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="688" y="702.5" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">1.00</text>
+<text x="860" y="703" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">19.8 s</text>
+<text x="40" y="743" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">1 queue, 8 competing consumers, requeue</text>
+<text x="470" y="743" font-size="14" fill="#dc2626" font-weight="bold" text-anchor="end" xml:space="preserve">792</text>
+<rect x="520" y="726" width="61.4" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="589.4" y="742.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">0.38</text>
+<text x="860" y="743" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">9 ms</text>
+<text x="40" y="783" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">hash, 8 queues, nack + requeue</text>
+<text x="470" y="783" font-size="14" fill="#dc2626" font-weight="bold" text-anchor="end" xml:space="preserve">33</text>
+<rect x="520" y="766" width="101.3" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="629.3" y="782.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">0.63</text>
+<text x="860" y="783" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">14 ms</text>
+<text x="40" y="823" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">hash, 8 queues, retry</text>
+<text x="470" y="823" font-size="14" fill="#059669" font-weight="bold" text-anchor="end" xml:space="preserve">0</text>
+<rect x="520" y="806" width="99.4" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="627.4" y="822.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">0.62</text>
+<text x="860" y="823" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">13 ms</text>
+<text x="40" y="863" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">hash, 16 queues, retry</text>
+<text x="470" y="863" font-size="14" fill="#059669" font-weight="bold" text-anchor="end" xml:space="preserve">0</text>
+<rect x="520" y="846" width="91.8" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="619.8" y="862.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">0.57</text>
+<text x="860" y="863" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">12 ms</text>
+<text x="40" y="903" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">hash, 4 queues, retry</text>
+<text x="470" y="903" font-size="14" fill="#059669" font-weight="bold" text-anchor="end" xml:space="preserve">0</text>
+<rect x="520" y="886" width="159.2" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="687.2" y="902.5" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">0.99</text>
+<text x="860" y="903" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">266 ms</text>
+<text x="40" y="943" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">hash, 4 -&gt; 5 queues at 5 s, switch</text>
+<text x="470" y="943" font-size="14" fill="#dc2626" font-weight="bold" text-anchor="end" xml:space="preserve">7</text>
+<rect x="520" y="926" width="154.6" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="682.6" y="942.5" font-size="13" fill="#d97706" font-weight="bold" xml:space="preserve">0.97</text>
+<text x="860" y="943" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">225 ms</text>
+<text x="40" y="983" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">hash, 4 -&gt; 5 queues at 5 s, drain first</text>
+<text x="470" y="983" font-size="14" fill="#059669" font-weight="bold" text-anchor="end" xml:space="preserve">0</text>
+<rect x="520" y="966" width="154.4" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="682.4" y="982.5" font-size="13" fill="#d97706" font-weight="bold" xml:space="preserve">0.96</text>
+<text x="860" y="983" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">225 ms</text>
+<text x="40" y="1029" font-size="14" fill="#4b5563" xml:space="preserve">Order per key needs one queue per key and one consumer per queue. The hottest key is 13.4% of the traffic, so it</text>
+<text x="40" y="1049" font-size="14" fill="#4b5563" xml:space="preserve">can never be spread: with 4 queues its queue runs at 100% and the p99 grows.</text>
+<text x="40" y="1069" font-size="14" fill="#4b5563" xml:space="preserve">Adding a 5th queue moves 183 keys; switching them at once reorders a few messages, draining the old queue first</text>
+<text x="40" y="1089" font-size="14" fill="#4b5563" xml:space="preserve">does not.</text>
+<text x="40" y="1109" font-size="14" fill="#4b5563" xml:space="preserve">Requeue on failure puts the message back behind its successors on the consumer; retry in place keeps order.</text>
+<rect x="900" y="610" width="880" height="560" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="918" y="638" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">4. Back-pressure: 3,000 msg/s of 4 KB, consumers take a third, 64 MB node</text>
+<text x="920" y="667" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">limit</text>
+<text x="1090" y="667" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">lost</text>
+<text x="1190" y="667" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">publishers waited</text>
+<text x="1400" y="667" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">peak memory</text>
+<text x="1600" y="667" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">p99</text>
+<text x="920" y="707" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">none</text>
+<text x="1090" y="707" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">16,385</text>
+<text x="1190" y="707" font-size="14" fill="#1f2937" xml:space="preserve">0 s</text>
+<rect x="1400" y="690" width="120" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1528" y="706.5" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">64 MB</text>
+<text x="1760" y="707" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">5.4 s</text>
+<text x="920" y="751" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">memory alarm</text>
+<text x="1090" y="751" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="1190" y="751" font-size="14" fill="#1f2937" xml:space="preserve">19.93 s</text>
+<rect x="1400" y="734" width="48" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1456" y="750.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">25.6 MB</text>
+<text x="1760" y="751" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">19.6 s</text>
+<text x="920" y="795" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">reject-publish</text>
+<text x="1090" y="795" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="1190" y="795" font-size="14" fill="#1f2937" xml:space="preserve">22.1 s</text>
+<rect x="1400" y="778" width="37.3" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1445.3" y="794.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">19.9 MB</text>
+<text x="1760" y="795" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">19.6 s</text>
+<text x="920" y="839" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">drop-head</text>
+<text x="1090" y="839" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">14,602</text>
+<text x="1190" y="839" font-size="14" fill="#1f2937" xml:space="preserve">0 s</text>
+<rect x="1400" y="822" width="37.3" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1445.3" y="838.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">19.9 MB</text>
+<text x="1760" y="839" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">5.1 s</text>
+<text x="920" y="893" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">No limit: the queue grows until the node runs out of memory and crashes; 16,385 messages are gone.</text>
+<text x="920" y="913" font-size="14" fill="#4b5563" xml:space="preserve">Memory alarm at 40% of memory: publishers are blocked (HTTP 503 here) and retry; nothing is lost and the peak stays</text>
+<text x="920" y="933" font-size="14" fill="#4b5563" xml:space="preserve">at 25.6 MB. The backlog moves to the publishers, which must be able to hold or slow down.</text>
+<text x="920" y="953" font-size="14" fill="#4b5563" xml:space="preserve">x-max-length 5,000 with reject-publish: same result, decided per queue. With drop-head the publishers never wait, but</text>
+<text x="920" y="973" font-size="14" fill="#4b5563" xml:space="preserve">14,602 old messages are dropped (dead-lettered if a DLX is set).</text>
+<text x="920" y="993" font-size="14" fill="#4b5563" xml:space="preserve">The burst is three times what the consumers can take: only more consumers, or a lower rate, makes it fit. A limit</text>
+<text x="920" y="1013" font-size="14" fill="#4b5563" xml:space="preserve">chooses who pays: the publisher (blocked) or the message (dropped).</text>
+<rect x="20" y="1196" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1226" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1209" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">fine</text>
+<rect x="246.3" y="1209" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="288.3" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">busy or duplicated</text>
+<rect x="485.8" y="1209" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="527.8" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">lost, unfair or saturated</text>
+<circle cx="781" cy="1220" r="8" fill="#059669"/>
+<text x="799" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">latency dots: p50 green, p95 amber, p99 red</text>
+</svg>

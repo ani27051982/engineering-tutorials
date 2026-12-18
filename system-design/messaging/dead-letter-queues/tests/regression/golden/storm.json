@@ -1,0 +1,345 @@
+{
+  "setup": "400 messages/s for 240 s, 0.2% background poison; a deploy at 120 s makes 40% of messages throw a TypeError until the rollback at 180 s; DLQ limit 3,000 entries",
+  "runs": [
+    {
+      "run": "alert only",
+      "dlqAdded": 6479,
+      "evicted": 3479,
+      "depthAtEnd": 3000,
+      "parkedAtEnd": 8372,
+      "p99Ms": 1359.7,
+      "baselineBeforeDeploy": 0.00098,
+      "alertLimit": 0.01,
+      "alertAfterSec": 0.27,
+      "breaker": [],
+      "byFingerprint": [
+        {
+          "kind": "unknown",
+          "class": "TypeError",
+          "stackHash": "1d5e63d0",
+          "count": 2971
+        },
+        {
+          "kind": "poison",
+          "class": "SchemaError",
+          "stackHash": "e160a141",
+          "count": 29
+        }
+      ],
+      "timeline": [
+        {
+          "t": 110,
+          "deadLettered5s": 0,
+          "mainLag": 174,
+          "breaker": "-"
+        },
+        {
+          "t": 115,
+          "deadLettered5s": 0,
+          "mainLag": 28,
+          "breaker": "-"
+        },
+        {
+          "t": 120,
+          "deadLettered5s": 1,
+          "mainLag": 3,
+          "breaker": "-"
+        },
+        {
+          "t": 125,
+          "deadLettered5s": 708,
+          "mainLag": 1,
+          "breaker": "-"
+        },
+        {
+          "t": 130,
+          "deadLettered5s": 558,
+          "mainLag": 1,
+          "breaker": "-"
+        },
+        {
+          "t": 135,
+          "deadLettered5s": 497,
+          "mainLag": 2,
+          "breaker": "-"
+        },
+        {
+          "t": 140,
+          "deadLettered5s": 492,
+          "mainLag": 26,
+          "breaker": "-"
+        },
+        {
+          "t": 145,
+          "deadLettered5s": 531,
+          "mainLag": 2,
+          "breaker": "-"
+        },
+        {
+          "t": 150,
+          "deadLettered5s": 532,
+          "mainLag": 20,
+          "breaker": "-"
+        },
+        {
+          "t": 155,
+          "deadLettered5s": 589,
+          "mainLag": 0,
+          "breaker": "-"
+        },
+        {
+          "t": 160,
+          "deadLettered5s": 483,
+          "mainLag": 0,
+          "breaker": "-"
+        },
+        {
+          "t": 165,
+          "deadLettered5s": 520,
+          "mainLag": 1,
+          "breaker": "-"
+        },
+        {
+          "t": 170,
+          "deadLettered5s": 495,
+          "mainLag": 0,
+          "breaker": "-"
+        },
+        {
+          "t": 175,
+          "deadLettered5s": 518,
+          "mainLag": 18,
+          "breaker": "-"
+        },
+        {
+          "t": 180,
+          "deadLettered5s": 512,
+          "mainLag": 2,
+          "breaker": "-"
+        },
+        {
+          "t": 185,
+          "deadLettered5s": 3,
+          "mainLag": 42,
+          "breaker": "-"
+        },
+        {
+          "t": 190,
+          "deadLettered5s": 3,
+          "mainLag": 24,
+          "breaker": "-"
+        },
+        {
+          "t": 195,
+          "deadLettered5s": 2,
+          "mainLag": 86,
+          "breaker": "-"
+        },
+        {
+          "t": 200,
+          "deadLettered5s": 1,
+          "mainLag": 78,
+          "breaker": "-"
+        }
+      ]
+    },
+    {
+      "run": "alert + storm breaker",
+      "dlqAdded": 271,
+      "evicted": 0,
+      "depthAtEnd": 271,
+      "parkedAtEnd": 319,
+      "p99Ms": 58375.3,
+      "baselineBeforeDeploy": 0.00098,
+      "alertLimit": 0.01,
+      "alertAfterSec": 0.27,
+      "breaker": [
+        {
+          "atSec": 121.2,
+          "to": "open",
+          "ratio": 0.0502
+        },
+        {
+          "atSec": 141.2,
+          "to": "half_open",
+          "ratio": 0
+        },
+        {
+          "atSec": 141.2,
+          "to": "open",
+          "ratio": 0.48
+        },
+        {
+          "atSec": 181.2,
+          "to": "half_open",
+          "ratio": 0
+        },
+        {
+          "atSec": 181.2,
+          "to": "closed",
+          "ratio": 0
+        }
+      ],
+      "byFingerprint": [
+        {
+          "kind": "unknown",
+          "class": "TypeError",
+          "stackHash": "1d5e63d0",
+          "count": 209
+        },
+        {
+          "kind": "poison",
+          "class": "SchemaError",
+          "stackHash": "e160a141",
+          "count": 62
+        }
+      ],
+      "timeline": [
+        {
+          "t": 110,
+          "deadLettered5s": 0,
+          "mainLag": 174,
+          "breaker": "closed"
+        },
+        {
+          "t": 115,
+          "deadLettered5s": 0,
+          "mainLag": 28,
+          "breaker": "closed"
+        },
+        {
+          "t": 120,
+          "deadLettered5s": 1,
+          "mainLag": 3,
+          "breaker": "closed"
+        },
+        {
+          "t": 125,
+          "deadLettered5s": 185,
+          "mainLag": 1535,
+          "breaker": "open"
+        },
+        {
+          "t": 130,
+          "deadLettered5s": 0,
+          "mainLag": 3538,
+          "breaker": "open"
+        },
+        {
+          "t": 135,
+          "deadLettered5s": 0,
+          "mainLag": 5501,
+          "breaker": "open"
+        },
+        {
+          "t": 140,
+          "deadLettered5s": 0,
+          "mainLag": 7508,
+          "breaker": "open"
+        },
+        {
+          "t": 145,
+          "deadLettered5s": 24,
+          "mainLag": 9461,
+          "breaker": "open"
+        },
+        {
+          "t": 150,
+          "deadLettered5s": 0,
+          "mainLag": 11458,
+          "breaker": "open"
+        },
+        {
+          "t": 155,
+          "deadLettered5s": 0,
+          "mainLag": 13572,
+          "breaker": "open"
+        },
+        {
+          "t": 160,
+          "deadLettered5s": 0,
+          "mainLag": 15553,
+          "breaker": "open"
+        },
+        {
+          "t": 165,
+          "deadLettered5s": 0,
+          "mainLag": 17588,
+          "breaker": "open"
+        },
+        {
+          "t": 170,
+          "deadLettered5s": 0,
+          "mainLag": 19560,
+          "breaker": "open"
+        },
+        {
+          "t": 175,
+          "deadLettered5s": 0,
+          "mainLag": 21584,
+          "breaker": "open"
+        },
+        {
+          "t": 180,
+          "deadLettered5s": 0,
+          "mainLag": 23537,
+          "breaker": "open"
+        },
+        {
+          "t": 185,
+          "deadLettered5s": 1,
+          "mainLag": 21630,
+          "breaker": "closed"
+        },
+        {
+          "t": 190,
+          "deadLettered5s": 4,
+          "mainLag": 18467,
+          "breaker": "closed"
+        },
+        {
+          "t": 195,
+          "deadLettered5s": 5,
+          "mainLag": 16084,
+          "breaker": "closed"
+        },
+        {
+          "t": 200,
+          "deadLettered5s": 3,
+          "mainLag": 13668,
+          "breaker": "closed"
+        }
+      ]
+    }
+  ],
+  "retention": {
+    "maxAgeDays": 14,
+    "oldestAgeSecBefore": 148.78,
+    "expiredAfter15Days": 3000,
+    "depthAfter": 0
+  },
+  "partitions": {
+    "keyedByOrder": [
+      33,
+      31,
+      37,
+      31,
+      36,
+      31,
+      34,
+      38
+    ],
+    "keyedByOrderMaxOverMean": 1.12,
+    "keyedByMerchant": [
+      288,
+      1066,
+      178,
+      432,
+      253,
+      105,
+      151,
+      527
+    ],
+    "keyedByMerchantMaxOverMean": 2.84
+  }
+}

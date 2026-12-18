@@ -1,0 +1,606 @@
+{
+  "boundary": {
+    "core_modules": [
+      "bank.domain.commands",
+      "bank.domain.errors",
+      "bank.domain.model",
+      "bank.domain.ports",
+      "bank.domain.service"
+    ],
+    "files": 6,
+    "imports": [
+      "__future__",
+      "collections.abc",
+      "dataclasses",
+      "hashlib",
+      "json",
+      "typing"
+    ],
+    "violations": 0
+  },
+  "boundary_bad_module": [
+    {
+      "allowed": false,
+      "line": 1,
+      "module": "sqlite3"
+    },
+    {
+      "allowed": false,
+      "line": 2,
+      "module": "time"
+    },
+    {
+      "allowed": false,
+      "line": 3,
+      "module": "bank.adapters.memory"
+    },
+    {
+      "allowed": false,
+      "line": 4,
+      "module": "<dynamic: random>"
+    }
+  ],
+  "runs": [
+    {
+      "adapters": "memory",
+      "balances": {
+        "alice": 6266,
+        "bob": 3000,
+        "carol": 0
+      },
+      "commits": 10,
+      "legacy_lines": [
+        [
+          "PAY|R4QYIV74ZLS2|ACME-SUPPLIES|12.34|USD",
+          "00|TXN0000001"
+        ],
+        [
+          "PAY|RY6BQ79CG40J|BLOCKED-CO|10.00|USD",
+          "05|DO NOT HONOUR"
+        ]
+      ],
+      "notifications": 7,
+      "notifier": "memory",
+      "outcomes": [
+        [
+          "open",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "open",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "open",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "transfer",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "transfer",
+          "completed",
+          null,
+          true
+        ],
+        [
+          "transfer",
+          "error",
+          "idempotency_key_reused",
+          false
+        ],
+        [
+          "transfer",
+          "rejected",
+          "insufficient_funds",
+          false
+        ],
+        [
+          "transfer",
+          "error",
+          "currency_mismatch",
+          false
+        ],
+        [
+          "payout",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "payout",
+          "rejected",
+          "payment_declined",
+          false
+        ],
+        [
+          "balance",
+          "ok",
+          null,
+          false
+        ],
+        [
+          "balance",
+          "ok",
+          null,
+          false
+        ],
+        [
+          "notify",
+          "ok",
+          null,
+          false
+        ]
+      ],
+      "payments": "legacy-acl",
+      "port_calls": {
+        "notifier": 7,
+        "payments": 2,
+        "repository": 38
+      },
+      "repository": "memory",
+      "same_balances_as_first": true,
+      "same_outcomes_as_first": true,
+      "sql_statements": 0
+    },
+    {
+      "adapters": "sqlite",
+      "balances": {
+        "alice": 6266,
+        "bob": 3000,
+        "carol": 0
+      },
+      "commits": 10,
+      "legacy_lines": [
+        [
+          "PAY|R4QYIV74ZLS2|ACME-SUPPLIES|12.34|USD",
+          "00|TXN0000001"
+        ],
+        [
+          "PAY|RY6BQ79CG40J|BLOCKED-CO|10.00|USD",
+          "05|DO NOT HONOUR"
+        ]
+      ],
+      "notifications": 7,
+      "notifier": "memory",
+      "outcomes": [
+        [
+          "open",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "open",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "open",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "transfer",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "transfer",
+          "completed",
+          null,
+          true
+        ],
+        [
+          "transfer",
+          "error",
+          "idempotency_key_reused",
+          false
+        ],
+        [
+          "transfer",
+          "rejected",
+          "insufficient_funds",
+          false
+        ],
+        [
+          "transfer",
+          "error",
+          "currency_mismatch",
+          false
+        ],
+        [
+          "payout",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "payout",
+          "rejected",
+          "payment_declined",
+          false
+        ],
+        [
+          "balance",
+          "ok",
+          null,
+          false
+        ],
+        [
+          "balance",
+          "ok",
+          null,
+          false
+        ],
+        [
+          "notify",
+          "ok",
+          null,
+          false
+        ]
+      ],
+      "payments": "legacy-acl",
+      "port_calls": {
+        "notifier": 7,
+        "payments": 2,
+        "repository": 38
+      },
+      "repository": "sqlite",
+      "same_balances_as_first": true,
+      "same_outcomes_as_first": true,
+      "sql_statements": 91
+    },
+    {
+      "adapters": "memory, 4 shards",
+      "balances": {
+        "alice": 6266,
+        "bob": 3000,
+        "carol": 0
+      },
+      "commits": 10,
+      "legacy_lines": [
+        [
+          "PAY|R4QYIV74ZLS2|ACME-SUPPLIES|12.34|USD",
+          "00|TXN0000001"
+        ],
+        [
+          "PAY|RY6BQ79CG40J|BLOCKED-CO|10.00|USD",
+          "05|DO NOT HONOUR"
+        ]
+      ],
+      "notifications": 7,
+      "notifier": "memory",
+      "outcomes": [
+        [
+          "open",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "open",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "open",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "transfer",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "transfer",
+          "completed",
+          null,
+          true
+        ],
+        [
+          "transfer",
+          "error",
+          "idempotency_key_reused",
+          false
+        ],
+        [
+          "transfer",
+          "rejected",
+          "insufficient_funds",
+          false
+        ],
+        [
+          "transfer",
+          "error",
+          "currency_mismatch",
+          false
+        ],
+        [
+          "payout",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "payout",
+          "rejected",
+          "payment_declined",
+          false
+        ],
+        [
+          "balance",
+          "ok",
+          null,
+          false
+        ],
+        [
+          "balance",
+          "ok",
+          null,
+          false
+        ],
+        [
+          "notify",
+          "ok",
+          null,
+          false
+        ]
+      ],
+      "payments": "legacy-acl",
+      "port_calls": {
+        "notifier": 7,
+        "payments": 2,
+        "repository": 38
+      },
+      "repository": "sharded-memory",
+      "same_balances_as_first": true,
+      "same_outcomes_as_first": true,
+      "sql_statements": 0
+    },
+    {
+      "adapters": "sqlite, 4 shards",
+      "balances": {
+        "alice": 6266,
+        "bob": 3000,
+        "carol": 0
+      },
+      "commits": 10,
+      "legacy_lines": [
+        [
+          "PAY|R4QYIV74ZLS2|ACME-SUPPLIES|12.34|USD",
+          "00|TXN0000001"
+        ],
+        [
+          "PAY|RY6BQ79CG40J|BLOCKED-CO|10.00|USD",
+          "05|DO NOT HONOUR"
+        ]
+      ],
+      "notifications": 7,
+      "notifier": "memory",
+      "outcomes": [
+        [
+          "open",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "open",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "open",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "transfer",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "transfer",
+          "completed",
+          null,
+          true
+        ],
+        [
+          "transfer",
+          "error",
+          "idempotency_key_reused",
+          false
+        ],
+        [
+          "transfer",
+          "rejected",
+          "insufficient_funds",
+          false
+        ],
+        [
+          "transfer",
+          "error",
+          "currency_mismatch",
+          false
+        ],
+        [
+          "payout",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "payout",
+          "rejected",
+          "payment_declined",
+          false
+        ],
+        [
+          "balance",
+          "ok",
+          null,
+          false
+        ],
+        [
+          "balance",
+          "ok",
+          null,
+          false
+        ],
+        [
+          "notify",
+          "ok",
+          null,
+          false
+        ]
+      ],
+      "payments": "legacy-acl",
+      "port_calls": {
+        "notifier": 7,
+        "payments": 2,
+        "repository": 38
+      },
+      "repository": "sharded-sqlite",
+      "same_balances_as_first": true,
+      "same_outcomes_as_first": true,
+      "sql_statements": 101
+    },
+    {
+      "adapters": "sqlite, 4 shards, fake payments, jsonl notifier",
+      "balances": {
+        "alice": 6266,
+        "bob": 3000,
+        "carol": 0
+      },
+      "commits": 10,
+      "legacy_lines": [],
+      "notifications": 7,
+      "notifier": "jsonl",
+      "outcomes": [
+        [
+          "open",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "open",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "open",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "transfer",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "transfer",
+          "completed",
+          null,
+          true
+        ],
+        [
+          "transfer",
+          "error",
+          "idempotency_key_reused",
+          false
+        ],
+        [
+          "transfer",
+          "rejected",
+          "insufficient_funds",
+          false
+        ],
+        [
+          "transfer",
+          "error",
+          "currency_mismatch",
+          false
+        ],
+        [
+          "payout",
+          "completed",
+          null,
+          false
+        ],
+        [
+          "payout",
+          "rejected",
+          "payment_declined",
+          false
+        ],
+        [
+          "balance",
+          "ok",
+          null,
+          false
+        ],
+        [
+          "balance",
+          "ok",
+          null,
+          false
+        ],
+        [
+          "notify",
+          "ok",
+          null,
+          false
+        ]
+      ],
+      "payments": "fake",
+      "port_calls": {
+        "notifier": 7,
+        "payments": 2,
+        "repository": 38
+      },
+      "repository": "sharded-sqlite",
+      "same_balances_as_first": true,
+      "same_outcomes_as_first": true,
+      "sql_statements": 101
+    }
+  ],
+  "script": [
+    "open,alice,Alice,USD,10000",
+    "open,bob,Bob,USD,500",
+    "open,carol,Carol,EUR,0",
+    "transfer,alice,bob,2500,USD,k1",
+    "transfer,alice,bob,2500,USD,k1",
+    "transfer,alice,bob,9999,USD,k1",
+    "transfer,bob,alice,99999,USD,k2",
+    "transfer,alice,carol,100,USD,k3",
+    "payout,alice,acme supplies,1234,USD,p1",
+    "payout,alice,blocked co,1000,USD,p2",
+    "balance,alice",
+    "balance,bob",
+    "notify"
+  ]
+}

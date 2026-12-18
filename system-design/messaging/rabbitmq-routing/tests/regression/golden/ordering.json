@@ -1,0 +1,165 @@
+{
+  "add_a_queue": {
+    "keys": 10000,
+    "moved_consistent_hash": 2100,
+    "moved_modulo": 7976,
+    "share_consistent_hash": 0.21,
+    "share_modulo": 0.7976
+  },
+  "competing_consumers": {
+    "1 consumer, prefetch 1, m03 fails once": {
+      "completed": [
+        "m01",
+        "m02",
+        "m03",
+        "m04",
+        "m05",
+        "m06",
+        "m07",
+        "m08",
+        "m09",
+        "m10"
+      ],
+      "inversions": 0
+    },
+    "1 consumer, prefetch 5, m03 fails once": {
+      "completed": [
+        "m01",
+        "m02",
+        "m04",
+        "m05",
+        "m06",
+        "m07",
+        "m03",
+        "m08",
+        "m09",
+        "m10"
+      ],
+      "inversions": 4
+    },
+    "2 competing consumers, prefetch 1, m03 fails once": {
+      "completed": [
+        "m02",
+        "m01",
+        "m03",
+        "m05",
+        "m06",
+        "m04",
+        "m07",
+        "m09",
+        "m10",
+        "m08"
+      ],
+      "inversions": 5
+    },
+    "2 competing consumers, prefetch 1, no failure": {
+      "completed": [
+        "m02",
+        "m03",
+        "m01",
+        "m04",
+        "m06",
+        "m07",
+        "m05",
+        "m08",
+        "m10",
+        "m09"
+      ],
+      "inversions": 5
+    }
+  },
+  "rebalance": {
+    "drain first": {
+      "from": "q2",
+      "inversions": 0,
+      "key": "acct-9",
+      "processed": [
+        "m01",
+        "m02",
+        "m03",
+        "m04",
+        "m05",
+        "m06"
+      ],
+      "to": "q4"
+    },
+    "switch at once": {
+      "from": "q2",
+      "inversions": 9,
+      "key": "acct-9",
+      "processed": [
+        "m04",
+        "m05",
+        "m06",
+        "m01",
+        "m02",
+        "m03"
+      ],
+      "to": "q4"
+    }
+  },
+  "ring_balance": {
+    "weight 1": {
+      "keys_per_queue": [
+        270,
+        2921,
+        1361,
+        5448
+      ],
+      "max_over_mean": 2.179
+    },
+    "weight 10": {
+      "keys_per_queue": [
+        2732,
+        2010,
+        2499,
+        2759
+      ],
+      "max_over_mean": 1.104
+    },
+    "weight 100": {
+      "keys_per_queue": [
+        2389,
+        2284,
+        2465,
+        2862
+      ],
+      "max_over_mean": 1.145
+    },
+    "weight 1000": {
+      "keys_per_queue": [
+        2515,
+        2538,
+        2470,
+        2477
+      ],
+      "max_over_mean": 1.015
+    }
+  },
+  "single_active_consumer": [
+    {
+      "consumer": "c1",
+      "message": "m01"
+    },
+    {
+      "consumer": "c1",
+      "message": "m02"
+    },
+    {
+      "consumer": "c2",
+      "message": "m03"
+    },
+    {
+      "consumer": "c2",
+      "message": "m04"
+    },
+    {
+      "consumer": "c2",
+      "message": "m05"
+    },
+    {
+      "consumer": "c2",
+      "message": "m06"
+    }
+  ]
+}

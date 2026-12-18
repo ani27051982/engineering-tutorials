@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1160" viewBox="0 0 1800 1160" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="A Kafka-like log in one process: partitions, replicas, consumer groups">
+<title>A Kafka-like log in one process: partitions, replicas, consumer groups</title>
+<rect x="0" y="0" width="1800" height="1160" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">A Kafka-like log in one process: partitions, replicas, consumer groups</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">messaging/kafka-partitions-consumer-groups/ (Java 21). Producers append to partition leaders; followers copy; consumers in a group split the partitions.</text>
+<rect x="30" y="130" width="490" height="430" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="48" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Producers (idempotent, acks=all)</text>
+<rect x="55" y="180" width="440" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="275" y="223" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Partitioner</text>
+<text x="275" y="248" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">key: murmur2(key) % partitions</text>
+<text x="275" y="272" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">no key: sticky until the batch fills</text>
+<rect x="55" y="320" width="440" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="275" y="363" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Record accumulator</text>
+<text x="275" y="388" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one batch per partition</text>
+<text x="275" y="412" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">linger.ms 5, batch.size 16 KB, LZ</text>
+<rect x="55" y="460" width="440" height="80" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="275" y="495" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Sender</text>
+<text x="275" y="520" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">max.in.flight 5, retries with sequence numbers</text>
+<rect x="560" y="130" width="690" height="430" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="578" y="158" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Brokers: topic events, 12 partitions, replication factor 3</text>
+<rect x="585" y="180" width="205" height="150" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="687.5" y="226" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Broker 1</text>
+<text x="687.5" y="251" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">leads</text>
+<text x="687.5" y="275" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">p0 p3 p6 p9</text>
+<text x="687.5" y="299" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">follows 8 more</text>
+<rect x="805" y="180" width="205" height="150" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="907.5" y="226" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Broker 2</text>
+<text x="907.5" y="251" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">leads</text>
+<text x="907.5" y="275" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">p1 p4 p7 p10</text>
+<text x="907.5" y="299" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">follows 8 more</text>
+<rect x="1025" y="180" width="205" height="150" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1127.5" y="226" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Broker 3</text>
+<text x="1127.5" y="251" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">leads</text>
+<text x="1127.5" y="275" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">p2 p5 p8 p11</text>
+<text x="1127.5" y="299" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">follows 8 more</text>
+<text x="585" y="367" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">One partition's replicas, just before the leader crashes (replication example):</text>
+<text x="585" y="403" font-size="16" fill="#1f2937" xml:space="preserve">leader b1</text>
+<rect x="720" y="384" width="400" height="26" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1130" y="402" font-size="15" fill="#4b5563" xml:space="preserve">LEO 100</text>
+<text x="585" y="441" font-size="16" fill="#1f2937" xml:space="preserve">follower b2</text>
+<rect x="720" y="422" width="240" height="26" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="970" y="440" font-size="15" fill="#4b5563" xml:space="preserve">LEO 60</text>
+<text x="585" y="479" font-size="16" fill="#1f2937" xml:space="preserve">follower b3</text>
+<rect x="720" y="460" width="240" height="26" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="970" y="478" font-size="15" fill="#4b5563" xml:space="preserve">LEO 60</text>
+<polyline points="960,376 960,494" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="952" y="514" font-size="15" fill="#d97706" text-anchor="middle" xml:space="preserve">high watermark 60: consumers read below it</text>
+<rect x="1290" y="130" width="480" height="430" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="1308" y="158" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Group coordinator</text>
+<rect x="1315" y="180" width="430" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1530" y="221" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Membership</text>
+<text x="1530" y="246" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">join, heartbeat, session timeout</text>
+<text x="1530" y="270" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">range, round robin,</text>
+<text x="1530" y="294" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">cooperative sticky; generations</text>
+<rect x="1315" y="340" width="430" height="130" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1530" y="376" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Offsets log (compacted)</text>
+<text x="1530" y="401" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">key group/topic-partition</text>
+<text x="1530" y="425" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">value: next offset</text>
+<text x="1530" y="449" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">zombie commits refused</text>
+<text x="1330" y="510" font-size="16" fill="#7c3aed" font-weight="bold" xml:space="preserve">lag = high watermark - committed offset</text>
+<rect x="30" y="610" width="1220" height="290" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="48" y="638" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Consumer group analytics: each partition has exactly one owner</text>
+<rect x="55" y="660" width="185" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="147.5" y="697" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">c0</text>
+<text x="147.5" y="721" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">p0, p6</text>
+<text x="147.5" y="744" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">poll, process,</text>
+<text x="147.5" y="767" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">then commit</text>
+<rect x="253" y="660" width="185" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="345.5" y="697" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">c1</text>
+<text x="345.5" y="721" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">p1, p7</text>
+<text x="345.5" y="744" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">poll, process,</text>
+<text x="345.5" y="767" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">then commit</text>
+<rect x="451" y="660" width="185" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="543.5" y="697" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">c2</text>
+<text x="543.5" y="721" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">p2, p8</text>
+<text x="543.5" y="744" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">poll, process,</text>
+<text x="543.5" y="767" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">then commit</text>
+<rect x="649" y="660" width="185" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="741.5" y="697" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">c3</text>
+<text x="741.5" y="721" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">p3, p9</text>
+<text x="741.5" y="744" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">poll, process,</text>
+<text x="741.5" y="767" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">then commit</text>
+<rect x="847" y="660" width="185" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="939.5" y="697" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">c4</text>
+<text x="939.5" y="721" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">p4, p10</text>
+<text x="939.5" y="744" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">poll, process,</text>
+<text x="939.5" y="767" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">then commit</text>
+<rect x="1045" y="660" width="185" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1137.5" y="697" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">c5</text>
+<text x="1137.5" y="721" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">p5, p11</text>
+<text x="1137.5" y="744" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">poll, process,</text>
+<text x="1137.5" y="767" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">then commit</text>
+<text x="55" y="830" font-size="16" fill="#4b5563" xml:space="preserve">12 partitions over 6 consumers: a 13th consumer would sit idle. Records of one key stay in one partition, so one consumer sees them in order.</text>
+<rect x="1290" y="610" width="480" height="290" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1530" y="702" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /metrics</text>
+<text x="1530" y="727" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">kafka_consumer_lag per partition</text>
+<text x="1530" y="751" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">kafka_partition_isr_size</text>
+<text x="1530" y="775" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">under-replicated, offline</text>
+<text x="1530" y="799" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">produce and end-to-end latency</text>
+<text x="1530" y="823" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">rebalances, refused commits</text>
+<polyline points="495,500 540,500 540,290 575,290" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="585,290 570.4,296.5 570.4,283.5" fill="#646e7d"/>
+<rect x="503.5" y="389" width="73" height="22" rx="6" fill="#ffffff"/>
+<text x="540" y="405" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">produce</text>
+<polyline points="860,560 860,650" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="860,660 853.5,645.4 866.5,645.4" fill="#646e7d"/>
+<rect x="797.7" y="589" width="124.6" height="22" rx="6" fill="#ffffff"/>
+<text x="860" y="605" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">fetch up to HW</text>
+<polyline points="1215,690 1311.5,429.4" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1315,420 1316,436 1303.8,431.4" fill="#646e7d"/>
+<rect x="1233.7" y="529" width="68.7" height="22" rx="6" fill="#ffffff"/>
+<text x="1268" y="545" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">commit</text>
+<polyline points="1250,255 1305,255" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1315,255 1300.4,261.5 1300.4,248.5" fill="#646e7d"/>
+<text x="40" y="951" font-size="17" fill="#059669" font-weight="bold" xml:space="preserve">Load test (virtual clock, linger 5 ms): 299,843 records acknowledged in 15 s, lost 0, written twice 0, produce p99 631.81 ms, end to end p99 940.68 ms, through a broker crash</text>
+<text x="40" y="977" font-size="17" fill="#059669" font-weight="bold" xml:space="preserve">and a consumer crash.</text>
+<text x="40" y="1003" font-size="17" fill="#4b5563" xml:space="preserve">Replication is pull based: followers fetch from the leader like consumers. The leader learns how far each follower got from the offset in its next fetch, and the high watermark is the smallest log end</text>
+<text x="40" y="1029" font-size="17" fill="#4b5563" xml:space="preserve">offset in the in-sync replica set (ISR).</text>
+<text x="40" y="1055" font-size="17" fill="#4b5563" xml:space="preserve">A follower that has not caught up for replica.lag.time.max.ms leaves the ISR. acks=all waits for the ISR, and min.insync.replicas refuses writes when the ISR is too small.</text>
+<rect x="20" y="1096" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1126" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1109" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1126" font-size="18" fill="#4b5563" xml:space="preserve">producer</text>
+<rect x="293.1" y="1109" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="335.1" y="1126" font-size="18" fill="#4b5563" xml:space="preserve">broker, replica</text>
+<rect x="494.7" y="1109" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="536.7" y="1126" font-size="18" fill="#4b5563" xml:space="preserve">coordinator</text>
+<rect x="670.1" y="1109" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="712.1" y="1126" font-size="18" fill="#4b5563" xml:space="preserve">consumers, safe</text>
+<rect x="889.8" y="1109" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="931.8" y="1126" font-size="18" fill="#4b5563" xml:space="preserve">high watermark, metrics</text>
+<polyline points="1182.9,1120 1218.9,1120" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1228.9,1120 1214.3,1126.5 1214.3,1113.5" fill="#646e7d"/>
+<text x="1240.9" y="1126" font-size="18" fill="#4b5563" xml:space="preserve">request</text>
+<polyline points="1339.4,1120 1375.4,1120" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1385.4,1120 1370.8,1126.5 1370.8,1113.5" fill="#646e7d"/>
+<text x="1397.4" y="1126" font-size="18" fill="#4b5563" xml:space="preserve">group requests</text>
+</svg>

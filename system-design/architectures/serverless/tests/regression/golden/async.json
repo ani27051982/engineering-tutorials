@@ -1,0 +1,233 @@
+{
+  "failing": {
+    "requestId": "evt-flaky-1",
+    "attempts": [
+      {
+        "atSec": 0.16,
+        "attempt": 1,
+        "outcome": "error",
+        "coldStart": true,
+        "error": "upstream 503"
+      },
+      {
+        "atSec": 60.18,
+        "attempt": 2,
+        "outcome": "error",
+        "coldStart": false,
+        "error": "upstream 503"
+      },
+      {
+        "atSec": 180.19,
+        "attempt": 3,
+        "outcome": "error",
+        "coldStart": false,
+        "error": "upstream 503"
+      }
+    ],
+    "dlq": [
+      {
+        "reason": "RetriesExhausted",
+        "attempts": 3,
+        "ageMs": 180194,
+        "lastError": "upstream 503"
+      }
+    ]
+  },
+  "throttledUntilTooOld": {
+    "events": 10,
+    "maxEventAgeSec": 120,
+    "throttleRetries": 80,
+    "deadLettered": {
+      "MaxEventAgeExceeded": 10
+    }
+  },
+  "outage": {
+    "events": 120,
+    "outageSec": 90,
+    "succeeded": 120,
+    "attempts": {
+      "1": 30,
+      "2": 60,
+      "3": 30
+    },
+    "deadLettered": 0
+  },
+  "doubleCharge": [
+    {
+      "cause": "client retried the request",
+      "mode": "naive",
+      "orders": 20,
+      "deliveries": 40,
+      "charges": 40,
+      "extraCharges": 20,
+      "providerKeyReplays": 0,
+      "storeHits": 0,
+      "inProgressSeen": 0
+    },
+    {
+      "cause": "client retried the request",
+      "mode": "eventual",
+      "orders": 20,
+      "deliveries": 40,
+      "charges": 20,
+      "extraCharges": 0,
+      "providerKeyReplays": 0,
+      "storeHits": 0,
+      "inProgressSeen": 0
+    },
+    {
+      "cause": "client retried the request",
+      "mode": "store",
+      "orders": 20,
+      "deliveries": 40,
+      "charges": 20,
+      "extraCharges": 0,
+      "providerKeyReplays": 0,
+      "storeHits": 20,
+      "inProgressSeen": 0
+    },
+    {
+      "cause": "client retried the request",
+      "mode": "store+key",
+      "orders": 20,
+      "deliveries": 40,
+      "charges": 20,
+      "extraCharges": 0,
+      "providerKeyReplays": 0,
+      "storeHits": 20,
+      "inProgressSeen": 0
+    },
+    {
+      "cause": "two deliveries at once",
+      "mode": "naive",
+      "orders": 20,
+      "deliveries": 40,
+      "charges": 40,
+      "extraCharges": 20,
+      "providerKeyReplays": 0,
+      "storeHits": 0,
+      "inProgressSeen": 0
+    },
+    {
+      "cause": "two deliveries at once",
+      "mode": "eventual",
+      "orders": 20,
+      "deliveries": 40,
+      "charges": 40,
+      "extraCharges": 20,
+      "providerKeyReplays": 0,
+      "storeHits": 0,
+      "inProgressSeen": 0
+    },
+    {
+      "cause": "two deliveries at once",
+      "mode": "store",
+      "orders": 20,
+      "deliveries": 60,
+      "charges": 20,
+      "extraCharges": 0,
+      "providerKeyReplays": 0,
+      "storeHits": 20,
+      "inProgressSeen": 20
+    },
+    {
+      "cause": "two deliveries at once",
+      "mode": "store+key",
+      "orders": 20,
+      "deliveries": 60,
+      "charges": 20,
+      "extraCharges": 0,
+      "providerKeyReplays": 0,
+      "storeHits": 20,
+      "inProgressSeen": 20
+    },
+    {
+      "cause": "timeout after the charge, then a retry",
+      "mode": "naive",
+      "orders": 20,
+      "deliveries": 40,
+      "charges": 40,
+      "extraCharges": 20,
+      "providerKeyReplays": 0,
+      "storeHits": 0,
+      "inProgressSeen": 0
+    },
+    {
+      "cause": "timeout after the charge, then a retry",
+      "mode": "eventual",
+      "orders": 20,
+      "deliveries": 40,
+      "charges": 40,
+      "extraCharges": 20,
+      "providerKeyReplays": 0,
+      "storeHits": 0,
+      "inProgressSeen": 0
+    },
+    {
+      "cause": "timeout after the charge, then a retry",
+      "mode": "store",
+      "orders": 20,
+      "deliveries": 40,
+      "charges": 40,
+      "extraCharges": 20,
+      "providerKeyReplays": 0,
+      "storeHits": 0,
+      "inProgressSeen": 0
+    },
+    {
+      "cause": "timeout after the charge, then a retry",
+      "mode": "store+key",
+      "orders": 20,
+      "deliveries": 40,
+      "charges": 20,
+      "extraCharges": 0,
+      "providerKeyReplays": 20,
+      "storeHits": 0,
+      "inProgressSeen": 0
+    },
+    {
+      "cause": "visibility timeout shorter than the function",
+      "mode": "naive",
+      "orders": 20,
+      "deliveries": 29,
+      "charges": 29,
+      "extraCharges": 9,
+      "providerKeyReplays": 0,
+      "storeHits": 0,
+      "inProgressSeen": 0
+    },
+    {
+      "cause": "visibility timeout shorter than the function",
+      "mode": "eventual",
+      "orders": 20,
+      "deliveries": 29,
+      "charges": 29,
+      "extraCharges": 9,
+      "providerKeyReplays": 0,
+      "storeHits": 0,
+      "inProgressSeen": 0
+    },
+    {
+      "cause": "visibility timeout shorter than the function",
+      "mode": "store",
+      "orders": 20,
+      "deliveries": 29,
+      "charges": 20,
+      "extraCharges": 0,
+      "providerKeyReplays": 0,
+      "storeHits": 0,
+      "inProgressSeen": 9
+    },
+    {
+      "cause": "visibility timeout shorter than the function",
+      "mode": "store+key",
+      "orders": 20,
+      "deliveries": 29,
+      "charges": 20,
+      "extraCharges": 0,
+      "providerKeyReplays": 0,
+      "storeHits": 0,
+      "inProgressSeen": 9
+    }
+  ]
+}

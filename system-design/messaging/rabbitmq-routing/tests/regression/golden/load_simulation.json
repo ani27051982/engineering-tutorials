@@ -1,0 +1,424 @@
+{
+  "backpressure": [
+    {
+      "delivered": 13396,
+      "latency_ms": {
+        "p50": 3147.01,
+        "p95": 5204.45,
+        "p99": 5406.73
+      },
+      "lost": 16385,
+      "mode": "none",
+      "oom_crashes": 1,
+      "peak_memory_mb": 64.0,
+      "published": 29781,
+      "publisher_blocked_s": 0.0,
+      "refused": 0
+    },
+    {
+      "delivered": 29781,
+      "latency_ms": {
+        "p50": 9935.12,
+        "p95": 18801.24,
+        "p99": 19644.02
+      },
+      "lost": 0,
+      "mode": "memory alarm",
+      "oom_crashes": 0,
+      "peak_memory_mb": 25.6,
+      "published": 29781,
+      "publisher_blocked_s": 19.93,
+      "refused": 19832
+    },
+    {
+      "delivered": 29781,
+      "latency_ms": {
+        "p50": 9935.12,
+        "p95": 18801.24,
+        "p99": 19644.02
+      },
+      "lost": 0,
+      "mode": "reject-publish",
+      "oom_crashes": 0,
+      "peak_memory_mb": 19.9,
+      "published": 29781,
+      "publisher_blocked_s": 22.1,
+      "refused": 221
+    },
+    {
+      "delivered": 15179,
+      "latency_ms": {
+        "p50": 1786.86,
+        "p95": 4673.04,
+        "p99": 5122.05
+      },
+      "lost": 14602,
+      "mode": "drop-head",
+      "oom_crashes": 0,
+      "peak_memory_mb": 19.9,
+      "published": 29781,
+      "publisher_blocked_s": 0.0,
+      "refused": 0
+    }
+  ],
+  "crash": [
+    {
+      "confirm_p99_ms": null,
+      "duplicates": 0,
+      "latency_ms": {
+        "p50": 12.03,
+        "p95": 889.03,
+        "p99": 983.08
+      },
+      "lost": 484,
+      "lost_in_flight": 9,
+      "name": "transient queue and messages, no confirms",
+      "published": 10064
+    },
+    {
+      "confirm_p99_ms": null,
+      "duplicates": 52,
+      "latency_ms": {
+        "p50": 12.83,
+        "p95": 1197.39,
+        "p99": 1482.7
+      },
+      "lost": 34,
+      "lost_in_flight": 9,
+      "name": "durable + persistent, no confirms",
+      "published": 10064
+    },
+    {
+      "confirm_p99_ms": 959.16,
+      "duplicates": 52,
+      "latency_ms": {
+        "p50": 12.83,
+        "p95": 1231.51,
+        "p99": 1482.7
+      },
+      "lost": 0,
+      "lost_in_flight": 0,
+      "name": "durable + persistent + confirms",
+      "published": 10064
+    }
+  ],
+  "partitioning": [
+    {
+      "busiest_consumer_utilisation": 1.0,
+      "completed": 19829,
+      "done_per_s": 662.5,
+      "hottest_key_share": 0.1336,
+      "keys_moved": 0,
+      "latency_ms": {
+        "p50": 9844.55,
+        "p95": 18916.93,
+        "p99": 19750.18
+      },
+      "name": "1 queue, 1 consumer, retry in place",
+      "out_of_order": 0,
+      "published": 19829
+    },
+    {
+      "busiest_consumer_utilisation": 0.384,
+      "completed": 19829,
+      "done_per_s": 1982.1,
+      "hottest_key_share": 0.1336,
+      "keys_moved": 0,
+      "latency_ms": {
+        "p50": 2.21,
+        "p95": 6.16,
+        "p99": 8.82
+      },
+      "name": "1 queue, 8 competing consumers, requeue",
+      "out_of_order": 792,
+      "published": 19829
+    },
+    {
+      "busiest_consumer_utilisation": 0.633,
+      "completed": 19829,
+      "done_per_s": 1981.5,
+      "hottest_key_share": 0.1336,
+      "keys_moved": 0,
+      "latency_ms": {
+        "p50": 2.79,
+        "p95": 8.98,
+        "p99": 13.59
+      },
+      "name": "hash, 8 queues, nack + requeue",
+      "out_of_order": 33,
+      "published": 19829
+    },
+    {
+      "busiest_consumer_utilisation": 0.621,
+      "completed": 19829,
+      "done_per_s": 1982.3,
+      "hottest_key_share": 0.1336,
+      "keys_moved": 0,
+      "latency_ms": {
+        "p50": 2.75,
+        "p95": 8.77,
+        "p99": 13.2
+      },
+      "name": "hash, 8 queues, retry in place",
+      "out_of_order": 0,
+      "published": 19829
+    },
+    {
+      "busiest_consumer_utilisation": 0.574,
+      "completed": 19829,
+      "done_per_s": 1982.3,
+      "hottest_key_share": 0.1336,
+      "keys_moved": 0,
+      "latency_ms": {
+        "p50": 2.48,
+        "p95": 7.91,
+        "p99": 12.15
+      },
+      "name": "hash, 16 queues, retry in place",
+      "out_of_order": 0,
+      "published": 19829
+    },
+    {
+      "busiest_consumer_utilisation": 0.995,
+      "completed": 19829,
+      "done_per_s": 1937.2,
+      "hottest_key_share": 0.1336,
+      "keys_moved": 0,
+      "latency_ms": {
+        "p50": 9.93,
+        "p95": 237.96,
+        "p99": 265.83
+      },
+      "name": "hash, 4 queues, retry in place",
+      "out_of_order": 0,
+      "published": 19829
+    },
+    {
+      "busiest_consumer_utilisation": 0.966,
+      "completed": 19829,
+      "done_per_s": 1981.5,
+      "hottest_key_share": 0.1336,
+      "keys_moved": 183,
+      "latency_ms": {
+        "p50": 6.33,
+        "p95": 184.03,
+        "p99": 225.18
+      },
+      "name": "hash, 4 -> 5 queues at 5 s, switch",
+      "out_of_order": 7,
+      "published": 19829
+    },
+    {
+      "busiest_consumer_utilisation": 0.965,
+      "completed": 19829,
+      "done_per_s": 1981.5,
+      "hottest_key_share": 0.1336,
+      "keys_moved": 183,
+      "latency_ms": {
+        "p50": 6.5,
+        "p95": 184.03,
+        "p99": 225.18
+      },
+      "name": "hash, 4 -> 5 queues at 5 s, drain first",
+      "out_of_order": 0,
+      "published": 19829
+    }
+  ],
+  "prefetch": [
+    {
+      "done_per_s_during_run": 793.8,
+      "drained_after_s": 15.08,
+      "fast_consumers_busy": 0.501,
+      "latency_ms": {
+        "p50": 2535.15,
+        "p95": 4824.35,
+        "p99": 5030.06
+      },
+      "max_held_by_one_consumer": 1,
+      "prefetch": 1,
+      "published": 11975,
+      "slow_consumer_share": 0.0573
+    },
+    {
+      "done_per_s_during_run": 1195.8,
+      "drained_after_s": 10.2,
+      "fast_consumers_busy": 0.766,
+      "latency_ms": {
+        "p50": 4.83,
+        "p95": 12.46,
+        "p99": 212.62
+      },
+      "max_held_by_one_consumer": 10,
+      "prefetch": 10,
+      "published": 11975,
+      "slow_consumer_share": 0.0421
+    },
+    {
+      "done_per_s_during_run": 1191.7,
+      "drained_after_s": 10.96,
+      "fast_consumers_busy": 0.764,
+      "latency_ms": {
+        "p50": 4.84,
+        "p95": 14.44,
+        "p99": 1025.21
+      },
+      "max_held_by_one_consumer": 50,
+      "prefetch": 50,
+      "published": 11975,
+      "slow_consumer_share": 0.0461
+    },
+    {
+      "done_per_s_during_run": 947.2,
+      "drained_after_s": 59.8,
+      "fast_consumers_busy": 0.601,
+      "latency_ms": {
+        "p50": 4.59,
+        "p95": 39995.23,
+        "p99": 47965.03
+      },
+      "max_held_by_one_consumer": 2499,
+      "prefetch": "unlimited",
+      "published": 11975,
+      "slow_consumer_share": 0.2499
+    }
+  ],
+  "replicated": [
+    {
+      "confirm_p99_ms": 2014.64,
+      "confirmed": 9944,
+      "duplicates": 0,
+      "latency_ms": {
+        "p50": 6212.81,
+        "p95": 6932.65,
+        "p99": 6979.59
+      },
+      "lost": 0,
+      "lost_confirmed": 0,
+      "name": "quorum queue (3 nodes, Raft-like)",
+      "published": 9944,
+      "safe_copies_before_leader_crash": 2,
+      "unavailable_s": 2.0
+    },
+    {
+      "confirm_p99_ms": 1914.64,
+      "confirmed": 9944,
+      "duplicates": 0,
+      "latency_ms": {
+        "p50": 6212.81,
+        "p95": 6932.65,
+        "p99": 6979.59
+      },
+      "lost": 0,
+      "lost_confirmed": 0,
+      "name": "mirrored, promote when-synced",
+      "published": 9944,
+      "safe_copies_before_leader_crash": 1,
+      "unavailable_s": 2.0
+    },
+    {
+      "confirm_p99_ms": 514.64,
+      "confirmed": 9944,
+      "duplicates": 0,
+      "latency_ms": {
+        "p50": 3880.43,
+        "p95": 4417.4,
+        "p99": 4473.34
+      },
+      "lost": 1501,
+      "lost_confirmed": 1501,
+      "name": "mirrored, promote always",
+      "published": 9944,
+      "safe_copies_before_leader_crash": 1,
+      "unavailable_s": 0.5
+    }
+  ],
+  "workloads": {
+    "backpressure": {
+      "consumer_ms": 2.0,
+      "consumers": 2,
+      "duration_s": 10,
+      "max_length": 5000,
+      "message_bytes": 4096,
+      "node_memory_mb": 64,
+      "prefetch": 50,
+      "rate_per_s": 3000,
+      "restart_after_ms": 2000,
+      "retry_ms": 100,
+      "watermark": 0.4
+    },
+    "crash": {
+      "consumer_ms": 1.0,
+      "consumer_pause_ms": [
+        3500,
+        4500
+      ],
+      "consumers": 2,
+      "crash_at_ms": 5000,
+      "duration_s": 10,
+      "fsync_ms": 20,
+      "one_way_ms": 5.0,
+      "prefetch": 50,
+      "rate_per_s": 1000,
+      "restart_at_ms": 6000
+    },
+    "partitioning": {
+      "consumer_ms": 1.5,
+      "duration_s": 10,
+      "failure_prob": 0.01,
+      "keys": 1000,
+      "one_way_ms": 0.5,
+      "prefetch": 20,
+      "rate_per_s": 2000,
+      "zipf_s": 1.0
+    },
+    "prefetch": {
+      "consumer_ms": [
+        2,
+        2,
+        2,
+        20
+      ],
+      "duration_s": 10,
+      "one_way_ms": 1.0,
+      "rate_per_s": 1200
+    },
+    "replicated": {
+      "consumer_pause_ms": [
+        1000,
+        7000
+      ],
+      "consumer_rate_per_s": 1200,
+      "duration_s": 10,
+      "failures": [
+        [
+          2000,
+          "crash",
+          "C"
+        ],
+        [
+          2500,
+          "restart",
+          "C"
+        ],
+        [
+          5000,
+          "crash",
+          "B"
+        ],
+        [
+          6000,
+          "crash",
+          "A"
+        ],
+        [
+          8000,
+          "restart",
+          "A"
+        ]
+      ],
+      "rate_per_s": 1000,
+      "republish_after_ms": 1000,
+      "retry_ms": 100
+    }
+  }
+}

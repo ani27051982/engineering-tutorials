@@ -1,0 +1,233 @@
+{
+  "auto_ack": {
+    "auto_ack": {
+      "back_in_queue": 0,
+      "lost": 7,
+      "processed": 3,
+      "redelivered_flags": 0
+    },
+    "manual_ack": {
+      "back_in_queue": 7,
+      "lost": 0,
+      "processed": 3,
+      "redelivered_flags": 7
+    }
+  },
+  "crash_matrix": [
+    {
+      "confirmed_before_crash": null,
+      "confirms": false,
+      "durable_queue": false,
+      "final": 0,
+      "lost": 100,
+      "persistent": false,
+      "recovered": 0,
+      "republished": 0
+    },
+    {
+      "confirmed_before_crash": 100,
+      "confirms": true,
+      "durable_queue": false,
+      "final": 0,
+      "lost": 100,
+      "persistent": false,
+      "recovered": 0,
+      "republished": 0
+    },
+    {
+      "confirmed_before_crash": null,
+      "confirms": false,
+      "durable_queue": false,
+      "final": 0,
+      "lost": 100,
+      "persistent": true,
+      "recovered": 0,
+      "republished": 0
+    },
+    {
+      "confirmed_before_crash": 100,
+      "confirms": true,
+      "durable_queue": false,
+      "final": 0,
+      "lost": 100,
+      "persistent": true,
+      "recovered": 0,
+      "republished": 0
+    },
+    {
+      "confirmed_before_crash": null,
+      "confirms": false,
+      "durable_queue": true,
+      "final": 0,
+      "lost": 100,
+      "persistent": false,
+      "recovered": 0,
+      "republished": 0
+    },
+    {
+      "confirmed_before_crash": 100,
+      "confirms": true,
+      "durable_queue": true,
+      "final": 0,
+      "lost": 100,
+      "persistent": false,
+      "recovered": 0,
+      "republished": 0
+    },
+    {
+      "confirmed_before_crash": null,
+      "confirms": false,
+      "durable_queue": true,
+      "final": 79,
+      "lost": 21,
+      "persistent": true,
+      "recovered": 79,
+      "republished": 0
+    },
+    {
+      "confirmed_before_crash": 79,
+      "confirms": true,
+      "durable_queue": true,
+      "final": 100,
+      "lost": 0,
+      "persistent": true,
+      "recovered": 79,
+      "republished": 21
+    }
+  ],
+  "publish_while_down": "rabbit@node1 is down",
+  "replicated": {
+    "mirrored, promote always": {
+      "confirmed": 25,
+      "consumed": 14,
+      "elections": 1,
+      "lost": 11,
+      "lost_confirmed": [
+        "m04",
+        "m05",
+        "m06",
+        "m07",
+        "m08",
+        "m09",
+        "m10",
+        "m11",
+        "m12",
+        "m13",
+        "m14"
+      ],
+      "published": 25,
+      "timeline": [
+        {
+          "event": "10 published, 4 consumed",
+          "leader": "A",
+          "ready": 6
+        },
+        {
+          "event": "C restarted after 5 more",
+          "leader": "A",
+          "ready": 11
+        },
+        {
+          "available": true,
+          "event": "B crashed",
+          "leader": "A"
+        },
+        {
+          "available": true,
+          "event": "A (leader) crashed, 1 s later",
+          "leader": "C"
+        },
+        {
+          "available": true,
+          "event": "A back, 1 s later",
+          "leader": "C"
+        }
+      ],
+      "unavailable_ms": 490.0
+    },
+    "mirrored, promote when-synced": {
+      "confirmed": 20,
+      "consumed": 20,
+      "elections": 1,
+      "lost": 0,
+      "lost_confirmed": [],
+      "published": 25,
+      "timeline": [
+        {
+          "event": "10 published, 4 consumed",
+          "leader": "A",
+          "ready": 6
+        },
+        {
+          "event": "C restarted after 5 more",
+          "leader": "A",
+          "ready": 11
+        },
+        {
+          "available": true,
+          "event": "B crashed",
+          "leader": "A"
+        },
+        {
+          "available": false,
+          "event": "A (leader) crashed, 1 s later",
+          "leader": null
+        },
+        {
+          "available": true,
+          "event": "A back, 1 s later",
+          "leader": "A"
+        }
+      ],
+      "unavailable_ms": 1050.0
+    },
+    "quorum": {
+      "confirmed": 20,
+      "consumed": 20,
+      "elections": 1,
+      "lost": 0,
+      "lost_confirmed": [],
+      "published": 25,
+      "timeline": [
+        {
+          "event": "10 published, 4 consumed",
+          "leader": "A",
+          "ready": 6
+        },
+        {
+          "event": "C restarted after 5 more",
+          "leader": "A",
+          "ready": 11
+        },
+        {
+          "available": true,
+          "event": "B crashed",
+          "leader": "A"
+        },
+        {
+          "available": false,
+          "event": "A (leader) crashed, 1 s later",
+          "leader": null
+        },
+        {
+          "available": true,
+          "event": "A back, 1 s later",
+          "leader": "A"
+        }
+      ],
+      "unavailable_ms": 1050.0
+    }
+  },
+  "vote_rule": {
+    "any": {
+      "confirmed": 20,
+      "lost_confirmed": 9,
+      "new_leader": "B"
+    },
+    "up_to_date": {
+      "confirmed": 20,
+      "lost_confirmed": 0,
+      "new_leader": "C"
+    }
+  }
+}

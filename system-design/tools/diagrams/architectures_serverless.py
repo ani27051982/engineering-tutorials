@@ -1,0 +1,456 @@
+"""Diagrams of system-design/architectures/serverless (Node.js): architecture, algorithms, scaling.
+
+Every number drawn is read from
+architectures/serverless/tests/regression/golden/*.json, so the images show
+what the lesson code produced: cold and warm starts on a timeline,
+throttling by the account limit, reserved concurrency, the retry schedule of
+an async event, the double-charge matrix, database connections with and
+without a proxy, rebalancing of ordered lanes, the orchestrator's fan-out,
+the spiky virtual-clock load test, the break-even against a container fleet
+and the capacity plan.
+
+Author: Animesh Kumar Dubey
+"""
+
+import math
+
+from render_diagrams import PAL, QUIET, Canvas, box, chip, golden, legend, line_height, wrap, zone
+
+PATTERN = "architectures/serverless"
+
+
+def _g(name):
+    return golden(PATTERN, name + ".json")
+
+
+def _para(c: Canvas, x, y, s, width, size=14, color=QUIET, step=20):
+    for line in wrap(s, size, width):
+        c.text(x, y, line, size, color=color)
+        y += step
+    return y
+
+
+def _bar(c: Canvas, x, y, w, h, kind, label=None, size=13):
+    stroke, fill = PAL[kind]
+    c.rect(x, y, x + max(w, 3), y + h, 4, fill, stroke, 2)
+    if label:
+        c.text(x + max(w, 3) + 8, y + (h - line_height(size)) / 2, label, size, color=QUIET)
+
+
+def _fmt(n):
+    return f"{n:,.0f}" if n >= 100 else f"{n:g}"
+
+
+# ---------------------------------------------------------------------------
+# architecture
+# ---------------------------------------------------------------------------
+def architecture() -> Canvas:
+    cs = _g("cold_start")
+    first = cs["timeline"][0]
+    warm = next(t for t in cs["timeline"] if not t["coldStart"] and t["what"].startswith("burst"))
+    cc = _g("concurrency")
+    c = Canvas(1050, "Serverless: a local function-as-a-service runtime behind an HTTP front door",
+               f"architectures/serverless/ (Node.js 22, standard library). First request {first['latencyMs']:g} ms "
+               f"(init {first['initMs']:g} + handler {first['durationMs']:g}); warm {warm['latencyMs']:g} ms "
+               f"(cold_start.json).")
+
+    zone(c, 20, 130, 300, 720, "Callers", "gray")
+    shop = box(c, 40, 180, 280, 330, "Shop app", ["GET /api/products/{id}", "POST /api/orders", "POST /api/checkout"],
+               "gray", title_size=19, line_size=14)
+    box(c, 40, 360, 280, 500, "Producers", ["POST /functions/{f}/", "invocations with", "X-Invocation-Type: Event"],
+        "gray", title_size=19, line_size=14)
+    box(c, 40, 530, 280, 690, "On call", ["GET /metrics, /health", "GET /logs/{requestId}", "PUT .../concurrency",
+                                           "PUT .../fault"], "gray", title_size=19, line_size=14)
+
+    zone(c, 320, 130, 620, 720, "HTTP front door", "amber")
+    gw = box(c, 340, 180, 600, 400, "API gateway", ["route to a function", "sync: wait for it", "ok -> its statusCode",
+                                                     "throttled -> 429,", "Retry-After: 1", "timeout -> 504, error -> 502"],
+             "amber", title_size=19, line_size=14)
+    box(c, 340, 430, 600, 580, "Every answer", ["X-Request-Id", "X-Cold-Start", "X-Init-Duration-Ms",
+                                                "X-Billed-Duration-Ms"], "amber", title_size=18, line_size=14)
+    box(c, 340, 610, 600, 700, "Async invoke", ["202 at once, runs later"], "amber", title_size=18, line_size=14)
+    c.arrow([(shop.x1, 250), (gw.x0, 250)])
+
+    zone(c, 640, 130, 1180, 720, "Scheduler (the platform)", "blue")
+    lim = box(c, 660, 180, 1160, 330, "1. Is there a concurrency unit?",
+              ["account limit 1,000 (min 100 unreserved)", "reserved: a cap and a guarantee",
+               "provisioned: ready instances, always counted", "no unit -> throttle (function, account, burst)"],
+              "blue", title_size=18, line_size=14)
+    box(c, 660, 350, 900, 500, "2a. Warm start", ["reuse an idle instance", "(most recent first);", "module state kept"],
+        "green", title_size=17, line_size=14)
+    box(c, 920, 350, 1160, 500, "2b. Cold start", ["new instance: init phase", "(runtime, imports, db)", "then the handler"],
+        "amber", title_size=17, line_size=14)
+    box(c, 660, 520, 900, 700, "3. Limits", ["timeout kills the instance", "memory over the limit:", "OOM, instance dies",
+                                              "CPU grows with memory"], "red", title_size=17, line_size=14)
+    box(c, 920, 520, 1160, 700, "4. Idle reaper", ["no call for 5 min:", "scale to zero", "billed: init + handler,",
+                                                   "whole ms x GB"], "gray", title_size=17, line_size=14)
+    c.arrow([(gw.x1, 250), (lim.x0, 250)], "invoke", at=(630, 228), label_size=14)
+
+    zone(c, 1200, 130, 1780, 720, "Functions (one request per instance)", "teal")
+    fns = [("get-product", "512 MB, reads the database"), ("create-order", "512 MB, sends to the payments queue"),
+           ("charge", "256 MB, batches of 10, idempotent"), ("validate / reserve / release", "the workflow's steps"),
+           ("notify", "256 MB, async"), ("report", "1,024 MB, async, 15 s timeout")]
+    y = 180
+    for name, what in fns:
+        chip(c, 1220, y, name, "teal", size=15, h=30, pad=10, bold=True)
+        c.text(1500, y + 6, what, 13, color=QUIET)
+        y += 44
+    box(c, 1220, 455, 1490, 700, "Async invoker", ["retries 2 (1 min, 2 min)", "throttles wait, not counted",
+                                                    "max event age 6 h", "then the DLQ, with reason"],
+        "purple", title_size=17, line_size=14)
+    box(c, 1510, 455, 1760, 700, "Payments queue", ["4 partitions, poller", "batch 10, concurrency 10",
+                                                     "visibility 30 s", "partial batch failures",
+                                                     "5 receives -> DLQ"], "purple", title_size=17, line_size=14)
+    c.arrow([(1160, 425), (1210, 425)])
+
+    zone(c, 20, 740, 1780, 975, "State, workflow and what it costs", "green")
+    box(c, 40, 782, 380, 955, "Database behind a proxy", ["100 connections allowed;", "the proxy holds 20 and lends",
+                                                             "one per invocation; a pool per", "instance would need 10 each"],
+        "green", title_size=17, line_size=14)
+    box(c, 400, 782, 760, 955, "Charging once", ["a delivery claims the order", "(conditional write, lease),",
+                                                    "the card call carries an", "idempotency key, the result", "is stored for 24 h"],
+        "green", title_size=17, line_size=14)
+    box(c, 780, 782, 1200, 955, "Checkout workflow", ["Validate -> Reserve (map, at most", "10 at once) -> Charge -> Notify;",
+                                                        "a failure releases what was", "reserved; retries per state;",
+                                                        "billed per state transition"], "green", title_size=17, line_size=14)
+    rows = cc["rows"]
+    noisy = rows[2]
+    guard = rows[3]
+    box(c, 1220, 782, 1760, 955, "Noisy neighbour (concurrency.json)",
+        [f"a batch job holds all {noisy['peakAccount']} units:", f"{noisy['api']['throttled']} of 20 API calls get 429",
+         f"API reserved 30: {guard['api']['ok']} of 20 ok,", f"the batch job keeps {guard['batch']['ok']}"],
+        "red", title_size=17, line_size=14)
+    legend(c, [("amber", "front door, cold start"), ("blue", "scheduler"), ("green", "warm, state that keeps it right"),
+               ("teal", "functions"), ("purple", "async and queues"), ("red", "limits, failure"), ("arrow", "call")])
+    return c
+
+
+# ---------------------------------------------------------------------------
+# algorithms
+# ---------------------------------------------------------------------------
+def _lifecycle_panel(c: Canvas) -> None:
+    cs = _g("cold_start")
+    zone(c, 20, 130, 600, 600, "1. Cold, warm, scale to zero (cold_start.json)", "amber")
+    y = 175
+    scale = 0.75  # px per ms
+    for t in cs["timeline"]:
+        c.text(40, y + 2, f"{t['atMs'] / 1000:g} s", 13, bold=True)
+        c.text(100, y + 2, "#" + t["instanceId"].split("#")[1], 13, color=QUIET)
+        x = 140
+        if t["coldStart"]:
+            _bar(c, x, y, t["initMs"] * scale, 20, "amber")
+            x += t["initMs"] * scale
+        _bar(c, x, y, t["durationMs"] * scale, 20, "green" if not t["coldStart"] else "blue")
+        c.text(x + t["durationMs"] * scale + 8, y + 2, f"{t['latencyMs']:g} ms", 13, color=QUIET)
+        y += 30
+    s = cs["stats"]
+    y = _para(c, 40, y + 4, f"Amber is the init phase, blue the handler after it, green a warm handler. The burst of 5 "
+                            f"reuses one warm instance and starts 4; after 6 quiet minutes all {s['scaledToZero']} "
+                            f"instances had scaled to zero, so the next call is cold again.", 540, 13, step=19)
+    p = cs["provisioned"]
+    lk = cs["leak"]
+    y = _para(c, 40, y + 6, f"With 2 provisioned instances the same burst has {p['coldStarts']} cold starts, not 4. "
+                            f"A cache that grows {lk['leakMbPerInvocation']} MB per warm call kills its instance "
+                            f"(OOM) on call {lk['firstOomAt']}.", 540, 13, step=19)
+
+
+def _throttle_panel(c: Canvas) -> None:
+    cc = _g("concurrency")
+    zone(c, 620, 130, 1190, 600, "2. Limits, account 100 (concurrency.json)", "blue")
+    names = ["150 API calls at once", "API reserved 30 (a cap)", "batch holds 100, 20 API calls",
+             "API reserved 30 (a guarantee)", "20 new instances a second"]
+    y = 175
+    for name, r in zip(names, cc["rows"][:5]):
+        part = r["api"]
+        total = part["ok"] + part["throttled"]
+        c.text(640, y, name, 13, bold=True)
+        w_ok = 300 * part["ok"] / total
+        _bar(c, 640, y + 22, w_ok, 18, "green")
+        if part["throttled"]:
+            _bar(c, 640 + w_ok, y + 22, 300 * part["throttled"] / total, 18, "red")
+        reason = ", ".join(f"{k}" for k in part["reasons"]) or "none"
+        c.text(960, y + 23, f"{part['ok']} ok, {part['throttled']} x 429", 13, color=QUIET)
+        c.text(960, y + 1, f"reason: {reason}", 12, color=QUIET)
+        y += 56
+    a = cc["rows"][5]["async"]
+    _para(c, 640, y + 4, f"The same limit with async events: {a['accepted']} batch events are throttled "
+                         f"{a['throttleRetries']:,} times, wait with backoff, and all {a['succeeded']} finish by "
+                         f"{a['lastFinishedSec']:g} s. Throttling a queue is cheap; throttling a user is a 429.",
+          530, 13, step=19)
+
+
+def _retry_panel(c: Canvas) -> None:
+    a = _g("async")
+    zone(c, 1210, 130, 1780, 600, "3. Async retries and double charges (async.json)", "purple")
+    att = a["failing"]["attempts"]
+    x0, x1, y = 1240, 1700, 190
+    c.line([(x0, y + 10), (x1, y + 10)], PAL["purple"][0], 2)
+    span = att[-1]["atSec"]
+    for t in att:
+        x = x0 + (x1 - 60 - x0) * t["atSec"] / span
+        c.circle(x, y + 10, 7, PAL["red"][1], PAL["red"][0])
+        c.text(x, y + 24, f"{t['atSec']:g} s", 12, anchor="m", color=QUIET)
+    chip(c, x1 - 30, y - 4, "DLQ", "red", size=13, h=28, pad=8, bold=True)
+    c.text(x0, y - 22, "always failing: attempt 1, retry after 1 min, after 2 min, then the DLQ", 12, color=QUIET)
+    modes = ["naive", "eventual", "store", "store+key"]
+    causes = ["client retried the request", "two deliveries at once", "timeout after the charge, then a retry",
+              "visibility timeout shorter than the function"]
+    short = ["client retried POST", "two at once", "timeout after charge", "visibility < function"]
+    y = 268
+    for i, m in enumerate(modes):
+        c.text(1440 + i * 85, y, m, 12, bold=True, anchor="m")
+    y += 24
+    by = {(r["cause"], r["mode"]): r for r in a["doubleCharge"]}
+    for cause, label in zip(causes, short):
+        c.text(1230, y + 6, label, 12)
+        for i, m in enumerate(modes):
+            r = by[(cause, m)]
+            kind = "red" if r["extraCharges"] else "green"
+            stroke, fill = PAL[kind]
+            c.rect(1405 + i * 85, y, 1475 + i * 85, y + 28, 5, fill, stroke, 2)
+            c.text(1440 + i * 85, y + 6, f"+{r['extraCharges']}" if r["extraCharges"] else "ok", 12, anchor="m")
+        y += 36
+    _para(c, 1230, y + 6, "20 orders per cell; red is extra charges. Only a conditional claim in the idempotency "
+                          "table plus an idempotency key on the card call survives all four causes: a function that "
+                          "times out after charging never records the result.", 530, 13, step=19)
+
+
+def _db_panel(c: Canvas) -> None:
+    d = _g("connections")
+    zone(c, 20, 615, 600, 990, "4. Database connections (connections.json)", "green")
+    y = 660
+    for r in d["rows"]:
+        bad = r["errorPct"] > 0
+        c.text(40, y, r["case"], 13, bold=True)
+        _bar(c, 40, y + 22, 3 * r["dbPeak"], 16, "red" if r["dbRefused"] else "green")
+        c.text(360, y + 22, f"db peak {r['dbPeak']} of {d['database']['maxConnections']}", 13, color=QUIET)
+        c.text(40, y + 46, f"errors {r['errorPct']:g}%, p99 {r['p99Ms']:g} ms, "
+                           f"{r['instancesCreated']:,} instances created", 13,
+               color=PAL["red"][0] if bad else QUIET)
+        y += 80
+    _para(c, 40, y + 2, f"{d['load']['rps']:,} req/s for {d['load']['seconds']} s. A pool of 10 per instance fills the database at 10 instances, and every new instance "
+                        "fails its init. Idle instances keep their connections until they scale to zero. The "
+                        "proxy lends one connection per invocation.", 540, 13, step=19)
+
+
+def _lanes_panel(c: Canvas) -> None:
+    p = _g("partitions")
+    zone(c, 620, 615, 1190, 990, "5. Lanes and per-key order (partitions.json)", "teal")
+    y = 660
+    c.text(640, y, "32 lanes moved per change (green sticky, amber modulo):", 13, bold=True)
+    y += 26
+    sticky, modulo = p["rebalance"][0]["steps"], p["rebalance"][1]["steps"]
+    for s, m in zip(sticky, modulo):
+        c.text(640, y + 2, f"{s['from']} -> {s['to']}", 12)
+        _bar(c, 720, y, 6 * s["moved"], 9, "green")
+        _bar(c, 720, y + 10, 6 * m["moved"], 9, "amber")
+        c.text(880, y + 2, f"sticky {s['moved']}, modulo {m['moved']} (least {s['leastPossible']})", 12, color=QUIET)
+        y += 26
+    y += 8
+    for r in p["order"]:
+        c.text(640, y, f"{r['mode']}: {r['inversions']} per-key inversions, {r['keysEndingStale']} keys end stale", 13,
+               bold=True, color=PAL["red"][0] if r["inversions"] else PAL["green"][0])
+        y += 22
+    seq = next(r for r in p["order"] if r["mode"] == "unordered")["acct7FirstApplied"]
+    c.text(640, y, "acct-7 applied (unordered): " + ",".join(str(x) for x in seq[14:24]), 12, color=QUIET)
+    y += 24
+    h = p["hot"]
+    _para(c, 640, y, f"Ordered lanes hash each key to one lane, so retries hold only that lane. A key with "
+                     f"{h['hotShare'] * 100:g}% of the events puts {h['busiestLanePct']:g}% on one lane "
+                     f"(even share {h['evenLanePct']:g}%).", 530, 13, step=19)
+
+
+def _workflow_panel(c: Canvas) -> None:
+    o = _g("orchestration")
+    zone(c, 1210, 615, 1780, 990, "6. Fan-out, orchestrator (orchestration.json)", "amber")
+    y = 660
+    for r in o["runs"]:
+        label = "parallel map" if r["transitions"] else "a function waiting on each step"
+        c.text(1230, y, label, 13, bold=True)
+        _bar(c, 1230, y + 22, r["durationMs"] / 2.5, 16, "blue" if r["transitions"] else "amber")
+        c.text(1230 + r["durationMs"] / 2.5 + 10, y + 22, f"{r['durationMs']:g} ms", 13, color=QUIET)
+        c.text(1230, y + 44, f"${r['usdPerMillion']['total']:g} per M checkouts ({r['usdPerMillion']['transitions']:g} "
+                             f"transitions, {r['waitingGbSeconds']:g} GB-s waiting)", 12, color=QUIET)
+        y += 76
+    f = o["failure"]
+    y = _para(c, 1230, y, f"A sold-out item fails the map; the catch runs Release only after the reservations in "
+                          f"flight finish: stock {f['stockBefore']} -> {f['stockAfter']}, charged {f['charged']}.",
+              530, 13, step=19)
+    for r in o["fanout"]:
+        c.text(1230, y + 6, f"100 checkouts, map at most {r['maxConcurrency']}: reserve-stock peak "
+                            f"{r['reservePeakConcurrency']}, p99 {r['p99Ms']:g} ms", 13, color=QUIET)
+        y += 24
+
+
+def algorithms() -> Canvas:
+    c = Canvas(1080, "How the platform decides: cold starts, limits, retries, connections, lanes, fan-out",
+               "Six worked examples on a virtual clock; every bar and number is read from the golden files.")
+    _lifecycle_panel(c)
+    _throttle_panel(c)
+    _retry_panel(c)
+    _db_panel(c)
+    _lanes_panel(c)
+    _workflow_panel(c)
+    legend(c, [("amber", "init phase, cold"), ("blue", "handler after init"), ("green", "warm, ok, sticky"),
+               ("red", "throttled, failed, extra charge"), ("purple", "async"), ("teal", "lanes")])
+    return c
+
+
+# ---------------------------------------------------------------------------
+# scaling
+# ---------------------------------------------------------------------------
+def _series_panel(c: Canvas) -> None:
+    lt = _g("load_test")
+    od = lt["spiky"]["results"][0]
+    s = od["series"]
+    zone(c, 20, 130, 1080, 560, "1. Spiky traffic on demand (load_test.json, 5 s buckets)", "blue")
+    x0, x1, y0, y1 = 90, 1050, 225, 470
+    peak = max(max(p["rps"] for p in s), 1)
+    top = math.ceil(peak / 500) * 500
+    c.line([(x0, y1), (x1, y1)], QUIET, 1.5)
+    c.line([(x0, y0), (x0, y1)], QUIET, 1.5)
+    for v in range(0, top + 1, 1000):
+        y = y1 - (y1 - y0) * v / top
+        c.text(x0 - 8, y - 8, f"{v:,}", 12, anchor="r", color=QUIET)
+    tmax = s[-1]["t"]
+    for t in range(0, tmax + 1, 120):
+        c.text(x0 + (x1 - x0) * t / tmax, y1 + 6, f"{t} s", 12, anchor="m", color=QUIET)
+
+    def pts(key, k=1.0):
+        return [(x0 + (x1 - x0) * p["t"] / tmax, y1 - (y1 - y0) * min(top, p[key] * k) / top) for p in s]
+
+    c.line(pts("rps"), PAL["blue"][0], 2.5)
+    c.line(pts("instances"), PAL["green"][0], 2.5)
+    for p in s:
+        if p["cold"] > 0:
+            x = x0 + (x1 - x0) * p["t"] / tmax
+            h = 4 + 60 * p["cold"] / max(q["cold"] for q in s)
+            c.rect(x - 3, y1 - h, x + 3, y1, 1, PAL["amber"][1], PAL["amber"][0], 1.5)
+    c.text(x0 + 10, y0 - 30, "blue: requests/s   green: live instances (same scale)   amber: cold starts in the bucket", 13,
+           color=QUIET)
+    _para(c, 40, 490, f"{od['requests']:,} requests. Instances follow the spikes up within seconds "
+                      f"(peak {od['peakConcurrency']} at once) and fall to zero in the 6 quiet minutes "
+                      f"({od['scaledToZero']} scaled to zero), so the second spike pays its cold starts again: "
+                      f"{od['coldStarts']:,} in all, {od['coldPct']:g}% of requests.", 1020, 14, step=20)
+
+
+def _results_panel(c: Canvas) -> None:
+    lt = _g("load_test")
+    zone(c, 1100, 130, 1780, 560, "2. Same traffic, seven setups", "purple")
+    heads = [("setup", 1120), ("ok %", 1400), ("p99", 1460), ("p99.9", 1530), ("cold", 1610), ("$/M", 1690)]
+    y = 175
+    for h, x in heads:
+        c.text(x, y, h, 13, bold=True)
+    y += 26
+    names = {"on demand": "on demand", "provisioned 200": "provisioned 200", "reserved 150 (a cap)": "reserved 150",
+             "noisy neighbour, no reservation": "noisy neighbour", "noisy neighbour, API reserved 500": "neighbour, reserved 500",
+             "fleet of 6 containers (base load)": "6 containers", "fleet of 60 containers (peak)": "60 containers"}
+    for r in lt["spiky"]["results"]:
+        bad = r["okPct"] < 95
+        col = PAL["red"][0] if bad else None
+        kw = {"color": col} if col else {}
+        c.text(1120, y, names[r["config"]], 13, bold=True, **kw)
+        c.text(1400, y, f"{r['okPct']:g}", 13, **kw)
+        c.text(1460, y, f"{r['p99Ms']:,.0f}", 13, **kw)
+        c.text(1530, y, f"{r['p999Ms']:,.0f}", 13, **kw)
+        c.text(1610, y, f"{r['coldStarts']:,}", 13, **kw)
+        c.text(1690, y, f"{r['costPerMillion']:g}", 13, **kw)
+        y += 28
+    _para(c, 1120, y + 6, "Latency in ms. Provisioned concurrency trims the cold tail and nearly doubles the cost for this "
+                          "spiky load. A batch neighbour without limits takes the account; a reservation protects "
+                          "the API. A fleet sized for the base melts in the spike; sized for the peak it is faster "
+                          "and dearer.", 640, 13, step=19)
+
+
+def _breakeven_panel(c: Canvas) -> None:
+    cost = _g("cost")
+    zone(c, 20, 580, 900, 1070, "3. Cost per month against requests per second (cost.json)", "amber")
+    x0, x1, y0, y1 = 110, 870, 640, 960
+    rows = cost["table"]
+    lo, hi = math.log10(rows[0]["rps"]), math.log10(rows[-1]["rps"])
+    vmax = max(max(r["serverless"], r["fleet"]) for r in rows)
+    vlo, vhi = math.log10(0.1), math.log10(vmax * 1.5)
+    X = lambda v: x0 + (x1 - x0) * (math.log10(v) - lo) / (hi - lo)  # noqa: E731
+    Y = lambda v: y1 - (y1 - y0) * (math.log10(max(v, 0.1)) - vlo) / (vhi - vlo)  # noqa: E731
+    c.line([(x0, y1), (x1, y1)], QUIET, 1.5)
+    c.line([(x0, y0), (x0, y1)], QUIET, 1.5)
+    for r in rows:
+        c.text(X(r["rps"]), y1 + 6, _fmt(r["rps"]), 12, anchor="m", color=QUIET)
+    for v in (1, 10, 100, 1000):
+        c.text(x0 - 8, Y(v) - 8, f"${v:,}", 12, anchor="r", color=QUIET)
+    c.line([(X(r["rps"]), Y(r["serverless"])) for r in rows], PAL["amber"][0], 3)
+    c.line([(X(r["rps"]), Y(r["fleet"])) for r in rows], PAL["teal"][0], 3)
+    be = cost["breakEvenRps"]["api"]
+    bx = X(be)
+    c.line([(bx, y0), (bx, y1)], PAL["red"][0], 1.5, dash=True)
+    c.text(bx + 8, y0, f"break-even {be:g} req/s", 13, bold=True, color=PAL["red"][0])
+    c.text(x0 + 10, y0 + 30, "amber: serverless (requests + GB-s + gateway)", 13, color=PAL["amber"][0])
+    c.text(x0 + 10, y0 + 52, "teal: containers sized for 3x peak, min 2, + load balancer", 13, color=PAL["teal"][0])
+    p = cost["profiles"]["api"]
+    _para(c, 40, 990, f"API profile: {p['cpuMs']} ms CPU + {p['ioMs']} ms waiting at {p['memoryMb']} MB. An I/O-heavy "
+                      f"profile (waits {cost['profiles']['ioHeavy']['ioMs']} ms) breaks even at "
+                      f"{cost['breakEvenRps']['ioHeavy']:g} req/s: serverless bills the waiting, a container does not. "
+                      f"Prices are illustrative.", 840, 13, step=19)
+
+
+def _capacity_panel(c: Canvas) -> None:
+    cap = _g("capacity")
+    a = cap["assumptions"]
+    zone(c, 920, 580, 1780, 1070, "4. Capacity at 1x, 10x, 100x (capacity.json)", "teal")
+    y = _para(c, 940, 620, f"{a['apiRequestsPerDay'] // 1_000_000}M API requests/day, peak x{a['peakFactor']}, "
+                           f"{a['apiBilledMs']} ms at {a['apiMemoryMb']} MB, spikes {a['spikeConcurrencyFactor']}x the "
+                           f"steady concurrency, {a['dbShareOfApi'] * 100:g}% of calls use the database.", 820, 13,
+              step=19)
+    y += 8
+    heads = [("", 940), ("peak req/s", 1000), ("spike conc.", 1130), ("account limit", 1250), ("db via proxy", 1380),
+             ("db direct", 1510), ("$/month", 1640)]
+    for h, x in heads:
+        c.text(x, y, h, 13, bold=True)
+    y += 26
+    for r in cap["at"]:
+        vals = [f"{r['multiplier']}x", f"{r['peakRps']:,.0f}", f"{r['spikeConcurrency']:,}", f"{r['accountLimitNeeded']:,}",
+                f"{r['dbConnectionsViaProxy']:,}", f"{r['dbConnectionsDirect']:,}", f"{r['monthly']['total']:,}"]
+        for (h, x), v in zip(heads, vals):
+            c.text(x, y, v, 13, bold=(h == ""), color=PAL["red"][0] if h == "db direct" else None or (31, 41, 55))
+        y += 28
+    one = cap["at"][0]
+    y = _para(c, 940, y + 8, f"Already at 1x the spike needs {one['accountLimitNeeded']:,} units, past the default "
+                         f"{a['accountDefaultLimit']:,}: ask for a higher limit before launch. Direct pools need "
+                         f"{one['dbConnectionsDirect']:,} connections; a proxy needs {one['dbConnectionsViaProxy']:,}. "
+                         f"Logs grow to {one['logGBPerDay']:g} GB a day. At 10x a fleet costs "
+                         f"${cap['at'][1]['fleet']['monthly']:,} against ${cap['at'][1]['monthly']['total']:,}.",
+          820, 13, step=19)
+    cost = _g("cost")
+    y += 14
+    c.text(940, y, "Memory size (cost.json): more memory is more CPU, billed per GB-second", 14, bold=True)
+    y += 28
+    cols = [("memory", 940), ("API: ms", 1080), ("API: $ per M", 1200), ("400 ms CPU job: ms", 1360),
+            ("job: $ per M", 1560)]
+    for h, x in cols:
+        c.text(x, y, h, 13, bold=True)
+    y += 26
+    for a_row, b_row in zip(cost["memoryTuning"], cost["memoryTuningCpuHeavy"]):
+        vals = [f"{a_row['memoryMb']:,} MB", f"{a_row['durationMs']:g}", f"{a_row['costPerMillion']:g}",
+                f"{b_row['durationMs']:,.0f}", f"{b_row['costPerMillion']:g}"]
+        for (_, x), v in zip(cols, vals):
+            c.text(x, y, v, 13)
+        y += 22
+    _para(c, 940, y + 6, "Past 1,769 MB (one full vCPU) a single-threaded handler gets no faster, so the bill only "
+                         "grows. For a CPU-bound job the price per request barely moves up to that point while the "
+                         "latency falls 13x.", 820, 13, step=19)
+
+
+def scaling() -> Canvas:
+    c = Canvas(1160, "Running serverless at scale: spikes, setups, cost and capacity",
+               "The virtual-clock load test (12 simulated minutes), the break-even against a container fleet, "
+               "and the capacity plan.")
+    _series_panel(c)
+    _results_panel(c)
+    _breakeven_panel(c)
+    _capacity_panel(c)
+    legend(c, [("blue", "traffic"), ("green", "instances"), ("amber", "cold starts, serverless cost"),
+               ("teal", "container fleet"), ("red", "fails, break-even"), ("purple", "results")])
+    return c
+
+
+DIAGRAMS = {"architecture": architecture, "algorithms": algorithms, "scaling": scaling}

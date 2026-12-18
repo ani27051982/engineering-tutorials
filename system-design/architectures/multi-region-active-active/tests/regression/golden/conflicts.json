@@ -1,0 +1,359 @@
+{
+  "clock_skew": [
+    {
+      "ap_south_saw_before_writing": "v1 written in us-east",
+      "clock": "physical",
+      "final": {
+        "ap-south": "v1 written in us-east",
+        "eu-west": "v1 written in us-east",
+        "us-east": "v1 written in us-east"
+      },
+      "later_write_lost": true,
+      "lww_discards": 3,
+      "us_east_clock_ahead_ms": 500,
+      "write_1": {
+        "attempts": 1,
+        "detail": "local",
+        "executed_at": "us-east",
+        "forwarded": false,
+        "from": "us",
+        "key": "user:7:bio",
+        "latency_ms": 11.23,
+        "op": "put",
+        "outcome": "ok",
+        "region": "us-east",
+        "value": "v1 written in us-east"
+      },
+      "write_2": {
+        "attempts": 1,
+        "detail": "local",
+        "executed_at": "ap-south",
+        "forwarded": false,
+        "from": "india",
+        "key": "user:7:bio",
+        "latency_ms": 11.72,
+        "op": "put",
+        "outcome": "ok",
+        "region": "ap-south",
+        "value": "v2 written in ap-south after reading v1"
+      }
+    },
+    {
+      "ap_south_saw_before_writing": "v1 written in us-east",
+      "clock": "hybrid",
+      "final": {
+        "ap-south": "v2 written in ap-south after reading v1",
+        "eu-west": "v2 written in ap-south after reading v1",
+        "us-east": "v2 written in ap-south after reading v1"
+      },
+      "later_write_lost": false,
+      "lww_discards": 0,
+      "us_east_clock_ahead_ms": 500,
+      "write_1": {
+        "attempts": 1,
+        "detail": "local",
+        "executed_at": "us-east",
+        "forwarded": false,
+        "from": "us",
+        "key": "user:7:bio",
+        "latency_ms": 11.23,
+        "op": "put",
+        "outcome": "ok",
+        "region": "us-east",
+        "value": "v1 written in us-east"
+      },
+      "write_2": {
+        "attempts": 1,
+        "detail": "local",
+        "executed_at": "ap-south",
+        "forwarded": false,
+        "from": "india",
+        "key": "user:7:bio",
+        "latency_ms": 11.72,
+        "op": "put",
+        "outcome": "ok",
+        "region": "ap-south",
+        "value": "v2 written in ap-south after reading v1"
+      }
+    }
+  ],
+  "comparison": [
+    {
+      "anomalies": "lost updates: concurrent increments and set adds silently dropped; a skewed clock can drop a causally later write (physical clocks)",
+      "lost_increments_concurrent": 100,
+      "lost_increments_split_brain": 20,
+      "minority_side_availability_pct": 100.0,
+      "set_adds_missing": 3,
+      "strategy": "lww",
+      "write_p50_ms_by_location": [
+        11.36,
+        13.34,
+        11.33
+      ]
+    },
+    {
+      "anomalies": "none for counters and sets; a register still needs a winner; reads are stale until replication",
+      "lost_increments_concurrent": 0,
+      "lost_increments_split_brain": 0,
+      "minority_side_availability_pct": 100.0,
+      "set_adds_missing": 0,
+      "strategy": "crdt",
+      "write_p50_ms_by_location": [
+        11.36,
+        13.34,
+        11.33
+      ]
+    },
+    {
+      "anomalies": "none, writes are serialised at the home; the side without the home cannot write during a partition",
+      "lost_increments_concurrent": 0,
+      "lost_increments_split_brain": 0,
+      "minority_side_availability_pct": 4.8,
+      "set_adds_missing": 0,
+      "strategy": "home",
+      "write_p50_ms_by_location": [
+        11.36,
+        138.71,
+        206.32
+      ]
+    }
+  ],
+  "concurrent_register_lww": {
+    "both_acknowledged": true,
+    "final": {
+      "ap-south": "india's cart",
+      "eu-west": "india's cart",
+      "us-east": "india's cart"
+    },
+    "lww_discards": 1,
+    "silently_lost": [
+      "us's cart"
+    ],
+    "writes": [
+      {
+        "attempts": 1,
+        "detail": "local",
+        "executed_at": "ap-south",
+        "forwarded": false,
+        "from": "india",
+        "key": "cart:9",
+        "latency_ms": 12.05,
+        "op": "put",
+        "outcome": "ok",
+        "region": "ap-south",
+        "value": "india's cart"
+      },
+      {
+        "attempts": 1,
+        "detail": "local",
+        "executed_at": "us-east",
+        "forwarded": false,
+        "from": "us",
+        "key": "cart:9",
+        "latency_ms": 11.13,
+        "op": "put",
+        "outcome": "ok",
+        "region": "us-east",
+        "value": "us's cart"
+      }
+    ]
+  },
+  "counters": [
+    {
+      "acknowledged": 150,
+      "converged": true,
+      "final_value": 50,
+      "home": null,
+      "increments_sent": 150,
+      "lost": 100,
+      "strategy": "lww",
+      "write_latency": [
+        {
+          "from": "india",
+          "p50_ms": 11.36
+        },
+        {
+          "from": "europe",
+          "p50_ms": 13.34
+        },
+        {
+          "from": "us",
+          "p50_ms": 11.33
+        }
+      ]
+    },
+    {
+      "acknowledged": 150,
+      "converged": true,
+      "final_value": 150,
+      "home": null,
+      "increments_sent": 150,
+      "lost": 0,
+      "strategy": "crdt",
+      "write_latency": [
+        {
+          "from": "india",
+          "p50_ms": 11.36
+        },
+        {
+          "from": "europe",
+          "p50_ms": 13.34
+        },
+        {
+          "from": "us",
+          "p50_ms": 11.33
+        }
+      ]
+    },
+    {
+      "acknowledged": 150,
+      "converged": true,
+      "final_value": 150,
+      "home": "ap-south",
+      "increments_sent": 150,
+      "lost": 0,
+      "strategy": "home",
+      "write_latency": [
+        {
+          "from": "india",
+          "p50_ms": 11.36
+        },
+        {
+          "from": "europe",
+          "p50_ms": 138.71
+        },
+        {
+          "from": "us",
+          "p50_ms": 206.32
+        }
+      ]
+    }
+  ],
+  "sets": [
+    {
+      "acknowledged": 4,
+      "acknowledged_adds_missing": [
+        "rust",
+        "geo",
+        "crdt"
+      ],
+      "concurrent": [
+        "europe removes rust",
+        "india adds rust again",
+        "us adds geo",
+        "india adds crdt"
+      ],
+      "converged": true,
+      "final": "",
+      "start": [
+        "rust"
+      ],
+      "strategy": "lww"
+    },
+    {
+      "acknowledged": 4,
+      "acknowledged_adds_missing": [],
+      "concurrent": [
+        "europe removes rust",
+        "india adds rust again",
+        "us adds geo",
+        "india adds crdt"
+      ],
+      "converged": true,
+      "final": "crdt,geo,rust",
+      "start": [
+        "rust"
+      ],
+      "strategy": "crdt"
+    },
+    {
+      "acknowledged": 4,
+      "acknowledged_adds_missing": [],
+      "concurrent": [
+        "europe removes rust",
+        "india adds rust again",
+        "us adds geo",
+        "india adds crdt"
+      ],
+      "converged": true,
+      "final": "crdt,geo,rust",
+      "start": [
+        "rust"
+      ],
+      "strategy": "home"
+    }
+  ],
+  "split_brain": [
+    {
+      "cart_after_heal": "india side",
+      "cart_writes_acknowledged": [
+        "us side",
+        "india side"
+      ],
+      "converged": true,
+      "counter_after_heal": 20,
+      "home_of_cart": null,
+      "home_of_counter": null,
+      "increments_acknowledged": 40,
+      "india_side": {
+        "acknowledged": 21,
+        "availability_pct": 100.0,
+        "requests": 21
+      },
+      "lost_increments": 20,
+      "strategy": "lww",
+      "us_side": {
+        "acknowledged": 21,
+        "availability_pct": 100.0,
+        "requests": 21
+      }
+    },
+    {
+      "cart_after_heal": "india side",
+      "cart_writes_acknowledged": [
+        "us side",
+        "india side"
+      ],
+      "converged": true,
+      "counter_after_heal": 40,
+      "home_of_cart": null,
+      "home_of_counter": null,
+      "increments_acknowledged": 40,
+      "india_side": {
+        "acknowledged": 21,
+        "availability_pct": 100.0,
+        "requests": 21
+      },
+      "lost_increments": 0,
+      "strategy": "crdt",
+      "us_side": {
+        "acknowledged": 21,
+        "availability_pct": 100.0,
+        "requests": 21
+      }
+    },
+    {
+      "cart_after_heal": "us side",
+      "cart_writes_acknowledged": [
+        "us side"
+      ],
+      "converged": true,
+      "counter_after_heal": 20,
+      "home_of_cart": "us-east",
+      "home_of_counter": "eu-west",
+      "increments_acknowledged": 20,
+      "india_side": {
+        "acknowledged": 20,
+        "availability_pct": 95.2,
+        "requests": 21
+      },
+      "lost_increments": 0,
+      "strategy": "home",
+      "us_side": {
+        "acknowledged": 1,
+        "availability_pct": 4.8,
+        "requests": 21
+      }
+    }
+  ]
+}

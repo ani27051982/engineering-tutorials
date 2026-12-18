@@ -1,0 +1,437 @@
+{
+  "aimd_phases": [
+    {
+      "from_s": 0,
+      "to_s": 10,
+      "capacity": 1000,
+      "avg_rate": 919.172,
+      "utilisation_pct": 91.917,
+      "max_queue": 234.375,
+      "decreases": 6
+    },
+    {
+      "from_s": 10,
+      "to_s": 20,
+      "capacity": 500,
+      "avg_rate": 504.987,
+      "utilisation_pct": 100,
+      "max_queue": 272.617,
+      "decreases": 15
+    },
+    {
+      "from_s": 20,
+      "to_s": 30,
+      "capacity": 1000,
+      "avg_rate": 961.25,
+      "utilisation_pct": 96.125,
+      "max_queue": 233.163,
+      "decreases": 7
+    }
+  ],
+  "aimd_setup": "one producer, AIMD: +50 msg/s every 100 ms, x0.5 when the queue is over 200 (the congestion mark); sink 1,000 msg/s, 500 from 10 s to 20 s",
+  "aimd_trace": [
+    {
+      "t_s": 0,
+      "rate": 200,
+      "capacity": 1000,
+      "queue": 0
+    },
+    {
+      "t_s": 0.5,
+      "rate": 450,
+      "capacity": 1000,
+      "queue": 0
+    },
+    {
+      "t_s": 1,
+      "rate": 700,
+      "capacity": 1000,
+      "queue": 0
+    },
+    {
+      "t_s": 1.5,
+      "rate": 950,
+      "capacity": 1000,
+      "queue": 0
+    },
+    {
+      "t_s": 2,
+      "rate": 1200,
+      "capacity": 1000,
+      "queue": 50
+    },
+    {
+      "t_s": 2.5,
+      "rate": 1450,
+      "capacity": 1000,
+      "queue": 225,
+      "congested": true
+    },
+    {
+      "t_s": 3,
+      "rate": 925,
+      "capacity": 1000,
+      "queue": 137.5
+    },
+    {
+      "t_s": 3.5,
+      "rate": 1175,
+      "capacity": 1000,
+      "queue": 175
+    },
+    {
+      "t_s": 4,
+      "rate": 737.5,
+      "capacity": 1000,
+      "queue": 131.25
+    },
+    {
+      "t_s": 4.5,
+      "rate": 987.5,
+      "capacity": 1000,
+      "queue": 75
+    },
+    {
+      "t_s": 5,
+      "rate": 1237.5,
+      "capacity": 1000,
+      "queue": 143.75
+    },
+    {
+      "t_s": 5.5,
+      "rate": 768.75,
+      "capacity": 1000,
+      "queue": 121.875
+    },
+    {
+      "t_s": 6,
+      "rate": 1018.75,
+      "capacity": 1000,
+      "queue": 81.25
+    },
+    {
+      "t_s": 6.5,
+      "rate": 1268.75,
+      "capacity": 1000,
+      "queue": 165.625
+    },
+    {
+      "t_s": 7,
+      "rate": 392.188,
+      "capacity": 1000,
+      "queue": 76.25
+    },
+    {
+      "t_s": 7.5,
+      "rate": 642.188,
+      "capacity": 1000,
+      "queue": 0
+    },
+    {
+      "t_s": 8,
+      "rate": 892.188,
+      "capacity": 1000,
+      "queue": 0
+    },
+    {
+      "t_s": 8.5,
+      "rate": 1142.188,
+      "capacity": 1000,
+      "queue": 27.656
+    },
+    {
+      "t_s": 9,
+      "rate": 1392.188,
+      "capacity": 1000,
+      "queue": 173.75
+    },
+    {
+      "t_s": 9.5,
+      "rate": 871.094,
+      "capacity": 1000,
+      "queue": 136.406
+    },
+    {
+      "t_s": 10,
+      "rate": 1121.094,
+      "capacity": 500,
+      "queue": 196.953
+    },
+    {
+      "t_s": 10.5,
+      "rate": 73.193,
+      "capacity": 500,
+      "queue": 173.853
+    },
+    {
+      "t_s": 11,
+      "rate": 323.193,
+      "capacity": 500,
+      "queue": 35.449
+    },
+    {
+      "t_s": 11.5,
+      "rate": 573.193,
+      "capacity": 500,
+      "queue": 22.046
+    },
+    {
+      "t_s": 12,
+      "rate": 823.193,
+      "capacity": 500,
+      "queue": 133.643
+    },
+    {
+      "t_s": 12.5,
+      "rate": 280.798,
+      "capacity": 500,
+      "queue": 160.601
+    },
+    {
+      "t_s": 13,
+      "rate": 530.798,
+      "capacity": 500,
+      "queue": 126
+    },
+    {
+      "t_s": 13.5,
+      "rate": 780.798,
+      "capacity": 500,
+      "queue": 216.399,
+      "congested": true
+    },
+    {
+      "t_s": 14,
+      "rate": 345.2,
+      "capacity": 500,
+      "queue": 113.519
+    },
+    {
+      "t_s": 14.5,
+      "rate": 595.2,
+      "capacity": 500,
+      "queue": 111.118
+    },
+    {
+      "t_s": 15,
+      "rate": 845.2,
+      "capacity": 500,
+      "queue": 233.718,
+      "congested": true
+    },
+    {
+      "t_s": 15.5,
+      "rate": 361.3,
+      "capacity": 500,
+      "queue": 140.498
+    },
+    {
+      "t_s": 16,
+      "rate": 611.3,
+      "capacity": 500,
+      "queue": 146.148
+    },
+    {
+      "t_s": 16.5,
+      "rate": 430.65,
+      "capacity": 500,
+      "queue": 190.668
+    },
+    {
+      "t_s": 17,
+      "rate": 315.325,
+      "capacity": 500,
+      "queue": 194.461
+    },
+    {
+      "t_s": 17.5,
+      "rate": 565.325,
+      "capacity": 500,
+      "queue": 177.123
+    },
+    {
+      "t_s": 18,
+      "rate": 432.662,
+      "capacity": 500,
+      "queue": 169.987
+    },
+    {
+      "t_s": 18.5,
+      "rate": 682.662,
+      "capacity": 500,
+      "queue": 211.318,
+      "congested": true
+    },
+    {
+      "t_s": 19,
+      "rate": 541.331,
+      "capacity": 500,
+      "queue": 181.984
+    },
+    {
+      "t_s": 19.5,
+      "rate": 420.666,
+      "capacity": 500,
+      "queue": 166.45
+    },
+    {
+      "t_s": 20,
+      "rate": 670.666,
+      "capacity": 1000,
+      "queue": 151.782
+    },
+    {
+      "t_s": 20.5,
+      "rate": 920.666,
+      "capacity": 1000,
+      "queue": 62.115
+    },
+    {
+      "t_s": 21,
+      "rate": 1170.666,
+      "capacity": 1000,
+      "queue": 97.448
+    },
+    {
+      "t_s": 21.5,
+      "rate": 685.333,
+      "capacity": 1000,
+      "queue": 184.248
+    },
+    {
+      "t_s": 22,
+      "rate": 935.333,
+      "capacity": 1000,
+      "queue": 101.914
+    },
+    {
+      "t_s": 22.5,
+      "rate": 1185.333,
+      "capacity": 1000,
+      "queue": 144.58
+    },
+    {
+      "t_s": 23,
+      "rate": 717.666,
+      "capacity": 1000,
+      "queue": 168.714
+    },
+    {
+      "t_s": 23.5,
+      "rate": 967.666,
+      "capacity": 1000,
+      "queue": 102.547
+    },
+    {
+      "t_s": 24,
+      "rate": 1217.666,
+      "capacity": 1000,
+      "queue": 161.38
+    },
+    {
+      "t_s": 24.5,
+      "rate": 758.833,
+      "capacity": 1000,
+      "queue": 132.563
+    },
+    {
+      "t_s": 25,
+      "rate": 1008.833,
+      "capacity": 1000,
+      "queue": 86.98
+    },
+    {
+      "t_s": 25.5,
+      "rate": 1258.833,
+      "capacity": 1000,
+      "queue": 166.396
+    },
+    {
+      "t_s": 26,
+      "rate": 389.708,
+      "capacity": 1000,
+      "queue": 74.046
+    },
+    {
+      "t_s": 26.5,
+      "rate": 639.708,
+      "capacity": 1000,
+      "queue": 0
+    },
+    {
+      "t_s": 27,
+      "rate": 889.708,
+      "capacity": 1000,
+      "queue": 0
+    },
+    {
+      "t_s": 27.5,
+      "rate": 1139.708,
+      "capacity": 1000,
+      "queue": 26.912
+    },
+    {
+      "t_s": 28,
+      "rate": 1389.708,
+      "capacity": 1000,
+      "queue": 171.767
+    },
+    {
+      "t_s": 28.5,
+      "rate": 869.854,
+      "capacity": 1000,
+      "queue": 133.679
+    },
+    {
+      "t_s": 29,
+      "rate": 1119.854,
+      "capacity": 1000,
+      "queue": 143.606
+    },
+    {
+      "t_s": 29.5,
+      "rate": 684.927,
+      "capacity": 1000,
+      "queue": 141.548
+    }
+  ],
+  "edge": [
+    {
+      "clients": "wait Retry-After + up to 1 s jitter, 6 tries",
+      "rejected_429": 53273,
+      "requests_per_message": 2.499,
+      "delivered": 28536,
+      "lost": 4195,
+      "reordered": 10427,
+      "p99_ms": 8659.498
+    },
+    {
+      "clients": "wait Retry-After, no jitter, 6 tries",
+      "rejected_429": 55123,
+      "requests_per_message": 2.491,
+      "delivered": 26401,
+      "lost": 6330,
+      "reordered": 5951,
+      "p99_ms": 5517.982
+    },
+    {
+      "clients": "wait Retry-After + jitter, 20 tries",
+      "rejected_429": 77105,
+      "requests_per_message": 3.356,
+      "delivered": 32731,
+      "lost": 0,
+      "reordered": 17495,
+      "p99_ms": 19050.78
+    },
+    {
+      "clients": "ignore Retry-After: retry every 50 ms, 40 tries",
+      "rejected_429": 389319,
+      "requests_per_message": 12.638,
+      "delivered": 24334,
+      "lost": 8397,
+      "reordered": 3181,
+      "p99_ms": 2317.05
+    }
+  ],
+  "edge_setup": "the load-test overload (3,000 msg/s for 5 s) through a token bucket of 1,000/s, burst 500; refused requests get 429 and Retry-After in whole seconds"
+}

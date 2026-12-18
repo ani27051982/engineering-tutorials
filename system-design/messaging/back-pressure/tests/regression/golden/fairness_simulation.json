@@ -1,0 +1,299 @@
+{
+  "results": [
+    {
+      "name": "shared FIFO, drop newest",
+      "strategy": "drop-newest",
+      "offered": 44139,
+      "delivered": 27567,
+      "lost": 16572,
+      "still_queued_at_end": 0,
+      "duplicates_written": 0,
+      "reordered": 0,
+      "drop_events": {
+        "dropped_newest": 16572
+      },
+      "crashes": 0,
+      "goodput_per_s": 880.35,
+      "p50_ms": 561.399,
+      "p95_ms": 2537.913,
+      "p99_ms": 2538.509,
+      "peak_memory_mb": 2.476,
+      "peak_waiting_at_source": 0,
+      "recovered_at_s": 25.1,
+      "sends": 44139,
+      "avg_limit": 20,
+      "min_limit": 20,
+      "max_limit": 20,
+      "tenants": [
+        {
+          "tenant": "a",
+          "offered": 32112,
+          "delivered": 17243,
+          "delivered_pct": 53.696,
+          "p50_ms": 2062.045,
+          "p99_ms": 2538.568
+        },
+        {
+          "tenant": "b",
+          "offered": 3937,
+          "delivered": 3390,
+          "delivered_pct": 86.106,
+          "p50_ms": 20.7,
+          "p99_ms": 2537.896
+        },
+        {
+          "tenant": "c",
+          "offered": 4055,
+          "delivered": 3439,
+          "delivered_pct": 84.809,
+          "p50_ms": 20.7,
+          "p99_ms": 2538.099
+        },
+        {
+          "tenant": "d",
+          "offered": 4035,
+          "delivered": 3495,
+          "delivered_pct": 86.617,
+          "p50_ms": 20.7,
+          "p99_ms": 2538
+        }
+      ]
+    },
+    {
+      "name": "shared FIFO, block",
+      "strategy": "block",
+      "offered": 44139,
+      "delivered": 44139,
+      "lost": 0,
+      "still_queued_at_end": 0,
+      "duplicates_written": 0,
+      "reordered": 0,
+      "drop_events": {},
+      "crashes": 0,
+      "goodput_per_s": 999.55,
+      "p50_ms": 10390.846,
+      "p95_ms": 18275.251,
+      "p99_ms": 18939.621,
+      "peak_memory_mb": 2.476,
+      "peak_waiting_at_source": 16572,
+      "recovered_at_s": 49,
+      "sends": 44139,
+      "avg_limit": 20,
+      "min_limit": 20,
+      "max_limit": 20,
+      "tenants": [
+        {
+          "tenant": "a",
+          "offered": 32112,
+          "delivered": 32112,
+          "delivered_pct": 100,
+          "p50_ms": 10022.951,
+          "p99_ms": 18923.985
+        },
+        {
+          "tenant": "b",
+          "offered": 3937,
+          "delivered": 3937,
+          "delivered_pct": 100,
+          "p50_ms": 11321.874,
+          "p99_ms": 18979.849
+        },
+        {
+          "tenant": "c",
+          "offered": 4055,
+          "delivered": 4055,
+          "delivered_pct": 100,
+          "p50_ms": 11258.835,
+          "p99_ms": 18951.974
+        },
+        {
+          "tenant": "d",
+          "offered": 4035,
+          "delivered": 4035,
+          "delivered_pct": 100,
+          "p50_ms": 11235.742,
+          "p99_ms": 18974.163
+        }
+      ]
+    },
+    {
+      "name": "fair queue (DRR), 500 per tenant",
+      "strategy": "fair-queue",
+      "offered": 44139,
+      "delivered": 26070,
+      "lost": 18069,
+      "still_queued_at_end": 0,
+      "duplicates_written": 0,
+      "reordered": 0,
+      "drop_events": {
+        "dropped_newest": 18069
+      },
+      "crashes": 0,
+      "goodput_per_s": 805.5,
+      "p50_ms": 20.804,
+      "p95_ms": 1265.965,
+      "p99_ms": 1280.638,
+      "peak_memory_mb": 1.021,
+      "peak_waiting_at_source": 0,
+      "recovered_at_s": 22.1,
+      "sends": 44139,
+      "avg_limit": 20,
+      "min_limit": 20,
+      "max_limit": 20,
+      "tenants": [
+        {
+          "tenant": "a",
+          "offered": 32112,
+          "delivered": 14043,
+          "delivered_pct": 43.731,
+          "p50_ms": 963.956,
+          "p99_ms": 1290.499
+        },
+        {
+          "tenant": "b",
+          "offered": 3937,
+          "delivered": 3937,
+          "delivered_pct": 100,
+          "p50_ms": 20.7,
+          "p99_ms": 544.098
+        },
+        {
+          "tenant": "c",
+          "offered": 4055,
+          "delivered": 4055,
+          "delivered_pct": 100,
+          "p50_ms": 20.7,
+          "p99_ms": 543.587
+        },
+        {
+          "tenant": "d",
+          "offered": 4035,
+          "delivered": 4035,
+          "delivered_pct": 100,
+          "p50_ms": 20.7,
+          "p99_ms": 542.799
+        }
+      ]
+    },
+    {
+      "name": "fair queue + 32 between stages",
+      "strategy": "fair-queue",
+      "offered": 44139,
+      "delivered": 25622,
+      "lost": 18517,
+      "still_queued_at_end": 0,
+      "duplicates_written": 0,
+      "reordered": 0,
+      "drop_events": {
+        "dropped_newest": 18517
+      },
+      "crashes": 0,
+      "goodput_per_s": 783.1,
+      "p50_ms": 20.7,
+      "p95_ms": 818.742,
+      "p99_ms": 837.102,
+      "peak_memory_mb": 0.583,
+      "peak_waiting_at_source": 0,
+      "recovered_at_s": 21.1,
+      "sends": 44139,
+      "avg_limit": 20,
+      "min_limit": 20,
+      "max_limit": 20,
+      "tenants": [
+        {
+          "tenant": "a",
+          "offered": 32112,
+          "delivered": 13595,
+          "delivered_pct": 42.336,
+          "p50_ms": 745.671,
+          "p99_ms": 838.536
+        },
+        {
+          "tenant": "b",
+          "offered": 3937,
+          "delivered": 3937,
+          "delivered_pct": 100,
+          "p50_ms": 20.7,
+          "p99_ms": 96.742
+        },
+        {
+          "tenant": "c",
+          "offered": 4055,
+          "delivered": 4055,
+          "delivered_pct": 100,
+          "p50_ms": 20.7,
+          "p99_ms": 96.841
+        },
+        {
+          "tenant": "d",
+          "offered": 4035,
+          "delivered": 4035,
+          "delivered_pct": 100,
+          "p50_ms": 20.7,
+          "p99_ms": 96.79
+        }
+      ]
+    },
+    {
+      "name": "edge limit 400/s per tenant",
+      "strategy": "edge-429",
+      "offered": 44139,
+      "delivered": 24740,
+      "lost": 19399,
+      "still_queued_at_end": 0,
+      "duplicates_written": 0,
+      "reordered": 6440,
+      "drop_events": {
+        "gave_up_after_429": 19399
+      },
+      "crashes": 0,
+      "goodput_per_s": 710.8,
+      "p50_ms": 20.7,
+      "p95_ms": 7047.969,
+      "p99_ms": 8291.06,
+      "peak_memory_mb": 0.189,
+      "peak_waiting_at_source": 0,
+      "recovered_at_s": 32.5,
+      "sends": 24740,
+      "rejected_429": 136426,
+      "avg_limit": 20,
+      "min_limit": 20,
+      "max_limit": 20,
+      "tenants": [
+        {
+          "tenant": "a",
+          "offered": 32112,
+          "delivered": 12713,
+          "delivered_pct": 39.59,
+          "p50_ms": 1273.339,
+          "p99_ms": 8537.737
+        },
+        {
+          "tenant": "b",
+          "offered": 3937,
+          "delivered": 3937,
+          "delivered_pct": 100,
+          "p50_ms": 20.7,
+          "p99_ms": 112.291
+        },
+        {
+          "tenant": "c",
+          "offered": 4055,
+          "delivered": 4055,
+          "delivered_pct": 100,
+          "p50_ms": 20.7,
+          "p99_ms": 95.102
+        },
+        {
+          "tenant": "d",
+          "offered": 4035,
+          "delivered": 4035,
+          "delivered_pct": 100,
+          "p50_ms": 20.7,
+          "p99_ms": 139.92
+        }
+      ]
+    }
+  ],
+  "workload": "tenant a: 200 msg/s, 2,600 msg/s from 10 s to 20 s; tenants b, c, d: 100 msg/s each; same sink (1,000 msg/s)"
+}

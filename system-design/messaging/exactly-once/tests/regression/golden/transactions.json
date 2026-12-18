@@ -1,0 +1,130 @@
+{
+  "coordinator_log": [
+    "processor: InitProducerId -> pid 1001 epoch 0",
+    "processor: PrepareCommit pid 1001 epoch 0 [entries-0, entries-1]",
+    "processor: CompleteCommit (2 markers)",
+    "processor: InitProducerId -> pid 1001 epoch 1 (fences epoch 0)",
+    "processor: PrepareAbort (previous instance's transaction)",
+    "processor: CompleteAbort (2 markers)",
+    "processor: PrepareCommit pid 1001 epoch 1 [entries-0, entries-1]",
+    "processor: recovery finishes the prepared transaction",
+    "processor: CompleteCommit (2 markers)"
+  ],
+  "entries_visible_to_read_committed": 5,
+  "full_log_with_markers": [
+    [
+      "0:p-3",
+      "1:COMMIT",
+      "2:p-5",
+      "3:ABORT",
+      "4:p-5",
+      "5:COMMIT"
+    ],
+    [
+      "0:p-1",
+      "1:p-2",
+      "2:COMMIT",
+      "3:p-4",
+      "4:ABORT",
+      "5:p-4",
+      "6:COMMIT"
+    ]
+  ],
+  "input": [
+    "p-1 acct-1 100",
+    "p-2 acct-2 200",
+    "p-3 acct-3 300",
+    "p-4 acct-4 400",
+    "p-5 acct-5 500"
+  ],
+  "txn_1_committed": {
+    "committed_input_offset": 3,
+    "markers_written": 2,
+    "read_committed": [
+      [
+        "0:p-3"
+      ],
+      [
+        "0:p-1",
+        "1:p-2"
+      ]
+    ]
+  },
+  "txn_1_open": {
+    "committed_input_offset": 0,
+    "high_watermark_and_lso": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "read_committed": [
+      [],
+      []
+    ],
+    "read_uncommitted": [
+      [
+        "0:p-3"
+      ],
+      [
+        "0:p-1",
+        "1:p-2"
+      ]
+    ]
+  },
+  "txn_2_processor_crashed": {
+    "aborted_ranges": [
+      1,
+      1
+    ],
+    "new_instance_restarts_input_at": 3,
+    "read_committed": [
+      [
+        "0:p-3"
+      ],
+      [
+        "0:p-1",
+        "1:p-2"
+      ]
+    ],
+    "read_uncommitted": [
+      [
+        "0:p-3",
+        "2:p-5"
+      ],
+      [
+        "0:p-1",
+        "1:p-2",
+        "3:p-4"
+      ]
+    ]
+  },
+  "txn_3_coordinator_crashed_after_prepare": {
+    "committed_input_offset": 5,
+    "read_committed_after_recovery": [
+      [
+        "0:p-3",
+        "4:p-5"
+      ],
+      [
+        "0:p-1",
+        "1:p-2",
+        "5:p-4"
+      ]
+    ],
+    "read_committed_before_recovery": [
+      [
+        "0:p-3"
+      ],
+      [
+        "0:p-1",
+        "1:p-2"
+      ]
+    ],
+    "transactions_finished_by_recovery": 1
+  }
+}

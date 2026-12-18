@@ -1,0 +1,192 @@
+{
+  "assignment_2": {
+    "c1": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "c2": [
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "range_assignment_3": {
+    "c1": [
+      0,
+      1,
+      2
+    ],
+    "c2": [
+      3,
+      4,
+      5
+    ],
+    "c3": [
+      6,
+      7
+    ]
+  },
+  "range_moved": 3,
+  "rows": [
+    {
+      "name": "per-partition buffers, 2 consumers",
+      "lag_per_partition_at_10s": [
+        0,
+        0,
+        0,
+        6000,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lag_per_partition_at_20s": [
+        0,
+        0,
+        0,
+        12000,
+        0,
+        0,
+        0,
+        0
+      ],
+      "hot_partition_lag_growth_per_s": 600,
+      "max_lag_other_partitions": 0,
+      "pauses": 55,
+      "peak_buffered_messages": 541
+    },
+    {
+      "name": "one shared buffer, 2 consumers",
+      "lag_per_partition_at_10s": [
+        62,
+        62,
+        62,
+        7830,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lag_per_partition_at_20s": [
+        28,
+        28,
+        28,
+        15874,
+        0,
+        0,
+        0,
+        0
+      ],
+      "hot_partition_lag_growth_per_s": 804.4,
+      "max_lag_other_partitions": 28,
+      "pauses": 109,
+      "peak_buffered_messages": 544
+    },
+    {
+      "name": "per-partition, 3rd consumer at 10 s, eager range rebalance",
+      "lag_per_partition_at_10s": [
+        0,
+        0,
+        0,
+        6000,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lag_per_partition_at_20s": [
+        0,
+        0,
+        0,
+        14150,
+        0,
+        0,
+        0,
+        0
+      ],
+      "hot_partition_lag_growth_per_s": 815,
+      "max_lag_other_partitions": 0,
+      "pauses": 60,
+      "partitions_moved_at_rebalance": 3,
+      "consumption_stopped_ms_at_rebalance": 2000,
+      "peak_buffered_messages": 1525
+    },
+    {
+      "name": "per-partition, 3rd consumer at 10 s, cooperative sticky",
+      "lag_per_partition_at_10s": [
+        0,
+        0,
+        0,
+        6000,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lag_per_partition_at_20s": [
+        0,
+        0,
+        0,
+        13000,
+        0,
+        0,
+        0,
+        0
+      ],
+      "hot_partition_lag_growth_per_s": 700,
+      "max_lag_other_partitions": 0,
+      "pauses": 57,
+      "partitions_moved_at_rebalance": 2,
+      "consumption_stopped_ms_at_rebalance": 1000,
+      "peak_buffered_messages": 798
+    },
+    {
+      "name": "per-partition, no hot partition (even keys)",
+      "lag_per_partition_at_10s": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "lag_per_partition_at_20s": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "hot_partition_lag_growth_per_s": 0,
+      "max_lag_other_partitions": 0,
+      "pauses": 0,
+      "peak_buffered_messages": 20
+    }
+  ],
+  "setup": "8 partitions, 4,000 msg/s; partition 3 gets 40% (1,600 msg/s); consumers do 2,500 msg/s each, 1,000 msg/s per partition at most; buffers pause a partition at 500 and resume at 250; 20 s",
+  "sticky_assignment_3": {
+    "c1": [
+      0,
+      1,
+      2
+    ],
+    "c2": [
+      4,
+      5,
+      6
+    ],
+    "c3": [
+      3,
+      7
+    ]
+  },
+  "sticky_moved": 2
+}

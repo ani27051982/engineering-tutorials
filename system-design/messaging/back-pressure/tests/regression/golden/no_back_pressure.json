@@ -1,0 +1,470 @@
+{
+  "expected_growth_per_s": 500,
+  "expected_oom_after_s": 32.768,
+  "littles_law": [
+    {
+      "at_s": 5,
+      "queue_depth": 2613,
+      "throughput_per_s": 1000,
+      "predicted_wait_ms": 2613,
+      "measured_wait_ms": 2843.835,
+      "memory_mb": 2.553
+    },
+    {
+      "at_s": 10,
+      "queue_depth": 5140,
+      "throughput_per_s": 1000,
+      "predicted_wait_ms": 5140,
+      "measured_wait_ms": 5377.865,
+      "memory_mb": 5.021
+    },
+    {
+      "at_s": 15,
+      "queue_depth": 7726,
+      "throughput_per_s": 1000,
+      "predicted_wait_ms": 7726,
+      "measured_wait_ms": 7990.03,
+      "memory_mb": 7.546
+    },
+    {
+      "at_s": 20,
+      "queue_depth": 10270,
+      "throughput_per_s": 1000,
+      "predicted_wait_ms": 10270,
+      "measured_wait_ms": 10476.439,
+      "memory_mb": 10.032
+    },
+    {
+      "at_s": 25,
+      "queue_depth": 12820,
+      "throughput_per_s": 1000,
+      "predicted_wait_ms": 12820,
+      "measured_wait_ms": -1,
+      "memory_mb": 12.52
+    },
+    {
+      "at_s": 30,
+      "queue_depth": 15175,
+      "throughput_per_s": 1000,
+      "predicted_wait_ms": 15175,
+      "measured_wait_ms": -1,
+      "memory_mb": 14.822
+    }
+  ],
+  "unbounded": {
+    "crashes": 1,
+    "delivered": 54963,
+    "drop_events": {
+      "lost_in_crash": 16385,
+      "refused_while_down": 7523
+    },
+    "duplicates_written": 0,
+    "first_crash_at_s": 32.318,
+    "goodput_10_30_s_per_s": 1000,
+    "lost": 23908,
+    "offered": 90195,
+    "p50_ms": 4613.404,
+    "p99_ms": 10712.081,
+    "sends": 82672,
+    "sends_per_message": 0.917
+  },
+  "unbounded_timeline": [
+    {
+      "t_s": 2,
+      "queue_depth": 1031,
+      "memory_mb": 1.009,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 4,
+      "queue_depth": 2093,
+      "memory_mb": 2.044,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 6,
+      "queue_depth": 3087,
+      "memory_mb": 3.017,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 8,
+      "queue_depth": 4133,
+      "memory_mb": 4.038,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 10,
+      "queue_depth": 5140,
+      "memory_mb": 5.021,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 12,
+      "queue_depth": 6192,
+      "memory_mb": 6.048,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 14,
+      "queue_depth": 7201,
+      "memory_mb": 7.034,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 16,
+      "queue_depth": 8252,
+      "memory_mb": 8.06,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 18,
+      "queue_depth": 9259,
+      "memory_mb": 9.042,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 20,
+      "queue_depth": 10270,
+      "memory_mb": 10.032,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 22,
+      "queue_depth": 11251,
+      "memory_mb": 10.988,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 24,
+      "queue_depth": 12285,
+      "memory_mb": 11.997,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 26,
+      "queue_depth": 13311,
+      "memory_mb": 12.999,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 28,
+      "queue_depth": 14282,
+      "memory_mb": 13.949,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 30,
+      "queue_depth": 15175,
+      "memory_mb": 14.822,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 32,
+      "queue_depth": 16229,
+      "memory_mb": 15.85,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 34,
+      "queue_depth": 0,
+      "memory_mb": 0,
+      "delivered_per_s": 0,
+      "down": true
+    },
+    {
+      "t_s": 36,
+      "queue_depth": 0,
+      "memory_mb": 0,
+      "delivered_per_s": 0,
+      "down": true
+    },
+    {
+      "t_s": 38,
+      "queue_depth": 315,
+      "memory_mb": 0.308,
+      "delivered_per_s": 663
+    },
+    {
+      "t_s": 40,
+      "queue_depth": 1267,
+      "memory_mb": 1.239,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 42,
+      "queue_depth": 2304,
+      "memory_mb": 2.251,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 44,
+      "queue_depth": 3286,
+      "memory_mb": 3.211,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 46,
+      "queue_depth": 4263,
+      "memory_mb": 4.163,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 48,
+      "queue_depth": 5262,
+      "memory_mb": 5.141,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 50,
+      "queue_depth": 6250,
+      "memory_mb": 6.104,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 52,
+      "queue_depth": 7221,
+      "memory_mb": 7.053,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 54,
+      "queue_depth": 8188,
+      "memory_mb": 7.997,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 56,
+      "queue_depth": 9207,
+      "memory_mb": 8.991,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 58,
+      "queue_depth": 10280,
+      "memory_mb": 10.039,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 60,
+      "queue_depth": 11323,
+      "memory_mb": 11.059,
+      "delivered_per_s": 1000
+    }
+  ],
+  "with_client_retries": {
+    "crashes": 6,
+    "delivered": 28552,
+    "drop_events": {
+      "client_timeout_resend": 204371,
+      "lost_in_crash": 98310,
+      "refused_while_down": 164634
+    },
+    "duplicates_written": 1348,
+    "first_crash_at_s": 11.497,
+    "goodput_10_30_s_per_s": 398,
+    "lost": 59921,
+    "offered": 90195,
+    "p50_ms": 2884.874,
+    "p99_ms": 8846.295,
+    "sends": 129932,
+    "sends_per_message": 1.441
+  },
+  "with_retries_timeline": [
+    {
+      "t_s": 2,
+      "queue_depth": 1031,
+      "memory_mb": 1.009,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 4,
+      "queue_depth": 2093,
+      "memory_mb": 2.044,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 6,
+      "queue_depth": 3420,
+      "memory_mb": 3.342,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 8,
+      "queue_depth": 7461,
+      "memory_mb": 7.289,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 10,
+      "queue_depth": 11513,
+      "memory_mb": 11.246,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 12,
+      "queue_depth": 0,
+      "memory_mb": 0,
+      "delivered_per_s": 500,
+      "down": true
+    },
+    {
+      "t_s": 14,
+      "queue_depth": 0,
+      "memory_mb": 0,
+      "delivered_per_s": 0,
+      "down": true
+    },
+    {
+      "t_s": 16,
+      "queue_depth": 0,
+      "memory_mb": 0,
+      "delivered_per_s": 0,
+      "down": true
+    },
+    {
+      "t_s": 18,
+      "queue_depth": 7712,
+      "memory_mb": 7.534,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 20,
+      "queue_depth": 15988,
+      "memory_mb": 15.616,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 22,
+      "queue_depth": 0,
+      "memory_mb": 0,
+      "delivered_per_s": 0,
+      "down": true
+    },
+    {
+      "t_s": 24,
+      "queue_depth": 0,
+      "memory_mb": 0,
+      "delivered_per_s": 0,
+      "down": true
+    },
+    {
+      "t_s": 26,
+      "queue_depth": 4660,
+      "memory_mb": 4.554,
+      "delivered_per_s": 900
+    },
+    {
+      "t_s": 28,
+      "queue_depth": 12868,
+      "memory_mb": 12.569,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 30,
+      "queue_depth": 0,
+      "memory_mb": 0,
+      "delivered_per_s": 0,
+      "down": true
+    },
+    {
+      "t_s": 32,
+      "queue_depth": 0,
+      "memory_mb": 0,
+      "delivered_per_s": 0,
+      "down": true
+    },
+    {
+      "t_s": 34,
+      "queue_depth": 1379,
+      "memory_mb": 1.35,
+      "delivered_per_s": 260
+    },
+    {
+      "t_s": 36,
+      "queue_depth": 10065,
+      "memory_mb": 9.832,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 38,
+      "queue_depth": 0,
+      "memory_mb": 0,
+      "delivered_per_s": 380,
+      "down": true
+    },
+    {
+      "t_s": 40,
+      "queue_depth": 0,
+      "memory_mb": 0,
+      "delivered_per_s": 0,
+      "down": true
+    },
+    {
+      "t_s": 42,
+      "queue_depth": 0,
+      "memory_mb": 0,
+      "delivered_per_s": 0,
+      "down": true
+    },
+    {
+      "t_s": 44,
+      "queue_depth": 8138,
+      "memory_mb": 7.95,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 46,
+      "queue_depth": 16324,
+      "memory_mb": 15.944,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 48,
+      "queue_depth": 0,
+      "memory_mb": 0,
+      "delivered_per_s": 0,
+      "down": true
+    },
+    {
+      "t_s": 50,
+      "queue_depth": 0,
+      "memory_mb": 0,
+      "delivered_per_s": 0,
+      "down": true
+    },
+    {
+      "t_s": 52,
+      "queue_depth": 4935,
+      "memory_mb": 4.822,
+      "delivered_per_s": 980
+    },
+    {
+      "t_s": 54,
+      "queue_depth": 13057,
+      "memory_mb": 12.754,
+      "delivered_per_s": 1000
+    },
+    {
+      "t_s": 56,
+      "queue_depth": 0,
+      "memory_mb": 0,
+      "delivered_per_s": 0,
+      "down": true
+    },
+    {
+      "t_s": 58,
+      "queue_depth": 0,
+      "memory_mb": 0,
+      "delivered_per_s": 0,
+      "down": true
+    },
+    {
+      "t_s": 60,
+      "queue_depth": 1719,
+      "memory_mb": 1.682,
+      "delivered_per_s": 320
+    }
+  ],
+  "workload": "1,500 msg/s for 60 s into a sink that writes 1,000 msg/s; every queue unbounded; 1 KiB per message; the process dies past 16 MiB of buffers and restarts empty after 5 s"
+}

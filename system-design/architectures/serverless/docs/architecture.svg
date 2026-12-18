@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1050" viewBox="0 0 1800 1050" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Serverless: a local function-as-a-service runtime behind an HTTP front door">
+<title>Serverless: a local function-as-a-service runtime behind an HTTP front door</title>
+<rect x="0" y="0" width="1800" height="1050" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Serverless: a local function-as-a-service runtime behind an HTTP front door</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">architectures/serverless/ (Node.js 22, standard library). First request 317.09 ms (init 280.33 + handler 36.76); warm 41.74 ms (cold_start.json).</text>
+<rect x="20" y="130" width="280" height="590" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Callers</text>
+<rect x="40" y="180" width="240" height="150" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="160" y="228.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Shop app</text>
+<text x="160" y="251.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /api/products/{id}</text>
+<text x="160" y="273.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /api/orders</text>
+<text x="160" y="295.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /api/checkout</text>
+<rect x="40" y="360" width="240" height="140" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="160" y="403.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Producers</text>
+<text x="160" y="426.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /functions/{f}/</text>
+<text x="160" y="448.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">invocations with</text>
+<text x="160" y="470.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">X-Invocation-Type: Event</text>
+<rect x="40" y="530" width="240" height="160" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="160" y="572.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">On call</text>
+<text x="160" y="595.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /metrics, /health</text>
+<text x="160" y="617.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /logs/{requestId}</text>
+<text x="160" y="639.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">PUT .../concurrency</text>
+<text x="160" y="661.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">PUT .../fault</text>
+<rect x="320" y="130" width="300" height="590" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="338" y="158" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">HTTP front door</text>
+<rect x="340" y="180" width="260" height="220" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="470" y="230.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">API gateway</text>
+<text x="470" y="253.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">route to a function</text>
+<text x="470" y="275.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">sync: wait for it</text>
+<text x="470" y="297.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">ok -&gt; its statusCode</text>
+<text x="470" y="319.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">throttled -&gt; 429,</text>
+<text x="470" y="341.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">Retry-After: 1</text>
+<text x="470" y="363.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">timeout -&gt; 504, error -&gt; 502</text>
+<rect x="340" y="430" width="260" height="150" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="470" y="467" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Every answer</text>
+<text x="470" y="490" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Request-Id</text>
+<text x="470" y="512" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Cold-Start</text>
+<text x="470" y="534" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Init-Duration-Ms</text>
+<text x="470" y="556" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Billed-Duration-Ms</text>
+<rect x="340" y="610" width="260" height="90" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="470" y="650" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Async invoke</text>
+<text x="470" y="673" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">202 at once, runs later</text>
+<polyline points="280,250 330,250" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="340,250 325.4,256.5 325.4,243.5" fill="#646e7d"/>
+<rect x="640" y="130" width="540" height="590" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="658" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Scheduler (the platform)</text>
+<rect x="660" y="180" width="500" height="150" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="910" y="217" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1. Is there a concurrency unit?</text>
+<text x="910" y="240" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">account limit 1,000 (min 100 unreserved)</text>
+<text x="910" y="262" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">reserved: a cap and a guarantee</text>
+<text x="910" y="284" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">provisioned: ready instances, always counted</text>
+<text x="910" y="306" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">no unit -&gt; throttle (function, account, burst)</text>
+<rect x="660" y="350" width="240" height="150" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="780" y="397.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2a. Warm start</text>
+<text x="780" y="420.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">reuse an idle instance</text>
+<text x="780" y="442.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">(most recent first);</text>
+<text x="780" y="464.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">module state kept</text>
+<rect x="920" y="350" width="240" height="150" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1040" y="397.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2b. Cold start</text>
+<text x="1040" y="420.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">new instance: init phase</text>
+<text x="1040" y="442.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">(runtime, imports, db)</text>
+<text x="1040" y="464.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">then the handler</text>
+<rect x="660" y="520" width="240" height="180" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="780" y="571.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3. Limits</text>
+<text x="780" y="594.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">timeout kills the instance</text>
+<text x="780" y="616.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">memory over the limit:</text>
+<text x="780" y="638.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">OOM, instance dies</text>
+<text x="780" y="660.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">CPU grows with memory</text>
+<rect x="920" y="520" width="240" height="180" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1040" y="571.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4. Idle reaper</text>
+<text x="1040" y="594.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">no call for 5 min:</text>
+<text x="1040" y="616.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">scale to zero</text>
+<text x="1040" y="638.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">billed: init + handler,</text>
+<text x="1040" y="660.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">whole ms x GB</text>
+<polyline points="600,250 650,250" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="660,250 645.4,256.5 645.4,243.5" fill="#646e7d"/>
+<rect x="601.1" y="217.5" width="57.8" height="21" rx="6" fill="#ffffff"/>
+<text x="630" y="232.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">invoke</text>
+<rect x="1200" y="130" width="580" height="590" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1218" y="158" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Functions (one request per instance)</text>
+<rect x="1220" y="180" width="120.2" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1280.1" y="200" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">get-product</text>
+<text x="1500" y="199" font-size="13" fill="#4b5563" xml:space="preserve">512 MB, reads the database</text>
+<rect x="1220" y="224" width="126.1" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1283.1" y="244" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">create-order</text>
+<text x="1500" y="243" font-size="13" fill="#4b5563" xml:space="preserve">512 MB, sends to the payments queue</text>
+<rect x="1220" y="268" width="78" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1259" y="288" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">charge</text>
+<text x="1500" y="287" font-size="13" fill="#4b5563" xml:space="preserve">256 MB, batches of 10, idempotent</text>
+<rect x="1220" y="312" width="246.3" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1343.2" y="332" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">validate / reserve / release</text>
+<text x="1500" y="331" font-size="13" fill="#4b5563" xml:space="preserve">the workflow's steps</text>
+<rect x="1220" y="356" width="69.6" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1254.8" y="376" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">notify</text>
+<text x="1500" y="375" font-size="13" fill="#4b5563" xml:space="preserve">256 MB, async</text>
+<rect x="1220" y="400" width="73.2" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1256.6" y="420" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">report</text>
+<text x="1500" y="419" font-size="13" fill="#4b5563" xml:space="preserve">1,024 MB, async, 15 s timeout</text>
+<rect x="1220" y="455" width="270" height="245" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1355" y="539" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Async invoker</text>
+<text x="1355" y="562" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">retries 2 (1 min, 2 min)</text>
+<text x="1355" y="584" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">throttles wait, not counted</text>
+<text x="1355" y="606" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">max event age 6 h</text>
+<text x="1355" y="628" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">then the DLQ, with reason</text>
+<rect x="1510" y="455" width="250" height="245" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1635" y="528" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Payments queue</text>
+<text x="1635" y="551" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">4 partitions, poller</text>
+<text x="1635" y="573" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">batch 10, concurrency 10</text>
+<text x="1635" y="595" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">visibility 30 s</text>
+<text x="1635" y="617" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">partial batch failures</text>
+<text x="1635" y="639" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">5 receives -&gt; DLQ</text>
+<polyline points="1160,425 1200,425" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1210,425 1195.4,431.5 1195.4,418.5" fill="#646e7d"/>
+<rect x="20" y="740" width="1760" height="235" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="768" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">State, workflow and what it costs</text>
+<rect x="40" y="782" width="340" height="173" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="210" y="830" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Database behind a proxy</text>
+<text x="210" y="853" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">100 connections allowed;</text>
+<text x="210" y="875" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">the proxy holds 20 and lends</text>
+<text x="210" y="897" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">one per invocation; a pool per</text>
+<text x="210" y="919" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">instance would need 10 each</text>
+<rect x="400" y="782" width="360" height="173" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="580" y="819" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Charging once</text>
+<text x="580" y="842" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">a delivery claims the order</text>
+<text x="580" y="864" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">(conditional write, lease),</text>
+<text x="580" y="886" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">the card call carries an</text>
+<text x="580" y="908" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">idempotency key, the result</text>
+<text x="580" y="930" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">is stored for 24 h</text>
+<rect x="780" y="782" width="420" height="173" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="990" y="819" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Checkout workflow</text>
+<text x="990" y="842" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">Validate -&gt; Reserve (map, at most</text>
+<text x="990" y="864" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">10 at once) -&gt; Charge -&gt; Notify;</text>
+<text x="990" y="886" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">a failure releases what was</text>
+<text x="990" y="908" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">reserved; retries per state;</text>
+<text x="990" y="930" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">billed per state transition</text>
+<rect x="1220" y="782" width="540" height="173" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1490" y="830" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Noisy neighbour (concurrency.json)</text>
+<text x="1490" y="853" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">a batch job holds all 100 units:</text>
+<text x="1490" y="875" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">20 of 20 API calls get 429</text>
+<text x="1490" y="897" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">API reserved 30: 20 of 20 ok,</text>
+<text x="1490" y="919" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">the batch job keeps 70</text>
+<rect x="20" y="986" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1016" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="999" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="182.5" y="1016" font-size="18" fill="#4b5563" xml:space="preserve">front door, cold start</text>
+<rect x="398.3" y="999" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="440.3" y="1016" font-size="18" fill="#4b5563" xml:space="preserve">scheduler</text>
+<rect x="558.4" y="999" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="600.4" y="1016" font-size="18" fill="#4b5563" xml:space="preserve">warm, state that keeps it right</text>
+<rect x="904.3" y="999" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="946.3" y="1016" font-size="18" fill="#4b5563" xml:space="preserve">functions</text>
+<rect x="1059.2" y="999" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1101.2" y="1016" font-size="18" fill="#4b5563" xml:space="preserve">async and queues</text>
+<rect x="1294.7" y="999" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1336.7" y="1016" font-size="18" fill="#4b5563" xml:space="preserve">limits, failure</text>
+<polyline points="1483.9,1010 1519.9,1010" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1529.9,1010 1515.3,1016.5 1515.3,1003.5" fill="#646e7d"/>
+<text x="1541.9" y="1016" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+</svg>

@@ -1,0 +1,120 @@
+{
+  "patterns": [
+    "orders.*.created",
+    "orders.#",
+    "#.failed",
+    "*.eu.#",
+    "orders.eu.*.paid",
+    "#"
+  ],
+  "random_check": {
+    "bindings": 300,
+    "keys": 3000,
+    "mismatches": 0
+  },
+  "samples": [
+    {
+      "matches": [
+        "orders.*.created",
+        "orders.#",
+        "*.eu.#",
+        "#"
+      ],
+      "regex_evaluations": 6,
+      "routing_key": "orders.eu.created",
+      "trie_visits": 17
+    },
+    {
+      "matches": [
+        "orders.#",
+        "#"
+      ],
+      "regex_evaluations": 6,
+      "routing_key": "orders",
+      "trie_visits": 6
+    },
+    {
+      "matches": [
+        "orders.#",
+        "*.eu.#",
+        "orders.eu.*.paid",
+        "#"
+      ],
+      "regex_evaluations": 6,
+      "routing_key": "orders.eu.e1.paid",
+      "trie_visits": 20
+    },
+    {
+      "matches": [
+        "#.failed",
+        "*.eu.#",
+        "#"
+      ],
+      "regex_evaluations": 6,
+      "routing_key": "payments.eu.failed",
+      "trie_visits": 10
+    },
+    {
+      "matches": [
+        "orders.#",
+        "#.failed",
+        "*.eu.#",
+        "#"
+      ],
+      "regex_evaluations": 6,
+      "routing_key": "orders.eu.e1.failed",
+      "trie_visits": 20
+    },
+    {
+      "matches": [
+        "#"
+      ],
+      "regex_evaluations": 6,
+      "routing_key": "users",
+      "trie_visits": 4
+    },
+    {
+      "matches": [
+        "#"
+      ],
+      "regex_evaluations": 6,
+      "routing_key": "",
+      "trie_visits": 4
+    }
+  ],
+  "scaling": [
+    {
+      "bindings": 100,
+      "mean_queues_matched": 0.79,
+      "messages": 200,
+      "mismatches": 0,
+      "regex_evaluations_per_message": 100,
+      "trie_nodes": 233,
+      "trie_visits_per_message_max": 16,
+      "trie_visits_per_message_mean": 10.15,
+      "work_ratio": 9.8
+    },
+    {
+      "bindings": 1000,
+      "mean_queues_matched": 3.05,
+      "messages": 200,
+      "mismatches": 0,
+      "regex_evaluations_per_message": 1000,
+      "trie_nodes": 1786,
+      "trie_visits_per_message_max": 18,
+      "trie_visits_per_message_mean": 13.15,
+      "work_ratio": 76.0
+    },
+    {
+      "bindings": 9989,
+      "mean_queues_matched": 30.73,
+      "messages": 200,
+      "mismatches": 0,
+      "regex_evaluations_per_message": 9989,
+      "trie_nodes": 16098,
+      "trie_visits_per_message_max": 18,
+      "trie_visits_per_message_mean": 15.21,
+      "work_ratio": 656.5
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1320" viewBox="0 0 1800 1320" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Back-pressure at scale: strategies, limits, tenants, partitions">
+<title>Back-pressure at scale: strategies, limits, tenants, partitions</title>
+<rect x="0" y="0" width="1800" height="1320" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Back-pressure at scale: strategies, limits, tenants, partitions</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Virtual-clock simulations that drive the real queues, credits, limiters and fair queue; numbers read from messaging/back-pressure/tests/regression/golden/.</text>
+<rect x="20" y="140" width="1760" height="500" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Same 3x overload burst, every strategy (load_test_simulation.json)</text>
+<text x="40" y="191" font-size="16" fill="#4b5563" xml:space="preserve">500 msg/s, 3,000 msg/s from 10 s to 15 s, sink 1,000 msg/s, 16 MiB of memory. Latency counts the wait at the source; lost counts drops, evictions and crashes.</text>
+<text x="40" y="237" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">strategy</text>
+<text x="470" y="237" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 latency</text>
+<text x="850" y="237" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">peak memory</text>
+<text x="1180" y="237" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">lost</text>
+<text x="1480" y="237" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">backlog cleared</text>
+<text x="40" y="270" font-size="15" fill="#1f2937" xml:space="preserve">unbounded queues</text>
+<rect x="470" y="254" width="229.8" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="707.8" y="268.5" font-size="14" fill="#4b5563" xml:space="preserve">9946 ms</text>
+<rect x="850" y="254" width="92.2" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="950.2" y="268.5" font-size="14" fill="#4b5563" xml:space="preserve">9.8 MB</text>
+<rect x="1180" y="254" width="3" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1191" y="268.5" font-size="14" fill="#4b5563" xml:space="preserve">0</text>
+<text x="1480" y="270" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">35.2 s</text>
+<text x="40" y="304" font-size="15" fill="#1f2937" xml:space="preserve">unbounded + client retries (2 s timeout)</text>
+<rect x="470" y="288" width="228.8" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="706.8" y="302.5" font-size="14" fill="#4b5563" xml:space="preserve">9905 ms</text>
+<rect x="850" y="288" width="150" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1008" y="302.5" font-size="14" fill="#4b5563" xml:space="preserve">16.0 MB, OOM x2</text>
+<rect x="1180" y="288" width="160" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1348" y="302.5" font-size="14" fill="#4b5563" xml:space="preserve">10,983</text>
+<text x="1480" y="304" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">44.9 s</text>
+<text x="40" y="338" font-size="15" fill="#1f2937" xml:space="preserve">bounded, block (pull)</text>
+<rect x="470" y="322" width="229.8" height="20" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="707.8" y="336.5" font-size="14" fill="#4b5563" xml:space="preserve">9946 ms</text>
+<rect x="850" y="322" width="23.2" height="20" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="881.2" y="336.5" font-size="14" fill="#4b5563" xml:space="preserve">2.5 MB</text>
+<rect x="1180" y="322" width="3" height="20" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1191" y="336.5" font-size="14" fill="#4b5563" xml:space="preserve">0</text>
+<text x="1480" y="338" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">35.2 s</text>
+<text x="40" y="372" font-size="15" fill="#1f2937" xml:space="preserve">bounded, drop newest</text>
+<rect x="470" y="356" width="58.6" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="536.6" y="370.5" font-size="14" fill="#4b5563" xml:space="preserve">2538 ms</text>
+<rect x="850" y="356" width="23.2" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="881.2" y="370.5" font-size="14" fill="#4b5563" xml:space="preserve">2.5 MB</text>
+<rect x="1180" y="356" width="109.8" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1297.8" y="370.5" font-size="14" fill="#4b5563" xml:space="preserve">7,538</text>
+<text x="1480" y="372" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">20.0 s</text>
+<text x="40" y="406" font-size="15" fill="#1f2937" xml:space="preserve">bounded, drop oldest</text>
+<rect x="470" y="390" width="56.2" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="534.2" y="404.5" font-size="14" fill="#4b5563" xml:space="preserve">2434 ms</text>
+<rect x="850" y="390" width="23.2" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="881.2" y="404.5" font-size="14" fill="#4b5563" xml:space="preserve">2.5 MB</text>
+<rect x="1180" y="390" width="109.8" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1297.8" y="404.5" font-size="14" fill="#4b5563" xml:space="preserve">7,538</text>
+<text x="1480" y="406" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">20.0 s</text>
+<text x="40" y="440" font-size="15" fill="#1f2937" xml:space="preserve">bounded, sample 1 in 4 past 50%</text>
+<rect x="470" y="424" width="35.5" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="513.5" y="438.5" font-size="14" fill="#4b5563" xml:space="preserve">1539 ms</text>
+<rect x="850" y="424" width="14.1" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="872.1" y="438.5" font-size="14" fill="#4b5563" xml:space="preserve">1.5 MB</text>
+<rect x="1180" y="424" width="124.4" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1312.4" y="438.5" font-size="14" fill="#4b5563" xml:space="preserve">8,536</text>
+<text x="1480" y="440" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">18.0 s</text>
+<text x="40" y="474" font-size="15" fill="#1f2937" xml:space="preserve">credits, request(n), 20 ms RTT</text>
+<rect x="470" y="458" width="230" height="20" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="708" y="472.5" font-size="14" fill="#4b5563" xml:space="preserve">9956 ms</text>
+<rect x="850" y="458" width="23" height="20" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="881" y="472.5" font-size="14" fill="#4b5563" xml:space="preserve">2.5 MB</text>
+<rect x="1180" y="458" width="3" height="20" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1191" y="472.5" font-size="14" fill="#4b5563" xml:space="preserve">0</text>
+<text x="1480" y="474" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">35.2 s</text>
+<text x="40" y="508" font-size="15" fill="#1f2937" xml:space="preserve">AIMD producer rate</text>
+<rect x="470" y="492" width="229.8" height="20" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="707.8" y="506.5" font-size="14" fill="#4b5563" xml:space="preserve">9946 ms</text>
+<rect x="850" y="492" width="10" height="20" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="868" y="506.5" font-size="14" fill="#4b5563" xml:space="preserve">1.1 MB</text>
+<rect x="1180" y="492" width="3" height="20" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1191" y="506.5" font-size="14" fill="#4b5563" xml:space="preserve">0</text>
+<text x="1480" y="508" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">35.2 s</text>
+<text x="40" y="542" font-size="15" fill="#1f2937" xml:space="preserve">edge limit 1,000/s, 429 + Retry-After</text>
+<rect x="470" y="526" width="200" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="678" y="540.5" font-size="14" fill="#4b5563" xml:space="preserve">8659 ms</text>
+<rect x="850" y="526" width="4.8" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="862.8" y="540.5" font-size="14" fill="#4b5563" xml:space="preserve">0.5 MB</text>
+<rect x="1180" y="526" width="61.1" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1249.1" y="540.5" font-size="14" fill="#4b5563" xml:space="preserve">4,195</text>
+<text x="1480" y="542" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">26.8 s</text>
+<text x="40" y="576" font-size="15" fill="#1f2937" xml:space="preserve">spill to disk, cap 5,000</text>
+<rect x="470" y="560" width="174.1" height="20" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="652.1" y="574.5" font-size="14" fill="#4b5563" xml:space="preserve">7537 ms</text>
+<rect x="850" y="560" width="23.2" height="20" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="881.2" y="574.5" font-size="14" fill="#4b5563" xml:space="preserve">2.5 MB</text>
+<rect x="1180" y="560" width="37" height="20" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1225" y="574.5" font-size="14" fill="#4b5563" xml:space="preserve">2,538</text>
+<text x="1480" y="576" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">30.1 s</text>
+<rect x="20" y="660" width="870" height="570" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="688" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">2. Writer concurrency limit (concurrency_simulation.json)</text>
+<text x="40" y="711" font-size="16" fill="#4b5563" xml:space="preserve">Block entry; the sink drops to 10 slots from 25 s to 35 s. Limit over time:</text>
+<rect x="90" y="750" width="600" height="200" rx="4" fill="none" stroke="#cbd0d8" stroke-width="1.5"/>
+<rect x="340" y="750" width="100" height="200" rx="0" fill="#fef2f2"/>
+<polyline points="100,910 110,910 120,910 130,910 140,910 150,910 160,910 170,910 180,910 190,910 200,910 210,910 220,910 230,910 240,910 250,910 260,910 270,910 280,910 290,910 300,910 310,910 320,910 330,910 340,910 350,910 360,910 370,910 380,910 390,910 400,910 410,910 420,910 430,910 440,910 450,910 460,910 470,910 480,910 490,910 500,910 510,910 520,910 530,910 540,910 550,910 560,910 570,910 580,910 590,910 600,910 610,910 620,910 630,910 640,910 650,910 660,910 670,910 680,910 690,910" fill="none" stroke="#6b7280" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="100,862 110,862 120,850 130,850 140,850 150,850 160,850 170,850 180,850 190,850 200,882 210,904 220,904 230,904 240,904 250,904 260,904 270,904 280,904 290,904 300,904 310,904 320,904 330,904 340,904 350,922 360,922 370,922 380,922 390,922 400,922 410,922 420,922 430,922 440,922 450,904 460,904 470,904 480,904 490,904 500,904 510,904 520,904 530,904 540,904 550,904 560,904 570,904 580,904 590,904 600,904 610,904 620,904 630,904 640,904 650,904 660,904 670,904 680,904 690,904" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="100,894 110,880 120,876 130,874 140,870 150,868 160,868 170,868 180,868 190,864 200,886 210,874 220,868 230,862 240,858 250,852 260,848 270,844 280,840 290,836 300,834 310,830 320,826 330,824 340,820 350,844 360,874 370,894 380,884 390,876 400,872 410,874 420,876 430,874 440,872 450,848 460,828 470,808 480,792 490,800 500,794 510,792 520,792 530,788 540,786 550,786 560,782 570,780 580,780 590,776 600,776 610,774 620,772 630,770 640,768 650,768 660,764 670,764 680,762 690,760" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82" y="755" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">100</text>
+<text x="82" y="953" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="90" y="969" font-size="13" fill="#4b5563" xml:space="preserve">0 s</text>
+<text x="690" y="969" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">60 s</text>
+<text x="344" y="769" font-size="13" fill="#dc2626" xml:space="preserve">sink slow</text>
+<polyline points="710,769 740,769" fill="none" stroke="#6b7280" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="748" y="773" font-size="14" fill="#1f2937" xml:space="preserve">static 20</text>
+<polyline points="710,795 740,795" fill="none" stroke="#7c3aed" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="748" y="799" font-size="14" fill="#1f2937" xml:space="preserve">vegas</text>
+<polyline points="710,821 740,821" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="748" y="825" font-size="14" fill="#1f2937" xml:space="preserve">gradient</text>
+<text x="40" y="1006" font-size="15" fill="#1f2937" xml:space="preserve">static 5</text>
+<rect x="200" y="990" width="75" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="283" y="1004.5" font-size="14" fill="#4b5563" xml:space="preserve">250/s goodput, p99 69.9 s</text>
+<text x="40" y="1036" font-size="15" fill="#1f2937" xml:space="preserve">static 20</text>
+<rect x="200" y="1020" width="251" height="20" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="459" y="1034.5" font-size="14" fill="#4b5563" xml:space="preserve">837/s goodput, p99 13.2 s</text>
+<text x="40" y="1066" font-size="15" fill="#1f2937" xml:space="preserve">static 100</text>
+<rect x="200" y="1050" width="83" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="291" y="1064.5" font-size="14" fill="#4b5563" xml:space="preserve">277/s goodput, p99 56.1 s</text>
+<text x="40" y="1096" font-size="15" fill="#1f2937" xml:space="preserve">vegas</text>
+<rect x="200" y="1080" width="240.7" height="20" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="448.7" y="1094.5" font-size="14" fill="#4b5563" xml:space="preserve">802/s goodput, p99 13.8 s</text>
+<text x="40" y="1126" font-size="15" fill="#1f2937" xml:space="preserve">gradient</text>
+<rect x="200" y="1110" width="147" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="355" y="1124.5" font-size="14" fill="#4b5563" xml:space="preserve">490/s goodput, p99 40.0 s</text>
+<rect x="910" y="660" width="870" height="280" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="688" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. A noisy tenant (fairness_simulation.json)</text>
+<text x="930" y="710" font-size="15" fill="#4b5563" xml:space="preserve">Tenant a bursts to 2,600 msg/s; b, c, d send 100 each. p99 of the quiet tenants:</text>
+<text x="930" y="745" font-size="14" fill="#1f2937" xml:space="preserve">shared FIFO, drop newest</text>
+<rect x="1250" y="730" width="34.8" height="18" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1292.8" y="743.5" font-size="13" fill="#4b5563" xml:space="preserve">2538 ms, 85% kept</text>
+<text x="930" y="783" font-size="14" fill="#1f2937" xml:space="preserve">shared FIFO, block</text>
+<rect x="1250" y="768" width="260" height="18" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1518" y="781.5" font-size="13" fill="#4b5563" xml:space="preserve">19.0 s, 100% kept</text>
+<text x="930" y="821" font-size="14" fill="#1f2937" xml:space="preserve">fair queue (DRR), 500 per tenant</text>
+<rect x="1250" y="806" width="7.5" height="18" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1265.5" y="819.5" font-size="13" fill="#4b5563" xml:space="preserve">544 ms, 100% kept</text>
+<text x="930" y="859" font-size="14" fill="#1f2937" xml:space="preserve">fair queue + 32 between stages</text>
+<rect x="1250" y="844" width="3" height="18" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1261" y="857.5" font-size="13" fill="#4b5563" xml:space="preserve">97 ms, 100% kept</text>
+<text x="930" y="897" font-size="14" fill="#1f2937" xml:space="preserve">edge limit 400/s per tenant</text>
+<rect x="1250" y="882" width="3" height="18" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1261" y="895.5" font-size="13" fill="#4b5563" xml:space="preserve">140 ms, 100% kept</text>
+<rect x="910" y="960" width="870" height="270" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="928" y="988" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. Partitions (broker_and_partitions.json)</text>
+<text x="930" y="1010" font-size="15" fill="#4b5563" xml:space="preserve">Hot partition 3 gets 1,600 msg/s, one consumer does 1,000: lag growth per second</text>
+<text x="930" y="1045" font-size="14" fill="#1f2937" xml:space="preserve">2 consumers</text>
+<rect x="1390" y="1030" width="117.8" height="18" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1515.8" y="1043.5" font-size="13" fill="#4b5563" xml:space="preserve">+600/s</text>
+<text x="930" y="1077" font-size="14" fill="#1f2937" xml:space="preserve">one shared buffer, 2 consumers</text>
+<rect x="1390" y="1062" width="157.9" height="18" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1555.9" y="1075.5" font-size="13" fill="#4b5563" xml:space="preserve">+804/s, others 28</text>
+<text x="930" y="1109" font-size="14" fill="#1f2937" xml:space="preserve">3rd consumer at 10 s, eager range rebalance</text>
+<rect x="1390" y="1094" width="160" height="18" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1558" y="1107.5" font-size="13" fill="#4b5563" xml:space="preserve">+815/s</text>
+<text x="930" y="1141" font-size="14" fill="#1f2937" xml:space="preserve">3rd consumer at 10 s, cooperative sticky</text>
+<rect x="1390" y="1126" width="137.4" height="18" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1535.4" y="1139.5" font-size="13" fill="#4b5563" xml:space="preserve">+700/s</text>
+<text x="930" y="1173" font-size="14" fill="#1f2937" xml:space="preserve">no hot partition (even keys)</text>
+<rect x="1390" y="1158" width="3" height="18" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1401" y="1171.5" font-size="13" fill="#4b5563" xml:space="preserve">+0/s</text>
+<rect x="20" y="1256" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1286" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1269" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="182.5" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">unbounded / collapse</text>
+<rect x="405.8" y="1269" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="447.8" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">block</text>
+<rect x="525.5" y="1269" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="567.5" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">drop / noisy</text>
+<rect x="703.3" y="1269" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="745.3" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">credits / Vegas</text>
+<rect x="907.5" y="1269" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="949.5" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">AIMD / partitions</text>
+<rect x="1129.8" y="1269" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1171.8" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">edge 429 / fair</text>
+<rect x="1334.2" y="1269" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1376.2" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">spill / static</text>
+</svg>

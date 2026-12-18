@@ -1,0 +1,11 @@
+# A partner's batch file: run it twice and nothing moves twice (every line has an idempotency key).
+# Author: Animesh Kumar Dubey
+open,dave,Dave,USD,40000
+open,erin,Erin,USD,10000
+transfer,dave,erin,2500,USD,batch-2026-12-18-001
+transfer,dave,erin,2500,USD,batch-2026-12-18-001
+transfer,erin,dave,999999,USD,batch-2026-12-18-002
+transfer,erin,dave,700,EUR,batch-2026-12-18-003
+payout,dave,acme supplies,1234,USD,batch-2026-12-18-004
+balance,dave
+balance,erin

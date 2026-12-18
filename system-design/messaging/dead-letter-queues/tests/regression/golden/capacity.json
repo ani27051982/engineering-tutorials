@@ -1,0 +1,112 @@
+{
+  "assumptions": {
+    "messagesPerDay": 172800000,
+    "peakFactor": 4,
+    "messageBytes": 1024,
+    "envelopeBytes": 4096,
+    "replication": 3,
+    "mainRetentionDays": 7,
+    "processMsPerMessage": 7,
+    "consumerUtilisation": 0.5,
+    "partitionStep": 32,
+    "partitionsPerInstance": 8,
+    "transientRate": 0.01,
+    "tierPassOn": [
+      0.3,
+      0.1
+    ],
+    "dlqRate": 0.0001,
+    "dlqRetentionDays": 14,
+    "stormFailRate": 0.4,
+    "stormMinutesWithoutBreaker": 10,
+    "stormSecondsWithBreaker": 10,
+    "partialOutageShare": 0.125,
+    "partialOutageMinutes": 10,
+    "eventsPerOrder": 3,
+    "downstreamHeadroom": 1.5,
+    "callsPerReplay": 3
+  },
+  "at": [
+    {
+      "multiplier": 1,
+      "messagesPerDay": 172800000,
+      "avgPerSec": 2000,
+      "peakPerSec": 8000,
+      "partitions": 128,
+      "consumerInstances": 16,
+      "writeMBpsReplicated": 24.6,
+      "mainStorageTB": 3.72,
+      "tierPerSec": [
+        80,
+        24,
+        2
+      ],
+      "dlqPerDay": 17280,
+      "dlqStorageGB": 2.97,
+      "stormEntriesNoBreaker": 1920000,
+      "stormEntriesBreaker": 32000,
+      "dlqMaxEntries": 2400000,
+      "stormGBNoBreaker": 23.6,
+      "safeRedrivePerSec": 1333,
+      "redriveStormMinutes": 24,
+      "redriveStormBreakerSec": 24,
+      "heldKeys": 200000,
+      "parkedMessages": 400000,
+      "parkingLotGB": 1.23
+    },
+    {
+      "multiplier": 10,
+      "messagesPerDay": 1728000000,
+      "avgPerSec": 20000,
+      "peakPerSec": 80000,
+      "partitions": 1120,
+      "consumerInstances": 140,
+      "writeMBpsReplicated": 245.8,
+      "mainStorageTB": 37.16,
+      "tierPerSec": [
+        800,
+        240,
+        24
+      ],
+      "dlqPerDay": 172800,
+      "dlqStorageGB": 29.73,
+      "stormEntriesNoBreaker": 19200000,
+      "stormEntriesBreaker": 320000,
+      "dlqMaxEntries": 23100000,
+      "stormGBNoBreaker": 235.9,
+      "safeRedrivePerSec": 13333,
+      "redriveStormMinutes": 24,
+      "redriveStormBreakerSec": 24,
+      "heldKeys": 2000000,
+      "parkedMessages": 4000000,
+      "parkingLotGB": 12.29
+    },
+    {
+      "multiplier": 100,
+      "messagesPerDay": 17280000000,
+      "avgPerSec": 200000,
+      "peakPerSec": 800000,
+      "partitions": 11200,
+      "consumerInstances": 1400,
+      "writeMBpsReplicated": 2457.6,
+      "mainStorageTB": 371.59,
+      "tierPerSec": [
+        8000,
+        2400,
+        240
+      ],
+      "dlqPerDay": 1728000,
+      "dlqStorageGB": 297.27,
+      "stormEntriesNoBreaker": 192000000,
+      "stormEntriesBreaker": 3200000,
+      "dlqMaxEntries": 230400000,
+      "stormGBNoBreaker": 2359.3,
+      "safeRedrivePerSec": 133333,
+      "redriveStormMinutes": 24,
+      "redriveStormBreakerSec": 24,
+      "heldKeys": 20000000,
+      "parkedMessages": 40000000,
+      "parkingLotGB": 122.88
+    }
+  ]
+}

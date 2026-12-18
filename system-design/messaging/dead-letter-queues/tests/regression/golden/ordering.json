@@ -1,0 +1,174 @@
+{
+  "setup": "one partition; order A and 30 other orders, 3 events each (1 s apart), a new order every 300 ms; the downstream answers 503 to order A's OrderCreated for the first 20 s",
+  "rows": [
+    {
+      "strategy": "in place, 10 attempts, backoff 1 s to 8 s",
+      "otherOrdersP50Ms": 18656.8,
+      "otherOrdersMaxMs": 23741.2,
+      "otherEventsDone": 90,
+      "orderA": [
+        {
+          "seq": 1,
+          "outcome": "done",
+          "atSec": 24.04,
+          "via": "in-place"
+        },
+        {
+          "seq": 2,
+          "outcome": "done",
+          "atSec": 24.06,
+          "via": "orders"
+        },
+        {
+          "seq": 3,
+          "outcome": "done",
+          "atSec": 24.1,
+          "via": "orders"
+        }
+      ],
+      "orderAStatus": "SHIPPED",
+      "orderALastSeq": 3,
+      "outOfOrder": 0,
+      "staleOverwrites": 0,
+      "parked": 0,
+      "lostParked": 0,
+      "partitionCalls": 99
+    },
+    {
+      "strategy": "retry topics, no parking lot",
+      "otherOrdersP50Ms": 6.2,
+      "otherOrdersMaxMs": 18.3,
+      "otherEventsDone": 90,
+      "orderA": [
+        {
+          "seq": 2,
+          "outcome": "done",
+          "atSec": 1.01,
+          "via": "orders"
+        },
+        {
+          "seq": 3,
+          "outcome": "done",
+          "atSec": 2,
+          "via": "orders"
+        },
+        {
+          "seq": 1,
+          "outcome": "done",
+          "atSec": 65.01,
+          "via": "retry.1m"
+        }
+      ],
+      "orderAStatus": "CREATED",
+      "orderALastSeq": 1,
+      "outOfOrder": 2,
+      "staleOverwrites": 1,
+      "parked": 0,
+      "lostParked": 0,
+      "partitionCalls": 95
+    },
+    {
+      "strategy": "retry topics + parking lot",
+      "otherOrdersP50Ms": 6.2,
+      "otherOrdersMaxMs": 18.3,
+      "otherEventsDone": 90,
+      "orderA": [
+        {
+          "seq": 1,
+          "outcome": "done",
+          "atSec": 65.01,
+          "via": "retry.1m"
+        },
+        {
+          "seq": 2,
+          "outcome": "done",
+          "atSec": 65.01,
+          "via": "parking"
+        },
+        {
+          "seq": 3,
+          "outcome": "done",
+          "atSec": 65.01,
+          "via": "parking"
+        }
+      ],
+      "orderAStatus": "SHIPPED",
+      "orderALastSeq": 3,
+      "outOfOrder": 0,
+      "staleOverwrites": 0,
+      "parked": 2,
+      "lostParked": 0,
+      "partitionCalls": 95
+    },
+    {
+      "strategy": "parking lot in memory, owner crashes at 30 s",
+      "otherOrdersP50Ms": 6.2,
+      "otherOrdersMaxMs": 18.3,
+      "otherEventsDone": 90,
+      "orderA": [
+        {
+          "seq": 1,
+          "outcome": "done",
+          "atSec": 65.01,
+          "via": "retry.1m"
+        }
+      ],
+      "orderAStatus": "CREATED",
+      "orderALastSeq": 1,
+      "outOfOrder": 0,
+      "staleOverwrites": 0,
+      "parked": 2,
+      "lostParked": 2,
+      "partitionCalls": 93
+    },
+    {
+      "strategy": "parking lot in the broker, owner crashes at 30 s",
+      "otherOrdersP50Ms": 6.2,
+      "otherOrdersMaxMs": 18.3,
+      "otherEventsDone": 90,
+      "orderA": [
+        {
+          "seq": 1,
+          "outcome": "done",
+          "atSec": 65.01,
+          "via": "retry.1m"
+        },
+        {
+          "seq": 2,
+          "outcome": "done",
+          "atSec": 65.01,
+          "via": "parking"
+        },
+        {
+          "seq": 3,
+          "outcome": "done",
+          "atSec": 65.01,
+          "via": "parking"
+        }
+      ],
+      "orderAStatus": "SHIPPED",
+      "orderALastSeq": 3,
+      "outOfOrder": 0,
+      "staleOverwrites": 0,
+      "parked": 2,
+      "lostParked": 0,
+      "partitionCalls": 95
+    }
+  ],
+  "poisonAtHead": [
+    {
+      "strategy": "naive: retry the poison in place (4 attempts)",
+      "poisonAttempts": 4,
+      "poisonDeadLetteredAtMs": 5521.6,
+      "goodP50Ms": 5639.9,
+      "goodMaxMs": 5789.3
+    },
+    {
+      "strategy": "classified: poison to the DLQ at once",
+      "poisonAttempts": 1,
+      "poisonDeadLetteredAtMs": 0,
+      "goodP50Ms": 134.4,
+      "goodMaxMs": 290
+    }
+  ]
+}

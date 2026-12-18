@@ -1,0 +1,337 @@
+{
+  "orders": [
+    {
+      "order": "ord-good",
+      "warehouse": "w-0",
+      "what": "valid, downstream healthy",
+      "events": [
+        {
+          "seq": 1,
+          "route": [
+            "orders"
+          ],
+          "outcome": "done",
+          "kind": null,
+          "failures": [],
+          "atSec": 0
+        },
+        {
+          "seq": 2,
+          "route": [
+            "orders"
+          ],
+          "outcome": "done",
+          "kind": null,
+          "failures": [],
+          "atSec": 1.02
+        },
+        {
+          "seq": 3,
+          "route": [
+            "orders"
+          ],
+          "outcome": "done",
+          "kind": null,
+          "failures": [],
+          "atSec": 2.01
+        }
+      ]
+    },
+    {
+      "order": "ord-poison",
+      "warehouse": "w-1",
+      "what": "OrderCreated sent with qty instead of quantity (bad producer build)",
+      "events": [
+        {
+          "seq": 1,
+          "route": [
+            "orders"
+          ],
+          "outcome": "dlq",
+          "kind": "poison",
+          "failures": [
+            "SchemaError"
+          ],
+          "atSec": 0
+        },
+        {
+          "seq": 2,
+          "route": [
+            "orders",
+            "parked"
+          ],
+          "outcome": "parked",
+          "atSec": null,
+          "behind": "dlq dlq-000001"
+        },
+        {
+          "seq": 3,
+          "route": [
+            "orders",
+            "parked"
+          ],
+          "outcome": "parked",
+          "atSec": null,
+          "behind": "dlq dlq-000001"
+        }
+      ]
+    },
+    {
+      "order": "ord-transient",
+      "warehouse": "w-5",
+      "what": "warehouse w-5 answers 503 for the first 20 s",
+      "events": [
+        {
+          "seq": 1,
+          "route": [
+            "orders",
+            "retry.5s",
+            "retry.1m"
+          ],
+          "outcome": "done",
+          "kind": "transient",
+          "failures": [
+            "DownstreamUnavailableError",
+            "DownstreamUnavailableError"
+          ],
+          "atSec": 65.01
+        },
+        {
+          "seq": 2,
+          "route": [
+            "orders",
+            "parked",
+            "released"
+          ],
+          "outcome": "done",
+          "kind": null,
+          "failures": [],
+          "atSec": 65.01
+        },
+        {
+          "seq": 3,
+          "route": [
+            "orders",
+            "parked",
+            "released"
+          ],
+          "outcome": "done",
+          "kind": null,
+          "failures": [],
+          "atSec": 65.02
+        }
+      ]
+    },
+    {
+      "order": "ord-timeout",
+      "warehouse": "w-2",
+      "what": "first call takes 3 s against a 1 s timeout (the effect still happens)",
+      "events": [
+        {
+          "seq": 1,
+          "route": [
+            "orders",
+            "retry.5s"
+          ],
+          "outcome": "done",
+          "kind": "transient",
+          "failures": [
+            "TimeoutError"
+          ],
+          "atSec": 6.01
+        },
+        {
+          "seq": 2,
+          "route": [
+            "orders",
+            "parked",
+            "released"
+          ],
+          "outcome": "done",
+          "kind": null,
+          "failures": [],
+          "atSec": 6.01
+        },
+        {
+          "seq": 3,
+          "route": [
+            "orders",
+            "parked",
+            "released"
+          ],
+          "outcome": "done",
+          "kind": null,
+          "failures": [],
+          "atSec": 6.02
+        }
+      ]
+    },
+    {
+      "order": "ord-oos",
+      "warehouse": "w-4",
+      "what": "an item is out of stock",
+      "events": [
+        {
+          "seq": 1,
+          "route": [
+            "orders"
+          ],
+          "outcome": "rejected",
+          "kind": "semantic",
+          "failures": [
+            "BusinessError OUT_OF_STOCK"
+          ],
+          "atSec": 0
+        },
+        {
+          "seq": 2,
+          "route": [
+            "orders"
+          ],
+          "outcome": "rejected",
+          "kind": "semantic",
+          "failures": [
+            "BusinessError ORDER_REJECTED"
+          ],
+          "atSec": 1.01
+        },
+        {
+          "seq": 3,
+          "route": [
+            "orders"
+          ],
+          "outcome": "rejected",
+          "kind": "semantic",
+          "failures": [
+            "BusinessError ORDER_REJECTED"
+          ],
+          "atSec": 2.01
+        }
+      ]
+    },
+    {
+      "order": "ord-bug",
+      "warehouse": "w-6",
+      "what": "the new code throws a TypeError on this OrderCreated",
+      "events": [
+        {
+          "seq": 1,
+          "route": [
+            "orders"
+          ],
+          "outcome": "dlq",
+          "kind": "unknown",
+          "failures": [
+            "TypeError"
+          ],
+          "atSec": 0
+        },
+        {
+          "seq": 2,
+          "route": [
+            "orders",
+            "parked"
+          ],
+          "outcome": "parked",
+          "atSec": null,
+          "behind": "dlq dlq-000002"
+        },
+        {
+          "seq": 3,
+          "route": [
+            "orders",
+            "parked"
+          ],
+          "outcome": "parked",
+          "atSec": null,
+          "behind": "dlq dlq-000002"
+        }
+      ]
+    },
+    {
+      "order": "ord-exhausted",
+      "warehouse": "w-7",
+      "what": "warehouse w-7 answers 503 for 20 minutes",
+      "events": [
+        {
+          "seq": 1,
+          "route": [
+            "orders",
+            "retry.5s",
+            "retry.1m",
+            "retry.10m"
+          ],
+          "outcome": "dlq",
+          "kind": "transient",
+          "failures": [
+            "DownstreamUnavailableError",
+            "DownstreamUnavailableError",
+            "DownstreamUnavailableError",
+            "DownstreamUnavailableError"
+          ],
+          "atSec": 665.01
+        },
+        {
+          "seq": 2,
+          "route": [
+            "orders",
+            "parked"
+          ],
+          "outcome": "parked",
+          "atSec": null,
+          "behind": "dlq dlq-000003"
+        },
+        {
+          "seq": 3,
+          "route": [
+            "orders",
+            "parked"
+          ],
+          "outcome": "parked",
+          "atSec": null,
+          "behind": "dlq dlq-000003"
+        }
+      ]
+    }
+  ],
+  "dlq": [
+    {
+      "dlqId": "dlq-000001",
+      "key": "ord-poison",
+      "kind": "poison",
+      "class": "SchemaError",
+      "attempts": 1,
+      "stackHash": "e160a141",
+      "parkedBehind": 2
+    },
+    {
+      "dlqId": "dlq-000002",
+      "key": "ord-bug",
+      "kind": "unknown",
+      "class": "TypeError",
+      "attempts": 1,
+      "stackHash": "1d5e63d0",
+      "parkedBehind": 2
+    },
+    {
+      "dlqId": "dlq-000003",
+      "key": "ord-exhausted",
+      "kind": "transient",
+      "class": "DownstreamUnavailableError",
+      "attempts": 4,
+      "stackHash": "495b357b",
+      "parkedBehind": 2
+    }
+  ],
+  "rejectedTopic": 3,
+  "downstream": {
+    "calls": 19,
+    "duplicatesAbsorbed": 1,
+    "outOfOrder": 0
+  },
+  "retried": {
+    "5s": 3,
+    "1m": 2,
+    "10m": 1
+  }
+}

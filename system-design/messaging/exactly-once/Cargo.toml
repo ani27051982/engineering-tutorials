@@ -1,0 +1,57 @@
+# Author: Animesh Kumar Dubey
+[package]
+name = "exactly_once"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.82"
+description = "Teaching implementation of exactly-once processing at production scale: why exactly-once delivery is impossible, a partitioned log broker with an idempotent producer (producer id, epoch, sequence numbers), transactions with a coordinator and read_committed consumers, an inbox for consumer-side dedupe, idempotency keys for external side effects, and dedupe state that moves with its partition"
+publish = false
+
+# A self-contained crate (no Cargo workspace), one folder deeper than the
+# first lessons. The library lives at the folder root (not in src/), like
+# the other Rust lessons, so the code sits next to this lesson's README.
+[lib]
+name = "exactly_once"
+path = "lib.rs"
+
+# The payment-ledger service: `cargo run --bin ledger-service -- --addr 127.0.0.1:18128`.
+[[bin]]
+name = "ledger-service"
+path = "cmd/service/main.rs"
+
+# The golden-file generator (`make golden`). It is an example rather than a
+# binary so that it may use the serde_json dev-dependency.
+[[example]]
+name = "golden"
+path = "cmd/golden/main.rs"
+
+# Prints every worked example (`make run-all` runs it before the smoke check).
+[[example]]
+name = "scenarios"
+path = "cmd/scenarios/main.rs"
+
+# The load test (`make load-test`): the pipeline simulation and a real HTTP run.
+[[example]]
+name = "loadtest"
+path = "cmd/loadtest/main.rs"
+
+[[test]]
+name = "integration"
+path = "tests/integration/main.rs"
+
+[[test]]
+name = "regression"
+path = "tests/regression/main.rs"
+
+[dependencies]
+# None: the library and the service use only the standard library.
+
+[dev-dependencies]
+# Used only by the tests and the golden generator to read and write JSON.
+serde_json = "1"
+
+# The simulations replay tens of thousands of payments through three stages
+# for every strategy; optimisation keeps the debug-built tests fast without
+# changing any result (integers and exactly specified arithmetic).
+[profile.dev]
+opt-level = 2

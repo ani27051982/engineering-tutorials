@@ -1,0 +1,176 @@
+{
+  "bdp_for_1000_per_s": 40,
+  "demand": [
+    {
+      "tick": 0,
+      "event": "subscribe: request(4)",
+      "credits": 4,
+      "subscriber_buffer": 0,
+      "processed": 0
+    },
+    {
+      "tick": 1,
+      "event": "onNext(item 1)",
+      "credits": 3,
+      "subscriber_buffer": 1,
+      "processed": 0
+    },
+    {
+      "tick": 2,
+      "event": "onNext(item 2); subscriber processes item 1",
+      "credits": 2,
+      "subscriber_buffer": 1,
+      "processed": 1
+    },
+    {
+      "tick": 3,
+      "event": "onNext(item 3)",
+      "credits": 1,
+      "subscriber_buffer": 2,
+      "processed": 1
+    },
+    {
+      "tick": 4,
+      "event": "onNext(item 4); subscriber processes item 2; request(2)",
+      "credits": 2,
+      "subscriber_buffer": 2,
+      "processed": 2
+    },
+    {
+      "tick": 5,
+      "event": "onNext(item 5)",
+      "credits": 1,
+      "subscriber_buffer": 3,
+      "processed": 2
+    },
+    {
+      "tick": 6,
+      "event": "onNext(item 6); subscriber processes item 3",
+      "credits": 0,
+      "subscriber_buffer": 3,
+      "processed": 3
+    },
+    {
+      "tick": 7,
+      "event": "publisher has items but no credit: waits",
+      "credits": 0,
+      "subscriber_buffer": 3,
+      "processed": 3
+    },
+    {
+      "tick": 8,
+      "event": "publisher has items but no credit: waits; subscriber processes item 4; request(2)",
+      "credits": 2,
+      "subscriber_buffer": 2,
+      "processed": 4
+    },
+    {
+      "tick": 9,
+      "event": "onNext(item 7)",
+      "credits": 1,
+      "subscriber_buffer": 3,
+      "processed": 4
+    },
+    {
+      "tick": 10,
+      "event": "onNext(item 8); subscriber processes item 5",
+      "credits": 0,
+      "subscriber_buffer": 3,
+      "processed": 5
+    },
+    {
+      "tick": 11,
+      "event": "publisher has items but no credit: waits",
+      "credits": 0,
+      "subscriber_buffer": 3,
+      "processed": 5
+    },
+    {
+      "tick": 12,
+      "event": "publisher has items but no credit: waits; subscriber processes item 6; request(2)",
+      "credits": 2,
+      "subscriber_buffer": 2,
+      "processed": 6
+    },
+    {
+      "tick": 13,
+      "event": "onNext(item 9)",
+      "credits": 1,
+      "subscriber_buffer": 3,
+      "processed": 6
+    },
+    {
+      "tick": 14,
+      "event": "onNext(item 10); subscriber processes item 7",
+      "credits": 0,
+      "subscriber_buffer": 3,
+      "processed": 7
+    },
+    {
+      "tick": 16,
+      "event": "subscriber processes item 8; request(2)",
+      "credits": 2,
+      "subscriber_buffer": 2,
+      "processed": 8
+    },
+    {
+      "tick": 18,
+      "event": "subscriber processes item 9",
+      "credits": 2,
+      "subscriber_buffer": 1,
+      "processed": 9
+    },
+    {
+      "tick": 20,
+      "event": "subscriber processes item 10",
+      "credits": 2,
+      "subscriber_buffer": 0,
+      "processed": 10
+    }
+  ],
+  "demand_setup": "subscriber buffer 4, request(4) then request(2) after every 2 processed; publisher has 10 items, sends 1 per tick with credit; subscriber processes 1 every 2nd tick",
+  "demand_totals": {
+    "available": 2,
+    "requested": 12,
+    "used": 10,
+    "sender_waits": 4
+  },
+  "window": [
+    {
+      "window_kib": 16,
+      "bound_window_over_rtt_per_s": 400,
+      "measured_per_s": 332.8,
+      "peak_receiver_buffer": 16,
+      "window_updates": 416
+    },
+    {
+      "window_kib": 32,
+      "bound_window_over_rtt_per_s": 800,
+      "measured_per_s": 570.8,
+      "peak_receiver_buffer": 32,
+      "window_updates": 356
+    },
+    {
+      "window_kib": 64,
+      "bound_window_over_rtt_per_s": 1000,
+      "measured_per_s": 887.6,
+      "peak_receiver_buffer": 64,
+      "window_updates": 277
+    },
+    {
+      "window_kib": 128,
+      "bound_window_over_rtt_per_s": 1000,
+      "measured_per_s": 998,
+      "peak_receiver_buffer": 128,
+      "window_updates": 155
+    },
+    {
+      "window_kib": 256,
+      "bound_window_over_rtt_per_s": 1000,
+      "measured_per_s": 998,
+      "peak_receiver_buffer": 256,
+      "window_updates": 77
+    }
+  ],
+  "window_setup": "1 KiB messages, 40 ms round trip, receiver processes 1,000 msg/s, WINDOW_UPDATE once half the window is consumed, 10 s"
+}

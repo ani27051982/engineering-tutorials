@@ -1,0 +1,32 @@
+{
+  "layers": [
+    {
+      "alice_balance": 7500,
+      "http_round_trips": 0,
+      "layer": "core unit",
+      "port_calls": 8,
+      "sql_statements": 0,
+      "threads": "none",
+      "what_runs": "core + in-memory store + fakes"
+    },
+    {
+      "alice_balance": 7500,
+      "http_round_trips": 0,
+      "layer": "adapter contract",
+      "port_calls": 8,
+      "sql_statements": 23,
+      "threads": "none",
+      "what_runs": "core + sqlite store + fakes"
+    },
+    {
+      "alice_balance": 7500,
+      "http_round_trips": 5,
+      "layer": "end to end",
+      "port_calls": 8,
+      "sql_statements": 23,
+      "threads": "server thread per connection",
+      "what_runs": "HTTP adapter + core + sqlite + fake payments"
+    }
+  ],
+  "scenario": "open alice and bob, transfer 2,500 with key k1, retry it, read alice"
+}

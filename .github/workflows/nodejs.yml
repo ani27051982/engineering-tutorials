@@ -17,6 +17,8 @@ on:
       - "system-design/patterns/strangler-fig/**"
       - "system-design/caching-layers/cdn-edge-cache/**"
       - "system-design/architectures/event-driven/**"
+      - "system-design/architectures/serverless/**"
+      - "system-design/messaging/dead-letter-queues/**"
   pull_request:
     paths:
       - "dsa/nodejs/**"
@@ -32,6 +34,8 @@ on:
       - "system-design/patterns/strangler-fig/**"
       - "system-design/caching-layers/cdn-edge-cache/**"
       - "system-design/architectures/event-driven/**"
+      - "system-design/architectures/serverless/**"
+      - "system-design/messaging/dead-letter-queues/**"
   workflow_dispatch:
 
 permissions:
@@ -55,6 +59,8 @@ jobs:
           - system-design/patterns/strangler-fig
           - system-design/caching-layers/cdn-edge-cache
           - system-design/architectures/event-driven
+          - system-design/architectures/serverless
+          - system-design/messaging/dead-letter-queues
     defaults:
       run:
         working-directory: ${{ matrix.project }}

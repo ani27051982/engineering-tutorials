@@ -1,0 +1,540 @@
+{
+  "breaker": [
+    {
+      "answers": {
+        "completed": 90,
+        "pending (timeout)": 30
+      },
+      "breaker": false,
+      "double_payouts": 0,
+      "payments_at_switch": 120,
+      "payouts": 120,
+      "rejected_by_breaker": 0,
+      "resumed_after_outage": {
+        "completed": 30,
+        "pending": 0,
+        "rejected": 0,
+        "resumed": 30
+      },
+      "seconds_waited_during_outage": 30.0,
+      "switch_calls_during_outage": 30,
+      "timeline": [
+        [
+          0.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          2.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          4.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          6.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          8.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          10.0,
+          "pending",
+          "timeout",
+          1000
+        ],
+        [
+          14.0,
+          "pending",
+          "timeout",
+          1000
+        ],
+        [
+          18.0,
+          "pending",
+          "timeout",
+          1000
+        ],
+        [
+          22.0,
+          "pending",
+          "timeout",
+          1000
+        ],
+        [
+          26.0,
+          "pending",
+          "timeout",
+          1000
+        ],
+        [
+          30.0,
+          "pending",
+          "timeout",
+          1000
+        ],
+        [
+          34.0,
+          "pending",
+          "timeout",
+          1000
+        ],
+        [
+          38.0,
+          "pending",
+          "timeout",
+          1000
+        ],
+        [
+          40.1,
+          "completed",
+          null,
+          40
+        ],
+        [
+          40.2,
+          "completed",
+          null,
+          40
+        ],
+        [
+          40.4,
+          "completed",
+          null,
+          40
+        ],
+        [
+          40.6,
+          "completed",
+          null,
+          40
+        ],
+        [
+          40.7,
+          "completed",
+          null,
+          40
+        ],
+        [
+          40.9,
+          "completed",
+          null,
+          40
+        ],
+        [
+          41.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          41.2,
+          "completed",
+          null,
+          40
+        ],
+        [
+          42.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          44.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          46.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          48.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          50.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          52.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          54.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          56.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          58.0,
+          "completed",
+          null,
+          40
+        ]
+      ],
+      "transitions": []
+    },
+    {
+      "answers": {
+        "completed": 54,
+        "pending (circuit_open)": 53,
+        "pending (timeout)": 13
+      },
+      "breaker": true,
+      "double_payouts": 0,
+      "payments_at_switch": 120,
+      "payouts": 120,
+      "rejected_by_breaker": 53,
+      "resumed_after_outage": {
+        "completed": 66,
+        "pending": 0,
+        "rejected": 0,
+        "resumed": 66
+      },
+      "seconds_waited_during_outage": 13.0,
+      "switch_calls_during_outage": 13,
+      "timeline": [
+        [
+          0.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          2.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          4.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          6.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          8.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          10.0,
+          "pending",
+          "timeout",
+          1000
+        ],
+        [
+          14.0,
+          "pending",
+          "timeout",
+          1000
+        ],
+        [
+          18.0,
+          "pending",
+          "timeout",
+          1000
+        ],
+        [
+          20.0,
+          "pending",
+          "circuit_open",
+          0
+        ],
+        [
+          20.0,
+          "pending",
+          "circuit_open",
+          0
+        ],
+        [
+          20.0,
+          "pending",
+          "circuit_open",
+          0
+        ],
+        [
+          22.0,
+          "pending",
+          "circuit_open",
+          0
+        ],
+        [
+          24.0,
+          "pending",
+          "circuit_open",
+          0
+        ],
+        [
+          26.0,
+          "pending",
+          "circuit_open",
+          0
+        ],
+        [
+          28.0,
+          "pending",
+          "circuit_open",
+          0
+        ],
+        [
+          30.0,
+          "pending",
+          "circuit_open",
+          0
+        ],
+        [
+          32.0,
+          "pending",
+          "circuit_open",
+          0
+        ],
+        [
+          34.0,
+          "pending",
+          "circuit_open",
+          0
+        ],
+        [
+          36.0,
+          "pending",
+          "circuit_open",
+          0
+        ],
+        [
+          38.0,
+          "pending",
+          "circuit_open",
+          0
+        ],
+        [
+          40.0,
+          "pending",
+          "circuit_open",
+          0
+        ],
+        [
+          42.0,
+          "pending",
+          "circuit_open",
+          0
+        ],
+        [
+          44.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          46.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          48.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          50.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          52.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          54.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          56.0,
+          "completed",
+          null,
+          40
+        ],
+        [
+          58.0,
+          "completed",
+          null,
+          40
+        ]
+      ],
+      "transitions": [
+        [
+          20.0,
+          "closed",
+          "open"
+        ],
+        [
+          25.0,
+          "open",
+          "half_open"
+        ],
+        [
+          26.0,
+          "half_open",
+          "open"
+        ],
+        [
+          31.0,
+          "open",
+          "half_open"
+        ],
+        [
+          32.0,
+          "half_open",
+          "open"
+        ],
+        [
+          37.0,
+          "open",
+          "half_open"
+        ],
+        [
+          38.0,
+          "half_open",
+          "open"
+        ],
+        [
+          43.0,
+          "open",
+          "half_open"
+        ],
+        [
+          43.0,
+          "half_open",
+          "closed"
+        ]
+      ]
+    }
+  ],
+  "timeout_then_resume": [
+    {
+      "client_retry": [
+        "completed",
+        true
+      ],
+      "debited": 2000,
+      "double_payout": false,
+      "first_answer": [
+        "pending",
+        "timeout"
+      ],
+      "paid_out": 2000,
+      "pay_calls": 1,
+      "payments_at_switch": 1,
+      "resume": {
+        "completed": 1,
+        "pending": 0,
+        "rejected": 0,
+        "resumed": 1
+      },
+      "stat_calls": 1,
+      "status_query_before_retry": true
+    },
+    {
+      "client_retry": [
+        "completed",
+        true
+      ],
+      "debited": 2000,
+      "double_payout": true,
+      "first_answer": [
+        "pending",
+        "timeout"
+      ],
+      "paid_out": 4000,
+      "pay_calls": 2,
+      "payments_at_switch": 2,
+      "resume": {
+        "completed": 1,
+        "pending": 0,
+        "rejected": 0,
+        "resumed": 1
+      },
+      "stat_calls": 0,
+      "status_query_before_retry": false
+    }
+  ],
+  "translations": [
+    {
+      "domain": "1234 USD to 'acme supplies'",
+      "domain_outcome": "PayoutReceipt(TXN0000001)",
+      "legacy_answer": "00|TXN0000001",
+      "legacy_request": "PAY|R4QYIV74ZLS2|ACME-SUPPLIES|12.34|USD",
+      "payout": "po_000001"
+    },
+    {
+      "domain": "1500 JPY to 'tokyo-trading'",
+      "domain_outcome": "PayoutReceipt(TXN0000002)",
+      "legacy_answer": "00|TXN0000002",
+      "legacy_request": "PAY|RY6BQ79CG40J|TOKYO-TRADING|1500|JPY",
+      "payout": "po_000002"
+    },
+    {
+      "domain": "1000 USD to 'blocked co'",
+      "domain_outcome": "PaymentDeclined(do_not_honour)",
+      "legacy_answer": "05|DO NOT HONOUR",
+      "legacy_request": "PAY|RQ4MN8GW3V1I|BLOCKED-CO|10.00|USD",
+      "payout": "po_000003"
+    },
+    {
+      "domain": "500 EUR to 'bad/name'",
+      "domain_outcome": "PaymentDeclined(invalid_beneficiary)",
+      "legacy_answer": "14|INVALID ACCOUNT",
+      "legacy_request": "PAY|RJB26XFQEQGO|BAD/NAME|5.00|EUR",
+      "payout": "po_000004"
+    },
+    {
+      "domain": "99 GBP to 'acme supplies'",
+      "domain_outcome": "PaymentUnavailable(switch_down)",
+      "legacy_answer": "91|ISSUER OR SWITCH INOPERATIVE",
+      "legacy_request": "PAY|RGDSEQ8BH4CR|ACME-SUPPLIES|0.99|GBP",
+      "payout": "po_000005"
+    }
+  ]
+}

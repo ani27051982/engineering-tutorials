@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1190" viewBox="0 0 1800 1190" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="How the core stays correct: versions, keys, outbox, 2PC and the ACL">
+<title>How the core stays correct: versions, keys, outbox, 2PC and the ACL</title>
+<rect x="0" y="0" width="1800" height="1190" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">How the core stays correct: versions, keys, outbox, 2PC and the ACL</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">architectures/hexagonal/ (Python 3.12). Numbers from concurrency.json, transactions.json and anti_corruption.json.</text>
+<rect x="20" y="130" width="860" height="490" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Optimistic concurrency: two tellers debit 3,000 and 2,000 from 10,000</text>
+<text x="40" y="195" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">last writer wins</text>
+<rect x="40" y="212" width="221.1" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="150.6" y="230.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">n=1 opening +10,000 = 10,000</text>
+<rect x="310" y="212" width="191.6" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="405.8" y="230.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">n=2 teller-1 -3,000 = 7,000</text>
+<rect x="580" y="212" width="191.6" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="675.8" y="230.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">n=2 teller-2 -2,000 = 8,000</text>
+<text x="40" y="270" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">second commit: committed; final 8,000 (expected 5,000)</text>
+<text x="40" y="345" font-size="16" fill="#059669" font-weight="bold" xml:space="preserve">versioned (UPDATE ... WHERE version = ?)</text>
+<rect x="40" y="362" width="221.1" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="150.6" y="380.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">n=1 opening +10,000 = 10,000</text>
+<rect x="310" y="362" width="191.6" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="405.8" y="380.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">n=2 teller-1 -3,000 = 7,000</text>
+<rect x="580" y="362" width="191.6" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="675.8" y="380.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">n=3 teller-2 -2,000 = 5,000</text>
+<text x="40" y="420" font-size="15" fill="#4b5563" xml:space="preserve">second commit: conflict, retried on fresh data; final 5,000 (expected 5,000)</text>
+<text x="40" y="495" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">A hot account: n debits at once, each retries on the fresh version</text>
+<text x="40" y="529" font-size="14" fill="#1f2937" xml:space="preserve"> 2 at once</text>
+<rect x="150" y="512" width="18" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="178" y="529" font-size="14" fill="#4b5563" xml:space="preserve">commits tried 3, conflicts 1, 1.5 per debit</text>
+<text x="40" y="561" font-size="14" fill="#1f2937" xml:space="preserve"> 5 at once</text>
+<rect x="150" y="544" width="90" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="250" y="561" font-size="14" fill="#4b5563" xml:space="preserve">commits tried 15, conflicts 10, 3.0 per debit</text>
+<text x="40" y="593" font-size="14" fill="#1f2937" xml:space="preserve">10 at once</text>
+<rect x="150" y="576" width="330" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="490" y="593" font-size="14" fill="#4b5563" xml:space="preserve">commits tried 55, conflicts 45, 5.5 per debit</text>
+<rect x="900" y="130" width="880" height="490" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="918" y="158" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">2. Idempotent commands: the key is scoped to the debited account</text>
+<text x="920" y="200" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">transfer 2,500 with key k1</text>
+<rect x="1250" y="180" width="90.3" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1295.1" y="200.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">completed</text>
+<text x="920" y="250" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">retry, same key and body</text>
+<rect x="1250" y="230" width="160.4" height="32" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1330.2" y="250.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">completed, replayed</text>
+<text x="920" y="300" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">same key, amount 9,999</text>
+<rect x="1250" y="280" width="242.9" height="32" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1371.5" y="300.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">error (idempotency_key_reused)</text>
+<text x="920" y="350" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">transfer 50,000 with key k2</text>
+<rect x="1250" y="330" width="211.5" height="32" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1355.8" y="350.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">rejected (insufficient_funds)</text>
+<text x="920" y="400" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">retry of k2 after a deposit</text>
+<rect x="1250" y="380" width="281.6" height="32" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1390.8" y="400.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">rejected (insufficient_funds), replayed</text>
+<text x="920" y="454" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Same key + same body: the stored answer is replayed, money does not move again.</text>
+<text x="920" y="476" font-size="15" fill="#4b5563" xml:space="preserve">Same key + other body: 422, the key was reused by mistake. A rejection is stored too, so a retry gets the same</text>
+<text x="920" y="498" font-size="15" fill="#4b5563" xml:space="preserve">answer after the balance changes.</text>
+<text x="920" y="520" font-size="15" fill="#0d9488" xml:space="preserve">Two copies at the same moment: one commits, the other hits the unique (account, key) record, retries and</text>
+<text x="920" y="542" font-size="15" fill="#0d9488" xml:space="preserve">replays it: debits applied 1.</text>
+<rect x="20" y="640" width="860" height="460" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="668" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">3. Unit of work across ports: outbox and cross-shard commit</text>
+<text x="40" y="710" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">notify inside the transaction</text>
+<rect x="400" y="690" width="115.4" height="32" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="457.7" y="710.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">6 notifications</text>
+<rect x="590" y="690" width="190.1" height="32" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="685.1" y="710.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">2 about rolled-back work</text>
+<text x="40" y="774" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">outbox, sent after commit</text>
+<rect x="400" y="754" width="115.4" height="32" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="457.7" y="774.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">4 notifications</text>
+<rect x="590" y="754" width="190.1" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="685.1" y="774.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">0 about rolled-back work</text>
+<text x="40" y="841" font-size="14" fill="#4b5563" xml:space="preserve">The first attempt lost a version race and was rolled back; its texts had already gone out.</text>
+<text x="40" y="885" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">A transfer whose accounts live on two shards</text>
+<text x="40" y="919" font-size="14" fill="#1f2937" xml:space="preserve">memory, shard by shard</text>
+<rect x="560" y="900" width="183.2" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="651.6" y="919.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">money 10,100 -&gt; 7,600</text>
+<text x="40" y="959" font-size="14" fill="#1f2937" xml:space="preserve">memory, all shards or none (2PC in one process)</text>
+<rect x="560" y="940" width="192.1" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="656" y="959.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">money 10,100 -&gt; 10,100</text>
+<text x="40" y="999" font-size="14" fill="#1f2937" xml:space="preserve">sqlite, shard by shard</text>
+<rect x="560" y="980" width="183.2" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="651.6" y="999.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">money 10,100 -&gt; 7,600</text>
+<text x="40" y="1039" font-size="14" fill="#1f2937" xml:space="preserve">sqlite, all shards or none (2PC in one process)</text>
+<rect x="560" y="1020" width="192.1" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="656" y="1039.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">money 10,100 -&gt; 10,100</text>
+<text x="40" y="1077" font-size="14" fill="#4b5563" xml:space="preserve">Shard by shard: the debit stays, the credit is refused. In-process 2PC: prepare all, then commit all.</text>
+<rect x="900" y="640" width="880" height="460" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="918" y="668" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">4. Anti-corruption layer in front of the legacy switch</text>
+<text x="920" y="697" font-size="13" fill="#1f2937" xml:space="preserve">1234 USD to 'acme supplies'</text>
+<text x="1150" y="697" font-size="13" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">PAY|R4QYIV74ZLS2|ACME-SUPPLIES|12.34|USD</text>
+<text x="1490" y="697" font-size="13" fill="#4b5563" xml:space="preserve">PayoutReceipt</text>
+<text x="920" y="727" font-size="13" fill="#1f2937" xml:space="preserve">1500 JPY to 'tokyo-trading'</text>
+<text x="1150" y="727" font-size="13" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">PAY|RY6BQ79CG40J|TOKYO-TRADING|1500|JPY</text>
+<text x="1490" y="727" font-size="13" fill="#4b5563" xml:space="preserve">PayoutReceipt</text>
+<text x="920" y="757" font-size="13" fill="#1f2937" xml:space="preserve">1000 USD to 'blocked co'</text>
+<text x="1150" y="757" font-size="13" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">PAY|RQ4MN8GW3V1I|BLOCKED-CO|10.00|USD</text>
+<text x="1490" y="757" font-size="13" fill="#4b5563" xml:space="preserve">PaymentDeclined</text>
+<text x="920" y="787" font-size="13" fill="#1f2937" xml:space="preserve">500 EUR to 'bad/name'</text>
+<text x="1150" y="787" font-size="13" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">PAY|RJB26XFQEQGO|BAD/NAME|5.00|EUR</text>
+<text x="1490" y="787" font-size="13" fill="#4b5563" xml:space="preserve">PaymentDeclined</text>
+<text x="920" y="825" font-size="14" fill="#1f2937" xml:space="preserve">slow PAY timed out, then resumed with STAT: paid out 2,000 for a debit of 2,000</text>
+<text x="920" y="855" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">slow PAY timed out, then resumed without STAT: paid out 4,000 for a debit of 2,000</text>
+<rect x="1166.7" y="880" width="350" height="130" rx="4" fill="#fef2f2"/>
+<text x="1341.7" y="888.5" font-size="13" fill="#dc2626" text-anchor="middle" xml:space="preserve">switch hangs (30 s)</text>
+<text x="920" y="925" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">breaker off</text>
+<polyline points="1050,920 1750,920" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1050" cy="920" r="3.5" fill="#059669"/>
+<circle cx="1073.3" cy="920" r="3.5" fill="#059669"/>
+<circle cx="1096.7" cy="920" r="3.5" fill="#059669"/>
+<circle cx="1120" cy="920" r="3.5" fill="#059669"/>
+<circle cx="1143.3" cy="920" r="3.5" fill="#059669"/>
+<circle cx="1166.7" cy="920" r="3.5" fill="#dc2626"/>
+<circle cx="1213.3" cy="920" r="3.5" fill="#dc2626"/>
+<circle cx="1260" cy="920" r="3.5" fill="#dc2626"/>
+<circle cx="1306.7" cy="920" r="3.5" fill="#dc2626"/>
+<circle cx="1353.3" cy="920" r="3.5" fill="#dc2626"/>
+<circle cx="1400" cy="920" r="3.5" fill="#dc2626"/>
+<circle cx="1446.7" cy="920" r="3.5" fill="#dc2626"/>
+<circle cx="1493.3" cy="920" r="3.5" fill="#dc2626"/>
+<circle cx="1517.8" cy="920" r="3.5" fill="#059669"/>
+<circle cx="1519" cy="920" r="3.5" fill="#059669"/>
+<circle cx="1521.3" cy="920" r="3.5" fill="#059669"/>
+<circle cx="1523.7" cy="920" r="3.5" fill="#059669"/>
+<circle cx="1524.8" cy="920" r="3.5" fill="#059669"/>
+<circle cx="1527.2" cy="920" r="3.5" fill="#059669"/>
+<circle cx="1528.3" cy="920" r="3.5" fill="#059669"/>
+<circle cx="1530.7" cy="920" r="3.5" fill="#059669"/>
+<circle cx="1540" cy="920" r="3.5" fill="#059669"/>
+<circle cx="1563.3" cy="920" r="3.5" fill="#059669"/>
+<circle cx="1586.7" cy="920" r="3.5" fill="#059669"/>
+<circle cx="1610" cy="920" r="3.5" fill="#059669"/>
+<circle cx="1633.3" cy="920" r="3.5" fill="#059669"/>
+<circle cx="1656.7" cy="920" r="3.5" fill="#059669"/>
+<circle cx="1680" cy="920" r="3.5" fill="#059669"/>
+<circle cx="1703.3" cy="920" r="3.5" fill="#059669"/>
+<circle cx="1726.7" cy="920" r="3.5" fill="#059669"/>
+<text x="920" y="945" font-size="13" fill="#4b5563" xml:space="preserve">30 s waited</text>
+<text x="920" y="975" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">breaker on</text>
+<polyline points="1050,970 1750,970" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1050" cy="970" r="3.5" fill="#059669"/>
+<circle cx="1073.3" cy="970" r="3.5" fill="#059669"/>
+<circle cx="1096.7" cy="970" r="3.5" fill="#059669"/>
+<circle cx="1120" cy="970" r="3.5" fill="#059669"/>
+<circle cx="1143.3" cy="970" r="3.5" fill="#059669"/>
+<circle cx="1166.7" cy="970" r="3.5" fill="#dc2626"/>
+<circle cx="1213.3" cy="970" r="3.5" fill="#dc2626"/>
+<circle cx="1260" cy="970" r="3.5" fill="#dc2626"/>
+<circle cx="1283.3" cy="970" r="3.5" fill="#d97706"/>
+<circle cx="1283.3" cy="970" r="3.5" fill="#d97706"/>
+<circle cx="1283.3" cy="970" r="3.5" fill="#d97706"/>
+<circle cx="1306.7" cy="970" r="3.5" fill="#d97706"/>
+<circle cx="1330" cy="970" r="3.5" fill="#d97706"/>
+<circle cx="1353.3" cy="970" r="3.5" fill="#d97706"/>
+<circle cx="1376.7" cy="970" r="3.5" fill="#d97706"/>
+<circle cx="1400" cy="970" r="3.5" fill="#d97706"/>
+<circle cx="1423.3" cy="970" r="3.5" fill="#d97706"/>
+<circle cx="1446.7" cy="970" r="3.5" fill="#d97706"/>
+<circle cx="1470" cy="970" r="3.5" fill="#d97706"/>
+<circle cx="1493.3" cy="970" r="3.5" fill="#d97706"/>
+<circle cx="1516.7" cy="970" r="3.5" fill="#d97706"/>
+<circle cx="1540" cy="970" r="3.5" fill="#d97706"/>
+<circle cx="1563.3" cy="970" r="3.5" fill="#059669"/>
+<circle cx="1586.7" cy="970" r="3.5" fill="#059669"/>
+<circle cx="1610" cy="970" r="3.5" fill="#059669"/>
+<circle cx="1633.3" cy="970" r="3.5" fill="#059669"/>
+<circle cx="1656.7" cy="970" r="3.5" fill="#059669"/>
+<circle cx="1680" cy="970" r="3.5" fill="#059669"/>
+<circle cx="1703.3" cy="970" r="3.5" fill="#059669"/>
+<circle cx="1726.7" cy="970" r="3.5" fill="#059669"/>
+<text x="920" y="995" font-size="13" fill="#4b5563" xml:space="preserve">13 s waited</text>
+<text x="1050" y="1034.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">0 s</text>
+<text x="1166.7" y="1034.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
+<text x="1283.3" y="1034.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">20 s</text>
+<text x="1400" y="1034.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">30 s</text>
+<text x="1516.7" y="1034.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">40 s</text>
+<text x="1633.3" y="1034.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">50 s</text>
+<text x="1750" y="1034.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">60 s</text>
+<text x="920" y="1073" font-size="14" fill="#4b5563" xml:space="preserve">Breaker on: 53 rejected at once (amber), 13 calls waited the timeout (red); all resumed, 0 double payouts.</text>
+<rect x="20" y="1126" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1156" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1139" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">correct or completed</text>
+<rect x="400.9" y="1139" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="442.9" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">replayed</text>
+<rect x="551.6" y="1139" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="593.6" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">retried or rejected at once</text>
+<rect x="860" y="1139" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="902" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">lost money, phantom text or double payout</text>
+<rect x="1325" y="1139" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1367" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">rejected</text>
+<rect x="1470.6" y="1139" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1512.6" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">ledger row or count</text>
+</svg>

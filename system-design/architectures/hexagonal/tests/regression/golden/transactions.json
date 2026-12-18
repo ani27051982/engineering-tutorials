@@ -1,0 +1,101 @@
+{
+  "cross_shard": [
+    {
+      "attempts": 2,
+      "backend": "memory",
+      "commit": "shard by shard",
+      "debits_of_source": 1,
+      "interrupted_at": "committed:0",
+      "money_after": 7600,
+      "money_before": 10100,
+      "money_lost": 2500,
+      "source_balance": 7500
+    },
+    {
+      "attempts": 2,
+      "backend": "memory",
+      "commit": "all shards or none (2PC in one process)",
+      "debits_of_source": 1,
+      "interrupted_at": "prepared:0",
+      "money_after": 10100,
+      "money_before": 10100,
+      "money_lost": 0,
+      "source_balance": 7500
+    },
+    {
+      "attempts": 2,
+      "backend": "sqlite",
+      "commit": "shard by shard",
+      "debits_of_source": 1,
+      "interrupted_at": "committed:0",
+      "money_after": 7600,
+      "money_before": 10100,
+      "money_lost": 2500,
+      "source_balance": 7500
+    },
+    {
+      "attempts": 2,
+      "backend": "sqlite",
+      "commit": "all shards or none (2PC in one process)",
+      "debits_of_source": 1,
+      "interrupted_at": "prepared:0",
+      "money_after": 10100,
+      "money_before": 10100,
+      "money_lost": 0,
+      "source_balance": 7500
+    }
+  ],
+  "notifier_outage": [
+    {
+      "delivered": 4,
+      "delivered_after_resending_everything": 4,
+      "dispatch_after": {
+        "error": null,
+        "left": 0,
+        "sent": 2
+      },
+      "dispatch_during_outage": {
+        "error": "inbox offline",
+        "left": 2,
+        "sent": 0
+      },
+      "notifier": "memory",
+      "transfer": "completed"
+    },
+    {
+      "delivered": 4,
+      "delivered_after_resending_everything": 4,
+      "dispatch_after": {
+        "error": null,
+        "left": 0,
+        "sent": 2
+      },
+      "dispatch_during_outage": {
+        "error": "cannot write notification: disk full",
+        "left": 2,
+        "sent": 0
+      },
+      "notifier": "jsonl",
+      "transfer": "completed"
+    }
+  ],
+  "notify": [
+    {
+      "about_transfers_that_never_happened": 2,
+      "attempts_of_k1": 2,
+      "mode": "notify inside the transaction",
+      "notifications": 6,
+      "phantom_texts": [
+        "You sent 2500 to bob (tr_b_000001); balance 7500.",
+        "You received 2500 from alice (tr_b_000001); balance 2500."
+      ]
+    },
+    {
+      "about_transfers_that_never_happened": 0,
+      "attempts_of_k1": 2,
+      "mode": "outbox, sent after commit",
+      "notifications": 4,
+      "phantom_texts": []
+    }
+  ]
+}

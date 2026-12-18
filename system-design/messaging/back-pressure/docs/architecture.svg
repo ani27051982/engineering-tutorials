@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="960" viewBox="0 0 1800 960" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Back-pressure: an ingestion pipeline whose slow end slows its fast end">
+<title>Back-pressure: an ingestion pipeline whose slow end slows its fast end</title>
+<rect x="0" y="0" width="1800" height="960" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Back-pressure: an ingestion pipeline whose slow end slows its fast end</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">messaging/back-pressure/ (Go, standard library). Data flows right; back-pressure flows left until a caller waits, retries later, or data is dropped.</text>
+<rect x="30" y="250" width="220" height="170" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="140" y="302" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Producers</text>
+<text x="140" y="330" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">clients of</text>
+<text x="140" y="357" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">several tenants</text>
+<text x="140" y="384" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /events</text>
+<rect x="290" y="230" width="270" height="210" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="425" y="294" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Edge (service.go)</text>
+<text x="425" y="319" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">token bucket per tenant</text>
+<text x="425" y="343" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">over its rate:</text>
+<text x="425" y="367" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">429 + Retry-After</text>
+<text x="425" y="391" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">batch &gt; burst: 413</text>
+<rect x="600" y="140" width="900" height="420" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="618" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Pipeline (pipeline.go)</text>
+<rect x="625" y="200" width="240" height="130" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="745" y="237" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Entry queue</text>
+<text x="745" y="261" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">block / drop newest /</text>
+<text x="745" y="284" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">drop oldest / sample</text>
+<text x="745" y="307" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">or spill (spill.go)</text>
+<rect x="625" y="400" width="240" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="745" y="443.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Spill file</text>
+<text x="745" y="467.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">FIFO behind memory,</text>
+<text x="745" y="490.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">capped; full: drop</text>
+<rect x="905" y="200" width="130" height="130" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="970" y="260" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ingest</text>
+<text x="970" y="284" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1 worker</text>
+<rect x="1075" y="200" width="150" height="130" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1150" y="259" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">enrich queue</text>
+<text x="1150" y="283" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">block, 128</text>
+<rect x="1265" y="200" width="210" height="130" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1370" y="248.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">enrich x2</text>
+<text x="1370" y="272.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">waits for a credit</text>
+<text x="1370" y="295.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">before handing on</text>
+<rect x="1265" y="400" width="210" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1370" y="442.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">sink queue</text>
+<text x="1370" y="466.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">block, 128 =</text>
+<text x="1370" y="489.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">credits granted</text>
+<rect x="960" y="400" width="265" height="120" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1092.5" y="443.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">writer</text>
+<text x="1092.5" y="467.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">pulls one, waits for</text>
+<text x="1092.5" y="490.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">a slot in the limit</text>
+<rect x="1540" y="140" width="240" height="420" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1558" y="168" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">Slow sink (sink.go)</text>
+<rect x="1560" y="200" width="200" height="320" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1660" y="309" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">database</text>
+<text x="1660" y="333" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">20 slots x 20 ms</text>
+<text x="1660" y="356" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">= 1,000 writes/s</text>
+<text x="1660" y="379" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">more queued inside:</text>
+<text x="1660" y="402" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">each write slower</text>
+<text x="1660" y="425" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">(contention)</text>
+<polyline points="250,335 280,335" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="290,335 275.4,341.5 275.4,328.5" fill="#646e7d"/>
+<polyline points="560,265 615,265" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="625,265 610.4,271.5 610.4,258.5" fill="#646e7d"/>
+<rect x="559.7" y="224" width="40.6" height="22" rx="6" fill="#ffffff"/>
+<text x="580" y="240" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">202</text>
+<polyline points="745,330 745,390" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="745,400 738.5,385.4 751.5,385.4" fill="#646e7d"/>
+<text x="755" y="366" font-size="15" fill="#4b5563" xml:space="preserve">spill</text>
+<polyline points="865,265 895,265" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="905,265 890.4,271.5 890.4,258.5" fill="#646e7d"/>
+<polyline points="1035,265 1065,265" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1075,265 1060.4,271.5 1060.4,258.5" fill="#646e7d"/>
+<polyline points="1225,265 1255,265" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1265,265 1250.4,271.5 1250.4,258.5" fill="#646e7d"/>
+<polyline points="1370,330 1370,390" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1370,400 1363.5,385.4 1376.5,385.4" fill="#646e7d"/>
+<polyline points="1265,460 1235,460" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1225,460 1239.6,453.5 1239.6,466.5" fill="#646e7d"/>
+<polyline points="1092,520 1092,545 1520,545 1520,470 1550,470" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1560,470 1545.4,476.5 1545.4,463.5" fill="#646e7d"/>
+<rect x="1153.7" y="534" width="292.6" height="22" rx="6" fill="#ffffff"/>
+<text x="1300" y="550" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">write (limit: Vegas, gradient or static)</text>
+<polyline points="1000,400 1000,370 1440,370 1440,340" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1440,330 1446.5,344.6 1433.5,344.6" fill="#dc2626"/>
+<rect x="1044" y="353" width="289.8" height="21" rx="6" fill="#ffffff"/>
+<text x="1050" y="368" font-size="14" fill="#dc2626" xml:space="preserve">request(1) per message pulled: a credit</text>
+<polyline points="1400,200 1400,186 1190,186 1190,190" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1190,200 1183.5,185.4 1196.5,185.4" fill="#dc2626"/>
+<rect x="1249" y="148" width="217" height="21" rx="6" fill="#ffffff"/>
+<text x="1255" y="163" font-size="14" fill="#dc2626" xml:space="preserve">no credit: enrich stops taking</text>
+<polyline points="1120,200 1120,186 970,186 970,190" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="970,200 963.5,185.4 976.5,185.4" fill="#dc2626"/>
+<rect x="874" y="156" width="231.2" height="21" rx="6" fill="#ffffff"/>
+<text x="880" y="171" font-size="14" fill="#dc2626" xml:space="preserve">enrich queue full: ingest blocks</text>
+<polyline points="645,200 645,180 430,180 430,220" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="430,230 423.5,215.4 436.5,215.4" fill="#dc2626"/>
+<rect x="294" y="148" width="281.5" height="21" rx="6" fill="#ffffff"/>
+<text x="300" y="163" font-size="14" fill="#dc2626" xml:space="preserve">entry full: wait, then 503 + Retry-After</text>
+<rect x="30" y="600" width="850" height="270" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="48" y="628" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Observability</text>
+<rect x="50" y="650" width="400" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="250" y="687" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /metrics</text>
+<text x="250" y="711" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">queue depth per stage, credits,</text>
+<text x="250" y="734" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">concurrency limit, in flight,</text>
+<text x="250" y="757" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">messages by outcome, e2e latency</text>
+<rect x="470" y="650" width="390" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="665" y="687" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">JSON log per request</text>
+<text x="665" y="711" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">request id (X-Request-Id),</text>
+<text x="665" y="734" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">tenant, accepted, dropped,</text>
+<text x="665" y="757" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">rejected, status</text>
+<text x="50" y="814" font-size="15" fill="#4b5563" xml:space="preserve">GET /stats returns the same snapshot as JSON; POST /admin/sink slows or pauses the fake sink to watch</text>
+<text x="50" y="835" font-size="15" fill="#4b5563" xml:space="preserve">the pressure travel left.</text>
+<rect x="920" y="600" width="860" height="270" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="938" y="628" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Across a broker (broker_and_partitions example)</text>
+<rect x="945" y="650" width="255" height="130" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1072.5" y="687" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Log (Kafka)</text>
+<text x="1072.5" y="711" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">8 partitions</text>
+<text x="1072.5" y="734" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">keeps the backlog</text>
+<text x="1072.5" y="757" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">durably</text>
+<rect x="1260" y="650" width="300" height="130" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1410" y="687" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Consumer</text>
+<text x="1410" y="711" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">buffer per partition,</text>
+<text x="1410" y="734" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">pause at 500, resume</text>
+<text x="1410" y="757" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">at 250</text>
+<polyline points="1200,690 1250,690" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1260,690 1245.4,696.5 1245.4,683.5" fill="#646e7d"/>
+<rect x="1206.2" y="657.5" width="47.6" height="21" rx="6" fill="#ffffff"/>
+<text x="1230" y="672.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">fetch</text>
+<polyline points="1260,750 1210,750" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1200,750 1214.6,743.5 1214.6,756.5" fill="#dc2626"/>
+<rect x="1193" y="759.5" width="74.1" height="21" rx="6" fill="#ffffff"/>
+<text x="1230" y="774.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">pause(p)</text>
+<text x="1580" y="674" font-size="15" fill="#4b5563" xml:space="preserve">Lag grows in</text>
+<text x="1580" y="696" font-size="15" fill="#4b5563" xml:space="preserve">the log, not in</text>
+<text x="1580" y="718" font-size="15" fill="#4b5563" xml:space="preserve">the consumer's</text>
+<text x="1580" y="740" font-size="15" fill="#4b5563" xml:space="preserve">memory.</text>
+<text x="945" y="814" font-size="15" fill="#4b5563" xml:space="preserve">The broker is the bounded, durable buffer: a consumer that falls behind only lets lag grow; lag is the</text>
+<text x="945" y="835" font-size="15" fill="#4b5563" xml:space="preserve">back-pressure signal to scale on.</text>
+<rect x="20" y="896" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="926" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="909" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="926" font-size="18" fill="#4b5563" xml:space="preserve">bounded queue</text>
+<rect x="353.8" y="909" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="395.8" y="926" font-size="18" fill="#4b5563" xml:space="preserve">stage worker</text>
+<rect x="542.8" y="909" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="584.8" y="926" font-size="18" fill="#4b5563" xml:space="preserve">pull / limit</text>
+<rect x="704.8" y="909" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="746.8" y="926" font-size="18" fill="#4b5563" xml:space="preserve">edge</text>
+<rect x="821.8" y="909" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="863.8" y="926" font-size="18" fill="#4b5563" xml:space="preserve">slow sink</text>
+<polyline points="975.8,920 1011.8,920" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1021.8,920 1007.2,926.5 1007.2,913.5" fill="#646e7d"/>
+<text x="1033.8" y="926" font-size="18" fill="#4b5563" xml:space="preserve">data</text>
+<polyline points="1104.3,920 1140.3,920" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1150.3,920 1135.7,926.5 1135.7,913.5" fill="#646e7d"/>
+<text x="1162.3" y="926" font-size="18" fill="#4b5563" xml:space="preserve">back-pressure signal</text>
+</svg>

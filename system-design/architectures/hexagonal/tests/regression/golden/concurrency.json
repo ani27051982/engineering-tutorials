@@ -1,0 +1,174 @@
+{
+  "concurrent_duplicates": {
+    "debits_applied": 1,
+    "outcomes": [
+      [
+        "completed",
+        false,
+        1
+      ],
+      [
+        "completed",
+        true,
+        2
+      ]
+    ],
+    "same_transfer_id": true
+  },
+  "final_balances": {
+    "alice": 66800,
+    "bob": 3200
+  },
+  "hot_account": [
+    {
+      "attempts": [
+        1,
+        2
+      ],
+      "commits_tried": 3,
+      "concurrent_debits": 2,
+      "conflicts": 1,
+      "final_balance": 999980,
+      "work_per_debit": 1.5
+    },
+    {
+      "attempts": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "commits_tried": 15,
+      "concurrent_debits": 5,
+      "conflicts": 10,
+      "final_balance": 999950,
+      "work_per_debit": 3.0
+    },
+    {
+      "attempts": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "commits_tried": 55,
+      "concurrent_debits": 10,
+      "conflicts": 45,
+      "final_balance": 999900,
+      "work_per_debit": 5.5
+    }
+  ],
+  "idempotency": [
+    {
+      "attempts": 1,
+      "code": null,
+      "id": "tr_000001",
+      "replayed": false,
+      "result": "completed",
+      "step": "transfer 2,500 with key k1"
+    },
+    {
+      "attempts": 1,
+      "code": null,
+      "id": "tr_000001",
+      "replayed": true,
+      "result": "completed",
+      "step": "retry, same key and body"
+    },
+    {
+      "attempts": 1,
+      "code": "idempotency_key_reused",
+      "id": null,
+      "replayed": false,
+      "result": "error",
+      "step": "same key, amount 9,999"
+    },
+    {
+      "attempts": 1,
+      "code": "insufficient_funds",
+      "id": null,
+      "replayed": false,
+      "result": "rejected",
+      "step": "transfer 50,000 with key k2"
+    },
+    {
+      "attempts": 1,
+      "code": "insufficient_funds",
+      "id": null,
+      "replayed": true,
+      "result": "rejected",
+      "step": "retry of k2 after a deposit"
+    }
+  ],
+  "lost_update": [
+    {
+      "both_read": [
+        10000,
+        10000
+      ],
+      "expected_balance": 5000,
+      "final_balance": 8000,
+      "ledger": [
+        [
+          1,
+          "opening",
+          10000,
+          10000
+        ],
+        [
+          2,
+          "teller-1",
+          -3000,
+          7000
+        ],
+        [
+          2,
+          "teller-2",
+          -2000,
+          8000
+        ]
+      ],
+      "lost_update": true,
+      "second_commit": "committed",
+      "store": "last writer wins"
+    },
+    {
+      "both_read": [
+        10000,
+        10000
+      ],
+      "expected_balance": 5000,
+      "final_balance": 5000,
+      "ledger": [
+        [
+          1,
+          "opening",
+          10000,
+          10000
+        ],
+        [
+          2,
+          "teller-1",
+          -3000,
+          7000
+        ],
+        [
+          3,
+          "teller-2",
+          -2000,
+          5000
+        ]
+      ],
+      "lost_update": false,
+      "second_commit": "conflict, retried on fresh data",
+      "store": "versioned (UPDATE ... WHERE version = ?)"
+    }
+  ]
+}

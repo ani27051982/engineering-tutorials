@@ -1,0 +1,173 @@
+{
+  "client_rtt": [
+    {
+      "location": "india",
+      "nearest": "ap-south",
+      "rtt_ms": {
+        "ap-south": 8.0,
+        "eu-west": 124.0,
+        "us-east": 196.0
+      }
+    },
+    {
+      "location": "europe",
+      "nearest": "eu-west",
+      "rtt_ms": {
+        "ap-south": 124.0,
+        "eu-west": 10.0,
+        "us-east": 84.0
+      }
+    },
+    {
+      "location": "us",
+      "nearest": "us-east",
+      "rtt_ms": {
+        "ap-south": 196.0,
+        "eu-west": 84.0,
+        "us-east": 8.0
+      }
+    }
+  ],
+  "drain_eu_west": {
+    "drained_at_ms": 0,
+    "eu_west_backlog_1s_later": 0,
+    "evacuation_ms": 2500.0,
+    "failed_requests": 0,
+    "last_europe_request_on_eu_west_ms": 2250.0,
+    "timeline": [
+      {
+        "attempts": 1,
+        "from_ms": 0.0,
+        "latency_ms": [
+          12.32,
+          15.27
+        ],
+        "outcome": "ok",
+        "region": "eu-west",
+        "to_ms": 2250.0
+      },
+      {
+        "attempts": 1,
+        "from_ms": 2500.0,
+        "latency_ms": [
+          86.38,
+          91.49
+        ],
+        "outcome": "ok",
+        "region": "us-east",
+        "to_ms": 7750.0
+      }
+    ]
+  },
+  "policies": [
+    {
+      "policy": "latency",
+      "writes": [
+        {
+          "from": "india",
+          "latency_ms": 11.23,
+          "region": "ap-south"
+        },
+        {
+          "from": "europe",
+          "latency_ms": 14.19,
+          "region": "eu-west"
+        },
+        {
+          "from": "us",
+          "latency_ms": 11.21,
+          "region": "us-east"
+        }
+      ]
+    },
+    {
+      "policy": "failover (primary us-east)",
+      "writes": [
+        {
+          "from": "india",
+          "latency_ms": 199.23,
+          "region": "us-east"
+        },
+        {
+          "from": "europe",
+          "latency_ms": 87.24,
+          "region": "us-east"
+        },
+        {
+          "from": "us",
+          "latency_ms": 10.43,
+          "region": "us-east"
+        }
+      ]
+    }
+  ],
+  "region_rtt": [
+    {
+      "a": "ap-south",
+      "b": "eu-west",
+      "rtt_ms": 120.0
+    },
+    {
+      "a": "ap-south",
+      "b": "us-east",
+      "rtt_ms": 190.0
+    },
+    {
+      "a": "eu-west",
+      "b": "us-east",
+      "rtt_ms": 80.0
+    }
+  ],
+  "us_east_crash_seen_from_us": {
+    "connect_timeout_ms": 300.0,
+    "crash_at_ms": 0,
+    "dns_ttl_ms": 5000.0,
+    "fail_after_probes": 3,
+    "first_us_request_back_on_us_east_ms": 15250.0,
+    "health_check_marked_down_ms": 3000.0,
+    "health_check_marked_up_ms": 12000.0,
+    "last_request_paying_a_timeout_ms": 4649.15,
+    "latency_while_paying_ms": 387.23,
+    "ok_after_probes": 2,
+    "probe_interval_ms": 1000,
+    "recover_at_ms": 10000,
+    "requests": 80,
+    "requests_paying_a_timeout": 13,
+    "routing_rto_ms": 4899.15,
+    "timeline": [
+      {
+        "attempts": 2,
+        "from_ms": 0.0,
+        "latency_ms": [
+          386.71,
+          388.09
+        ],
+        "outcome": "ok",
+        "region": "eu-west",
+        "to_ms": 4649.15
+      },
+      {
+        "attempts": 1,
+        "from_ms": 5035.85,
+        "latency_ms": [
+          86.28,
+          89.62
+        ],
+        "outcome": "ok",
+        "region": "eu-west",
+        "to_ms": 15000.0
+      },
+      {
+        "attempts": 1,
+        "from_ms": 15250.0,
+        "latency_ms": [
+          10.26,
+          14.33
+        ],
+        "outcome": "ok",
+        "region": "us-east",
+        "to_ms": 19750.0
+      }
+    ]
+  }
+}

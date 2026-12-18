@@ -1,0 +1,67 @@
+{
+  "segments" : {
+    "config" : "segment.bytes=512, retention.ms=30000, one 40 to 41 byte record per second for 60 s",
+    "segments" : [ "base 0, last 12, 13 records, 510 bytes, sealed", "base 13, last 24, 12 records, 480 bytes, sealed", "base 25, last 36, 12 records, 480 bytes, sealed", "base 37, last 48, 12 records, 480 bytes, sealed", "base 49, last 59, 11 records, 440 bytes, active" ],
+    "logEndOffset" : 60
+  },
+  "timeRetention" : {
+    "at" : "t=60 s",
+    "segmentsDeleted" : 2,
+    "recordsDeleted" : 25,
+    "logStartOffset" : 25,
+    "oldestRecordKeptAgeSec" : 35,
+    "note" : "retention deletes whole segments, so some records older than 30 s survive until their segment's newest record is old enough"
+  },
+  "consumerFellOffTheLog" : {
+    "committedOffset" : 5,
+    "error" : "OFFSET_OUT_OF_RANGE",
+    "logStartOffset" : 25,
+    "autoOffsetResetEarliest" : "resume at 25, 20 records were never processed",
+    "autoOffsetResetLatest" : "resume at 60, 55 records were never processed"
+  },
+  "sizeRetention" : {
+    "config" : "retention.bytes=1000",
+    "bytesBefore" : 2390,
+    "bytesAfter" : 1400,
+    "segmentsDeleted" : 2,
+    "logStartOffset" : 25
+  },
+  "compaction" : {
+    "config" : "cleanup.policy=compact, segment.bytes=256, delete.retention.ms=10000",
+    "written" : 47,
+    "firstPass" : {
+      "at" : "t=45 s, tombstone is 5 s old so it is kept",
+      "recordsBefore" : 47,
+      "recordsAfter" : 5,
+      "tombstonesRemoved" : 0,
+      "bytesBefore" : 2102,
+      "bytesAfter" : 212
+    },
+    "afterFirstPass" : [ "38 user-4 = {\"plan\":\"v8\"}", "39 user-5 = {\"plan\":\"v8\"}", "40 user-3 = (tombstone)", "45 user-1 = {\"plan\":\"v9\"}", "46 user-2 = {\"plan\":\"v9\"}" ],
+    "secondPass" : {
+      "at" : "t=60 s, tombstone is 20 s old so it is removed",
+      "recordsBefore" : 5,
+      "recordsAfter" : 4,
+      "tombstonesRemoved" : 1,
+      "bytesBefore" : 212,
+      "bytesAfter" : 180
+    },
+    "afterSecondPass" : [ "38 user-4 = {\"plan\":\"v8\"}", "39 user-5 = {\"plan\":\"v8\"}", "45 user-1 = {\"plan\":\"v9\"}", "46 user-2 = {\"plan\":\"v9\"}" ],
+    "note" : "offsets never change: compaction leaves gaps, and the active segment is never cleaned"
+  },
+  "offsetsTopic" : {
+    "commits" : 3000,
+    "recordsBefore" : 3000,
+    "recordsAfter" : 257,
+    "segments" : [ "base 2743, last 2999, 257 records, 12336 bytes, active" ],
+    "replayedOffsets" : {
+      "analytics/events-0" : 5000,
+      "analytics/events-1" : 5000,
+      "analytics/events-2" : 5000,
+      "analytics/events-3" : 5000,
+      "analytics/events-4" : 5000,
+      "analytics/events-5" : 5000
+    },
+    "note" : "a restarted coordinator replays this log; compaction drops every commit a later commit replaced, so only the active segment's recent commits are left to replay"
+  }
+}

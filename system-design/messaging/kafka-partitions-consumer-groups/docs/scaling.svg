@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1250" viewBox="0 0 1800 1250" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Running it at scale: throughput, lag, hot partitions, capacity">
+<title>Running it at scale: throughput, lag, hot partitions, capacity</title>
+<rect x="0" y="0" width="1800" height="1250" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Running it at scale: throughput, lag, hot partitions, capacity</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Numbers from the deterministic simulation in tests/regression/golden/load_test.json and the hot partition example.</text>
+<rect x="30" y="130" width="1740" height="290" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="48" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Load test: 20,000 records/s for 15 s, broker 2 and consumer c2 crash (virtual clock)</text>
+<text x="55" y="195" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">configuration</text>
+<text x="300" y="195" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">acked</text>
+<text x="420" y="195" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">lost</text>
+<text x="510" y="195" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">dups</text>
+<text x="640" y="195" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">prod p99</text>
+<text x="780" y="195" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">e2e p50</text>
+<text x="920" y="195" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">e2e p99</text>
+<text x="1060" y="195" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">batch</text>
+<text x="1170" y="195" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">ratio</text>
+<text x="1290" y="195" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">broker util</text>
+<text x="1440" y="195" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">max p. lag</text>
+<text x="1600" y="195" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">hottest p.</text>
+<text x="55" y="230" font-size="16" fill="#4b5563" xml:space="preserve">linger 0 ms</text>
+<text x="300" y="230" font-size="16" fill="#4b5563" xml:space="preserve">299,471</text>
+<text x="420" y="230" font-size="16" fill="#4b5563" xml:space="preserve">0</text>
+<text x="510" y="230" font-size="16" fill="#4b5563" xml:space="preserve">0</text>
+<text x="640" y="230" font-size="16" fill="#4b5563" xml:space="preserve">473 ms</text>
+<text x="780" y="230" font-size="16" fill="#4b5563" xml:space="preserve">4.7 ms</text>
+<text x="920" y="230" font-size="16" fill="#4b5563" xml:space="preserve">805 ms</text>
+<text x="1060" y="230" font-size="16" fill="#4b5563" xml:space="preserve">1.29</text>
+<text x="1170" y="230" font-size="16" fill="#4b5563" xml:space="preserve">0.791</text>
+<text x="1290" y="230" font-size="16" fill="#4b5563" xml:space="preserve">0.527</text>
+<text x="1440" y="230" font-size="16" fill="#4b5563" xml:space="preserve">1,842</text>
+<text x="1600" y="230" font-size="16" fill="#4b5563" xml:space="preserve">0.099</text>
+<text x="55" y="262" font-size="16" fill="#4b5563" xml:space="preserve">linger 5 ms</text>
+<text x="300" y="262" font-size="16" fill="#4b5563" xml:space="preserve">299,843</text>
+<text x="420" y="262" font-size="16" fill="#4b5563" xml:space="preserve">0</text>
+<text x="510" y="262" font-size="16" fill="#4b5563" xml:space="preserve">0</text>
+<text x="640" y="262" font-size="16" fill="#4b5563" xml:space="preserve">632 ms</text>
+<text x="780" y="262" font-size="16" fill="#4b5563" xml:space="preserve">8.0 ms</text>
+<text x="920" y="262" font-size="16" fill="#4b5563" xml:space="preserve">941 ms</text>
+<text x="1060" y="262" font-size="16" fill="#4b5563" xml:space="preserve">4.21</text>
+<text x="1170" y="262" font-size="16" fill="#4b5563" xml:space="preserve">0.524</text>
+<text x="1290" y="262" font-size="16" fill="#4b5563" xml:space="preserve">0.301</text>
+<text x="1440" y="262" font-size="16" fill="#4b5563" xml:space="preserve">2,087</text>
+<text x="1600" y="262" font-size="16" fill="#4b5563" xml:space="preserve">0.098</text>
+<text x="55" y="294" font-size="16" fill="#dc2626" xml:space="preserve">hot key 30%</text>
+<text x="300" y="294" font-size="16" fill="#dc2626" xml:space="preserve">299,471</text>
+<text x="420" y="294" font-size="16" fill="#dc2626" xml:space="preserve">0</text>
+<text x="510" y="294" font-size="16" fill="#dc2626" xml:space="preserve">0</text>
+<text x="640" y="294" font-size="16" fill="#dc2626" xml:space="preserve">832 ms</text>
+<text x="780" y="294" font-size="16" fill="#dc2626" xml:space="preserve">20.6 ms</text>
+<text x="920" y="294" font-size="16" fill="#dc2626" xml:space="preserve">5,438 ms</text>
+<text x="1060" y="294" font-size="16" fill="#dc2626" xml:space="preserve">4.56</text>
+<text x="1170" y="294" font-size="16" fill="#dc2626" xml:space="preserve">0.471</text>
+<text x="1290" y="294" font-size="16" fill="#dc2626" xml:space="preserve">0.280</text>
+<text x="1440" y="294" font-size="16" fill="#dc2626" xml:space="preserve">36,754</text>
+<text x="1600" y="294" font-size="16" fill="#dc2626" xml:space="preserve">0.358</text>
+<text x="55" y="326" font-size="16" fill="#4b5563" xml:space="preserve">hot key salted x8</text>
+<text x="300" y="326" font-size="16" fill="#4b5563" xml:space="preserve">299,277</text>
+<text x="420" y="326" font-size="16" fill="#4b5563" xml:space="preserve">0</text>
+<text x="510" y="326" font-size="16" fill="#4b5563" xml:space="preserve">0</text>
+<text x="640" y="326" font-size="16" fill="#4b5563" xml:space="preserve">662 ms</text>
+<text x="780" y="326" font-size="16" fill="#4b5563" xml:space="preserve">8.1 ms</text>
+<text x="920" y="326" font-size="16" fill="#4b5563" xml:space="preserve">1,059 ms</text>
+<text x="1060" y="326" font-size="16" fill="#4b5563" xml:space="preserve">4.35</text>
+<text x="1170" y="326" font-size="16" fill="#4b5563" xml:space="preserve">0.497</text>
+<text x="1290" y="326" font-size="16" fill="#4b5563" xml:space="preserve">0.289</text>
+<text x="1440" y="326" font-size="16" fill="#4b5563" xml:space="preserve">4,378</text>
+<text x="1600" y="326" font-size="16" fill="#4b5563" xml:space="preserve">0.171</text>
+<text x="55" y="370" font-size="16" fill="#4b5563" xml:space="preserve">linger 5 ms sends 74,753 requests instead of 159,790 and cuts broker time from 53% to 30%, at the price of a few ms on the median.</text>
+<text x="55" y="394" font-size="16" fill="#4b5563" xml:space="preserve">Every row: 4 leader elections, 8 ISR shrinks, 4 rebalance rounds, about 2.5 partition-seconds unconsumed after the consumer crash, no record lost.</text>
+<rect x="30" y="450" width="1070" height="510" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="48" y="478" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Lag of the busiest partition, each second (hot key vs salted)</text>
+<polyline points="110,880 1070,880" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="120" y="837.7" width="20" height="42.3" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="141" y="872.4" width="20" height="7.6" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="140" y="901" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">1 s</text>
+<rect x="167" y="824.1" width="20" height="55.9" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="188" y="879" width="20" height="1" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="214" y="809.4" width="20" height="70.6" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="235" y="879" width="20" height="1" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="234" y="901" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">3 s</text>
+<rect x="261" y="792.1" width="20" height="87.9" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="282" y="879" width="20" height="1" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="308" y="777.1" width="20" height="102.9" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="329" y="879" width="20" height="1" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="328" y="901" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">5 s</text>
+<rect x="355" y="804.6" width="20" height="75.4" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="376" y="875.9" width="20" height="4.1" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="402" y="714.6" width="20" height="165.4" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="423" y="852.4" width="20" height="27.6" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="422" y="901" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">7 s</text>
+<rect x="449" y="702.9" width="20" height="177.1" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="470" y="867.3" width="20" height="12.7" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="496" y="669.8" width="20" height="210.2" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="517" y="873.7" width="20" height="6.3" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="516" y="901" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">9 s</text>
+<rect x="543" y="636" width="20" height="244" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="564" y="874.6" width="20" height="5.4" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="590" y="608" width="20" height="272" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="611" y="879" width="20" height="1" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="610" y="901" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">11 s</text>
+<rect x="637" y="590.9" width="20" height="289.1" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="658" y="879" width="20" height="1" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="684" y="573.5" width="20" height="306.5" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="705" y="879" width="20" height="1" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="704" y="901" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">13 s</text>
+<rect x="731" y="557.9" width="20" height="322.1" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="752" y="879" width="20" height="1" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="778" y="540" width="20" height="340" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="799" y="879" width="20" height="1" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="798" y="901" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">15 s</text>
+<rect x="825" y="603.1" width="20" height="276.9" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="846" y="879" width="20" height="1" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="872" y="663.2" width="20" height="216.8" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="893" y="879" width="20" height="1" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="892" y="901" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">17 s</text>
+<rect x="919" y="723.3" width="20" height="156.7" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="940" y="879" width="20" height="1" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="966" y="783.4" width="20" height="96.6" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="987" y="879" width="20" height="1" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="986" y="901" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">19 s</text>
+<rect x="1013" y="848.2" width="20" height="31.8" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="1034" y="879" width="20" height="1" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="110" y="514" font-size="15" fill="#4b5563" xml:space="preserve">max 36,754 records behind (hot key, red); salted over 8 sub-keys (green) peaks at 2,988</text>
+<text x="110" y="934" font-size="15" fill="#4b5563" xml:space="preserve">The producers stop at 15 s; the hot partition is still draining at 20 s.</text>
+<rect x="1130" y="450" width="640" height="510" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1148" y="478" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">3. Hot keys and repartitioning</text>
+<text x="1155" y="514" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">Zipf 0.6 keys only</text>
+<text x="1155" y="536" font-size="15" fill="#4b5563" xml:space="preserve">busiest partition 10% of records, max lag 355, e2e p99 448 ms</text>
+<text x="1155" y="564" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">user-0 is 30% of traffic</text>
+<text x="1155" y="586" font-size="15" fill="#4b5563" xml:space="preserve">busiest partition 36% of records, max lag 5,760, e2e p99 3,360 ms</text>
+<text x="1155" y="614" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">user-0 salted over 8 sub-keys</text>
+<text x="1155" y="636" font-size="15" fill="#4b5563" xml:space="preserve">busiest partition 17% of records, max lag 756, e2e p99 450 ms</text>
+<text x="1155" y="670" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">Adding partitions moves keys (murmur2 % n):</text>
+<text x="1155" y="692" font-size="15" fill="#4b5563" xml:space="preserve">6 to 8 partitions: 7462 of 10,000 keys move (74.6%)</text>
+<text x="1155" y="714" font-size="15" fill="#4b5563" xml:space="preserve">6 to 12 partitions: 5039 of 10,000 keys move (50.4%)</text>
+<text x="1155" y="736" font-size="15" fill="#4b5563" xml:space="preserve">12 to 24 partitions: 4895 of 10,000 keys move (49.0%)</text>
+<text x="1155" y="764" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">Salting costs per-key order: 7,953 out-of-order records for user-0, so</text>
+<text x="1155" y="786" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">add a merge step.</text>
+<rect x="30" y="990" width="1740" height="180" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="48" y="1018" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. Capacity planning (worked numbers in the README)</text>
+<text x="55" y="1053" font-size="16" fill="#4b5563" xml:space="preserve">partitions = max(target rate / per-partition write rate, target rate / per-consumer rate), plus headroom: adding partitions later moves keys.</text>
+<text x="55" y="1080" font-size="16" fill="#4b5563" xml:space="preserve">disk = write rate x record size x retention x replication factor (plus segment slack).</text>
+<text x="55" y="1107" font-size="16" fill="#4b5563" xml:space="preserve">This load test: 20,000 records/s x 110 bytes = 2.2 MB/s; 7 days x 3 replicas is about 4.0 TB.</text>
+<text x="55" y="1134" font-size="16" fill="#4b5563" xml:space="preserve">6 consumers at 150 us per record handle 39,996 records/s; 12 partitions leave room for 2x the consumers.</text>
+<rect x="20" y="1186" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1216" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1199" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="182.5" y="1216" font-size="18" fill="#4b5563" xml:space="preserve">hot key, overloaded</text>
+<rect x="391.8" y="1199" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="433.8" y="1216" font-size="18" fill="#4b5563" xml:space="preserve">salted, healthy</text>
+<rect x="597.8" y="1199" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="639.8" y="1216" font-size="18" fill="#4b5563" xml:space="preserve">load test</text>
+<rect x="748.6" y="1199" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="790.6" y="1216" font-size="18" fill="#4b5563" xml:space="preserve">costs</text>
+<rect x="867.3" y="1199" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="909.3" y="1216" font-size="18" fill="#4b5563" xml:space="preserve">planning</text>
+</svg>

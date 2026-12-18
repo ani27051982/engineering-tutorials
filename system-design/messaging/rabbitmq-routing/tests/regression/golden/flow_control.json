@@ -1,0 +1,42 @@
+{
+  "memory_alarm": {
+    "accepted": 10,
+    "alarm_now": false,
+    "blocked": 5,
+    "events": [
+      "alarm on: publishers blocked",
+      "alarm cleared"
+    ],
+    "memory_at_block": 10000,
+    "message_bytes": 1000,
+    "publish_after_3_acks": [
+      "telemetry"
+    ],
+    "watermark_bytes": 10000
+  },
+  "reject_publish": {
+    "after_consuming_2_retry_o6_o7_o8": [
+      "ack",
+      "ack",
+      "nack"
+    ],
+    "first_8_confirms": [
+      "ack",
+      "ack",
+      "ack",
+      "ack",
+      "ack",
+      "nack",
+      "nack",
+      "nack"
+    ],
+    "in_queue": [
+      "o3",
+      "o4",
+      "o5",
+      "o6",
+      "o7"
+    ],
+    "max_length": 5
+  }
+}

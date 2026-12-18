@@ -1,0 +1,84 @@
+{
+  "card_with_key": {
+    "charged_cents": 1000,
+    "charges": 2,
+    "conflicts": 1,
+    "steps": [
+      {
+        "call": "charge 500, response lost",
+        "result": "charged (ch_1)"
+      },
+      {
+        "call": "retry after 30 s, same key",
+        "result": "replayed (ch_1), no new charge"
+      },
+      {
+        "call": "same key, amount 900 (a bug)",
+        "result": "409: key used for a different request"
+      },
+      {
+        "call": "retry 25 h later, key expired",
+        "result": "charged (ch_2)"
+      }
+    ]
+  },
+  "card_without_key": {
+    "charged_cents": 1000,
+    "charges": 2,
+    "first": "ch_1",
+    "retry": "ch_2"
+  },
+  "service_layers": [
+    {
+      "caught_by": [],
+      "outcome": "201 applied",
+      "request": "pay p-1 (500)"
+    },
+    {
+      "caught_by": [
+        "api_key x1"
+      ],
+      "outcome": "200 replayed",
+      "request": "client retries p-1, same key"
+    },
+    {
+      "caught_by": [],
+      "outcome": "409 conflict",
+      "request": "same key, different amount"
+    },
+    {
+      "caught_by": [
+        "inbox x1"
+      ],
+      "outcome": "200 already applied",
+      "request": "p-1 again from another device (new key)"
+    },
+    {
+      "caught_by": [
+        "broker_sequence x1"
+      ],
+      "outcome": "201 applied",
+      "request": "pay p-2, broker ack lost"
+    },
+    {
+      "caught_by": [
+        "card_key x1"
+      ],
+      "outcome": "201 applied",
+      "request": "pay p-3, card response lost"
+    },
+    {
+      "caught_by": [
+        "inbox x1"
+      ],
+      "outcome": "201 applied",
+      "request": "pay p-4, sink crashes before offset commit"
+    }
+  ],
+  "service_totals": {
+    "applied": 4,
+    "card_cents": 1100,
+    "card_charges": 4,
+    "ledger_cents": 1100
+  }
+}

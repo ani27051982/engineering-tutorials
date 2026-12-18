@@ -1,0 +1,219 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1400" viewBox="0 0 1800 1400" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Exactly-once: why delivery cannot be, and how processing is made exact">
+<title>Exactly-once: why delivery cannot be, and how processing is made exact</title>
+<rect x="0" y="0" width="1800" height="1400" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Exactly-once: why delivery cannot be, and how processing is made exact</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is read from messaging/exactly-once/tests/regression/golden/ (exhaustive checks and scripted steps, no randomness).</text>
+<rect x="20" y="140" width="870" height="560" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">1. Exactly-once delivery is impossible (impossibility.json)</text>
+<text x="40" y="190" font-size="15" fill="#4b5563" xml:space="preserve">Every sender strategy (send or wait, chosen from what it has seen) against every network behaviour with up</text>
+<text x="40" y="211" font-size="15" fill="#4b5563" xml:space="preserve">to f lost copies or acks:</text>
+<text x="40" y="249" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">rounds</text>
+<text x="190" y="249" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">f</text>
+<text x="330" y="249" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">strategies</text>
+<text x="470" y="249" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">can lose</text>
+<text x="610" y="249" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">can dup</text>
+<text x="740" y="249" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">exactly once</text>
+<text x="870" y="249" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">with dedupe</text>
+<text x="40" y="274" font-size="14" fill="#4b5563" xml:space="preserve">1</text>
+<text x="190" y="274" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">1</text>
+<text x="330" y="274" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">2</text>
+<text x="470" y="274" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">2</text>
+<text x="610" y="274" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="740" y="274" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">0</text>
+<text x="870" y="274" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="40" y="299" font-size="14" fill="#4b5563" xml:space="preserve">2</text>
+<text x="190" y="299" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">1</text>
+<text x="330" y="299" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">8</text>
+<text x="470" y="299" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">6</text>
+<text x="610" y="299" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">3</text>
+<text x="740" y="299" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">0</text>
+<text x="870" y="299" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">2</text>
+<text x="40" y="324" font-size="14" fill="#4b5563" xml:space="preserve">3</text>
+<text x="190" y="324" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">1</text>
+<text x="330" y="324" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">128</text>
+<text x="470" y="324" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">64</text>
+<text x="610" y="324" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">84</text>
+<text x="740" y="324" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">0</text>
+<text x="870" y="324" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">64</text>
+<text x="40" y="349" font-size="14" fill="#4b5563" xml:space="preserve">3</text>
+<text x="190" y="349" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">2</text>
+<text x="330" y="349" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">128</text>
+<text x="470" y="349" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">112</text>
+<text x="610" y="349" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">84</text>
+<text x="740" y="349" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">0</text>
+<text x="870" y="349" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">16</text>
+<text x="40" y="374" font-size="14" fill="#4b5563" xml:space="preserve">4</text>
+<text x="190" y="374" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">1</text>
+<text x="330" y="374" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">32,768</text>
+<text x="470" y="374" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">10,240</text>
+<text x="610" y="374" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">26,880</text>
+<text x="740" y="374" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">0</text>
+<text x="870" y="374" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">22,528</text>
+<text x="40" y="399" font-size="14" fill="#4b5563" xml:space="preserve">4</text>
+<text x="190" y="399" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">3</text>
+<text x="330" y="399" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">32,768</text>
+<text x="470" y="399" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">30,720</text>
+<text x="610" y="399" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">26,880</text>
+<text x="740" y="399" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">0</text>
+<text x="870" y="399" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">2,048</text>
+<text x="40" y="424" font-size="14" fill="#4b5563" xml:space="preserve">3</text>
+<text x="190" y="424" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="330" y="424" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">128</text>
+<text x="470" y="424" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">16</text>
+<text x="610" y="424" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">64</text>
+<text x="740" y="424" font-size="14" fill="#059669" text-anchor="end" xml:space="preserve">48</text>
+<text x="870" y="424" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">112</text>
+<text x="40" y="465" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Why: send once, then the copy is lost or only its ack is lost.</text>
+<rect x="40" y="481" width="49.2" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="64.6" y="499.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">lost</text>
+<text x="260" y="499" font-size="14" fill="#4b5563" xml:space="preserve">sender saw: silence, silence, silence</text>
+<text x="870" y="499" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">delivered 0x</text>
+<rect x="40" y="517" width="78.1" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="79" y="535.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">ack lost</text>
+<text x="260" y="535" font-size="14" fill="#4b5563" xml:space="preserve">sender saw: silence, silence, silence</text>
+<text x="870" y="535" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">delivered 1x</text>
+<text x="40" y="568" font-size="14" fill="#4b5563" xml:space="preserve">The sender sees the same thing both times, so it must decide the same way: resend (and duplicate after a lost ack)</text>
+<text x="40" y="588" font-size="14" fill="#4b5563" xml:space="preserve">or not (and lose after a lost copy).</text>
+<text x="40" y="614" font-size="14" fill="#4b5563" xml:space="preserve">Retry until acked, receiver dedupes by id: ack lost + delivered delivers 2x, processes 1x.</text>
+<rect x="910" y="140" width="870" height="560" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">2. Idempotent producer and fencing (idempotent_producer.json)</text>
+<text x="930" y="190" font-size="15" fill="#4b5563" xml:space="preserve">No producer id: a retry after a lost ack is a second record: log 0:p-1, 1:p-1.</text>
+<text x="930" y="228" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">pid 7, epoch 0:</text>
+<text x="930" y="261" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">seq 0</text>
+<text x="1010" y="261" font-size="14" fill="#1f2937" xml:space="preserve">send p-1</text>
+<rect x="1440" y="244" width="130.5" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1505.2" y="261.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">written at offset 0</text>
+<text x="930" y="291" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">seq 0</text>
+<text x="1010" y="291" font-size="14" fill="#1f2937" xml:space="preserve">ack lost, retry p-1</text>
+<rect x="1440" y="274" width="223.8" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1551.9" y="291.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">duplicate of offset 0, not written</text>
+<text x="930" y="321" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">seq 1</text>
+<text x="1010" y="321" font-size="14" fill="#1f2937" xml:space="preserve">send p-2</text>
+<rect x="1440" y="304" width="130.5" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1505.2" y="321.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">written at offset 1</text>
+<text x="930" y="351" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">seq 3</text>
+<text x="1010" y="351" font-size="14" fill="#1f2937" xml:space="preserve">p-4 arrives before p-3</text>
+<rect x="1440" y="334" width="280.2" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1580.1" y="351.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">out of order: expected sequence 2, got 3</text>
+<text x="930" y="381" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">seq 2</text>
+<text x="1010" y="381" font-size="14" fill="#1f2937" xml:space="preserve">send p-3</text>
+<rect x="1440" y="364" width="130.5" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1505.2" y="381.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">written at offset 2</text>
+<text x="930" y="411" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">seq 3</text>
+<text x="1010" y="411" font-size="14" fill="#1f2937" xml:space="preserve">retry p-4</text>
+<rect x="1440" y="394" width="130.5" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1505.2" y="411.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">written at offset 3</text>
+<text x="930" y="441" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">seq 0</text>
+<text x="1010" y="441" font-size="14" fill="#1f2937" xml:space="preserve">very late retry of p-1</text>
+<rect x="1440" y="424" width="116.3" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1498.2" y="441.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">refused: too old</text>
+<text x="930" y="484" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Retry lands on a new leader after failover:</text>
+<rect x="930" y="498" width="373.5" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1116.8" y="515.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">producer table rebuilt: duplicate of offset 0, not written</text>
+<rect x="930" y="530" width="300.8" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1080.4" y="547.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">table forgotten (the bug): written at offset 1</text>
+<text x="930" y="586" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Zombie: old instance (epoch 0) wakes after the new one (epoch 1) started:</text>
+<rect x="930" y="600" width="248.6" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1054.3" y="617.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">fenced: the partition knows epoch 1</text>
+<text x="1400" y="617" font-size="14" fill="#4b5563" xml:space="preserve">read_committed: 2:p-1</text>
+<text x="930" y="649" font-size="14" fill="#4b5563" xml:space="preserve">acks=1 instead: 2 acked, 1 replicated, 1 lost on failover. No dedupe can bring that back.</text>
+<rect x="20" y="720" width="870" height="580" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="748" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Read-process-write in one transaction (transactions.json)</text>
+<text x="40" y="770" font-size="15" fill="#4b5563" xml:space="preserve">The processor reads p-1..p-5, writes one entry each to entries-0/1 and its input offset. Txn 1 commits p-1..p-3;</text>
+<text x="40" y="791" font-size="15" fill="#4b5563" xml:space="preserve">it crashes in txn 2 (p-4, p-5); the new instance aborts txn 2 and redoes it as txn 3.</text>
+<text x="40" y="849" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">entries-0</text>
+<rect x="140" y="830" width="100" height="30" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="190" y="849" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0 p-3</text>
+<rect x="246" y="830" width="100" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="296" y="849" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1 COMMIT</text>
+<rect x="352" y="830" width="100" height="30" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="402" y="849" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2 p-5</text>
+<rect x="458" y="830" width="100" height="30" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="508" y="849" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">3 ABORT</text>
+<rect x="564" y="830" width="100" height="30" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="614" y="849" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">4 p-5</text>
+<rect x="670" y="830" width="100" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="720" y="849" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">5 COMMIT</text>
+<text x="40" y="893" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">entries-1</text>
+<rect x="140" y="874" width="100" height="30" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="190" y="893" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0 p-1</text>
+<rect x="246" y="874" width="100" height="30" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="296" y="893" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1 p-2</text>
+<rect x="352" y="874" width="100" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="402" y="893" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2 COMMIT</text>
+<rect x="458" y="874" width="100" height="30" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="508" y="893" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">3 p-4</text>
+<rect x="564" y="874" width="100" height="30" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="614" y="893" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">4 ABORT</text>
+<rect x="670" y="874" width="100" height="30" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="720" y="893" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">5 p-4</text>
+<rect x="776" y="874" width="100" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="826" y="893" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">6 COMMIT</text>
+<text x="40" y="937" font-size="14" fill="#4b5563" xml:space="preserve">After the crash: read_uncommitted also returns 2:p-5, 3:p-4 (aborted); read_committed never does.</text>
+<text x="40" y="963" font-size="14" fill="#4b5563" xml:space="preserve">While txn 1 is open: HW 1 LSO 0, HW 2 LSO 0: read_committed sees nothing yet.</text>
+<text x="40" y="997" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Coordinator log:</text>
+<text x="60" y="1019" font-size="13" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">InitProducerId -&gt; pid 1001 epoch 0</text>
+<text x="60" y="1041" font-size="13" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">PrepareCommit pid 1001 epoch 0 [entries-0, entries-1]</text>
+<text x="60" y="1063" font-size="13" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">CompleteCommit (2 markers)</text>
+<text x="60" y="1085" font-size="13" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">InitProducerId -&gt; pid 1001 epoch 1 (fences epoch 0)</text>
+<text x="60" y="1107" font-size="13" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">PrepareAbort (previous instance's transaction)</text>
+<text x="60" y="1129" font-size="13" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">CompleteAbort (2 markers)</text>
+<text x="60" y="1151" font-size="13" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">PrepareCommit pid 1001 epoch 1 [entries-0, entries-1]</text>
+<text x="60" y="1173" font-size="13" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">recovery finishes the prepared transaction</text>
+<text x="60" y="1195" font-size="13" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">CompleteCommit (2 markers)</text>
+<text x="40" y="1225" font-size="14" fill="#4b5563" xml:space="preserve">The coordinator crashed after PrepareCommit of txn 3: recovery finished 1 transaction, committed input offset 5, 5</text>
+<text x="40" y="1245" font-size="14" fill="#4b5563" xml:space="preserve">entries visible.</text>
+<rect x="910" y="720" width="870" height="580" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="928" y="748" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">4. Inbox and idempotency keys (inbox.json, side_effects.json)</text>
+<text x="930" y="770" font-size="15" fill="#4b5563" xml:space="preserve">The sink applies p-1..p-3 (600 cents), commits the ledger and crashes before committing the offset; all three</text>
+<text x="930" y="791" font-size="15" fill="#4b5563" xml:space="preserve">come again. Ledger total:</text>
+<text x="930" y="828" font-size="14" fill="#1f2937" xml:space="preserve">none</text>
+<rect x="1120" y="812" width="420" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="1548" y="828.5" font-size="14" fill="#4b5563" xml:space="preserve">1200 cents</text>
+<text x="930" y="860" font-size="14" fill="#1f2937" xml:space="preserve">inbox</text>
+<rect x="1120" y="844" width="210" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1338" y="860.5" font-size="14" fill="#4b5563" xml:space="preserve">600 cents</text>
+<text x="930" y="892" font-size="14" fill="#1f2937" xml:space="preserve">offset with output</text>
+<rect x="1120" y="876" width="210" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1338" y="892.5" font-size="14" fill="#4b5563" xml:space="preserve">600 cents</text>
+<text x="930" y="925" font-size="14" fill="#4b5563" xml:space="preserve">Inbox row in a second transaction, crash between: p-1 applied again (200 cents instead of 100). Bounded inbox of 3</text>
+<text x="930" y="945" font-size="14" fill="#4b5563" xml:space="preserve">rows: late p-1 applied again (600 instead of 500).</text>
+<text x="930" y="978" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Card charge, response lost, retried:</text>
+<rect x="930" y="992" width="209.1" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1034.6" y="1009.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">no key: 2 charges, 1000 cents</text>
+<text x="930" y="1041" font-size="14" fill="#1f2937" xml:space="preserve">charge 500, response lost</text>
+<rect x="1300" y="1024" width="111.4" height="26" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1355.7" y="1041.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">charged (ch_1)</text>
+<text x="930" y="1073" font-size="14" fill="#1f2937" xml:space="preserve">retry after 30 s, same key</text>
+<rect x="1300" y="1056" width="115.2" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1357.6" y="1073.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">replayed (ch_1)</text>
+<text x="930" y="1105" font-size="14" fill="#1f2937" xml:space="preserve">same key, amount 900 (a bug)</text>
+<rect x="1300" y="1088" width="252.4" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1426.2" y="1105.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">409: key used for a different request</text>
+<text x="930" y="1137" font-size="14" fill="#1f2937" xml:space="preserve">retry 25 h later, key expired</text>
+<rect x="1300" y="1120" width="111.4" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1355.7" y="1137.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">charged (ch_2)</text>
+<text x="930" y="1172" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">The service's layers, one fault each:</text>
+<text x="930" y="1197" font-size="13" fill="#1f2937" xml:space="preserve">p-1 again from another device (new key)</text>
+<text x="1760" y="1197" font-size="13" fill="#059669" text-anchor="end" xml:space="preserve">inbox x1</text>
+<text x="930" y="1223" font-size="13" fill="#1f2937" xml:space="preserve">p-2, broker ack lost</text>
+<text x="1760" y="1223" font-size="13" fill="#059669" text-anchor="end" xml:space="preserve">broker_sequence x1</text>
+<text x="930" y="1249" font-size="13" fill="#1f2937" xml:space="preserve">p-3, card response lost</text>
+<text x="1760" y="1249" font-size="13" fill="#059669" text-anchor="end" xml:space="preserve">card_key x1</text>
+<text x="930" y="1275" font-size="13" fill="#1f2937" xml:space="preserve">p-4, sink crashes before offset commit</text>
+<text x="1760" y="1275" font-size="13" fill="#059669" text-anchor="end" xml:space="preserve">inbox x1</text>
+<rect x="20" y="1336" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1366" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1349" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">written once / committed</text>
+<rect x="440.4" y="1349" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="482.4" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">deduplicated</text>
+<rect x="629.6" y="1349" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="671.6" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">lost, duplicated, aborted</text>
+<rect x="922.1" y="1349" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="964.1" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">data record</text>
+<rect x="1097.9" y="1349" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1139.9" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">aborted data</text>
+<rect x="1286.6" y="1349" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1328.6" y="1366" font-size="18" fill="#4b5563" xml:space="preserve">transactions</text>
+</svg>

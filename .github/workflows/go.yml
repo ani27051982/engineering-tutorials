@@ -20,6 +20,7 @@ on:
       - "system-design/patterns/api-gateway/**"
       - "system-design/caching-layers/stampede-protection/**"
       - "system-design/databases/replication-read-replicas/**"
+      - "system-design/messaging/back-pressure/**"
   pull_request:
     paths:
       - "dsa/go/**"
@@ -38,6 +39,7 @@ on:
       - "system-design/patterns/api-gateway/**"
       - "system-design/caching-layers/stampede-protection/**"
       - "system-design/databases/replication-read-replicas/**"
+      - "system-design/messaging/back-pressure/**"
   workflow_dispatch:
 
 permissions:
@@ -64,6 +66,7 @@ jobs:
           - system-design/patterns/api-gateway
           - system-design/caching-layers/stampede-protection
           - system-design/databases/replication-read-replicas
+          - system-design/messaging/back-pressure
     defaults:
       run:
         working-directory: ${{ matrix.project }}

@@ -15,6 +15,8 @@ on:
       - "system-design/patterns/sidecar/**"
       - "system-design/caching-layers/multi-level-cache/**"
       - "system-design/databases/cap-consistency-levels/**"
+      - "system-design/architectures/multi-region-active-active/**"
+      - "system-design/messaging/exactly-once/**"
   pull_request:
     paths:
       - "dsa/rust/**"
@@ -28,6 +30,8 @@ on:
       - "system-design/patterns/sidecar/**"
       - "system-design/caching-layers/multi-level-cache/**"
       - "system-design/databases/cap-consistency-levels/**"
+      - "system-design/architectures/multi-region-active-active/**"
+      - "system-design/messaging/exactly-once/**"
   workflow_dispatch:
 
 permissions:
@@ -49,6 +53,8 @@ jobs:
           - system-design/patterns/sidecar
           - system-design/caching-layers/multi-level-cache
           - system-design/databases/cap-consistency-levels
+          - system-design/architectures/multi-region-active-active
+          - system-design/messaging/exactly-once
     defaults:
       run:
         working-directory: ${{ matrix.project }}

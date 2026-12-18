@@ -1,0 +1,218 @@
+{
+  "lossy_links_5pct": {
+    "batches": 6044,
+    "converged": true,
+    "duplicates_ignored": 0,
+    "fifo_links": true,
+    "lag_max_ms": 2283.66,
+    "lag_p50_ms": 587.18,
+    "lag_p99_ms": 2159.09,
+    "loss": 0.05,
+    "max_backlog": 238,
+    "out_of_order_dropped": 4914,
+    "retransmit_timeout_ms": 1000.0,
+    "retransmits": 5579,
+    "writes": 3000
+  },
+  "lossy_links_5pct_rto_250ms": {
+    "batches": 6099,
+    "converged": true,
+    "duplicates_ignored": 0,
+    "fifo_links": true,
+    "lag_max_ms": 784.3,
+    "lag_p50_ms": 177.21,
+    "lag_p99_ms": 585.56,
+    "loss": 0.05,
+    "max_backlog": 89,
+    "out_of_order_dropped": 3839,
+    "retransmit_timeout_ms": 250.0,
+    "retransmits": 4329,
+    "writes": 3000
+  },
+  "merkle": {
+    "depth": 10,
+    "duration_ms": 1320.0,
+    "full_compare_would_send_keys": 40000,
+    "keys_differing": 7,
+    "keys_per_region": 20000,
+    "keys_sent": 288,
+    "leaf_buckets_differing": 7,
+    "leaves": 1024,
+    "node_comparisons": 103,
+    "roots_equal_before": false,
+    "round_trips": 11,
+    "rtt_ap_south_eu_west_ms": 120.0
+  },
+  "non_fifo_links": {
+    "batches": 6007,
+    "converged": true,
+    "duplicates_ignored": 1,
+    "fifo_links": false,
+    "lag_max_ms": 1293.71,
+    "lag_p50_ms": 74.81,
+    "lag_p99_ms": 1131.62,
+    "loss": 0.0,
+    "max_backlog": 139,
+    "out_of_order_dropped": 792,
+    "retransmit_timeout_ms": 1000.0,
+    "retransmits": 793,
+    "writes": 3000
+  },
+  "partition_10s": {
+    "anti_entropy": {
+      "buckets_differing": 0,
+      "comparisons": 0,
+      "keys_a_full_copy_would_send": 0,
+      "keys_really_differing": 0,
+      "keys_sent": 0,
+      "round_trips": 0
+    },
+    "anti_entropy_runs": 0,
+    "backlog": [
+      {
+        "eu_west_to_us_east": 99,
+        "t_s": 1,
+        "us_east_to_eu_west": 99
+      },
+      {
+        "eu_west_to_us_east": 199,
+        "t_s": 2,
+        "us_east_to_eu_west": 199
+      },
+      {
+        "eu_west_to_us_east": 299,
+        "t_s": 3,
+        "us_east_to_eu_west": 299
+      },
+      {
+        "eu_west_to_us_east": 399,
+        "t_s": 4,
+        "us_east_to_eu_west": 399
+      },
+      {
+        "eu_west_to_us_east": 499,
+        "t_s": 5,
+        "us_east_to_eu_west": 499
+      },
+      {
+        "eu_west_to_us_east": 599,
+        "t_s": 6,
+        "us_east_to_eu_west": 599
+      },
+      {
+        "eu_west_to_us_east": 699,
+        "t_s": 7,
+        "us_east_to_eu_west": 699
+      },
+      {
+        "eu_west_to_us_east": 799,
+        "t_s": 8,
+        "us_east_to_eu_west": 799
+      },
+      {
+        "eu_west_to_us_east": 899,
+        "t_s": 9,
+        "us_east_to_eu_west": 899
+      },
+      {
+        "eu_west_to_us_east": 999,
+        "t_s": 10,
+        "us_east_to_eu_west": 999
+      }
+    ],
+    "backlog_at_heal": 999,
+    "catch_up_ms": 140.0,
+    "converged": true,
+    "log_cap": 1000000,
+    "log_truncated": false,
+    "partition_s": 10,
+    "us_east_log_entries_kept": 999,
+    "writes": 3000
+  },
+  "partition_10s_log_cap_500": {
+    "anti_entropy": {
+      "buckets_differing": 1594,
+      "comparisons": 3926,
+      "keys_a_full_copy_would_send": 11976,
+      "keys_really_differing": 4002,
+      "keys_sent": 6538,
+      "round_trips": 22
+    },
+    "anti_entropy_runs": 2,
+    "backlog": [
+      {
+        "eu_west_to_us_east": 99,
+        "t_s": 1,
+        "us_east_to_eu_west": 99
+      },
+      {
+        "eu_west_to_us_east": 199,
+        "t_s": 2,
+        "us_east_to_eu_west": 199
+      },
+      {
+        "eu_west_to_us_east": 299,
+        "t_s": 3,
+        "us_east_to_eu_west": 299
+      },
+      {
+        "eu_west_to_us_east": 399,
+        "t_s": 4,
+        "us_east_to_eu_west": 399
+      },
+      {
+        "eu_west_to_us_east": 499,
+        "t_s": 5,
+        "us_east_to_eu_west": 499
+      },
+      {
+        "eu_west_to_us_east": 599,
+        "t_s": 6,
+        "us_east_to_eu_west": 599
+      },
+      {
+        "eu_west_to_us_east": 699,
+        "t_s": 7,
+        "us_east_to_eu_west": 699
+      },
+      {
+        "eu_west_to_us_east": 799,
+        "t_s": 8,
+        "us_east_to_eu_west": 799
+      },
+      {
+        "eu_west_to_us_east": 899,
+        "t_s": 9,
+        "us_east_to_eu_west": 899
+      },
+      {
+        "eu_west_to_us_east": 999,
+        "t_s": 10,
+        "us_east_to_eu_west": 999
+      }
+    ],
+    "backlog_at_heal": 999,
+    "catch_up_ms": 110.0,
+    "converged": true,
+    "log_cap": 500,
+    "log_truncated": true,
+    "partition_s": 10,
+    "us_east_log_entries_kept": 500,
+    "writes": 3000
+  },
+  "steady": {
+    "batches": 6000,
+    "converged": true,
+    "duplicates_ignored": 0,
+    "fifo_links": true,
+    "lag_max_ms": 115.23,
+    "lag_p50_ms": 70.0,
+    "lag_p99_ms": 115.23,
+    "loss": 0.0,
+    "max_backlog": 22,
+    "out_of_order_dropped": 0,
+    "retransmit_timeout_ms": 1000.0,
+    "retransmits": 0,
+    "writes": 3000
+  }
+}

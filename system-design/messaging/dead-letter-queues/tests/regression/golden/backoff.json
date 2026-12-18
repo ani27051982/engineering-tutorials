@@ -1,0 +1,77 @@
+{
+  "setup": "1,000 clients fail at t = 0; the service is down until 10 s, then serves 50 calls per 100 ms (500/s); base 100 ms, cap 10 s, 30 attempts at most",
+  "rows": [
+    {
+      "policy": "fixed 1 s, no backoff",
+      "calls": 20500,
+      "callsPerClient": 20.5,
+      "peakPer100msAfterRecovery": 1000,
+      "overloaded": 9500,
+      "succeeded": 1000,
+      "gaveUp": 0,
+      "p50DoneSec": 19.05,
+      "p99DoneSec": 29.1
+    },
+    {
+      "policy": "exponential, no jitter",
+      "calls": 17500,
+      "callsPerClient": 17.5,
+      "peakPer100msAfterRecovery": 1000,
+      "overloaded": 9500,
+      "succeeded": 1000,
+      "gaveUp": 0,
+      "p50DoneSec": 102.75,
+      "p99DoneSec": 202.8
+    },
+    {
+      "policy": "exponential, full jitter",
+      "calls": 9449,
+      "callsPerClient": 9.45,
+      "peakPer100msAfterRecovery": 24,
+      "overloaded": 0,
+      "succeeded": 1000,
+      "gaveUp": 0,
+      "p50DoneSec": 13.32,
+      "p99DoneSec": 18.9
+    },
+    {
+      "policy": "exponential, equal jitter",
+      "calls": 8645,
+      "callsPerClient": 8.65,
+      "peakPer100msAfterRecovery": 38,
+      "overloaded": 0,
+      "succeeded": 1000,
+      "gaveUp": 0,
+      "p50DoneSec": 15.01,
+      "p99DoneSec": 19.37
+    },
+    {
+      "policy": "decorrelated jitter",
+      "calls": 11444,
+      "callsPerClient": 11.44,
+      "peakPer100msAfterRecovery": 41,
+      "overloaded": 0,
+      "succeeded": 1000,
+      "gaveUp": 0,
+      "p50DoneSec": 11.88,
+      "p99DoneSec": 19.63
+    }
+  ],
+  "tiers": [
+    {
+      "tier": "orders.retry.5s",
+      "delaySec": 5,
+      "cumulativeSec": 5
+    },
+    {
+      "tier": "orders.retry.1m",
+      "delaySec": 60,
+      "cumulativeSec": 65
+    },
+    {
+      "tier": "orders.retry.10m",
+      "delaySec": 600,
+      "cumulativeSec": 665
+    }
+  ]
+}

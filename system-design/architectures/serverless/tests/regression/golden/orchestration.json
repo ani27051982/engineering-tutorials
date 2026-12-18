@@ -1,0 +1,98 @@
+{
+  "runs": [
+    {
+      "style": "parallel map (step functions style)",
+      "status": "SUCCEEDED",
+      "durationMs": 414.19,
+      "transitions": 12,
+      "invocations": 11,
+      "coldStarts": 0,
+      "maxParallel": 8,
+      "stepGbSeconds": 0.18,
+      "waitingGbSeconds": 0,
+      "usdPerMillion": {
+        "compute": 3,
+        "requests": 2.2,
+        "transitions": 300,
+        "total": 305.2
+      },
+      "states": [
+        "Validate +0 ms",
+        "Reserve +28.82 ms",
+        "Charge +97.93 ms",
+        "Notify +377.28 ms"
+      ]
+    },
+    {
+      "style": "one step at a time, a function waiting on each",
+      "status": "SUCCEEDED",
+      "durationMs": 813.37,
+      "transitions": 0,
+      "invocations": 12,
+      "coldStarts": 0,
+      "maxParallel": 1,
+      "stepGbSeconds": 0.2,
+      "waitingGbSeconds": 0.41,
+      "usdPerMillion": {
+        "compute": 10.17,
+        "requests": 2.4,
+        "transitions": 0,
+        "total": 12.57
+      },
+      "states": [
+        "Validate +0 ms",
+        "Reserve +28.82 ms",
+        "Charge +337 ms",
+        "Notify +776.46 ms"
+      ]
+    }
+  ],
+  "failure": {
+    "status": "FAILED",
+    "error": "checkout failed; reserved stock released",
+    "events": [
+      "StateEntered Validate +0 ms",
+      "StateEntered Reserve +316.38 ms",
+      "MapFailed Reserve +678.46 ms",
+      "CatchTaken Reserve +678.46 ms",
+      "StateEntered Release +678.46 ms",
+      "StateEntered Failed +997.21 ms",
+      "ExecutionFailed +997.21 ms"
+    ],
+    "stockBefore": 1000,
+    "stockAfter": 1000,
+    "charged": 0
+  },
+  "retried": {
+    "status": "SUCCEEDED",
+    "retries": 1,
+    "charge": [
+      "TaskScheduled +686.11 ms",
+      "TaskFailed +1474.3 ms",
+      "TaskRetry +1474.3 ms",
+      "TaskScheduled +2474.3 ms",
+      "TaskSucceeded +2946.45 ms"
+    ],
+    "charged": 1
+  },
+  "fanout": [
+    {
+      "maxConcurrency": 10,
+      "executions": 100,
+      "succeeded": 100,
+      "reservePeakConcurrency": 800,
+      "reserveColdStarts": 800,
+      "p50Ms": 1557.09,
+      "p99Ms": 1810.34
+    },
+    {
+      "maxConcurrency": 2,
+      "executions": 100,
+      "succeeded": 100,
+      "reservePeakConcurrency": 200,
+      "reserveColdStarts": 200,
+      "p50Ms": 1618.49,
+      "p99Ms": 1826.76
+    }
+  ]
+}

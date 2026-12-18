@@ -1,0 +1,182 @@
+{
+  "dropped": 1,
+  "publishes": [
+    {
+      "exchange": "events",
+      "headers": {},
+      "mandatory": false,
+      "queues": [
+        "eu-orders",
+        "all-orders"
+      ],
+      "returned": false,
+      "routing_key": "orders.eu.created",
+      "via_alternate": false
+    },
+    {
+      "exchange": "events",
+      "headers": {},
+      "mandatory": false,
+      "queues": [
+        "all-orders"
+      ],
+      "returned": false,
+      "routing_key": "orders.us.created",
+      "via_alternate": false
+    },
+    {
+      "exchange": "events",
+      "headers": {},
+      "mandatory": false,
+      "queues": [
+        "all-orders",
+        "failures"
+      ],
+      "returned": false,
+      "routing_key": "orders.eu.payment.failed",
+      "via_alternate": false
+    },
+    {
+      "exchange": "events",
+      "headers": {},
+      "mandatory": false,
+      "queues": [
+        "all-orders"
+      ],
+      "returned": false,
+      "routing_key": "orders",
+      "via_alternate": false
+    },
+    {
+      "exchange": "events",
+      "headers": {},
+      "mandatory": false,
+      "queues": [
+        "failures"
+      ],
+      "returned": false,
+      "routing_key": "shipping.ap.failed",
+      "via_alternate": false
+    },
+    {
+      "exchange": "events",
+      "headers": {},
+      "mandatory": false,
+      "queues": [
+        "unrouted"
+      ],
+      "returned": false,
+      "routing_key": "users.signup",
+      "via_alternate": true
+    },
+    {
+      "exchange": "payments",
+      "headers": {},
+      "mandatory": false,
+      "queues": [
+        "card-payments"
+      ],
+      "returned": false,
+      "routing_key": "card",
+      "via_alternate": false
+    },
+    {
+      "exchange": "payments",
+      "headers": {},
+      "mandatory": true,
+      "queues": [],
+      "returned": true,
+      "routing_key": "crypto",
+      "via_alternate": false
+    },
+    {
+      "exchange": "payments",
+      "headers": {},
+      "mandatory": false,
+      "queues": [],
+      "returned": false,
+      "routing_key": "crypto",
+      "via_alternate": false
+    },
+    {
+      "exchange": "broadcast",
+      "headers": {},
+      "mandatory": false,
+      "queues": [
+        "audit",
+        "search-index",
+        "cache-invalidate"
+      ],
+      "returned": false,
+      "routing_key": "anything",
+      "via_alternate": false
+    },
+    {
+      "exchange": "documents",
+      "headers": {
+        "format": "pdf",
+        "region": "eu"
+      },
+      "mandatory": false,
+      "queues": [
+        "pdf-eu"
+      ],
+      "returned": false,
+      "routing_key": "",
+      "via_alternate": false
+    },
+    {
+      "exchange": "documents",
+      "headers": {
+        "format": "pdf",
+        "region": "us",
+        "sla": "gold"
+      },
+      "mandatory": false,
+      "queues": [
+        "urgent"
+      ],
+      "returned": false,
+      "routing_key": "",
+      "via_alternate": false
+    },
+    {
+      "exchange": "documents",
+      "headers": {
+        "format": "csv",
+        "region": "eu"
+      },
+      "mandatory": true,
+      "queues": [],
+      "returned": true,
+      "routing_key": "",
+      "via_alternate": false
+    },
+    {
+      "exchange": "(default)",
+      "headers": {},
+      "mandatory": false,
+      "queues": [
+        "audit"
+      ],
+      "returned": false,
+      "routing_key": "audit",
+      "via_alternate": false
+    }
+  ],
+  "queue_depths": {
+    "all-orders": 4,
+    "audit": 2,
+    "cache-invalidate": 1,
+    "card-payments": 1,
+    "eu-orders": 1,
+    "failures": 2,
+    "pdf-eu": 1,
+    "search-index": 1,
+    "unrouted": 1,
+    "urgent": 1,
+    "wire-payments": 0
+  },
+  "returned": 2,
+  "via_alternate": 1
+}

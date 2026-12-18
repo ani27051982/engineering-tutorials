@@ -1,0 +1,128 @@
+{
+  "exhaustive_check": [
+    {
+      "can_duplicate": 0,
+      "can_lose": 2,
+      "exactly_once_delivery": 0,
+      "exactly_once_processing_with_dedupe": 0,
+      "executions": 4,
+      "max_failures": 1,
+      "rounds": 1,
+      "strategies": 2
+    },
+    {
+      "can_duplicate": 3,
+      "can_lose": 6,
+      "exactly_once_delivery": 0,
+      "exactly_once_processing_with_dedupe": 2,
+      "executions": 24,
+      "max_failures": 1,
+      "rounds": 2,
+      "strategies": 8
+    },
+    {
+      "can_duplicate": 84,
+      "can_lose": 64,
+      "exactly_once_delivery": 0,
+      "exactly_once_processing_with_dedupe": 64,
+      "executions": 512,
+      "max_failures": 1,
+      "rounds": 3,
+      "strategies": 128
+    },
+    {
+      "can_duplicate": 84,
+      "can_lose": 112,
+      "exactly_once_delivery": 0,
+      "exactly_once_processing_with_dedupe": 16,
+      "executions": 896,
+      "max_failures": 2,
+      "rounds": 3,
+      "strategies": 128
+    },
+    {
+      "can_duplicate": 26880,
+      "can_lose": 10240,
+      "exactly_once_delivery": 0,
+      "exactly_once_processing_with_dedupe": 22528,
+      "executions": 163840,
+      "max_failures": 1,
+      "rounds": 4,
+      "strategies": 32768
+    },
+    {
+      "can_duplicate": 26880,
+      "can_lose": 30720,
+      "exactly_once_delivery": 0,
+      "exactly_once_processing_with_dedupe": 2048,
+      "executions": 491520,
+      "max_failures": 3,
+      "rounds": 4,
+      "strategies": 32768
+    },
+    {
+      "can_duplicate": 64,
+      "can_lose": 16,
+      "exactly_once_delivery": 48,
+      "exactly_once_processing_with_dedupe": 112,
+      "executions": 128,
+      "max_failures": 0,
+      "rounds": 3,
+      "strategies": 128
+    }
+  ],
+  "retry_until_ack": [
+    {
+      "deliveries": 1,
+      "network": [
+        "lost",
+        "delivered"
+      ],
+      "processed_with_dedupe": 1,
+      "sender_saw": [
+        "silence",
+        "ack",
+        "silence"
+      ]
+    },
+    {
+      "deliveries": 2,
+      "network": [
+        "ack lost",
+        "delivered"
+      ],
+      "processed_with_dedupe": 1,
+      "sender_saw": [
+        "silence",
+        "ack",
+        "silence"
+      ]
+    }
+  ],
+  "send_once": [
+    {
+      "deliveries": 0,
+      "network": [
+        "lost"
+      ],
+      "processed_with_dedupe": 0,
+      "sender_saw": [
+        "silence",
+        "silence",
+        "silence"
+      ]
+    },
+    {
+      "deliveries": 1,
+      "network": [
+        "ack lost"
+      ],
+      "processed_with_dedupe": 1,
+      "sender_saw": [
+        "silence",
+        "silence",
+        "silence"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "assignors" : {
+    "range" : {
+      "twoTopicsThreePartitionsTwoMembers" : {
+        "c0" : "orders-0 orders-1 payments-0 payments-1",
+        "c1" : "orders-2 payments-2"
+      },
+      "twelvePartitionsSixMembers" : {
+        "c0" : "events-0 events-1",
+        "c1" : "events-2 events-3",
+        "c2" : "events-4 events-5",
+        "c3" : "events-6 events-7",
+        "c4" : "events-8 events-9",
+        "c5" : "events-10 events-11"
+      },
+      "movedWhenC6Joins" : 1,
+      "movedWhenC2Leaves" : 3
+    },
+    "roundrobin" : {
+      "twoTopicsThreePartitionsTwoMembers" : {
+        "c0" : "orders-0 orders-2 payments-1",
+        "c1" : "orders-1 payments-0 payments-2"
+      },
+      "twelvePartitionsSixMembers" : {
+        "c0" : "events-0 events-6",
+        "c1" : "events-1 events-7",
+        "c2" : "events-2 events-8",
+        "c3" : "events-3 events-9",
+        "c4" : "events-4 events-10",
+        "c5" : "events-5 events-11"
+      },
+      "movedWhenC6Joins" : 6,
+      "movedWhenC2Leaves" : 10
+    },
+    "cooperative-sticky" : {
+      "twoTopicsThreePartitionsTwoMembers" : {
+        "c0" : "orders-0 orders-2 payments-1",
+        "c1" : "orders-1 payments-0 payments-2"
+      },
+      "twelvePartitionsSixMembers" : {
+        "c0" : "events-0 events-6",
+        "c1" : "events-1 events-7",
+        "c2" : "events-2 events-8",
+        "c3" : "events-3 events-9",
+        "c4" : "events-4 events-10",
+        "c5" : "events-5 events-11"
+      },
+      "movedWhenC6Joins" : 1,
+      "movedWhenC2Leaves" : 2
+    },
+    "note" : "moved counts partitions whose owner changed. The least possible is 1 when c6 joins (12 partitions over 7 members) and 2 when c2 leaves (its own two)"
+  },
+  "scaleOutPause" : {
+    "setup" : "3,000 records/s for 6 s, 12 partitions, 6 consumers at 1.5 ms per record, a 7th joins at 3 s; rounds after the first assignment",
+    "results" : [ {
+      "protocol" : "eager/range",
+      "rebalanceRounds" : 1,
+      "partitionsMoved" : 13,
+      "partitionsStopped" : 12,
+      "pausedPartitionSec" : 0.69,
+      "longestPauseMs" : 105.49,
+      "e2eP99Ms" : 470.01
+    }, {
+      "protocol" : "eager/cooperative-sticky",
+      "rebalanceRounds" : 1,
+      "partitionsMoved" : 18,
+      "partitionsStopped" : 12,
+      "pausedPartitionSec" : 0.66,
+      "longestPauseMs" : 97.73,
+      "e2eP99Ms" : 475.15
+    }, {
+      "protocol" : "cooperative/cooperative-sticky",
+      "rebalanceRounds" : 2,
+      "partitionsMoved" : 1,
+      "partitionsStopped" : 1,
+      "pausedPartitionSec" : 0.22,
+      "longestPauseMs" : 220.12,
+      "e2eP99Ms" : 475.15
+    } ]
+  },
+  "sessionTimeout" : {
+    "setup" : "consumer c1 dies at 2 s without leaving the group; heartbeats every 250 ms",
+    "results" : [ {
+      "sessionTimeoutMs" : 1000,
+      "longestPauseMs" : 1251.34,
+      "maxPartitionLag" : 1200,
+      "e2eP99Ms" : 2721.64
+    }, {
+      "sessionTimeoutMs" : 3000,
+      "longestPauseMs" : 3263.3,
+      "maxPartitionLag" : 1260,
+      "e2eP99Ms" : 3384.0
+    }, {
+      "sessionTimeoutMs" : 10000,
+      "longestPauseMs" : 10253.8,
+      "maxPartitionLag" : 2734,
+      "e2eP99Ms" : 9802.65
+    } ]
+  },
+  "commitTiming" : {
+    "setup" : "3,600 records/s for 6 s (consumers 90% busy), c1 and c3 crash in the middle of a batch at 2 s and 4 s and are replaced 0.5 s later; 4 s to drain",
+    "results" : [ {
+      "commit" : "before processing (at most once)",
+      "acked" : 21741,
+      "processed" : 21688,
+      "neverProcessed" : 53,
+      "processedTwice" : 0
+    }, {
+      "commit" : "after processing (at least once)",
+      "acked" : 21842,
+      "processed" : 21842,
+      "neverProcessed" : 0,
+      "processedTwice" : 17
+    } ]
+  },
+  "lagPerPartition" : {
+    "setup" : "3,000 records/s for 4 s, 1.5 ms per record; lag = high watermark - committed offset",
+    "results" : [ {
+      "consumers" : 3,
+      "capacityRecordsPerSec" : 2000,
+      "totalLagAt4s" : 5685,
+      "perPartition" : [ "p0 hw 888 committed 707 lag 181", "p1 hw 931 committed 555 lag 376", "p2 hw 981 committed 453 lag 528", "p3 hw 878 committed 674 lag 204", "p4 hw 1002 committed 273 lag 729", "p5 hw 985 committed 260 lag 725", "p6 hw 954 committed 413 lag 541", "p7 hw 1000 committed 443 lag 557", "p8 hw 1194 committed 549 lag 645", "p9 hw 969 committed 556 lag 413", "p10 hw 1023 committed 637 lag 386", "p11 hw 1067 committed 667 lag 400" ]
+    }, {
+      "consumers" : 6,
+      "capacityRecordsPerSec" : 4000,
+      "totalLagAt4s" : 22,
+      "perPartition" : [ "p0 hw 852 committed 851 lag 1", "p1 hw 936 committed 931 lag 5", "p2 hw 1015 committed 1015 lag 0", "p3 hw 860 committed 859 lag 1", "p4 hw 1016 committed 1016 lag 0", "p5 hw 997 committed 996 lag 1", "p6 hw 978 committed 976 lag 2", "p7 hw 1019 committed 1010 lag 9", "p8 hw 1172 committed 1172 lag 0", "p9 hw 980 committed 980 lag 0", "p10 hw 1071 committed 1071 lag 0", "p11 hw 1072 committed 1069 lag 3" ]
+    } ]
+  }
+}

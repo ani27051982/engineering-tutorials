@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1260" viewBox="0 0 1800 1260" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Conflicts, sessions, usernames and repair, measured">
+<title>Conflicts, sessions, usernames and repair, measured</title>
+<rect x="0" y="0" width="1800" height="1260" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Conflicts, sessions, usernames and repair, measured</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is read from architectures/multi-region-active-active/tests/regression/golden/ (scripted operations on a virtual clock).</text>
+<rect x="20" y="130" width="870" height="570" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">1. Conflict handling compared (conflicts.json)</text>
+<text x="40" y="180" font-size="15" fill="#4b5563" xml:space="preserve">150 concurrent likes from 3 regions; an OR-set edited on 3 sides; then us-east cut off for 5 s while both sides</text>
+<text x="40" y="201" font-size="15" fill="#4b5563" xml:space="preserve">keep writing.</text>
+<text x="40" y="243" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">strategy</text>
+<text x="380" y="243" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">likes lost</text>
+<text x="530" y="243" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">split-brain lost</text>
+<text x="680" y="243" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">set adds lost</text>
+<text x="870" y="243" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">cut-off side up</text>
+<polyline points="40,271 62,271" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70" y="275" font-size="14" fill="#1f2937" xml:space="preserve">LWW on HLC</text>
+<text x="380" y="275" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">100</text>
+<text x="530" y="275" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">20</text>
+<text x="680" y="275" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">3</text>
+<text x="870" y="275" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">100%</text>
+<polyline points="40,303 62,303" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70" y="307" font-size="14" fill="#1f2937" xml:space="preserve">CRDT</text>
+<text x="380" y="307" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="530" y="307" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="680" y="307" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="870" y="307" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">100%</text>
+<polyline points="40,335 62,335" fill="none" stroke="#7c3aed" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70" y="339" font-size="14" fill="#1f2937" xml:space="preserve">home region</text>
+<text x="380" y="339" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="530" y="339" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="680" y="339" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="870" y="339" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">4.8%</text>
+<text x="40" y="389" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Write p50 by client location (home region of the counter: ap-south)</text>
+<text x="40" y="417" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">LWW or CRDT</text>
+<text x="240" y="418" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">india</text>
+<rect x="250" y="404" width="27.3" height="18" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="285.3" y="417.5" font-size="13" fill="#4b5563" xml:space="preserve">11.36 ms</text>
+<text x="240" y="442" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">europe</text>
+<rect x="250" y="428" width="32" height="18" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="290" y="441.5" font-size="13" fill="#4b5563" xml:space="preserve">13.34 ms</text>
+<text x="240" y="466" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">us</text>
+<rect x="250" y="452" width="27.2" height="18" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="285.2" y="465.5" font-size="13" fill="#4b5563" xml:space="preserve">11.33 ms</text>
+<text x="40" y="497" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">home region</text>
+<text x="240" y="498" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">india</text>
+<rect x="250" y="484" width="27.3" height="18" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="285.3" y="497.5" font-size="13" fill="#4b5563" xml:space="preserve">11.36 ms</text>
+<text x="240" y="522" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">europe</text>
+<rect x="250" y="508" width="332.9" height="18" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="590.9" y="521.5" font-size="13" fill="#4b5563" xml:space="preserve">138.71 ms</text>
+<text x="240" y="546" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">us</text>
+<rect x="250" y="532" width="495.2" height="18" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="753.2" y="545.5" font-size="13" fill="#4b5563" xml:space="preserve">206.32 ms</text>
+<text x="40" y="583" font-size="14" fill="#4b5563" xml:space="preserve">Clock skew: with us-east 500 ms ahead on physical clocks, a write made in ap-south after reading v1 loses to v1 in</text>
+<text x="40" y="602" font-size="14" fill="#4b5563" xml:space="preserve">every region; on the HLC it wins. OR-set: LWW ends as "" (3 acknowledged adds gone), the CRDT and the home</text>
+<text x="40" y="621" font-size="14" fill="#4b5563" xml:space="preserve">region end as "crdt,geo,rust".</text>
+<rect x="910" y="130" width="870" height="570" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="928" y="158" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">2. Read-your-writes across regions (sessions.json)</text>
+<text x="930" y="180" font-size="15" fill="#4b5563" xml:space="preserve">The client keeps a session token: the version vector of what it wrote or read (30 bytes, e.g.</text>
+<text x="930" y="201" font-size="15" fill="#4b5563" xml:space="preserve">ap-south:0,eu-west:1,us-east:0). A region that is behind waits up to 250 ms, then forwards to a region that</text>
+<text x="930" y="222" font-size="15" fill="#4b5563" xml:space="preserve">has caught up.</text>
+<text x="930" y="283" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">case</text>
+<text x="1190" y="283" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">without a token</text>
+<text x="1450" y="283" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">with the token</text>
+<text x="930" y="317" font-size="13" fill="#1f2937" xml:space="preserve">write in europe,</text>
+<text x="930" y="336" font-size="13" fill="#1f2937" xml:space="preserve">read from the us</text>
+<rect x="1190" y="304" width="135.6" height="24" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1257.8" y="320.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">not found, 12.19 ms</text>
+<rect x="1450" y="304" width="161.1" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1530.5" y="320.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1 after a 21.52 ms wait</text>
+<text x="930" y="381" font-size="13" fill="#1f2937" xml:space="preserve">read v2 in europe,</text>
+<text x="930" y="400" font-size="13" fill="#1f2937" xml:space="preserve">then read in india</text>
+<rect x="1190" y="368" width="110.8" height="24" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1245.4" y="384.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1: back in time</text>
+<rect x="1450" y="368" width="161.1" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1530.5" y="384.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2 after a 30.34 ms wait</text>
+<text x="930" y="445" font-size="13" fill="#1f2937" xml:space="preserve">eu-west / us-east link</text>
+<text x="930" y="464" font-size="13" fill="#1f2937" xml:space="preserve">cut, read from the us</text>
+<text x="1190" y="448" font-size="12" fill="#4b5563" xml:space="preserve">same as with the token</text>
+<rect x="1450" y="432" width="218.9" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1559.5" y="448.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">forwarded to ap-south, 456.79 ms</text>
+<text x="930" y="509" font-size="13" fill="#1f2937" xml:space="preserve">writer region cut off,</text>
+<text x="930" y="528" font-size="13" fill="#1f2937" xml:space="preserve">read from the us</text>
+<rect x="1190" y="496" width="125.3" height="24" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1252.7" y="512.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">stale v1, 12.95 ms</text>
+<rect x="1450" y="496" width="152.9" height="24" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1526.5" y="512.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">timeout after 1,260 ms</text>
+<text x="930" y="573" font-size="13" fill="#1f2937" xml:space="preserve">after the link heals</text>
+<text x="1190" y="576" font-size="12" fill="#4b5563" xml:space="preserve">same as with the token</text>
+<rect x="1450" y="560" width="128.1" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1514" y="576.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">v2, 11.01 ms, local</text>
+<text x="930" y="624" font-size="14" fill="#4b5563" xml:space="preserve">The token turns a silent stale read into a short wait, a cross-region forward, or an honest timeout when the only</text>
+<text x="930" y="643" font-size="14" fill="#4b5563" xml:space="preserve">region with the write is unreachable (consistency over availability for that one session). Without it, reads are local</text>
+<text x="930" y="662" font-size="14" fill="#4b5563" xml:space="preserve">and may go back in time.</text>
+<rect x="20" y="720" width="870" height="450" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="748" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Globally unique usernames (uniqueness.json)</text>
+<text x="40" y="770" font-size="15" fill="#4b5563" xml:space="preserve">asha (india) and ben (us) claim "neo" at the same moment. Then 30 claims from each side with us-east down,</text>
+<text x="40" y="791" font-size="15" fill="#4b5563" xml:space="preserve">and with us-east cut off from the others.</text>
+<text x="40" y="833" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">mode</text>
+<text x="330" y="833" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">p50 india / europe / us</text>
+<text x="480" y="833" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">told yes</text>
+<text x="620" y="833" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">lost it later</text>
+<text x="750" y="833" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">us-east down</text>
+<text x="870" y="833" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">us-east cut off</text>
+<polyline points="40,863 62,863" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70" y="867" font-size="14" fill="#1f2937" xml:space="preserve">local</text>
+<text x="330" y="867" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">12 / 13 / 11 ms</text>
+<text x="480" y="867" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">2</text>
+<text x="620" y="867" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">1</text>
+<text x="750" y="867" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">30/30</text>
+<text x="870" y="867" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">30/30</text>
+<polyline points="40,897 62,897" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70" y="901" font-size="14" fill="#1f2937" xml:space="preserve">single-home</text>
+<text x="330" y="901" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">137 / 138 / 97 ms</text>
+<text x="480" y="901" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">1</text>
+<text x="620" y="901" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="750" y="901" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">22/30</text>
+<text x="870" y="901" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">11/30</text>
+<polyline points="40,931 62,931" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70" y="935" font-size="14" fill="#1f2937" xml:space="preserve">majority</text>
+<text x="330" y="935" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">135 / 96 / 94 ms</text>
+<text x="480" y="935" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">1</text>
+<text x="620" y="935" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="750" y="935" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">30/30</text>
+<text x="870" y="935" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0/30</text>
+<text x="40" y="989" font-size="14" fill="#4b5563" xml:space="preserve">A local claim answers in about 12 ms and works when cut off, but both users were told yes and 1 lost the name once</text>
+<text x="40" y="1008" font-size="14" fill="#4b5563" xml:space="preserve">the regions compared notes: uniqueness needs coordination. A single home per name (by hash) sends most claims</text>
+<text x="40" y="1027" font-size="14" fill="#4b5563" xml:space="preserve">across the ocean, and names homed on a down region cannot be claimed (22/30 from india with us-east down; 11/30</text>
+<text x="40" y="1046" font-size="14" fill="#4b5563" xml:space="preserve">from the cut-off us side). A majority (2 of 3) survives any one region down (30/30), and the cut-off minority correctly</text>
+<text x="40" y="1065" font-size="14" fill="#4b5563" xml:space="preserve">refuses (0/30 after 1,014 ms timeouts).</text>
+<rect x="910" y="720" width="870" height="450" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="928" y="748" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">4. Replication lag, backlog and Merkle repair (replication.json)</text>
+<text x="930" y="770" font-size="15" fill="#4b5563" xml:space="preserve">3,000 writes over 3 regions. Lag = write acknowledged to applied in the other region (log scale; bar p50, dot</text>
+<text x="930" y="791" font-size="15" fill="#4b5563" xml:space="preserve">p99).</text>
+<polyline points="1230,820 1230,948" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1230" y="964" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">50</text>
+<polyline points="1301.1,820 1301.1,948" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1301.1" y="964" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">100</text>
+<polyline points="1395.1,820 1395.1,948" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1395.1" y="964" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">250</text>
+<polyline points="1466.2,820 1466.2,948" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1466.2" y="964" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">500</text>
+<polyline points="1537.3,820 1537.3,948" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1537.3" y="964" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">1,000</text>
+<polyline points="1650,820 1650,948" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1650" y="964" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">3,000</text>
+<text x="930" y="834" font-size="13" fill="#1f2937" xml:space="preserve">steady</text>
+<rect x="1230" y="822" width="34.5" height="16" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<polyline points="1264.5,830 1315.6,830" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1315.6" cy="830" r="4" fill="#059669"/>
+<text x="1660" y="833" font-size="12" fill="#4b5563" xml:space="preserve">70 / 115</text>
+<text x="930" y="866" font-size="13" fill="#1f2937" xml:space="preserve">5% loss, RTO 1 s</text>
+<rect x="1230" y="854" width="252.7" height="16" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<polyline points="1482.7,862 1616.3,862" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1616.3" cy="862" r="4" fill="#dc2626"/>
+<text x="1660" y="865" font-size="12" fill="#4b5563" xml:space="preserve">587 / 2,159</text>
+<text x="930" y="898" font-size="13" fill="#1f2937" xml:space="preserve">5% loss, RTO 250 ms</text>
+<rect x="1230" y="886" width="129.8" height="16" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
+<polyline points="1359.8,894 1482.4,894" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1482.4" cy="894" r="4" fill="#d97706"/>
+<text x="1660" y="897" font-size="12" fill="#4b5563" xml:space="preserve">177 / 586</text>
+<text x="930" y="930" font-size="13" fill="#1f2937" xml:space="preserve">links reorder</text>
+<rect x="1230" y="918" width="41.3" height="16" rx="3" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.4"/>
+<polyline points="1271.3,926 1550,926" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1550" cy="926" r="4" fill="#7c3aed"/>
+<text x="1660" y="929" font-size="12" fill="#4b5563" xml:space="preserve">75 / 1,132</text>
+<text x="930" y="991" font-size="14" fill="#4b5563" xml:space="preserve">A 10 s partition: the backlog grows to 999 entries each way and drains in 140 ms after healing. With the log capped</text>
+<text x="930" y="1010" font-size="14" fill="#4b5563" xml:space="preserve">at 500 entries the gap cannot be replayed: 2 anti-entropy runs send 6,538 keys instead of 11,976.</text>
+<text x="930" y="1043" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Merkle compare, 20,000 keys per region, 7 differ:</text>
+<text x="930" y="1070" font-size="13" fill="#1f2937" xml:space="preserve">full copy</text>
+<rect x="1030" y="1056" width="490" height="18" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="1528" y="1069.5" font-size="12" fill="#4b5563" xml:space="preserve">40,000 keys</text>
+<text x="930" y="1094" font-size="13" fill="#1f2937" xml:space="preserve">Merkle</text>
+<rect x="1030" y="1080" width="271.2" height="18" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1309.2" y="1093.5" font-size="12" fill="#4b5563" xml:space="preserve">288 keys</text>
+<text x="930" y="1118" font-size="13" fill="#1f2937" xml:space="preserve">differing</text>
+<rect x="1030" y="1104" width="106.3" height="18" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1144.3" y="1117.5" font-size="12" fill="#4b5563" xml:space="preserve">7 keys</text>
+<text x="930" y="1145" font-size="13" fill="#4b5563" xml:space="preserve">103 hash comparisons in 11 round trips (1,320 ms at 120 ms RTT).</text>
+<rect x="20" y="1196" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1226" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1209" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="182.5" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">LWW / data lost</text>
+<rect x="352.7" y="1209" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="394.7" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">CRDT / correct</text>
+<rect x="555.1" y="1209" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="597.1" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">home region</text>
+<rect x="740.8" y="1209" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="782.8" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">trade-off</text>
+<rect x="891.1" y="1209" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="933.1" y="1226" font-size="18" fill="#4b5563" xml:space="preserve">replication</text>
+</svg>

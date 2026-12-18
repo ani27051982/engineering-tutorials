@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1340" viewBox="0 0 1800 1340" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Hexagonal at scale: shards behind the port, a guarded payment port, cheap tests">
+<title>Hexagonal at scale: shards behind the port, a guarded payment port, cheap tests</title>
+<rect x="0" y="0" width="1800" height="1340" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Hexagonal at scale: shards behind the port, a guarded payment port, cheap tests</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">architectures/hexagonal/ (Python 3.12). Numbers from sharding.json, load_simulation.json (virtual clock, deterministic) and testing_pyramid.json.</text>
+<rect x="20" y="130" width="860" height="430" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Shard by account id: CRC-32 to 64 slots, slot table to shards</text>
+<text x="40" y="200" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4 shards</text>
+<rect x="200" y="180" width="130" height="32" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="265" y="200.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">s0: 50</text>
+<rect x="338" y="180" width="130" height="32" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="403" y="200.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">s1: 50</text>
+<rect x="476" y="180" width="130" height="32" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="541" y="200.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">s2: 50</text>
+<rect x="614" y="180" width="130" height="32" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="679" y="200.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">s3: 50</text>
+<text x="40" y="260" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">after add_shard</text>
+<rect x="200" y="240" width="104" height="32" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="252" y="260.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">s0: 40</text>
+<rect x="312" y="240" width="104" height="32" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="364" y="260.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">s1: 40</text>
+<rect x="424" y="240" width="104" height="32" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="476" y="260.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">s2: 40</text>
+<rect x="536" y="240" width="104" height="32" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="588" y="260.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">s3: 40</text>
+<rect x="648" y="240" width="104" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="700" y="260.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">s4: 40</text>
+<text x="40" y="324" font-size="15" fill="#1f2937" xml:space="preserve">Adding a shard moved 12 slots: 40 of 200 accounts with all their rows (533 ledger entries, keys, payouts,</text>
+<text x="40" y="346" font-size="15" fill="#1f2937" xml:space="preserve">outbox events).</text>
+<text x="40" y="368" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">Then 100 earlier transfers were retried: 100 replayed, 0 ran again. The service object was the</text>
+<text x="40" y="390" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">same before and after.</text>
+<text x="40" y="412" font-size="15" fill="#4b5563" xml:space="preserve">296 of 400 random transfers crossed shards: each one is a two-shard commit.</text>
+<text x="40" y="442" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Hot account acc-007 (29% of transfers): commits per shard</text>
+<text x="40" y="479" font-size="14" fill="#1f2937" xml:space="preserve">before</text>
+<rect x="160" y="460" width="82.1" height="30" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="201" y="479.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">114</text>
+<rect x="248.1" y="460" width="156.2" height="30" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="326.2" y="479.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">217</text>
+<rect x="410.3" y="460" width="100.8" height="30" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="460.7" y="479.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">140</text>
+<rect x="517.1" y="460" width="95" height="30" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="564.6" y="479.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">132</text>
+<rect x="618.2" y="460" width="85" height="30" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="660.6" y="479.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">118</text>
+<text x="719.1" y="479" font-size="14" fill="#4b5563" xml:space="preserve">busiest share 0.54</text>
+<text x="40" y="525" font-size="14" fill="#1f2937" xml:space="preserve">own shard</text>
+<rect x="160" y="506" width="82.1" height="30" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="201" y="525.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">114</text>
+<rect x="248.1" y="506" width="85" height="30" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="290.6" y="525.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">118</text>
+<rect x="339" y="506" width="100.8" height="30" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="389.4" y="525.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">140</text>
+<rect x="445.8" y="506" width="95" height="30" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="493.4" y="525.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">132</text>
+<rect x="546.9" y="506" width="85" height="30" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="589.4" y="525.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">118</text>
+<rect x="637.8" y="506" width="88.6" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="682.1" y="525.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">123</text>
+<text x="742.4" y="525" font-size="14" fill="#4b5563" xml:space="preserve">busiest share 0.35</text>
+<rect x="900" y="130" width="880" height="430" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="918" y="158" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">2. Load on a virtual clock: 1,000 req/s, 20% of debits on 10 accounts</text>
+<text x="920" y="185" font-size="14" fill="#0d9488" font-weight="bold" xml:space="preserve">repository adapter</text>
+<text x="1250" y="185" font-size="14" fill="#0d9488" font-weight="bold" xml:space="preserve">done/s</text>
+<text x="1340" y="185" font-size="14" fill="#0d9488" font-weight="bold" xml:space="preserve">p99</text>
+<text x="1440" y="185" font-size="14" fill="#0d9488" font-weight="bold" xml:space="preserve">busiest shard load</text>
+<text x="920" y="223" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">memory, 1 node</text>
+<text x="1250" y="223" font-size="14" fill="#1f2937" xml:space="preserve">999</text>
+<text x="1340" y="223" font-size="14" fill="#1f2937" xml:space="preserve">87 ms</text>
+<rect x="1440" y="206" width="3.2" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1451.2" y="223" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">0.02</text>
+<text x="920" y="267" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">sqlite, 1 shard</text>
+<text x="1250" y="267" font-size="14" fill="#1f2937" xml:space="preserve">751</text>
+<text x="1340" y="267" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">1,617 ms</text>
+<rect x="1440" y="250" width="190.7" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="1638.7" y="267" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">1.27</text>
+<text x="920" y="311" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">sqlite, 4 shards</text>
+<text x="1250" y="311" font-size="14" fill="#1f2937" xml:space="preserve">996</text>
+<text x="1340" y="311" font-size="14" fill="#1f2937" xml:space="preserve">94 ms</text>
+<rect x="1440" y="294" width="105.6" height="26" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
+<text x="1553.6" y="311" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">0.70</text>
+<text x="920" y="355" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">sqlite, 16 shards</text>
+<text x="1250" y="355" font-size="14" fill="#1f2937" xml:space="preserve">998</text>
+<text x="1340" y="355" font-size="14" fill="#1f2937" xml:space="preserve">90 ms</text>
+<rect x="1440" y="338" width="37.3" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1485.3" y="355" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">0.25</text>
+<text x="920" y="399" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">sqlite, 4 shards + 1 at 2.5 s</text>
+<text x="1250" y="399" font-size="14" fill="#1f2937" xml:space="preserve">997</text>
+<text x="1340" y="399" font-size="14" fill="#1f2937" xml:space="preserve">91 ms</text>
+<rect x="1440" y="382" width="98" height="26" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
+<text x="1546" y="399" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">0.65</text>
+<polyline points="1590,196 1590,420" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="920" y="453" font-size="14" fill="#4b5563" xml:space="preserve">One sqlite shard needs 1.27x its time: requests queue for workers (p99 1,516 ms queued). Four shards fix it, but 76%</text>
+<text x="920" y="474" font-size="14" fill="#4b5563" xml:space="preserve">of transfers then pay a two-shard commit.</text>
+<text x="920" y="495" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Same core, same use cases in every row: only the repository adapter and its shard count change.</text>
+<rect x="20" y="580" width="1760" height="320" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="608" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Payment port through the ACL at 400 req/s: the switch hangs from 3 s to 6 s, 1% of calls are slow but processed</text>
+<text x="40" y="635" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">configuration</text>
+<text x="560" y="635" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">done/s</text>
+<text x="660" y="635" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">transfer p99</text>
+<text x="800" y="635" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">payments p99</text>
+<text x="950" y="635" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">rejected at once</text>
+<text x="1110" y="635" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">drained</text>
+<text x="1210" y="635" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">double payouts</text>
+<text x="1360" y="635" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">transfer p99, log scale (1 ms to 100 s)</text>
+<text x="40" y="669" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">no timeout (30 s), no breaker</text>
+<text x="560" y="669" font-size="14" fill="#1f2937" xml:space="preserve">148</text>
+<text x="660" y="669" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">29,225 ms</text>
+<text x="800" y="669" font-size="14" fill="#1f2937" xml:space="preserve">30,000 ms</text>
+<text x="950" y="669" font-size="14" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1110" y="669" font-size="14" fill="#1f2937" xml:space="preserve">0.0 s</text>
+<text x="1210" y="669" font-size="14" fill="#1f2937" xml:space="preserve">0</text>
+<polyline points="1360,665 1760,665" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1717.3" cy="665" r="7" fill="#dc2626"/>
+<text x="40" y="709" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">timeout 1 s, no breaker</text>
+<text x="560" y="709" font-size="14" fill="#1f2937" xml:space="preserve">403</text>
+<text x="660" y="709" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">1,033 ms</text>
+<text x="800" y="709" font-size="14" fill="#1f2937" xml:space="preserve">1,000 ms</text>
+<text x="950" y="709" font-size="14" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1110" y="709" font-size="14" fill="#1f2937" xml:space="preserve">1.1 s</text>
+<text x="1210" y="709" font-size="14" fill="#1f2937" xml:space="preserve">0</text>
+<polyline points="1360,705 1760,705" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1601.1" cy="705" r="7" fill="#dc2626"/>
+<text x="40" y="749" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">timeout 1 s, breaker</text>
+<text x="560" y="749" font-size="14" fill="#1f2937" xml:space="preserve">403</text>
+<text x="660" y="749" font-size="14" fill="#1f2937" xml:space="preserve">1 ms</text>
+<text x="800" y="749" font-size="14" fill="#1f2937" xml:space="preserve">1,000 ms</text>
+<text x="950" y="749" font-size="14" fill="#1f2937" xml:space="preserve">392</text>
+<text x="1110" y="749" font-size="14" fill="#1f2937" xml:space="preserve">2.3 s</text>
+<text x="1210" y="749" font-size="14" fill="#1f2937" xml:space="preserve">0</text>
+<polyline points="1360,745 1760,745" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1360" cy="745" r="7" fill="#059669"/>
+<text x="40" y="789" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">timeout 1 s, breaker, no status query on resume</text>
+<text x="560" y="789" font-size="14" fill="#1f2937" xml:space="preserve">403</text>
+<text x="660" y="789" font-size="14" fill="#1f2937" xml:space="preserve">1 ms</text>
+<text x="800" y="789" font-size="14" fill="#1f2937" xml:space="preserve">1,000 ms</text>
+<text x="950" y="789" font-size="14" fill="#1f2937" xml:space="preserve">392</text>
+<text x="1110" y="789" font-size="14" fill="#1f2937" xml:space="preserve">2.1 s</text>
+<text x="1210" y="789" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">12</text>
+<polyline points="1360,785 1760,785" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1360" cy="785" r="7" fill="#059669"/>
+<text x="1360" y="822.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">1 ms</text>
+<text x="1520" y="822.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">100 ms</text>
+<text x="1680" y="822.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
+<text x="40" y="865" font-size="14" fill="#4b5563" xml:space="preserve">Without a timeout every worker ends up waiting on the switch, so transfers (which never call it) wait too: 29,225 ms. With timeout and breaker transfers stay at 1 ms.</text>
+<rect x="20" y="920" width="1760" height="330" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="948" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. One scenario at three test layers, and the cost per port in the load test</text>
+<polygon points="50,1200 710,1200 610,1126 150,1126" fill="#f5f0ff" stroke="#7c3aed"/>
+<text x="380" y="1157" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">core unit</text>
+<text x="380" y="1178.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">SQL 0, HTTP 0</text>
+<polygon points="150,1120 610,1120 510,1046 250,1046" fill="#f5f0ff" stroke="#7c3aed"/>
+<text x="380" y="1077" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">adapter contract</text>
+<text x="380" y="1098.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">SQL 23, HTTP 0</text>
+<polygon points="250,1040 510,1040 410,966 350,966" fill="#f5f0ff" stroke="#7c3aed"/>
+<text x="380" y="997" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">end to end</text>
+<text x="380" y="1018.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">SQL 23, HTTP 5</text>
+<text x="760" y="979" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Same 8 port calls at every layer; what changes is what runs behind the ports.</text>
+<text x="760" y="1000" font-size="14" fill="#4b5563" xml:space="preserve">Unit: core + in-memory adapters, no threads. Contract: the same calls on sqlite3, and every adapter of a port passes one shared suite. End to</text>
+<text x="760" y="1021" font-size="14" fill="#4b5563" xml:space="preserve">end: real HTTP on a free port. make load-test times each layer on your machine (README).</text>
+<text x="760" y="1094" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 per port, sqlite, 4 shards (virtual clock):</text>
+<rect x="760" y="1112" width="205.6" height="32" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="862.8" y="1132.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">notifier (memory): 1.00 ms</text>
+<rect x="1090" y="1112" width="255.5" height="32" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1217.8" y="1132.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">payments (legacy-acl): 147.73 ms</text>
+<rect x="1420" y="1112" width="276.5" height="32" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1558.3" y="1132.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">repository (sharded-sqlite): 16.28 ms</text>
+<text x="760" y="1183" font-size="14" fill="#4b5563" xml:space="preserve">The repository tail is the shard queue; payments is the legacy switch's latency.</text>
+<rect x="20" y="1276" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1306" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1289" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">shard</text>
+<rect x="262.8" y="1289" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="304.8" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">new shard or healthy</text>
+<rect x="525.5" y="1289" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="567.5" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">busy</text>
+<rect x="640.4" y="1289" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="682.4" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">overloaded, hot or unsafe</text>
+<rect x="945" y="1289" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="987" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">replayed</text>
+<rect x="1095.7" y="1289" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1137.7" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">test layer or port</text>
+</svg>

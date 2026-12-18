@@ -1,0 +1,216 @@
+{
+  "batch_setup": "Poisson 800 msg/s for 20 s into one writer; a write of n messages costs 5 ms + 0.2 ms x n",
+  "batches": [
+    {
+      "batch_size": 1,
+      "linger_ms": 0,
+      "writer_capacity_per_s": 192.308,
+      "throughput_per_s": 192.25,
+      "writes_per_s": 192.3,
+      "avg_batch": 1,
+      "p50_ms": 7588.66,
+      "p99_ms": 15060.152,
+      "backlog_at_end": 12157
+    },
+    {
+      "batch_size": 10,
+      "linger_ms": 20,
+      "writer_capacity_per_s": 1428.571,
+      "throughput_per_s": 799.75,
+      "writes_per_s": 80.3,
+      "avg_batch": 9.96,
+      "p50_ms": 12.153,
+      "p99_ms": 24.322,
+      "backlog_at_end": 8
+    },
+    {
+      "batch_size": 50,
+      "linger_ms": 20,
+      "writer_capacity_per_s": 3333.333,
+      "throughput_per_s": 799.35,
+      "writes_per_s": 47.15,
+      "avg_batch": 16.953,
+      "p50_ms": 19.257,
+      "p99_ms": 29.4,
+      "backlog_at_end": 16
+    },
+    {
+      "batch_size": 200,
+      "linger_ms": 20,
+      "writer_capacity_per_s": 4444.444,
+      "throughput_per_s": 799.35,
+      "writes_per_s": 47.15,
+      "avg_batch": 16.953,
+      "p50_ms": 19.257,
+      "p99_ms": 29.4,
+      "backlog_at_end": 16
+    },
+    {
+      "batch_size": 200,
+      "linger_ms": 100,
+      "writer_capacity_per_s": 4444.444,
+      "throughput_per_s": 797.45,
+      "writes_per_s": 9.85,
+      "avg_batch": 80.959,
+      "p50_ms": 70.681,
+      "p99_ms": 121.926,
+      "backlog_at_end": 54
+    }
+  ],
+  "gradient_setup": "GradientLimit at 60 after 600 writes of 20 ms (long average 20 ms); tolerance 1.5, queue allowance 4, smoothing 0.2; short average of 10 samples, long of 600",
+  "gradient_steps": [
+    {
+      "rtt_ms": 20,
+      "short_rtt_ms": 20,
+      "long_rtt_ms": 20,
+      "limit_after": 60,
+      "why": "short/long 1.00, gradient 1.00, target 60 x 1.00 + 4 = 64.0"
+    },
+    {
+      "rtt_ms": 20,
+      "short_rtt_ms": 20,
+      "long_rtt_ms": 20,
+      "limit_after": 61,
+      "why": "short/long 1.00, gradient 1.00, target 60 x 1.00 + 4 = 64.0"
+    },
+    {
+      "rtt_ms": 60,
+      "short_rtt_ms": 27.273,
+      "long_rtt_ms": 20.133,
+      "limit_after": 62,
+      "why": "short/long 1.35, gradient 1.00, target 61 x 1.00 + 4 = 65.0"
+    },
+    {
+      "rtt_ms": 60,
+      "short_rtt_ms": 33.223,
+      "long_rtt_ms": 20.266,
+      "limit_after": 62,
+      "why": "short/long 1.64, gradient 0.91, target 62 x 0.91 + 4 = 60.7"
+    },
+    {
+      "rtt_ms": 60,
+      "short_rtt_ms": 38.092,
+      "long_rtt_ms": 20.398,
+      "limit_after": 60,
+      "why": "short/long 1.87, gradient 0.80, target 62 x 0.80 + 4 = 53.8"
+    },
+    {
+      "rtt_ms": 60,
+      "short_rtt_ms": 42.075,
+      "long_rtt_ms": 20.53,
+      "limit_after": 58,
+      "why": "short/long 2.05, gradient 0.73, target 60 x 0.73 + 4 = 47.9"
+    },
+    {
+      "rtt_ms": 60,
+      "short_rtt_ms": 45.334,
+      "long_rtt_ms": 20.661,
+      "limit_after": 55,
+      "why": "short/long 2.19, gradient 0.68, target 58 x 0.68 + 4 = 43.7"
+    },
+    {
+      "rtt_ms": 60,
+      "short_rtt_ms": 48.001,
+      "long_rtt_ms": 20.792,
+      "limit_after": 52,
+      "why": "short/long 2.31, gradient 0.65, target 55 x 0.65 + 4 = 39.7"
+    },
+    {
+      "rtt_ms": 60,
+      "short_rtt_ms": 50.182,
+      "long_rtt_ms": 20.923,
+      "limit_after": 49,
+      "why": "short/long 2.40, gradient 0.63, target 52 x 0.63 + 4 = 36.5"
+    },
+    {
+      "rtt_ms": 60,
+      "short_rtt_ms": 51.967,
+      "long_rtt_ms": 21.053,
+      "limit_after": 45,
+      "why": "short/long 2.47, gradient 0.61, target 49 x 0.61 + 4 = 33.8"
+    },
+    {
+      "rtt_ms": 20,
+      "short_rtt_ms": 46.155,
+      "long_rtt_ms": 21.049,
+      "limit_after": 43,
+      "why": "short/long 2.19, gradient 0.68, target 45 x 0.68 + 4 = 34.8"
+    },
+    {
+      "rtt_ms": 20,
+      "short_rtt_ms": 41.4,
+      "long_rtt_ms": 21.046,
+      "limit_after": 42,
+      "why": "short/long 1.97, gradient 0.76, target 43 x 0.76 + 4 = 36.8"
+    },
+    {
+      "rtt_ms": 20,
+      "short_rtt_ms": 37.509,
+      "long_rtt_ms": 21.042,
+      "limit_after": 42,
+      "why": "short/long 1.78, gradient 0.84, target 42 x 0.84 + 4 = 39.3"
+    },
+    {
+      "rtt_ms": 20,
+      "short_rtt_ms": 34.325,
+      "long_rtt_ms": 21.039,
+      "limit_after": 42,
+      "why": "short/long 1.63, gradient 0.92, target 42 x 0.92 + 4 = 42.6"
+    }
+  ],
+  "vegas_setup": "VegasLimit starting at 20, min RTT 20 ms; queue estimate = limit x (1 - minRTT / RTT); alpha 3, beta 6 (x log10 step 1)",
+  "vegas_steps": [
+    {
+      "rtt_ms": 20,
+      "limit_after": 26,
+      "why": "queue estimate \u003c= 1: grow by beta (6)"
+    },
+    {
+      "rtt_ms": 20,
+      "limit_after": 32,
+      "why": "queue estimate \u003c= 1: grow by beta (6)"
+    },
+    {
+      "rtt_ms": 21,
+      "queue_estimate": 2,
+      "limit_after": 33,
+      "why": "queue estimate \u003c alpha (3): grow by 1"
+    },
+    {
+      "rtt_ms": 24,
+      "queue_estimate": 6,
+      "limit_after": 33,
+      "why": "queue estimate between alpha and beta: hold"
+    },
+    {
+      "rtt_ms": 30,
+      "queue_estimate": 11,
+      "limit_after": 32,
+      "why": "queue estimate \u003e beta (6): shrink by 1"
+    },
+    {
+      "rtt_ms": 36,
+      "queue_estimate": 14,
+      "limit_after": 31,
+      "why": "queue estimate \u003e beta (6): shrink by 1"
+    },
+    {
+      "rtt_ms": 30,
+      "queue_estimate": 11,
+      "limit_after": 30,
+      "why": "queue estimate \u003e beta (6): shrink by 1"
+    },
+    {
+      "rtt_ms": 24,
+      "queue_estimate": 5,
+      "limit_after": 30,
+      "why": "queue estimate between alpha and beta: hold"
+    },
+    {
+      "rtt_ms": 22,
+      "queue_estimate": 3,
+      "limit_after": 30,
+      "why": "queue estimate between alpha and beta: hold"
+    }
+  ]
+}

@@ -1,0 +1,1618 @@
+{
+  "spiky": {
+    "workload": {
+      "seed": 42,
+      "phases": [
+        [
+          0,
+          60,
+          200
+        ],
+        [
+          60,
+          80,
+          3000
+        ],
+        [
+          80,
+          240,
+          200
+        ],
+        [
+          240,
+          600,
+          0
+        ],
+        [
+          600,
+          620,
+          3000
+        ],
+        [
+          620,
+          720,
+          200
+        ]
+      ],
+      "drainSec": 30,
+      "products": 500,
+      "slowRate": 0.002,
+      "slowExtraMs": 5000,
+      "accountLimit": 1000,
+      "report": {
+        "perSec": 600,
+        "windows": [
+          [
+            50,
+            110
+          ],
+          [
+            590,
+            650
+          ]
+        ]
+      },
+      "fleet": {
+        "vcpu": 1,
+        "memoryGb": 2,
+        "shedAfterMs": 3000
+      }
+    },
+    "results": [
+      {
+        "config": "on demand",
+        "requests": 183961,
+        "okPct": 99.8,
+        "throttledPct": 0,
+        "errorPct": 0.2,
+        "coldStarts": 1560,
+        "coldPct": 0.85,
+        "p50Ms": 46.23,
+        "p95Ms": 76.61,
+        "p99Ms": 112.95,
+        "p999Ms": 369.48,
+        "warmP99Ms": 92.53,
+        "coldP50Ms": 305.17,
+        "throttleReasons": {
+          "function": 0,
+          "account": 0,
+          "burst": 0
+        },
+        "peakConcurrency": 820,
+        "peakInstances": 820,
+        "instancesCreated": 1560,
+        "scaledToZero": 525,
+        "resetAfterTimeout": 371,
+        "gbSeconds": 5313.32,
+        "provisionedGbSeconds": 0,
+        "costUsd": 0.3093,
+        "costPerMillion": 1.68,
+        "series": [
+          {
+            "t": 5,
+            "rps": 205.8,
+            "maxConcurrency": 61,
+            "instances": 60,
+            "cold": 62,
+            "throttled": 0
+          },
+          {
+            "t": 10,
+            "rps": 197.6,
+            "maxConcurrency": 18,
+            "instances": 58,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 15,
+            "rps": 194.8,
+            "maxConcurrency": 17,
+            "instances": 56,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 20,
+            "rps": 191.2,
+            "maxConcurrency": 20,
+            "instances": 52,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 25,
+            "rps": 198,
+            "maxConcurrency": 18,
+            "instances": 50,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 30,
+            "rps": 196,
+            "maxConcurrency": 15,
+            "instances": 49,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 35,
+            "rps": 197,
+            "maxConcurrency": 19,
+            "instances": 49,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 40,
+            "rps": 199,
+            "maxConcurrency": 17,
+            "instances": 47,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 45,
+            "rps": 191.2,
+            "maxConcurrency": 18,
+            "instances": 45,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 50,
+            "rps": 198.6,
+            "maxConcurrency": 20,
+            "instances": 42,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 55,
+            "rps": 205,
+            "maxConcurrency": 19,
+            "instances": 41,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 60,
+            "rps": 204,
+            "maxConcurrency": 21,
+            "instances": 37,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 65,
+            "rps": 3024.8,
+            "maxConcurrency": 683,
+            "instances": 703,
+            "cold": 678,
+            "throttled": 0
+          },
+          {
+            "t": 70,
+            "rps": 2960.8,
+            "maxConcurrency": 185,
+            "instances": 668,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 75,
+            "rps": 2998.6,
+            "maxConcurrency": 204,
+            "instances": 629,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 80,
+            "rps": 2977,
+            "maxConcurrency": 192,
+            "instances": 605,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 85,
+            "rps": 200.2,
+            "maxConcurrency": 41,
+            "instances": 585,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 90,
+            "rps": 202.4,
+            "maxConcurrency": 22,
+            "instances": 575,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 95,
+            "rps": 212.6,
+            "maxConcurrency": 18,
+            "instances": 574,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 100,
+            "rps": 207,
+            "maxConcurrency": 20,
+            "instances": 573,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 105,
+            "rps": 197.6,
+            "maxConcurrency": 18,
+            "instances": 570,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 110,
+            "rps": 207.2,
+            "maxConcurrency": 17,
+            "instances": 569,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 115,
+            "rps": 193.4,
+            "maxConcurrency": 18,
+            "instances": 568,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 120,
+            "rps": 198.2,
+            "maxConcurrency": 21,
+            "instances": 568,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 125,
+            "rps": 210.6,
+            "maxConcurrency": 19,
+            "instances": 567,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 130,
+            "rps": 200.8,
+            "maxConcurrency": 18,
+            "instances": 565,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 135,
+            "rps": 195.6,
+            "maxConcurrency": 18,
+            "instances": 563,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 140,
+            "rps": 196.6,
+            "maxConcurrency": 18,
+            "instances": 561,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 145,
+            "rps": 206.2,
+            "maxConcurrency": 19,
+            "instances": 558,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 150,
+            "rps": 195.8,
+            "maxConcurrency": 18,
+            "instances": 557,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 155,
+            "rps": 195.4,
+            "maxConcurrency": 21,
+            "instances": 555,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 160,
+            "rps": 198.2,
+            "maxConcurrency": 18,
+            "instances": 554,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 165,
+            "rps": 193.2,
+            "maxConcurrency": 19,
+            "instances": 554,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 170,
+            "rps": 201.8,
+            "maxConcurrency": 21,
+            "instances": 554,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 175,
+            "rps": 202.6,
+            "maxConcurrency": 20,
+            "instances": 554,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 180,
+            "rps": 192.2,
+            "maxConcurrency": 16,
+            "instances": 553,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 185,
+            "rps": 194.8,
+            "maxConcurrency": 17,
+            "instances": 552,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 190,
+            "rps": 202.6,
+            "maxConcurrency": 19,
+            "instances": 550,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 195,
+            "rps": 201.6,
+            "maxConcurrency": 18,
+            "instances": 548,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 200,
+            "rps": 196.2,
+            "maxConcurrency": 19,
+            "instances": 546,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 205,
+            "rps": 196.6,
+            "maxConcurrency": 20,
+            "instances": 545,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 210,
+            "rps": 199.6,
+            "maxConcurrency": 19,
+            "instances": 542,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 215,
+            "rps": 194.8,
+            "maxConcurrency": 16,
+            "instances": 540,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 220,
+            "rps": 201.4,
+            "maxConcurrency": 21,
+            "instances": 538,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 225,
+            "rps": 198.6,
+            "maxConcurrency": 20,
+            "instances": 532,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 230,
+            "rps": 197.2,
+            "maxConcurrency": 19,
+            "instances": 530,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 235,
+            "rps": 202.8,
+            "maxConcurrency": 22,
+            "instances": 526,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 240,
+            "rps": 198.2,
+            "maxConcurrency": 17,
+            "instances": 526,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 245,
+            "rps": 0,
+            "maxConcurrency": 1,
+            "instances": 525,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 250,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 525,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 255,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 525,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 260,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 525,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 265,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 525,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 270,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 525,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 275,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 525,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 280,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 525,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 285,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 525,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 290,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 525,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 295,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 525,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 300,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 525,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 305,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 525,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 310,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 525,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 315,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 525,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 320,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 525,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 325,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 525,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 330,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 525,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 335,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 525,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 340,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 525,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 345,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 525,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 350,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 525,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 355,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 525,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 360,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 525,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 365,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 123,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 370,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 123,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 375,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 123,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 380,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 68,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 385,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 390,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 395,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 400,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 405,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 410,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 415,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 420,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 425,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 430,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 435,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 440,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 445,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 450,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 455,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 460,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 465,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 470,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 475,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 480,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 485,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 490,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 495,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 500,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 505,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 510,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 515,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 520,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 525,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 530,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 21,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 535,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 19,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 540,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 16,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 545,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 0,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 550,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 0,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 555,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 0,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 560,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 0,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 565,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 0,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 570,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 0,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 575,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 0,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 580,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 0,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 585,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 0,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 590,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 0,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 595,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 0,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 600,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 0,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 605,
+            "rps": 2999.4,
+            "maxConcurrency": 815,
+            "instances": 806,
+            "cold": 820,
+            "throttled": 0
+          },
+          {
+            "t": 610,
+            "rps": 2995.8,
+            "maxConcurrency": 189,
+            "instances": 782,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 615,
+            "rps": 3043,
+            "maxConcurrency": 204,
+            "instances": 750,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 620,
+            "rps": 2979.6,
+            "maxConcurrency": 178,
+            "instances": 721,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 625,
+            "rps": 205,
+            "maxConcurrency": 36,
+            "instances": 698,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 630,
+            "rps": 216.4,
+            "maxConcurrency": 20,
+            "instances": 692,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 635,
+            "rps": 203.8,
+            "maxConcurrency": 22,
+            "instances": 691,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 640,
+            "rps": 195.8,
+            "maxConcurrency": 19,
+            "instances": 690,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 645,
+            "rps": 205,
+            "maxConcurrency": 20,
+            "instances": 687,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 650,
+            "rps": 192.4,
+            "maxConcurrency": 18,
+            "instances": 684,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 655,
+            "rps": 201.8,
+            "maxConcurrency": 17,
+            "instances": 683,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 660,
+            "rps": 201,
+            "maxConcurrency": 19,
+            "instances": 680,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 665,
+            "rps": 210.4,
+            "maxConcurrency": 20,
+            "instances": 679,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 670,
+            "rps": 203.2,
+            "maxConcurrency": 18,
+            "instances": 677,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 675,
+            "rps": 209.6,
+            "maxConcurrency": 19,
+            "instances": 676,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 680,
+            "rps": 204,
+            "maxConcurrency": 20,
+            "instances": 675,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 685,
+            "rps": 209.4,
+            "maxConcurrency": 21,
+            "instances": 674,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 690,
+            "rps": 198.4,
+            "maxConcurrency": 17,
+            "instances": 672,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 695,
+            "rps": 201.6,
+            "maxConcurrency": 19,
+            "instances": 669,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 700,
+            "rps": 203.6,
+            "maxConcurrency": 16,
+            "instances": 669,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 705,
+            "rps": 197,
+            "maxConcurrency": 20,
+            "instances": 668,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 710,
+            "rps": 197,
+            "maxConcurrency": 19,
+            "instances": 666,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 715,
+            "rps": 192,
+            "maxConcurrency": 17,
+            "instances": 665,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 720,
+            "rps": 195.6,
+            "maxConcurrency": 15,
+            "instances": 664,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 725,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 664,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 730,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 664,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 735,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 664,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 740,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 664,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 745,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 664,
+            "cold": 0,
+            "throttled": 0
+          },
+          {
+            "t": 750,
+            "rps": 0,
+            "maxConcurrency": 0,
+            "instances": 664,
+            "cold": 0,
+            "throttled": 0
+          }
+        ]
+      },
+      {
+        "config": "provisioned 200",
+        "requests": 183961,
+        "okPct": 99.8,
+        "throttledPct": 0,
+        "errorPct": 0.2,
+        "coldStarts": 50,
+        "coldPct": 0.03,
+        "p50Ms": 46.1,
+        "p95Ms": 74.71,
+        "p99Ms": 92.81,
+        "p999Ms": 121.31,
+        "warmP99Ms": 92.57,
+        "coldP50Ms": 310.04,
+        "throttleReasons": {
+          "function": 0,
+          "account": 0,
+          "burst": 0
+        },
+        "peakConcurrency": 212,
+        "peakInstances": 241,
+        "instancesCreated": 621,
+        "scaledToZero": 41,
+        "resetAfterTimeout": 371,
+        "gbSeconds": 10.52,
+        "provisionedGbSeconds": 75000,
+        "costUsd": 0.5831,
+        "costPerMillion": 3.17
+      },
+      {
+        "config": "reserved 150 (a cap)",
+        "requests": 183961,
+        "okPct": 91.01,
+        "throttledPct": 8.81,
+        "errorPct": 0.18,
+        "coldStarts": 500,
+        "coldPct": 0.27,
+        "p50Ms": 46.16,
+        "p95Ms": 75.26,
+        "p99Ms": 96.11,
+        "p999Ms": 341.78,
+        "warmP99Ms": 92.39,
+        "coldP50Ms": 312.11,
+        "throttleReasons": {
+          "function": 16208,
+          "account": 0,
+          "burst": 0
+        },
+        "peakConcurrency": 150,
+        "peakInstances": 150,
+        "instancesCreated": 500,
+        "scaledToZero": 72,
+        "resetAfterTimeout": 333,
+        "gbSeconds": 4720.23,
+        "provisionedGbSeconds": 0,
+        "costUsd": 0.2962,
+        "costPerMillion": 1.61
+      },
+      {
+        "config": "noisy neighbour, no reservation",
+        "requests": 183961,
+        "okPct": 38.29,
+        "throttledPct": 61.64,
+        "errorPct": 0.07,
+        "coldStarts": 199,
+        "coldPct": 0.11,
+        "p50Ms": 46.15,
+        "p95Ms": 75.15,
+        "p99Ms": 96.05,
+        "p999Ms": 329.56,
+        "warmP99Ms": 92.54,
+        "coldP50Ms": 302.72,
+        "throttleReasons": {
+          "function": 0,
+          "account": 113388,
+          "burst": 0
+        },
+        "peakConcurrency": 77,
+        "peakInstances": 77,
+        "instancesCreated": 199,
+        "scaledToZero": 24,
+        "resetAfterTimeout": 135,
+        "gbSeconds": 1975.35,
+        "provisionedGbSeconds": 0,
+        "costUsd": 0.231,
+        "costPerMillion": 1.26,
+        "neighbour": {
+          "accepted": 71963,
+          "succeeded": 71962,
+          "throttleRetries": 229625,
+          "deadLettered": 0,
+          "peakConcurrency": 1000
+        }
+      },
+      {
+        "config": "noisy neighbour, API reserved 500",
+        "requests": 183961,
+        "okPct": 99.5,
+        "throttledPct": 0.3,
+        "errorPct": 0.2,
+        "coldStarts": 1025,
+        "coldPct": 0.56,
+        "p50Ms": 46.16,
+        "p95Ms": 75.82,
+        "p99Ms": 101.41,
+        "p999Ms": 360.72,
+        "warmP99Ms": 92.32,
+        "coldP50Ms": 308.4,
+        "throttleReasons": {
+          "function": 545,
+          "account": 0,
+          "burst": 0
+        },
+        "peakConcurrency": 500,
+        "peakInstances": 500,
+        "instancesCreated": 1025,
+        "scaledToZero": 312,
+        "resetAfterTimeout": 369,
+        "gbSeconds": 5226.43,
+        "provisionedGbSeconds": 0,
+        "costUsd": 0.3078,
+        "costPerMillion": 1.67,
+        "neighbour": {
+          "accepted": 71963,
+          "succeeded": 64702,
+          "throttleRetries": 380409,
+          "deadLettered": 0,
+          "peakConcurrency": 500
+        }
+      },
+      {
+        "config": "fleet of 6 containers (base load)",
+        "requests": 183961,
+        "okPct": 37.54,
+        "throttledPct": 0,
+        "errorPct": 62.46,
+        "coldStarts": 0,
+        "coldPct": 0,
+        "p50Ms": 25.96,
+        "p95Ms": 1513.11,
+        "p99Ms": 2719.17,
+        "p999Ms": 2970.57,
+        "warmP99Ms": 2719.17,
+        "coldP50Ms": 0,
+        "throttleReasons": null,
+        "peakConcurrency": null,
+        "peakInstances": 6,
+        "instancesCreated": 6,
+        "scaledToZero": 0,
+        "resetAfterTimeout": 0,
+        "gbSeconds": null,
+        "provisionedGbSeconds": null,
+        "maxCpuQueueMs": 3036.27,
+        "costUsd": 0.0664,
+        "costPerMillion": 0.36
+      },
+      {
+        "config": "fleet of 60 containers (peak)",
+        "requests": 183961,
+        "okPct": 99.8,
+        "throttledPct": 0,
+        "errorPct": 0.2,
+        "coldStarts": 0,
+        "coldPct": 0,
+        "p50Ms": 24.86,
+        "p95Ms": 43.94,
+        "p99Ms": 56.82,
+        "p999Ms": 76.19,
+        "warmP99Ms": 56.82,
+        "coldP50Ms": 0,
+        "throttleReasons": null,
+        "peakConcurrency": null,
+        "peakInstances": 60,
+        "instancesCreated": 60,
+        "scaledToZero": 0,
+        "resetAfterTimeout": 0,
+        "gbSeconds": null,
+        "provisionedGbSeconds": null,
+        "maxCpuQueueMs": 27.61,
+        "costUsd": 0.6218,
+        "costPerMillion": 3.38
+      }
+    ]
+  },
+  "queue": {
+    "workload": {
+      "seed": 7,
+      "perSec": 2000,
+      "durationSec": 60,
+      "drainSec": 120,
+      "partitions": 8,
+      "customers": 20000,
+      "zipfS": 1,
+      "batchSize": 10,
+      "batchFailRate": 0.02,
+      "retryDelayMs": 200,
+      "visibilityTimeoutMs": 30000,
+      "maxReceives": 5,
+      "memoryMb": 1769,
+      "hotShare": 0.25,
+      "batchIoMs": 20,
+      "recordCpuMs": 0.5
+    },
+    "results": [
+      {
+        "config": "unordered, 32 concurrent batches",
+        "sent": 120165,
+        "deleted": 120165,
+        "catchUpSec": 0.16,
+        "p50AgeMs": 21.57,
+        "p99AgeMs": 225.79,
+        "maxAgeMs": 439.3,
+        "maxDepth": 481,
+        "inversions": 1125,
+        "duplicates": 0,
+        "staleKeys": 9,
+        "redeliveries": 2481,
+        "dlq": 0,
+        "batches": 85846,
+        "failedBatches": 1745,
+        "concurrencyPeak": 32,
+        "busiestLanePct": null,
+        "evenLanePct": null,
+        "applies": 120165,
+        "done": true
+      },
+      {
+        "config": "ordered, 8 partitions x 1 lane",
+        "sent": 120165,
+        "deleted": 120165,
+        "catchUpSec": 8.12,
+        "p50AgeMs": 134.53,
+        "p99AgeMs": 7367.3,
+        "maxAgeMs": 8153.03,
+        "maxDepth": 4434,
+        "inversions": 0,
+        "duplicates": 0,
+        "staleKeys": 0,
+        "redeliveries": 2488,
+        "dlq": 0,
+        "batches": 17414,
+        "failedBatches": 355,
+        "concurrencyPeak": 8,
+        "busiestLanePct": 18.81,
+        "evenLanePct": 12.5,
+        "applies": 120165,
+        "done": true
+      },
+      {
+        "config": "ordered, 8 partitions x 4 lanes",
+        "sent": 120165,
+        "deleted": 120165,
+        "catchUpSec": 0.09,
+        "p50AgeMs": 34.35,
+        "p99AgeMs": 247.32,
+        "maxAgeMs": 464.56,
+        "maxDepth": 483,
+        "inversions": 0,
+        "duplicates": 0,
+        "staleKeys": 0,
+        "redeliveries": 2404,
+        "dlq": 0,
+        "batches": 59616,
+        "failedBatches": 1235,
+        "concurrencyPeak": 32,
+        "busiestLanePct": 11.25,
+        "evenLanePct": 3.13,
+        "applies": 120165,
+        "done": true
+      },
+      {
+        "config": "ordered 8 x 4, consumers 8 -> 32 at 20 s",
+        "sent": 120165,
+        "deleted": 120165,
+        "catchUpSec": 0.23,
+        "p50AgeMs": 42.09,
+        "p99AgeMs": 10103.34,
+        "maxAgeMs": 11537.18,
+        "maxDepth": 4330,
+        "inversions": 0,
+        "duplicates": 0,
+        "staleKeys": 0,
+        "redeliveries": 2527,
+        "dlq": 0,
+        "batches": 46316,
+        "failedBatches": 969,
+        "concurrencyPeak": 31,
+        "busiestLanePct": 11.25,
+        "evenLanePct": 3.13,
+        "applies": 120165,
+        "done": true,
+        "rebalance": {
+          "from": 8,
+          "to": 32,
+          "lanesMoved": 24,
+          "lanesPerConsumer": [
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "config": "ordered 8 x 4, one customer is 25% of traffic",
+        "sent": 119927,
+        "deleted": 119927,
+        "catchUpSec": 37.97,
+        "p50AgeMs": 39.01,
+        "p99AgeMs": 36277.8,
+        "maxAgeMs": 37995.9,
+        "maxDepth": 12864,
+        "inversions": 0,
+        "duplicates": 0,
+        "staleKeys": 0,
+        "redeliveries": 2567,
+        "dlq": 0,
+        "batches": 54490,
+        "failedBatches": 1124,
+        "concurrencyPeak": 32,
+        "busiestLanePct": 26.97,
+        "evenLanePct": 3.13,
+        "applies": 119927,
+        "done": true
+      }
+    ]
+  }
+}

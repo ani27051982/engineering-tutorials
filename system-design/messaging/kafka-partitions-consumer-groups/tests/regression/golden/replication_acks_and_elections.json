@@ -1,0 +1,73 @@
+{
+  "acksThroughFailover" : {
+    "setup" : "3 brokers, replication factor 3, min.insync.replicas 2; 100 records in batches of 10; followers copy the first 60, then stop; leader (broker 1) crashes; broker 2 takes over",
+    "beforeCrash" : {
+      "leaderLogEnd" : 100,
+      "follower2LogEnd" : 60,
+      "follower3LogEnd" : 60,
+      "highWatermark" : 60,
+      "isr" : "[1, 2, 3]",
+      "consumerCanRead" : 60
+    },
+    "results" : [ {
+      "acks" : "0",
+      "sent" : 100,
+      "acknowledged" : 100,
+      "newLeader" : 2,
+      "newLeaderLogEndAtElection" : 60,
+      "retriedAfterTimeout" : 0,
+      "inLogAtEnd" : 60,
+      "acknowledgedButLost" : 40,
+      "truncatedOnOldLeader" : 40
+    }, {
+      "acks" : "1",
+      "sent" : 100,
+      "acknowledged" : 100,
+      "newLeader" : 2,
+      "newLeaderLogEndAtElection" : 60,
+      "retriedAfterTimeout" : 0,
+      "inLogAtEnd" : 60,
+      "acknowledgedButLost" : 40,
+      "truncatedOnOldLeader" : 40
+    }, {
+      "acks" : "all",
+      "sent" : 100,
+      "acknowledged" : 100,
+      "newLeader" : 2,
+      "newLeaderLogEndAtElection" : 60,
+      "retriedAfterTimeout" : 40,
+      "inLogAtEnd" : 100,
+      "acknowledgedButLost" : 0,
+      "truncatedOnOldLeader" : 40
+    } ]
+  },
+  "minInsyncReplicas" : {
+    "isrAfterStall" : "[1]",
+    "isrShrinks" : 2,
+    "produceAcksAll" : "NOT_ENOUGH_REPLICAS",
+    "produceAcksOne" : "NONE",
+    "note" : "acks=all with min.insync.replicas=2 refuses writes that only one copy would hold; acks=1 keeps accepting them and they are lost if broker 1 dies now"
+  },
+  "uncleanLeaderElection" : {
+    "setup" : "min.insync.replicas 1, followers stalled, 100 records committed by broker 1 alone (followers hold 50), then broker 1 crashes for 57 s",
+    "results" : [ {
+      "uncleanLeaderElectionEnable" : false,
+      "isrBeforeCrash" : "[1]",
+      "committedBeforeCrash" : 100,
+      "leaderAfterCrash" : "none (partition offline)",
+      "offlinePartitions" : 1,
+      "leaderAfterBroker1Returns" : "broker 1",
+      "recordsAtEnd" : 100,
+      "committedRecordsLost" : 0
+    }, {
+      "uncleanLeaderElectionEnable" : true,
+      "isrBeforeCrash" : "[1]",
+      "committedBeforeCrash" : 100,
+      "leaderAfterCrash" : "broker 2",
+      "offlinePartitions" : 0,
+      "leaderAfterBroker1Returns" : "broker 2",
+      "recordsAtEnd" : 50,
+      "committedRecordsLost" : 50
+    } ]
+  }
+}

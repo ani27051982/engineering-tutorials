@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1440" viewBox="0 0 1800 1440" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Dead-letter queues: classify, retry, keep order, replay">
+<title>Dead-letter queues: classify, retry, keep order, replay</title>
+<rect x="0" y="0" width="1800" height="1440" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Dead-letter queues: classify, retry, keep order, replay</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is read from messaging/dead-letter-queues/tests/regression/golden/ (virtual clock, fixed seeds).</text>
+<rect x="20" y="140" width="870" height="680" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">1. Classify, then route (classification.json)</text>
+<text x="40" y="201" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">ord-good</text>
+<text x="200" y="200" font-size="14" fill="#4b5563" xml:space="preserve">valid, downstream healthy</text>
+<rect x="40" y="214" width="55.4" height="26" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="67.7" y="231.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">orders</text>
+<rect x="109.4" y="214" width="50.3" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="134.6" y="231.5" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">done</text>
+<text x="169.7" y="231" font-size="13" fill="#4b5563" xml:space="preserve">later events: done, done</text>
+<text x="40" y="281" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">ord-poison</text>
+<text x="200" y="280" font-size="14" fill="#4b5563" xml:space="preserve">OrderCreated sent with qty instead of quantity (bad producer build)</text>
+<rect x="40" y="294" width="55.4" height="26" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="67.7" y="311.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">orders</text>
+<rect x="109.4" y="294" width="102.1" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="160.5" y="311.5" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">dlq (poison)</text>
+<text x="221.5" y="311" font-size="13" fill="#4b5563" xml:space="preserve">later events: parked, parked</text>
+<text x="40" y="361" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">ord-transient</text>
+<text x="200" y="360" font-size="14" fill="#4b5563" xml:space="preserve">warehouse w-5 answers 503 for the first 20 s</text>
+<rect x="40" y="374" width="55.4" height="26" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="67.7" y="391.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">orders</text>
+<rect x="101.4" y="374" width="62.5" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="132.7" y="391.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">retry.5s</text>
+<rect x="169.9" y="374" width="68.4" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="204.1" y="391.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">retry.1m</text>
+<rect x="252.3" y="374" width="133.8" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="319.2" y="391.5" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">done (transient)</text>
+<text x="396.1" y="391" font-size="13" fill="#4b5563" xml:space="preserve">at 65.01 s; later events: done, done</text>
+<text x="40" y="441" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">ord-timeout</text>
+<text x="200" y="440" font-size="14" fill="#4b5563" xml:space="preserve">first call takes 3 s against a 1 s timeout (the effect still happens)</text>
+<rect x="40" y="454" width="55.4" height="26" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="67.7" y="471.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">orders</text>
+<rect x="101.4" y="454" width="62.5" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="132.7" y="471.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">retry.5s</text>
+<rect x="177.9" y="454" width="133.8" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="244.8" y="471.5" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">done (transient)</text>
+<text x="321.7" y="471" font-size="13" fill="#4b5563" xml:space="preserve">at 6.01 s; later events: done, done</text>
+<text x="40" y="521" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">ord-oos</text>
+<text x="200" y="520" font-size="14" fill="#4b5563" xml:space="preserve">an item is out of stock</text>
+<rect x="40" y="534" width="55.4" height="26" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="67.7" y="551.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">orders</text>
+<rect x="109.4" y="534" width="157.4" height="26" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="188.1" y="551.5" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">rejected (semantic)</text>
+<text x="276.8" y="551" font-size="13" fill="#4b5563" xml:space="preserve">later events: rejected, rejected</text>
+<text x="40" y="601" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">ord-bug</text>
+<text x="200" y="600" font-size="14" fill="#4b5563" xml:space="preserve">the new code throws a TypeError on this OrderCreated</text>
+<rect x="40" y="614" width="55.4" height="26" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="67.7" y="631.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">orders</text>
+<rect x="109.4" y="614" width="120.1" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="169.5" y="631.5" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">dlq (unknown)</text>
+<text x="239.5" y="631" font-size="13" fill="#4b5563" xml:space="preserve">later events: parked, parked</text>
+<text x="40" y="681" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">ord-exhausted</text>
+<text x="200" y="680" font-size="14" fill="#4b5563" xml:space="preserve">warehouse w-7 answers 503 for 20 minutes</text>
+<rect x="40" y="694" width="55.4" height="26" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="67.7" y="711.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">orders</text>
+<rect x="101.4" y="694" width="62.5" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="132.7" y="711.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">retry.5s</text>
+<rect x="169.9" y="694" width="68.4" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="204.1" y="711.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">retry.1m</text>
+<rect x="244.3" y="694" width="76.6" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="282.6" y="711.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">retry.10m</text>
+<rect x="334.9" y="694" width="120.6" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="395.2" y="711.5" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">dlq (transient)</text>
+<text x="465.5" y="711" font-size="13" fill="#4b5563" xml:space="preserve">at 665.01 s; later events: parked, parked</text>
+<text x="40" y="762" font-size="15" fill="#4b5563" xml:space="preserve">Poison and bugs skip the retries; a business rule is an answer, not a failure; only transient errors wait in the</text>
+<text x="40" y="783" font-size="15" fill="#4b5563" xml:space="preserve">tiers.</text>
+<rect x="910" y="140" width="870" height="680" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Head-of-line blocking and per-key order (ordering.json)</text>
+<text x="930" y="193" font-size="14" fill="#4b5563" xml:space="preserve">one partition; order A and 30 other orders, 3 events each (1 s apart), a new order every 300 ms; the downstream</text>
+<text x="930" y="213" font-size="14" fill="#4b5563" xml:space="preserve">answers 503 to order A's OrderCreated for the first 20 s.</text>
+<text x="930" y="242" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">other orders behind A: p50</text>
+<text x="1360" y="242" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">order A ends as</text>
+<text x="930" y="272" font-size="15" fill="#1f2937" xml:space="preserve">in place, 10 attempts, backoff 1 s to 8 s</text>
+<rect x="930" y="282" width="360" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1298" y="297.5" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">19 s</text>
+<rect x="1360" y="278" width="77.8" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1398.9" y="295.5" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">SHIPPED</text>
+<text x="1470" y="295" font-size="13" fill="#4b5563" xml:space="preserve">applied 1 2 3</text>
+<text x="930" y="336" font-size="15" fill="#1f2937" xml:space="preserve">retry topics, no parking lot</text>
+<rect x="930" y="346" width="3" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="941" y="361.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">6.2 ms</text>
+<rect x="1360" y="342" width="80" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1400" y="359.5" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">CREATED</text>
+<text x="1470" y="359" font-size="13" fill="#4b5563" xml:space="preserve">applied 2 3 1</text>
+<text x="930" y="400" font-size="15" fill="#1f2937" xml:space="preserve">retry topics + parking lot</text>
+<rect x="930" y="410" width="3" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="941" y="425.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">6.2 ms</text>
+<rect x="1360" y="406" width="77.8" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1398.9" y="423.5" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">SHIPPED</text>
+<text x="1470" y="423" font-size="13" fill="#4b5563" xml:space="preserve">applied 1 2 3</text>
+<text x="930" y="464" font-size="15" fill="#1f2937" xml:space="preserve">parking lot in memory, owner crashes at 30 s</text>
+<rect x="930" y="474" width="3" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="941" y="489.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">6.2 ms</text>
+<rect x="1360" y="470" width="80" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1400" y="487.5" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">CREATED</text>
+<text x="1470" y="487" font-size="13" fill="#4b5563" xml:space="preserve">applied 1, lost 2</text>
+<text x="930" y="528" font-size="15" fill="#1f2937" xml:space="preserve">parking lot in the broker, owner crashes at 30 s</text>
+<rect x="930" y="538" width="3" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="941" y="553.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">6.2 ms</text>
+<rect x="1360" y="534" width="77.8" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1398.9" y="551.5" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">SHIPPED</text>
+<text x="1470" y="551" font-size="13" fill="#4b5563" xml:space="preserve">applied 1 2 3</text>
+<text x="930" y="595" font-size="14" fill="#4b5563" xml:space="preserve">Poison at the head of a partition: retried in place, the good messages behind it wait 5.6 s (p50); sent to the DLQ at</text>
+<text x="930" y="615" font-size="14" fill="#4b5563" xml:space="preserve">once, 134 ms.</text>
+<rect x="20" y="840" width="870" height="510" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="868" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">3. Backoff and jitter after an outage (backoff.json)</text>
+<text x="40" y="893" font-size="14" fill="#4b5563" xml:space="preserve">1,000 clients fail at t = 0; the service is down until 10 s, then serves 50 calls per 100 ms (500/s); base 100 ms, cap</text>
+<text x="40" y="913" font-size="14" fill="#4b5563" xml:space="preserve">10 s, 30 attempts at most.</text>
+<text x="40" y="940" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">peak calls per 100 ms after recovery</text>
+<text x="520" y="940" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">clients done, p50</text>
+<text x="40" y="970" font-size="15" fill="#1f2937" xml:space="preserve">fixed 1 s, no backoff</text>
+<rect x="40" y="978" width="300" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="348" y="992.5" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">1,000</text>
+<rect x="520" y="978" width="40.8" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="568.8" y="992.5" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">19.05 s</text>
+<text x="40" y="1028" font-size="15" fill="#1f2937" xml:space="preserve">exponential, no jitter</text>
+<rect x="40" y="1036" width="300" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="348" y="1050.5" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">1,000</text>
+<rect x="520" y="1036" width="220" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="748" y="1050.5" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">102.75 s</text>
+<text x="40" y="1086" font-size="15" fill="#1f2937" xml:space="preserve">exponential, full jitter</text>
+<rect x="40" y="1094" width="7.2" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="55.2" y="1108.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">24</text>
+<rect x="520" y="1094" width="28.5" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="556.5" y="1108.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">13.32 s</text>
+<text x="40" y="1144" font-size="15" fill="#1f2937" xml:space="preserve">exponential, equal jitter</text>
+<rect x="40" y="1152" width="11.4" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="59.4" y="1166.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">38</text>
+<rect x="520" y="1152" width="32.1" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="560.1" y="1166.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">15.01 s</text>
+<text x="40" y="1202" font-size="15" fill="#1f2937" xml:space="preserve">decorrelated jitter</text>
+<rect x="40" y="1210" width="12.3" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="60.3" y="1224.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">41</text>
+<rect x="520" y="1210" width="25.4" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="553.4" y="1224.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">11.88 s</text>
+<text x="40" y="1261" font-size="14" fill="#4b5563" xml:space="preserve">Without jitter every client retries in the same 100 ms (capacity 50). Jitter spreads them: fewer calls and nothing over</text>
+<text x="40" y="1281" font-size="14" fill="#4b5563" xml:space="preserve">capacity.</text>
+<rect x="910" y="840" width="870" height="510" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="928" y="868" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">4. Redrive 2,000 fixed poison orders at three rates (redrive.json)</text>
+<text x="930" y="893" font-size="14" fill="#4b5563" xml:space="preserve">Live traffic 400 messages/s, downstream capacity 800 calls/s. Each replay also releases the 2 events parked behind</text>
+<text x="930" y="913" font-size="14" fill="#4b5563" xml:space="preserve">it.</text>
+<text x="930" y="941" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">unlimited</text>
+<rect x="930" y="952" width="300" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1238" y="966.5" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">7,556 x 503</text>
+<text x="1400" y="966" font-size="14" fill="#dc2626" xml:space="preserve">back in the DLQ 1,334</text>
+<text x="930" y="993" font-size="14" fill="#4b5563" xml:space="preserve">live traffic: 2,539 sent to retry, p99 5.0 s, 121 dead-lettered</text>
+<text x="930" y="1029" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">200 replays/s</text>
+<rect x="930" y="1040" width="51.8" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="989.8" y="1054.5" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">1,305 x 503</text>
+<text x="1400" y="1054" font-size="14" fill="#4b5563" xml:space="preserve">back in the DLQ 0</text>
+<text x="930" y="1081" font-size="14" fill="#4b5563" xml:space="preserve">live traffic: 932 sent to retry, p99 64 s, 0 dead-lettered</text>
+<text x="930" y="1117" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">50 replays/s</text>
+<rect x="930" y="1128" width="3" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="941" y="1142.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">0 x 503</text>
+<text x="1400" y="1142" font-size="14" fill="#4b5563" xml:space="preserve">back in the DLQ 0</text>
+<text x="930" y="1169" font-size="14" fill="#4b5563" xml:space="preserve">live traffic: 0 sent to retry, p99 32 ms, 0 dead-lettered</text>
+<text x="930" y="1203" font-size="14" fill="#4b5563" xml:space="preserve">Dedupe: a worker crash replayed 99 entries twice; the idempotency key absorbed all 99. Without idempotency,</text>
+<text x="930" y="1223" font-size="14" fill="#4b5563" xml:space="preserve">replaying 5 timed-out shipments shipped 5 twice.</text>
+<rect x="20" y="1376" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1406" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1389" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1406" font-size="18" fill="#4b5563" xml:space="preserve">main topic</text>
+<rect x="307.5" y="1389" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="349.5" y="1406" font-size="18" fill="#4b5563" xml:space="preserve">retry tier / parked</text>
+<rect x="538.7" y="1389" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="580.7" y="1406" font-size="18" fill="#4b5563" xml:space="preserve">done / healthy</text>
+<rect x="740.7" y="1389" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="782.7" y="1406" font-size="18" fill="#4b5563" xml:space="preserve">DLQ / overload</text>
+<rect x="946.9" y="1389" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="988.9" y="1406" font-size="18" fill="#4b5563" xml:space="preserve">rejected</text>
+<rect x="1092.5" y="1389" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1134.5" y="1406" font-size="18" fill="#4b5563" xml:space="preserve">classification</text>
+</svg>

@@ -1,0 +1,225 @@
+{
+  "home_failover": {
+    "acknowledged_writes_fenced": 1,
+    "cart_after_recovery": {
+      "ap-south": "3 items (11)",
+      "eu-west": "3 items (11)",
+      "us-east": "3 items (11)"
+    },
+    "cart_on_new_home_before_recovery": "3 items (11)",
+    "converged": true,
+    "crash_at_ms": 0,
+    "failover_after_ms": 4477.05,
+    "failover_to": "eu-west",
+    "fenced_entries_discarded": 1,
+    "groups_failed_over": 26,
+    "rpo_ms": 504.27,
+    "write_before_partition": {
+      "attempts": 1,
+      "detail": "home",
+      "executed_at": "us-east",
+      "forwarded": false,
+      "from": "us",
+      "key": "user:42:cart",
+      "latency_ms": 11.23,
+      "op": "put",
+      "outcome": "ok",
+      "region": "us-east",
+      "value": "1 item"
+    },
+    "write_during_partition_acknowledged": {
+      "attempts": 1,
+      "detail": "home",
+      "executed_at": "us-east",
+      "forwarded": false,
+      "from": "us",
+      "key": "user:42:cart",
+      "latency_ms": 11.72,
+      "op": "put",
+      "outcome": "ok",
+      "region": "us-east",
+      "value": "2 items"
+    },
+    "writes_after_crash": [
+      {
+        "attempts": 2,
+        "from_ms": 0.0,
+        "latency_ms": [
+          1386.43,
+          1387.68
+        ],
+        "outcome": "timeout",
+        "region": "eu-west",
+        "to_ms": 2774.11
+      },
+      {
+        "attempts": 1,
+        "from_ms": 4160.86,
+        "latency_ms": [
+          1086.9,
+          1086.9
+        ],
+        "outcome": "timeout",
+        "region": "eu-west",
+        "to_ms": 4160.86
+      },
+      {
+        "attempts": 1,
+        "from_ms": 5247.76,
+        "latency_ms": [
+          86.36,
+          88.81
+        ],
+        "outcome": "ok",
+        "region": "eu-west",
+        "to_ms": 5860.52
+      }
+    ]
+  },
+  "partitioning": {
+    "rebalance": {
+      "data_copied_bytes_at_1_5_kb_per_user": 609000,
+      "groups_after": {
+        "ap-south": 7118,
+        "eu-west": 10785,
+        "us-east": 12097
+      },
+      "move_p50_ms": 71.25,
+      "moves_completed": 406,
+      "reason": "5% of india users relocate to europe",
+      "started_at_ms": 20.0,
+      "users_moved": 406
+    },
+    "share": [
+      0.25,
+      0.35,
+      0.4
+    ],
+    "users": 30000,
+    "users_homed": {
+      "ap-south": 7524,
+      "eu-west": 10379,
+      "us-east": 12097
+    }
+  },
+  "planned_evacuation": {
+    "backlog_when_stopped": 0,
+    "evacuation_ms": 3010.0,
+    "failed_writes": 0,
+    "last_write_on_us_east_ms": 3000.0,
+    "rpo_ms": 0.0,
+    "rto_ms": 0,
+    "steps": [
+      "drain us-east",
+      "wait for clients to leave (DNS TTL) and the backlog to reach 0",
+      "stop us-east"
+    ],
+    "stranded": 0,
+    "unreplicated_when_stopped": 0,
+    "writes": 802
+  },
+  "unplanned_crash": {
+    "availability_during_outage_pct": 100.0,
+    "back_in_rotation_after_recovery_ms": 2010.0,
+    "backlog_us_east_to_eu_west_at_crash": 100,
+    "catch_up_after_recovery_ms": 70.0,
+    "converged": true,
+    "detected_after_ms": 2010.0,
+    "partitioned_before_crash_ms": 1000,
+    "replication_lag_at_crash_ms": 993.33,
+    "replication_lag_before_ms": [
+      93.83,
+      43.86
+    ],
+    "routing_rto_ms": 2010.0,
+    "rpo_if_disk_survives": 0,
+    "rpo_if_region_lost_ms": 993.33,
+    "stranded_after_in_flight_landed": 100,
+    "unreplicated_at_crash": 100,
+    "writes_during_outage": 1000
+  },
+  "user_move": [
+    {
+      "clock": "physical",
+      "final": {
+        "ap-south": "new york",
+        "eu-west": "new york",
+        "us-east": "new york"
+      },
+      "india_attempts_until_accepted": 1,
+      "india_write": {
+        "attempts": 1,
+        "detail": "home",
+        "executed_at": "ap-south",
+        "forwarded": false,
+        "from": "india",
+        "key": "user:42:city",
+        "latency_ms": 12.19,
+        "op": "put",
+        "outcome": "ok",
+        "region": "ap-south",
+        "value": "mumbai"
+      },
+      "last_write_in_us": {
+        "attempts": 1,
+        "detail": "home",
+        "executed_at": "us-east",
+        "forwarded": false,
+        "from": "us",
+        "key": "user:42:city",
+        "latency_ms": 11.23,
+        "op": "put",
+        "outcome": "ok",
+        "region": "us-east",
+        "value": "new york"
+      },
+      "lww_discards": 2,
+      "mode": "naive (flip at once)",
+      "move_took_ms": 0.0,
+      "newest_write_survived": false,
+      "refused_while_moving": 0,
+      "us_east_clock_ahead_ms": 50
+    },
+    {
+      "clock": "physical",
+      "final": {
+        "ap-south": "mumbai",
+        "eu-west": "mumbai",
+        "us-east": "mumbai"
+      },
+      "india_attempts_until_accepted": 1,
+      "india_write": {
+        "attempts": 3,
+        "detail": "home",
+        "executed_at": "ap-south",
+        "forwarded": false,
+        "from": "india",
+        "key": "user:42:city",
+        "latency_ms": 149.8,
+        "op": "put",
+        "outcome": "ok",
+        "region": "ap-south",
+        "value": "mumbai"
+      },
+      "last_write_in_us": {
+        "attempts": 1,
+        "detail": "home",
+        "executed_at": "us-east",
+        "forwarded": false,
+        "from": "us",
+        "key": "user:42:city",
+        "latency_ms": 11.23,
+        "op": "put",
+        "outcome": "ok",
+        "region": "us-east",
+        "value": "new york"
+      },
+      "lww_discards": 0,
+      "mode": "safe (fence, wait for replication, flip)",
+      "move_took_ms": 95.53,
+      "newest_write_survived": true,
+      "refused_while_moving": 0,
+      "us_east_clock_ahead_ms": 50
+    }
+  ]
+}

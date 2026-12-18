@@ -1,0 +1,142 @@
+{
+  "after_heal": {
+    "attempts": 1,
+    "detail": "local read",
+    "executed_at": "us-east",
+    "forwarded": false,
+    "from": "us",
+    "key": "user:6:bio",
+    "latency_ms": 11.01,
+    "op": "get",
+    "outcome": "ok",
+    "region": "us-east",
+    "value": "v2"
+  },
+  "bounce": {
+    "read_from_us_with_token": {
+      "attempts": 1,
+      "detail": "local read",
+      "executed_at": "us-east",
+      "forwarded": false,
+      "from": "us",
+      "key": "user:5:bio",
+      "latency_ms": 32.31,
+      "op": "get",
+      "outcome": "ok",
+      "region": "us-east",
+      "session_wait_ms": 21.52,
+      "value": "v1"
+    },
+    "read_from_us_without_token": {
+      "attempts": 1,
+      "detail": "local read",
+      "executed_at": "us-east",
+      "forwarded": false,
+      "from": "us",
+      "key": "user:5:bio",
+      "latency_ms": 12.19,
+      "op": "get",
+      "outcome": "not_found",
+      "region": "us-east"
+    },
+    "token_after_write": "ap-south:0,eu-west:1,us-east:0",
+    "write": {
+      "attempts": 1,
+      "detail": "local",
+      "executed_at": "eu-west",
+      "forwarded": false,
+      "from": "europe",
+      "key": "user:5:bio",
+      "latency_ms": 13.23,
+      "op": "put",
+      "outcome": "ok",
+      "region": "eu-west",
+      "value": "v1"
+    }
+  },
+  "eu_west_us_east_link_cut": {
+    "attempts": 1,
+    "detail": "session forward",
+    "executed_at": "ap-south",
+    "forwarded": true,
+    "from": "us",
+    "key": "user:6:bio",
+    "latency_ms": 456.79,
+    "op": "get",
+    "outcome": "ok",
+    "region": "us-east",
+    "session_wait_ms": 250.0,
+    "value": "v1"
+  },
+  "monotonic_reads": {
+    "read_in_europe": {
+      "attempts": 1,
+      "detail": "local read",
+      "executed_at": "eu-west",
+      "forwarded": false,
+      "from": "europe",
+      "key": "user:5:bio",
+      "latency_ms": 12.97,
+      "op": "get",
+      "outcome": "ok",
+      "region": "eu-west",
+      "value": "v2"
+    },
+    "then_india_with_token": {
+      "attempts": 1,
+      "detail": "local read",
+      "executed_at": "ap-south",
+      "forwarded": false,
+      "from": "india",
+      "key": "user:5:bio",
+      "latency_ms": 41.2,
+      "op": "get",
+      "outcome": "ok",
+      "region": "ap-south",
+      "session_wait_ms": 30.34,
+      "value": "v2"
+    },
+    "then_india_without_token": {
+      "attempts": 1,
+      "detail": "local read",
+      "executed_at": "ap-south",
+      "forwarded": false,
+      "from": "india",
+      "key": "user:5:bio",
+      "latency_ms": 11.54,
+      "op": "get",
+      "outcome": "ok",
+      "region": "ap-south",
+      "value": "v1"
+    },
+    "went_back_in_time_without_token": true
+  },
+  "session_wait_limit_ms": 250.0,
+  "token_bytes": 30,
+  "writer_region_cut_off_with_token": {
+    "attempts": 1,
+    "detail": "forward timed out",
+    "executed_at": "eu-west",
+    "forwarded": true,
+    "from": "us",
+    "key": "user:6:bio",
+    "latency_ms": 1260.36,
+    "op": "get",
+    "outcome": "timeout",
+    "region": "us-east",
+    "session_wait_ms": 250.0
+  },
+  "writer_region_cut_off_without_token": {
+    "attempts": 1,
+    "detail": "local read",
+    "executed_at": "us-east",
+    "forwarded": false,
+    "from": "us",
+    "key": "user:6:bio",
+    "latency_ms": 12.95,
+    "op": "get",
+    "outcome": "ok",
+    "region": "us-east",
+    "value": "v1"
+  }
+}

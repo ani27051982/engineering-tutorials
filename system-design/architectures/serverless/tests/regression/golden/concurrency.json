@@ -1,0 +1,114 @@
+{
+  "rows": [
+    {
+      "case": "150 API requests at once, account limit 100",
+      "api": {
+        "ok": 100,
+        "throttled": 50,
+        "reasons": {
+          "account": 50
+        }
+      },
+      "peakAccount": 100
+    },
+    {
+      "case": "same, API reserved 30 (a cap)",
+      "api": {
+        "ok": 30,
+        "throttled": 120,
+        "reasons": {
+          "function": 120
+        }
+      },
+      "peakAccount": 30
+    },
+    {
+      "case": "batch job takes 100, then 20 API requests",
+      "batch": {
+        "ok": 100,
+        "throttled": 0,
+        "reasons": {}
+      },
+      "api": {
+        "ok": 0,
+        "throttled": 20,
+        "reasons": {
+          "account": 20
+        }
+      },
+      "peakAccount": 100
+    },
+    {
+      "case": "same, API reserved 30 (a guarantee)",
+      "batch": {
+        "ok": 70,
+        "throttled": 30,
+        "reasons": {
+          "account": 30
+        }
+      },
+      "api": {
+        "ok": 20,
+        "throttled": 0,
+        "reasons": {}
+      },
+      "peakAccount": 90
+    },
+    {
+      "case": "scaling rate 20 new instances a second, 50 at once, again 1.5 s later",
+      "api": {
+        "ok": 20,
+        "throttled": 30,
+        "reasons": {
+          "burst": 30
+        }
+      },
+      "apiLater": {
+        "ok": 40,
+        "throttled": 10,
+        "reasons": {
+          "burst": 10
+        }
+      },
+      "peakAccount": 40
+    },
+    {
+      "case": "300 batch events invoked asynchronously, account limit 100",
+      "async": {
+        "accepted": 300,
+        "succeeded": 300,
+        "throttleRetries": 643,
+        "deadLettered": 0,
+        "lastFinishedSec": 16.51
+      },
+      "batchPeak": 100,
+      "peakAccount": 100
+    }
+  ],
+  "refusals": [
+    {
+      "function": "api",
+      "reserved": 90,
+      "accepted": false,
+      "error": "reserved 90 leaves less than 20 unreserved (account limit 100, already reserved 0)"
+    },
+    {
+      "function": "api",
+      "reserved": 30,
+      "provisioned": 40,
+      "accepted": false,
+      "error": "provisioned cannot exceed reserved"
+    },
+    {
+      "function": "api",
+      "reserved": 50,
+      "accepted": true
+    },
+    {
+      "function": "batch",
+      "reserved": 40,
+      "accepted": false,
+      "error": "reserved 40 leaves less than 20 unreserved (account limit 100, already reserved 50)"
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "assumptions": {
+    "apiRequestsPerDay": 100000000,
+    "peakFactor": 4,
+    "spikeConcurrencyFactor": 4.5,
+    "apiBilledMs": 50,
+    "apiMemoryMb": 512,
+    "coldStartRate": 0.005,
+    "initMs": 260,
+    "apiCpuMs": 9,
+    "chargesPerDay": 2000000,
+    "chargeBilledMs": 300,
+    "chargeMemoryMb": 256,
+    "dbShareOfApi": 0.7,
+    "directPoolSize": 10,
+    "reportLineBytes": 380,
+    "appLogLinesPerInvocation": 2,
+    "appLogLineBytes": 220,
+    "accountDefaultLimit": 1000
+  },
+  "at": [
+    {
+      "multiplier": 1,
+      "apiPerDay": 100000000,
+      "avgRps": 1157.4,
+      "peakRps": 4629.6,
+      "steadyConcurrency": 238,
+      "spikeConcurrency": 1071,
+      "chargeConcurrency": 28,
+      "accountLimitNeeded": 1374,
+      "overDefaultLimit": true,
+      "dbConnectionsViaProxy": 167,
+      "dbConnectionsDirect": 7500,
+      "coldStartsPerDay": 500000,
+      "logGBPerDay": 83.6,
+      "monthly": {
+        "compute": 1997,
+        "gateway": 3042,
+        "total": 5039
+      },
+      "fleet": {
+        "containers": 70,
+        "monthly": 2539
+      },
+      "gbSecondsPerMonthM": 82.58
+    },
+    {
+      "multiplier": 10,
+      "apiPerDay": 1000000000,
+      "avgRps": 11574.1,
+      "peakRps": 46296.3,
+      "steadyConcurrency": 2375,
+      "spikeConcurrency": 10688,
+      "chargeConcurrency": 278,
+      "accountLimitNeeded": 13708,
+      "overDefaultLimit": true,
+      "dbConnectionsViaProxy": 1663,
+      "dbConnectionsDirect": 74820,
+      "coldStartsPerDay": 5000000,
+      "logGBPerDay": 836.4,
+      "monthly": {
+        "compute": 19969,
+        "gateway": 30417,
+        "total": 50385
+      },
+      "fleet": {
+        "containers": 695,
+        "monthly": 25064
+      },
+      "gbSecondsPerMonthM": 825.81
+    },
+    {
+      "multiplier": 100,
+      "apiPerDay": 10000000000,
+      "avgRps": 115740.7,
+      "peakRps": 462963,
+      "steadyConcurrency": 23750,
+      "spikeConcurrency": 106875,
+      "chargeConcurrency": 2778,
+      "accountLimitNeeded": 137067,
+      "overDefaultLimit": true,
+      "dbConnectionsViaProxy": 16625,
+      "dbConnectionsDirect": 748130,
+      "coldStartsPerDay": 50000000,
+      "logGBPerDay": 8364,
+      "monthly": {
+        "compute": 199686,
+        "gateway": 304167,
+        "total": 503852
+      },
+      "fleet": {
+        "containers": 6945,
+        "monthly": 250315
+      },
+      "gbSecondsPerMonthM": 8258.13
+    }
+  ]
+}

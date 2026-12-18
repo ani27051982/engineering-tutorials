@@ -1,0 +1,133 @@
+{
+  "runs": [
+    {
+      "accounts": 200,
+      "accounts_per_shard_4": [
+        50,
+        50,
+        50,
+        50
+      ],
+      "add_shard": {
+        "accounts_moved": 40,
+        "accounts_per_shard": [
+          40,
+          40,
+          40,
+          40,
+          40
+        ],
+        "rows_moved": 533,
+        "slots_moved": 12
+      },
+      "backend": "memory",
+      "commits_per_shard_4": [
+        175,
+        188,
+        168,
+        165
+      ],
+      "cross_shard_transfers": 296,
+      "final_balances_digest": 412103,
+      "hot_account": {
+        "account": "acc-007",
+        "accounts_in_its_slot": 3,
+        "busiest_share_after": 0.35,
+        "busiest_share_before": 0.54,
+        "commits_per_shard_after": [
+          114,
+          118,
+          140,
+          132,
+          118,
+          123
+        ],
+        "commits_per_shard_before": [
+          114,
+          217,
+          140,
+          132,
+          118
+        ],
+        "share_of_transfers": 0.29,
+        "slot": 9
+      },
+      "money_after": 20000000,
+      "money_before": 20000000,
+      "retries_after_rebalance": {
+        "from_moved_accounts": 20,
+        "ran_again": 0,
+        "replayed": 100,
+        "retried": 100
+      },
+      "same_service_object": true,
+      "slots": 64,
+      "transfers": 400
+    },
+    {
+      "accounts": 200,
+      "accounts_per_shard_4": [
+        50,
+        50,
+        50,
+        50
+      ],
+      "add_shard": {
+        "accounts_moved": 40,
+        "accounts_per_shard": [
+          40,
+          40,
+          40,
+          40,
+          40
+        ],
+        "rows_moved": 533,
+        "slots_moved": 12
+      },
+      "backend": "sqlite",
+      "commits_per_shard_4": [
+        175,
+        188,
+        168,
+        165
+      ],
+      "cross_shard_transfers": 296,
+      "final_balances_digest": 412103,
+      "hot_account": {
+        "account": "acc-007",
+        "accounts_in_its_slot": 3,
+        "busiest_share_after": 0.35,
+        "busiest_share_before": 0.54,
+        "commits_per_shard_after": [
+          114,
+          118,
+          140,
+          132,
+          118,
+          123
+        ],
+        "commits_per_shard_before": [
+          114,
+          217,
+          140,
+          132,
+          118
+        ],
+        "share_of_transfers": 0.29,
+        "slot": 9
+      },
+      "money_after": 20000000,
+      "money_before": 20000000,
+      "retries_after_rebalance": {
+        "from_moved_accounts": 20,
+        "ran_again": 0,
+        "replayed": 100,
+        "retried": 100
+      },
+      "same_service_object": true,
+      "slots": 64,
+      "transfers": 400
+    }
+  ],
+  "same_balances": true
+}

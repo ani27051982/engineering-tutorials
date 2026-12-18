@@ -1,0 +1,189 @@
+{
+  "envelope": {
+    "dlqId": "dlq-000001",
+    "messageId": "msg-00018o",
+    "idempotencyKey": "msg-00018o",
+    "key": "ord-k4",
+    "source": {
+      "topic": "orders",
+      "partition": 2,
+      "offset": 192
+    },
+    "payload": {
+      "orderId": "ord-k4",
+      "type": "OrderCreated",
+      "seq": 1,
+      "warehouse": "w-4",
+      "items": [
+        {
+          "sku": "sku-1",
+          "qty": 2
+        }
+      ]
+    },
+    "headers": {
+      "message-id": "msg-00018o",
+      "idempotency-key": "msg-00018o",
+      "x-request-id": "req-18o",
+      "published-at": 5000,
+      "schema": "order-event/v2",
+      "producer": "order-service v1.8 (bad build)"
+    },
+    "error": {
+      "kind": "poison",
+      "class": "SchemaError",
+      "message": "schema: items[0].quantity: required integer 1 to 1000",
+      "stackHash": "e160a141"
+    },
+    "attempts": [
+      {
+        "at": 5000.056258322721,
+        "where": "orders",
+        "class": "SchemaError",
+        "message": "schema: items[0].quantity: required integer 1 to 1000"
+      }
+    ],
+    "firstFailureAt": 5000.056258322721,
+    "lastFailureAt": 5000.056258322721,
+    "deadLetteredAt": 5000.056258322721,
+    "consumer": {
+      "name": "order-processor",
+      "version": "v1"
+    },
+    "status": "open",
+    "redrives": 0,
+    "dlq": {
+      "partition": 2,
+      "offset": 0
+    }
+  },
+  "summary": [
+    {
+      "kind": "poison",
+      "class": "SchemaError",
+      "stackHash": "e160a141",
+      "count": 2000,
+      "oldestAt": 5000.056258322721,
+      "sample": "schema: items[0].quantity: required integer 1 to 1000",
+      "keys": 2000
+    }
+  ],
+  "schemaErrors": 2000,
+  "dryRuns": [
+    {
+      "fix": null,
+      "wouldReplay": 0,
+      "stillInvalid": 2000
+    },
+    {
+      "fix": "rename-qty-to-quantity",
+      "wouldReplay": 2000,
+      "stillInvalid": 0
+    }
+  ],
+  "rates": [
+    {
+      "rate": "unlimited",
+      "replayed": 2000,
+      "succeeded": 666,
+      "failedAgain": 1334,
+      "stillRetrying": 0,
+      "replayDoneAfterSec": 670.5,
+      "overloaded503": 7556,
+      "liveSentToRetry": 2539,
+      "liveP50Ms": 7.4,
+      "liveP99Ms": 5006.4,
+      "parkedReleased": 1434,
+      "dlqDepthAfter": 1455,
+      "liveDeadLettered": 121,
+      "heldKeysAfter": 1455
+    },
+    {
+      "rate": 200,
+      "replayed": 2000,
+      "succeeded": 2000,
+      "failedAgain": 0,
+      "stillRetrying": 0,
+      "replayDoneAfterSec": 69.9,
+      "overloaded503": 1305,
+      "liveSentToRetry": 932,
+      "liveP50Ms": 7.7,
+      "liveP99Ms": 64300.4,
+      "parkedReleased": 4522,
+      "dlqDepthAfter": 0,
+      "liveDeadLettered": 0,
+      "heldKeysAfter": 0
+    },
+    {
+      "rate": 50,
+      "replayed": 2000,
+      "succeeded": 2000,
+      "failedAgain": 0,
+      "stillRetrying": 0,
+      "replayDoneAfterSec": 40,
+      "overloaded503": 0,
+      "liveSentToRetry": 0,
+      "liveP50Ms": 7.4,
+      "liveP99Ms": 32.5,
+      "parkedReleased": 4000,
+      "dlqDepthAfter": 0,
+      "liveDeadLettered": 0,
+      "heldKeysAfter": 0
+    }
+  ],
+  "dedupe": {
+    "producerDuplicate": [
+      {
+        "parking": true,
+        "copiesPublished": 2,
+        "skippedByConsumer": 1,
+        "dlqEntries": 1,
+        "replayed": 1,
+        "dedupedByRedrive": 0,
+        "effectsApplied": 1
+      },
+      {
+        "parking": false,
+        "copiesPublished": 2,
+        "skippedByConsumer": 0,
+        "dlqEntries": 2,
+        "replayed": 1,
+        "dedupedByRedrive": 1,
+        "effectsApplied": 1
+      }
+    ],
+    "ambiguousTimeouts": [
+      {
+        "idempotent": true,
+        "deadLettered": 5,
+        "replayed": 5,
+        "duplicatesAbsorbed": 5,
+        "doubleShipments": 0
+      },
+      {
+        "idempotent": false,
+        "deadLettered": 5,
+        "replayed": 5,
+        "duplicatesAbsorbed": 0,
+        "doubleShipments": 5
+      }
+    ],
+    "workerCrash": {
+      "entries": 1000,
+      "workers": 3,
+      "commitEvery": 50,
+      "downstreamDownSec": [
+        2,
+        8
+      ],
+      "crashAtSec": 2.5,
+      "replayed": 1099,
+      "replayedAgain": 99,
+      "succeeded": 1000,
+      "duplicatesAbsorbed": 99,
+      "effects": 1000,
+      "rebalances": 4,
+      "dlqDepthAfter": 0
+    }
+  }
+}

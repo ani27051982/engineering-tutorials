@@ -1,0 +1,47 @@
+{
+  "hotKey" : {
+    "setup" : "6,000 records/s for 6 s plus 4 s to drain, 12 partitions, 6 consumers at 0.6 ms per record (one partition can be drained at about 1,667 records/s)",
+    "results" : [ {
+      "workload" : "Zipf 0.6 keys only",
+      "hottestPartitionShare" : 0.097,
+      "maxPartitionLag" : 355,
+      "e2eP50Ms" : 9.71,
+      "e2eP99Ms" : 447.89,
+      "backlogAtEnd" : 0,
+      "outOfOrderPerOriginalKey" : 0
+    }, {
+      "workload" : "user-0 is 30% of traffic",
+      "hottestPartitionShare" : 0.359,
+      "maxPartitionLag" : 5760,
+      "e2eP50Ms" : 11.92,
+      "e2eP99Ms" : 3360.39,
+      "backlogAtEnd" : 0,
+      "outOfOrderPerOriginalKey" : 0
+    }, {
+      "workload" : "user-0 salted over 8 sub-keys",
+      "hottestPartitionShare" : 0.172,
+      "maxPartitionLag" : 756,
+      "e2eP50Ms" : 10.02,
+      "e2eP99Ms" : 450.45,
+      "backlogAtEnd" : 0,
+      "outOfOrderPerOriginalKey" : 7953
+    } ]
+  },
+  "saltingMergeStep" : {
+    "subKeys" : [ "user-0#0 on p0: 1351", "user-0#1 on p5: 1351", "user-0#2 on p7: 1351", "user-0#3 on p11: 1351", "user-0#4 on p7: 1351", "user-0#5 on p4: 1351", "user-0#6 on p7: 1351", "user-0#7 on p6: 1351" ],
+    "mergedCountForUser0" : 10808,
+    "note" : "each consumer counts its sub-keys; a second step (or a second topic keyed by the original key) adds them up. Order across sub-keys is not kept"
+  },
+  "keysMovedByAddingPartitions" : {
+    "6 to 8 partitions" : "7462 of 10,000 keys move (74.6%)",
+    "6 to 12 partitions" : "5039 of 10,000 keys move (50.4%)",
+    "12 to 24 partitions" : "4895 of 10,000 keys move (49.0%)"
+  },
+  "addingPartitionsBreaksOrder" : {
+    "key" : "order-43",
+    "createdWrittenTo" : "orders-4 offset 200 (behind 200 other records)",
+    "paidWrittenTo" : "orders-2 offset 0 (no backlog in front of it)",
+    "consequence" : "two consumers read the two partitions independently; the one on orders-2 sees paid first, so the per-key order the consumer relied on is gone",
+    "safeWays" : [ "create the topic with enough partitions up front", "or create a new topic with more partitions, stop producers, drain the old topic, then switch" ]
+  }
+}

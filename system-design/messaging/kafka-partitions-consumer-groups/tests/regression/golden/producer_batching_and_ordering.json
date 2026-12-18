@@ -1,0 +1,124 @@
+{
+  "keyToPartition" : {
+    "user-1" : "murmur2 53b136cc, partition 8 of 12",
+    "user-2" : "murmur2 eca12be0, partition 8 of 12",
+    "order-42" : "murmur2 1ddefd00, partition 0 of 12",
+    "order-43" : "murmur2 fa60100a, partition 10 of 12",
+    "user-0" : "murmur2 25ff94cb, partition 7 of 12"
+  },
+  "batching" : {
+    "workload" : "20,000 records/s for 2 s, about 110 bytes each, 12 partitions on 3 brokers, 2 ms round trip, at most 5 requests in flight per broker",
+    "brokerCost" : "150 us per request plus 20 us per KB on the wire",
+    "results" : [ {
+      "config" : "keyed, linger 0 ms",
+      "requests" : 14893,
+      "batches" : 29456,
+      "recordsPerBatch" : 1.36,
+      "wireBytesPerRecord" : 117.65,
+      "compressionRatio" : 0.777,
+      "brokerBusyMsPerSec" : 1162.93,
+      "sendToAckP50Ms" : 2.15,
+      "sendToAckP99Ms" : 2.65
+    }, {
+      "config" : "keyed, linger 5 ms",
+      "requests" : 4290,
+      "batches" : 4290,
+      "recordsPerBatch" : 9.32,
+      "wireBytesPerRecord" : 44.08,
+      "compressionRatio" : 0.39,
+      "brokerBusyMsPerSec" : 338.97,
+      "sendToAckP50Ms" : 4.8,
+      "sendToAckP99Ms" : 7.0
+    }, {
+      "config" : "keyed, linger 20 ms",
+      "requests" : 1171,
+      "batches" : 1171,
+      "recordsPerBatch" : 34.16,
+      "wireBytesPerRecord" : 32.17,
+      "compressionRatio" : 0.297,
+      "brokerBusyMsPerSec" : 100.39,
+      "sendToAckP50Ms" : 12.3,
+      "sendToAckP99Ms" : 22.0
+    }, {
+      "config" : "keyed, linger 5 ms, no compression",
+      "requests" : 4290,
+      "batches" : 4290,
+      "recordsPerBatch" : 9.32,
+      "wireBytesPerRecord" : 113.02,
+      "compressionRatio" : 1.0,
+      "brokerBusyMsPerSec" : 365.9,
+      "sendToAckP50Ms" : 4.8,
+      "sendToAckP99Ms" : 7.0
+    }, {
+      "config" : "no key, round robin, linger 0 ms",
+      "requests" : 15003,
+      "batches" : 24003,
+      "recordsPerBatch" : 1.67,
+      "wireBytesPerRecord" : 96.43,
+      "compressionRatio" : 0.718,
+      "brokerBusyMsPerSec" : 1162.89,
+      "sendToAckP50Ms" : 2.35,
+      "sendToAckP99Ms" : 3.35
+    }, {
+      "config" : "no key, sticky, linger 0 ms",
+      "requests" : 10924,
+      "batches" : 10924,
+      "recordsPerBatch" : 3.66,
+      "wireBytesPerRecord" : 56.19,
+      "compressionRatio" : 0.491,
+      "brokerBusyMsPerSec" : 841.25,
+      "sendToAckP50Ms" : 2.3,
+      "sendToAckP99Ms" : 3.45
+    } ]
+  },
+  "retriesReorderKey" : [ {
+    "producer" : "retries without idempotence",
+    "script" : "send created (request 0, lost in the network), send paid (request 1, delivered), created times out and is retried, send shipped",
+    "partitionLog" : [ "0 paid", "1 created", "2 shipped" ],
+    "brokerAnswers" : [ ],
+    "orderKept" : false
+  }, {
+    "producer" : "idempotent (enable.idempotence=true)",
+    "script" : "send created (request 0, lost in the network), send paid (request 1, delivered), created times out and is retried, send shipped",
+    "partitionLog" : [ "0 created", "1 paid", "2 shipped" ],
+    "brokerAnswers" : [ "paid: broker answered OUT_OF_ORDER_SEQUENCE" ],
+    "orderKept" : true
+  } ],
+  "lostResponseRetry" : [ {
+    "producer" : "retries without idempotence",
+    "script" : "send refund, the broker writes it, the reply is lost, the producer times out and retries",
+    "partitionLog" : [ "0 refund 30.00", "1 refund 30.00" ],
+    "brokerAnswers" : [ ],
+    "writtenOnce" : false
+  }, {
+    "producer" : "idempotent (enable.idempotence=true)",
+    "script" : "send refund, the broker writes it, the reply is lost, the producer times out and retries",
+    "partitionLog" : [ "0 refund 30.00" ],
+    "brokerAnswers" : [ "refund 30.00: broker answered DUPLICATE_SEQUENCE" ],
+    "writtenOnce" : true
+  } ],
+  "atScale" : {
+    "setup" : "10,000 records/s for 8 s, acks=all, max.in.flight 5, broker 2 crashes at 3 s and returns at 6 s",
+    "results" : [ {
+      "producer" : "not idempotent",
+      "produced" : 80154,
+      "acked" : 80154,
+      "failed" : 0,
+      "retries" : 16,
+      "writtenTwice" : 1,
+      "processedOutOfKeyOrder" : 28,
+      "lost" : 0,
+      "produceP99Ms" : 431.39
+    }, {
+      "producer" : "idempotent",
+      "produced" : 79919,
+      "acked" : 79919,
+      "failed" : 0,
+      "retries" : 140,
+      "writtenTwice" : 0,
+      "processedOutOfKeyOrder" : 0,
+      "lost" : 0,
+      "produceP99Ms" : 897.85
+    } ]
+  }
+}

@@ -1,0 +1,372 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1450" viewBox="0 0 1800 1450" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="RabbitMQ-style routing: matching, message life, replication, ordering">
+<title>RabbitMQ-style routing: matching, message life, replication, ordering</title>
+<rect x="0" y="0" width="1800" height="1450" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">RabbitMQ-style routing: matching, message life, replication, ordering</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every row is a worked example from messaging/rabbitmq-routing/tests/regression/golden/ (make golden).</text>
+<rect x="20" y="130" width="860" height="660" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Topic matching: one trie of binding words (topic_matching.json)</text>
+<rect x="44" y="264" width="56.1" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="72.1" y="284" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">root</text>
+<rect x="150" y="180" width="74.2" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="187.1" y="200" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">orders</text>
+<polyline points="100.1,279 150,195" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="150" y="306" width="29" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="164.5" y="326" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">#</text>
+<polyline points="100.1,279 150,321" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="150" y="348" width="29" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="164.5" y="368" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">*</text>
+<polyline points="100.1,279 150,363" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="280" y="180" width="29" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="294.5" y="200" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">*</text>
+<polyline points="224.2,195 280,195" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="280" y="222" width="29" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="294.5" y="242" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">#</text>
+<polyline points="224.2,195 280,237" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="280" y="264" width="38.1" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="299" y="284" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">eu</text>
+<polyline points="224.2,195 280,279" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="280" y="306" width="74.2" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="317.1" y="326" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">failed</text>
+<polyline points="179,321 280,321" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="280" y="348" width="38.1" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="299" y="368" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">eu</text>
+<polyline points="179,363 280,363" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="410" y="180" width="83.2" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="451.6" y="200" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">created</text>
+<polyline points="309,195 410,195" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="410" y="264" width="29" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="424.5" y="284" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">*</text>
+<polyline points="318.1,279 410,279" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="410" y="348" width="29" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="424.5" y="368" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">#</text>
+<polyline points="318.1,363 410,363" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="550" y="264" width="56.1" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="578.1" y="284" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">paid</text>
+<polyline points="439,279 550,279" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="660" y="325" font-size="14" fill="#059669" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">#  and  #.failed</text>
+<text x="660" y="241" font-size="14" fill="#059669" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">orders.#</text>
+<text x="660" y="199" font-size="14" fill="#059669" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">orders.*.created</text>
+<text x="660" y="367" font-size="14" fill="#059669" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">*.eu.#</text>
+<text x="660" y="283" font-size="14" fill="#059669" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">orders.eu.*.paid</text>
+<text x="44" y="399" font-size="14" fill="#4b5563" xml:space="preserve">A key walks the trie word by word; # may take zero or more words, so the walk branches, and (node, position) pairs</text>
+<text x="44" y="417" font-size="14" fill="#4b5563" xml:space="preserve">are memoised.</text>
+<text x="44" y="444" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">routing key</text>
+<text x="300" y="444" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">bindings matched</text>
+<text x="640" y="444" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">trie visits</text>
+<text x="760" y="444" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">regex tests</text>
+<text x="44" y="469" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">orders.eu.created</text>
+<text x="300" y="469" font-size="13" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">orders.*.created, orders.#, *.eu.#, #</text>
+<text x="700" y="469" font-size="14" fill="#059669" font-weight="bold" text-anchor="end" xml:space="preserve">17</text>
+<text x="830" y="469" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">6</text>
+<text x="44" y="495" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">orders</text>
+<text x="300" y="495" font-size="13" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">orders.#, #</text>
+<text x="700" y="495" font-size="14" fill="#059669" font-weight="bold" text-anchor="end" xml:space="preserve">6</text>
+<text x="830" y="495" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">6</text>
+<text x="44" y="521" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">orders.eu.e1.paid</text>
+<text x="300" y="521" font-size="13" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">orders.#, *.eu.#, orders.eu.*.paid, #</text>
+<text x="700" y="521" font-size="14" fill="#059669" font-weight="bold" text-anchor="end" xml:space="preserve">20</text>
+<text x="830" y="521" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">6</text>
+<text x="44" y="547" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">payments.eu.failed</text>
+<text x="300" y="547" font-size="13" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">#.failed, *.eu.#, #</text>
+<text x="700" y="547" font-size="14" fill="#059669" font-weight="bold" text-anchor="end" xml:space="preserve">10</text>
+<text x="830" y="547" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">6</text>
+<text x="44" y="573" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">orders.eu.e1.failed</text>
+<text x="300" y="573" font-size="13" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">orders.#, #.failed, *.eu.#, #</text>
+<text x="700" y="573" font-size="14" fill="#059669" font-weight="bold" text-anchor="end" xml:space="preserve">20</text>
+<text x="830" y="573" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">6</text>
+<text x="44" y="599" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">users</text>
+<text x="300" y="599" font-size="13" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">#</text>
+<text x="700" y="599" font-size="14" fill="#059669" font-weight="bold" text-anchor="end" xml:space="preserve">4</text>
+<text x="830" y="599" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">6</text>
+<text x="44" y="625" font-size="14" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">"" (empty)</text>
+<text x="300" y="625" font-size="13" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">#</text>
+<text x="700" y="625" font-size="14" fill="#059669" font-weight="bold" text-anchor="end" xml:space="preserve">4</text>
+<text x="830" y="625" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">6</text>
+<text x="44" y="654" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">More bindings (realistic event-bus keys, 200 messages each):</text>
+<text x="44" y="684" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">100 bindings</text>
+<rect x="200" y="668" width="165" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="373" y="684.5" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">100 regex</text>
+<rect x="200" y="676" width="83" height="8" rx="3" fill="#059669"/>
+<text x="640" y="684" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">10.15 visits</text>
+<text x="830" y="684" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">9.8x</text>
+<text x="44" y="714" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">1,000 bindings</text>
+<rect x="200" y="698" width="247.5" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="455.5" y="714.5" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">1,000 regex</text>
+<rect x="200" y="706" width="92.3" height="8" rx="3" fill="#059669"/>
+<text x="640" y="714" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">13.15 visits</text>
+<text x="830" y="714" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">76x</text>
+<text x="44" y="744" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">9,989 bindings</text>
+<rect x="200" y="728" width="330" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="538" y="744.5" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">9,989 regex</text>
+<rect x="200" y="736" width="97.5" height="8" rx="3" fill="#059669"/>
+<text x="640" y="744" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">15.21 visits</text>
+<text x="830" y="744" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">656.5x</text>
+<text x="44" y="775" font-size="13" fill="#4b5563" xml:space="preserve">Bars on a log scale. Random check: 300 bindings x 3,000 keys, 0 disagreements with the regex matcher.</text>
+<rect x="900" y="130" width="880" height="660" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="918" y="158" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">2. A message in a queue: ack, requeue, dead-letter (queue_semantics.json)</text>
+<rect x="920" y="190" width="78.2" height="32" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="959.1" y="211" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">publish</text>
+<rect x="1070" y="190" width="72.2" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1106.1" y="211" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ready</text>
+<rect x="1260" y="190" width="94.8" height="32" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1307.4" y="211" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">unacked</text>
+<rect x="1480" y="190" width="144.6" height="32" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1552.3" y="211" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">acked: removed</text>
+<polyline points="998.2,206 1060,206" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1070,206 1055.4,212.5 1055.4,199.5" fill="#646e7d"/>
+<polyline points="1142.2,206 1250,206" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1260,206 1245.4,212.5 1245.4,199.5" fill="#646e7d"/>
+<rect x="1172.9" y="173.5" width="56.5" height="21" rx="6" fill="#ffffff"/>
+<text x="1201.1" y="188.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">deliver</text>
+<polyline points="1354.8,206 1470,206" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1480,206 1465.4,212.5 1465.4,199.5" fill="#646e7d"/>
+<rect x="1400.1" y="173.5" width="34.6" height="21" rx="6" fill="#ffffff"/>
+<text x="1417.4" y="188.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">ack</text>
+<polyline points="1280,222 1280,258 1106.1,258 1106.1,232" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1106.1,222 1112.6,236.6 1099.6,236.6" fill="#646e7d"/>
+<text x="1100" y="277" font-size="13" fill="#4b5563" xml:space="preserve">nack or reject with requeue, or channel closed:</text>
+<text x="1100" y="295" font-size="13" fill="#4b5563" xml:space="preserve">back at its original place, redelivered = true</text>
+<rect x="1260" y="320" width="260" height="60" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1390" y="344" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">dead-letter exchange</text>
+<text x="1390" y="366" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">+ x-death entry</text>
+<polyline points="1334.8,222 1334.8,244 1560,244 1560,350 1530,350" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1520,350 1534.6,343.5 1534.6,356.5" fill="#646e7d"/>
+<text x="1570" y="313" font-size="13" fill="#dc2626" xml:space="preserve">reject(requeue=false),</text>
+<text x="1570" y="331" font-size="13" fill="#dc2626" xml:space="preserve">delivery limit passed</text>
+<polyline points="1086.1,222 1086.1,350 1250,350" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1260,350 1245.4,356.5 1245.4,343.5" fill="#646e7d"/>
+<text x="1100" y="317" font-size="13" fill="#dc2626" xml:space="preserve">TTL expired at the head,</text>
+<text x="1100" y="335" font-size="13" fill="#dc2626" xml:space="preserve">x-max-length drop-head</text>
+<text x="920" y="419" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Retry loop: work -(reject)-&gt; work.retry (TTL 1 s) -(expired)-&gt; work, park after 3 retries</text>
+<text x="920" y="449" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">arrives</text>
+<text x="1010" y="449" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">consumer</text>
+<text x="1200" y="449" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">x-death on arrival: work, rejected</text>
+<text x="1500" y="449" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">work.retry, expired</text>
+<text x="920" y="475" font-size="14" fill="#1f2937" xml:space="preserve">0 s</text>
+<text x="1010" y="475" font-size="14" fill="#1f2937" xml:space="preserve">reject (fails)</text>
+<text x="1200" y="475" font-size="14" fill="#1f2937" xml:space="preserve">count 0</text>
+<text x="1500" y="475" font-size="14" fill="#1f2937" xml:space="preserve">count 0</text>
+<text x="920" y="501" font-size="14" fill="#1f2937" xml:space="preserve">1 s</text>
+<text x="1010" y="501" font-size="14" fill="#1f2937" xml:space="preserve">reject (fails)</text>
+<text x="1200" y="501" font-size="14" fill="#1f2937" xml:space="preserve">count 1</text>
+<text x="1500" y="501" font-size="14" fill="#1f2937" xml:space="preserve">count 1</text>
+<text x="920" y="527" font-size="14" fill="#1f2937" xml:space="preserve">2 s</text>
+<text x="1010" y="527" font-size="14" fill="#1f2937" xml:space="preserve">reject (fails)</text>
+<text x="1200" y="527" font-size="14" fill="#1f2937" xml:space="preserve">count 2</text>
+<text x="1500" y="527" font-size="14" fill="#1f2937" xml:space="preserve">count 2</text>
+<text x="920" y="553" font-size="14" fill="#1f2937" xml:space="preserve">3 s</text>
+<text x="1010" y="553" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">park</text>
+<text x="1200" y="553" font-size="14" fill="#1f2937" xml:space="preserve">count 3</text>
+<text x="1500" y="553" font-size="14" fill="#1f2937" xml:space="preserve">count 3</text>
+<text x="920" y="593" font-size="14" fill="#4b5563" xml:space="preserve">TTL expires at the head only: a message with a 1 s TTL behind one with a 10 s TTL expired 500 ms late, when the head</text>
+<text x="920" y="613" font-size="14" fill="#4b5563" xml:space="preserve">was consumed.</text>
+<text x="920" y="633" font-size="14" fill="#4b5563" xml:space="preserve">x-max-length 3, five publishes: drop-head kept m3, m4, m5 and dead-lettered m1, m2; reject-publish kept m1, m2, m3</text>
+<text x="920" y="653" font-size="14" fill="#4b5563" xml:space="preserve">and nacked the rest.</text>
+<text x="920" y="673" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">Poison message: 100 deliveries and counting without a limit; x-delivery-limit 3 stops it after 4</text>
+<text x="920" y="693" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">(delivery_limit).</text>
+<text x="920" y="713" font-size="14" fill="#4b5563" xml:space="preserve">x-max-priority 9, priorities 0, 5, 9, 5, none, 200 (a to f) come out c, f, b, d, a, e: 200 is capped at 9.</text>
+<rect x="20" y="810" width="860" height="560" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="838" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Same failures, three replicated queues (durability.json)</text>
+<text x="440" y="862.5" font-size="14" fill="#7c3aed" font-weight="bold" text-anchor="middle" xml:space="preserve">quorum</text>
+<text x="580" y="862.5" font-size="14" fill="#7c3aed" font-weight="bold" text-anchor="middle" xml:space="preserve">mirrored</text>
+<text x="580" y="880.5" font-size="14" fill="#7c3aed" font-weight="bold" text-anchor="middle" xml:space="preserve">when-synced</text>
+<text x="730" y="862.5" font-size="14" fill="#7c3aed" font-weight="bold" text-anchor="middle" xml:space="preserve">mirrored</text>
+<text x="730" y="880.5" font-size="14" fill="#7c3aed" font-weight="bold" text-anchor="middle" xml:space="preserve">always</text>
+<text x="44" y="871" font-size="14" fill="#7c3aed" font-weight="bold" xml:space="preserve">event (3 nodes A, B, C; A leads)</text>
+<text x="44" y="919" font-size="14" fill="#1f2937" xml:space="preserve">10 published, 4 consumed</text>
+<rect x="380" y="900" width="120" height="28" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="440" y="918.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">leader A</text>
+<rect x="520" y="900" width="120" height="28" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="580" y="918.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">leader A</text>
+<rect x="670" y="900" width="120" height="28" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="730" y="918.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">leader A</text>
+<text x="44" y="957" font-size="14" fill="#1f2937" xml:space="preserve">C restarted after 5 more</text>
+<rect x="380" y="938" width="120" height="28" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="440" y="956.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">leader A</text>
+<rect x="520" y="938" width="120" height="28" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="580" y="956.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">leader A</text>
+<rect x="670" y="938" width="120" height="28" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="730" y="956.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">leader A</text>
+<text x="44" y="995" font-size="14" fill="#1f2937" xml:space="preserve">B crashed</text>
+<rect x="380" y="976" width="120" height="28" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="440" y="994.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">leader A</text>
+<rect x="520" y="976" width="120" height="28" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="580" y="994.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">leader A</text>
+<rect x="670" y="976" width="120" height="28" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="730" y="994.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">leader A</text>
+<text x="44" y="1033" font-size="14" fill="#1f2937" xml:space="preserve">A (leader) crashed, 1 s later</text>
+<rect x="380" y="1014" width="120" height="28" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="440" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">unavailable</text>
+<rect x="520" y="1014" width="120" height="28" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="580" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">unavailable</text>
+<rect x="670" y="1014" width="120" height="28" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="730" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">leader C</text>
+<text x="44" y="1071" font-size="14" fill="#1f2937" xml:space="preserve">A back, 1 s later</text>
+<rect x="380" y="1052" width="120" height="28" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="440" y="1070.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">leader A</text>
+<rect x="520" y="1052" width="120" height="28" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="580" y="1070.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">leader A</text>
+<rect x="670" y="1052" width="120" height="28" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="730" y="1070.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">leader C</text>
+<text x="44" y="1117" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">confirmed</text>
+<text x="440" y="1117" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">20</text>
+<text x="580" y="1117" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">20</text>
+<text x="730" y="1117" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">25</text>
+<text x="44" y="1149" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">confirmed then lost</text>
+<text x="440" y="1149" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<text x="580" y="1149" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<text x="730" y="1149" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">11</text>
+<text x="44" y="1181" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">unavailable</text>
+<text x="440" y="1181" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1,050 ms</text>
+<text x="580" y="1181" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1,050 ms</text>
+<text x="730" y="1181" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">490 ms</text>
+<text x="44" y="1219" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">Promote always: C rejoined empty and unsynchronised, was promoted, and m04 to m14 were gone</text>
+<text x="44" y="1240" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">although every one was confirmed.</text>
+<text x="44" y="1261" font-size="14" fill="#4b5563" xml:space="preserve">Quorum: a confirm means a majority has it on disk; with a majority down the queue waits rather than lose anything.</text>
+<text x="44" y="1282" font-size="14" fill="#4b5563" xml:space="preserve">Vote rule: only a node with the most up-to-date log may lead (leader C, 0 lost); "first live node" elected B and lost 9</text>
+<text x="44" y="1303" font-size="14" fill="#4b5563" xml:space="preserve">confirmed messages.</text>
+<rect x="900" y="810" width="880" height="560" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="918" y="838" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">4. Ordering: requeues, competing consumers, keys (ordering.json)</text>
+<text x="920" y="865" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">completed order of m01 to m10 (amber: after a later message)</text>
+<text x="920" y="901" font-size="13" fill="#1f2937" xml:space="preserve">1 consumer, prefetch 1, m03 fails</text>
+<rect x="1290" y="882" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1301.1" y="900.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="1316.3" y="882" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1327.4" y="900.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="1342.5" y="882" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1353.7" y="900.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="1368.8" y="882" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1379.9" y="900.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="1395.1" y="882" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1406.2" y="900.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">5</text>
+<rect x="1421.3" y="882" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1432.5" y="900.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="1447.6" y="882" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1458.7" y="900.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">7</text>
+<rect x="1473.9" y="882" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1485" y="900.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">8</text>
+<rect x="1500.1" y="882" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1511.3" y="900.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">9</text>
+<rect x="1526.4" y="882" width="30.5" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1541.7" y="900.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">10</text>
+<text x="1770" y="901" font-size="14" fill="#059669" font-weight="bold" text-anchor="end" xml:space="preserve">0</text>
+<text x="920" y="945" font-size="13" fill="#1f2937" xml:space="preserve">1 consumer, prefetch 5, m03 fails</text>
+<rect x="1290" y="926" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1301.1" y="944.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="1316.3" y="926" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1327.4" y="944.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="1342.5" y="926" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1353.7" y="944.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="1368.8" y="926" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1379.9" y="944.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">5</text>
+<rect x="1395.1" y="926" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1406.2" y="944.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="1421.3" y="926" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1432.5" y="944.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">7</text>
+<rect x="1447.6" y="926" width="22.3" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1458.7" y="944.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="1473.9" y="926" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1485" y="944.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">8</text>
+<rect x="1500.1" y="926" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1511.3" y="944.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">9</text>
+<rect x="1526.4" y="926" width="30.5" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1541.7" y="944.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">10</text>
+<text x="1770" y="945" font-size="14" fill="#dc2626" font-weight="bold" text-anchor="end" xml:space="preserve">4</text>
+<text x="920" y="989" font-size="13" fill="#1f2937" xml:space="preserve">2 competing consumers, prefetch 1, m03 fails</text>
+<rect x="1290" y="970" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1301.1" y="988.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="1316.3" y="970" width="22.3" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1327.4" y="988.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="1342.5" y="970" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1353.7" y="988.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="1368.8" y="970" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1379.9" y="988.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">5</text>
+<rect x="1395.1" y="970" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1406.2" y="988.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="1421.3" y="970" width="22.3" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1432.5" y="988.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="1447.6" y="970" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1458.7" y="988.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">7</text>
+<rect x="1473.9" y="970" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1485" y="988.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">9</text>
+<rect x="1500.1" y="970" width="30.5" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1515.4" y="988.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">10</text>
+<rect x="1534.7" y="970" width="22.3" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1545.8" y="988.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">8</text>
+<text x="1770" y="989" font-size="14" fill="#dc2626" font-weight="bold" text-anchor="end" xml:space="preserve">5</text>
+<text x="920" y="1033" font-size="13" fill="#1f2937" xml:space="preserve">2 competing consumers, prefetch 1, no failure</text>
+<rect x="1290" y="1014" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1301.1" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="1316.3" y="1014" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1327.4" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="1342.5" y="1014" width="22.3" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1353.7" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="1368.8" y="1014" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1379.9" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="1395.1" y="1014" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1406.2" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="1421.3" y="1014" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1432.5" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">7</text>
+<rect x="1447.6" y="1014" width="22.3" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1458.7" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">5</text>
+<rect x="1473.9" y="1014" width="22.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1485" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">8</text>
+<rect x="1500.1" y="1014" width="30.5" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1515.4" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">10</text>
+<rect x="1534.7" y="1014" width="22.3" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1545.8" y="1032.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">9</text>
+<text x="1770" y="1033" font-size="14" fill="#dc2626" font-weight="bold" text-anchor="end" xml:space="preserve">5</text>
+<text x="920" y="1087" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">A 5th queue for 10,000 keys: keys that change queue</text>
+<text x="920" y="1119" font-size="14" fill="#1f2937" xml:space="preserve">consistent hash</text>
+<rect x="1080" y="1102" width="117.6" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1205.6" y="1118.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">21.0%</text>
+<text x="920" y="1151" font-size="14" fill="#1f2937" xml:space="preserve">hash mod n</text>
+<rect x="1080" y="1134" width="446.7" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1534.7" y="1150.5" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">79.8%</text>
+<text x="920" y="1189" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Moving key acct-9 from q2 to q4 with 3 messages still queued:</text>
+<text x="920" y="1223" font-size="14" fill="#1f2937" xml:space="preserve">switch at once</text>
+<rect x="1080" y="1204" width="43.2" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1101.6" y="1222.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">m04</text>
+<rect x="1127.2" y="1204" width="43.2" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1148.8" y="1222.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">m05</text>
+<rect x="1174.4" y="1204" width="43.2" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1196" y="1222.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">m06</text>
+<rect x="1221.6" y="1204" width="43.2" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1243.2" y="1222.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">m01</text>
+<rect x="1268.8" y="1204" width="43.2" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1290.3" y="1222.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">m02</text>
+<rect x="1315.9" y="1204" width="43.2" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1337.5" y="1222.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">m03</text>
+<text x="1375.1" y="1223" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">9 inverted pairs</text>
+<text x="920" y="1261" font-size="14" fill="#1f2937" xml:space="preserve">drain first</text>
+<rect x="1080" y="1242" width="43.2" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1101.6" y="1260.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">m01</text>
+<rect x="1127.2" y="1242" width="43.2" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1148.8" y="1260.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">m02</text>
+<rect x="1174.4" y="1242" width="43.2" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1196" y="1260.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">m03</text>
+<rect x="1221.6" y="1242" width="43.2" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1243.2" y="1260.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">m04</text>
+<rect x="1268.8" y="1242" width="43.2" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1290.3" y="1260.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">m05</text>
+<rect x="1315.9" y="1242" width="43.2" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1337.5" y="1260.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">m06</text>
+<text x="1375.1" y="1261" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">0 inverted pairs</text>
+<text x="920" y="1303" font-size="14" fill="#4b5563" xml:space="preserve">Order holds per queue with one consumer and prefetch 1. A consistent-hash exchange gives</text>
+<text x="920" y="1323" font-size="14" fill="#4b5563" xml:space="preserve">each key one queue; when the ring changes, pause the moved keys until the old queue</text>
+<text x="920" y="1343" font-size="14" fill="#4b5563" xml:space="preserve">drains, or accept a short reorder. Single active consumer: c1 then c2, never both.</text>
+<rect x="20" y="1386" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1416" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1399" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">trie node</text>
+<rect x="293.7" y="1399" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="335.7" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">binding end, in order, kept</text>
+<rect x="604.7" y="1399" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="646.7" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">unacked</text>
+<rect x="752.7" y="1399" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="794.7" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">late or unavailable</text>
+<rect x="992.8" y="1399" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1034.8" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">lost, dead-lettered or slow path</text>
+<rect x="1347.6" y="1399" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1389.6" y="1416" font-size="18" fill="#4b5563" xml:space="preserve">replication</text>
+</svg>

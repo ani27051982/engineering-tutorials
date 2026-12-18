@@ -1,0 +1,166 @@
+{
+  "modes": [
+    {
+      "claim_latency": [
+        {
+          "from": "india",
+          "p50_ms": 11.54
+        },
+        {
+          "from": "europe",
+          "p50_ms": 13.29
+        },
+        {
+          "from": "us",
+          "p50_ms": 11.35
+        }
+      ],
+      "converged": true,
+      "mode": "local",
+      "owner_after_replication": "asha",
+      "race": [
+        {
+          "attempts": 1,
+          "detail": "claimed",
+          "executed_at": "ap-south",
+          "forwarded": false,
+          "from": "india",
+          "key": "uname:neo",
+          "latency_ms": 12.05,
+          "op": "claim",
+          "outcome": "ok",
+          "region": "ap-south",
+          "value": "asha"
+        },
+        {
+          "attempts": 1,
+          "detail": "claimed",
+          "executed_at": "us-east",
+          "forwarded": false,
+          "from": "us",
+          "key": "uname:neo",
+          "latency_ms": 11.13,
+          "op": "claim",
+          "outcome": "ok",
+          "region": "us-east",
+          "value": "ben"
+        }
+      ],
+      "us_east_cut_off_claim_latency_ms": 13.57,
+      "us_east_cut_off_claims_from_us_ok": "30/30",
+      "us_east_down_claims_from_india_ok": "30/30",
+      "users_told_yes": [
+        "asha",
+        "ben"
+      ],
+      "users_told_yes_who_lost_the_name": 1
+    },
+    {
+      "claim_latency": [
+        {
+          "from": "india",
+          "p50_ms": 137.02
+        },
+        {
+          "from": "europe",
+          "p50_ms": 137.61
+        },
+        {
+          "from": "us",
+          "p50_ms": 97.13
+        }
+      ],
+      "converged": true,
+      "mode": "single-home",
+      "owner_after_replication": "ben",
+      "race": [
+        {
+          "attempts": 1,
+          "detail": "taken",
+          "executed_at": "us-east",
+          "forwarded": true,
+          "from": "india",
+          "key": "uname:neo",
+          "latency_ms": 206.09,
+          "op": "claim",
+          "outcome": "conflict",
+          "region": "ap-south",
+          "value": "ben"
+        },
+        {
+          "attempts": 1,
+          "detail": "claimed",
+          "executed_at": "us-east",
+          "forwarded": false,
+          "from": "us",
+          "key": "uname:neo",
+          "latency_ms": 11.13,
+          "op": "claim",
+          "outcome": "ok",
+          "region": "us-east",
+          "value": "ben"
+        }
+      ],
+      "us_east_cut_off_claim_latency_ms": 1014.27,
+      "us_east_cut_off_claims_from_us_ok": "11/30",
+      "us_east_down_claims_from_india_ok": "22/30",
+      "users_told_yes": [
+        "ben"
+      ],
+      "users_told_yes_who_lost_the_name": 0
+    },
+    {
+      "claim_latency": [
+        {
+          "from": "india",
+          "p50_ms": 134.67
+        },
+        {
+          "from": "europe",
+          "p50_ms": 95.61
+        },
+        {
+          "from": "us",
+          "p50_ms": 93.87
+        }
+      ],
+      "converged": true,
+      "mode": "majority",
+      "owner_after_replication": "ben",
+      "race": [
+        {
+          "attempts": 1,
+          "detail": "taken",
+          "executed_at": "ap-south",
+          "forwarded": false,
+          "from": "india",
+          "key": "uname:neo",
+          "latency_ms": 208.14,
+          "op": "claim",
+          "outcome": "conflict",
+          "region": "ap-south"
+        },
+        {
+          "attempts": 1,
+          "detail": "claimed by majority",
+          "executed_at": "us-east",
+          "forwarded": false,
+          "from": "us",
+          "key": "uname:neo",
+          "latency_ms": 95.05,
+          "op": "claim",
+          "outcome": "ok",
+          "region": "us-east",
+          "value": "ben"
+        }
+      ],
+      "us_east_cut_off_claim_latency_ms": 1014.16,
+      "us_east_cut_off_claims_from_us_ok": "0/30",
+      "us_east_down_claims_from_india_ok": "30/30",
+      "users_told_yes": [
+        "ben"
+      ],
+      "users_told_yes_who_lost_the_name": 0
+    }
+  ]
+}

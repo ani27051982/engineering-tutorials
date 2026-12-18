@@ -1,0 +1,202 @@
+{
+  "routing": {
+    "keys": 10000,
+    "partitions": 8,
+    "counts": [
+      1273,
+      1195,
+      1244,
+      1275,
+      1214,
+      1245,
+      1324,
+      1230
+    ],
+    "maxOverMean": 1.06
+  },
+  "rebalance": [
+    {
+      "strategy": "sticky",
+      "steps": [
+        {
+          "from": 8,
+          "to": 10,
+          "moved": 6,
+          "minLanes": 3,
+          "maxLanes": 4,
+          "leastPossible": 6
+        },
+        {
+          "from": 10,
+          "to": 12,
+          "moved": 4,
+          "minLanes": 2,
+          "maxLanes": 3,
+          "leastPossible": 4
+        },
+        {
+          "from": 12,
+          "to": 16,
+          "moved": 8,
+          "minLanes": 2,
+          "maxLanes": 2,
+          "leastPossible": 8
+        },
+        {
+          "from": 16,
+          "to": 24,
+          "moved": 8,
+          "minLanes": 1,
+          "maxLanes": 2,
+          "leastPossible": 8
+        },
+        {
+          "from": 24,
+          "to": 32,
+          "moved": 8,
+          "minLanes": 1,
+          "maxLanes": 1,
+          "leastPossible": 8
+        },
+        {
+          "from": 32,
+          "to": 20,
+          "moved": 12,
+          "minLanes": 1,
+          "maxLanes": 2,
+          "leastPossible": 12
+        }
+      ]
+    },
+    {
+      "strategy": "modulo",
+      "steps": [
+        {
+          "from": 8,
+          "to": 10,
+          "moved": 24,
+          "minLanes": 3,
+          "maxLanes": 4,
+          "leastPossible": 6
+        },
+        {
+          "from": 10,
+          "to": 12,
+          "moved": 22,
+          "minLanes": 2,
+          "maxLanes": 3,
+          "leastPossible": 4
+        },
+        {
+          "from": 12,
+          "to": 16,
+          "moved": 20,
+          "minLanes": 2,
+          "maxLanes": 2,
+          "leastPossible": 8
+        },
+        {
+          "from": 16,
+          "to": 24,
+          "moved": 16,
+          "minLanes": 1,
+          "maxLanes": 2,
+          "leastPossible": 8
+        },
+        {
+          "from": 24,
+          "to": 32,
+          "moved": 8,
+          "minLanes": 1,
+          "maxLanes": 1,
+          "leastPossible": 8
+        },
+        {
+          "from": 32,
+          "to": 20,
+          "moved": 12,
+          "minLanes": 1,
+          "maxLanes": 2,
+          "leastPossible": 12
+        }
+      ]
+    }
+  ],
+  "order": [
+    {
+      "mode": "unordered",
+      "events": 3000,
+      "keys": 50,
+      "inversions": 150,
+      "keysEndingStale": 11,
+      "failedBatches": 114,
+      "acct7FirstApplied": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        19,
+        20,
+        21,
+        18,
+        22,
+        23,
+        24
+      ]
+    },
+    {
+      "mode": "ordered",
+      "events": 3000,
+      "keys": 50,
+      "inversions": 0,
+      "keysEndingStale": 0,
+      "failedBatches": 57,
+      "acct7FirstApplied": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ]
+    }
+  ],
+  "hot": {
+    "events": 10000,
+    "lanes": 32,
+    "hotShare": 0.3,
+    "busiestLanePct": 32.37,
+    "evenLanePct": 3.13
+  }
+}

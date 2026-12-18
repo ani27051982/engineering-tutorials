@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1170" viewBox="0 0 1800 1170" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="How it works: the log, replication, ordering, consumer groups">
+<title>How it works: the log, replication, ordering, consumer groups</title>
+<rect x="0" y="0" width="1800" height="1170" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">How it works: the log, replication, ordering, consumer groups</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every value is from the worked examples in tests/regression/golden/ (make golden).</text>
+<rect x="30" y="130" width="850" height="510" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="48" y="158" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">1. The log: segments, retention, compaction</text>
+<text x="55" y="189" font-size="15" fill="#4b5563" xml:space="preserve">segment.bytes=512, retention.ms=30000, one 40 to 41 byte record per second for 60 s</text>
+<rect x="55" y="207" width="519.3" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="314.6" y="227" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">base 0, last 12, 13 records, 510 bytes, sealed  (deleted at t=60 s)</text>
+<rect x="55" y="245" width="528.8" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="319.4" y="265" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">base 13, last 24, 12 records, 480 bytes, sealed  (deleted at t=60 s)</text>
+<rect x="55" y="283" width="376.1" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="243.1" y="303" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">base 25, last 36, 12 records, 480 bytes, sealed</text>
+<rect x="55" y="321" width="376.1" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="243.1" y="341" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">base 37, last 48, 12 records, 480 bytes, sealed</text>
+<rect x="55" y="359" width="372.5" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="241.3" y="379" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">base 49, last 59, 11 records, 440 bytes, active</text>
+<text x="55" y="417" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">A consumer committed at offset 5 gets OFFSET_OUT_OF_RANGE:</text>
+<text x="55" y="439" font-size="15" fill="#4b5563" xml:space="preserve">earliest: resume at 25, 20 records were never processed; latest: resume at 60, 55 records were never</text>
+<text x="55" y="461" font-size="15" fill="#4b5563" xml:space="preserve">processed.</text>
+<text x="55" y="493" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Compaction (47 writes, 5 keys, then a tombstone for user-3):</text>
+<text x="55" y="519" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">after pass 1: 38 user-4 | 39 user-5 | 40 user-3 | 45 user-1 | 46 user-2</text>
+<text x="55" y="543" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">after pass 2: 38 user-4 | 39 user-5 | 45 user-1 | 46 user-2</text>
+<text x="55" y="571" font-size="15" fill="#4b5563" xml:space="preserve">Offsets never change: compaction leaves gaps. The tombstone survives delete.retention.ms so</text>
+<text x="55" y="593" font-size="15" fill="#4b5563" xml:space="preserve">consumers see the delete, then goes.</text>
+<rect x="920" y="130" width="850" height="510" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="938" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">2. acks through a leader failover</text>
+<text x="945" y="189" font-size="15" fill="#4b5563" xml:space="preserve">3 brokers, replication factor 3, min.insync.replicas 2; 100 records in batches of 10; followers copy the first</text>
+<text x="945" y="210" font-size="15" fill="#4b5563" xml:space="preserve">60, then stop; leader (broker 1) crashes; broker 2 takes over</text>
+<text x="945" y="264" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">acks</text>
+<text x="1040" y="264" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">acknowledged</text>
+<text x="1200" y="264" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">new leader</text>
+<text x="1330" y="264" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">in log</text>
+<text x="1470" y="264" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">acked, lost</text>
+<text x="1620" y="264" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">retried</text>
+<text x="945" y="294" font-size="15" fill="#4b5563" xml:space="preserve">0</text>
+<text x="1040" y="294" font-size="15" fill="#4b5563" xml:space="preserve">100</text>
+<text x="1200" y="294" font-size="15" fill="#4b5563" xml:space="preserve">broker 2</text>
+<text x="1330" y="294" font-size="15" fill="#4b5563" xml:space="preserve">60</text>
+<text x="1470" y="294" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">40</text>
+<text x="1620" y="294" font-size="15" fill="#4b5563" xml:space="preserve">0</text>
+<text x="945" y="322" font-size="15" fill="#4b5563" xml:space="preserve">1</text>
+<text x="1040" y="322" font-size="15" fill="#4b5563" xml:space="preserve">100</text>
+<text x="1200" y="322" font-size="15" fill="#4b5563" xml:space="preserve">broker 2</text>
+<text x="1330" y="322" font-size="15" fill="#4b5563" xml:space="preserve">60</text>
+<text x="1470" y="322" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">40</text>
+<text x="1620" y="322" font-size="15" fill="#4b5563" xml:space="preserve">0</text>
+<text x="945" y="350" font-size="15" fill="#4b5563" xml:space="preserve">all</text>
+<text x="1040" y="350" font-size="15" fill="#4b5563" xml:space="preserve">100</text>
+<text x="1200" y="350" font-size="15" fill="#4b5563" xml:space="preserve">broker 2</text>
+<text x="1330" y="350" font-size="15" fill="#4b5563" xml:space="preserve">100</text>
+<text x="1470" y="350" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="1620" y="350" font-size="15" fill="#4b5563" xml:space="preserve">40</text>
+<text x="945" y="390" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">min.insync.replicas 2, ISR shrinks to [1]: acks=all gets NOT_ENOUGH_REPLICAS, acks=1 gets</text>
+<text x="945" y="412" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">NONE.</text>
+<text x="945" y="442" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">unclean off: leader after crash none (partition offline); committed records lost 0</text>
+<text x="945" y="464" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">unclean on: leader after crash broker 2; committed records lost 50</text>
+<text x="945" y="492" font-size="15" fill="#4b5563" xml:space="preserve">(min.insync.replicas 1, so records were committed by one copy)</text>
+<rect x="30" y="670" width="850" height="400" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="48" y="698" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Retries reorder a key; idempotence fixes it</text>
+<text x="55" y="729" font-size="15" fill="#4b5563" xml:space="preserve">send created (request 0, lost in the network), send paid (request 1, delivered), created times out and is</text>
+<text x="55" y="750" font-size="15" fill="#4b5563" xml:space="preserve">retried, send shipped</text>
+<text x="55" y="805" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">retries without idempotence</text>
+<rect x="55" y="820" width="70.7" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="90.4" y="840" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0 paid</text>
+<rect x="135.7" y="820" width="95.5" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="183.4" y="840" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1 created</text>
+<rect x="241.2" y="820" width="97.6" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="289.9" y="840" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">2 shipped</text>
+<text x="55" y="875" font-size="16" fill="#059669" font-weight="bold" xml:space="preserve">idempotent (enable.idempotence=true)</text>
+<rect x="55" y="890" width="95.5" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="102.7" y="910" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0 created</text>
+<rect x="160.5" y="890" width="70.7" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="195.8" y="910" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1 paid</text>
+<rect x="241.2" y="890" width="97.6" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="289.9" y="910" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">2 shipped</text>
+<text x="55" y="944" font-size="15" fill="#4b5563" xml:space="preserve">broker: paid: broker answered OUT_OF_ORDER_SEQUENCE</text>
+<text x="55" y="980" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">Lost reply, then retry: log holds 2 copies without idempotence, 1 with it</text>
+<text x="55" y="1002" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">(DUPLICATE_SEQUENCE).</text>
+<text x="55" y="1024" font-size="15" fill="#4b5563" xml:space="preserve">The broker keeps the last 5 batches per producer and partition, so max.in.flight must stay at 5 or less.</text>
+<rect x="920" y="670" width="850" height="400" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="938" y="698" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">4. Rebalancing and commit timing</text>
+<text x="945" y="729" font-size="15" fill="#4b5563" xml:space="preserve">A 7th consumer joins 6 (12 partitions):</text>
+<text x="945" y="764" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">protocol / assignor</text>
+<text x="1255" y="764" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">stopped</text>
+<text x="1400" y="764" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">moved</text>
+<text x="1530" y="764" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">paused s</text>
+<text x="1650" y="764" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">longest</text>
+<text x="945" y="794" font-size="15" fill="#4b5563" xml:space="preserve">eager/range</text>
+<text x="1255" y="794" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">12</text>
+<text x="1400" y="794" font-size="15" fill="#4b5563" xml:space="preserve">13</text>
+<text x="1530" y="794" font-size="15" fill="#4b5563" xml:space="preserve">0.69</text>
+<text x="1650" y="794" font-size="15" fill="#4b5563" xml:space="preserve">105 ms</text>
+<text x="945" y="822" font-size="15" fill="#4b5563" xml:space="preserve">eager/cooperative-sticky</text>
+<text x="1255" y="822" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">12</text>
+<text x="1400" y="822" font-size="15" fill="#4b5563" xml:space="preserve">18</text>
+<text x="1530" y="822" font-size="15" fill="#4b5563" xml:space="preserve">0.66</text>
+<text x="1650" y="822" font-size="15" fill="#4b5563" xml:space="preserve">98 ms</text>
+<text x="945" y="850" font-size="15" fill="#4b5563" xml:space="preserve">cooperative/cooperative-sticky</text>
+<text x="1255" y="850" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">1</text>
+<text x="1400" y="850" font-size="15" fill="#4b5563" xml:space="preserve">1</text>
+<text x="1530" y="850" font-size="15" fill="#4b5563" xml:space="preserve">0.22</text>
+<text x="1650" y="850" font-size="15" fill="#4b5563" xml:space="preserve">220 ms</text>
+<text x="945" y="888" font-size="15" fill="#4b5563" xml:space="preserve">Eager stops all 12 partitions for one round; cooperative stops only the one that moves, for two rounds.</text>
+<text x="945" y="922" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">commit before processing (at most once): never processed 53, processed twice 0</text>
+<text x="945" y="944" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">commit after processing (at least once): never processed 0, processed twice 17</text>
+<text x="945" y="974" font-size="15" fill="#4b5563" xml:space="preserve">A crashed consumer's partitions wait for the session timeout: 1 s gives 1.3 s, 3 s gives 3.3 s, 10 s gives</text>
+<text x="945" y="996" font-size="15" fill="#4b5563" xml:space="preserve">10.3 s.</text>
+<rect x="20" y="1106" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1136" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1119" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="182.5" y="1136" font-size="18" fill="#4b5563" xml:space="preserve">kept</text>
+<rect x="251.8" y="1119" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="293.8" y="1136" font-size="18" fill="#4b5563" xml:space="preserve">correct</text>
+<rect x="386.9" y="1119" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="428.9" y="1136" font-size="18" fill="#4b5563" xml:space="preserve">bug, loss, deleted</text>
+<rect x="618.9" y="1119" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="660.9" y="1136" font-size="18" fill="#4b5563" xml:space="preserve">costly but safe</text>
+<rect x="823" y="1119" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="865" y="1136" font-size="18" fill="#4b5563" xml:space="preserve">replication</text>
+</svg>

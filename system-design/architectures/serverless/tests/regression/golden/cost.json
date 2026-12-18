@@ -1,0 +1,271 @@
+{
+  "prices": {
+    "requestPerMillion": 0.2,
+    "gbSecond": 0.0000166667,
+    "provisionedGbSecond": 0.0000041667,
+    "provisionedDurationGbSecond": 0.0000097222,
+    "gatewayPerMillion": 1,
+    "transitionsPerThousand": 0.025,
+    "containerVcpuHour": 0.04048,
+    "containerGbHour": 0.004445,
+    "loadBalancerMonthly": 16.43
+  },
+  "memoryTuning": [
+    {
+      "memoryMb": 128,
+      "durationMs": 142.38,
+      "billedMs": 143,
+      "gbSecondsPerMillion": 17875,
+      "costPerMillion": 0.4979
+    },
+    {
+      "memoryMb": 256,
+      "durationMs": 80.19,
+      "billedMs": 81,
+      "gbSecondsPerMillion": 20250,
+      "costPerMillion": 0.5375
+    },
+    {
+      "memoryMb": 512,
+      "durationMs": 49.1,
+      "billedMs": 50,
+      "gbSecondsPerMillion": 25000,
+      "costPerMillion": 0.6167
+    },
+    {
+      "memoryMb": 1024,
+      "durationMs": 33.55,
+      "billedMs": 34,
+      "gbSecondsPerMillion": 34000,
+      "costPerMillion": 0.7667
+    },
+    {
+      "memoryMb": 1769,
+      "durationMs": 27,
+      "billedMs": 27,
+      "gbSecondsPerMillion": 46643.55,
+      "costPerMillion": 0.9774
+    },
+    {
+      "memoryMb": 3008,
+      "durationMs": 27,
+      "billedMs": 27,
+      "gbSecondsPerMillion": 79312.5,
+      "costPerMillion": 1.5219
+    }
+  ],
+  "memoryTuningCpuHeavy": [
+    {
+      "memoryMb": 128,
+      "durationMs": 5548.13,
+      "billedMs": 5549,
+      "gbSecondsPerMillion": 693625,
+      "costPerMillion": 11.7604
+    },
+    {
+      "memoryMb": 256,
+      "durationMs": 2784.06,
+      "billedMs": 2785,
+      "gbSecondsPerMillion": 696250,
+      "costPerMillion": 11.8042
+    },
+    {
+      "memoryMb": 512,
+      "durationMs": 1402.03,
+      "billedMs": 1403,
+      "gbSecondsPerMillion": 701500,
+      "costPerMillion": 11.8917
+    },
+    {
+      "memoryMb": 1024,
+      "durationMs": 711.02,
+      "billedMs": 712,
+      "gbSecondsPerMillion": 712000,
+      "costPerMillion": 12.0667
+    },
+    {
+      "memoryMb": 1769,
+      "durationMs": 420,
+      "billedMs": 420,
+      "gbSecondsPerMillion": 725566.41,
+      "costPerMillion": 12.2928
+    },
+    {
+      "memoryMb": 3008,
+      "durationMs": 420,
+      "billedMs": 420,
+      "gbSecondsPerMillion": 1233750,
+      "costPerMillion": 20.7625
+    }
+  ],
+  "profiles": {
+    "api": {
+      "cpuMs": 9,
+      "ioMs": 18,
+      "memoryMb": 512,
+      "coldStartRate": 0.005,
+      "initMs": 260,
+      "gateway": true
+    },
+    "ioHeavy": {
+      "cpuMs": 9,
+      "ioMs": 250,
+      "memoryMb": 512,
+      "coldStartRate": 0.005,
+      "initMs": 260,
+      "gateway": true
+    },
+    "fleet": {
+      "cpuMs": 9,
+      "vcpu": 1,
+      "memoryGb": 2,
+      "targetUtil": 0.6,
+      "peakFactor": 3,
+      "minContainers": 2
+    }
+  },
+  "breakEvenRps": {
+    "api": 20.69,
+    "ioHeavy": 9.46
+  },
+  "table": [
+    {
+      "rps": 0.1,
+      "requestsPerMonthM": 0.26,
+      "serverless": 0.43,
+      "containers": 2,
+      "fleet": 88.51,
+      "cheaper": "serverless"
+    },
+    {
+      "rps": 1,
+      "requestsPerMonthM": 2.63,
+      "serverless": 4.28,
+      "containers": 2,
+      "fleet": 88.51,
+      "cheaper": "serverless"
+    },
+    {
+      "rps": 10,
+      "requestsPerMonthM": 26.28,
+      "serverless": 42.77,
+      "containers": 2,
+      "fleet": 88.51,
+      "cheaper": "serverless"
+    },
+    {
+      "rps": 50,
+      "requestsPerMonthM": 131.4,
+      "serverless": 213.85,
+      "containers": 3,
+      "fleet": 124.55,
+      "cheaper": "fleet"
+    },
+    {
+      "rps": 100,
+      "requestsPerMonthM": 262.8,
+      "serverless": 427.71,
+      "containers": 5,
+      "fleet": 196.63,
+      "cheaper": "fleet"
+    },
+    {
+      "rps": 200,
+      "requestsPerMonthM": 525.6,
+      "serverless": 855.41,
+      "containers": 9,
+      "fleet": 340.79,
+      "cheaper": "fleet"
+    },
+    {
+      "rps": 500,
+      "requestsPerMonthM": 1314,
+      "serverless": 2138.54,
+      "containers": 23,
+      "fleet": 845.35,
+      "cheaper": "fleet"
+    },
+    {
+      "rps": 1000,
+      "requestsPerMonthM": 2628,
+      "serverless": 4277.07,
+      "containers": 45,
+      "fleet": 1638.23,
+      "cheaper": "fleet"
+    }
+  ],
+  "tableIoHeavy": [
+    {
+      "rps": 0.1,
+      "requestsPerMonthM": 0.26,
+      "serverless": 0.94,
+      "containers": 2,
+      "fleet": 88.51,
+      "cheaper": "serverless"
+    },
+    {
+      "rps": 1,
+      "requestsPerMonthM": 2.63,
+      "serverless": 9.36,
+      "containers": 2,
+      "fleet": 88.51,
+      "cheaper": "serverless"
+    },
+    {
+      "rps": 10,
+      "requestsPerMonthM": 26.28,
+      "serverless": 93.58,
+      "containers": 2,
+      "fleet": 88.51,
+      "cheaper": "fleet"
+    },
+    {
+      "rps": 50,
+      "requestsPerMonthM": 131.4,
+      "serverless": 467.89,
+      "containers": 3,
+      "fleet": 124.55,
+      "cheaper": "fleet"
+    },
+    {
+      "rps": 100,
+      "requestsPerMonthM": 262.8,
+      "serverless": 935.79,
+      "containers": 5,
+      "fleet": 196.63,
+      "cheaper": "fleet"
+    },
+    {
+      "rps": 200,
+      "requestsPerMonthM": 525.6,
+      "serverless": 1871.58,
+      "containers": 9,
+      "fleet": 340.79,
+      "cheaper": "fleet"
+    },
+    {
+      "rps": 500,
+      "requestsPerMonthM": 1314,
+      "serverless": 4678.94,
+      "containers": 23,
+      "fleet": 845.35,
+      "cheaper": "fleet"
+    },
+    {
+      "rps": 1000,
+      "requestsPerMonthM": 2628,
+      "serverless": 9357.88,
+      "containers": 45,
+      "fleet": 1638.23,
+      "cheaper": "fleet"
+    }
+  ],
+  "provisioned200For512MbMonthly": 1095.01,
+  "exampleUsage": {
+    "requests": 0.2,
+    "duration": 0.416668,
+    "provisioned": 0,
+    "gateway": 1,
+    "total": 1.616668
+  }
+}

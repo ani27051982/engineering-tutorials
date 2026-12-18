@@ -1,0 +1,297 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1320" viewBox="0 0 1800 1320" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Back-pressure: what happens without it, and the mechanisms that provide it">
+<title>Back-pressure: what happens without it, and the mechanisms that provide it</title>
+<rect x="0" y="0" width="1800" height="1320" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Back-pressure: what happens without it, and the mechanisms that provide it</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is read from messaging/back-pressure/tests/regression/golden/ (virtual clock or fixed steps, fixed seeds).</text>
+<rect x="20" y="140" width="870" height="560" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">1. No back-pressure (no_back_pressure.json)</text>
+<text x="40" y="191" font-size="16" fill="#4b5563" xml:space="preserve">1,500 msg/s into a sink that writes 1,000 msg/s, every queue unbounded. Little's law: wait = depth /</text>
+<text x="40" y="213" font-size="16" fill="#4b5563" xml:space="preserve">throughput.</text>
+<text x="40" y="251" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">t</text>
+<text x="120" y="251" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">queue depth</text>
+<text x="330" y="251" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">predicted wait</text>
+<text x="520" y="251" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">measured</text>
+<text x="680" y="251" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">memory</text>
+<text x="40" y="280" font-size="15" fill="#1f2937" xml:space="preserve">5 s</text>
+<rect x="120" y="268" width="20.6" height="18" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="148.6" y="281.5" font-size="14" fill="#4b5563" xml:space="preserve">2,613</text>
+<text x="330" y="280" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2613 ms</text>
+<text x="520" y="280" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2844 ms</text>
+<text x="680" y="280" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2.6 MB</text>
+<text x="40" y="310" font-size="15" fill="#1f2937" xml:space="preserve">10 s</text>
+<rect x="120" y="298" width="40.6" height="18" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="168.6" y="311.5" font-size="14" fill="#4b5563" xml:space="preserve">5,140</text>
+<text x="330" y="310" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">5140 ms</text>
+<text x="520" y="310" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">5378 ms</text>
+<text x="680" y="310" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">5.0 MB</text>
+<text x="40" y="340" font-size="15" fill="#1f2937" xml:space="preserve">15 s</text>
+<rect x="120" y="328" width="61" height="18" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="189" y="341.5" font-size="14" fill="#4b5563" xml:space="preserve">7,726</text>
+<text x="330" y="340" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">7726 ms</text>
+<text x="520" y="340" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">7990 ms</text>
+<text x="680" y="340" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">7.5 MB</text>
+<text x="40" y="370" font-size="15" fill="#1f2937" xml:space="preserve">20 s</text>
+<rect x="120" y="358" width="81.1" height="18" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="209.1" y="371.5" font-size="14" fill="#4b5563" xml:space="preserve">10,270</text>
+<text x="330" y="370" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">10.3 s</text>
+<text x="520" y="370" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">10.5 s</text>
+<text x="680" y="370" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">10.0 MB</text>
+<text x="40" y="400" font-size="15" fill="#1f2937" xml:space="preserve">25 s</text>
+<rect x="120" y="388" width="101.2" height="18" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="229.2" y="401.5" font-size="14" fill="#4b5563" xml:space="preserve">12,820</text>
+<text x="330" y="400" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">12.8 s</text>
+<text x="520" y="400" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">lost in crash</text>
+<text x="680" y="400" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">12.5 MB</text>
+<text x="40" y="430" font-size="15" fill="#1f2937" xml:space="preserve">30 s</text>
+<rect x="120" y="418" width="119.8" height="18" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="247.8" y="431.5" font-size="14" fill="#4b5563" xml:space="preserve">15,175</text>
+<text x="330" y="430" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">15.2 s</text>
+<text x="520" y="430" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">lost in crash</text>
+<text x="680" y="430" font-size="15" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">14.8 MB</text>
+<text x="40" y="474" font-size="15" fill="#4b5563" xml:space="preserve">The queue grows 500 msg/s; at 16 MiB the process dies at 32.3 s and loses 16,385 messages (predicted 32.8</text>
+<text x="40" y="495" font-size="15" fill="#4b5563" xml:space="preserve">s).</text>
+<text x="40" y="524" font-size="15" fill="#4b5563" xml:space="preserve">Add client retries after a 2 s timeout: 1.44 sends per message, 6 crashes (first at 11.5 s), goodput 398/s</text>
+<text x="40" y="545" font-size="15" fill="#4b5563" xml:space="preserve">instead of 1000/s, 1,348 duplicates written.</text>
+<rect x="110" y="566" width="560" height="94" rx="4" fill="none" stroke="#cbd0d8" stroke-width="1.5"/>
+<polyline points="110,576.4 670,576.4" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="678" y="579.4" font-size="13" fill="#4b5563" xml:space="preserve">16 MiB: crash</text>
+<polyline points="110,660 128.7,654.7 147.3,649.3 166,644.2 184.7,638.9 203.3,633.8 222,628.4 240.7,623.3 259.3,617.9 278,612.8 296.7,607.6 315.3,602.6 334,597.3 352.7,592.1 371.3,587.2 390,582.6 408.7,577.2 427.3,660 446,660 464.7,658.4 483.3,653.5 502,648.2 520.7,643.2 539.3,638.3 558,633.2 576.7,628.1 595.3,623.2 614,618.2 632.7,613 651.3,607.6 670,602.2" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110,660 128.7,654.7 147.3,649.3 166,642.5 184.7,621.9 203.3,601.3 222,660 240.7,660 259.3,660 278,620.7 296.7,578.4 315.3,660 334,660 352.7,636.2 371.3,594.4 390,660 408.7,660 427.3,653 446,608.7 464.7,660 483.3,660 502,660 520.7,618.5 539.3,576.7 558,660 576.7,660 595.3,634.8 614,593.4 632.7,660 651.3,660 670,651.2" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="102" y="663" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="110" y="677" font-size="13" fill="#4b5563" xml:space="preserve">0 s</text>
+<text x="670" y="677" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">60 s</text>
+<text x="678" y="629" font-size="13" fill="#dc2626" xml:space="preserve">memory: no retries</text>
+<text x="678" y="649" font-size="13" fill="#d97706" xml:space="preserve">with retries</text>
+<rect x="910" y="140" width="870" height="560" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">2. A burst of 12 into a queue of 4 (blocking_and_drops.json)</text>
+<text x="930" y="204" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">kept (in order)</text>
+<text x="1100" y="204" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">lost</text>
+<text x="1170" y="204" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">still at the producer</text>
+<text x="930" y="245" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">block</text>
+<rect x="1260" y="228" width="32" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1276" y="246.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="1300" y="228" width="32" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1316" y="246.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="1340" y="228" width="32" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1356" y="246.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="1380" y="228" width="32" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1396" y="246.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="1420" y="228" width="32" height="28" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1436" y="246.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">5</text>
+<rect x="1460" y="228" width="32" height="28" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1476" y="246.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="1500" y="228" width="32" height="28" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1516" y="246.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">7</text>
+<rect x="1540" y="228" width="32" height="28" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1556" y="246.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">8</text>
+<rect x="1580" y="228" width="32" height="28" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1596" y="246.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">9</text>
+<rect x="1620" y="228" width="32" height="28" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1636" y="246.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">10</text>
+<rect x="1660" y="228" width="32" height="28" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1676" y="246.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">11</text>
+<rect x="1700" y="228" width="32" height="28" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1716" y="246.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">12</text>
+<text x="950" y="279" font-size="14" fill="#4b5563" xml:space="preserve">nothing lost: 8 messages wait at the producer, which is slowed to the consumer's pace</text>
+<text x="930" y="312" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">drop-newest</text>
+<rect x="1260" y="295" width="32" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1276" y="313.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="1300" y="295" width="32" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1316" y="313.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="1340" y="295" width="32" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1356" y="313.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="1380" y="295" width="32" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1396" y="313.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="1420" y="295" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1436" y="313.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">5</text>
+<rect x="1460" y="295" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1476" y="313.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="1500" y="295" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1516" y="313.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">7</text>
+<rect x="1540" y="295" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1556" y="313.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">8</text>
+<rect x="1580" y="295" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1596" y="313.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">9</text>
+<rect x="1620" y="295" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1636" y="313.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">10</text>
+<rect x="1660" y="295" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1676" y="313.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">11</text>
+<rect x="1700" y="295" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1716" y="313.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">12</text>
+<text x="950" y="346" font-size="14" fill="#4b5563" xml:space="preserve">keeps the oldest; the newest data is lost (good when old work is already promised)</text>
+<text x="930" y="379" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">drop-oldest</text>
+<rect x="1260" y="362" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1276" y="380.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="1300" y="362" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1316" y="380.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="1340" y="362" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1356" y="380.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="1380" y="362" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1396" y="380.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="1420" y="362" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1436" y="380.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">5</text>
+<rect x="1460" y="362" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1476" y="380.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="1500" y="362" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1516" y="380.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">7</text>
+<rect x="1540" y="362" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1556" y="380.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">8</text>
+<rect x="1580" y="362" width="32" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1596" y="380.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">9</text>
+<rect x="1620" y="362" width="32" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1636" y="380.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">10</text>
+<rect x="1660" y="362" width="32" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1676" y="380.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">11</text>
+<rect x="1700" y="362" width="32" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1716" y="380.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">12</text>
+<text x="950" y="413" font-size="14" fill="#4b5563" xml:space="preserve">keeps the freshest; the oldest is lost (good for telemetry and prices, where only the latest matters)</text>
+<text x="930" y="446" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">sample</text>
+<rect x="1260" y="429" width="32" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1276" y="447.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="1300" y="429" width="32" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1316" y="447.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="1340" y="429" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1356" y="447.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="1380" y="429" width="32" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1396" y="447.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="1420" y="429" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1436" y="447.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">5</text>
+<rect x="1460" y="429" width="32" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1476" y="447.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="1500" y="429" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1516" y="447.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">7</text>
+<rect x="1540" y="429" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1556" y="447.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">8</text>
+<rect x="1580" y="429" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1596" y="447.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">9</text>
+<rect x="1620" y="429" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1636" y="447.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">10</text>
+<rect x="1660" y="429" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1676" y="447.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">11</text>
+<rect x="1700" y="429" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1716" y="447.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">12</text>
+<text x="950" y="480" font-size="14" fill="#4b5563" xml:space="preserve">below half full everything is kept; past it, 1 in 2; full: drop newest (a thinned but spread sample)</text>
+<text x="930" y="513" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">spill (2 in memory, 4 on disk)</text>
+<rect x="1260" y="496" width="32" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1276" y="514.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="1300" y="496" width="32" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1316" y="514.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="1340" y="496" width="32" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1356" y="514.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="1380" y="496" width="32" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1396" y="514.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="1420" y="496" width="32" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1436" y="514.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">5</text>
+<rect x="1460" y="496" width="32" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1476" y="514.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="1500" y="496" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1516" y="514.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">7</text>
+<rect x="1540" y="496" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1556" y="514.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">8</text>
+<rect x="1580" y="496" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1596" y="514.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">9</text>
+<rect x="1620" y="496" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1636" y="514.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">10</text>
+<rect x="1660" y="496" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1676" y="514.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">11</text>
+<rect x="1700" y="496" width="32" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1716" y="514.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">12</text>
+<text x="950" y="547" font-size="14" fill="#4b5563" xml:space="preserve">memory holds 2, disk 4 more, in one FIFO order; past both caps it drops the newest</text>
+<text x="930" y="583" font-size="15" fill="#4b5563" xml:space="preserve">Propagation through three blocking queues of 4 and a slow sink: by tick 20 every queue holds 4 and the</text>
+<text x="930" y="604" font-size="15" fill="#4b5563" xml:space="preserve">producer waits with message 18 (entry full); blocked: enrich ingest producer.</text>
+<rect x="20" y="720" width="870" height="510" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="748" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Credits and windows (credit_flow_control.json)</text>
+<text x="40" y="770" font-size="15" fill="#4b5563" xml:space="preserve">request(n): subscriber buffer 4, request(4) then request(2) after every 2 processed; publisher has 10 items,</text>
+<text x="40" y="791" font-size="15" fill="#4b5563" xml:space="preserve">sends 1 per tick with credit; subscriber processes 1 every 2nd tick. Totals: requested 12, used 10, the</text>
+<text x="40" y="812" font-size="15" fill="#4b5563" xml:space="preserve">publisher waited 4 times and never overflowed the buffer.</text>
+<text x="40" y="848" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">HTTP/2-style window, 40 ms round trip, receiver 1,000 msg/s (1 KiB each):</text>
+<text x="40" y="885" font-size="15" fill="#1f2937" xml:space="preserve">16 KiB</text>
+<rect x="140" y="869" width="168" height="14" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="140" y="885" width="139.8" height="14" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="600" y="889" font-size="15" fill="#4b5563" xml:space="preserve">333/s of a 400/s bound</text>
+<text x="40" y="929" font-size="15" fill="#1f2937" xml:space="preserve">32 KiB</text>
+<rect x="140" y="913" width="336" height="14" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="140" y="929" width="239.7" height="14" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="600" y="933" font-size="15" fill="#4b5563" xml:space="preserve">571/s of a 800/s bound</text>
+<text x="40" y="973" font-size="15" fill="#1f2937" xml:space="preserve">64 KiB</text>
+<rect x="140" y="957" width="420" height="14" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="140" y="973" width="372.8" height="14" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="600" y="977" font-size="15" fill="#4b5563" xml:space="preserve">888/s of a 1000/s bound</text>
+<text x="40" y="1017" font-size="15" fill="#1f2937" xml:space="preserve">128 KiB</text>
+<rect x="140" y="1001" width="420" height="14" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="140" y="1017" width="419.2" height="14" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="600" y="1021" font-size="15" fill="#4b5563" xml:space="preserve">998/s of a 1000/s bound</text>
+<text x="40" y="1061" font-size="15" fill="#1f2937" xml:space="preserve">256 KiB</text>
+<rect x="140" y="1045" width="420" height="14" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<rect x="140" y="1061" width="419.2" height="14" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="600" y="1065" font-size="15" fill="#4b5563" xml:space="preserve">998/s of a 1000/s bound</text>
+<text x="40" y="1107" font-size="15" fill="#4b5563" xml:space="preserve">Bandwidth-delay product: 1,000 msg/s x 40 ms = 40 messages. A window below it caps throughput (grey:</text>
+<text x="40" y="1128" font-size="15" fill="#4b5563" xml:space="preserve">window / RTT); above it only adds buffer.</text>
+<rect x="910" y="720" width="870" height="510" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="928" y="748" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. AIMD rate and the Vegas limit (rate_control, sink_concurrency_*)</text>
+<rect x="960" y="790" width="520" height="170" rx="4" fill="none" stroke="#cbd0d8" stroke-width="1.5"/>
+<polyline points="960,846.7 968.8,846.7 977.6,846.7 986.4,846.7 995.3,846.7 1004.1,846.7 1012.9,846.7 1021.7,846.7 1030.5,846.7 1039.3,846.7 1048.1,846.7 1056.9,846.7 1065.8,846.7 1074.6,846.7 1083.4,846.7 1092.2,846.7 1101,846.7 1109.8,846.7 1118.6,846.7 1127.5,846.7 1136.3,903.3 1145.1,903.3 1153.9,903.3 1162.7,903.3 1171.5,903.3 1180.3,903.3 1189.2,903.3 1198,903.3 1206.8,903.3 1215.6,903.3 1224.4,903.3 1233.2,903.3 1242,903.3 1250.8,903.3 1259.7,903.3 1268.5,903.3 1277.3,903.3 1286.1,903.3 1294.9,903.3 1303.7,903.3 1312.5,846.7 1321.4,846.7 1330.2,846.7 1339,846.7 1347.8,846.7 1356.6,846.7 1365.4,846.7 1374.2,846.7 1383.1,846.7 1391.9,846.7 1400.7,846.7 1409.5,846.7 1418.3,846.7 1427.1,846.7 1435.9,846.7 1444.7,846.7 1453.6,846.7 1462.4,846.7 1471.2,846.7 1480,846.7" fill="none" stroke="#6b7280" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="960,937.3 968.8,909 977.6,880.7 986.4,852.3 995.3,824 1004.1,795.7 1012.9,855.2 1021.7,826.8 1030.5,876.4 1039.3,848.1 1048.1,819.8 1056.9,872.9 1065.8,844.5 1074.6,816.2 1083.4,915.6 1092.2,887.2 1101,858.9 1109.8,830.6 1118.6,802.2 1127.5,861.3 1136.3,832.9 1145.1,951.7 1153.9,923.4 1162.7,895 1171.5,866.7 1180.3,928.2 1189.2,899.8 1198,871.5 1206.8,920.9 1215.6,892.5 1224.4,864.2 1233.2,919.1 1242,890.7 1250.8,911.2 1259.7,924.3 1268.5,895.9 1277.3,911 1286.1,882.6 1294.9,898.6 1303.7,912.3 1312.5,884 1321.4,855.7 1330.2,827.3 1339,882.3 1347.8,854 1356.6,825.7 1365.4,878.7 1374.2,850.3 1383.1,822 1391.9,874 1400.7,845.7 1409.5,817.3 1418.3,915.8 1427.1,887.5 1435.9,859.2 1444.7,830.8 1453.6,802.5 1462.4,861.4 1471.2,833.1 1480,882.4" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="930" y="778" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">producer rate (teal) against sink capacity (grey), 0 to 30 s</text>
+<text x="954" y="795" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">1500</text>
+<text x="954" y="963" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="1500" y="810" font-size="15" fill="#1f2937" xml:space="preserve">0-10 s: 919/s</text>
+<text x="1500" y="829" font-size="14" fill="#4b5563" xml:space="preserve">of 1000, queue &lt;= 234</text>
+<text x="1500" y="864" font-size="15" fill="#1f2937" xml:space="preserve">10-20 s: 505/s</text>
+<text x="1500" y="883" font-size="14" fill="#4b5563" xml:space="preserve">of 500, queue &lt;= 273</text>
+<text x="1500" y="918" font-size="15" fill="#1f2937" xml:space="preserve">20-30 s: 961/s</text>
+<text x="1500" y="937" font-size="14" fill="#4b5563" xml:space="preserve">of 1000, queue &lt;= 233</text>
+<text x="930" y="999" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Vegas: queue estimate = limit x (1 - min RTT / RTT)</text>
+<rect x="930" y="1016" width="59.2" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="959.6" y="1033.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">20 ms</text>
+<rect x="930" y="1050" width="33.8" height="26" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="946.9" y="1067.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">26</text>
+<rect x="1022" y="1016" width="59.2" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1051.6" y="1033.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">20 ms</text>
+<rect x="1022" y="1050" width="33.8" height="26" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1038.9" y="1067.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">32</text>
+<rect x="1114" y="1016" width="59.2" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1143.6" y="1033.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">21 ms</text>
+<rect x="1114" y="1050" width="33.8" height="26" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1130.9" y="1067.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">33</text>
+<rect x="1206" y="1016" width="59.2" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1235.6" y="1033.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">24 ms</text>
+<rect x="1206" y="1050" width="33.8" height="26" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1222.9" y="1067.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">33</text>
+<rect x="1298" y="1016" width="59.2" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1327.6" y="1033.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">30 ms</text>
+<rect x="1298" y="1050" width="33.8" height="26" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1314.9" y="1067.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">32</text>
+<rect x="1390" y="1016" width="59.2" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1419.6" y="1033.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">36 ms</text>
+<rect x="1390" y="1050" width="33.8" height="26" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1406.9" y="1067.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">31</text>
+<rect x="1482" y="1016" width="59.2" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1511.6" y="1033.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">30 ms</text>
+<rect x="1482" y="1050" width="33.8" height="26" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1498.9" y="1067.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">30</text>
+<rect x="1574" y="1016" width="59.2" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1603.6" y="1033.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">24 ms</text>
+<rect x="1574" y="1050" width="33.8" height="26" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1590.9" y="1067.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">30</text>
+<rect x="1666" y="1016" width="59.2" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1695.6" y="1033.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">22 ms</text>
+<rect x="1666" y="1050" width="33.8" height="26" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1682.9" y="1067.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">30</text>
+<text x="930" y="1099" font-size="14" fill="#4b5563" xml:space="preserve">RTT of each window (top) and the limit after it (bottom): grows by beta with no queue, holds between</text>
+<text x="930" y="1119" font-size="14" fill="#4b5563" xml:space="preserve">alpha and beta, shrinks by 1 above beta.</text>
+<rect x="20" y="1256" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1286" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1269" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">kept</text>
+<rect x="251.8" y="1269" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="293.8" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">lost / unbounded</text>
+<rect x="475.8" y="1269" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="517.8" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">waits at the producer</text>
+<rect x="740.4" y="1269" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="782.4" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">credits</text>
+<rect x="873.2" y="1269" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="915.2" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">rate and limit</text>
+<rect x="1066.7" y="1269" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1108.7" y="1286" font-size="18" fill="#4b5563" xml:space="preserve">bound / capacity</text>
+</svg>

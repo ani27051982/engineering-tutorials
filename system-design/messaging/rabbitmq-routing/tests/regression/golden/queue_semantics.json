@@ -1,0 +1,247 @@
+{
+  "max_length": {
+    "drop-head": {
+      "confirms": [
+        "ack",
+        "ack",
+        "ack",
+        "ack",
+        "ack"
+      ],
+      "dead_lettered": [
+        "m1",
+        "m2"
+      ],
+      "kept": [
+        "m3",
+        "m4",
+        "m5"
+      ]
+    },
+    "reject-publish": {
+      "confirms": [
+        "ack",
+        "ack",
+        "ack",
+        "nack",
+        "nack"
+      ],
+      "dead_lettered": [],
+      "kept": [
+        "m1",
+        "m2",
+        "m3"
+      ]
+    }
+  },
+  "poison_message": {
+    "no limit": {
+      "dead_lettered_reason": null,
+      "deliveries": 100,
+      "still_in_queue": 1
+    },
+    "x-delivery-limit 3": {
+      "dead_lettered_reason": "delivery_limit",
+      "deliveries": 4,
+      "still_in_queue": 0
+    }
+  },
+  "prefetch_and_redelivery": {
+    "steps": [
+      {
+        "held": [
+          "m1",
+          "m2"
+        ],
+        "ready": 3,
+        "step": "consume with prefetch 2"
+      },
+      {
+        "held": [
+          "m3"
+        ],
+        "ready": 2,
+        "step": "ack m1"
+      },
+      {
+        "held": [
+          "m3",
+          "m2"
+        ],
+        "ready": 2,
+        "redelivered": [
+          false,
+          true
+        ],
+        "step": "nack m2 with requeue"
+      },
+      {
+        "ready_order": [
+          "m2",
+          "m3",
+          "m4",
+          "m5"
+        ],
+        "redelivered": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "step": "close the channel"
+      }
+    ]
+  },
+  "priority": {
+    "delivered": [
+      "c",
+      "f",
+      "b",
+      "d",
+      "a",
+      "e"
+    ],
+    "sent": [
+      {
+        "body": "a",
+        "priority": 0
+      },
+      {
+        "body": "b",
+        "priority": 5
+      },
+      {
+        "body": "c",
+        "priority": 9
+      },
+      {
+        "body": "d",
+        "priority": 5
+      },
+      {
+        "body": "e",
+        "priority": null
+      },
+      {
+        "body": "f",
+        "priority": 200
+      }
+    ]
+  },
+  "retry_loop": {
+    "hops": [
+      {
+        "action": "reject (fails)",
+        "at_ms": 0,
+        "retries_so_far": 0,
+        "x_death": []
+      },
+      {
+        "action": "reject (fails)",
+        "at_ms": 1000,
+        "retries_so_far": 1,
+        "x_death": [
+          {
+            "count": 1,
+            "queue": "work.retry",
+            "reason": "expired"
+          },
+          {
+            "count": 1,
+            "queue": "work",
+            "reason": "rejected"
+          }
+        ]
+      },
+      {
+        "action": "reject (fails)",
+        "at_ms": 2000,
+        "retries_so_far": 2,
+        "x_death": [
+          {
+            "count": 2,
+            "queue": "work.retry",
+            "reason": "expired"
+          },
+          {
+            "count": 2,
+            "queue": "work",
+            "reason": "rejected"
+          }
+        ]
+      },
+      {
+        "action": "park",
+        "at_ms": 3000,
+        "retries_so_far": 3,
+        "x_death": [
+          {
+            "count": 3,
+            "queue": "work.retry",
+            "reason": "expired"
+          },
+          {
+            "count": 3,
+            "queue": "work",
+            "reason": "rejected"
+          }
+        ]
+      }
+    ],
+    "parking_lot": 1
+  },
+  "ttl": {
+    "after_head_consumed_at_2000_ms": {
+      "consumed": "long",
+      "expired": [
+        "q1",
+        "q2",
+        "short"
+      ],
+      "per_message_ready": []
+    },
+    "at_1200_ms": {
+      "expired": [
+        "q1"
+      ],
+      "per_message_ready": [
+        "long",
+        "short"
+      ],
+      "per_queue_ready": [
+        "q2"
+      ]
+    },
+    "short_ttl_waited_past_expiry_ms": 500
+  },
+  "ttl_cycle": {
+    "dropped_as_cycle": 1,
+    "path": [
+      {
+        "a": 0,
+        "at_ms": 100,
+        "b": 1
+      },
+      {
+        "a": 0,
+        "at_ms": 200,
+        "b": 0
+      },
+      {
+        "a": 0,
+        "at_ms": 300,
+        "b": 0
+      },
+      {
+        "a": 0,
+        "at_ms": 400,
+        "b": 0
+      },
+      {
+        "a": 0,
+        "at_ms": 500,
+        "b": 0
+      }
+    ]
+  }
+}
